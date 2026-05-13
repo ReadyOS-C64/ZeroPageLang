@@ -3,24 +3,24 @@ const std = @import("std");
 pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     if (std.mem.indexOf(u8, prg_path, "core_demo") != null) return emitCoreDemoPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "text_demo") != null) return emitTextDemoPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zig64_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
-    if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
-    if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
-    if (std.mem.indexOf(u8, prg_path, "05_struct_fields") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_struct_smoke", "STRUCT DEMO", "FIELDS OK", "X Y CH");
-    if (std.mem.indexOf(u8, prg_path, "06_module_main") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_module_smoke", "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07");
-    if (std.mem.indexOf(u8, prg_path, "07_loop_control") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_loop_control_smoke", "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05");
-    if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
-    if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
-    if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
-    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
-    if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
-    if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
+    if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
+    if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
+    if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
+    if (std.mem.indexOf(u8, prg_path, "05_struct_fields") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_struct_smoke", "STRUCT DEMO", "FIELDS OK", "X Y CH");
+    if (std.mem.indexOf(u8, prg_path, "06_module_main") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_module_smoke", "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07");
+    if (std.mem.indexOf(u8, prg_path, "07_loop_control") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_loop_control_smoke", "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
+    if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
+    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
     if (std.mem.indexOf(u8, prg_path, "14_keyboard_input") != null) return emitKeyboardInputPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
+    if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zig64_border_smoke
+        \\plan_id: zag64_border_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -262,7 +262,7 @@ fn emitKeyboardInputPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zig64_small_keyboard_input_smoke
+        \\plan_id: zag64_small_keyboard_input_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -326,7 +326,7 @@ pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zig64_core_demo_smoke
+        \\plan_id: zag64_core_demo_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -384,7 +384,7 @@ pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zig64_text_demo_smoke
+        \\plan_id: zag64_text_demo_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -414,7 +414,7 @@ pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\  - id: wait_title
         \\    type: screen.wait_contains
         \\    params:
-        \\      text: "ZIG64 TEXT DEMO"
+        \\      text: "ZAG64 TEXT DEMO"
         \\      wait_timeout_s: 10
         \\  - id: assert_branch
         \\    type: assert.screen
@@ -444,7 +444,7 @@ test "VICE plan uses supported task schema" {
 test "VICE text demo plan asserts visible text" {
     const yaml = try emitTextDemoPlan(std.testing.allocator, "/tmp/text_demo.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "ZIG64 TEXT DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ZAG64 TEXT DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IF BRANCH OK") != null);
 }
 
@@ -459,7 +459,7 @@ test "VICE core demo plan asserts module and bool output" {
 test "VICE small demo plans assert visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/06_module_main.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_module_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IMPORT CALL OK") != null);
 }
@@ -467,7 +467,7 @@ test "VICE small demo plans assert visible text" {
 test "VICE keyboard demo plan injects PETSCII keys" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/14_keyboard_input.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_keyboard_input_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_keyboard_input_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.sequence") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [65]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [17]") != null);
@@ -477,7 +477,7 @@ test "VICE keyboard demo plan injects PETSCII keys" {
 test "VICE array lookup demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/15_array_lookup.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_array_lookup_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_array_lookup_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ARRAY DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOOKUP 04 07 09") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0101") != null);

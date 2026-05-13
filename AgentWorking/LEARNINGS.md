@@ -1,10 +1,10 @@
-# Zig64 Design Learnings
+# Zag64 Design Learnings
 
 This file captures durable guidance for future agents. `SESSION_NOTES.md` is the timeline; this file is the compass.
 
-## Zig Syntax First, Zig64 Subset Second
+## Zig Syntax First, Zag64 Subset Second
 
-Zig64 should keep using Zig's own parser as the syntax front door. If source is not valid Zig syntax after Zig64's documented preprocessing steps, reject it before lowering. After that, Zig64 may still reject valid Zig constructs when they are outside the supported subset or do not yet have a clear 6502/C64 lowering.
+Zag64 should keep using Zig's own parser as the syntax front door. If source is not valid Zig syntax after Zag64's documented preprocessing steps, reject it before lowering. After that, Zag64 may still reject valid Zig constructs when they are outside the supported subset or do not yet have a clear 6502/C64 lowering.
 
 The preferred shape is "real Zig syntax, smaller semantics." Do not invent C-like shortcuts just because they are easy to parse.
 
@@ -42,7 +42,7 @@ Current examples of this balance:
 
 ## Inline Assembly Is An Intentional Exception
 
-Inline assembly is the clearest place where Zig64 straddles two languages. The user-facing form is Zig-like:
+Inline assembly is the clearest place where Zag64 straddles two languages. The user-facing form is Zig-like:
 
 ```zig
 asm {
@@ -51,7 +51,7 @@ asm {
 }
 ```
 
-The block body is not Zig syntax. Zig64 extracts asm blocks in a preparser, replaces them with placeholder calls for Zig parser validation, then lowers the original block with 6502/6510-specific validation.
+The block body is not Zig syntax. Zag64 extracts asm blocks in a preparser, replaces them with placeholder calls for Zig parser validation, then lowers the original block with 6502/6510-specific validation.
 
 This exception is acceptable because it is named, scoped, documented, and tested. Future exceptions should meet the same bar:
 
@@ -62,7 +62,7 @@ This exception is acceptable because it is named, scoped, documented, and tested
 
 ## ABI Simplicity Is A Constraint, Not A Style Preference
 
-Zig64 currently uses static locals/params, scalar returns in `A`, and compiler-owned scratch slots. This makes generated PRGs simple and inspectable, but it means features such as nested calls need deliberate codegen support.
+Zag64 currently uses static locals/params, scalar returns in `A`, and compiler-owned scratch slots. This makes generated PRGs simple and inspectable, but it means features such as nested calls need deliberate codegen support.
 
 When broadening expression support, check whether evaluation order can clobber:
 
@@ -72,21 +72,21 @@ When broadening expression support, check whether evaluation order can clobber:
 - helper scratch bytes,
 - C64 memory-mapped registers.
 
-The nested-call fix uses depth-indexed `zig64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
+The nested-call fix uses depth-indexed `zag64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
 
 ## Local Const Is Not Comptime
 
-Zig64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.
+Zag64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.
 
 Consequences:
 
-- Enforce immutability at Zig64 lowering/codegen boundaries (`=`, `+=`, `-=`), even though the backing slot is ordinary memory.
+- Enforce immutability at Zag64 lowering/codegen boundaries (`=`, `+=`, `-=`), even though the backing slot is ordinary memory.
 - Keep top-level scalar constants and local string/struct constants rejected until the compiler has a real semantic model for them.
 - Keep inline asm conservative: `@name` operands should refer to mutable byte locals or params until the asm layer can distinguish read-only operands from write targets.
 
 ## Scalar If Expressions Need Explicit Branch Rules
 
-Expression-valued `if` is Zig-shaped and useful immediately after local `const`/inference, but Zig64 does not yet have Zig's peer type resolution or comptime model. Keep v1 scalar-only and make branch compatibility explicit:
+Expression-valued `if` is Zig-shaped and useful immediately after local `const`/inference, but Zag64 does not yet have Zig's peer type resolution or comptime model. Keep v1 scalar-only and make branch compatibility explicit:
 
 - A bool condition is required, just like statement `if`/`while`.
 - Matching bool or matching signed branch types are accepted.
@@ -97,7 +97,7 @@ This avoids silently inventing type coercions that would later fight real Zig be
 
 ## Block Expressions Are Still Static-Slot Code
 
-Zig64 scalar block expressions make source look much more like ordinary Zig, but they are not a full lexical-scope model yet. A block-local `var` or `const` is still emitted as a function-static slot under the current ABI.
+Zag64 scalar block expressions make source look much more like ordinary Zig, but they are not a full lexical-scope model yet. A block-local `var` or `const` is still emitted as a function-static slot under the current ABI.
 
 Consequences:
 
@@ -110,9 +110,9 @@ Consequences:
 
 Do not treat `i8`/`i16` arithmetic as "just the same bytes" when adding operators whose meaning depends on signed interpretation. Equality and storage can preserve byte patterns, but ordered comparison and multiplication need deliberate signed lowering and tests.
 
-For multiplication v1, Zig64 supports unsigned `u8`/`u16`/`usize` `*` and `*=` with low-byte/low-word wrap behavior, and rejects signed operands. Future signed arithmetic should define result width, overflow behavior, and 6502 lowering explicitly before enabling `i8`/`i16` operators.
+For multiplication v1, Zag64 supports unsigned `u8`/`u16`/`usize` `*` and `*=` with low-byte/low-word wrap behavior, and rejects signed operands. Future signed arithmetic should define result width, overflow behavior, and 6502 lowering explicitly before enabling `i8`/`i16` operators.
 
-Unsigned bitwise and shift operators are highly useful for C64 code because registers, screen/PETSCII bytes, packed flags, and address math all want masks. They still need explicit type boundaries. Zig64 supports `u8`/`u16`/`usize` `&`, `|`, `^`, `~`, `<<`, and `>>`, but keeps signed `i8`/`i16` operands rejected until signed integer semantics, casts, and intent are modeled deliberately. Do not enable signed bitwise or shifts just because the same bytes could be manipulated on the 6502.
+Unsigned bitwise and shift operators are highly useful for C64 code because registers, screen/PETSCII bytes, packed flags, and address math all want masks. They still need explicit type boundaries. Zag64 supports `u8`/`u16`/`usize` `&`, `|`, `^`, `~`, `<<`, and `>>`, but keeps signed `i8`/`i16` operands rejected until signed integer semantics, casts, and intent are modeled deliberately. Do not enable signed bitwise or shifts just because the same bytes could be manipulated on the 6502.
 
 ## Codegen Labels Have Two Audiences
 
@@ -126,7 +126,7 @@ When unit tests fail on label numbers after a codegen feature, first distinguish
 
 Fast emulator tests now have two jobs, and keeping them separate matters:
 
-- `tests/fixtures/emu/lang/` tests the Zig64 language subset with only `@import("test6502")`.
+- `tests/fixtures/emu/lang/` tests the Zag64 language subset with only `@import("test6502")`.
 - `tests/fixtures/emu/smoke/` and `examples/small/` test C64-facing behavior such as screen RAM, KERNAL calls, VIC/CIA hooks, and convenience libraries.
 
 When adding a language feature, first write a pure `test6502` fixture that asserts values directly. Then add C64 smoke coverage only if the feature changes an IO-facing contract. This keeps the fast suite about compiler semantics instead of accidentally proving that a demo happened to draw the right text.
@@ -141,11 +141,11 @@ Do not describe this as full key-up/key-down matrix scanning. A future held-key 
 
 ## Arrays Are Fixed Storage First
 
-Zig64 fixed arrays should look like Zig source where that is useful, but v1 is deliberately storage-oriented. They are C64 lookup tables and small mutable buffers over the existing static-slot ABI, not slices, pointers, stack lifetimes, or full by-value Zig arrays.
+Zag64 fixed arrays should look like Zig source where that is useful, but v1 is deliberately storage-oriented. They are C64 lookup tables and small mutable buffers over the existing static-slot ABI, not slices, pointers, stack lifetimes, or full by-value Zig arrays.
 
 Consequences:
 
 - Keep array params, returns, assignment copies, address-of, slices, sentinel arrays, nested arrays, and non-scalar element arrays rejected until the ABI and semantic layer can model them deliberately.
 - Use module-scope `const` arrays for lookup tables and local arrays for function-static mutable buffers.
 - Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
-- Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zig64 has a runtime-safety story.
+- Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zag64 has a runtime-safety story.

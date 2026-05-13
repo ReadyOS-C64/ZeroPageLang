@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
 
-ZIG="${ZIG64C_ZIG:-$TOOLING_DIR/bin/zig}"
-X64SC="${ZIG64C_VICE_X64SC:-$TOOLING_DIR/bin/x64sc}"
+ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
+X64SC="${ZAG64C_VICE_X64SC:-$TOOLING_DIR/bin/x64sc}"
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   echo "Usage: scripts/run_core_demo_vice.sh [--build-only]"
@@ -18,7 +18,7 @@ if [[ "${1:-}" == "--build-only" ]]; then
 fi
 
 cd "$ROOT_DIR"
-"$ZIG" build run -- compile examples/core_demo.zig64 -o build/core_demo.prg
+"$ZIG" build run -- compile examples/core_demo.zag64 -o build/core_demo.prg
 
 if [[ "$BUILD_ONLY" == "1" ]]; then
   echo "Built $ROOT_DIR/build/core_demo.prg"

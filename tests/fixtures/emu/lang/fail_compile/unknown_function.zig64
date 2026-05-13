@@ -1,5 +1,0 @@
-// zig64-emu-error: UnknownFunction
-const test6502 = @import("test6502");
-export fn main() void {
-    test6502.expectEqualU8(1, 1, missing(1));
-}

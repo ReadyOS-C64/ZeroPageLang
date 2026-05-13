@@ -41,13 +41,13 @@ test "diagnostic renders zig-like location and note" {
     defer out.deinit();
 
     try (Diagnostic{
-        .path = "bad.zig64",
+        .path = "bad.zag64",
         .line = 12,
         .column = 17,
         .message = "unsupported feature: generic function",
-        .note = "Zig64 v0 does not support generic functions; use a concrete type",
+        .note = "Zag64 v0 does not support generic functions; use a concrete type",
     }).render(&out.writer);
 
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "bad.zig64:12:17: error") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "note: Zig64 v0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "bad.zag64:12:17: error") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "note: Zag64 v0") != null);
 }

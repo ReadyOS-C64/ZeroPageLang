@@ -1,17 +1,17 @@
 # Agent Guidelines
 
-Use `zig64_microcompiler_agent_spec.md` as the north star for architecture, milestones, and constraints.
+Use `zag64_microcompiler_agent_spec.md` as the north star for architecture, milestones, and constraints.
 
 Operational rules:
 
 - Work in the smallest testable increments.
 - Add tests before or with every feature.
-- Keep unsupported Zig64 syntax explicitly rejected.
-- Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by Zig64 semantic/lowering when outside the supported subset.
+- Keep unsupported Zag64 syntax explicitly rejected.
+- Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by Zag64 semantic/lowering when outside the supported subset.
 - When auditing language behavior against Zig, use the pinned local `../zig64tooling/reference/zig-0.16.0/test/behavior` files as the release source of truth, and use RepoQL's `github://ziglang/zig` import for broad indexed search when helpful.
-- Keep Zig64 source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
+- Keep Zag64 source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
 - Balance Zig syntax with 6502/C64 viability explicitly. If an API argument represents an ordinary value, allow the supported expression grammar there. If an argument maps directly to a fixed C64 addressing mode, compile-time address, zero-page convention, or other machine constraint, keep it narrower and document why.
-- When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include Zig64 inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.
+- When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include Zag64 inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.
 - Vendor the Zig compiler/parser source files needed for reference or adaptation under `third_party/zig-parser/`, preserving license notes and pinning them to the toolchain release. Prefer copying coherent Zig subtrees, not isolated files with hidden dependencies.
 - Keep VICE tests optional and environment-gated.
 - Keep fast host-emulated language tests independent from C64 IO when possible: put pure `test6502` assertion fixtures under `tests/fixtures/emu/lang/`, and keep screen/KERNAL/MMIO behavior under `tests/fixtures/emu/smoke/` or the small-demo VICE smoke layer.
@@ -33,7 +33,7 @@ Pinned external references:
 Parser/lowering approach:
 
 1. Parse source with `std.zig.Ast.parse` from the pinned host Zig first.
-2. If Zig parser reports syntax errors, reject before any Zig64 lowering.
-3. Lower only the supported Zig64 subset into the project AST in `src/ast.zig`.
+2. If Zig parser reports syntax errors, reject before any Zag64 lowering.
+3. Lower only the supported Zag64 subset into the project AST in `src/ast.zig`.
 4. Reject unsupported-but-valid Zig constructs with clear diagnostics rather than guessing.
 5. Use `third_party/zig-parser/std-zig` as the local authoritative reference for Zig parser/AST support code.

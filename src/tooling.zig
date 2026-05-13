@@ -7,9 +7,9 @@ pub const ToolName = enum {
 
     pub fn envVar(self: ToolName) []const u8 {
         return switch (self) {
-            .zig => "ZIG64C_ZIG",
-            .tass64 => "ZIG64C_64TASS",
-            .vice_x64sc => "ZIG64C_VICE_X64SC",
+            .zig => "ZAG64C_ZIG",
+            .tass64 => "ZAG64C_64TASS",
+            .vice_x64sc => "ZAG64C_VICE_X64SC",
         };
     }
 

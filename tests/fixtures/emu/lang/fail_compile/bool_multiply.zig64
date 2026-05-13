@@ -1,6 +1,0 @@
-// zig64-emu-error: unsupported bool multiplication
-const test6502 = @import("test6502");
-
-export fn main() void {
-    test6502.expectEqualBool(1, true, true * false);
-}

@@ -19,11 +19,11 @@ pub fn run(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.process
     } else if (std.mem.eql(u8, command, "compile")) {
         try commandCompile(allocator, io, env_map, args[2..], stdout, stderr);
     } else if (std.mem.eql(u8, command, "test")) {
-        try stdout.print("zig64c test is planned after M0; use `zig build test` for host tests.\n", .{});
+        try stdout.print("zag64c test is planned after M0; use `zig build test` for host tests.\n", .{});
     } else if (std.mem.eql(u8, command, "run-vice")) {
         try commandRunVicePlan(allocator, args[2..], stdout);
     } else if (std.mem.eql(u8, command, "size")) {
-        try stdout.print("zig64c size is planned with size budgets in M5.\n", .{});
+        try stdout.print("zag64c size is planned with size budgets in M5.\n", .{});
     } else if (std.mem.eql(u8, command, "explain")) {
         try commandExplain(args[2..], stdout);
     } else if (std.mem.eql(u8, command, "tools")) {
@@ -37,21 +37,22 @@ pub fn run(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.process
 
 fn printHelp(writer: anytype) !void {
     try writer.writeAll(
-        \\zig64c - Zig64 microcompiler
+        \\zag64c - Zag64 microcompiler
         \\
         \\Usage:
-        \\  zig64c compile input.zig64 -o out.prg
-        \\  zig64c asm input.zig64 -o out.asm
-        \\  zig64c test tests/fixtures/foo.zig64
-        \\  zig64c run-vice input.zig64
-        \\  zig64c size input.zig64
-        \\  zig64c explain feature-name
-        \\  zig64c tools
+        \\  zag64c compile input.zag64 -o out.prg
+        \\  zag64c compile input.z64 -o out.prg
+        \\  zag64c asm input.zag64 -o out.asm
+        \\  zag64c test tests/fixtures/foo.zag64
+        \\  zag64c run-vice input.zag64
+        \\  zag64c size input.zag64
+        \\  zag64c explain feature-name
+        \\  zag64c tools
         \\
         \\Environment:
-        \\  ZIG64C_ZIG=/path/to/zig
-        \\  ZIG64C_64TASS=/path/to/64tass
-        \\  ZIG64C_VICE_X64SC=/path/to/x64sc
+        \\  ZAG64C_ZIG=/path/to/zig
+        \\  ZAG64C_64TASS=/path/to/64tass
+        \\  ZAG64C_VICE_X64SC=/path/to/x64sc
         \\
     );
 }
@@ -154,6 +155,10 @@ const LocalImport = struct {
     path: []const u8,
 };
 
+fn isZag64SourcePath(path: []const u8) bool {
+    return std.mem.endsWith(u8, path, ".zag64") or std.mem.endsWith(u8, path, ".z64");
+}
+
 fn collectLocalImports(allocator: std.mem.Allocator, owner_path: []const u8, bytes: []const u8) ![]LocalImport {
     var imports: std.ArrayList(LocalImport) = .empty;
     errdefer {
@@ -167,7 +172,7 @@ fn collectLocalImports(allocator: std.mem.Allocator, owner_path: []const u8, byt
         const maybe_end = std.mem.indexOfScalarPos(u8, bytes, literal_start, '"') orelse return error.UnexpectedEof;
         const import_text = bytes[literal_start..maybe_end];
         index = maybe_end + 1;
-        if (!std.mem.endsWith(u8, import_text, ".zig64")) continue;
+        if (!isZag64SourcePath(import_text)) continue;
 
         const alias = findConstAliasBeforeImport(bytes, found) orelse return error.UnsupportedStatement;
         const dir = std.fs.path.dirname(owner_path) orelse ".";
@@ -199,7 +204,7 @@ fn renderParseError(path: []const u8, err: anyerror, stderr: anytype) !void {
     } else if (err == error.ZigSyntaxError) {
         try stderr.print("{s}: error: Zig parser rejected source syntax\n", .{path});
     } else {
-        try stderr.print("{s}: error: valid Zig syntax, but unsupported Zig64 subset construct\n", .{path});
+        try stderr.print("{s}: error: valid Zig syntax, but unsupported Zag64 subset construct\n", .{path});
     }
 }
 
@@ -301,7 +306,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported array index; literal indexes must be within the fixed array length\n",
             .{path},
         ),
-        else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
+        else => try stderr.print("{s}: error: Zag64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }
 
@@ -315,7 +320,7 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
 
     const maybe_tass = try tooling.resolve(allocator, io, env_map, .tass64);
     if (maybe_tass == null) {
-        try stderr.writeAll("error: 64tass not found; set ZIG64C_64TASS or install ../zig64tooling/bin/64tass\n");
+        try stderr.writeAll("error: 64tass not found; set ZAG64C_64TASS or install ../zig64tooling/bin/64tass\n");
         return error.ToolMissing;
     }
     const tass_tool = maybe_tass.?;
@@ -345,7 +350,7 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
 }
 
 fn commandRunVicePlan(allocator: std.mem.Allocator, args: []const []const u8, stdout: anytype) !void {
-    const parsed = try parseInputOutput(args, "build/zig64_vice_plan.yaml");
+    const parsed = try parseInputOutput(args, "build/zag64_vice_plan.yaml");
     const yaml = try vice_plan.emitBorderPlan(allocator, parsed.input);
     defer allocator.free(yaml);
     try writeFile(parsed.output, yaml);
@@ -433,18 +438,20 @@ test "help mentions planned commands" {
     var out: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer out.deinit();
     try printHelp(&out.writer);
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "zig64c compile") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "zig64c run-vice") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "zag64c compile") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "input.zag64") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "input.z64") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "zag64c run-vice") != null);
 }
 
 test "parse input and output" {
-    const parsed = try parseInputOutput(&.{ "examples/border.zig64", "-o", "build/border.asm" }, "build/out.asm");
-    try std.testing.expectEqualStrings("examples/border.zig64", parsed.input);
+    const parsed = try parseInputOutput(&.{ "examples/border.zag64", "-o", "build/border.asm" }, "build/out.asm");
+    try std.testing.expectEqualStrings("examples/border.zag64", parsed.input);
     try std.testing.expectEqualStrings("build/border.asm", parsed.output);
 }
 
-test "local zig64 imports lower as prefixed module functions" {
-    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/module_main.zig64");
+test "local zag64 imports lower as prefixed module functions" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/module_main.zag64");
     defer src.deinit(std.testing.allocator);
 
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
@@ -457,27 +464,39 @@ test "local zig64 imports lower as prefixed module functions" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "MODULE OK") == null);
 }
 
+test "local z64 imports lower as prefixed module functions" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/module_main_z64.zag64");
+    defer src.deinit(std.testing.allocator);
+
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+}
+
 test "small demos lower to expected assembly features" {
     const Case = struct {
         path: []const u8,
         expected: []const []const u8,
     };
     const cases = [_]Case{
-        .{ .path = "examples/small/01_border.zig64", .expected = &.{"sta $d020"} },
-        .{ .path = "examples/small/02_flow.zig64", .expected = &.{ "while_0_top", "if_1_then", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/03_functions.zig64", .expected = &.{ "jsr add8", "jsr paintStatus", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/04_types.zig64", .expected = &.{ "main_signed_step", "main_signed_base", "main_screen_ptr", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/05_struct_fields.zig64", .expected = &.{ "main_marker_x", "main_marker_y", "jsr drawMarker", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/06_module_main.zig64", .expected = &.{ "jsr math_add8", "jsr math_isEqual8", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/07_loop_control.zig64", .expected = &.{ "jmp while_0_top", "jmp while_0_done", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/08_assignment_math.zig64", .expected = &.{ "jsr sub8", "sbc zig64_math_tmp", "hexNibbleToScreen" } },
-        .{ .path = "examples/small/09_console_scroll.zig64", .expected = &.{ "consoleScroll", "consolePutHexByte", "sleepTicks", "$dc04" } },
-        .{ .path = "examples/small/10_inline_asm.zig64", .expected = &.{ "zig64_asm_0_loop", "jsr $ffd2", "sta $d020" } },
-        .{ .path = "examples/small/11_strings_petscii.zig64", .expected = &.{ "zig64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
-        .{ .path = "examples/small/12_mutable_strings.zig64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
-        .{ .path = "examples/small/13_string_controls.zig64", .expected = &.{ "zig64_str_title", "$93,$13", "$41", "stringAppend" } },
-        .{ .path = "examples/small/14_keyboard_input.zig64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zig64_keyboard_key", "sta $d020" } },
-        .{ .path = "examples/small/15_array_lookup.zig64", .expected = &.{ "zig64_arr_lookup_table", "main_values", "main_words", "consolePutHexByte" } },
+        .{ .path = "examples/small/01_border.zag64", .expected = &.{"sta $d020"} },
+        .{ .path = "examples/small/02_flow.zag64", .expected = &.{ "while_0_top", "if_1_then", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/03_functions.zag64", .expected = &.{ "jsr add8", "jsr paintStatus", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/04_types.zag64", .expected = &.{ "main_signed_step", "main_signed_base", "main_screen_ptr", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/05_struct_fields.zag64", .expected = &.{ "main_marker_x", "main_marker_y", "jsr drawMarker", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/06_module_main.zag64", .expected = &.{ "jsr math_add8", "jsr math_isEqual8", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/07_loop_control.zag64", .expected = &.{ "jmp while_0_top", "jmp while_0_done", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/08_assignment_math.zag64", .expected = &.{ "jsr sub8", "sbc zag64_math_tmp", "hexNibbleToScreen" } },
+        .{ .path = "examples/small/09_console_scroll.zag64", .expected = &.{ "consoleScroll", "consolePutHexByte", "sleepTicks", "$dc04" } },
+        .{ .path = "examples/small/10_inline_asm.zag64", .expected = &.{ "zag64_asm_0_loop", "jsr $ffd2", "sta $d020" } },
+        .{ .path = "examples/small/11_strings_petscii.zag64", .expected = &.{ "zag64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
+        .{ .path = "examples/small/12_mutable_strings.zag64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
+        .{ .path = "examples/small/13_string_controls.zag64", .expected = &.{ "zag64_str_title", "$93,$13", "$41", "stringAppend" } },
+        .{ .path = "examples/small/14_keyboard_input.zag64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zag64_keyboard_key", "sta $d020" } },
+        .{ .path = "examples/small/15_array_lookup.zag64", .expected = &.{ "zag64_arr_lookup_table", "main_values", "main_words", "consolePutHexByte" } },
     };
 
     for (cases) |case| {
@@ -489,6 +508,8 @@ test "small demos lower to expected assembly features" {
 
         const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
         defer std.testing.allocator.free(asm_text);
+        const old_prefix = "zig" ++ "64_";
+        try std.testing.expect(std.mem.indexOf(u8, asm_text, old_prefix) == null);
         for (case.expected) |needle| {
             try std.testing.expect(std.mem.indexOf(u8, asm_text, needle) != null);
         }
@@ -499,7 +520,7 @@ test "negative diagnostic rejects std import after Zig syntax parses" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedStdImport, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/std_import.zig64",
+    try std.testing.expectError(error.UnsupportedStdImport, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/std_import.zag64",
         \\const std = @import("std");
         \\export fn main() void {}
     , &stderr.writer));
@@ -507,11 +528,11 @@ test "negative diagnostic rejects std import after Zig syntax parses" {
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "use @import(\"c64\")") != null);
 }
 
-test "negative diagnostic rejects valid Zig defer as unsupported Zig64 feature" {
+test "negative diagnostic rejects valid Zig defer as unsupported Zag64 feature" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedDefer, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/defer.zig64",
+    try std.testing.expectError(error.UnsupportedDefer, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/defer.zag64",
         \\const c64 = @import("c64");
         \\fn cleanup() void {}
         \\export fn main() void {
@@ -519,7 +540,7 @@ test "negative diagnostic rejects valid Zig defer as unsupported Zig64 feature" 
         \\}
     , &stderr.writer));
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported feature: defer") != null);
-    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "Zig64 v0 does not support defer/errdefer") != null);
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "Zag64 v0 does not support defer/errdefer") != null);
 }
 
 test "negative diagnostic rejects inline asm branch outside relative range" {
@@ -543,14 +564,14 @@ test "negative diagnostic rejects inline asm branch outside relative range" {
         \\}
     );
 
-    try std.testing.expectError(error.InlineAsmBranchOutOfRange, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/inline_asm_far_branch.zig64", source_text.written(), &stderr.writer));
+    try std.testing.expectError(error.InlineAsmBranchOutOfRange, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/inline_asm_far_branch.zag64", source_text.written(), &stderr.writer));
 }
 
 test "negative diagnostic rejects unsupported valid Zig integer width" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedU32, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/u32.zig64",
+    try std.testing.expectError(error.UnsupportedU32, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/u32.zag64",
         \\const c64 = @import("c64");
         \\export fn main() void {
         \\    var wide: u32 = 1;
@@ -565,7 +586,7 @@ test "negative diagnostic rejects unsupported non-literal const string concat" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedStringConcat, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_concat.zig64",
+    try std.testing.expectError(error.UnsupportedStringConcat, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_concat.zag64",
         \\const c64 = @import("c64");
         \\const msg = missing ++ "b";
         \\export fn main() void {}
@@ -577,7 +598,7 @@ test "negative diagnostic rejects sentinel string type" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedStringSentinel, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_sentinel.zig64",
+    try std.testing.expectError(error.UnsupportedStringSentinel, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_sentinel.zag64",
         \\const c64 = @import("c64");
         \\const msg: [:0]const u8 = "hello";
         \\export fn main() void {}
@@ -589,7 +610,7 @@ test "negative diagnostic rejects bad string format arguments" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedFormatArgument, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/bad_string_format.zig64",
+    try std.testing.expectError(error.UnsupportedFormatArgument, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/bad_string_format.zag64",
         \\const c64 = @import("c64");
         \\export fn main() void {
         \\    c64.console.print("{s}", .{1});
@@ -602,7 +623,7 @@ test "negative diagnostic rejects unicode string escape" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
-    try std.testing.expectError(error.UnsupportedUnicodeStringEscape, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/unicode_string_escape.zig64",
+    try std.testing.expectError(error.UnsupportedUnicodeStringEscape, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/unicode_string_escape.zag64",
         \\const c64 = @import("c64");
         \\const msg = "bad \u{41}";
         \\export fn main() void {

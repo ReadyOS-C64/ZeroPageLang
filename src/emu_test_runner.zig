@@ -2,7 +2,7 @@ const std = @import("std");
 const prg = @import("prg.zig");
 
 const c = @cImport({
-    @cInclude("zig64_peddle.h");
+    @cInclude("zag64_peddle.h");
 });
 
 const ScreenStart = 0x0400;
@@ -16,7 +16,7 @@ const TestStringPtr = 0x00fd;
 const LangPassDir = "tests/fixtures/emu/lang/pass";
 const LangCompileFailDir = "tests/fixtures/emu/lang/fail_compile";
 const LangRuntimeFailDir = "tests/fixtures/emu/lang/fail_runtime";
-const CompileErrorMarker = "zig64-emu-error:";
+const CompileErrorMarker = "zag64-emu-error:";
 
 const Case = struct {
     path: []const u8,
@@ -28,33 +28,33 @@ const Case = struct {
 };
 
 const smoke_cases = [_]Case{
-    .{ .path = "examples/small/01_border.zig64", .border = 6 },
-    .{ .path = "examples/small/02_flow.zig64", .contains = &.{ "FLOW DEMO", "IF WHILE OK" } },
-    .{ .path = "examples/small/03_functions.zig64", .contains = &.{ "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06" } },
-    .{ .path = "examples/small/04_types.zig64", .contains = &.{ "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400" } },
-    .{ .path = "examples/small/05_struct_fields.zig64", .contains = &.{ "STRUCT DEMO", "FIELDS OK", "X Y CH" } },
-    .{ .path = "examples/small/06_module_main.zig64", .contains = &.{ "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07" } },
-    .{ .path = "examples/small/07_loop_control.zig64", .contains = &.{ "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05" } },
-    .{ .path = "examples/small/08_assignment_math.zig64", .contains = &.{ "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05" } },
-    .{ .path = "examples/small/09_console_scroll.zig64", .contains = &.{ "LINE 1C", "LINE 1D", "DONE 1E" } },
-    .{ .path = "examples/small/10_inline_asm.zig64", .contains = &.{ "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK" } },
-    .{ .path = "examples/small/11_strings_petscii.zig64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
-    .{ .path = "examples/small/12_mutable_strings.zig64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
-    .{ .path = "examples/small/13_string_controls.zig64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
-    .{ .path = "examples/small/14_keyboard_input.zig64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
-    .{ .path = "examples/small/15_array_lookup.zig64", .contains = &.{ "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK" }, .border = 5 },
-    .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
-    .{ .path = "tests/fixtures/emu/smoke/control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
-    .{ .path = "tests/fixtures/emu/smoke/functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },
-    .{ .path = "tests/fixtures/emu/smoke/nested_calls.zig64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
-    .{ .path = "tests/fixtures/emu/smoke/struct_fields.zig64", .contains = &.{ "STRUCT", "04 02 13" } },
-    .{ .path = "tests/fixtures/emu/smoke/strings_concat.zig64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
-    .{ .path = "tests/fixtures/emu/smoke/mutable_strings.zig64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
-    .{ .path = "tests/fixtures/emu/smoke/module_main.zig64", .contains = &.{ "MODULE", "07 01" } },
-    .{ .path = "tests/fixtures/emu/smoke/inline_asm.zig64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
-    .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zig64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
-    .{ .path = "tests/fixtures/emu/smoke/keyboard_input.zig64", .keyboard = &.{ 'A', 0, 0x11, 0, 0x9e, 0 }, .border = 5 },
-    .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zig64", .expect_failure = false },
+    .{ .path = "examples/small/01_border.zag64", .border = 6 },
+    .{ .path = "examples/small/02_flow.zag64", .contains = &.{ "FLOW DEMO", "IF WHILE OK" } },
+    .{ .path = "examples/small/03_functions.zag64", .contains = &.{ "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06" } },
+    .{ .path = "examples/small/04_types.zag64", .contains = &.{ "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400" } },
+    .{ .path = "examples/small/05_struct_fields.zag64", .contains = &.{ "STRUCT DEMO", "FIELDS OK", "X Y CH" } },
+    .{ .path = "examples/small/06_module_main.zag64", .contains = &.{ "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07" } },
+    .{ .path = "examples/small/07_loop_control.zag64", .contains = &.{ "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05" } },
+    .{ .path = "examples/small/08_assignment_math.zag64", .contains = &.{ "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05" } },
+    .{ .path = "examples/small/09_console_scroll.zag64", .contains = &.{ "LINE 1C", "LINE 1D", "DONE 1E" } },
+    .{ .path = "examples/small/10_inline_asm.zag64", .contains = &.{ "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK" } },
+    .{ .path = "examples/small/11_strings_petscii.zag64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
+    .{ .path = "examples/small/12_mutable_strings.zag64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
+    .{ .path = "examples/small/13_string_controls.zag64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
+    .{ .path = "examples/small/14_keyboard_input.zag64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
+    .{ .path = "examples/small/15_array_lookup.zag64", .contains = &.{ "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK" }, .border = 5 },
+    .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
+    .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
+    .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
+    .{ .path = "tests/fixtures/emu/smoke/nested_calls.zag64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
+    .{ .path = "tests/fixtures/emu/smoke/struct_fields.zag64", .contains = &.{ "STRUCT", "04 02 13" } },
+    .{ .path = "tests/fixtures/emu/smoke/strings_concat.zag64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
+    .{ .path = "tests/fixtures/emu/smoke/mutable_strings.zag64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
+    .{ .path = "tests/fixtures/emu/smoke/module_main.zag64", .contains = &.{ "MODULE", "07 01" } },
+    .{ .path = "tests/fixtures/emu/smoke/inline_asm.zag64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
+    .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zag64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
+    .{ .path = "tests/fixtures/emu/smoke/keyboard_input.zag64", .keyboard = &.{ 'A', 0, 0x11, 0, 0x9e, 0 }, .border = 5 },
+    .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zag64", .expect_failure = false },
 };
 
 pub fn main(init: std.process.Init) u8 {
@@ -207,7 +207,7 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     defer allocator.free(expected);
     const out_path = try outputPathFor(allocator, path);
     defer allocator.free(out_path);
-    const argv = [_][]const u8{ "./zig-out/bin/zig64c", "compile", path, "-o", out_path };
+    const argv = [_][]const u8{ "./zig-out/bin/zag64c", "compile", path, "-o", out_path };
     const result = try std.process.run(allocator, io, .{ .argv = &argv });
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
@@ -223,7 +223,7 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
 }
 
 fn compileFixture(allocator: std.mem.Allocator, io: std.Io, input: []const u8, out_path: []const u8, stderr: anytype) !void {
-    const argv = [_][]const u8{ "./zig-out/bin/zig64c", "compile", input, "-o", out_path };
+    const argv = [_][]const u8{ "./zig-out/bin/zag64c", "compile", input, "-o", out_path };
     const result = try std.process.run(allocator, io, .{ .argv = &argv });
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
@@ -264,13 +264,17 @@ fn collectFixtures(allocator: std.mem.Allocator, io: std.Io, root: []const u8, p
         if (entry.kind == .directory) {
             defer allocator.free(child);
             try collectFixtures(allocator, io, child, paths);
-        } else if (entry.kind == .file and std.mem.endsWith(u8, entry.name, ".zig64")) {
+        } else if (entry.kind == .file and isZag64SourcePath(entry.name)) {
             try paths.append(allocator, child);
         } else {
             allocator.free(child);
         }
     }
     std.mem.sort([]const u8, paths.items, {}, lessThanString);
+}
+
+fn isZag64SourcePath(path: []const u8) bool {
+    return std.mem.endsWith(u8, path, ".zag64") or std.mem.endsWith(u8, path, ".z64");
 }
 
 fn lessThanString(_: void, lhs: []const u8, rhs: []const u8) bool {
@@ -304,7 +308,7 @@ const Labels = struct {
             const label = if (std.mem.startsWith(u8, raw_label, ".")) raw_label[1..] else raw_label;
             const addr = try std.fmt.parseInt(u16, addr_text, 16);
             try map.put(label, addr);
-            if (std.mem.startsWith(u8, label, "zig64_test6502_")) {
+            if (std.mem.startsWith(u8, label, "zag64_test6502_")) {
                 try hooks.put(addr, label);
             }
         }
@@ -359,35 +363,35 @@ const TestState = struct {
 
 fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels, keyboard: []const u8) !RunResult {
     const parsed = try prg.read(bytes);
-    const machine = c.zig64_peddle_create() orelse return error.EmulatorCreateFailed;
-    defer c.zig64_peddle_destroy(machine);
+    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zag64_peddle_destroy(machine);
 
-    c.zig64_peddle_clear_memory(machine);
-    c.zig64_peddle_load(machine, parsed.load_address, parsed.payload.ptr, parsed.payload.len);
-    c.zig64_peddle_reset(machine);
-    c.zig64_peddle_set_sp(machine, 0xff);
-    c.zig64_peddle_set_pc(machine, labels.get("main") orelse 0x080d);
+    c.zag64_peddle_clear_memory(machine);
+    c.zag64_peddle_load(machine, parsed.load_address, parsed.payload.ptr, parsed.payload.len);
+    c.zag64_peddle_reset(machine);
+    c.zag64_peddle_set_sp(machine, 0xff);
+    c.zag64_peddle_set_pc(machine, labels.get("main") orelse 0x080d);
 
     var state = TestState.init(allocator);
     defer state.deinit();
     state.keyboard = keyboard;
 
-    const exit = labels.get("zig64_test_exit");
+    const exit = labels.get("zag64_test_exit");
     var budget: usize = 1_000_000;
     while (budget > 0) : (budget -= 1) {
-        const regs = c.zig64_peddle_regs(machine);
+        const regs = c.zag64_peddle_regs(machine);
         const pc: u16 = @intCast(regs.pc);
         if (exit != null and pc == exit.?) break;
         if (state.passed) break;
         if (state.failed) return error.Test6502Failure;
 
-        const opcode = c.zig64_peddle_read(machine, pc);
+        const opcode = c.zag64_peddle_read(machine, pc);
         if (opcode == 0x00) return error.BrkEncountered;
         if (opcode == 0x20) {
             const target = read16(machine, pc +% 1);
             if (target == KernalChrout) {
                 try state.kernal_output.append(allocator, screenDecode(@intCast(regs.a)));
-                c.zig64_peddle_set_pc(machine, pc + 3);
+                c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalGetin) {
@@ -396,22 +400,22 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
                     state.keyboard_index += 1;
                     break :blk ch;
                 } else 0;
-                c.zig64_peddle_set_a(machine, value);
-                c.zig64_peddle_set_pc(machine, pc + 3);
+                c.zag64_peddle_set_a(machine, value);
+                c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalSetnam) {
-                c.zig64_peddle_set_pc(machine, pc + 3);
+                c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (labels.hook(target)) |label| {
                 try handleTest6502Hook(machine, &state, label, regs);
-                c.zig64_peddle_set_pc(machine, pc + 3);
+                c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
         }
 
-        c.zig64_peddle_step_instruction(machine);
+        c.zag64_peddle_step_instruction(machine);
     } else {
         return error.InstructionBudgetExceeded;
     }
@@ -419,12 +423,12 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
     return .{
         .screen_text = try readScreenText(allocator, machine),
         .kernal_output = try state.kernal_output.toOwnedSlice(allocator),
-        .border = c.zig64_peddle_read(machine, BorderColor),
+        .border = c.zag64_peddle_read(machine, BorderColor),
     };
 }
 
-fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const u8, regs: c.Zig64PeddleRegs) !void {
-    const prefix = "zig64_test6502_";
+fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const u8, regs: c.Zag64PeddleRegs) !void {
+    const prefix = "zag64_test6502_";
     const body = label[prefix.len..];
     if (std.mem.startsWith(u8, body, "mark_")) {
         return;
@@ -432,10 +436,10 @@ fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const
     if (std.mem.startsWith(u8, body, "prime_regs_")) {
         const parts = try parseHookParts(body["prime_regs_".len..], 5);
         _ = parts[0];
-        c.zig64_peddle_set_a(machine, @intCast(parts[1] & 0xff));
-        c.zig64_peddle_set_x(machine, @intCast(parts[2] & 0xff));
-        c.zig64_peddle_set_y(machine, @intCast(parts[3] & 0xff));
-        c.zig64_peddle_set_p(machine, @intCast(parts[4] & 0xff));
+        c.zag64_peddle_set_a(machine, @intCast(parts[1] & 0xff));
+        c.zag64_peddle_set_x(machine, @intCast(parts[2] & 0xff));
+        c.zag64_peddle_set_y(machine, @intCast(parts[3] & 0xff));
+        c.zag64_peddle_set_p(machine, @intCast(parts[4] & 0xff));
         return;
     }
     if (std.mem.startsWith(u8, body, "snapshot_")) {
@@ -479,7 +483,7 @@ fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const
     }
     if (std.mem.startsWith(u8, body, "expect_mem_u8_")) {
         const parts = try parseHookParts(body["expect_mem_u8_".len..], 3);
-        if (c.zig64_peddle_read(machine, parts[1]) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
+        if (c.zag64_peddle_read(machine, parts[1]) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
         return;
     }
     if (std.mem.startsWith(u8, body, "expect_mem_u16_")) {
@@ -490,7 +494,7 @@ fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const
     if (std.mem.startsWith(u8, body, "expect_stack_u8_")) {
         const parts = try parseHookParts(body["expect_stack_u8_".len..], 3);
         const addr: u16 = 0x0100 + @as(u16, @intCast((@as(u16, regs.sp) + 1 + parts[1]) & 0xff));
-        if (c.zig64_peddle_read(machine, addr) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
+        if (c.zag64_peddle_read(machine, addr) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
         return;
     }
     if (std.mem.eql(u8, body, "pass")) {
@@ -510,7 +514,7 @@ fn expectReg(text: []const u8, actual: anytype) !void {
     if (@as(u16, @intCast(actual)) != parts[1]) return error.Test6502Failure;
 }
 
-fn expectString(machine: *c.Zig64Peddle, text: []const u8, regs: c.Zig64PeddleRegs) !void {
+fn expectString(machine: *c.Zag64Peddle, text: []const u8, regs: c.Zag64PeddleRegs) !void {
     var it = std.mem.splitScalar(u8, text, '_');
     _ = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
     const expected_len = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
@@ -521,7 +525,7 @@ fn expectString(machine: *c.Zig64Peddle, text: []const u8, regs: c.Zig64PeddleRe
     const actual_ptr = read16(machine, TestStringPtr);
     for (0..expected_len) |offset| {
         const expected = try std.fmt.parseInt(u8, expected_hex[offset * 2 .. offset * 2 + 2], 16);
-        if (c.zig64_peddle_read(machine, actual_ptr +% @as(u16, @intCast(offset))) != expected) return error.Test6502Failure;
+        if (c.zag64_peddle_read(machine, actual_ptr +% @as(u16, @intCast(offset))) != expected) return error.Test6502Failure;
     }
 }
 
@@ -538,16 +542,16 @@ fn parseHookParts(text: []const u8, comptime count: usize) ![count]u16 {
     return out;
 }
 
-fn read16(machine: *c.Zig64Peddle, addr: u16) u16 {
-    return @as(u16, c.zig64_peddle_read(machine, addr)) | (@as(u16, c.zig64_peddle_read(machine, addr +% 1)) << 8);
+fn read16(machine: *c.Zag64Peddle, addr: u16) u16 {
+    return @as(u16, c.zag64_peddle_read(machine, addr)) | (@as(u16, c.zag64_peddle_read(machine, addr +% 1)) << 8);
 }
 
-fn readScreenText(allocator: std.mem.Allocator, machine: *c.Zig64Peddle) ![]u8 {
+fn readScreenText(allocator: std.mem.Allocator, machine: *c.Zag64Peddle) ![]u8 {
     var out = try allocator.alloc(u8, (40 + 1) * 25);
     var index: usize = 0;
     for (0..25) |row| {
         for (0..40) |col| {
-            out[index] = screenDecode(c.zig64_peddle_read(machine, ScreenStart + @as(u16, @intCast(row * 40 + col))));
+            out[index] = screenDecode(c.zag64_peddle_read(machine, ScreenStart + @as(u16, @intCast(row * 40 + col))));
             index += 1;
         }
         out[index] = '\n';

@@ -5,7 +5,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const exe = b.addExecutable(.{
-        .name = "zig64c",
+        .name = "zag64c",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
             .target = target,
@@ -16,7 +16,7 @@ pub fn build(b: *std.Build) void {
 
     const run_cmd = b.addRunArtifact(exe);
     if (b.args) |args| run_cmd.addArgs(args);
-    const run_step = b.step("run", "Run zig64c");
+    const run_step = b.step("run", "Run zag64c");
     run_step.dependOn(&run_cmd.step);
 
     const tests = b.addTest(.{
@@ -43,7 +43,7 @@ pub fn build(b: *std.Build) void {
     asm_step.dependOn(&asm_cmd.step);
 
     const emu_runner = b.addExecutable(.{
-        .name = "zig64_emu_tests",
+        .name = "zag64_emu_tests",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/emu_test_runner.zig"),
             .target = target,
@@ -54,7 +54,7 @@ pub fn build(b: *std.Build) void {
     emu_runner.root_module.addIncludePath(b.path("third_party/peddle/Peddle"));
     emu_runner.root_module.addCSourceFiles(.{
         .files = &.{
-            "third_party/peddle/zig64_peddle.cpp",
+            "third_party/peddle/zag64_peddle.cpp",
             "third_party/peddle/Peddle/Peddle.cpp",
             "third_party/peddle/Peddle/PeddleDebugger.cpp",
             "third_party/peddle/Peddle/PeddleDisassembler.cpp",

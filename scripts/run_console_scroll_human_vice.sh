@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
 
-ZIG="${ZIG64C_ZIG:-$TOOLING_DIR/bin/zig}"
-TASS64="${ZIG64C_64TASS:-$TOOLING_DIR/bin/64tass}"
-VICE_BIN="${VICE_BIN:-${ZIG64C_VICE_X64SC:-}}"
+ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
+TASS64="${ZAG64C_64TASS:-$TOOLING_DIR/bin/64tass}"
+VICE_BIN="${VICE_BIN:-${ZAG64C_VICE_X64SC:-}}"
 VICE_DEBUG="${VICE_DEBUG:-0}"
 BUILD_ONLY=0
 
@@ -15,7 +15,7 @@ usage() {
 Usage:
   scripts/run_console_scroll_human_vice.sh [--build-only]
 
-Builds examples/small/10_console_scroll_human.zig64 and launches it in interactive VICE.
+Builds examples/small/10_console_scroll_human.zag64 and launches it in interactive VICE.
 This version pauses about half a second between each printed line.
 USAGE
 }
@@ -68,13 +68,13 @@ VICE="$(resolve_vice)"
 if [[ ! -x "$ZIG" ]]; then echo "zig not executable: $ZIG" >&2; exit 1; fi
 if [[ ! -x "$TASS64" ]]; then echo "64tass not executable: $TASS64" >&2; exit 1; fi
 
-SRC="$ROOT_DIR/examples/small/10_console_scroll_human.zig64"
+SRC="$ROOT_DIR/examples/small/10_console_scroll_human.zag64"
 OUT="$ROOT_DIR/build/small/10_console_scroll_human.prg"
 mkdir -p "$(dirname "$OUT")" "$ROOT_DIR/logs"
 
-export ZIG64C_ZIG="$ZIG"
-export ZIG64C_64TASS="$TASS64"
-export ZIG64C_VICE_X64SC="$VICE"
+export ZAG64C_ZIG="$ZIG"
+export ZAG64C_64TASS="$TASS64"
+export ZAG64C_VICE_X64SC="$VICE"
 
 cd "$ROOT_DIR"
 "$ZIG" build run -- compile "$SRC" -o "$OUT"

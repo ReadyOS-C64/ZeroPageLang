@@ -143,7 +143,7 @@ pub fn extractInlineAsmBlocks(allocator: std.mem.Allocator, source: []const u8) 
             const close_index = findInlineAsmClose(source, content_start) orelse return error.UnterminatedInlineAsm;
             const content = trimAsmBlock(source[content_start..close_index]);
             try blocks.append(allocator, .{ .source = content, .line = block_start_line, .column = block_start_column });
-            const placeholder = try std.fmt.allocPrint(allocator, "zig64_inline_asm_{d}();", .{blocks.items.len - 1});
+            const placeholder = try std.fmt.allocPrint(allocator, "zag64_inline_asm_{d}();", .{blocks.items.len - 1});
             defer allocator.free(placeholder);
             try rewritten.appendSlice(allocator, placeholder);
             var preserve_lines = i;
@@ -243,31 +243,31 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
     return switch (err) {
         error.UnsupportedDefer => .{
             "unsupported feature: defer",
-            "Zig64 v0 does not support defer/errdefer; write explicit cleanup or keep control flow simple",
+            "Zag64 v0 does not support defer/errdefer; write explicit cleanup or keep control flow simple",
         },
         error.UnsupportedSwitch => .{
             "unsupported feature: switch",
-            "Zig64 v0 only supports if/else and while for control flow",
+            "Zag64 v0 only supports if/else and while for control flow",
         },
         error.UnsupportedFor => .{
             "unsupported feature: for",
-            "Zig64 v0 only supports while loops; use a u8 counter and while condition",
+            "Zag64 v0 only supports while loops; use a u8 counter and while condition",
         },
         error.UnsupportedU32 => .{
             "unsupported type: u32",
-            "Zig64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
+            "Zag64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
         },
         error.UnsupportedStringConcat => .{
             "unsupported string expression: ++",
-            "Zig64 string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
+            "Zag64 string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
         },
         error.UnsupportedStringSlice => .{
             "unsupported string type: slice",
-            "Zig64 strings are fixed 8-bit constants or fixed-capacity buffers; string slices are planned for a later runtime model",
+            "Zag64 strings are fixed 8-bit constants or fixed-capacity buffers; string slices are planned for a later runtime model",
         },
         error.UnsupportedStringSentinel => .{
             "unsupported string type: sentinel",
-            "Zig64 strings are length-counted PETSCII by default; use a future explicit sentinel API when C-style strings are needed",
+            "Zag64 strings are length-counted PETSCII by default; use a future explicit sentinel API when C-style strings are needed",
         },
         error.UnsupportedRuntimeString => .{
             "unsupported runtime string variable",
@@ -275,35 +275,35 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedStringEscape => .{
             "unsupported string escape",
-            "Zig64 8-bit strings currently support \\\\xNN, \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
+            "Zag64 8-bit strings currently support \\\\xNN, \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
         },
         error.UnsupportedUnicodeStringEscape => .{
             "unsupported string escape: unicode",
-            "Zig64 strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
+            "Zag64 strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
         },
         error.UnsupportedChainedComparison => .{
             "unsupported comparison expression: chained comparison",
-            "Zig64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
+            "Zag64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
         },
         error.UnsupportedArrayType => .{
             "unsupported array type",
-            "Zig64 arrays currently support fixed-size scalar element types only",
+            "Zag64 arrays currently support fixed-size scalar element types only",
         },
         error.UnsupportedArrayByValue => .{
             "unsupported array by-value use",
-            "Zig64 arrays are fixed storage for locals and module constants; params, returns, and by-value copies are deferred",
+            "Zag64 arrays are fixed storage for locals and module constants; params, returns, and by-value copies are deferred",
         },
         error.UnsupportedArrayLiteral => .{
             "unsupported array literal",
-            "Zig64 array literals require a fixed scalar destination type or [_]T literal with matching element count",
+            "Zag64 array literals require a fixed scalar destination type or [_]T literal with matching element count",
         },
         error.UnsupportedArraySize => .{
             "unsupported array size",
-            "Zig64 array v1 keeps each fixed array within one 6502 indexed-addressing page",
+            "Zag64 array v1 keeps each fixed array within one 6502 indexed-addressing page",
         },
         error.UnsupportedArrayRepeat => .{
             "unsupported array repetition",
-            "Zig64 fixed arrays do not yet support Zig's ** repetition syntax",
+            "Zag64 fixed arrays do not yet support Zig's ** repetition syntax",
         },
         else => null,
     };
@@ -1762,7 +1762,7 @@ fn validateArrayStorageSize(_: *Parser, ty: ast.ArrayType) ParseError!void {
 }
 
 fn inlineAsmPlaceholderIndex(name: []const u8) ?usize {
-    const prefix = "zig64_inline_asm_";
+    const prefix = "zag64_inline_asm_";
     if (!std.mem.startsWith(u8, name, prefix)) return null;
     if (name.len == prefix.len) return null;
     return std.fmt.parseInt(usize, name[prefix.len..], 10) catch null;
@@ -1786,8 +1786,8 @@ test "inline asm preparser extracts blocks and rewrites placeholders" {
     defer prepared.deinit(std.testing.allocator);
 
     try std.testing.expectEqual(@as(usize, 2), prepared.blocks.len);
-    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zig64_inline_asm_0();") != null);
-    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zig64_inline_asm_1();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zag64_inline_asm_0();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zag64_inline_asm_1();") != null);
     try std.testing.expect(std.mem.indexOf(u8, prepared.blocks[0].source, "sta $d020") != null);
     try std.testing.expectEqual(@as(usize, 3), prepared.blocks[0].line);
 }

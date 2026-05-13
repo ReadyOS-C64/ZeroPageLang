@@ -91,7 +91,7 @@ const Emitter = struct {
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
         try emitBasicStub(w);
-        try w.writeAll("\nzig64_console_ptr = $fb\nzig64_string_dst_ptr = $fb\nzig64_string_ptr = $fd\nzig64_string_src_ptr = $fd\nzig64_kernal_ptr = zig64_string_src_ptr\n* = $080d\n");
+        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         try self.emitFunction(main);
@@ -120,7 +120,7 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.print("{s}:\n", .{function.name});
         try self.emitStmtList(function.name, function.body);
-        if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zig64_test_exit:\n");
+        if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zag64_test_exit:\n");
         try w.writeAll("    rts\n\n");
     }
 
@@ -153,9 +153,9 @@ const Emitter = struct {
                 if (isWordType(binding.ty)) {
                     self.uses_math_tmp = true;
                     try self.emitExprToAX(function_name, add.value);
-                    try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                    try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
                     try w.print(
-                        "    lda {s}_{s}\n    clc\n    adc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        "    lda {s}_{s}\n    clc\n    adc zag64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zag64_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, add.name, function_name, add.name, function_name, add.name, function_name, add.name },
                     );
                 } else {
@@ -169,14 +169,14 @@ const Emitter = struct {
                 self.uses_math_tmp = true;
                 if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, sub.value);
-                    try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                    try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
                     try w.print(
-                        "    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        "    lda {s}_{s}\n    sec\n    sbc zag64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zag64_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, sub.name, function_name, sub.name, function_name, sub.name, function_name, sub.name },
                     );
                 } else {
                     try self.emitExprToA(function_name, sub.value);
-                    try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+                    try w.print("    sta zag64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zag64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
                 }
             },
             .mul_assign => |mul| {
@@ -312,7 +312,7 @@ const Emitter = struct {
         const save_p = analyzed.clobbers.flags or save_a or save_x or save_y;
         const w = &self.out.writer;
 
-        try w.print("    ; inline asm from Zig64 line {d}\n", .{block.source_line});
+        try w.print("    ; inline asm from Zag64 line {d}\n", .{block.source_line});
         if (save_p) try w.writeAll("    php\n");
         if (save_a) try w.writeAll("    pha\n");
         if (save_x) try w.writeAll("    txa\n    pha\n");
@@ -320,7 +320,7 @@ const Emitter = struct {
 
         for (analyzed.lines) |line| {
             switch (line) {
-                .label => |label| try w.print("zig64_asm_{d}_{s}:\n", .{ id, label }),
+                .label => |label| try w.print("zag64_asm_{d}_{s}:\n", .{ id, label }),
                 .instruction => |inst| try self.emitInlineAsmInstruction(function, analyzed, id, inst),
             }
         }
@@ -335,7 +335,7 @@ const Emitter = struct {
     fn emitInlineAsmInstruction(self: *Emitter, function: ast.Function, analyzed: inline_asm.AnalyzedBlock, id: usize, inst: inline_asm.Instruction) !void {
         const w = &self.out.writer;
         if (inst.operand.len != 0 and inline_asm.isLabelReference(analyzed, inst.operand)) {
-            try w.print("    {s} zig64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
+            try w.print("    {s} zag64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
         } else if (inst.operand.len != 0) {
             const operand = try self.rewriteInlineAsmOperand(function, inst.operand);
             defer self.allocator.free(operand);
@@ -355,7 +355,7 @@ const Emitter = struct {
             .expect_equal_u16 => |expect| try self.emitExprToAX(function_name, expect.actual),
             .expect_string => |expect| {
                 const source = try self.resolveStringSource(function_name, expect.actual);
-                try self.emitLoadStringSourcePointer("zig64_string_ptr", source);
+                try self.emitLoadStringSourcePointer("zag64_string_ptr", source);
                 try self.emitStringSourceLenToA(source);
             },
             else => {},
@@ -365,26 +365,26 @@ const Emitter = struct {
 
     fn test6502Label(self: *Emitter, call: ast.Test6502Call) ![]const u8 {
         return switch (call) {
-            .mark => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_mark_{x:0>4}", .{id}),
-            .prime_regs => |prime| std.fmt.allocPrint(self.allocator, "zig64_test6502_prime_regs_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}", .{ prime.id, prime.a, prime.x, prime.y, prime.p }),
-            .hit => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_hit_{x:0>4}", .{id}),
-            .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .snapshot => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_snapshot_{x:0>4}", .{id}),
-            .expect_equal_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_i8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_i8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_bool => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_u16 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .mark => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_mark_{x:0>4}", .{id}),
+            .prime_regs => |prime| std.fmt.allocPrint(self.allocator, "zag64_test6502_prime_regs_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}", .{ prime.id, prime.a, prime.x, prime.y, prime.p }),
+            .hit => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_hit_{x:0>4}", .{id}),
+            .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .snapshot => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_snapshot_{x:0>4}", .{id}),
+            .expect_equal_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_i8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_i8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_bool => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             .expect_string => |expect| try self.test6502StringLabel(expect),
-            .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_y => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_y_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_sp => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_sp_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_p => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_p_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.mask, expect.expected }),
-            .expect_mem_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_mem_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
-            .expect_mem_u16 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_mem_u16_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
-            .expect_stack_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_stack_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.offset, expect.expected }),
-            .pass => std.fmt.allocPrint(self.allocator, "zig64_test6502_pass", .{}),
-            .fail => |code| std.fmt.allocPrint(self.allocator, "zig64_test6502_fail_{x:0>4}", .{code}),
+            .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_y => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_y_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_sp => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_sp_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_p => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_p_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.mask, expect.expected }),
+            .expect_mem_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_mem_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
+            .expect_mem_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_mem_u16_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
+            .expect_stack_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_stack_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.offset, expect.expected }),
+            .pass => std.fmt.allocPrint(self.allocator, "zag64_test6502_pass", .{}),
+            .fail => |code| std.fmt.allocPrint(self.allocator, "zag64_test6502_fail_{x:0>4}", .{code}),
         };
     }
 
@@ -396,7 +396,7 @@ const Emitter = struct {
             _ = try std.fmt.bufPrint(&buf, "{x:0>2}", .{byte});
             try hex.appendSlice(self.allocator, &buf);
         }
-        return std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_string_{x:0>4}_{x:0>4}_{s}", .{ expect.id, expect.expected.len, hex.items });
+        return std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_string_{x:0>4}_{x:0>4}_{s}", .{ expect.id, expect.expected.len, hex.items });
     }
 
     fn ensureTest6502Hook(self: *Emitter, label: []const u8) ![]const u8 {
@@ -692,9 +692,9 @@ const Emitter = struct {
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
         try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
-        try self.out.writer.writeAll("    sta zig64_mul_lhs\n    stx zig64_mul_lhs+1\n");
+        try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
         try self.emitExprToAX(function_name, assign.value);
-        try self.out.writer.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n    jsr zig64_mul16\n");
+        try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
         self.uses_multiply = true;
         try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
     }
@@ -743,7 +743,7 @@ const Emitter = struct {
         try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
         self.uses_shift = true;
         try self.emitExprToA(function_name, assign.value);
-        try self.out.writer.writeAll("    sta zig64_shift_count\n");
+        try self.out.writer.writeAll("    sta zag64_shift_count\n");
         try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
         try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
         try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
@@ -811,14 +811,14 @@ const Emitter = struct {
         try self.validateArrayIndexLiteral(array_ref.ty, index);
         if (isWordType(elem_ty)) {
             self.uses_math_tmp = true;
-            try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
         } else {
             try self.out.writer.writeAll("    pha\n");
         }
         const offset = arrayOffsetLiteral(array_ref.ty, index);
         if (offset) |literal_offset| {
             if (isWordType(elem_ty)) {
-                try self.out.writer.print("    lda zig64_math_tmp\n    sta {s}+{d}\n    lda zig64_math_tmp+1\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset, array_ref.label, literal_offset + 1 });
+                try self.out.writer.print("    lda zag64_math_tmp\n    sta {s}+{d}\n    lda zag64_math_tmp+1\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset, array_ref.label, literal_offset + 1 });
             } else {
                 try self.out.writer.print("    pla\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset });
             }
@@ -826,7 +826,7 @@ const Emitter = struct {
         }
         try self.emitExprToA(function_name, index);
         if (isWordType(elem_ty)) {
-            try self.out.writer.print("    asl\n    tay\n    lda zig64_math_tmp\n    sta {s},y\n    iny\n    lda zig64_math_tmp+1\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
+            try self.out.writer.print("    asl\n    tay\n    lda zag64_math_tmp\n    sta {s},y\n    iny\n    lda zag64_math_tmp+1\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
         } else {
             try self.out.writer.print("    tay\n    pla\n    sta {s},y\n", .{array_ref.label});
         }
@@ -840,7 +840,7 @@ const Emitter = struct {
             }
         }
         if (self.program.findArray(name)) |constant| {
-            const label = try std.fmt.allocPrint(self.allocator, "zig64_arr_{s}", .{constant.name});
+            const label = try std.fmt.allocPrint(self.allocator, "zag64_arr_{s}", .{constant.name});
             return .{ .ty = constant.ty, .mutable = false, .label = label, .label_owned = true };
         }
         return error.UnknownVariable;
@@ -961,10 +961,10 @@ const Emitter = struct {
         try self.emitExprToA(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n");
         try self.emitExprToA(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zig64_math_tmp\n    pla\n");
+        try self.out.writer.writeAll("    sta zag64_math_tmp\n    pla\n");
         switch (op) {
-            .add => try self.out.writer.writeAll("    clc\n    adc zig64_math_tmp\n"),
-            .sub => try self.out.writer.writeAll("    sec\n    sbc zig64_math_tmp\n"),
+            .add => try self.out.writer.writeAll("    clc\n    adc zag64_math_tmp\n"),
+            .sub => try self.out.writer.writeAll("    sec\n    sbc zag64_math_tmp\n"),
         }
     }
 
@@ -972,13 +972,13 @@ const Emitter = struct {
         const w = &self.out.writer;
         self.uses_multiply = true;
         try self.emitExprToAX(function_name, assign.value);
-        try w.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n");
+        try w.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n");
         if (isWordType(binding.ty)) {
-            try w.print("    lda {s}_{s}\n    sta zig64_mul_lhs\n    lda {s}_{s}+1\n    sta zig64_mul_lhs+1\n", .{ function_name, assign.name, function_name, assign.name });
+            try w.print("    lda {s}_{s}\n    sta zag64_mul_lhs\n    lda {s}_{s}+1\n    sta zag64_mul_lhs+1\n", .{ function_name, assign.name, function_name, assign.name });
         } else {
-            try w.print("    lda {s}_{s}\n    sta zig64_mul_lhs\n    lda #0\n    sta zig64_mul_lhs+1\n", .{ function_name, assign.name });
+            try w.print("    lda {s}_{s}\n    sta zag64_mul_lhs\n    lda #0\n    sta zag64_mul_lhs+1\n", .{ function_name, assign.name });
         }
-        try w.writeAll("    jsr zig64_mul16\n");
+        try w.writeAll("    jsr zag64_mul16\n");
     }
 
     fn emitMulToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
@@ -987,7 +987,7 @@ const Emitter = struct {
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n    pla\n    sta zig64_mul_lhs+1\n    pla\n    sta zig64_mul_lhs\n    jsr zig64_mul16\n");
+        try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    pla\n    sta zag64_mul_lhs+1\n    pla\n    sta zag64_mul_lhs\n    jsr zag64_mul16\n");
     }
 
     fn emitBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: BitwiseOp) !void {
@@ -997,7 +997,7 @@ const Emitter = struct {
         try self.validateBitwiseTypes(binding.ty, try self.exprType(function_name, assign.value));
         self.uses_math_tmp = true;
         try self.emitExprToAX(function_name, assign.value);
-        try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
         if (isWordType(binding.ty)) {
             try w.print("    lda {s}_{s}\n", .{ function_name, assign.name });
             try self.emitBitwiseAccumulatorWithTmp(op, false);
@@ -1018,7 +1018,7 @@ const Emitter = struct {
         try self.validateShiftTypes(binding.ty, try self.exprType(function_name, assign.value), assign.value);
         self.uses_shift = true;
         try self.emitExprToA(function_name, assign.value);
-        try w.writeAll("    sta zig64_shift_count\n");
+        try w.writeAll("    sta zag64_shift_count\n");
         if (isWordType(binding.ty)) {
             try w.print("    lda {s}_{s}\n    ldx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
         } else {
@@ -1038,7 +1038,7 @@ const Emitter = struct {
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
         try self.emitBitwiseAccumulatorWithTmp(op, false);
         try self.out.writer.writeAll("    pha\n    txa\n");
         try self.emitBitwiseAccumulatorWithTmp(op, true);
@@ -1062,16 +1062,16 @@ const Emitter = struct {
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToA(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zig64_shift_count\n    pla\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zag64_shift_count\n    pla\n    tax\n    pla\n");
         try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
     }
 
     fn emitBitwiseAccumulatorWithTmp(self: *Emitter, op: BitwiseOp, high: bool) !void {
         const suffix = if (high) "+1" else "";
         switch (op) {
-            .bit_and => try self.out.writer.print("    and zig64_math_tmp{s}\n", .{suffix}),
-            .bit_or => try self.out.writer.print("    ora zig64_math_tmp{s}\n", .{suffix}),
-            .bit_xor => try self.out.writer.print("    eor zig64_math_tmp{s}\n", .{suffix}),
+            .bit_and => try self.out.writer.print("    and zag64_math_tmp{s}\n", .{suffix}),
+            .bit_or => try self.out.writer.print("    ora zag64_math_tmp{s}\n", .{suffix}),
+            .bit_xor => try self.out.writer.print("    eor zag64_math_tmp{s}\n", .{suffix}),
         }
     }
 
@@ -1086,7 +1086,7 @@ const Emitter = struct {
             try self.emitExprToA(function_name, binary.lhs.*);
             try w.writeAll("    pha\n");
             try self.emitExprToA(function_name, binary.rhs.*);
-            try w.writeAll("    sta zig64_math_tmp\n    pla\n    cmp zig64_math_tmp\n");
+            try w.writeAll("    sta zag64_math_tmp\n    pla\n    cmp zag64_math_tmp\n");
         }
         switch (op) {
             .eq => try w.print("    beq cmp_{d}_true\n", .{id}),
@@ -1151,15 +1151,15 @@ const Emitter = struct {
                 try self.emitExprToAX(function_name, add.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, add.rhs.*);
-                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+                try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    clc
-                    \\    adc zig64_math_tmp
-                    \\    sta zig64_math_tmp
+                    \\    adc zag64_math_tmp
+                    \\    sta zag64_math_tmp
                     \\    txa
-                    \\    adc zig64_math_tmp+1
+                    \\    adc zag64_math_tmp+1
                     \\    tax
-                    \\    lda zig64_math_tmp
+                    \\    lda zag64_math_tmp
                     \\
                 );
             },
@@ -1174,15 +1174,15 @@ const Emitter = struct {
                 try self.emitExprToAX(function_name, sub.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, sub.rhs.*);
-                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+                try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    sec
-                    \\    sbc zig64_math_tmp
-                    \\    sta zig64_math_tmp
+                    \\    sbc zag64_math_tmp
+                    \\    sta zag64_math_tmp
                     \\    txa
-                    \\    sbc zig64_math_tmp+1
+                    \\    sbc zag64_math_tmp+1
                     \\    tax
-                    \\    lda zig64_math_tmp
+                    \\    lda zag64_math_tmp
                     \\
                 );
             },
@@ -1289,17 +1289,17 @@ const Emitter = struct {
             const param = callee.params[index];
             if (isWordType(param.ty)) {
                 try self.emitExprToAX(function_name, arg);
-                try w.print("    sta zig64_call_arg_{d}\n    stx zig64_call_arg_{d}+1\n", .{ base + index, base + index });
+                try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
             } else {
                 try self.emitExprToA(function_name, arg);
-                try w.print("    sta zig64_call_arg_{d}\n", .{base + index});
+                try w.print("    sta zag64_call_arg_{d}\n", .{base + index});
             }
         }
         for (callee.params, 0..) |param, index| {
             if (isWordType(param.ty)) {
-                try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n    lda zig64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
+                try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n    lda zag64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
             } else {
-                try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
+                try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
             }
         }
         try w.print("    jsr {s}\n", .{target_label});
@@ -1374,10 +1374,10 @@ const Emitter = struct {
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
         const id = self.nextLabel();
         try self.out.writer.print(
-            "    cpx zig64_math_tmp+1\n    bne cmp_word_{d}_done\n    cmp zig64_math_tmp\ncmp_word_{d}_done:\n",
+            "    cpx zag64_math_tmp+1\n    bne cmp_word_{d}_done\n    cmp zag64_math_tmp\ncmp_word_{d}_done:\n",
             .{ id, id },
         );
     }
@@ -1779,7 +1779,7 @@ const Emitter = struct {
     fn emitConsolePuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_console = true;
         const source = try self.resolveStringSource(function_name, value);
-        try self.emitLoadStringSourcePointer("zig64_string_ptr", source);
+        try self.emitLoadStringSourcePointer("zag64_string_ptr", source);
         try self.emitStringSourceLenToA(source);
         try self.out.writer.writeAll("    jsr consolePutString\n");
     }
@@ -1802,7 +1802,7 @@ const Emitter = struct {
     fn emitKernalPuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_kernal_string = true;
         const source = try self.resolveStringSource(function_name, value);
-        try self.emitLoadStringSourcePointer("zig64_kernal_ptr", source);
+        try self.emitLoadStringSourcePointer("zag64_kernal_ptr", source);
         try self.emitStringSourceLenToA(source);
         try self.out.writer.writeAll("    jsr kernalPutString\n");
     }
@@ -1812,7 +1812,7 @@ const Emitter = struct {
         try self.emitStringSourceLenToA(source);
         switch (source) {
             .constant => |constant| try self.out.writer.print(
-                "    ldx #<zig64_str_{s}\n    ldy #>zig64_str_{s}\n    jsr $ffbd\n",
+                "    ldx #<zag64_str_{s}\n    ldy #>zag64_str_{s}\n    jsr $ffbd\n",
                 .{ constant.name, constant.name },
             ),
             .buffer => |buffer| try self.out.writer.print(
@@ -1846,15 +1846,15 @@ const Emitter = struct {
 
     fn emitAppendStringSource(self: *Emitter, buffer: StringBufferRef, source: StringSource) !void {
         self.uses_string_runtime = true;
-        try self.emitLoadStringSourcePointer("zig64_string_src_ptr", source);
+        try self.emitLoadStringSourcePointer("zag64_string_src_ptr", source);
         try self.out.writer.print(
-            "    lda #<{s}_{s}_data\n    sta zig64_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zig64_string_dst_ptr+1\n",
+            "    lda #<{s}_{s}_data\n    sta zag64_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zag64_string_dst_ptr+1\n",
             .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
         );
         try self.emitStringSourceLenToA(source);
-        try self.out.writer.writeAll("    sta zig64_string_src_len\n");
+        try self.out.writer.writeAll("    sta zag64_string_src_len\n");
         try self.out.writer.print(
-            "    lda {s}_{s}_len\n    sta zig64_string_dst_len\n    lda #{d}\n    sta zig64_string_dst_cap\n    jsr stringAppend\n    lda zig64_string_dst_len\n    sta {s}_{s}_len\n",
+            "    lda {s}_{s}_len\n    sta zag64_string_dst_len\n    lda #{d}\n    sta zag64_string_dst_cap\n    jsr stringAppend\n    lda zag64_string_dst_len\n    sta {s}_{s}_len\n",
             .{ buffer.function_name, buffer.name, buffer.capacity, buffer.function_name, buffer.name },
         );
     }
@@ -1862,7 +1862,7 @@ const Emitter = struct {
     fn emitLoadStringSourcePointer(self: *Emitter, pointer_name: []const u8, source: StringSource) !void {
         switch (source) {
             .constant => |constant| try self.out.writer.print(
-                "    lda #<zig64_str_{s}\n    sta {s}\n    lda #>zig64_str_{s}\n    sta {s}+1\n",
+                "    lda #<zag64_str_{s}\n    sta {s}\n    lda #>zag64_str_{s}\n    sta {s}+1\n",
                 .{ constant.name, pointer_name, constant.name, pointer_name },
             ),
             .buffer => |buffer| try self.out.writer.print(
@@ -1988,9 +1988,9 @@ const Emitter = struct {
                 else => {
                     self.uses_screen_tmp = true;
                     try self.emitExprToA(function_name, put.ch);
-                    try w.writeAll("    sta zig64_screen_tmp\n");
+                    try w.writeAll("    sta zag64_screen_tmp\n");
                     try self.emitValueToX(function_name, value);
-                    try w.writeAll("    lda zig64_screen_tmp\n");
+                    try w.writeAll("    lda zag64_screen_tmp\n");
                     try w.print("    sta ${x:0>4},x\n", .{screenAddress(0, y)});
                     try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(0, y)});
                 },
@@ -1998,9 +1998,9 @@ const Emitter = struct {
             .base_plus => |base_plus| {
                 self.uses_screen_tmp = true;
                 try self.emitExprToA(function_name, put.ch);
-                try w.writeAll("    sta zig64_screen_tmp\n");
+                try w.writeAll("    sta zag64_screen_tmp\n");
                 try self.emitValueToX(function_name, base_plus.offset);
-                try w.writeAll("    lda zig64_screen_tmp\n");
+                try w.writeAll("    lda zag64_screen_tmp\n");
                 try w.print("    sta ${x:0>4},x\n", .{screenAddress(base_plus.base, y)});
                 try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(base_plus.base, y)});
             },
@@ -2047,10 +2047,10 @@ const Emitter = struct {
 
     fn emitHexByteAt(self: *Emitter, screen_start: u16) !void {
         const w = &self.out.writer;
-        try w.writeAll("    sta zig64_hex_tmp\n");
+        try w.writeAll("    sta zag64_hex_tmp\n");
         try w.writeAll("    lsr\n    lsr\n    lsr\n    lsr\n    jsr hexNibbleToScreen\n");
         try w.print("    sta ${x:0>4}\n", .{screen_start});
-        try w.writeAll("    lda zig64_hex_tmp\n    jsr hexNibbleToScreen\n");
+        try w.writeAll("    lda zag64_hex_tmp\n    jsr hexNibbleToScreen\n");
         try w.print("    sta ${x:0>4}\n", .{screen_start + 1});
         try w.print("    lda #7\n    sta ${x:0>4}\n    sta ${x:0>4}\n", .{ colorAddressFromScreen(screen_start), colorAddressFromScreen(screen_start + 1) });
     }
@@ -2082,30 +2082,30 @@ const Emitter = struct {
             \\consoleClear:
             \\    jsr clearScreen
             \\    lda #0
-            \\    sta zig64_console_x
-            \\    sta zig64_console_y
+            \\    sta zag64_console_x
+            \\    sta zag64_console_y
             \\    rts
             \\
             \\consolePutChar:
-            \\    sta zig64_console_char_tmp
-            \\    ldy zig64_console_y
+            \\    sta zag64_console_char_tmp
+            \\    ldy zag64_console_y
             \\    lda consoleScreenRowLo,y
-            \\    sta zig64_console_ptr
+            \\    sta zag64_console_ptr
             \\    lda consoleScreenRowHi,y
-            \\    sta zig64_console_ptr+1
-            \\    ldy zig64_console_x
-            \\    lda zig64_console_char_tmp
-            \\    sta (zig64_console_ptr),y
-            \\    ldy zig64_console_y
+            \\    sta zag64_console_ptr+1
+            \\    ldy zag64_console_x
+            \\    lda zag64_console_char_tmp
+            \\    sta (zag64_console_ptr),y
+            \\    ldy zag64_console_y
             \\    lda consoleColorRowLo,y
-            \\    sta zig64_console_ptr
+            \\    sta zag64_console_ptr
             \\    lda consoleColorRowHi,y
-            \\    sta zig64_console_ptr+1
-            \\    ldy zig64_console_x
+            \\    sta zag64_console_ptr+1
+            \\    ldy zag64_console_x
             \\    lda #1
-            \\    sta (zig64_console_ptr),y
-            \\    inc zig64_console_x
-            \\    lda zig64_console_x
+            \\    sta (zag64_console_ptr),y
+            \\    inc zag64_console_x
+            \\    lda zag64_console_x
             \\    cmp #40
             \\    bcc consolePutCharDone
             \\    jsr consoleNewline
@@ -2114,27 +2114,27 @@ const Emitter = struct {
             \\
             \\consoleNewline:
             \\    lda #0
-            \\    sta zig64_console_x
-            \\    inc zig64_console_y
-            \\    lda zig64_console_y
+            \\    sta zag64_console_x
+            \\    inc zag64_console_y
+            \\    lda zag64_console_y
             \\    cmp #25
             \\    bcc consoleNewlineDone
             \\    lda #24
-            \\    sta zig64_console_y
+            \\    sta zag64_console_y
             \\    jsr consoleScroll
             \\consoleNewlineDone:
             \\    rts
             \\
             \\consolePutString:
-            \\    sta zig64_console_string_len
+            \\    sta zag64_console_string_len
             \\    lda #0
-            \\    sta zig64_console_string_index
+            \\    sta zag64_console_string_index
             \\consolePutStringLoop:
-            \\    lda zig64_console_string_index
-            \\    cmp zig64_console_string_len
+            \\    lda zag64_console_string_index
+            \\    cmp zag64_console_string_len
             \\    beq consolePutStringDone
             \\    tay
-            \\    lda (zig64_string_ptr),y
+            \\    lda (zag64_string_ptr),y
             \\    cmp #10
             \\    beq consolePutStringNewline
             \\    cmp #13
@@ -2145,7 +2145,7 @@ const Emitter = struct {
             \\consolePutStringNewline:
             \\    jsr consoleNewline
             \\consolePutStringNext:
-            \\    inc zig64_console_string_index
+            \\    inc zag64_console_string_index
             \\    jmp consolePutStringLoop
             \\consolePutStringDone:
             \\    rts
@@ -2211,14 +2211,14 @@ const Emitter = struct {
             \\    rts
             \\
             \\consolePutHexByte:
-            \\    sta zig64_hex_tmp
+            \\    sta zag64_hex_tmp
             \\    lsr
             \\    lsr
             \\    lsr
             \\    lsr
             \\    jsr hexNibbleToScreen
             \\    jsr consolePutChar
-            \\    lda zig64_hex_tmp
+            \\    lda zag64_hex_tmp
             \\    jsr hexNibbleToScreen
             \\    jsr consolePutChar
             \\    rts
@@ -2238,17 +2238,17 @@ const Emitter = struct {
     fn emitKernalStringRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\kernalPutString:
-            \\    sta zig64_kernal_string_len
+            \\    sta zag64_kernal_string_len
             \\    lda #0
-            \\    sta zig64_kernal_string_index
+            \\    sta zag64_kernal_string_index
             \\kernalPutStringLoop:
-            \\    lda zig64_kernal_string_index
-            \\    cmp zig64_kernal_string_len
+            \\    lda zag64_kernal_string_index
+            \\    cmp zag64_kernal_string_len
             \\    beq kernalPutStringDone
             \\    tay
-            \\    lda (zig64_kernal_ptr),y
+            \\    lda (zag64_kernal_ptr),y
             \\    jsr $ffd2
-            \\    inc zig64_kernal_string_index
+            \\    inc zag64_kernal_string_index
             \\    jmp kernalPutStringLoop
             \\kernalPutStringDone:
             \\    rts
@@ -2263,12 +2263,12 @@ const Emitter = struct {
             \\    jsr $ffe4
             \\    cmp #0
             \\    beq keyboardWaitPetsciiDown
-            \\    sta zig64_keyboard_key
+            \\    sta zag64_keyboard_key
             \\keyboardWaitPetsciiUp:
             \\    jsr $ffe4
             \\    cmp #0
             \\    bne keyboardWaitPetsciiUp
-            \\    lda zig64_keyboard_key
+            \\    lda zag64_keyboard_key
             \\    rts
             \\
         );
@@ -2278,20 +2278,20 @@ const Emitter = struct {
         try self.out.writer.writeAll(
             \\stringAppend:
             \\    lda #0
-            \\    sta zig64_string_index
+            \\    sta zag64_string_index
             \\stringAppendLoop:
-            \\    lda zig64_string_index
-            \\    cmp zig64_string_src_len
+            \\    lda zag64_string_index
+            \\    cmp zag64_string_src_len
             \\    beq stringAppendDone
-            \\    lda zig64_string_dst_len
-            \\    cmp zig64_string_dst_cap
+            \\    lda zag64_string_dst_len
+            \\    cmp zag64_string_dst_cap
             \\    beq stringAppendDone
-            \\    ldy zig64_string_index
-            \\    lda (zig64_string_src_ptr),y
-            \\    ldy zig64_string_dst_len
-            \\    sta (zig64_string_dst_ptr),y
-            \\    inc zig64_string_index
-            \\    inc zig64_string_dst_len
+            \\    ldy zag64_string_index
+            \\    lda (zag64_string_src_ptr),y
+            \\    ldy zag64_string_dst_len
+            \\    sta (zag64_string_dst_ptr),y
+            \\    inc zag64_string_index
+            \\    inc zag64_string_dst_len
             \\    jmp stringAppendLoop
             \\stringAppendDone:
             \\    rts
@@ -2318,31 +2318,31 @@ const Emitter = struct {
 
     fn emitMultiplyRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
-            \\zig64_mul16:
+            \\zag64_mul16:
             \\    lda #0
-            \\    sta zig64_mul_result
-            \\    sta zig64_mul_result+1
+            \\    sta zag64_mul_result
+            \\    sta zag64_mul_result+1
             \\    ldx #16
-            \\zig64_mul16_loop:
-            \\    lda zig64_mul_rhs
+            \\zag64_mul16_loop:
+            \\    lda zag64_mul_rhs
             \\    and #1
-            \\    beq zig64_mul16_skip_add
-            \\    lda zig64_mul_result
+            \\    beq zag64_mul16_skip_add
+            \\    lda zag64_mul_result
             \\    clc
-            \\    adc zig64_mul_lhs
-            \\    sta zig64_mul_result
-            \\    lda zig64_mul_result+1
-            \\    adc zig64_mul_lhs+1
-            \\    sta zig64_mul_result+1
-            \\zig64_mul16_skip_add:
-            \\    asl zig64_mul_lhs
-            \\    rol zig64_mul_lhs+1
-            \\    lsr zig64_mul_rhs+1
-            \\    ror zig64_mul_rhs
+            \\    adc zag64_mul_lhs
+            \\    sta zag64_mul_result
+            \\    lda zag64_mul_result+1
+            \\    adc zag64_mul_lhs+1
+            \\    sta zag64_mul_result+1
+            \\zag64_mul16_skip_add:
+            \\    asl zag64_mul_lhs
+            \\    rol zag64_mul_lhs+1
+            \\    lsr zag64_mul_rhs+1
+            \\    ror zag64_mul_rhs
             \\    dex
-            \\    bne zig64_mul16_loop
-            \\    lda zig64_mul_result
-            \\    ldx zig64_mul_result+1
+            \\    bne zag64_mul16_loop
+            \\    lda zag64_mul_result
+            \\    ldx zag64_mul_result+1
             \\    rts
             \\
         );
@@ -2350,34 +2350,34 @@ const Emitter = struct {
 
     fn emitShiftRoutines(self: *Emitter) !void {
         try self.out.writer.writeAll(
-            \\zig64_shl16:
-            \\    sta zig64_shift_value
-            \\    stx zig64_shift_value+1
-            \\    lda zig64_shift_count
-            \\    beq zig64_shl16_done
-            \\zig64_shl16_loop:
-            \\    asl zig64_shift_value
-            \\    rol zig64_shift_value+1
-            \\    dec zig64_shift_count
-            \\    bne zig64_shl16_loop
-            \\zig64_shl16_done:
-            \\    lda zig64_shift_value
-            \\    ldx zig64_shift_value+1
+            \\zag64_shl16:
+            \\    sta zag64_shift_value
+            \\    stx zag64_shift_value+1
+            \\    lda zag64_shift_count
+            \\    beq zag64_shl16_done
+            \\zag64_shl16_loop:
+            \\    asl zag64_shift_value
+            \\    rol zag64_shift_value+1
+            \\    dec zag64_shift_count
+            \\    bne zag64_shl16_loop
+            \\zag64_shl16_done:
+            \\    lda zag64_shift_value
+            \\    ldx zag64_shift_value+1
             \\    rts
             \\
-            \\zig64_shr16:
-            \\    sta zig64_shift_value
-            \\    stx zig64_shift_value+1
-            \\    lda zig64_shift_count
-            \\    beq zig64_shr16_done
-            \\zig64_shr16_loop:
-            \\    lsr zig64_shift_value+1
-            \\    ror zig64_shift_value
-            \\    dec zig64_shift_count
-            \\    bne zig64_shr16_loop
-            \\zig64_shr16_done:
-            \\    lda zig64_shift_value
-            \\    ldx zig64_shift_value+1
+            \\zag64_shr16:
+            \\    sta zag64_shift_value
+            \\    stx zag64_shift_value+1
+            \\    lda zag64_shift_count
+            \\    beq zag64_shr16_done
+            \\zag64_shr16_loop:
+            \\    lsr zag64_shift_value+1
+            \\    ror zag64_shift_value
+            \\    dec zag64_shift_count
+            \\    bne zag64_shr16_loop
+            \\zag64_shr16_done:
+            \\    lda zag64_shift_value
+            \\    ldx zag64_shift_value+1
             \\    rts
             \\
         );
@@ -2386,14 +2386,14 @@ const Emitter = struct {
     fn emitSleepRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\sleepTicks:
-            \\    sta zig64_sleep_count
+            \\    sta zag64_sleep_count
             \\    beq sleepTicksDone
             \\sleepTicksOuter:
             \\    lda $dc04
             \\sleepTicksWait:
             \\    cmp $dc04
             \\    beq sleepTicksWait
-            \\    dec zig64_sleep_count
+            \\    dec zag64_sleep_count
             \\    bne sleepTicksOuter
             \\sleepTicksDone:
             \\    rts
@@ -2404,7 +2404,7 @@ const Emitter = struct {
     fn emitSleepFramesRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\sleepFrames:
-            \\    sta zig64_sleep_count
+            \\    sta zag64_sleep_count
             \\    beq sleepFramesDone
             \\sleepFramesOuter:
             \\    lda #0
@@ -2414,7 +2414,7 @@ const Emitter = struct {
             \\sleepFramesWaitZero:
             \\    lda $d012
             \\    bne sleepFramesWaitZero
-            \\    dec zig64_sleep_count
+            \\    dec zag64_sleep_count
             \\    bne sleepFramesOuter
             \\sleepFramesDone:
             \\    rts
@@ -2424,18 +2424,18 @@ const Emitter = struct {
 
     fn emitVarSlots(self: *Emitter) !void {
         try self.out.writer.writeAll("\n; static locals and params\n");
-        if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .word 0\n");
-        if (self.uses_multiply) try self.out.writer.writeAll("zig64_mul_lhs:\n    .word 0\nzig64_mul_rhs:\n    .word 0\nzig64_mul_result:\n    .word 0\n");
-        if (self.uses_shift) try self.out.writer.writeAll("zig64_shift_value:\n    .word 0\nzig64_shift_count:\n    .byte 0\n");
-        if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
-        if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
-        if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
-        if (self.uses_keyboard_wait) try self.out.writer.writeAll("zig64_keyboard_key:\n    .byte 0\n");
-        if (self.uses_string_runtime) try self.out.writer.writeAll("zig64_string_src_len:\n    .byte 0\nzig64_string_dst_len:\n    .byte 0\nzig64_string_dst_cap:\n    .byte 0\nzig64_string_index:\n    .byte 0\n");
-        if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
-        if (self.uses_screen_tmp) try self.out.writer.writeAll("zig64_screen_tmp:\n    .byte 0\n");
+        if (self.uses_math_tmp) try self.out.writer.writeAll("zag64_math_tmp:\n    .word 0\n");
+        if (self.uses_multiply) try self.out.writer.writeAll("zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
+        if (self.uses_shift) try self.out.writer.writeAll("zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
+        if (self.uses_hex) try self.out.writer.writeAll("zag64_hex_tmp:\n    .byte 0\n");
+        if (self.uses_console) try self.out.writer.writeAll("zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
+        if (self.uses_kernal_string) try self.out.writer.writeAll("zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
+        if (self.uses_keyboard_wait) try self.out.writer.writeAll("zag64_keyboard_key:\n    .byte 0\n");
+        if (self.uses_string_runtime) try self.out.writer.writeAll("zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
+        if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
+        if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
         for (0..self.max_call_arg_temps) |index| {
-            try self.out.writer.print("zig64_call_arg_{d}:\n    .word 0\n", .{index});
+            try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
         }
         for (self.program.functions) |function| {
             for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
@@ -2447,7 +2447,7 @@ const Emitter = struct {
         if (self.program.string_constants.len == 0) return;
         try self.out.writer.writeAll("\n; PETSCII string constants\n");
         for (self.program.string_constants) |constant| {
-            try self.out.writer.print("zig64_str_{s}:\n", .{constant.name});
+            try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
             if (constant.bytes.len == 0) continue;
             try self.out.writer.writeAll("    .byte ");
             for (constant.bytes, 0..) |byte, i| {
@@ -2463,7 +2463,7 @@ const Emitter = struct {
         try self.out.writer.writeAll("\n; fixed array constants\n");
         for (self.program.array_constants) |constant| {
             try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
-            try self.out.writer.print("zig64_arr_{s}:\n", .{constant.name});
+            try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
             try self.emitArrayData(constant.ty, constant.values);
         }
     }
@@ -2715,7 +2715,7 @@ const Emitter = struct {
 
 fn emitBasicStub(writer: anytype) !void {
     try writer.writeAll(
-        \\; generated by zig64c
+        \\; generated by zag64c
         \\* = $0801
         \\    .word basic_next
         \\    .word 10
@@ -2789,8 +2789,8 @@ fn exprIntLiteral(expr: ast.Expr) ?u16 {
 
 fn shiftRoutineName(op: anytype) []const u8 {
     return switch (op) {
-        .shl => "zig64_shl16",
-        .shr => "zig64_shr16",
+        .shl => "zag64_shl16",
+        .shr => "zag64_shr16",
     };
 }
 
@@ -2849,7 +2849,7 @@ test "emits parsed text program with calls branch and loop" {
         \\}
         \\export fn main() void {
         \\    c64.screen.clear();
-        \\    c64.screen.putsAt(3, 2, "ZIG64 TEXT DEMO");
+        \\    c64.screen.putsAt(3, 2, "ZAG64 TEXT DEMO");
         \\    drawFrame();
         \\    drawStatus();
         \\}
@@ -2937,7 +2937,7 @@ test "emits PETSCII string constants and length-counted console and KERNAL calls
 
     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_greeting:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $48,$45,$4c,$4c,$4f") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "$00") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr consolePutString") != null);
@@ -2989,7 +2989,7 @@ test "emits mutable string buffer assignment append and output" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_len") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_data") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_string_dst_cap") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_string_dst_cap") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<main_msg_data") != null);
 }
 
@@ -3007,8 +3007,8 @@ test "emits PETSCII controls as inline bytes without extra labels" {
     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(asm_text);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $93,$13,$47,$4f") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_clear") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_home") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_clear") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_home") == null);
 }
 
 test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
@@ -3030,12 +3030,12 @@ test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr keyboardWaitPetscii") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_keyboard_key") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #13") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #17") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #158") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_return") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_yellow") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_return") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_yellow") == null);
 }
 
 test "does not emit keyboard wait helper for nonblocking keyboard read" {
@@ -3053,7 +3053,7 @@ test "does not emit keyboard wait helper for nonblocking keyboard read" {
     defer std.testing.allocator.free(asm_text);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_keyboard_key") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") == null);
 }
 
 test "emits inline asm with block-local labels and preservation" {
@@ -3078,9 +3078,9 @@ test "emits inline asm with block-local labels and preservation" {
 
     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_asm_0_loop") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_asm_1_loop") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bne zig64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_1_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bne zag64_asm_0_loop") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n") != null);
 }
 
@@ -3135,7 +3135,7 @@ test "inline asm can read params and write byte locals" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_ok_out") != null);
 }
 
-test "inline asm rejects non-byte Zig64 variables" {
+test "inline asm rejects non-byte Zag64 variables" {
     const parser = @import("../parser.zig");
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");

@@ -1,7 +1,0 @@
-// zig64-emu-error: valid Zig syntax, but unsupported Zig64 subset construct
-const test6502 = @import("test6502");
-
-export fn main() void {
-    _ = "text";
-    test6502.pass();
-}
