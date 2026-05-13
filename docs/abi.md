@@ -26,3 +26,5 @@ Current temporary call ABI:
 - `test6502` fixture hooks lower to generated `JSR zig64_test6502_*` labels. Each hook label emits an `RTS` stub so the PRG still assembles and can run outside the host runner, while `zig build emu-test` intercepts the `JSR` before stack/register mutation and records the pre-call CPU state.
 
 This is intentionally simple and not re-entrant. It gives the first examples useful functions and modules while leaving the full `c64_static` ABI work for later milestones.
+
+When expanding expression support, keep the ABI pressure visible. More Zig-like expression positions are welcome only when codegen preserves the relevant 6502 state: static parameter slots, `A`/`X`/`Y`, zero-page pointers, helper scratch bytes, and memory-mapped C64 registers. Prefer small compiler-owned scratch slots and focused host-emulated tests over silently relying on accidental register survival.

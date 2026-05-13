@@ -2,6 +2,8 @@
 
 Zig64 uses `.zig64` files and intentionally supports a restricted Zig-like subset.
 
+Design rule: Zig64 source should be real Zig syntax wherever practical, then narrowed by Zig64 lowering and the 6502/C64 execution model. Ordinary value arguments should accept the supported expression grammar. Arguments that describe fixed C64 placement, machine addressing, or compile-time bytes may intentionally stay narrower, but those restrictions should be documented and tested.
+
 Current accepted subset:
 
 - `const c64 = @import("c64");`
@@ -74,7 +76,7 @@ Source is first parsed with Zig's own parser (`std.zig.Ast.parse`). Zig64 loweri
 
 `test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zig64 lowering but is meant for fixtures, not production C64 programs. Supported calls are `mark`, `hit`, `expectHitCount`, `snapshot`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`. All v1 arguments are numeric constants so the code generator can encode each hook in a generated `JSR zig64_test6502_*` label.
 
-Inline assembly uses a Zig64 preparser so the user-facing `asm { ... }` block is extracted before the rest of the source is checked by Zig's parser. The block body uses 64tass-style 6502/6510 instruction syntax:
+Inline assembly is the main intentional syntax-boundary exception. It uses a Zig64 preparser so the user-facing `asm { ... }` block is extracted before the rest of the source is checked by Zig's parser. The block body uses 64tass-style 6502/6510 instruction syntax:
 
 ```zig
 asm {

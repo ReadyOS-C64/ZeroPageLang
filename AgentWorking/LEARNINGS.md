@@ -1,0 +1,75 @@
+# Zig64 Design Learnings
+
+This file captures durable guidance for future agents. `SESSION_NOTES.md` is the timeline; this file is the compass.
+
+## Zig Syntax First, Zig64 Subset Second
+
+Zig64 should keep using Zig's own parser as the syntax front door. If source is not valid Zig syntax after Zig64's documented preprocessing steps, reject it before lowering. After that, Zig64 may still reject valid Zig constructs when they are outside the supported subset or do not yet have a clear 6502/C64 lowering.
+
+The preferred shape is "real Zig syntax, smaller semantics." Do not invent C-like shortcuts just because they are easy to parse.
+
+Concrete example: `c64.console.print` uses Zig's formatter convention:
+
+```zig
+c64.console.print("LINE {x}\n", .{line});
+c64.console.print("READY\n", .{});
+```
+
+Do not accept or add new examples using variadic-looking calls such as:
+
+```zig
+c64.console.print("LINE {x}\n", line);
+```
+
+That call shape is not Zig-ish, even though it would be easy for a tiny compiler.
+
+## C64 APIs Should Reveal Machine Constraints
+
+The `c64` module is not a generic host abstraction. It is a C64-facing library with APIs that should make the machine model visible without making normal code needlessly awkward.
+
+Rules of thumb:
+
+- Ordinary value arguments should accept the currently supported expression grammar, including nested function calls when codegen can preserve values safely.
+- Arguments that are really compile-time placement, fixed screen addresses, or 6502 addressing-mode choices may stay narrower. Keep those restrictions explicit and tested.
+- If a helper exists mostly for observability, such as `screen.hexAt`, favor predictable lowering and test clarity over pretending it is a general UI library.
+- Keep unsupported-but-valid Zig forms rejected with direct diagnostics instead of guessing.
+
+Current examples of this balance:
+
+- `c64.vic.border = expr`, `c64.screen.putAt(x, y, expr)`, `c64.screen.hexAt(x, y, expr)`, `c64.console.print("{x}", .{expr})`, and `c64.time.sleepTicks(expr)` accept value expressions.
+- `c64.screen.putsAt(x, y, "TEXT")` keeps the text as a compile-time literal because it lowers directly to fixed screen/color writes.
+- Coordinate forms remain intentionally limited where they map to direct or indexed C64 screen addressing.
+
+## Inline Assembly Is An Intentional Exception
+
+Inline assembly is the clearest place where Zig64 straddles two languages. The user-facing form is Zig-like:
+
+```zig
+asm {
+    lda #$00
+    sta $d020
+}
+```
+
+The block body is not Zig syntax. Zig64 extracts asm blocks in a preparser, replaces them with placeholder calls for Zig parser validation, then lowers the original block with 6502/6510-specific validation.
+
+This exception is acceptable because it is named, scoped, documented, and tested. Future exceptions should meet the same bar:
+
+- The syntax boundary is obvious to the programmer.
+- The parser/lowering behavior is documented.
+- Invalid forms fail clearly.
+- Host/unit tests cover both accepted behavior and rejected unsafe cases.
+
+## ABI Simplicity Is A Constraint, Not A Style Preference
+
+Zig64 currently uses static locals/params, scalar returns in `A`, and compiler-owned scratch slots. This makes generated PRGs simple and inspectable, but it means features such as nested calls need deliberate codegen support.
+
+When broadening expression support, check whether evaluation order can clobber:
+
+- callee static parameter slots,
+- `A`, `X`, `Y`,
+- zero-page pointers,
+- helper scratch bytes,
+- C64 memory-mapped registers.
+
+The nested-call fix uses depth-indexed `zig64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
