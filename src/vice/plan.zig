@@ -18,6 +18,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "14_keyboard_input") != null) return emitKeyboardInputPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
     if (std.mem.indexOf(u8, prg_path, "16_inline_asm_strings") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_inline_asm_strings_smoke", "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE");
+    if (std.mem.indexOf(u8, prg_path, "17_for_array_loop") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_for_array_loop_smoke", "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -492,4 +493,14 @@ test "VICE inline asm strings demo plan asserts visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INLINE ASM STRINGS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ASM STRING O!") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ASM STRING DONE") != null);
+}
+
+test "VICE for array loop demo plan asserts visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/17_for_array_loop.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_for_array_loop_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "FOR LOOP DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "SUM 20") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "INDEXED 04 08 0B") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "FOR OK") != null);
 }

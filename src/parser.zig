@@ -14,6 +14,10 @@ const ParseError = error{
     UnsupportedDefer,
     UnsupportedSwitch,
     UnsupportedFor,
+    UnsupportedForElse,
+    UnsupportedForPointerCapture,
+    UnsupportedForRange,
+    UnsupportedForSource,
     UnsupportedU32,
     UnsupportedStringConcat,
     UnsupportedStringSlice,
@@ -230,7 +234,6 @@ fn advancePosition(ch: u8, line: *usize, column: *usize) void {
 pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "defer")) return error.UnsupportedDefer;
     if (containsWord(source, "switch")) return error.UnsupportedSwitch;
-    if (containsWord(source, "for")) return error.UnsupportedFor;
     if (containsWord(source, "u32")) return error.UnsupportedU32;
     if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
     if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
@@ -251,7 +254,23 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedFor => .{
             "unsupported feature: for",
-            "Zag64 v0 only supports while loops; use a u8 counter and while condition",
+            "Zag64 supports only fixed-array for loops and fixed 0..N range loops",
+        },
+        error.UnsupportedForElse => .{
+            "unsupported feature: for else",
+            "Zag64 for loops are statement-only loops without Zig's for-else result form",
+        },
+        error.UnsupportedForPointerCapture => .{
+            "unsupported feature: for pointer capture",
+            "Zag64 for payloads are read-only scalar copies; mutate arrays through an index capture",
+        },
+        error.UnsupportedForRange => .{
+            "unsupported for range",
+            "Zag64 range loops currently support 0..N where N is a byte-sized literal or fixed_array.len",
+        },
+        error.UnsupportedForSource => .{
+            "unsupported for source",
+            "Zag64 for loops currently iterate fixed scalar arrays or 0..N ranges only",
         },
         error.UnsupportedU32 => .{
             "unsupported type: u32",
@@ -342,6 +361,7 @@ const Parser = struct {
     function_prefix: []const u8,
     inline_asm_blocks: []const InlineAsmBlock,
     index: usize = 0,
+    for_id: usize = 0,
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         var string_constants: std.ArrayList(ast.StringConstant) = .empty;
@@ -527,6 +547,7 @@ const Parser = struct {
         if (self.peek(.keyword_var)) return try self.parseVar();
         if (self.peek(.keyword_const)) return try self.parseLocalConst();
         if (self.peek(.keyword_while)) return try self.parseWhile();
+        if (self.peek(.keyword_for)) return try self.parseFor();
         if (self.peek(.keyword_if)) return try self.parseIf();
         if (self.peek(.keyword_return)) return try self.parseReturn();
         if (self.eat(.keyword_break)) {
@@ -842,6 +863,91 @@ const Parser = struct {
         try self.expect(.r_paren);
         const body = try self.parseBlock();
         return .{ .while_stmt = .{ .condition = condition, .body = body } };
+    }
+
+    fn parseFor(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_for);
+        const id = self.nextForId();
+        try self.expect(.l_paren);
+        const source = try self.parseForSource();
+        try self.expect(.r_paren);
+
+        const captures = try self.parseForCaptures(source);
+        const body = try self.parseBlock();
+        errdefer ast.freeStmtList(self.allocator, body);
+        if (self.eat(.keyword_else)) return error.UnsupportedForElse;
+
+        return .{ .for_stmt = .{
+            .id = id,
+            .source = source,
+            .item_name = captures.item,
+            .index_name = captures.index,
+            .body = body,
+        } };
+    }
+
+    const ForCaptures = struct {
+        item: ?[]const u8,
+        index: ?[]const u8,
+    };
+
+    fn parseForSource(self: *Parser) ParseError!ast.ForSource {
+        if (self.peek(.number)) {
+            const start = try self.parseU16();
+            if (start != 0) return error.UnsupportedForRange;
+            try self.expect(.period_period);
+            return .{ .range = try self.parseForRangeEnd() };
+        }
+
+        if (!self.peek(.identifier)) return error.UnsupportedForSource;
+        const name = try self.expectIdent();
+        if (self.eat(.comma)) {
+            const start = try self.parseU16();
+            if (start != 0) return error.UnsupportedForRange;
+            try self.expect(.period_period);
+            return .{ .array_indexed = name };
+        }
+        return .{ .array = name };
+    }
+
+    fn parseForRangeEnd(self: *Parser) ParseError!ast.ForRangeEnd {
+        if (self.peek(.number)) {
+            const end = try self.parseU16();
+            if (end > 255) return error.UnsupportedForRange;
+            return .{ .int = end };
+        }
+        if (self.peek(.identifier) and self.peekNext(.period) and self.peekAheadText(2, "len")) {
+            const name = try self.expectIdent();
+            try self.expect(.period);
+            const field = try self.expectIdent();
+            if (!std.mem.eql(u8, field, "len")) return error.UnsupportedForRange;
+            return .{ .array_len = name };
+        }
+        return error.UnsupportedForRange;
+    }
+
+    fn parseForCaptures(self: *Parser, source: ast.ForSource) ParseError!ForCaptures {
+        try self.expect(.pipe);
+        if (self.peek(.star)) return error.UnsupportedForPointerCapture;
+        const item = try self.parseForCaptureName();
+        var index: ?[]const u8 = null;
+        if (self.eat(.comma)) {
+            if (self.peek(.star)) return error.UnsupportedForPointerCapture;
+            index = try self.parseForCaptureName();
+        }
+        try self.expect(.pipe);
+
+        switch (source) {
+            .array_indexed => if (index == null) return error.UnsupportedFor,
+            .array, .range => if (index != null) return error.UnsupportedFor,
+        }
+        return .{ .item = item, .index = index };
+    }
+
+    fn parseForCaptureName(self: *Parser) ParseError!?[]const u8 {
+        const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "_")) return null;
+        return name;
     }
 
     fn parseIf(self: *Parser) ParseError!ast.Stmt {
@@ -1731,6 +1837,12 @@ const Parser = struct {
             self.peekAheadText(5, "buffer");
     }
 
+    fn nextForId(self: *Parser) usize {
+        const id = self.for_id;
+        self.for_id += 1;
+        return id;
+    }
+
     fn text(self: *Parser, token: Token) []const u8 {
         return self.source[token.start..token.end];
     }
@@ -1902,5 +2014,50 @@ test "parser lowers inline asm placeholder to AST statement" {
     switch (main.body[0]) {
         .inline_asm => |block| try std.testing.expect(std.mem.indexOf(u8, block.source, "lda #$00") != null),
         else => return error.TestExpectedInlineAsm,
+    }
+}
+
+test "parser lowers supported for loop forms" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const values = [_]u8{ 1, 2 };
+        \\export fn main() void {
+        \\    for (values) |item| { _ = item; }
+        \\    for (values, 0..) |value, index| { _ = value + index; }
+        \\    for (0..values.len) |i| { _ = i; }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    try std.testing.expectEqual(@as(usize, 3), main.body.len);
+    switch (main.body[0]) {
+        .for_stmt => |for_stmt| {
+            try std.testing.expectEqual(@as(usize, 0), for_stmt.id);
+            try std.testing.expectEqualStrings("item", for_stmt.item_name.?);
+            try std.testing.expect(for_stmt.index_name == null);
+        },
+        else => return error.TestExpectedForStmt,
+    }
+    switch (main.body[1]) {
+        .for_stmt => |for_stmt| {
+            try std.testing.expectEqual(@as(usize, 1), for_stmt.id);
+            try std.testing.expectEqualStrings("value", for_stmt.item_name.?);
+            try std.testing.expectEqualStrings("index", for_stmt.index_name.?);
+        },
+        else => return error.TestExpectedForStmt,
+    }
+    switch (main.body[2]) {
+        .for_stmt => |for_stmt| {
+            try std.testing.expectEqual(@as(usize, 2), for_stmt.id);
+            switch (for_stmt.source) {
+                .range => |range| switch (range) {
+                    .array_len => |name| try std.testing.expectEqualStrings("values", name),
+                    else => return error.TestExpectedForRange,
+                },
+                else => return error.TestExpectedForRange,
+            }
+        },
+        else => return error.TestExpectedForStmt,
     }
 }

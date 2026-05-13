@@ -270,6 +270,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},
         ),
+        error.UnsupportedForRange => try stderr.print(
+            "{s}: error: unsupported for range; Zag64 range loops currently support 0..N with a byte-sized literal or fixed array .len\n",
+            .{path},
+        ),
         error.UnsupportedIfExpressionBranches => try stderr.print(
             "{s}: error: unsupported if expression branch types; scalar if expressions require compatible bool or numeric branches\n",
             .{path},

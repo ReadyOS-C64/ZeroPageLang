@@ -40,7 +40,7 @@ The supported subset currently includes:
 - The built-in `c64` micro-library for border color, screen output, console printing, KERNAL string calls, keyboard PETSCII input, simple string buffers, and timing waits.
 - Test-only `@import("test6502")` hooks for host-emulated PRG assertions.
 
-Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `for`, `switch`, `defer`, slices, heap allocation, by-value arrays, most pointer forms, wider integer math, and Zig's full inline assembly model.
+Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `switch`, `defer`, slices, heap allocation, by-value arrays, most pointer forms, wider integer math, and Zig's full inline assembly model.
 
 ## Build Chain
 

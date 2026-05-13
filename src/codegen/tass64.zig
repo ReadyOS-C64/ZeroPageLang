@@ -19,8 +19,8 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
 }
 
 const LoopLabels = struct {
-    top: usize,
-    done: usize,
+    kind: enum { while_loop, for_loop },
+    id: usize,
 };
 
 const BlockExprLabels = struct {
@@ -211,11 +211,12 @@ const Emitter = struct {
                 try self.emitExprToA(function_name, while_stmt.condition);
                 try w.print("    cmp #0\n    bne while_{d}_body\n", .{id});
                 try w.print("    jmp while_{d}_done\nwhile_{d}_body:\n", .{ id, id });
-                try self.loop_stack.append(self.allocator, .{ .top = id, .done = id });
+                try self.loop_stack.append(self.allocator, .{ .kind = .while_loop, .id = id });
                 defer _ = self.loop_stack.pop();
                 try self.emitStmtList(function_name, while_stmt.body);
                 try w.print("    jmp while_{d}_top\nwhile_{d}_done:\n", .{ id, id });
             },
+            .for_stmt => |for_stmt| try self.emitForStmt(function_name, for_stmt),
             .if_stmt => |if_stmt| {
                 const id = self.nextControlLabel();
                 try self.expectBoolExpr(function_name, if_stmt.condition);
@@ -250,12 +251,12 @@ const Emitter = struct {
             },
             .break_stmt => {
                 const loop = self.currentLoop() orelse return error.BreakOutsideLoop;
-                try w.print("    jmp while_{d}_done\n", .{loop.done});
+                try self.emitLoopBreak(loop);
             },
             .break_expr => |break_expr| try self.emitBlockBreakExpr(function_name, break_expr),
             .continue_stmt => {
                 const loop = self.currentLoop() orelse return error.ContinueOutsideLoop;
-                try w.print("    jmp while_{d}_top\n", .{loop.top});
+                try self.emitLoopContinue(loop);
             },
             .inline_asm => |block| try self.emitInlineAsm(function_name, block),
             .test6502 => |call| try self.emitTest6502Call(function_name, call),
@@ -285,6 +286,77 @@ const Emitter = struct {
                 try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
             },
         }
+    }
+
+    fn emitForStmt(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !void {
+        switch (for_stmt.source) {
+            .array => |name| try self.emitArrayForStmt(function_name, for_stmt, name, false),
+            .array_indexed => |name| try self.emitArrayForStmt(function_name, for_stmt, name, true),
+            .range => |range| try self.emitRangeForStmt(function_name, for_stmt, range),
+        }
+    }
+
+    fn emitArrayForStmt(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt, name: []const u8, indexed: bool) !void {
+        const array_ref = try self.resolveArray(function_name, name);
+        defer array_ref.deinit(self.allocator);
+        const index_label = try self.forIndexLabel(function_name, for_stmt.id);
+        defer self.allocator.free(index_label);
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+
+        try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ index_label, index_label });
+        try self.out.writer.print("for_{d}_top:\n", .{for_stmt.id});
+        try self.out.writer.print("    lda {s}\n    cmp #{d}\n    bcc for_{d}_body\n    jmp for_{d}_done\nfor_{d}_body:\n", .{ index_label, @as(u8, @truncate(array_ref.ty.len)), for_stmt.id, for_stmt.id, for_stmt.id });
+
+        if (for_stmt.item_name) |item_name| {
+            if (isWordType(elem_ty)) {
+                try self.out.writer.print("    lda {s}\n    asl\n    tay\n    lda {s},y\n    sta {s}_{s}\n    iny\n    lda {s},y\n    sta {s}_{s}+1\n", .{ index_label, array_ref.label, function_name, item_name, array_ref.label, function_name, item_name });
+            } else {
+                try self.out.writer.print("    ldy {s}\n    lda {s},y\n    sta {s}_{s}\n", .{ index_label, array_ref.label, function_name, item_name });
+            }
+        }
+        if (indexed) {
+            if (for_stmt.index_name) |index_name| {
+                try self.out.writer.print("    lda {s}\n    sta {s}_{s}\n    lda #0\n    sta {s}_{s}+1\n", .{ index_label, function_name, index_name, function_name, index_name });
+            }
+        }
+
+        try self.loop_stack.append(self.allocator, .{ .kind = .for_loop, .id = for_stmt.id });
+        defer _ = self.loop_stack.pop();
+        try self.emitStmtList(function_name, for_stmt.body);
+        try self.out.writer.print("for_{d}_next:\n    inc {s}\n    jmp for_{d}_top\nfor_{d}_done:\n", .{ for_stmt.id, index_label, for_stmt.id, for_stmt.id });
+    }
+
+    fn emitRangeForStmt(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt, range: ast.ForRangeEnd) !void {
+        const end = try self.forRangeEndValue(function_name, range);
+        const index_label = try self.forIndexLabel(function_name, for_stmt.id);
+        defer self.allocator.free(index_label);
+
+        try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ index_label, index_label });
+        try self.out.writer.print("for_{d}_top:\n", .{for_stmt.id});
+        try self.out.writer.print("    lda {s}\n    cmp #{d}\n    bcc for_{d}_body\n    jmp for_{d}_done\nfor_{d}_body:\n", .{ index_label, end, for_stmt.id, for_stmt.id, for_stmt.id });
+        if (for_stmt.item_name) |item_name| {
+            try self.out.writer.print("    lda {s}\n    sta {s}_{s}\n    lda #0\n    sta {s}_{s}+1\n", .{ index_label, function_name, item_name, function_name, item_name });
+        }
+
+        try self.loop_stack.append(self.allocator, .{ .kind = .for_loop, .id = for_stmt.id });
+        defer _ = self.loop_stack.pop();
+        try self.emitStmtList(function_name, for_stmt.body);
+        try self.out.writer.print("for_{d}_next:\n    inc {s}\n    jmp for_{d}_top\nfor_{d}_done:\n", .{ for_stmt.id, index_label, for_stmt.id, for_stmt.id });
+    }
+
+    fn forRangeEndValue(self: *Emitter, function_name: []const u8, range: ast.ForRangeEnd) !u8 {
+        return switch (range) {
+            .int => |n| std.math.cast(u8, n) orelse error.UnsupportedForRange,
+            .array_len => |name| blk: {
+                const array_ref = try self.resolveArray(function_name, name);
+                defer array_ref.deinit(self.allocator);
+                break :blk std.math.cast(u8, array_ref.ty.len) orelse error.UnsupportedForRange;
+            },
+        };
+    }
+
+    fn forIndexLabel(self: *Emitter, function_name: []const u8, id: usize) ![]u8 {
+        return try std.fmt.allocPrint(self.allocator, "{s}_for_{d}_index", .{ function_name, id });
     }
 
     fn emitStringVar(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
@@ -561,6 +633,15 @@ const Emitter = struct {
                     if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, while_stmt.body, name)) |binding| return binding;
                 },
+                .for_stmt => |for_stmt| {
+                    if (for_stmt.item_name) |item_name| {
+                        if (std.mem.eql(u8, item_name, name)) return .{ .ty = try self.forItemType(function_name, for_stmt), .mutable = false };
+                    }
+                    if (for_stmt.index_name) |index_name| {
+                        if (std.mem.eql(u8, index_name, name)) return .{ .ty = .usize, .mutable = false };
+                    }
+                    if (try self.findBindingInStmts(function_name, for_stmt.body, name)) |binding| return binding;
+                },
                 .if_stmt => |if_stmt| {
                     if (try self.findBindingInExpr(function_name, if_stmt.condition, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, if_stmt.then_body, name)) |binding| return binding;
@@ -685,6 +766,22 @@ const Emitter = struct {
         return switch (ty) {
             .u8, .i8, .bool => true,
             else => false,
+        };
+    }
+
+    fn forItemType(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !ast.Type {
+        return switch (for_stmt.source) {
+            .array => |name| blk: {
+                const array_ref = try self.resolveArray(function_name, name);
+                defer array_ref.deinit(self.allocator);
+                break :blk scalarTypeToType(array_ref.ty.elem);
+            },
+            .array_indexed => |name| blk: {
+                const array_ref = try self.resolveArray(function_name, name);
+                defer array_ref.deinit(self.allocator);
+                break :blk scalarTypeToType(array_ref.ty.elem);
+            },
+            .range => .usize,
         };
     }
 
@@ -1655,6 +1752,7 @@ const Emitter = struct {
                         next_ty;
                 },
                 .while_stmt => |while_stmt| try self.collectBlockBreakTypes(function_name, while_stmt.body, label, result_ty),
+                .for_stmt => |for_stmt| try self.collectBlockBreakTypes(function_name, for_stmt.body, label, result_ty),
                 .if_stmt => |if_stmt| {
                     try self.collectBlockBreakTypes(function_name, if_stmt.then_body, label, result_ty);
                     try self.collectBlockBreakTypes(function_name, if_stmt.else_body, label, result_ty);
@@ -2608,6 +2706,10 @@ const Emitter = struct {
                     try self.emitVarSlotsForExpr(function_name, while_stmt.condition);
                     try self.emitVarSlotsFor(function_name, while_stmt.body);
                 },
+                .for_stmt => |for_stmt| {
+                    try self.emitForSlots(function_name, for_stmt);
+                    try self.emitVarSlotsFor(function_name, for_stmt.body);
+                },
                 .if_stmt => |if_stmt| {
                     try self.emitVarSlotsForExpr(function_name, if_stmt.condition);
                     try self.emitVarSlotsFor(function_name, if_stmt.then_body);
@@ -2685,6 +2787,16 @@ const Emitter = struct {
         }
     }
 
+    fn emitForSlots(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !void {
+        try self.out.writer.print("{s}_for_{d}_index:\n    .word 0\n", .{ function_name, for_stmt.id });
+        if (for_stmt.item_name) |item_name| {
+            try self.emitSlot(function_name, item_name, try self.forItemType(function_name, for_stmt));
+        }
+        if (for_stmt.index_name) |index_name| {
+            try self.emitSlot(function_name, index_name, .usize);
+        }
+    }
+
     fn emitZeroBytes(self: *Emitter, count: u16) !void {
         var i: u16 = 0;
         while (i < count) : (i += 1) {
@@ -2733,6 +2845,7 @@ const Emitter = struct {
                     return .{ .function_name = function_name, .name = decl.name, .capacity = decl.capacity };
                 },
                 .while_stmt => |while_stmt| if (findStringBufferInStmts(function_name, while_stmt.body, name)) |buffer| return buffer,
+                .for_stmt => |for_stmt| if (findStringBufferInStmts(function_name, for_stmt.body, name)) |buffer| return buffer,
                 .if_stmt => |if_stmt| {
                     if (findStringBufferInStmts(function_name, if_stmt.then_body, name)) |buffer| return buffer;
                     if (findStringBufferInStmts(function_name, if_stmt.else_body, name)) |buffer| return buffer;
@@ -2766,6 +2879,20 @@ const Emitter = struct {
     fn currentLoop(self: *Emitter) ?LoopLabels {
         if (self.loop_stack.items.len == 0) return null;
         return self.loop_stack.items[self.loop_stack.items.len - 1];
+    }
+
+    fn emitLoopBreak(self: *Emitter, loop: LoopLabels) !void {
+        switch (loop.kind) {
+            .while_loop => try self.out.writer.print("    jmp while_{d}_done\n", .{loop.id}),
+            .for_loop => try self.out.writer.print("    jmp for_{d}_done\n", .{loop.id}),
+        }
+    }
+
+    fn emitLoopContinue(self: *Emitter, loop: LoopLabels) !void {
+        switch (loop.kind) {
+            .while_loop => try self.out.writer.print("    jmp while_{d}_top\n", .{loop.id}),
+            .for_loop => try self.out.writer.print("    jmp for_{d}_next\n", .{loop.id}),
+        }
     }
 
     fn currentBlockExpr(self: *Emitter, label: []const u8) ?BlockExprLabels {
@@ -2927,6 +3054,38 @@ test "emits parsed text program with calls branch and loop" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "while_0_top") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "if_1_else") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr drawFrame") != null);
+}
+
+test "emits fixed array for loops with stable labels" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const values = [_]u8{ 1, 2, 3 };
+        \\export fn main() void {
+        \\    var sum: u8 = 0;
+        \\    for (values) |item| {
+        \\        sum += item;
+        \\    }
+        \\    for (values, 0..) |value, index| {
+        \\        sum += value + index;
+        \\        continue;
+        \\    }
+        \\    for (0..values.len) |i| {
+        \\        if (i == 2) { break; }
+        \\        sum += values[i];
+        \\    }
+        \\    test6502.expectEqualU8(1, 14, sum);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_0_top") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_1_next") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_2_done") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_for_0_index") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_index:\n    .word 0") != null);
 }
 
 test "emits functions with params returns bools and struct fields" {

@@ -26,6 +26,7 @@ This file maps Zig's behavior-test themes onto the current Zag64 subset. "Covere
 
 - `array.zig`: fixed-size scalar arrays are covered for local `var`/`const` arrays, module-scope `const` arrays, `[N]T{ ... }`, `[_]T{ ... }`, destination-typed `.{ ... }`, `.len`, literal/runtime indexing, element mutation, compound element assignment, and scalar element use in calls/returns/control expressions by `lang/pass/arrays.zag64` and the recent-feature parity cases in `lang/pass/zig_behavior_recent_more.zag64`. Slices, pointers, by-value array params/returns/copies, sentinel arrays, nested arrays, array concat/repetition, comptime array sizes, and non-scalar element arrays remain unsupported.
 - `asm.zig`: Zag64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zag64`. This is not Zig's full inline assembly model.
+- `for.zig`: statement-only `for` loops are represented for fixed scalar arrays, `array, 0..` index capture, fixed `0..N` ranges, `_` payload/index discards, nested loops, `break`, `continue`, payload copy behavior, and array mutation through captured indexes by `lang/pass/for_loops.zag64`. `for` expressions, `for ... else`, pointer captures, slices, strings-as-arrays, labeled loop control, and general zip iteration remain unsupported.
 - `integer_literals.zig`: supported only as constants that fit current Zag64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
 - `type.zig`: supported only for explicit scalar annotations, limited inferred scalar locals, and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
 - `namespace_depends_on_compile_var.zig` and related namespace tests: only simple module constants/functions through local `.zag64` imports are covered.
@@ -37,7 +38,13 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `std_import.zag64`: full Zig standard library import.
 - `defer.zag64`: `defer`.
 - `switch.zag64`: `switch`.
-- `for.zag64`: `for`.
+- `for.zag64`: string iteration remains unsupported; Zag64 `for` currently iterates fixed scalar arrays or fixed `0..N` ranges only.
+- `for_else.zag64`: `for ... else`.
+- `for_expression.zag64`: expression-valued `for`.
+- `for_pointer_capture.zag64`: pointer payload captures.
+- `for_payload_mutation.zag64`: payloads are immutable scalar copies.
+- `for_range_nonzero_start.zag64` and `for_range_runtime_bound.zag64`: v1 ranges must be fixed `0..N`.
+- `for_unsupported_zip.zag64`: general zip iteration remains unsupported beyond `array, 0..`.
 - `u32.zag64`: unsupported integer width.
 - `string_slice.zag64`: `[]const u8` string slice type.
 - `string_sentinel.zag64`: sentinel string type.
@@ -138,6 +145,7 @@ Partially represented, with only the small scalar/control/module slice currently
 - `array.zig`: fixed scalar arrays, literals, `.len`, indexing, and element mutation are represented; slices, pointers, sentinel arrays, nested arrays, repetition/concat, and by-value array semantics are not.
 - `byval_arg_var.zig`: static params/locals, mutable params, caller-local isolation, and by-value byte behavior are represented; pointer/address semantics are not.
 - `fn.zig`: simple functions, void call statements, ignored return calls with side effects, helper locals, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
+- `for.zig`: fixed scalar array/range loops and unlabeled `break`/`continue` are represented; pointer captures, slices, string iteration, `for ... else`, expression-valued `for`, labels, and general multi-object iteration are not.
 - `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are compile-negative boundaries.
 - `integer-literal` themes spread through `basic.zig`, `math.zig`, and `truncate.zig`: only byte/word constants that fit current storage are covered.
 - `namespace_depends_on_compile_var.zig`, `namespace_depends_on_compile_var/a.zig`, `namespace_depends_on_compile_var/b.zig`: simple local module namespaces are represented; compile-var-dependent namespace behavior is not.
@@ -180,7 +188,6 @@ Compile-negative or unsupported for now:
 - `floatop.zig`
 - `fn_delegation.zig`
 - `fn_in_struct_in_comptime.zig`
-- `for.zig`
 - `generics.zig`
 - `hasdecl.zig`
 - `hasdecl/foo.zig`

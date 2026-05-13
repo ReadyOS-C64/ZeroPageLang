@@ -18,6 +18,7 @@ pub const Token = struct {
         keyword_void,
         keyword_bool,
         keyword_var,
+        keyword_for,
         keyword_u8,
         keyword_i8,
         keyword_u16,
@@ -41,6 +42,7 @@ pub const Token = struct {
         colon,
         comma,
         period,
+        period_period,
         equal,
         equal_equal,
         bang,
@@ -109,7 +111,14 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             ';' => i = try one(allocator, &tokens, .semicolon, i),
             ':' => i = try one(allocator, &tokens, .colon, i),
             ',' => i = try one(allocator, &tokens, .comma, i),
-            '.' => i = try one(allocator, &tokens, .period, i),
+            '.' => {
+                if (i + 1 < source.len and source[i + 1] == '.') {
+                    try tokens.append(allocator, .{ .tag = .period_period, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    i = try one(allocator, &tokens, .period, i);
+                }
+            },
             '<' => {
                 if (i + 2 < source.len and source[i + 1] == '<' and source[i + 2] == '=') {
                     try tokens.append(allocator, .{ .tag = .angle_left_angle_left_equal, .start = i, .end = i + 3 });
@@ -298,6 +307,7 @@ fn keywordTag(text: []const u8) Token.Tag {
     if (std.mem.eql(u8, text, "void")) return .keyword_void;
     if (std.mem.eql(u8, text, "bool")) return .keyword_bool;
     if (std.mem.eql(u8, text, "var")) return .keyword_var;
+    if (std.mem.eql(u8, text, "for")) return .keyword_for;
     if (std.mem.eql(u8, text, "u8")) return .keyword_u8;
     if (std.mem.eql(u8, text, "i8")) return .keyword_i8;
     if (std.mem.eql(u8, text, "u16")) return .keyword_u16;
@@ -317,13 +327,19 @@ fn keywordTag(text: []const u8) Token.Tag {
 }
 
 test "lexer recognizes Zag64 subset tokens" {
-    const tokens = try lex(std.testing.allocator, "fn main() void { var x: u8 = 0; while (x < 2) { x += 1; } }");
+    const tokens = try lex(std.testing.allocator, "fn main() void { var x: u8 = 0; while (x < 2) { x += 1; } for (0..2) |i| { _ = i; } }");
     defer std.testing.allocator.free(tokens);
     try std.testing.expectEqual(Token.Tag.keyword_fn, tokens[0].tag);
     try std.testing.expectEqual(Token.Tag.identifier, tokens[1].tag);
     var found_while = false;
+    var found_for = false;
+    var found_range = false;
     for (tokens) |token| {
         if (token.tag == .keyword_while) found_while = true;
+        if (token.tag == .keyword_for) found_for = true;
+        if (token.tag == .period_period) found_range = true;
     }
     try std.testing.expect(found_while);
+    try std.testing.expect(found_for);
+    try std.testing.expect(found_range);
 }

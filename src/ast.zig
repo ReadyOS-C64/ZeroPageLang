@@ -130,6 +130,7 @@ pub const Stmt = union(enum) {
     array_shl_assign: ArrayAssign,
     array_shr_assign: ArrayAssign,
     while_stmt: WhileStmt,
+    for_stmt: ForStmt,
     if_stmt: IfStmt,
     call: CallExpr,
     discard: Expr,
@@ -286,6 +287,25 @@ pub const ArrayAssign = struct {
 pub const WhileStmt = struct {
     condition: Expr,
     body: []Stmt,
+};
+
+pub const ForStmt = struct {
+    id: usize,
+    source: ForSource,
+    item_name: ?[]const u8,
+    index_name: ?[]const u8,
+    body: []Stmt,
+};
+
+pub const ForSource = union(enum) {
+    array: []const u8,
+    array_indexed: []const u8,
+    range: ForRangeEnd,
+};
+
+pub const ForRangeEnd = union(enum) {
+    int: u16,
+    array_len: []const u8,
 };
 
 pub const IfStmt = struct {
@@ -480,6 +500,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeExpr(allocator, while_stmt.condition);
             freeStmtList(allocator, while_stmt.body);
         },
+        .for_stmt => |for_stmt| freeStmtList(allocator, for_stmt.body),
         .if_stmt => |if_stmt| {
             freeExpr(allocator, if_stmt.condition);
             freeStmtList(allocator, if_stmt.then_body);

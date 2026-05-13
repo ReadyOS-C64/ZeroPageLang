@@ -45,6 +45,9 @@ Current accepted subset:
 - `_ = scalar_expression;`
 - `string_buffer = string_part ++ string_part;`
 - `while (condition) { ... }`
+- `for (array) |item| { ... }`
+- `for (array, 0..) |item, index| { ... }`
+- `for (0..N) |index| { ... }`
 - `break;`
 - `continue;`
 - `if (condition) { ... } else if (condition) { ... } else { ... }`
@@ -85,6 +88,8 @@ Supported scalar values are currently `bool`, `u8`, `i8`, `u16`, `i16`, and `usi
 Fixed-size arrays are supported for scalar elements only: `[N]bool`, `[N]u8`, `[N]i8`, `[N]u16`, `[N]i16`, and `[N]usize`. Literals may use `[N]T{ ... }`, `[_]T{ ... }`, or `.{ ... }` when the destination type is explicit. Local `var` and `const` arrays are lowered as function-static storage, and module-scope `const` arrays are emitted as compile-time byte tables. `array[index]` works anywhere a scalar expression of the element type is accepted, including local init, assignment, return, call args, scalar `if`/block expressions, comparisons, and `test6502.expectEqual*`. `array.len` is a `usize` scalar value. Element assignments and compound assignments are supported when the element type supports the operator.
 
 Array v1 intentionally prioritizes C64-useful lookup tables and small mutable buffers over full Zig array semantics. Array params, array returns, by-value array assignment/copies, slices, pointers/address-of, sentinel arrays, nested arrays, arrays of structs/strings, array concat, array repetition, and runtime bounds checks remain unsupported. Literal out-of-bounds indices are compile errors. Runtime indices lower unchecked. Each fixed array is currently limited to 255 bytes of storage so simple 6502 indexed addressing stays viable.
+
+`for` loops are supported as statement-only fixed iteration over the storage model above. `for (array) |item|` copies each scalar element into a read-only payload slot. `for (array, 0..) |item, index|` also exposes a `usize` index, and `for (0..N) |index|` counts from zero to a byte-sized literal or fixed-array `.len`. `_` may be used to discard a payload or index. `break` and `continue` work inside `for`, including nested loops; `continue` jumps to the loop increment. Payloads are scalar copies, not references, so mutating an array during iteration must use the captured index and `array[index] = ...`. Because Zag64 locals still use function-static slots, v1 does not provide full Zig lexical shadowing for repeated payload names in one function. `for` expressions, `for ... else`, pointer captures such as `|*item|`, slices, strings-as-arrays, arbitrary zip iteration, nonzero/runtime range starts, and runtime safety checks remain unsupported.
 
 Bitwise `&`, `|`, `^`, unary `~`, shifts `<<`/`>>`, and their compound assignments are supported for unsigned `u8`, `u16`, and `usize` scalar expressions. Bitwise binary results widen like current unsigned arithmetic: `usize` if either side is `usize`, `u16` if either side is word-sized, otherwise `u8`. Unary `~` keeps the operand width. Shift results keep the left operand type; literal shift counts must be smaller than the left operand width, while runtime counts loop and naturally become zero after all bits shift out. Signed `i8`/`i16` bitwise and shift operators are intentionally rejected until Zag64 has explicit signed integer semantics and casts. Operator precedence follows Zig-shaped expression expectations: unary `!`/`~`, then `*`, then `+`/`-`, then shifts, `&`, `^`, `|`, comparisons, `and`, and `or`.
 

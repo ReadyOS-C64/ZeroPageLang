@@ -150,6 +150,17 @@ Consequences:
 - Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
 - Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zag64 has a runtime-safety story.
 
+## For Loops Follow The Storage Model
+
+Zag64 `for` should feel Zig-shaped where arrays and small count ranges are already supported, but it is still built over static slots. The v1 model is fixed-array and `0..N` iteration, not slices, pointers, iterator protocols, expression-valued `for`, or full lexical scoping.
+
+Consequences:
+
+- Treat payload captures as read-only scalar copies. Mutating the source array should go through `array[index]`, not a pointer payload.
+- Keep `for ... else`, pointer captures, labels, string iteration, and general zip iteration rejected until their semantics are deliberately modeled.
+- Avoid reusing payload/index names in the same function until Zag64 has a true lexical-scope model or unique scoped storage mapping.
+- Keep `for_N` labels structural and separate from internal scratch labels, like `while_N` and `if_N`.
+
 ## Inline Asm Should Use Stable Symbolic Operands
 
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.
