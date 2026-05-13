@@ -423,8 +423,8 @@ const Parser = struct {
         try self.expect(.l_brace);
         var statements: std.ArrayList(ast.Stmt) = .empty;
         errdefer {
-            ast.freeStmtList(self.allocator, statements.items);
-            statements = .empty;
+            for (statements.items) |stmt| ast.freeStmt(self.allocator, stmt);
+            statements.deinit(self.allocator);
         }
 
         while (!self.peek(.r_brace)) {
@@ -498,6 +498,14 @@ const Parser = struct {
 
         const call: ast.Test6502Call = if (std.mem.eql(u8, member, "mark"))
             .{ .mark = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "primeRegs"))
+            .{ .prime_regs = .{
+                .id = try self.parseTest6502Arg(),
+                .a = try self.parseTest6502ArgAfterComma(),
+                .x = try self.parseTest6502ArgAfterComma(),
+                .y = try self.parseTest6502ArgAfterComma(),
+                .p = try self.parseTest6502ArgAfterComma(),
+            } }
         else if (std.mem.eql(u8, member, "hit"))
             .{ .hit = try self.parseTest6502Arg1() }
         else if (std.mem.eql(u8, member, "expectHitCount"))

@@ -74,7 +74,9 @@ Sentinel strings, slices such as `[]const u8`, heap allocation, and Unicode/UTF-
 
 Source is first parsed with Zig's own parser (`std.zig.Ast.parse`). Zig64 lowering then rejects valid Zig syntax that is outside this subset.
 
-`test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zig64 lowering but is meant for fixtures, not production C64 programs. Prefer expression-first assertions for language behavior: `expectEqualU8`, `expectEqualI8`, `expectEqualBool`, `expectEqualU16`, and `expectString`. These evaluate the supported Zig64 expression in generated code, then trap into the host runner through a generated `JSR zig64_test6502_*` label. Lower-level hooks remain available for CPU/memory observability: `mark`, `hit`, `expectHitCount`, `snapshot`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`.
+`test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zig64 lowering but is meant for fixtures, not production C64 programs. Prefer expression-first assertions for language behavior: `expectEqualU8`, `expectEqualI8`, `expectEqualBool`, `expectEqualU16`, and `expectString`. These evaluate the supported Zig64 expression in generated code, then trap into the host runner through a generated `JSR zig64_test6502_*` label. Lower-level hooks remain available for CPU/memory observability: `mark`, `hit`, `expectHitCount`, `snapshot`, `primeRegs`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`.
+
+`primeRegs(id, a, x, y, p)` is intentionally host-runner-only. It seeds CPU state before the next instruction so pure fixtures can verify inline-asm register and status restoration without relying on incidental startup state.
 
 Pure language emulator fixtures should import only `test6502`. Use `c64` fixtures when the behavior under test is screen RAM, KERNAL IO, VIC/CIA reads, or another C64 library contract.
 

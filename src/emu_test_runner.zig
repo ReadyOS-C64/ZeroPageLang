@@ -423,6 +423,15 @@ fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const
     if (std.mem.startsWith(u8, body, "mark_")) {
         return;
     }
+    if (std.mem.startsWith(u8, body, "prime_regs_")) {
+        const parts = try parseHookParts(body["prime_regs_".len..], 5);
+        _ = parts[0];
+        c.zig64_peddle_set_a(machine, @intCast(parts[1] & 0xff));
+        c.zig64_peddle_set_x(machine, @intCast(parts[2] & 0xff));
+        c.zig64_peddle_set_y(machine, @intCast(parts[3] & 0xff));
+        c.zig64_peddle_set_p(machine, @intCast(parts[4] & 0xff));
+        return;
+    }
     if (std.mem.startsWith(u8, body, "snapshot_")) {
         return;
     }

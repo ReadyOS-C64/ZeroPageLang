@@ -96,6 +96,7 @@ pub const InlineAsm = struct {
 
 pub const Test6502Call = union(enum) {
     mark: u16,
+    prime_regs: PrimeRegs,
     hit: u16,
     expect_hit_count: ExpectHitCount,
     snapshot: u16,
@@ -119,6 +120,14 @@ pub const Test6502Call = union(enum) {
 pub const ExpectHitCount = struct {
     id: u16,
     expected: u16,
+};
+
+pub const PrimeRegs = struct {
+    id: u16,
+    a: u16,
+    x: u16,
+    y: u16,
+    p: u16,
 };
 
 pub const ExpectReg = struct {
@@ -334,7 +343,7 @@ pub fn freeStmtList(allocator: std.mem.Allocator, list: []Stmt) void {
     if (list.len != 0) allocator.free(list);
 }
 
-fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
+pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
     switch (stmt) {
         .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
         .assign => |assign| freeExpr(allocator, assign.value),

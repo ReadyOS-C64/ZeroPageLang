@@ -8,6 +8,7 @@ Operational rules:
 - Add tests before or with every feature.
 - Keep unsupported Zig64 syntax explicitly rejected.
 - Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by Zig64 semantic/lowering when outside the supported subset.
+- When auditing language behavior against Zig, use the pinned local `../zig64tooling/reference/zig-0.16.0/test/behavior` files as the release source of truth, and use RepoQL's `github://ziglang/zig` import for broad indexed search when helpful.
 - Keep Zig64 source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
 - Balance Zig syntax with 6502/C64 viability explicitly. If an API argument represents an ordinary value, allow the supported expression grammar there. If an argument maps directly to a fixed C64 addressing mode, compile-time address, zero-page convention, or other machine constraint, keep it narrower and document why.
 - When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include Zig64 inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.

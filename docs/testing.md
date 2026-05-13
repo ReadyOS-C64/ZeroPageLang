@@ -38,7 +38,7 @@ Host 6502/6510 emulation:
 - Compile-negative fixtures live under `tests/fixtures/emu/lang/fail_compile/` and must include a `// zig64-emu-error: ...` marker that matches the expected diagnostic substring.
 - Runtime-negative fixtures live under `tests/fixtures/emu/lang/fail_runtime/` and must fail through a `test6502` assertion or explicit fail hook.
 - C64-facing emulator smoke fixtures live under `tests/fixtures/emu/smoke/`; the runner also keeps the `examples/small/` host-emulated smoke checks.
-- `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 100 pure `test6502` assertion calls.
+- `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 150 pure `test6502` assertion calls.
 
 Assembler-backed integration:
 

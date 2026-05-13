@@ -267,6 +267,7 @@ const Emitter = struct {
     fn test6502Label(self: *Emitter, call: ast.Test6502Call) ![]const u8 {
         return switch (call) {
             .mark => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_mark_{x:0>4}", .{id}),
+            .prime_regs => |prime| std.fmt.allocPrint(self.allocator, "zig64_test6502_prime_regs_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}", .{ prime.id, prime.a, prime.x, prime.y, prime.p }),
             .hit => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_hit_{x:0>4}", .{id}),
             .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             .snapshot => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_snapshot_{x:0>4}", .{id}),

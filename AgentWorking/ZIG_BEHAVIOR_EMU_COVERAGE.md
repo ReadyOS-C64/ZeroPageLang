@@ -1,6 +1,11 @@
 # Zig Behavior Emu Coverage
 
-Source reference: `../zig64tooling/reference/zig-0.16.0/test/behavior`.
+Source references:
+
+- Pinned local release reference: `../zig64tooling/reference/zig-0.16.0/test/behavior`.
+- RepoQL live upstream import: `github://ziglang/zig/test/behavior/**`.
+
+Note: `github://ziglang/zig@0.16.0` was not an available remote branch/tag, so the pinned local checkout remains the exact release reference. RepoQL is still useful for broad upstream search and file inventory.
 
 This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covered" means there is pure host-emulated language coverage under `tests/fixtures/emu/lang/pass/` using only `test6502`. "Partially covered" means Zig64 supports a deliberately smaller slice. "Unsupported" means the feature is outside the current language subset and should stay rejected unless a future milestone explicitly adds it.
 
@@ -18,7 +23,7 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 ## Partially Covered
 
-- `asm.zig`: Zig64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, and register-observable behavior in `lang/pass/inline_asm.zig64`. This is not Zig's full inline assembly model.
+- `asm.zig`: Zig64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zig64`. This is not Zig's full inline assembly model.
 - `integer_literals.zig`: supported only as constants that fit current Zig64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
 - `type.zig`: supported only for explicit scalar annotations and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
 - `namespace_depends_on_compile_var.zig` and related namespace tests: only simple module constants/functions through local `.zig64` imports are covered.
@@ -35,9 +40,16 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `string_slice.zig64`: `[]const u8` string slice type.
 - `string_sentinel.zig64`: sentinel string type.
 - `bad_arity.zig64`: function argument count mismatch.
+- `bool_not.zig64`: `!` boolean operator.
+- `if_bool_condition.zig64`: bare bool `if` condition instead of current `value == value` shape.
+- `multiply.zig64`: `*` arithmetic operator.
 - `unknown_function.zig64`: unknown function call.
 - `runtime_string_var.zig64`: runtime string variable shape.
 - `old_variadic_console_print.zig64`: non-Zig-style formatter argument shape.
+- `inline_asm_u16_local.zig64`: non-byte inline-asm local operand.
+- `inline_asm_usize_param.zig64`: non-byte inline-asm parameter operand.
+- `string_bad_escape.zig64`: unsupported string escape.
+- `string_unicode_escape.zig64`: unsupported Unicode string escape.
 
 ## Runtime-Negative Coverage
 
@@ -46,3 +58,143 @@ Fixtures under `tests/fixtures/emu/lang/fail_runtime/` prove the host runner fai
 ## Unsupported By Zig64 Subset
 
 These Zig behavior areas remain out of scope for the current compiler subset: arrays, slices, pointers, optionals, errors/error unions, enums, unions, vectors, floats, comptime execution, generics, `anytype`, async/suspend, atomics, packed/extern layout, alignment/address-space features, reflection builtins, allocators, full stdlib behavior, peer type resolution, varargs, and runtime safety semantics beyond explicit `test6502` hooks.
+
+## Full Behavior File Sweep
+
+RepoQL inventory found the upstream behavior files below. Classification is by Zig64's current subset, not by long-term desirability.
+
+Covered or substantially represented by pure emu fixtures:
+
+- `asm.zig`
+- `basic.zig`
+- `bool.zig`
+- `call.zig`
+- `if.zig`
+- `import.zig`
+- `import/a_namespace.zig`
+- `math.zig`
+- `string_literals.zig`
+- `struct.zig`
+- `while.zig`
+
+Partially represented, with only the small scalar/control/module slice currently in scope:
+
+- `byval_arg_var.zig`: static params/locals and by-value byte behavior are represented; pointer/address semantics are not.
+- `fn.zig`: simple functions, void call statements, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
+- `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are not a supported language feature yet.
+- `integer-literal` themes spread through `basic.zig`, `math.zig`, and `truncate.zig`: only byte/word constants that fit current storage are covered.
+- `namespace_depends_on_compile_var.zig`, `namespace_depends_on_compile_var/a.zig`, `namespace_depends_on_compile_var/b.zig`: simple local module namespaces are represented; compile-var-dependent namespace behavior is not.
+- `type.zig`, `typename.zig`, `sizeof_and_typeof.zig`: only explicit scalar type annotations and simple struct declarations are represented.
+- `void.zig`: `void` functions/call statements are represented; void values and richer type behavior are not.
+
+Compile-negative or unsupported for now:
+
+- `abs.zig`
+- `addrspace_and_linksection.zig`
+- `align.zig`
+- `alignof.zig`
+- `array.zig`
+- `atomics.zig`
+- `bit_shifting.zig`
+- `bitcast.zig`
+- `bitreverse.zig`
+- `builtin_functions_returning_void_or_noreturn.zig`
+- `byteswap.zig`
+- `cast.zig`
+- `cast_int.zig`
+- `comptime_memory.zig`
+- `conflicting_externs/a.zig`
+- `conflicting_externs/b.zig`
+- `const_slice_child.zig`
+- `decl_literals.zig`
+- `decltest.zig`
+- `defer.zig`
+- `destructure.zig`
+- `duplicated_test_names.zig`
+- `empty_union.zig`
+- `enum.zig`
+- `error.zig`
+- `eval.zig`
+- `export_builtin.zig`
+- `export_c_keywords.zig`
+- `export_keyword.zig`
+- `export_self_referential_type_info.zig`
+- `extern.zig`
+- `extern_struct_zero_size_fields.zig`
+- `field_parent_ptr.zig`
+- `floatop.zig`
+- `fn_delegation.zig`
+- `fn_in_struct_in_comptime.zig`
+- `for.zig`
+- `generics.zig`
+- `hasdecl.zig`
+- `hasdecl/foo.zig`
+- `hasfield.zig`
+- `import/empty.zig`
+- `import_c_keywords.zig`
+- `incomplete_struct_param_tld.zig`
+- `inline_switch.zig`
+- `int128.zig`
+- `int_comparison_elision.zig`
+- `ir_block_deps.zig`
+- `lower_strlit_to_vector.zig`
+- `maximum_minimum.zig`
+- `member_func.zig`
+- `memcpy.zig`
+- `memmove.zig`
+- `memset.zig`
+- `merge_error_sets.zig`
+- `muladd.zig`
+- `multiple_externs_with_conflicting_types.zig`
+- `nan.zig`
+- `null.zig`
+- `optional.zig`
+- `packed-struct.zig`
+- `packed-union.zig`
+- `packed_struct_explicit_backing_int.zig`
+- `pointers.zig`
+- `popcount.zig`
+- `prefetch.zig`
+- `ptrcast.zig`
+- `ptrfromint.zig`
+- `pub_enum.zig`
+- `pub_enum/other.zig`
+- `ref_var_in_if_after_if_2nd_switch_prong.zig`
+- `reflection.zig`
+- `return_address.zig`
+- `saturating_arithmetic.zig`
+- `select.zig`
+- `shuffle.zig`
+- `slice.zig`
+- `slice_sentinel_comptime.zig`
+- `src.zig`
+- `struct_contains_null_ptr_itself.zig`
+- `struct_contains_slice_of_itself.zig`
+- `switch.zig`
+- `switch_loop.zig`
+- `switch_on_captured_error.zig`
+- `switch_prong_err_enum.zig`
+- `switch_prong_implicit_cast.zig`
+- `this.zig`
+- `threadlocal.zig`
+- `truncate.zig`
+- `try.zig`
+- `tuple.zig`
+- `tuple_declarations.zig`
+- `type_info.zig`
+- `undefined.zig`
+- `underscore.zig`
+- `union.zig`
+- `var_args.zig`
+- `vector.zig`
+- `wasm.zig`
+- `widening.zig`
+- `wrapping_arithmetic.zig`
+- `x86_64.zig`
+- `x86_64/access.zig`
+- `x86_64/binary.zig`
+- `x86_64/build.zig`
+- `x86_64/cast.zig`
+- `x86_64/math.zig`
+- `x86_64/unary.zig`
+- `zon.zig`
