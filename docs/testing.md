@@ -1,0 +1,39 @@
+# Testing
+
+M0 test layers:
+
+- Zig unit tests for diagnostics, source loading, tool discovery, PRG helpers, and host memory loading.
+- Negative Zig64 semantic tests for valid Zig syntax rejected by the target subset, such as `@import("std")`, `defer`, and unsupported integer widths.
+- First vertical slice assembly generation for `examples/border.zig64`.
+- Optional 64tass assembly when `64tass` is available through env, local tooling, or `PATH`.
+
+Current small-demo coverage:
+
+- `examples/small/01_border.zig64`: C64 border register write.
+- `examples/small/02_flow.zig64`: `u8`, `while`, `+=`, `if/else`, screen chars/text.
+- `examples/small/03_functions.zig64`: positional params, scalar returns, nested calls, bool branch.
+- `examples/small/04_types.zig64`: `u8`, `i8`, `bool`, `u16`, `i16`, `usize`.
+- `examples/small/05_struct_fields.zig64`: fixed-field struct initializer and field reads.
+- `examples/small/06_module_main.zig64`: local `.zig64` module import and dotted module calls.
+- `examples/small/07_loop_control.zig64`: `break`, `continue`, and observable loop counters.
+- `examples/small/08_assignment_math.zig64`: plain assignment, `-=`, and binary subtraction.
+- `examples/small/09_console_scroll.zig64`: stream-style console printing, newline/wrap/scroll, format placeholders, and CIA-backed sleep.
+- `examples/small/10_inline_asm.zig64`: inline 6502 assembly, block-local labels, branch rewriting, external KERNAL `JSR` preservation, and `@name` access to byte params/locals.
+- `examples/small/10_console_scroll_human.zig64`: human-paced console scroll using frame waits between lines.
+
+Fast host coverage:
+
+- `zig build test` lowers every small demo and checks for expected assembly features.
+
+Assembler-backed integration:
+
+- `zig build e2e` runs `scripts/verify_small_demos.sh --skip-build`.
+- The script compiles every small demo to a `.prg` through `zig64c` and 64tass.
+- `zig64c compile` verifies each PRG load address is `$0801`.
+
+Optional VICE integration:
+
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 09.
+- Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
+- The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
+- The border-only demo remains covered by assembler integration and the generic border VICE plan.

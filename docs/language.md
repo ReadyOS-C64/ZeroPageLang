@@ -1,0 +1,64 @@
+# Zig64 Language Notes
+
+Zig64 uses `.zig64` files and intentionally supports a restricted Zig-like subset.
+
+Current accepted subset:
+
+- `const c64 = @import("c64");`
+- local modules with `const name = @import("file.zig64");`
+- `fn name(params...) ReturnType` and `export fn main() void`
+- function calls with positional `u8`/`bool` arguments
+- return values for `u8` and `bool` functions
+- `var name: u8 = expression;`
+- `var name: bool = expression;`
+- `var name: i8 = integer;`
+- `var name: u16 = integer;`
+- `var name: i16 = integer;`
+- `var name: usize = integer;`
+- small struct-like records through `const Name = struct { field: u8, ... };` and `var value = Name{ .field = ... };`
+- `name += expression;`
+- `name -= expression;`
+- `name = expression;`
+- `while (value < value) { ... }`
+- `break;`
+- `continue;`
+- `if (value == value) { ... } else { ... }`
+- string literals and single-character literals
+- binary arithmetic: `+`, `-`
+- `c64.vic.border = value;`
+- `c64.screen.clear();`
+- `c64.screen.putsAt(x, y, "TEXT");`
+- `c64.screen.putAt(x, y, value);`
+- `c64.screen.putAt(base + u8_value, y, value);`
+- `c64.screen.hexAt(x, y, value);`
+- `c64.screen.hex16At(x, y, value);`
+- `c64.console.clear();`
+- `c64.console.print("hello {s}\n", "world");`
+- `c64.console.print("value {x} addr {x16}\n", byte_value, word_value);`
+- `c64.time.sleepTicks(ticks);`
+- inline 6502/6510 assembly blocks with `asm { ... }`
+- `c64.time.sleepFrames(frames);`
+
+Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u16`/`i16`/`usize` storage. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
+
+`c64.console.print` is the first stream-style output path. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte values, and `{x16}` for word values.
+
+`c64.time.sleepFrames` waits for raster frame boundaries using `$d012`; `sleepFrames(30)` is roughly half a second on NTSC and a bit over half a second on PAL.
+
+Source is first parsed with Zig's own parser (`std.zig.Ast.parse`). Zig64 lowering then rejects valid Zig syntax that is outside this subset.
+
+Inline assembly uses a Zig64 preparser so the user-facing `asm { ... }` block is extracted before the rest of the source is checked by Zig's parser. The block body uses 64tass-style 6502/6510 instruction syntax:
+
+```zig
+asm {
+    lda #$00
+    sta $d020
+loop:
+    inc $d021
+    bne loop
+}
+```
+
+Inline asm v1 supports instructions, operands, comments, blank lines, labels, and byte-sized Zig64 params/locals referenced as `@name`. Labels are local to one asm block; different blocks may reuse the same label names. Branches and `jmp` may only target labels in the same block. Directives, macros, includes, data declarations, `rts`/`rti`/`brk`, non-byte variable references, and stack-mutating instructions are rejected for now. External `jsr` targets such as `$ffd2` are allowed, but Zig64 assumes they can clobber all CPU registers and flags.
+
+See [inline-assembler.md](inline-assembler.md) for the full design, constraints, diagnostics, and testing contract.

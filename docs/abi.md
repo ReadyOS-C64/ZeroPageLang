@@ -1,0 +1,23 @@
+# ABI
+
+M0 emits a fixed startup stub and a simple `RTS` return path.
+
+Current temporary call ABI:
+
+- Functions are emitted as 6502 subroutines and return with `RTS`.
+- Function parameters are stored in static byte slots named `function_param`.
+- `u8`, `i8`, and `bool` return values are returned in `A`.
+- Callers write argument values into the callee's static parameter slots before `JSR`.
+- Locals are static slots named `function_local`.
+- `u16`, `i16`, and `usize` locals are reserved as `.word` slots and currently support constant initialization.
+- Struct-like locals are lowered to static byte fields named `function_value_field`.
+- Subtraction currently uses a compiler-owned static scratch byte `zig64_math_tmp`.
+- Hex screen output currently uses a compiler-owned static scratch byte `zig64_hex_tmp`.
+- Console output uses static cursor bytes `zig64_console_x` and `zig64_console_y`, a temporary character byte, and zero-page pointer `$fb/$fc` while writing to screen/color RAM.
+- `sleepTicks` watches the CIA1 Timer A low byte at `$dc04` and waits for it to change the requested number of times. It is a cooperative busy wait, not threading.
+- `sleepFrames` watches VIC-II raster line `$d012` for frame boundaries. It is also a cooperative busy wait.
+- Inline asm is emitted inside the current function. Zig64 analyzes each block for `A`, `X`, `Y`, and status flag clobbers, then emits save/restore code around the block as needed.
+- External inline-asm `jsr` targets are treated as clobbering all registers and flags. Inline-asm labels are rewritten to generated block-local 64tass labels, so repeated source labels in different blocks do not collide.
+- Inline asm may reference byte-sized params and locals with `@name`. The current supported storage types are `u8`, `i8`, and `bool`; these resolve to the existing static parameter/local slots.
+
+This is intentionally simple and not re-entrant. It gives the first examples useful functions and modules while leaving the full `c64_static` ABI work for later milestones.
