@@ -53,6 +53,22 @@ fn nestedMulWord(a: u16, b: u16, c: u16) u16 {
     return a * (b * c);
 }
 
+const byte_table = [_]u8{ 2, 4, 8, 16 };
+const word_table = [_]u16{ 257, 514, 1028 };
+const flag_table = [_]bool{ true, false, true, true };
+
+fn indexedByte(index: u8) u8 {
+    return byte_table[index] | 1;
+}
+
+fn indexedWord(index: u8) u16 {
+    return word_table[index] + 1;
+}
+
+fn chooseIndexed(ok: bool, index: u8) u8 {
+    return if (ok and flag_table[index]) byte_table[index] else 0;
+}
+
 export fn main() void {
     const cmp = chooseBool(3, 4);
     const byte_a = chooseByte(cmp, 10, 1);
@@ -112,5 +128,33 @@ export fn main() void {
         break :blk local + 1;
     } else 0;
     test6502.expectEqualU8(15, 64, mixed);
+
+    var local_table: [4]u8 = .{ 1, 3, 5, 7 };
+    var dynamic_index: u8 = 2;
+    local_table[dynamic_index] = indexedByte(1);
+    local_table[dynamic_index] <<= 1;
+    test6502.expectEqualU8(16, 10, local_table[2]);
+    test6502.expectEqualU8(17, 17, indexedByte(3));
+
+    const word_index = if (local_table[2] == 10) 1 else 0;
+    const word_pick = blk: {
+        const word_base = indexedWord(word_index);
+        break :blk word_base << 1;
+    };
+    test6502.expectEqualU16(18, 1030, word_pick);
+
+    const discarded_array_expr = local_table[dynamic_index] + byte_table[0];
+    _ = discarded_array_expr;
+    test6502.expectEqualU8(19, 12, local_table[dynamic_index] + byte_table[0]);
+
+    var words: [2]u16 = .{ 1024, 2048 };
+    words[1] |= 15;
+    words[0] = if (flag_table[0]) words[1] >> 1 else 0;
+    test6502.expectEqualU16(20, 1031, words[0]);
+    test6502.expectEqualU16(21, 2063, words[1]);
+
+    test6502.expectEqualU16(22, 4, byte_table.len);
+    test6502.expectEqualU8(23, 8, chooseIndexed(true, 2));
+    test6502.expectEqualU8(24, 0, chooseIndexed(true, 1));
     test6502.pass();
 }

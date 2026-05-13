@@ -24,7 +24,7 @@ This file maps Zig's behavior-test themes onto the current Zag64 subset. "Covere
 
 ## Partially Covered
 
-- `array.zig`: fixed-size scalar arrays are covered for local `var`/`const` arrays, module-scope `const` arrays, `[N]T{ ... }`, `[_]T{ ... }`, destination-typed `.{ ... }`, `.len`, literal/runtime indexing, element mutation, compound element assignment, and scalar element use in calls/returns/control expressions by `lang/pass/arrays.zag64`. Slices, pointers, by-value array params/returns/copies, sentinel arrays, nested arrays, array concat/repetition, and non-scalar element arrays remain unsupported.
+- `array.zig`: fixed-size scalar arrays are covered for local `var`/`const` arrays, module-scope `const` arrays, `[N]T{ ... }`, `[_]T{ ... }`, destination-typed `.{ ... }`, `.len`, literal/runtime indexing, element mutation, compound element assignment, and scalar element use in calls/returns/control expressions by `lang/pass/arrays.zag64` and the recent-feature parity cases in `lang/pass/zig_behavior_recent_more.zag64`. Slices, pointers, by-value array params/returns/copies, sentinel arrays, nested arrays, array concat/repetition, comptime array sizes, and non-scalar element arrays remain unsupported.
 - `asm.zig`: Zag64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zag64`. This is not Zig's full inline assembly model.
 - `integer_literals.zig`: supported only as constants that fit current Zag64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
 - `type.zig`: supported only for explicit scalar annotations, limited inferred scalar locals, and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
@@ -101,6 +101,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `struct_return.zag64`: by-value struct return.
 - `divide_operator.zag64`, `remainder_operator.zag64`, `wrapping_add.zag64`, `wrapping_subtract.zag64`, `wrapping_multiply.zag64`, and `wrapping_mul_assign.zag64`: unsupported numeric operators and Zig wrapping arithmetic forms.
 - `array_param.zag64`, `array_return.zag64`, and `array_assignment.zag64`: arrays are fixed storage in v1, not by-value ABI values.
+- `array_comptime_len.zag64`: comptime array-size expressions remain unsupported; array sizes must be fixed numeric literals in v1.
 - `array_slice.zag64`, `array_address_of.zag64`, `array_as_cast.zag64`, and `sentinel_array.zag64`: slices, pointers/address-of, array casts, and sentinel arrays remain unsupported.
 - `array_concat.zag64` and `array_repeat.zag64`: array concat and repetition remain unsupported.
 - `nested_array.zag64`, `array_struct_element.zag64`, and `array_string_element.zag64`: nested and non-scalar element arrays remain unsupported.
