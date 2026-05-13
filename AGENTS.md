@@ -15,6 +15,7 @@ Operational rules:
 - Vendor the Zig compiler/parser source files needed for reference or adaptation under `third_party/zig-parser/`, preserving license notes and pinning them to the toolchain release. Prefer copying coherent Zig subtrees, not isolated files with hidden dependencies.
 - Keep VICE tests optional and environment-gated.
 - Keep fast host-emulated language tests independent from C64 IO when possible: put pure `test6502` assertion fixtures under `tests/fixtures/emu/lang/`, and keep screen/KERNAL/MMIO behavior under `tests/fixtures/emu/smoke/` or the small-demo VICE smoke layer.
+- When adding internal codegen labels, avoid perturbing stable statement/helper label sequences that tests, docs, or debugging workflows rely on. Use separate counters or namespaces for scratch labels versus source-structure labels such as `while_N` and `if_N`.
 - Resolve host tools from explicit env vars, then `../zig64tooling`, then `PATH`.
 - Record implementation notes and tradeoffs in `AgentWorking/`.
 - Record durable design learnings and future-agent guidance in `AgentWorking/LEARNINGS.md`.

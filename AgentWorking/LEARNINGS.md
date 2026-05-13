@@ -74,6 +74,14 @@ When broadening expression support, check whether evaluation order can clobber:
 
 The nested-call fix uses depth-indexed `zig64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
 
+## Codegen Labels Have Two Audiences
+
+Generated assembly labels are both machine plumbing and human/debug/test anchors. Structural labels that describe source statements, such as `while_N` and `if_N`, should have their own stable counter when tests or debugging workflows rely on their shape.
+
+Internal helper labels introduced by expression lowering, comparison branches, bool materialization, string loops, or other scratch code should use a separate internal counter. This keeps adding one internal branch from renumbering unrelated statement labels.
+
+When unit tests fail on label numbers after a codegen feature, first distinguish "assembly anchor changed" from "behavior changed." If the behavior is fine, preserve the stable structural anchors and move the new helper labels to an internal namespace/counter.
+
 ## Language Tests Should Not Depend On The C64 Library
 
 Fast emulator tests now have two jobs, and keeping them separate matters:
