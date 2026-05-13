@@ -1,6 +1,7 @@
 const std = @import("std");
 const ast = @import("../ast.zig");
 const inline_asm = @import("../inline_asm.zig");
+const petscii = @import("../petscii.zig");
 
 pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     var emitter = Emitter{
@@ -27,6 +28,7 @@ const Emitter = struct {
     uses_hex: bool = false,
     uses_math_tmp: bool = false,
     uses_console: bool = false,
+    uses_kernal_string: bool = false,
     uses_sleep: bool = false,
     uses_sleep_frames: bool = false,
     inline_asm_id: usize = 0,
@@ -35,7 +37,7 @@ const Emitter = struct {
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
         try emitBasicStub(w);
-        try w.writeAll("\nzig64_console_ptr = $fb\n* = $080d\n");
+        try w.writeAll("\nzig64_console_ptr = $fb\nzig64_string_ptr = $fd\nzig64_kernal_ptr = zig64_string_ptr\n* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         try self.emitFunction(main);
@@ -46,10 +48,12 @@ const Emitter = struct {
         if (self.uses_console) self.uses_hex = true;
         try self.emitClearScreenRoutine();
         if (self.uses_console) try self.emitConsoleRoutines();
+        if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitVarSlots();
+        try self.emitStringConstants();
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -354,6 +358,9 @@ const Emitter = struct {
             .hex16_at => |hex| try self.emitHex16At(function_name, hex),
             .console_clear => try self.emitConsoleClear(),
             .console_print => |print| try self.emitConsolePrint(function_name, print),
+            .console_puts => |value| try self.emitConsolePuts(value),
+            .kernal_puts => |value| try self.emitKernalPuts(value),
+            .kernal_set_name => |value| try self.emitKernalSetName(value),
             .sleep_ticks => |sleep| try self.emitSleepTicks(function_name, sleep),
             .sleep_frames => |sleep| try self.emitSleepFrames(function_name, sleep),
         }
@@ -377,7 +384,7 @@ const Emitter = struct {
                     const arg = try nextPrintArg(print, &arg_index);
                     switch (arg) {
                         .string => |text| try self.emitConsoleLiteral(text),
-                        else => return error.UnsupportedFormatArgument,
+                        .value => |value| try self.emitConsolePuts(value),
                     }
                     i += 3;
                 } else if (std.mem.startsWith(u8, print.format[i..], "{x16}")) {
@@ -422,14 +429,52 @@ const Emitter = struct {
         try self.out.writer.print("    lda #{d}\n    jsr consolePutChar\n", .{screenCode(ch)});
     }
 
+    fn emitConsolePuts(self: *Emitter, value: ast.Value) !void {
+        self.uses_console = true;
+        const constant = try self.expectStringConstant(value);
+        try self.emitLoadStringPointer("zig64_string_ptr", constant);
+        try self.out.writer.print("    lda #{d}\n    jsr consolePutString\n", .{constant.bytes.len});
+    }
+
+    fn emitKernalPuts(self: *Emitter, value: ast.Value) !void {
+        self.uses_kernal_string = true;
+        const constant = try self.expectStringConstant(value);
+        try self.emitLoadStringPointer("zig64_kernal_ptr", constant);
+        try self.out.writer.print("    lda #{d}\n    jsr kernalPutString\n", .{constant.bytes.len});
+    }
+
+    fn emitKernalSetName(self: *Emitter, value: ast.Value) !void {
+        const constant = try self.expectStringConstant(value);
+        try self.out.writer.print(
+            "    lda #{d}\n    ldx #<zig64_str_{s}\n    ldy #>zig64_str_{s}\n    jsr $ffbd\n",
+            .{ constant.bytes.len, constant.name, constant.name },
+        );
+    }
+
+    fn emitLoadStringPointer(self: *Emitter, pointer_name: []const u8, constant: ast.StringConstant) !void {
+        try self.out.writer.print(
+            "    lda #<zig64_str_{s}\n    sta {s}\n    lda #>zig64_str_{s}\n    sta {s}+1\n",
+            .{ constant.name, pointer_name, constant.name, pointer_name },
+        );
+    }
+
+    fn expectStringConstant(self: *Emitter, value: ast.Value) !ast.StringConstant {
+        return switch (value) {
+            .ident => |ident| self.program.findString(ident) orelse return error.UnknownStringConstant,
+            else => error.UnsupportedFormatArgument,
+        };
+    }
+
     fn emitConsoleHexValue(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_hex = true;
+        if (self.valueNamesStringConstant(value)) return error.UnsupportedFormatArgument;
         try self.emitValueToA(function_name, value);
         try self.out.writer.writeAll("    jsr consolePutHexByte\n");
     }
 
     fn emitConsoleHex16Value(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_hex = true;
+        if (self.valueNamesStringConstant(value)) return error.UnsupportedFormatArgument;
         switch (value) {
             .int => |n| {
                 try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n >> 8))});
@@ -445,6 +490,13 @@ const Emitter = struct {
             },
             else => return error.UnsupportedExpression,
         }
+    }
+
+    fn valueNamesStringConstant(self: *Emitter, value: ast.Value) bool {
+        return switch (value) {
+            .ident => |ident| self.program.findString(ident) != null,
+            else => false,
+        };
     }
 
     fn emitSleepTicks(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
@@ -615,6 +667,39 @@ const Emitter = struct {
             \\consoleNewlineDone:
             \\    rts
             \\
+            \\consolePutString:
+            \\    sta zig64_console_string_len
+            \\    lda #0
+            \\    sta zig64_console_string_index
+            \\consolePutStringLoop:
+            \\    lda zig64_console_string_index
+            \\    cmp zig64_console_string_len
+            \\    beq consolePutStringDone
+            \\    tay
+            \\    lda (zig64_string_ptr),y
+            \\    cmp #13
+            \\    beq consolePutStringNewline
+            \\    jsr petsciiToScreen
+            \\    jsr consolePutChar
+            \\    jmp consolePutStringNext
+            \\consolePutStringNewline:
+            \\    jsr consoleNewline
+            \\consolePutStringNext:
+            \\    inc zig64_console_string_index
+            \\    jmp consolePutStringLoop
+            \\consolePutStringDone:
+            \\    rts
+            \\
+            \\petsciiToScreen:
+            \\    cmp #65
+            \\    bcc petsciiToScreenDone
+            \\    cmp #91
+            \\    bcs petsciiToScreenDone
+            \\    sec
+            \\    sbc #64
+            \\petsciiToScreenDone:
+            \\    rts
+            \\
             \\consoleScroll:
             \\    ldx #0
             \\consoleScrollPage:
@@ -682,6 +767,27 @@ const Emitter = struct {
         );
     }
 
+    fn emitKernalStringRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\kernalPutString:
+            \\    sta zig64_kernal_string_len
+            \\    lda #0
+            \\    sta zig64_kernal_string_index
+            \\kernalPutStringLoop:
+            \\    lda zig64_kernal_string_index
+            \\    cmp zig64_kernal_string_len
+            \\    beq kernalPutStringDone
+            \\    tay
+            \\    lda (zig64_kernal_ptr),y
+            \\    jsr $ffd2
+            \\    inc zig64_kernal_string_index
+            \\    jmp kernalPutStringLoop
+            \\kernalPutStringDone:
+            \\    rts
+            \\
+        );
+    }
+
     fn emitHexNibbleRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\hexNibbleToScreen:
@@ -742,11 +848,27 @@ const Emitter = struct {
         try self.out.writer.writeAll("\n; static locals and params\n");
         if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .byte 0\n");
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
-        if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\n");
+        if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
+        if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
         for (self.program.functions) |function| {
             for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
             try self.emitVarSlotsFor(function.name, function.body);
+        }
+    }
+
+    fn emitStringConstants(self: *Emitter) !void {
+        if (self.program.string_constants.len == 0) return;
+        try self.out.writer.writeAll("\n; PETSCII string constants\n");
+        for (self.program.string_constants) |constant| {
+            try self.out.writer.print("zig64_str_{s}:\n", .{constant.name});
+            if (constant.bytes.len == 0) continue;
+            try self.out.writer.writeAll("    .byte ");
+            for (constant.bytes, 0..) |byte, i| {
+                if (i != 0) try self.out.writer.writeAll(",");
+                try self.out.writer.print("${x:0>2}", .{byte});
+            }
+            try self.out.writer.writeAll("\n");
         }
     }
 
@@ -845,11 +967,7 @@ fn colorAddressFromScreen(screen_address: u16) u16 {
 }
 
 fn screenCode(ch: u8) u8 {
-    return switch (ch) {
-        'A'...'Z' => ch - 'A' + 1,
-        'a'...'z' => ch - 'a' + 1,
-        else => ch,
-    };
+    return petscii.petsciiToScreenCode(ch);
 }
 
 test "emits parsed border program" {
@@ -950,6 +1068,56 @@ test "emits console print newline scroll runtime and CIA sleep" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "$dc04") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepFrames") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "$d012") != null);
+}
+
+test "emits PETSCII string constants and length-counted console and KERNAL calls" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const greeting = "hello";
+        \\const kernal_line = "kernal\n";
+        \\const file_name = "demo,s,w";
+        \\export fn main() void {
+        \\    c64.console.clear();
+        \\    c64.console.print("{s}\n", greeting);
+        \\    c64.console.puts(greeting);
+        \\    c64.kernal.puts(kernal_line);
+        \\    c64.kernal.setName(file_name);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_greeting:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $48,$45,$4c,$4c,$4f") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$00") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr consolePutString") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "petsciiToScreen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffd2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffbd") != null);
+}
+
+test "rejects scalar for string formatter and string for hex formatter" {
+    const parser = @import("../parser.zig");
+    const bad_string_arg = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.print("{s}", 1);
+        \\}
+    );
+    defer bad_string_arg.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_string_arg.program));
+
+    const bad_hex_arg = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const msg = "nope";
+        \\export fn main() void {
+        \\    c64.console.print("{x}", msg);
+        \\}
+    );
+    defer bad_hex_arg.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_hex_arg.program));
 }
 
 test "emits inline asm with block-local labels and preservation" {

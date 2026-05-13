@@ -86,7 +86,10 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
     }
 
     var functions: std.ArrayList(@import("ast.zig").Function) = .empty;
+    var string_constants: std.ArrayList(@import("ast.zig").StringConstant) = .empty;
     errdefer {
+        for (string_constants.items) |constant| constant.deinit(allocator);
+        string_constants.deinit(allocator);
         for (functions.items) |function| function.deinit(allocator);
         functions.deinit(allocator);
     }
@@ -98,6 +101,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
             try renderParseError(imported.path, err, stderr);
             return err;
         };
+        try moveStringConstants(allocator, &string_constants, &parsed_import);
         try moveFunctions(allocator, &functions, &parsed_import);
         try parsed_sources.append(allocator, parsed_import);
     }
@@ -106,12 +110,25 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
         try renderParseError(path, err, stderr);
         return err;
     };
+    try moveStringConstants(allocator, &string_constants, &parsed_main);
     try moveFunctions(allocator, &functions, &parsed_main);
     try parsed_sources.append(allocator, parsed_main);
 
-    const program = @import("ast.zig").Program{ .functions = try functions.toOwnedSlice(allocator) };
+    const program = @import("ast.zig").Program{
+        .string_constants = try string_constants.toOwnedSlice(allocator),
+        .functions = try functions.toOwnedSlice(allocator),
+    };
     defer program.deinit(allocator);
-    return try tass64.emitProgram(allocator, program);
+    return tass64.emitProgram(allocator, program) catch |err| {
+        try renderLowerError(path, err, stderr);
+        return err;
+    };
+}
+
+fn moveStringConstants(allocator: std.mem.Allocator, string_constants: *std.ArrayList(@import("ast.zig").StringConstant), parsed_program: *parser.ParseResult) !void {
+    for (parsed_program.program.string_constants) |constant| try string_constants.append(allocator, constant);
+    if (parsed_program.program.string_constants.len != 0) allocator.free(parsed_program.program.string_constants);
+    parsed_program.program.string_constants = &.{};
 }
 
 fn moveFunctions(allocator: std.mem.Allocator, functions: *std.ArrayList(@import("ast.zig").Function), parsed_program: *parser.ParseResult) !void {
@@ -171,6 +188,20 @@ fn renderParseError(path: []const u8, err: anyerror, stderr: anytype) !void {
         try stderr.print("{s}: error: Zig parser rejected source syntax\n", .{path});
     } else {
         try stderr.print("{s}: error: valid Zig syntax, but unsupported Zig64 subset construct\n", .{path});
+    }
+}
+
+fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
+    switch (err) {
+        error.UnknownStringConstant => try stderr.print(
+            "{s}: error: unknown string constant; Zig64 currently supports module-scope string literals passed by const name\n",
+            .{path},
+        ),
+        error.UnsupportedFormatArgument => try stderr.print(
+            "{s}: error: unsupported format argument; use string constants for {{s}} and scalar values for {{x}}/{{x16}}\n",
+            .{path},
+        ),
+        else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }
 
@@ -342,6 +373,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/08_assignment_math.zig64", .expected = &.{ "jsr sub8", "sbc zig64_math_tmp", "hexNibbleToScreen" } },
         .{ .path = "examples/small/09_console_scroll.zig64", .expected = &.{ "consoleScroll", "consolePutHexByte", "sleepTicks", "$dc04" } },
         .{ .path = "examples/small/10_inline_asm.zig64", .expected = &.{ "zig64_asm_0_loop", "jsr $ffd2", "sta $d020" } },
+        .{ .path = "examples/small/11_strings_petscii.zig64", .expected = &.{ "zig64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
     };
 
     for (cases) |case| {
@@ -423,4 +455,41 @@ test "negative diagnostic rejects unsupported valid Zig integer width" {
     , &stderr.writer));
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported type: u32") != null);
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "32-bit math is feature-gated") != null);
+}
+
+test "negative diagnostic rejects unsupported string concat" {
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    try std.testing.expectError(error.UnsupportedStringConcat, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_concat.zig64",
+        \\const c64 = @import("c64");
+        \\const msg = "a" ++ "b";
+        \\export fn main() void {}
+    , &stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported string expression: ++") != null);
+}
+
+test "negative diagnostic rejects sentinel string type" {
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    try std.testing.expectError(error.UnsupportedStringSentinel, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_sentinel.zig64",
+        \\const c64 = @import("c64");
+        \\const msg: [:0]const u8 = "hello";
+        \\export fn main() void {}
+    , &stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported string type: sentinel") != null);
+}
+
+test "negative diagnostic rejects bad string format arguments" {
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    try std.testing.expectError(error.UnsupportedFormatArgument, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/bad_string_format.zig64",
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.print("{s}", 1);
+        \\}
+    , &stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported format argument") != null);
 }

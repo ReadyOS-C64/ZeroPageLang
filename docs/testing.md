@@ -20,6 +20,7 @@ Current small-demo coverage:
 - `examples/small/09_console_scroll.zig64`: stream-style console printing, newline/wrap/scroll, format placeholders, and CIA-backed sleep.
 - `examples/small/10_inline_asm.zig64`: inline 6502 assembly, block-local labels, branch rewriting, external KERNAL `JSR` preservation, and `@name` access to byte params/locals.
 - `examples/small/10_console_scroll_human.zig64`: human-paced console scroll using frame waits between lines.
+- `examples/small/11_strings_petscii.zig64`: module-scope PETSCII string constants, length-counted console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
 
 Fast host coverage:
 
@@ -33,7 +34,8 @@ Assembler-backed integration:
 
 Optional VICE integration:
 
-- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 09.
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 11.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
+- The PETSCII string VICE smoke asserts `STRING DEMO`, `HELLO WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

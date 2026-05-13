@@ -1,9 +1,12 @@
 const std = @import("std");
 
 pub const Program = struct {
+    string_constants: []StringConstant = &.{},
     functions: []Function,
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
+        for (self.string_constants) |constant| constant.deinit(allocator);
+        if (self.string_constants.len != 0) allocator.free(self.string_constants);
         for (self.functions) |function| function.deinit(allocator);
         if (self.functions.len != 0) allocator.free(self.functions);
     }
@@ -13,6 +16,24 @@ pub const Program = struct {
             if (std.mem.eql(u8, function.name, name)) return function;
         }
         return null;
+    }
+
+    pub fn findString(self: Program, name: []const u8) ?StringConstant {
+        for (self.string_constants) |constant| {
+            if (std.mem.eql(u8, constant.name, name)) return constant;
+        }
+        return null;
+    }
+};
+
+pub const StringConstant = struct {
+    name: []const u8,
+    name_owned: bool = false,
+    bytes: []const u8,
+
+    pub fn deinit(self: StringConstant, allocator: std.mem.Allocator) void {
+        if (self.name_owned) allocator.free(self.name);
+        if (self.bytes.len != 0) allocator.free(self.bytes);
     }
 };
 
@@ -158,6 +179,9 @@ pub const BuiltinCall = union(enum) {
     hex16_at: HexAt,
     console_clear,
     console_print: ConsolePrint,
+    console_puts: Value,
+    kernal_puts: Value,
+    kernal_set_name: Value,
     sleep_ticks: SleepTicks,
     sleep_frames: SleepTicks,
 };

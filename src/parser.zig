@@ -1,6 +1,7 @@
 const std = @import("std");
 const ast = @import("ast.zig");
 const lexer = @import("lexer.zig");
+const petscii = @import("petscii.zig");
 
 const Token = lexer.Token;
 
@@ -14,6 +15,11 @@ const ParseError = error{
     UnsupportedSwitch,
     UnsupportedFor,
     UnsupportedU32,
+    UnsupportedStringConcat,
+    UnsupportedStringSlice,
+    UnsupportedStringSentinel,
+    UnsupportedRuntimeString,
+    UnsupportedStringEscape,
     UnsupportedCharLiteral,
     InvalidCharacter,
     Overflow,
@@ -210,6 +216,9 @@ pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "switch")) return error.UnsupportedSwitch;
     if (containsWord(source, "for")) return error.UnsupportedFor;
     if (containsWord(source, "u32")) return error.UnsupportedU32;
+    if (std.mem.indexOf(u8, source, "++") != null) return error.UnsupportedStringConcat;
+    if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
+    if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
     return null;
 }
 
@@ -230,6 +239,26 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.UnsupportedU32 => .{
             "unsupported type: u32",
             "Zig64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
+        },
+        error.UnsupportedStringConcat => .{
+            "unsupported string expression: ++",
+            "Zig64 currently supports module-scope string literals only; runtime string concat is not available",
+        },
+        error.UnsupportedStringSlice => .{
+            "unsupported string type: slice",
+            "Zig64 currently supports module-scope string literals only; string slices are planned for a later runtime model",
+        },
+        error.UnsupportedStringSentinel => .{
+            "unsupported string type: sentinel",
+            "Zig64 strings are length-counted PETSCII by default; use a future explicit sentinel API when C-style strings are needed",
+        },
+        error.UnsupportedRuntimeString => .{
+            "unsupported runtime string variable",
+            "Zig64 currently supports module-scope string literals only; keep string data in top-level const declarations",
+        },
+        error.UnsupportedStringEscape => .{
+            "unsupported string escape",
+            "Zig64 PETSCII strings currently support \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
         },
         else => null,
     };
@@ -270,26 +299,55 @@ const Parser = struct {
     index: usize = 0,
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
+        var string_constants: std.ArrayList(ast.StringConstant) = .empty;
         var functions: std.ArrayList(ast.Function) = .empty;
         errdefer {
+            for (string_constants.items) |constant| constant.deinit(self.allocator);
+            string_constants.deinit(self.allocator);
             for (functions.items) |function| function.deinit(self.allocator);
             functions.deinit(self.allocator);
         }
 
         while (!self.peek(.eof)) {
             if (self.eat(.keyword_const)) {
-                try self.skipTopLevelConst();
+                if (try self.parseTopLevelConst()) |constant| {
+                    try string_constants.append(self.allocator, constant);
+                }
             } else {
                 try functions.append(self.allocator, try self.parseFunction());
             }
         }
 
-        return .{ .functions = try functions.toOwnedSlice(self.allocator) };
+        return .{
+            .string_constants = try string_constants.toOwnedSlice(self.allocator),
+            .functions = try functions.toOwnedSlice(self.allocator),
+        };
     }
 
-    fn skipTopLevelConst(self: *Parser) ParseError!void {
+    fn parseTopLevelConst(self: *Parser) ParseError!?ast.StringConstant {
+        const name = try self.expectIdent();
+        if (self.eat(.equal) and self.peek(.string_literal)) {
+            const raw = try self.parseString();
+            if (self.peek(.plus)) return error.UnsupportedStringConcat;
+            try self.expect(.semicolon);
+            const constant_name = if (self.function_prefix.len == 0)
+                name
+            else
+                try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ self.function_prefix, name });
+            errdefer if (self.function_prefix.len != 0) self.allocator.free(constant_name);
+            const bytes = try petscii.encodeLiteral(self.allocator, raw);
+            errdefer if (bytes.len != 0) self.allocator.free(bytes);
+            if (bytes.len > 255) return error.Overflow;
+            return .{
+                .name = constant_name,
+                .name_owned = self.function_prefix.len != 0,
+                .bytes = bytes,
+            };
+        }
+
         while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
         try self.expect(.semicolon);
+        return null;
     }
 
     fn parseFunction(self: *Parser) ParseError!ast.Function {
@@ -426,9 +484,11 @@ const Parser = struct {
     fn parseVar(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.keyword_var);
         const name = try self.expectIdent();
+        if (self.peek(.equal) and self.peekAhead(1, .string_literal)) return error.UnsupportedRuntimeString;
         if (self.eat(.colon)) {
             const ty = try self.parseType();
             try self.expect(.equal);
+            if (self.peek(.string_literal)) return error.UnsupportedRuntimeString;
             const init = try self.parseExpr();
             try self.expect(.semicolon);
             return .{ .var_decl = .{ .name = name, .ty = ty, .init = init } };
@@ -501,6 +561,7 @@ const Parser = struct {
         }
 
         if (std.mem.eql(u8, module, "console")) return try self.parseConsoleStmt(member);
+        if (std.mem.eql(u8, module, "kernal")) return try self.parseKernalStmt(member);
         if (std.mem.eql(u8, module, "time")) return try self.parseTimeStmt(member);
         if (!std.mem.eql(u8, module, "screen")) return error.UnsupportedBuiltin;
 
@@ -578,6 +639,23 @@ const Parser = struct {
             return .{ .builtin = .{ .console_print = .{ .format = format, .args = try args.toOwnedSlice(self.allocator) } } };
         }
 
+        if (std.mem.eql(u8, member, "puts")) {
+            const value = try self.parseValue();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .console_puts = value } };
+        }
+
+        return error.UnsupportedBuiltin;
+    }
+
+    fn parseKernalStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+        try self.expect(.l_paren);
+        const value = try self.parseValue();
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        if (std.mem.eql(u8, member, "puts")) return .{ .builtin = .{ .kernal_puts = value } };
+        if (std.mem.eql(u8, member, "setName")) return .{ .builtin = .{ .kernal_set_name = value } };
         return error.UnsupportedBuiltin;
     }
 
@@ -764,6 +842,31 @@ test "inline asm preparser ignores comments and strings" {
 
     try std.testing.expectEqual(@as(usize, 0), prepared.blocks.len);
     try std.testing.expect(std.mem.indexOf(u8, prepared.source, "asm {") != null);
+}
+
+test "parses top-level string constants as PETSCII without null terminator" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const greeting = "hello\n";
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 1), parsed.program.string_constants.len);
+    try std.testing.expectEqualStrings("greeting", parsed.program.string_constants[0].name);
+    try std.testing.expectEqualSlices(u8, &.{ 'H', 'E', 'L', 'L', 'O', 0x0d }, parsed.program.string_constants[0].bytes);
+}
+
+test "prefixes imported module string constants" {
+    const parsed = try parseSourceWithPrefix(std.testing.allocator,
+        \\const msg = "module";
+        \\export fn show() void {}
+    , "mod");
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 1), parsed.program.string_constants.len);
+    try std.testing.expectEqualStrings("mod_msg", parsed.program.string_constants[0].name);
+    try std.testing.expectEqualSlices(u8, &.{ 'M', 'O', 'D', 'U', 'L', 'E' }, parsed.program.string_constants[0].bytes);
 }
 
 test "parser lowers inline asm placeholder to AST statement" {

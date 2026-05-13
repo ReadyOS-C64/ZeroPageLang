@@ -12,6 +12,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
     if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
     if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
+    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_strings_petscii_smoke", "STRING DEMO", "HELLO WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -195,6 +196,62 @@ fn emitFourTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id:
         \\      contains: "{s}"
         \\
     , .{ plan_id, prg_path, first_text, second_text, third_text, fourth_text });
+}
+
+fn emitFiveTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id: []const u8, first_text: []const u8, second_text: []const u8, third_text: []const u8, fourth_text: []const u8, fifth_text: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: {s}
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_primary_text
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "{s}"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_secondary_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_third_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_fourth_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_fifth_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\
+    , .{ plan_id, prg_path, first_text, second_text, third_text, fourth_text, fifth_text });
 }
 
 pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {

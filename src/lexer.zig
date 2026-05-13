@@ -108,7 +108,9 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             '"' => {
                 const start = i;
                 i += 1;
-                while (i < source.len and source[i] != '"') : (i += 1) {}
+                while (i < source.len and source[i] != '"') : (i += 1) {
+                    if (source[i] == '\\' and i + 1 < source.len) i += 1;
+                }
                 if (i >= source.len) return error.UnterminatedString;
                 i += 1;
                 try tokens.append(allocator, .{ .tag = .string_literal, .start = start, .end = i });
@@ -116,7 +118,9 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             '\'' => {
                 const start = i;
                 i += 1;
-                while (i < source.len and source[i] != '\'') : (i += 1) {}
+                while (i < source.len and source[i] != '\'') : (i += 1) {
+                    if (source[i] == '\\' and i + 1 < source.len) i += 1;
+                }
                 if (i >= source.len) return error.UnterminatedChar;
                 i += 1;
                 try tokens.append(allocator, .{ .tag = .char_literal, .start = start, .end = i });

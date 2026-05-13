@@ -38,6 +38,7 @@ DEMOS=(
   "examples/small/08_assignment_math.zig64"
   "examples/small/09_console_scroll.zig64"
   "examples/small/10_inline_asm.zig64"
+  "examples/small/11_strings_petscii.zig64"
 )
 
 cd "$ROOT_DIR"
@@ -58,7 +59,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zig64c run-vice "$prg" -o "$plan"

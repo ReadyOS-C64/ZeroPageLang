@@ -6,6 +6,7 @@ Current accepted subset:
 
 - `const c64 = @import("c64");`
 - local modules with `const name = @import("file.zig64");`
+- module-scope string constants with `const name = "text";`
 - `fn name(params...) ReturnType` and `export fn main() void`
 - function calls with positional `u8`/`bool` arguments
 - return values for `u8` and `bool` functions
@@ -34,6 +35,10 @@ Current accepted subset:
 - `c64.screen.hex16At(x, y, value);`
 - `c64.console.clear();`
 - `c64.console.print("hello {s}\n", "world");`
+- `c64.console.print("{s}\n", string_constant);`
+- `c64.console.puts(string_constant);`
+- `c64.kernal.puts(string_constant);`
+- `c64.kernal.setName(string_constant);`
 - `c64.console.print("value {x} addr {x16}\n", byte_value, word_value);`
 - `c64.time.sleepTicks(ticks);`
 - inline 6502/6510 assembly blocks with `asm { ... }`
@@ -42,6 +47,8 @@ Current accepted subset:
 Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u16`/`i16`/`usize` storage. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
 
 `c64.console.print` is the first stream-style output path. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte values, and `{x16}` for word values.
+
+Module-scope Zig64 string constants are encoded at compile time as fixed-length PETSCII byte tables. Lowercase ASCII source text is normalized to uppercase PETSCII for now, and `\n`/`\r` encode as PETSCII carriage return `$0d`. Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length. Sentinel strings, runtime string variables, string slices, and `++` string concatenation are valid Zig shapes that Zig64 rejects until a fuller runtime string model exists.
 
 `c64.time.sleepFrames` waits for raster frame boundaries using `$d012`; `sleepFrames(30)` is roughly half a second on NTSC and a bit over half a second on PAL.
 

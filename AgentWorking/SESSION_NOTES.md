@@ -42,3 +42,10 @@
 - Extended inline asm with `@name` operands for byte-sized params and locals (`u8`, `i8`, `bool`). Codegen rewrites these to the generated static slot labels after validating scope and type.
 - Added `c64.time.sleepFrames(frames)`, implemented by watching VIC-II raster register `$d012`, and `examples/small/10_console_scroll_human.zig64` for human-paced scrolling. Launched interactively in VICE as process 82775.
 - Clarified README and `third_party/zig-parser/README.md`: the vendored `std-zig/` tree is a byte-for-byte Zig 0.16.0 `lib/std/zig` reference copy, not compiled by the active build, while `zig64c` uses the host Zig `std.zig.Ast.parse` front door before Zig64 lowering and 64tass codegen.
+- Verified C64 KERNAL filename APIs use pointer plus length through `SETNAM`, not implicit NUL termination. Zig64 string constants now follow that model: module-scope `const name = "text";` lowers to fixed-length PETSCII bytes with no automatic trailing zero.
+- Added `src/petscii.zig` for ASCII-source to PETSCII encoding. Lowercase source normalizes to uppercase PETSCII for now; `\n` and `\r` encode as `$0d`.
+- Added `c64.console.puts(string_constant)`, `{s}` formatting from string constants, `c64.kernal.puts(string_constant)`, and `c64.kernal.setName(string_constant)`.
+- Important implementation fix: console string output must not use the same zero-page pointer as `consolePutChar`, because `consolePutChar` repoints `$fb/$fc` to screen/color rows. String reads now use `$fd/$fe`.
+- Added `examples/small/11_strings_petscii.zig64` and VICE assertions for `STRING DEMO`, `HELLO WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.
+- Negative string diagnostics now cover unsupported `++` string concat, sentinel/slice string types, runtime string variables, unsupported escapes, and bad `{s}`/`{x}` format argument shapes.
+- Latest verification: `zig build test`, `zig build asm-test`, targeted PETSCII VICE run `logs/vice_auto_20260512_185757`, and full optional VICE run through all 11 small demos ending with `logs/vice_auto_20260512_190003` all succeeded.

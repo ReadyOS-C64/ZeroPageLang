@@ -4,6 +4,7 @@ pub const source = @import("source.zig");
 pub const lexer = @import("lexer.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
+pub const petscii = @import("petscii.zig");
 pub const inline_asm = @import("inline_asm.zig");
 pub const tooling = @import("tooling.zig");
 pub const prg = @import("prg.zig");
@@ -18,6 +19,7 @@ test {
     _ = lexer;
     _ = ast;
     _ = parser;
+    _ = petscii;
     _ = inline_asm;
     _ = tooling;
     _ = prg;
