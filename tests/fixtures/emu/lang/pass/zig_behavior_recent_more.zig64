@@ -49,6 +49,10 @@ fn boolPassThrough(flag: bool) bool {
     return flag;
 }
 
+fn nestedMulWord(a: u16, b: u16, c: u16) u16 {
+    return a * (b * c);
+}
+
 export fn main() void {
     const cmp = chooseBool(3, 4);
     const byte_a = chooseByte(cmp, 10, 1);
@@ -99,5 +103,14 @@ export fn main() void {
     test6502.expectEqualU16(12, 4096, word_again);
     word_again -= 4095;
     test6502.expectEqualU16(13, 1, word_again);
+
+    const product = nestedMulWord(3, 256, 4);
+    test6502.expectEqualU16(14, 3072, product);
+    const mixed = if (product == 3072) blk: {
+        var local = 9;
+        local *= 7;
+        break :blk local + 1;
+    } else 0;
+    test6502.expectEqualU8(15, 64, mixed);
     test6502.pass();
 }

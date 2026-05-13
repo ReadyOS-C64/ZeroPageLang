@@ -77,6 +77,11 @@ pub const Stmt = union(enum) {
     add_assign: AddAssign,
     sub_assign: AddAssign,
     mul_assign: AddAssign,
+    bit_and_assign: AddAssign,
+    bit_or_assign: AddAssign,
+    bit_xor_assign: AddAssign,
+    shl_assign: AddAssign,
+    shr_assign: AddAssign,
     while_stmt: WhileStmt,
     if_stmt: IfStmt,
     call: CallExpr,
@@ -255,6 +260,11 @@ pub const Expr = union(enum) {
     add: BinaryExpr,
     sub: BinaryExpr,
     mul: BinaryExpr,
+    bit_and: BinaryExpr,
+    bit_or: BinaryExpr,
+    bit_xor: BinaryExpr,
+    shl: BinaryExpr,
+    shr: BinaryExpr,
     eq: BinaryExpr,
     ne: BinaryExpr,
     lt: BinaryExpr,
@@ -263,6 +273,7 @@ pub const Expr = union(enum) {
     gte: BinaryExpr,
     bool_and: BinaryExpr,
     bool_or: BinaryExpr,
+    bit_not: *Expr,
     not: *Expr,
     if_expr: IfExpr,
     block_expr: BlockExpr,
@@ -379,6 +390,11 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .add_assign => |assign| freeExpr(allocator, assign.value),
         .sub_assign => |assign| freeExpr(allocator, assign.value),
         .mul_assign => |assign| freeExpr(allocator, assign.value),
+        .bit_and_assign => |assign| freeExpr(allocator, assign.value),
+        .bit_or_assign => |assign| freeExpr(allocator, assign.value),
+        .bit_xor_assign => |assign| freeExpr(allocator, assign.value),
+        .shl_assign => |assign| freeExpr(allocator, assign.value),
+        .shr_assign => |assign| freeExpr(allocator, assign.value),
         .string_assign => |assign| assign.expr.deinit(allocator),
         .struct_var => |struct_var| {
             for (struct_var.fields) |field| freeExpr(allocator, field.value);
@@ -419,13 +435,13 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
 pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
         .call => |call| freeCall(allocator, call),
-        .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+        .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
             freeExpr(allocator, binary.lhs.*);
             allocator.destroy(binary.lhs);
             freeExpr(allocator, binary.rhs.*);
             allocator.destroy(binary.rhs);
         },
-        .not => |child| {
+        .not, .bit_not => |child| {
             freeExpr(allocator, child.*);
             allocator.destroy(child);
         },

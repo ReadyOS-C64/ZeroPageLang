@@ -2,6 +2,6 @@
 const test6502 = @import("test6502");
 
 export fn main() void {
-    var value: u8 = 3 & 1;
-    test6502.expectEqualU8(1, 1, value);
+    var value: u8 = 0 -% 1;
+    test6502.expectEqualU8(1, 255, value);
 }

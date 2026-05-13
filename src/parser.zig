@@ -495,6 +495,31 @@ const Parser = struct {
             try self.expect(.semicolon);
             return .{ .mul_assign = .{ .name = first, .value = value } };
         }
+        if (self.eat(.ampersand_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .bit_and_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.pipe_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .bit_or_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.caret_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .bit_xor_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.angle_left_angle_left_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .shl_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.angle_right_angle_right_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .shr_assign = .{ .name = first, .value = value } };
+        }
 
         if (self.peek(.period)) {
             if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
@@ -946,7 +971,7 @@ const Parser = struct {
     }
 
     fn parseComparison(self: *Parser) ParseError!ast.Expr {
-        const lhs = try self.parseAddSub();
+        const lhs = try self.parseBitOr();
         errdefer ast.freeExpr(self.allocator, lhs);
         const op = self.comparisonOp() orelse {
             return lhs;
@@ -960,7 +985,7 @@ const Parser = struct {
             self.allocator.destroy(lhs_node);
         }
 
-        const rhs = try self.parseAddSub();
+        const rhs = try self.parseBitOr();
         errdefer ast.freeExpr(self.allocator, rhs);
         if (self.comparisonOp() != null) return error.UnsupportedChainedComparison;
         const rhs_node = try self.allocator.create(ast.Expr);
@@ -975,6 +1000,84 @@ const Parser = struct {
             .angle_right_equal => .{ .gte = .{ .lhs = lhs_node, .rhs = rhs_node } },
             else => unreachable,
         };
+    }
+
+    fn parseBitOr(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseBitXor();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.pipe)) {
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseBitXor();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = .{ .bit_or = .{ .lhs = lhs_node, .rhs = rhs_node } };
+        }
+        return lhs;
+    }
+
+    fn parseBitXor(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseBitAnd();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.caret)) {
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseBitAnd();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = .{ .bit_xor = .{ .lhs = lhs_node, .rhs = rhs_node } };
+        }
+        return lhs;
+    }
+
+    fn parseBitAnd(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseShift();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.ampersand)) {
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseShift();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = .{ .bit_and = .{ .lhs = lhs_node, .rhs = rhs_node } };
+        }
+        return lhs;
+    }
+
+    fn parseShift(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseAddSub();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.peek(.angle_left_angle_left) or self.peek(.angle_right_angle_right)) {
+            const tag = self.tokens[self.index].tag;
+            self.index += 1;
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseAddSub();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = switch (tag) {
+                .angle_left_angle_left => .{ .shl = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                .angle_right_angle_right => .{ .shr = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                else => unreachable,
+            };
+        }
+        return lhs;
     }
 
     fn parseAddSub(self: *Parser) ParseError!ast.Expr {
@@ -1026,6 +1129,11 @@ const Parser = struct {
             const child = try self.allocator.create(ast.Expr);
             child.* = try self.parseUnary();
             return .{ .not = child };
+        }
+        if (self.eat(.tilde)) {
+            const child = try self.allocator.create(ast.Expr);
+            child.* = try self.parseUnary();
+            return .{ .bit_not = child };
         }
         return try self.parsePrimary();
     }

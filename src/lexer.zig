@@ -50,10 +50,21 @@ pub const Token = struct {
         minus_equal,
         star,
         star_equal,
+        ampersand,
+        ampersand_equal,
+        pipe,
+        pipe_equal,
+        caret,
+        caret_equal,
+        tilde,
         angle_left,
         angle_left_equal,
+        angle_left_angle_left,
+        angle_left_angle_left_equal,
         angle_right,
         angle_right_equal,
+        angle_right_angle_right,
+        angle_right_angle_right_equal,
         keyword_and,
         keyword_or,
     };
@@ -96,7 +107,13 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             ',' => i = try one(allocator, &tokens, .comma, i),
             '.' => i = try one(allocator, &tokens, .period, i),
             '<' => {
-                if (i + 1 < source.len and source[i + 1] == '=') {
+                if (i + 2 < source.len and source[i + 1] == '<' and source[i + 2] == '=') {
+                    try tokens.append(allocator, .{ .tag = .angle_left_angle_left_equal, .start = i, .end = i + 3 });
+                    i += 3;
+                } else if (i + 1 < source.len and source[i + 1] == '<') {
+                    try tokens.append(allocator, .{ .tag = .angle_left_angle_left, .start = i, .end = i + 2 });
+                    i += 2;
+                } else if (i + 1 < source.len and source[i + 1] == '=') {
                     try tokens.append(allocator, .{ .tag = .angle_left_equal, .start = i, .end = i + 2 });
                     i += 2;
                 } else {
@@ -105,7 +122,13 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                 }
             },
             '>' => {
-                if (i + 1 < source.len and source[i + 1] == '=') {
+                if (i + 2 < source.len and source[i + 1] == '>' and source[i + 2] == '=') {
+                    try tokens.append(allocator, .{ .tag = .angle_right_angle_right_equal, .start = i, .end = i + 3 });
+                    i += 3;
+                } else if (i + 1 < source.len and source[i + 1] == '>') {
+                    try tokens.append(allocator, .{ .tag = .angle_right_angle_right, .start = i, .end = i + 2 });
+                    i += 2;
+                } else if (i + 1 < source.len and source[i + 1] == '=') {
                     try tokens.append(allocator, .{ .tag = .angle_right_equal, .start = i, .end = i + 2 });
                     i += 2;
                 } else {
@@ -161,6 +184,34 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                     i += 1;
                 }
             },
+            '&' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .ampersand_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .ampersand, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '|' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .pipe_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .pipe, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '^' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .caret_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .caret, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '~' => i = try one(allocator, &tokens, .tilde, i),
             '"' => {
                 const start = i;
                 i += 1;

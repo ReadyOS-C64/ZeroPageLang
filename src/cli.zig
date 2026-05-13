@@ -221,6 +221,34 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported multiplication operands; * currently supports unsigned scalar values only\n",
             .{path},
         ),
+        error.UnsupportedSignedBitwise => try stderr.print(
+            "{s}: error: unsupported signed bitwise operation; i8/i16 bitwise operators are deferred until signed integer semantics are explicit\n",
+            .{path},
+        ),
+        error.UnsupportedBoolBitwise => try stderr.print(
+            "{s}: error: unsupported bool bitwise operation; use boolean operators for bool expressions\n",
+            .{path},
+        ),
+        error.UnsupportedBitwiseType => try stderr.print(
+            "{s}: error: unsupported bitwise operands; bitwise operators currently support unsigned scalar values only\n",
+            .{path},
+        ),
+        error.UnsupportedSignedShift => try stderr.print(
+            "{s}: error: unsupported signed shift; i8/i16 shifts are deferred until signed integer semantics are explicit\n",
+            .{path},
+        ),
+        error.UnsupportedBoolShift => try stderr.print(
+            "{s}: error: unsupported bool shift; shift operators require unsigned scalar values\n",
+            .{path},
+        ),
+        error.UnsupportedShiftType => try stderr.print(
+            "{s}: error: unsupported shift operands; shift operators currently support unsigned scalar values only\n",
+            .{path},
+        ),
+        error.UnsupportedOversizedShift => try stderr.print(
+            "{s}: error: unsupported oversized literal shift; literal shift counts must be smaller than the left operand width\n",
+            .{path},
+        ),
         error.UnsupportedNonBoolCondition => try stderr.print(
             "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},

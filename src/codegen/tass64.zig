@@ -61,6 +61,7 @@ const Emitter = struct {
     uses_sleep_frames: bool = false,
     uses_screen_tmp: bool = false,
     uses_multiply: bool = false,
+    uses_shift: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
@@ -93,6 +94,7 @@ const Emitter = struct {
         if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
         if (self.uses_multiply) try self.emitMultiplyRoutine();
+        if (self.uses_shift) try self.emitShiftRoutines();
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
@@ -173,6 +175,11 @@ const Emitter = struct {
                     try w.print("    sta {s}_{s}\n", .{ function_name, mul.name });
                 }
             },
+            .bit_and_assign => |assign| try self.emitBitwiseAssign(function_name, assign, .bit_and),
+            .bit_or_assign => |assign| try self.emitBitwiseAssign(function_name, assign, .bit_or),
+            .bit_xor_assign => |assign| try self.emitBitwiseAssign(function_name, assign, .bit_xor),
+            .shl_assign => |assign| try self.emitShiftAssign(function_name, assign, .shl),
+            .shr_assign => |assign| try self.emitShiftAssign(function_name, assign, .shr),
             .while_stmt => |while_stmt| {
                 const id = self.nextControlLabel();
                 try w.print("while_{d}_top:\n", .{id});
@@ -444,6 +451,11 @@ const Emitter = struct {
                 .add_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .sub_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .mul_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .bit_and_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .bit_or_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .bit_xor_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .shl_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .shr_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .discard => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
                 .while_stmt => |while_stmt| {
                     if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
@@ -473,12 +485,12 @@ const Emitter = struct {
 
     fn findBindingInExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr, name: []const u8) anyerror!?Binding {
         return switch (expr) {
-            .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
+            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
                 if (try self.findBindingInExpr(function_name, binary.lhs.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, binary.rhs.*, name)) |binding| break :blk binding;
                 break :blk null;
             },
-            .not => |child| try self.findBindingInExpr(function_name, child.*, name),
+            .not, .bit_not => |child| try self.findBindingInExpr(function_name, child.*, name),
             .if_expr => |if_expr| blk: {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, if_expr.then_expr.*, name)) |binding| break :blk binding;
@@ -572,6 +584,11 @@ const Emitter = struct {
             .add => |add| try self.emitByteBinaryMath(function_name, add, .add),
             .sub => |sub| try self.emitByteBinaryMath(function_name, sub, .sub),
             .mul => |mul| try self.emitMulToAX(function_name, mul),
+            .bit_and => |bit_and| try self.emitBitwiseToAX(function_name, bit_and, .bit_and),
+            .bit_or => |bit_or| try self.emitBitwiseToAX(function_name, bit_or, .bit_or),
+            .bit_xor => |bit_xor| try self.emitBitwiseToAX(function_name, bit_xor, .bit_xor),
+            .shl => |shl| try self.emitShiftToAX(function_name, shl, .shl),
+            .shr => |shr| try self.emitShiftToAX(function_name, shr, .shr),
             .eq => |eq| try self.emitCompareToA(function_name, eq, .eq),
             .ne => |ne| try self.emitCompareToA(function_name, ne, .ne),
             .lt => |lt| try self.emitCompareToA(function_name, lt, .lt),
@@ -588,6 +605,7 @@ const Emitter = struct {
                 try w.print("    jmp bool_not_{d}_false\nbool_not_{d}_true:\n", .{ id, id });
                 try w.print("    lda #1\n    jmp bool_not_{d}_done\nbool_not_{d}_false:\n    lda #0\nbool_not_{d}_done:\n", .{ id, id, id });
             },
+            .bit_not => |child| try self.emitBitNotToAX(function_name, child),
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
@@ -595,6 +613,8 @@ const Emitter = struct {
     }
 
     const MathOp = enum { add, sub };
+    const BitwiseOp = enum { bit_and, bit_or, bit_xor };
+    const ShiftOp = enum { shl, shr };
     const CompareOp = enum { eq, ne, lt, lte, gt, gte };
     const LogicalOp = enum { bool_and, bool_or };
 
@@ -630,6 +650,91 @@ const Emitter = struct {
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
         try self.out.writer.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n    pla\n    sta zig64_mul_lhs+1\n    pla\n    sta zig64_mul_lhs\n    jsr zig64_mul16\n");
+    }
+
+    fn emitBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: BitwiseOp) !void {
+        const w = &self.out.writer;
+        const binding = try self.expectBinding(function_name, assign.name);
+        if (!binding.mutable) return error.ImmutableLocalMutation;
+        try self.validateBitwiseTypes(binding.ty, try self.exprType(function_name, assign.value));
+        self.uses_math_tmp = true;
+        try self.emitExprToAX(function_name, assign.value);
+        try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+        if (isWordType(binding.ty)) {
+            try w.print("    lda {s}_{s}\n", .{ function_name, assign.name });
+            try self.emitBitwiseAccumulatorWithTmp(op, false);
+            try w.print("    sta {s}_{s}\n    lda {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
+            try self.emitBitwiseAccumulatorWithTmp(op, true);
+            try w.print("    sta {s}_{s}+1\n", .{ function_name, assign.name });
+        } else {
+            try w.print("    lda {s}_{s}\n", .{ function_name, assign.name });
+            try self.emitBitwiseAccumulatorWithTmp(op, false);
+            try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
+        }
+    }
+
+    fn emitShiftAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: ShiftOp) !void {
+        const w = &self.out.writer;
+        const binding = try self.expectBinding(function_name, assign.name);
+        if (!binding.mutable) return error.ImmutableLocalMutation;
+        try self.validateShiftTypes(binding.ty, try self.exprType(function_name, assign.value), assign.value);
+        self.uses_shift = true;
+        try self.emitExprToA(function_name, assign.value);
+        try w.writeAll("    sta zig64_shift_count\n");
+        if (isWordType(binding.ty)) {
+            try w.print("    lda {s}_{s}\n    ldx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
+        } else {
+            try w.print("    lda {s}_{s}\n    ldx #0\n", .{ function_name, assign.name });
+        }
+        try w.print("    jsr {s}\n", .{shiftRoutineName(op)});
+        if (isWordType(binding.ty)) {
+            try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
+        } else {
+            try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
+        }
+    }
+
+    fn emitBitwiseToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: BitwiseOp) !void {
+        self.uses_math_tmp = true;
+        try self.validateBitwise(function_name, binary);
+        try self.emitExprToAX(function_name, binary.lhs.*);
+        try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
+        try self.emitExprToAX(function_name, binary.rhs.*);
+        try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        try self.emitBitwiseAccumulatorWithTmp(op, false);
+        try self.out.writer.writeAll("    pha\n    txa\n");
+        try self.emitBitwiseAccumulatorWithTmp(op, true);
+        try self.out.writer.writeAll("    tax\n    pla\n");
+    }
+
+    fn emitBitNotToAX(self: *Emitter, function_name: []const u8, child: *ast.Expr) !void {
+        try self.validateBitwiseUnary(function_name, child.*);
+        const ty = try self.exprType(function_name, child.*);
+        try self.emitExprToAX(function_name, child.*);
+        if (isWordType(ty)) {
+            try self.out.writer.writeAll("    eor #$ff\n    pha\n    txa\n    eor #$ff\n    tax\n    pla\n");
+        } else {
+            try self.out.writer.writeAll("    eor #$ff\n    ldx #0\n");
+        }
+    }
+
+    fn emitShiftToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: ShiftOp) !void {
+        self.uses_shift = true;
+        try self.validateShift(function_name, binary);
+        try self.emitExprToAX(function_name, binary.lhs.*);
+        try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
+        try self.emitExprToA(function_name, binary.rhs.*);
+        try self.out.writer.writeAll("    sta zig64_shift_count\n    pla\n    tax\n    pla\n");
+        try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+    }
+
+    fn emitBitwiseAccumulatorWithTmp(self: *Emitter, op: BitwiseOp, high: bool) !void {
+        const suffix = if (high) "+1" else "";
+        switch (op) {
+            .bit_and => try self.out.writer.print("    and zig64_math_tmp{s}\n", .{suffix}),
+            .bit_or => try self.out.writer.print("    ora zig64_math_tmp{s}\n", .{suffix}),
+            .bit_xor => try self.out.writer.print("    eor zig64_math_tmp{s}\n", .{suffix}),
+        }
     }
 
     fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
@@ -721,6 +826,11 @@ const Emitter = struct {
                 );
             },
             .mul => |mul| try self.emitMulToAX(function_name, mul),
+            .bit_and => |bit_and| try self.emitBitwiseToAX(function_name, bit_and, .bit_and),
+            .bit_or => |bit_or| try self.emitBitwiseToAX(function_name, bit_or, .bit_or),
+            .bit_xor => |bit_xor| try self.emitBitwiseToAX(function_name, bit_xor, .bit_xor),
+            .shl => |shl| try self.emitShiftToAX(function_name, shl, .shl),
+            .shr => |shr| try self.emitShiftToAX(function_name, shr, .shr),
             .sub => |sub| {
                 self.uses_math_tmp = true;
                 try self.emitExprToAX(function_name, sub.lhs.*);
@@ -774,6 +884,7 @@ const Emitter = struct {
                 try self.emitExprToA(function_name, .{ .not = child });
                 try w.writeAll("    ldx #0\n");
             },
+            .bit_not => |child| try self.emitBitNotToAX(function_name, child),
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
@@ -906,6 +1017,12 @@ const Emitter = struct {
                 const ty = try self.exprType(function_name, .{ .mul = mul });
                 break :blk isWordType(ty);
             },
+            .bit_and => |bit_and| isWordType(try self.exprType(function_name, .{ .bit_and = bit_and })),
+            .bit_or => |bit_or| isWordType(try self.exprType(function_name, .{ .bit_or = bit_or })),
+            .bit_xor => |bit_xor| isWordType(try self.exprType(function_name, .{ .bit_xor = bit_xor })),
+            .shl => |shl| isWordType(try self.exprType(function_name, .{ .shl = shl })),
+            .shr => |shr| isWordType(try self.exprType(function_name, .{ .shr = shr })),
+            .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
@@ -939,6 +1056,46 @@ const Emitter = struct {
         if (!isNumericScalarType(lhs_ty) or !isNumericScalarType(rhs_ty)) return error.UnsupportedMultiplicationType;
     }
 
+    fn validateBitwise(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        try self.validateBitwiseTypes(
+            try self.exprType(function_name, binary.lhs.*),
+            try self.exprType(function_name, binary.rhs.*),
+        );
+    }
+
+    fn validateBitwiseUnary(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        const ty = try self.exprType(function_name, expr);
+        if (isBoolType(ty)) return error.UnsupportedBoolBitwise;
+        if (isSignedType(ty)) return error.UnsupportedSignedBitwise;
+        if (!isNumericScalarType(ty)) return error.UnsupportedBitwiseType;
+    }
+
+    fn validateBitwiseTypes(self: *Emitter, lhs_ty: ast.Type, rhs_ty: ast.Type) !void {
+        _ = self;
+        if (isBoolType(lhs_ty) or isBoolType(rhs_ty)) return error.UnsupportedBoolBitwise;
+        if (isSignedType(lhs_ty) or isSignedType(rhs_ty)) return error.UnsupportedSignedBitwise;
+        if (!isNumericScalarType(lhs_ty) or !isNumericScalarType(rhs_ty)) return error.UnsupportedBitwiseType;
+    }
+
+    fn validateShift(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        try self.validateShiftTypes(
+            try self.exprType(function_name, binary.lhs.*),
+            try self.exprType(function_name, binary.rhs.*),
+            binary.rhs.*,
+        );
+    }
+
+    fn validateShiftTypes(self: *Emitter, lhs_ty: ast.Type, rhs_ty: ast.Type, rhs: ast.Expr) !void {
+        _ = self;
+        if (isBoolType(lhs_ty) or isBoolType(rhs_ty)) return error.UnsupportedBoolShift;
+        if (isSignedType(lhs_ty) or isSignedType(rhs_ty)) return error.UnsupportedSignedShift;
+        if (!isNumericScalarType(lhs_ty) or !isNumericScalarType(rhs_ty)) return error.UnsupportedShiftType;
+        if (exprIntLiteral(rhs)) |count| {
+            const width: u16 = if (isWordType(lhs_ty)) 16 else 8;
+            if (count >= width) return error.UnsupportedOversizedShift;
+        }
+    }
+
     fn expectBoolExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
     }
@@ -960,6 +1117,22 @@ const Emitter = struct {
                 if (isUsizeType(lhs_ty) or isUsizeType(rhs_ty)) break :blk .usize;
                 if (isWordType(lhs_ty) or isWordType(rhs_ty)) break :blk .u16;
                 break :blk .u8;
+            },
+            .bit_and, .bit_or, .bit_xor => |binary| blk: {
+                try self.validateBitwise(function_name, binary);
+                const lhs_ty = try self.exprType(function_name, binary.lhs.*);
+                const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+                if (isUsizeType(lhs_ty) or isUsizeType(rhs_ty)) break :blk .usize;
+                if (isWordType(lhs_ty) or isWordType(rhs_ty)) break :blk .u16;
+                break :blk .u8;
+            },
+            .shl, .shr => |binary| blk: {
+                try self.validateShift(function_name, binary);
+                break :blk try self.exprType(function_name, binary.lhs.*);
+            },
+            .bit_not => |child| blk: {
+                try self.validateBitwiseUnary(function_name, child.*);
+                break :blk try self.exprType(function_name, child.*);
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
@@ -1709,6 +1882,41 @@ const Emitter = struct {
         );
     }
 
+    fn emitShiftRoutines(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zig64_shl16:
+            \\    sta zig64_shift_value
+            \\    stx zig64_shift_value+1
+            \\    lda zig64_shift_count
+            \\    beq zig64_shl16_done
+            \\zig64_shl16_loop:
+            \\    asl zig64_shift_value
+            \\    rol zig64_shift_value+1
+            \\    dec zig64_shift_count
+            \\    bne zig64_shl16_loop
+            \\zig64_shl16_done:
+            \\    lda zig64_shift_value
+            \\    ldx zig64_shift_value+1
+            \\    rts
+            \\
+            \\zig64_shr16:
+            \\    sta zig64_shift_value
+            \\    stx zig64_shift_value+1
+            \\    lda zig64_shift_count
+            \\    beq zig64_shr16_done
+            \\zig64_shr16_loop:
+            \\    lsr zig64_shift_value+1
+            \\    ror zig64_shift_value
+            \\    dec zig64_shift_count
+            \\    bne zig64_shr16_loop
+            \\zig64_shr16_done:
+            \\    lda zig64_shift_value
+            \\    ldx zig64_shift_value+1
+            \\    rts
+            \\
+        );
+    }
+
     fn emitSleepRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\sleepTicks:
@@ -1752,6 +1960,7 @@ const Emitter = struct {
         try self.out.writer.writeAll("\n; static locals and params\n");
         if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .word 0\n");
         if (self.uses_multiply) try self.out.writer.writeAll("zig64_mul_lhs:\n    .word 0\nzig64_mul_rhs:\n    .word 0\nzig64_mul_result:\n    .word 0\n");
+        if (self.uses_shift) try self.out.writer.writeAll("zig64_shift_value:\n    .word 0\nzig64_shift_count:\n    .byte 0\n");
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
         if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
@@ -1794,6 +2003,11 @@ const Emitter = struct {
                 .add_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .sub_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .mul_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .bit_and_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .bit_or_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .bit_xor_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .shl_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .shr_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {
@@ -1823,11 +2037,11 @@ const Emitter = struct {
 
     fn emitVarSlotsForExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         switch (expr) {
-            .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
                 try self.emitVarSlotsForExpr(function_name, binary.lhs.*);
                 try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
             },
-            .not => |child| try self.emitVarSlotsForExpr(function_name, child.*),
+            .not, .bit_not => |child| try self.emitVarSlotsForExpr(function_name, child.*),
             .if_expr => |if_expr| {
                 try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
                 try self.emitVarSlotsForExpr(function_name, if_expr.then_expr.*);
@@ -1977,6 +2191,23 @@ fn exprAsValue(expr: ast.Expr) !ast.Value {
     return switch (expr) {
         .value => |value| value,
         else => error.UnsupportedExpression,
+    };
+}
+
+fn exprIntLiteral(expr: ast.Expr) ?u16 {
+    return switch (expr) {
+        .value => |value| switch (value) {
+            .int => |n| n,
+            else => null,
+        },
+        else => null,
+    };
+}
+
+fn shiftRoutineName(op: anytype) []const u8 {
+    return switch (op) {
+        .shl => "zig64_shl16",
+        .shr => "zig64_shr16",
     };
 }
 

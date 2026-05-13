@@ -13,7 +13,8 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 - `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, local `const`, inferred scalar locals, scalar block expressions, scalar discard statements, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, `lang/pass/block_expressions.zig64`, `lang/pass/discard_statements.zig64`, and `lang/pass/strings.zig64`.
 - `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, short-circuit `and`/`or`, bare bool conditions, stored comparison results, nested bool-return calls, short-circuit precedence, and bool-valued `if` expressions are covered by `lang/pass/bool.zig64`, `lang/pass/bool_short_circuit.zig64`, `lang/pass/conditions.zig64`, `lang/pass/comparisons.zig64`, `lang/pass/scalar_if_expressions.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
-- `math.zig`: byte addition/subtraction, unsigned byte/word multiplication, `+=`, `-=`, `*=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, low-16 multiplication wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/multiplication.zig64`, and `lang/pass/comparisons.zig64`.
+- `math.zig`: byte addition/subtraction, unsigned byte/word multiplication, unsigned bitwise masks, unsigned shifts, `+=`, `-=`, `*=`, bitwise/shift compound assignments, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, low-16 multiplication wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/multiplication.zig64`, `lang/pass/bitwise_shifts.zig64`, and `lang/pass/comparisons.zig64`.
+- `bit_shifting.zig`: unsigned `u8`/`u16`/`usize` `<<` and `>>`, shifts by zero/one/several bits, byte-boundary crossing, full low-word fallout, runtime shift counts, shift compound assignments, and shift precedence are covered by `lang/pass/bitwise_shifts.zig64`.
 - `if.zig`: then branch, else branch, nested if, direct `else if`, branch returns, bare bool conditions, negated bool conditions, comparison conditions, bool-return calls as conditions, scalar expression-valued `if`, and block expressions inside `if` branches are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, `lang/pass/else_if_syntax.zig64`, `lang/pass/scalar_if_expressions.zig64`, and `lang/pass/block_expressions.zig64`.
 - `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `while (true)`, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, word comparison loop conditions, and block expressions that break from inside loops are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, and `lang/pass/block_expressions.zig64`.
 - `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, caller-local isolation, local consts in helpers, inferred locals from calls, and calls inside scalar `if` expressions are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/expressions.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, `lang/pass/scalar_if_expressions.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
@@ -50,6 +51,12 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `logical_nested_non_bool.zig64`: nested non-bool operand inside boolean expression.
 - `signed_i8_multiply.zig64` and `signed_i16_multiply.zig64`: signed multiplication remains deferred until signed arithmetic semantics are explicit.
 - `bool_multiply.zig64`: bool multiplication is not numeric scalar math.
+- `signed_i8_bitwise.zig64`, `signed_i16_bitwise.zig64`, `signed_i8_shift.zig64`, and `signed_i16_shift.zig64`: signed bitwise/shift behavior remains deferred until signed integer semantics and casts are explicit.
+- `bool_bitwise.zig64` and `bool_shift.zig64`: bool values use boolean operators, not numeric bitwise/shift operators.
+- `const_bitwise_assign.zig64` and `const_shift_assign.zig64`: immutable local scalar bindings cannot be mutated through compound bitwise/shift assignment.
+- `oversized_byte_shift.zig64` and `oversized_word_shift.zig64`: literal shift counts must be smaller than the left operand width.
+- `saturating_shift_left.zig64`, `shl_exact_builtin.zig64`, `shr_exact_builtin.zig64`, and `shl_with_overflow_builtin.zig64`: Zig exact/saturating/overflow shift forms remain out of scope.
+- `clz_builtin.zig64`, `ctz_builtin.zig64`, and `cast_as.zig64`: bit-counting builtins and casts remain out of scope.
 - `unknown_function.zig64`: unknown function call.
 - `runtime_string_var.zig64`: runtime string variable shape.
 - `old_variadic_console_print.zig64`: non-Zig-style formatter argument shape.
@@ -91,7 +98,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `void_parameter.zig64`: void value/parameter call shape.
 - `struct_assignment.zig64`: by-value struct assignment.
 - `struct_return.zig64`: by-value struct return.
-- `divide_operator.zig64`, `remainder_operator.zig64`, `shift_operator.zig64`, `bitwise_and_operator.zig64`, `wrapping_multiply.zig64`, and `wrapping_mul_assign.zig64`: unsupported numeric operators.
+- `divide_operator.zig64`, `remainder_operator.zig64`, `wrapping_add.zig64`, `wrapping_subtract.zig64`, `wrapping_multiply.zig64`, and `wrapping_mul_assign.zig64`: unsupported numeric operators and Zig wrapping arithmetic forms.
 
 ## Runtime-Negative Coverage
 
@@ -137,7 +144,6 @@ Compile-negative or unsupported for now:
 - `alignof.zig`
 - `array.zig`
 - `atomics.zig`
-- `bit_shifting.zig`
 - `bitcast.zig`
 - `bitreverse.zig`
 - `builtin_functions_returning_void_or_noreturn.zig`
