@@ -9,7 +9,7 @@ const ascii = c64.string.ascii("ascii proxy: ok\n");
 
 export fn main() void {
     c64.console.clear();
-    c64.console.print("STRINGS\n");
+    c64.console.print("STRINGS\n", .{});
     c64.console.puts(joined);
     c64.console.puts(explicit);
     c64.console.puts(ascii);

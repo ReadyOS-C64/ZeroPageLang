@@ -45,7 +45,10 @@ const Emitter = struct {
     uses_kernal_string: bool = false,
     uses_sleep: bool = false,
     uses_sleep_frames: bool = false,
+    uses_screen_tmp: bool = false,
     inline_asm_id: usize = 0,
+    call_arg_depth: usize = 0,
+    max_call_arg_temps: usize = 0,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
     test_hook_order: std.ArrayList([]const u8) = .empty,
@@ -157,7 +160,7 @@ const Emitter = struct {
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
-                        try self.emitValueToA(function_name, field.value);
+                        try self.emitExprToA(function_name, field.value);
                         try w.writeAll("    sta $d020\n");
                     },
                 }
@@ -354,7 +357,7 @@ const Emitter = struct {
         }
     }
 
-    fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+    fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToA(function_name, value),
@@ -384,16 +387,25 @@ const Emitter = struct {
         }
     }
 
-    fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) !void {
+    fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
         const w = &self.out.writer;
         const target_label = try self.labelForTarget(call.target);
         defer self.allocator.free(target_label);
 
         const callee = self.findFunction(target_label) orelse return error.UnknownFunction;
         if (callee.params.len != call.args.len) return error.ArgumentCountMismatch;
-        for (callee.params, call.args) |param, arg| {
-            try self.emitValueToA(function_name, arg);
-            try w.print("    sta {s}_{s}\n", .{ callee.name, param.name });
+
+        const base = self.call_arg_depth;
+        self.call_arg_depth += call.args.len;
+        if (self.call_arg_depth > self.max_call_arg_temps) self.max_call_arg_temps = self.call_arg_depth;
+        defer self.call_arg_depth = base;
+
+        for (call.args, 0..) |arg, index| {
+            try self.emitExprToA(function_name, arg);
+            try w.print("    sta zig64_call_arg_{d}\n", .{base + index});
+        }
+        for (callee.params, 0..) |param, index| {
+            try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
         }
         try w.print("    jsr {s}\n", .{target_label});
     }
@@ -468,20 +480,20 @@ const Emitter = struct {
                     const arg = try nextPrintArg(print, &arg_index);
                     switch (arg) {
                         .string => |text| try self.emitConsoleLiteral(text),
-                        .value => |value| try self.emitConsolePuts(function_name, value),
+                        .value => |expr| try self.emitConsoleStringExpr(function_name, expr),
                     }
                     i += 3;
                 } else if (std.mem.startsWith(u8, print.format[i..], "{x16}")) {
                     const arg = try nextPrintArg(print, &arg_index);
                     switch (arg) {
-                        .value => |value| try self.emitConsoleHex16Value(function_name, value),
+                        .value => |expr| try self.emitConsoleHex16Expr(function_name, expr),
                         else => return error.UnsupportedFormatArgument,
                     }
                     i += 5;
                 } else if (std.mem.startsWith(u8, print.format[i..], "{x}")) {
                     const arg = try nextPrintArg(print, &arg_index);
                     switch (arg) {
-                        .value => |value| try self.emitConsoleHexValue(function_name, value),
+                        .value => |expr| try self.emitConsoleHexExpr(function_name, expr),
                         else => return error.UnsupportedFormatArgument,
                     }
                     i += 3;
@@ -519,6 +531,11 @@ const Emitter = struct {
         try self.emitLoadStringSourcePointer("zig64_string_ptr", source);
         try self.emitStringSourceLenToA(source);
         try self.out.writer.writeAll("    jsr consolePutString\n");
+    }
+
+    fn emitConsoleStringExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        const value = try exprAsValue(expr);
+        try self.emitConsolePuts(function_name, value);
     }
 
     fn emitStringAppend(self: *Emitter, function_name: []const u8, append: ast.StringAppend) !void {
@@ -631,16 +648,16 @@ const Emitter = struct {
         };
     }
 
-
-    fn emitConsoleHexValue(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+    fn emitConsoleHexExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         self.uses_hex = true;
-        if (self.valueNamesStringConstant(value)) return error.UnsupportedFormatArgument;
-        try self.emitValueToA(function_name, value);
+        if (self.exprNamesStringConstant(expr)) return error.UnsupportedFormatArgument;
+        try self.emitExprToA(function_name, expr);
         try self.out.writer.writeAll("    jsr consolePutHexByte\n");
     }
 
-    fn emitConsoleHex16Value(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+    fn emitConsoleHex16Expr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         self.uses_hex = true;
+        const value = try exprAsValue(expr);
         if (self.valueNamesStringConstant(value)) return error.UnsupportedFormatArgument;
         switch (value) {
             .int => |n| {
@@ -659,6 +676,13 @@ const Emitter = struct {
         }
     }
 
+    fn exprNamesStringConstant(self: *Emitter, expr: ast.Expr) bool {
+        return switch (expr) {
+            .value => |value| self.valueNamesStringConstant(value),
+            else => false,
+        };
+    }
+
     fn valueNamesStringConstant(self: *Emitter, value: ast.Value) bool {
         return switch (value) {
             .ident => |ident| self.program.findString(ident) != null,
@@ -668,13 +692,13 @@ const Emitter = struct {
 
     fn emitSleepTicks(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
         self.uses_sleep = true;
-        try self.emitValueToA(function_name, sleep.ticks);
+        try self.emitExprToA(function_name, sleep.ticks);
         try self.out.writer.writeAll("    jsr sleepTicks\n");
     }
 
     fn emitSleepFrames(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
         self.uses_sleep_frames = true;
-        try self.emitValueToA(function_name, sleep.ticks);
+        try self.emitExprToA(function_name, sleep.ticks);
         try self.out.writer.writeAll("    jsr sleepFrames\n");
     }
 
@@ -697,20 +721,26 @@ const Emitter = struct {
             .value => |value| switch (value) {
                 .int => |n| {
                     const x = std.math.cast(u8, n) orelse return error.Overflow;
-                    try self.emitValueToA(function_name, put.ch);
+                    try self.emitExprToA(function_name, put.ch);
                     try w.print("    sta ${x:0>4}\n", .{screenAddress(x, y)});
                     try w.print("    lda #3\n    sta ${x:0>4}\n", .{colorAddress(x, y)});
                 },
                 else => {
+                    self.uses_screen_tmp = true;
+                    try self.emitExprToA(function_name, put.ch);
+                    try w.writeAll("    sta zig64_screen_tmp\n");
                     try self.emitValueToX(function_name, value);
-                    try self.emitValueToA(function_name, put.ch);
+                    try w.writeAll("    lda zig64_screen_tmp\n");
                     try w.print("    sta ${x:0>4},x\n", .{screenAddress(0, y)});
                     try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(0, y)});
                 },
             },
             .base_plus => |base_plus| {
+                self.uses_screen_tmp = true;
+                try self.emitExprToA(function_name, put.ch);
+                try w.writeAll("    sta zig64_screen_tmp\n");
                 try self.emitValueToX(function_name, base_plus.offset);
-                try self.emitValueToA(function_name, put.ch);
+                try w.writeAll("    lda zig64_screen_tmp\n");
                 try w.print("    sta ${x:0>4},x\n", .{screenAddress(base_plus.base, y)});
                 try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(base_plus.base, y)});
             },
@@ -721,7 +751,7 @@ const Emitter = struct {
         self.uses_hex = true;
         const x = try constU8(hex.x);
         const y = try constU8(hex.y);
-        try self.emitValueToA(function_name, hex.value);
+        try self.emitExprToA(function_name, hex.value);
         try self.emitHexByteAt(screenAddress(x, y));
     }
 
@@ -730,8 +760,9 @@ const Emitter = struct {
         const x = try constU8(hex.x);
         const y = try constU8(hex.y);
         const screen_start = screenAddress(x, y);
+        const value = try exprAsValue(hex.value);
 
-        switch (hex.value) {
+        switch (value) {
             .int => |n| {
                 try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n >> 8))});
                 try self.emitHexByteAt(screen_start);
@@ -1054,6 +1085,10 @@ const Emitter = struct {
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
         if (self.uses_string_runtime) try self.out.writer.writeAll("zig64_string_src_len:\n    .byte 0\nzig64_string_dst_len:\n    .byte 0\nzig64_string_dst_cap:\n    .byte 0\nzig64_string_index:\n    .byte 0\n");
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
+        if (self.uses_screen_tmp) try self.out.writer.writeAll("zig64_screen_tmp:\n    .byte 0\n");
+        for (0..self.max_call_arg_temps) |index| {
+            try self.out.writer.print("zig64_call_arg_{d}:\n    .byte 0\n", .{index});
+        }
         for (self.program.functions) |function| {
             for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
             try self.emitVarSlotsFor(function.name, function.body);
@@ -1188,6 +1223,13 @@ fn constU8(value: ast.Value) !u8 {
     };
 }
 
+fn exprAsValue(expr: ast.Expr) !ast.Value {
+    return switch (expr) {
+        .value => |value| value,
+        else => error.UnsupportedExpression,
+    };
+}
+
 fn nextPrintArg(print: ast.ConsolePrint, arg_index: *usize) !ast.PrintArg {
     if (arg_index.* >= print.args.len) return error.MissingFormatArgument;
     const arg = print.args[arg_index.*];
@@ -1294,10 +1336,11 @@ test "emits console print newline scroll runtime and CIA sleep" {
         \\export fn main() void {
         \\    c64.console.clear();
         \\    var i: u8 = 30;
-        \\    c64.console.print("HELLO {s} {x}\n", "WORLD", i);
-        \\    c64.time.sleepTicks(1);
-        \\    c64.time.sleepFrames(1);
+        \\    c64.console.print("HELLO {s} {x}\n", .{ "WORLD", i });
+        \\    c64.time.sleepTicks(add(0, 1));
+        \\    c64.time.sleepFrames(add(0, 1));
         \\}
+        \\fn add(a: u8, b: u8) u8 { return a + b; }
     );
     defer parsed.deinit(std.testing.allocator);
 
@@ -1320,7 +1363,7 @@ test "emits PETSCII string constants and length-counted console and KERNAL calls
         \\const file_name = "demo,s,w";
         \\export fn main() void {
         \\    c64.console.clear();
-        \\    c64.console.print("{s}\n", greeting);
+        \\    c64.console.print("{s}\n", .{greeting});
         \\    c64.console.puts(greeting);
         \\    c64.kernal.puts(kernal_line);
         \\    c64.kernal.setName(file_name);
@@ -1344,7 +1387,7 @@ test "rejects scalar for string formatter and string for hex formatter" {
     const bad_string_arg = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");
         \\export fn main() void {
-        \\    c64.console.print("{s}", 1);
+        \\    c64.console.print("{s}", .{1});
         \\}
     );
     defer bad_string_arg.deinit(std.testing.allocator);
@@ -1354,7 +1397,7 @@ test "rejects scalar for string formatter and string for hex formatter" {
         \\const c64 = @import("c64");
         \\const msg = "nope";
         \\export fn main() void {
-        \\    c64.console.print("{x}", msg);
+        \\    c64.console.print("{x}", .{msg});
         \\}
     );
     defer bad_hex_arg.deinit(std.testing.allocator);

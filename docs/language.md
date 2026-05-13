@@ -11,7 +11,7 @@ Current accepted subset:
 - explicit byte string contexts with `c64.string.petscii("text")` and `c64.string.ascii("text")`
 - PETSCII control byte constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, and color controls
 - `fn name(params...) ReturnType` and `export fn main() void`
-- function calls with positional `u8`/`bool` arguments
+- function calls with positional `u8`/`bool` arguments, including nested call expressions in argument lists
 - return values for `u8` and `bool` functions
 - `var name: u8 = expression;`
 - `var name: bool = expression;`
@@ -39,14 +39,14 @@ Current accepted subset:
 - `c64.screen.hexAt(x, y, value);`
 - `c64.screen.hex16At(x, y, value);`
 - `c64.console.clear();`
-- `c64.console.print("hello {s}\n", "world");`
-- `c64.console.print("{s}\n", string_constant);`
+- `c64.console.print("hello {s}\n", .{"world"});`
+- `c64.console.print("{s}\n", .{string_constant});`
 - `c64.console.puts(string_constant);`
 - `c64.kernal.puts(string_constant);`
 - `c64.kernal.setName(string_constant);`
 - `c64.string.clear(string_buffer);`
 - `c64.string.append(string_buffer, string_part ++ string_part);`
-- `c64.console.print("value {x} addr {x16}\n", byte_value, word_value);`
+- `c64.console.print("value {x} addr {x16}\n", .{ byte_value, word_value });`
 - `c64.time.sleepTicks(ticks);`
 - inline 6502/6510 assembly blocks with `asm { ... }`
 - `c64.time.sleepFrames(frames);`
@@ -54,7 +54,7 @@ Current accepted subset:
 
 Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u16`/`i16`/`usize` storage. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
 
-`c64.console.print` is the first stream-style output path. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte values, and `{x16}` for word values.
+`c64.console.print` is the first stream-style output path. It follows Zig's formatter shape: the first argument is a comptime string literal and format arguments live in an anonymous tuple literal such as `.{value}` or `.{ a, b }`. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte expressions, and `{x16}` for word values.
 
 Module-scope Zig64 string constants are encoded at compile time as fixed-length 8-bit byte tables. Plain string literals default to PETSCII for C64-visible text: lowercase ASCII source text is normalized to uppercase PETSCII for now, `\n`/`\r` encode as PETSCII carriage return `$0d`, and `\xNN` inserts an exact byte. Zig64 rejects Unicode escapes such as `\u{...}` because strings are intentionally 8-bit only.
 

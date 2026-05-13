@@ -17,7 +17,7 @@ Current small-demo coverage:
 - `examples/small/06_module_main.zig64`: local `.zig64` module import and dotted module calls.
 - `examples/small/07_loop_control.zig64`: `break`, `continue`, and observable loop counters.
 - `examples/small/08_assignment_math.zig64`: plain assignment, `-=`, and binary subtraction.
-- `examples/small/09_console_scroll.zig64`: stream-style console printing, newline/wrap/scroll, format placeholders, and CIA-backed sleep.
+- `examples/small/09_console_scroll.zig64`: Zig-style tuple formatter arguments, stream-style console printing, newline/wrap/scroll, format placeholders, and CIA-backed sleep.
 - `examples/small/10_inline_asm.zig64`: inline 6502 assembly, block-local labels, branch rewriting, external KERNAL `JSR` preservation, and `@name` access to byte params/locals.
 - `examples/small/10_console_scroll_human.zig64`: human-paced console scroll using frame waits between lines.
 - `examples/small/11_strings_petscii.zig64`: module-scope PETSCII string constants, compile-time `++`, length-counted console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
@@ -34,7 +34,7 @@ Host 6502/6510 emulation:
 - The generated PRGs are loaded into a Peddle-backed host 6510 runner without launching VICE.
 - The runner starts at the `main` label, stops at `zig64_test_exit` or explicit `test6502` pass/fail hooks, and asserts screen RAM, border color, KERNAL output, and test hook observations.
 - Host hooks currently stub KERNAL `CHROUT` `$ffd2`, `GETIN` `$ffe4`, and `SETNAM` `$ffbd`, and provide deterministic reads for `$dc04` and `$d012` so sleep loops terminate.
-- Dedicated emu fixtures cover the Zig behavior-test categories that Zig64 currently implements: scalar locals and assignment, boolean values, function calls/parameters/returns, local imports and namespace calls, `if`/`while`/`break`/`continue`, simple struct fields, string literals and compile-time concat, mutable string buffers, inline asm, and C64 builtin calls.
+- Dedicated emu fixtures cover the Zig behavior-test categories that Zig64 currently implements: scalar locals and assignment, boolean values, function calls/parameters/returns, nested call expressions, local imports and namespace calls, `if`/`while`/`break`/`continue`, simple struct fields, string literals and compile-time concat, mutable string buffers, inline asm, and C64 builtin calls.
 
 Assembler-backed integration:
 

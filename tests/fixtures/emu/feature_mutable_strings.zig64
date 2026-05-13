@@ -10,7 +10,7 @@ export fn main() void {
     c64.string.append(msg, " ok\n");
 
     c64.console.clear();
-    c64.console.print("MUT STR\n");
+    c64.console.print("MUT STR\n", .{});
     c64.console.puts(msg);
 
     c64.string.clear(msg);

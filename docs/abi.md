@@ -7,7 +7,7 @@ Current temporary call ABI:
 - Functions are emitted as 6502 subroutines and return with `RTS`.
 - Function parameters are stored in static byte slots named `function_param`.
 - `u8`, `i8`, and `bool` return values are returned in `A`.
-- Callers write argument values into the callee's static parameter slots before `JSR`.
+- Callers evaluate argument expressions into compiler-owned scratch bytes named `zig64_call_arg_N`, then copy those bytes into the callee's static parameter slots before `JSR`. Nested calls use deeper scratch slots while the outer call's pending argument values remain intact.
 - Locals are static slots named `function_local`.
 - `u16`, `i16`, and `usize` locals are reserved as `.word` slots and currently support constant initialization.
 - Struct-like locals are lowered to static byte fields named `function_value_field`.

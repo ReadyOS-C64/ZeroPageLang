@@ -645,7 +645,7 @@ const Parser = struct {
 
         if (std.mem.eql(u8, module, "vic") and std.mem.eql(u8, member, "border")) {
             try self.expect(.equal);
-            const value = try self.parseValue();
+            const value = try self.parseExpr();
             try self.expect(.semicolon);
             return .{ .field_assign = .{ .path = .c64_vic_border, .value = value } };
         }
@@ -677,7 +677,7 @@ const Parser = struct {
             try self.expect(.comma);
             const y = try self.parseValue();
             try self.expect(.comma);
-            const ch = try self.parseValue();
+            const ch = try self.parseExpr();
             try self.expect(.r_paren);
             try self.expect(.semicolon);
             return .{ .builtin = .{ .put_at = .{ .x = x, .y = y, .ch = ch } } };
@@ -687,7 +687,7 @@ const Parser = struct {
             try self.expect(.comma);
             const y = try self.parseValue();
             try self.expect(.comma);
-            const value = try self.parseValue();
+            const value = try self.parseExpr();
             try self.expect(.r_paren);
             try self.expect(.semicolon);
             return .{ .builtin = .{ .hex_at = .{ .x = x, .y = y, .value = value } } };
@@ -697,7 +697,7 @@ const Parser = struct {
             try self.expect(.comma);
             const y = try self.parseValue();
             try self.expect(.comma);
-            const value = try self.parseValue();
+            const value = try self.parseExpr();
             try self.expect(.r_paren);
             try self.expect(.semicolon);
             return .{ .builtin = .{ .hex16_at = .{ .x = x, .y = y, .value = value } } };
@@ -716,14 +716,10 @@ const Parser = struct {
 
         if (std.mem.eql(u8, member, "print")) {
             const format = try self.parseString();
-            var args: std.ArrayList(ast.PrintArg) = .empty;
-            errdefer args.deinit(self.allocator);
-            while (self.eat(.comma)) {
-                if (self.peek(.string_literal)) {
-                    try args.append(self.allocator, .{ .string = try self.parseString() });
-                } else {
-                    try args.append(self.allocator, .{ .value = try self.parseValue() });
-                }
+            var args: std.ArrayList(ast.PrintArg) = if (self.eat(.comma)) try self.parsePrintArgTuple() else .empty;
+            errdefer {
+                for (args.items) |arg| ast.freePrintArg(self.allocator, arg);
+                args.deinit(self.allocator);
             }
             try self.expect(.r_paren);
             try self.expect(.semicolon);
@@ -773,11 +769,36 @@ const Parser = struct {
         const is_sleep_frames = std.mem.eql(u8, member, "sleepFrames");
         if (!is_sleep_ticks and !is_sleep_frames) return error.UnsupportedBuiltin;
         try self.expect(.l_paren);
-        const ticks = try self.parseValue();
+        const ticks = try self.parseExpr();
         try self.expect(.r_paren);
         try self.expect(.semicolon);
         if (is_sleep_frames) return .{ .builtin = .{ .sleep_frames = .{ .ticks = ticks } } };
         return .{ .builtin = .{ .sleep_ticks = .{ .ticks = ticks } } };
+    }
+
+    fn parsePrintArgTuple(self: *Parser) ParseError!std.ArrayList(ast.PrintArg) {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var args: std.ArrayList(ast.PrintArg) = .empty;
+        errdefer {
+            for (args.items) |arg| ast.freePrintArg(self.allocator, arg);
+            args.deinit(self.allocator);
+        }
+
+        while (!self.peek(.r_brace)) {
+            const arg: ast.PrintArg = if (self.peek(.string_literal))
+                .{ .string = try self.parseString() }
+            else
+                .{ .value = try self.parseExpr() };
+            args.append(self.allocator, arg) catch |err| {
+                ast.freePrintArg(self.allocator, arg);
+                return err;
+            };
+            if (!self.eat(.comma)) break;
+        }
+
+        try self.expect(.r_brace);
+        return args;
     }
 
     fn parseCoord(self: *Parser) ParseError!ast.Coord {
@@ -948,10 +969,17 @@ const Parser = struct {
 
     fn parseCallAfterTarget(self: *Parser, target: []const u8) ParseError!ast.CallExpr {
         try self.expect(.l_paren);
-        var args: std.ArrayList(ast.Value) = .empty;
-        errdefer args.deinit(self.allocator);
+        var args: std.ArrayList(ast.Expr) = .empty;
+        errdefer {
+            for (args.items) |arg| ast.freeExpr(self.allocator, arg);
+            args.deinit(self.allocator);
+        }
         while (!self.peek(.r_paren)) {
-            try args.append(self.allocator, try self.parseValue());
+            const arg = try self.parseExpr();
+            args.append(self.allocator, arg) catch |err| {
+                ast.freeExpr(self.allocator, arg);
+                return err;
+            };
             if (!self.eat(.comma)) break;
         }
         try self.expect(.r_paren);
@@ -1123,7 +1151,7 @@ test "inline asm preparser ignores comments and strings" {
     const prepared = try extractInlineAsmBlocks(std.testing.allocator,
         \\export fn main() void {
         \\    // asm {
-        \\    c64.console.print("asm {");
+        \\    c64.console.print("asm {", .{});
         \\}
     );
     defer prepared.deinit(std.testing.allocator);

@@ -18,9 +18,9 @@ fn choose(ok: bool, yes: u8, no: u8) u8 {
 }
 
 export fn main() void {
-    var total: u8 = add(1, 2);
-    test6502.expectA(1, 3);
-    total = add(total, 3);
+    var total: u8 = add(add(1, 2), 3);
+    test6502.expectA(1, 6);
+    total = add(total, 0);
     test6502.expectA(2, 6);
     var ok: bool = isEqual(total, 6);
     test6502.expectA(3, 1);

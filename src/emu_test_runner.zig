@@ -37,6 +37,7 @@ const cases = [_]Case{
     .{ .path = "tests/fixtures/emu/feature_scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/feature_control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/feature_functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },
+    .{ .path = "tests/fixtures/emu/feature_nested_calls.zig64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
     .{ .path = "tests/fixtures/emu/feature_struct_fields.zig64", .contains = &.{ "STRUCT", "04 02 13" } },
     .{ .path = "tests/fixtures/emu/feature_strings_concat.zig64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
     .{ .path = "tests/fixtures/emu/feature_mutable_strings.zig64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },

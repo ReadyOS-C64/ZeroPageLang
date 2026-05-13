@@ -210,7 +210,7 @@ pub const IfEq = struct {
 
 pub const FieldAssign = struct {
     path: FieldPath,
-    value: Value,
+    value: Expr,
 };
 
 pub const FieldPath = enum {
@@ -245,7 +245,7 @@ pub const FieldRef = struct {
 
 pub const CallExpr = struct {
     target: []const u8,
-    args: []Value,
+    args: []Expr,
 };
 
 pub const BuiltinCall = union(enum) {
@@ -274,13 +274,13 @@ pub const PutsAt = struct {
 pub const PutAt = struct {
     x: Coord,
     y: Value,
-    ch: Value,
+    ch: Expr,
 };
 
 pub const HexAt = struct {
     x: Value,
     y: Value,
-    value: Value,
+    value: Expr,
 };
 
 pub const ConsolePrint = struct {
@@ -295,11 +295,11 @@ pub const StringAppend = struct {
 
 pub const PrintArg = union(enum) {
     string: []const u8,
-    value: Value,
+    value: Expr,
 };
 
 pub const SleepTicks = struct {
-    ticks: Value,
+    ticks: Expr,
 };
 
 pub const Coord = union(enum) {
@@ -331,15 +331,24 @@ fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .call => |call| freeCall(allocator, call),
         .return_expr => |expr| freeExpr(allocator, expr),
         .builtin => |builtin| switch (builtin) {
-            .console_print => |print| if (print.args.len != 0) allocator.free(print.args),
+            .console_print => |print| {
+                for (print.args) |arg| freePrintArg(allocator, arg);
+                if (print.args.len != 0) allocator.free(print.args);
+            },
             .string_append => |append| append.expr.deinit(allocator),
+            .put_at => |put| freeExpr(allocator, put.ch),
+            .hex_at => |hex| freeExpr(allocator, hex.value),
+            .hex16_at => |hex| freeExpr(allocator, hex.value),
+            .sleep_ticks => |sleep| freeExpr(allocator, sleep.ticks),
+            .sleep_frames => |sleep| freeExpr(allocator, sleep.ticks),
             else => {},
         },
+        .field_assign => |field| freeExpr(allocator, field.value),
         else => {},
     }
 }
 
-fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
+pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
         .call => |call| freeCall(allocator, call),
         else => {},
@@ -347,5 +356,13 @@ fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
 }
 
 fn freeCall(allocator: std.mem.Allocator, call: CallExpr) void {
+    for (call.args) |arg| freeExpr(allocator, arg);
     if (call.args.len != 0) allocator.free(call.args);
+}
+
+pub fn freePrintArg(allocator: std.mem.Allocator, arg: PrintArg) void {
+    switch (arg) {
+        .value => |expr| freeExpr(allocator, expr),
+        .string => {},
+    }
 }

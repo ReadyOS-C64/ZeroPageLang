@@ -31,7 +31,7 @@
   - module import: `logs/vice_auto_20260512_163944`
   - loop control: `logs/vice_auto_20260512_163955`
   - assignment math: `logs/vice_auto_20260512_164007`
-- Added stream-style `c64.console.print` with `\n`, cursor advance, line wrap, bottom-row scrolling, `{s}`, `{x}`, and `{x16}` placeholders. Current parser uses direct arguments (`c64.console.print("hello {s}\n", "world");`) rather than Zig tuple formatting syntax.
+- Added stream-style `c64.console.print` with `\n`, cursor advance, line wrap, bottom-row scrolling, `{s}`, `{x}`, and `{x16}` placeholders.
 - Added `c64.time.sleepTicks(ticks)`, implemented as a busy wait watching CIA1 Timer A low byte `$dc04`.
 - Added `examples/small/09_console_scroll.zig64`; latest optional small-demo VICE run succeeded for all nine demos. Console scroll run: `logs/vice_auto_20260512_164553`.
 - Added Zig64 inline assembler using `asm { ... }` syntax via a preparser that extracts blocks, rewrites placeholder calls for Zig parser validation, and lowers the placeholders back into `inline_asm` AST statements.
@@ -66,4 +66,6 @@
 - Added test-only `@import("test6502")` hooks that lower to generated `JSR zig64_test6502_*` labels with `RTS` stubs. The host runner intercepts those `JSR`s before stack/register mutation so it can inspect the pre-call CPU state.
 - Current host runner stubs KERNAL `CHROUT` `$ffd2`, `GETIN` `$ffe4`, and `SETNAM` `$ffbd`; `$dc04` and `$d012` reads are deterministic so sleep loops terminate without VICE.
 - Expanded `zig build emu-test` with targeted fixtures derived from Zig's behavior-test categories that Zig64 currently supports: scalar vars/assignment, bools, calls/params/returns, local imports, control flow, struct fields, string literals/concat, mutable strings, inline asm, and C64 builtins.
-- `zig build emu-test` now host-emulates 24 compiler-output cases, including the 13 small demos, 9 focused feature fixtures, one positive `test6502` hook fixture, and one intentional negative fixture.
+- Added nested function call expression support for call arguments. Codegen now evaluates arguments into depth-indexed `zig64_call_arg_N` scratch slots before copying them into callee static parameter slots, so same-callee nested calls such as `add(add(1, 2), add(3, 4))` preserve both outer arguments.
+- Updated `c64.console.print` to use Zig-style formatter tuples (`c64.console.print("{x}", .{value});`) and broadened value-like C64 API arguments so `border`, `putAt` character values, `hexAt`, formatter `{x}`, and sleep counts can be produced by supported expressions and nested function calls.
+- `zig build emu-test` now host-emulates 25 compiler-output cases, including the 13 small demos, 10 focused feature fixtures, one positive `test6502` hook fixture, and one intentional negative fixture.

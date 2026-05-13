@@ -363,7 +363,7 @@ test "small demos lower to expected assembly features" {
         expected: []const []const u8,
     };
     const cases = [_]Case{
-        .{ .path = "examples/small/01_border.zig64", .expected = &.{ "sta $d020" } },
+        .{ .path = "examples/small/01_border.zig64", .expected = &.{"sta $d020"} },
         .{ .path = "examples/small/02_flow.zig64", .expected = &.{ "while_0_top", "if_1_then", "hexNibbleToScreen" } },
         .{ .path = "examples/small/03_functions.zig64", .expected = &.{ "jsr add8", "jsr paintStatus", "hexNibbleToScreen" } },
         .{ .path = "examples/small/04_types.zig64", .expected = &.{ "main_signed_step", "main_signed_base", "main_screen_ptr", "hexNibbleToScreen" } },
@@ -490,7 +490,7 @@ test "negative diagnostic rejects bad string format arguments" {
     try std.testing.expectError(error.UnsupportedFormatArgument, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/bad_string_format.zig64",
         \\const c64 = @import("c64");
         \\export fn main() void {
-        \\    c64.console.print("{s}", 1);
+        \\    c64.console.print("{s}", .{1});
         \\}
     , &stderr.writer));
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported format argument") != null);
