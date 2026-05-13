@@ -56,3 +56,7 @@
 - Mutable buffers are static `len` plus data storage; runtime append truncates at capacity and can feed console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
 - Added `examples/small/12_mutable_strings.zig64`; targeted VICE run `logs/vice_auto_20260512_191311` succeeded.
 - Full optional VICE run with all 12 small demos succeeded, ending with mutable string run `logs/vice_auto_20260512_191617`.
+- Added 8-bit string polish: `\xNN` exact byte escapes, rejection of Unicode `\u{...}` escapes, explicit `c64.string.petscii(...)` and `c64.string.ascii(...)` compile-time contexts, simple multiline string literals, and compile-time PETSCII control constants.
+- PETSCII remains default for C64-visible text; ASCII proxy strings preserve lowercase and LF newlines for future host/system protocols. All strings remain 8-bit byte data.
+- Added `examples/small/13_string_controls.zig64`; targeted VICE run `logs/vice_auto_20260512_192927` succeeded.
+- Full optional VICE run with all 13 small demos succeeded, ending with string controls run `logs/vice_auto_20260512_193406`.

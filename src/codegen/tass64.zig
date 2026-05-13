@@ -788,6 +788,8 @@ const Emitter = struct {
             \\    beq consolePutStringDone
             \\    tay
             \\    lda (zig64_string_ptr),y
+            \\    cmp #10
+            \\    beq consolePutStringNewline
             \\    cmp #13
             \\    beq consolePutStringNewline
             \\    jsr petsciiToScreen
@@ -803,11 +805,19 @@ const Emitter = struct {
             \\
             \\petsciiToScreen:
             \\    cmp #65
-            \\    bcc petsciiToScreenDone
+            \\    bcc petsciiToScreenMaybeLower
             \\    cmp #91
-            \\    bcs petsciiToScreenDone
+            \\    bcs petsciiToScreenMaybeLower
             \\    sec
             \\    sbc #64
+            \\    rts
+            \\petsciiToScreenMaybeLower:
+            \\    cmp #97
+            \\    bcc petsciiToScreenDone
+            \\    cmp #123
+            \\    bcs petsciiToScreenDone
+            \\    sec
+            \\    sbc #96
             \\petsciiToScreenDone:
             \\    rts
             \\
@@ -1318,6 +1328,24 @@ test "emits mutable string buffer assignment append and output" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_string_dst_cap") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<main_msg_data") != null);
+}
+
+test "emits PETSCII controls as inline bytes without extra labels" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const title = c64.petscii.clear ++ c64.petscii.home ++ "go";
+        \\export fn main() void {
+        \\    c64.console.puts(title);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $93,$13,$47,$4f") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_clear") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_home") == null);
 }
 
 test "emits inline asm with block-local labels and preservation" {

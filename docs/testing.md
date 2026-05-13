@@ -22,6 +22,7 @@ Current small-demo coverage:
 - `examples/small/10_console_scroll_human.zig64`: human-paced console scroll using frame waits between lines.
 - `examples/small/11_strings_petscii.zig64`: module-scope PETSCII string constants, compile-time `++`, length-counted console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
 - `examples/small/12_mutable_strings.zig64`: fixed-capacity mutable string buffers, runtime append, string assignment from `++`, console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
+- `examples/small/13_string_controls.zig64`: explicit PETSCII/ASCII byte contexts, `\xNN`, multiline strings, and compile-time PETSCII control constants.
 
 Fast host coverage:
 
@@ -35,9 +36,10 @@ Assembler-backed integration:
 
 Optional VICE integration:
 
-- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 12.
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 13.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
 - The PETSCII string VICE smoke asserts `STRING DEMO`, `HELLO, WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.
 - The mutable string VICE smoke asserts `MUTABLE STRING DEMO`, `HELLO, MUTABLE OK`, `RUNTIME APPEND`, `KERNAL BUFFER OK`, and `BUFFER SETNAM OK`.
+- The string-controls VICE smoke asserts `CONTROLS DEMO`, `REVERSE`, `RAW BYTE: A`, `BUFFER`, and `ASCII PROXY: OK`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

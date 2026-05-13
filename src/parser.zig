@@ -20,6 +20,7 @@ const ParseError = error{
     UnsupportedStringSentinel,
     UnsupportedRuntimeString,
     UnsupportedStringEscape,
+    UnsupportedUnicodeStringEscape,
     UnsupportedCharLiteral,
     InvalidCharacter,
     Overflow,
@@ -100,6 +101,15 @@ pub fn extractInlineAsmBlocks(allocator: std.mem.Allocator, source: []const u8) 
                 advancePosition(ch, &line, &column);
                 if (ch == '\n') break;
             }
+            continue;
+        }
+        const return_magic = "c64.petscii.return";
+        if (std.mem.startsWith(u8, source[i..], return_magic) and
+            (i + return_magic.len >= source.len or !isIdent(source[i + return_magic.len])))
+        {
+            try rewritten.appendSlice(allocator, "c64.petscii.return_");
+            for (0..return_magic.len) |offset| advancePosition(source[i + offset], &line, &column);
+            i += return_magic.len;
             continue;
         }
         if (source[i] == '"' or source[i] == '\'') {
@@ -241,11 +251,11 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedStringConcat => .{
             "unsupported string expression: ++",
-            "Zig64 currently supports module-scope string literals only; runtime string concat is not available",
+            "Zig64 string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
         },
         error.UnsupportedStringSlice => .{
             "unsupported string type: slice",
-            "Zig64 currently supports module-scope string literals only; string slices are planned for a later runtime model",
+            "Zig64 strings are fixed 8-bit constants or fixed-capacity buffers; string slices are planned for a later runtime model",
         },
         error.UnsupportedStringSentinel => .{
             "unsupported string type: sentinel",
@@ -253,11 +263,15 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedRuntimeString => .{
             "unsupported runtime string variable",
-            "Zig64 currently supports module-scope string literals only; keep string data in top-level const declarations",
+            "Use c64.string.buffer(capacity) for mutable strings or top-level const declarations for fixed string data",
         },
         error.UnsupportedStringEscape => .{
             "unsupported string escape",
-            "Zig64 PETSCII strings currently support \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
+            "Zig64 8-bit strings currently support \\\\xNN, \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
+        },
+        error.UnsupportedUnicodeStringEscape => .{
+            "unsupported string escape: unicode",
+            "Zig64 strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
         },
         else => null,
     };
@@ -325,7 +339,7 @@ const Parser = struct {
 
     fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?ast.StringConstant {
         const name = try self.expectIdent();
-        if (self.eat(.equal) and (self.peek(.string_literal) or self.peekStringConcatStart())) {
+        if (self.eat(.equal) and self.isTopLevelStringExprStart(known_strings)) {
             var bytes_list: std.ArrayList(u8) = .empty;
             errdefer bytes_list.deinit(self.allocator);
             try self.appendCompileTimeStringPart(&bytes_list, known_strings);
@@ -752,16 +766,28 @@ const Parser = struct {
 
     fn parseStringPart(self: *Parser) ParseError!ast.StringPart {
         if (self.peek(.string_literal)) {
-            const bytes = try petscii.encodeLiteral(self.allocator, try self.parseString());
+            const bytes = try self.parseStringBytes(.petscii);
             errdefer if (bytes.len != 0) self.allocator.free(bytes);
             if (bytes.len > 255) return error.Overflow;
+            return .{ .literal = bytes };
+        }
+        if (self.isC64StringContext()) {
+            const bytes = try self.parseC64StringContext();
+            errdefer if (bytes.len != 0) self.allocator.free(bytes);
+            if (bytes.len > 255) return error.Overflow;
+            return .{ .literal = bytes };
+        }
+        if (self.isC64PetsciiControl()) {
+            const byte = try self.parseC64PetsciiControl();
+            const bytes = try self.allocator.dupe(u8, &.{byte});
+            errdefer self.allocator.free(bytes);
             return .{ .literal = bytes };
         }
         return .{ .ident = try self.expectIdent() };
     }
 
     fn appendEncodedStringLiteral(self: *Parser, bytes_list: *std.ArrayList(u8)) ParseError!void {
-        const bytes = try petscii.encodeLiteral(self.allocator, try self.parseString());
+        const bytes = try self.parseStringBytes(.petscii);
         defer if (bytes.len != 0) self.allocator.free(bytes);
         try bytes_list.appendSlice(self.allocator, bytes);
         if (bytes_list.items.len > 255) return error.Overflow;
@@ -769,6 +795,18 @@ const Parser = struct {
 
     fn appendCompileTimeStringPart(self: *Parser, bytes_list: *std.ArrayList(u8), known_strings: []const ast.StringConstant) ParseError!void {
         if (self.peek(.string_literal)) return try self.appendEncodedStringLiteral(bytes_list);
+        if (self.isC64StringContext()) {
+            const bytes = try self.parseC64StringContext();
+            defer if (bytes.len != 0) self.allocator.free(bytes);
+            try bytes_list.appendSlice(self.allocator, bytes);
+            if (bytes_list.items.len > 255) return error.Overflow;
+            return;
+        }
+        if (self.isC64PetsciiControl()) {
+            try bytes_list.append(self.allocator, try self.parseC64PetsciiControl());
+            if (bytes_list.items.len > 255) return error.Overflow;
+            return;
+        }
         const name = try self.expectIdent();
         for (known_strings) |constant| {
             if (std.mem.eql(u8, constant.name, name)) {
@@ -778,6 +816,67 @@ const Parser = struct {
             }
         }
         return error.UnsupportedStringConcat;
+    }
+
+    fn parseC64StringContext(self: *Parser) ParseError![]u8 {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const mode_name = try self.expectIdent();
+        const encoding: petscii.Encoding = if (std.mem.eql(u8, mode_name, "ascii"))
+            .ascii
+        else if (std.mem.eql(u8, mode_name, "petscii"))
+            .petscii
+        else
+            return error.UnsupportedBuiltin;
+        try self.expect(.l_paren);
+        const bytes = try self.parseStringBytes(encoding);
+        errdefer if (bytes.len != 0) self.allocator.free(bytes);
+        try self.expect(.r_paren);
+        return bytes;
+    }
+
+    fn parseC64PetsciiControl(self: *Parser) ParseError!u8 {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        return petscii.control(name) orelse error.UnsupportedBuiltin;
+    }
+
+    fn parseStringBytes(self: *Parser, encoding: petscii.Encoding) ParseError![]u8 {
+        const token = try self.expectToken(.string_literal);
+        if (self.source[token.start] == '\\') {
+            return try self.encodeMultilineString(token, encoding);
+        }
+        return try petscii.encodeLiteralAs(self.allocator, self.source[token.start + 1 .. token.end - 1], encoding);
+    }
+
+    fn encodeMultilineString(self: *Parser, token: Token, encoding: petscii.Encoding) ParseError![]u8 {
+        var out: std.ArrayList(u8) = .empty;
+        errdefer out.deinit(self.allocator);
+
+        var line_start = token.start;
+        var first_line = true;
+        while (line_start < token.end) {
+            var cursor = line_start;
+            while (cursor < token.end and (self.source[cursor] == ' ' or self.source[cursor] == '\t')) : (cursor += 1) {}
+            if (!(cursor + 1 < token.end and self.source[cursor] == '\\' and self.source[cursor + 1] == '\\')) return error.UnsupportedStringEscape;
+            cursor += 2;
+            const content_start = cursor;
+            while (cursor < token.end and self.source[cursor] != '\n') : (cursor += 1) {}
+            if (!first_line) try out.append(self.allocator, if (encoding == .ascii) 0x0a else 0x0d);
+            const bytes = try petscii.encodeLiteralAs(self.allocator, self.source[content_start..cursor], encoding);
+            defer if (bytes.len != 0) self.allocator.free(bytes);
+            try out.appendSlice(self.allocator, bytes);
+            first_line = false;
+            if (cursor >= token.end) break;
+            line_start = cursor + 1;
+        }
+
+        return try out.toOwnedSlice(self.allocator);
     }
 
     fn parseCallTarget(self: *Parser) ParseError![]const u8 {
@@ -877,6 +976,35 @@ const Parser = struct {
         return self.peek(.identifier) and self.peekNext(.plus_plus);
     }
 
+    fn isTopLevelStringExprStart(self: *Parser, known_strings: []const ast.StringConstant) bool {
+        if (self.peek(.string_literal) or self.isC64StringContext() or self.isC64PetsciiControl()) return true;
+        if (!self.peek(.identifier)) return false;
+        if (self.peekNext(.plus_plus)) return true;
+        const name = self.text(self.tokens[self.index]);
+        for (known_strings) |constant| {
+            if (std.mem.eql(u8, constant.name, name)) return true;
+        }
+        return false;
+    }
+
+    fn isC64StringContext(self: *Parser) bool {
+        return self.peekAheadText(0, "c64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "string") and
+            self.peekAhead(3, .period) and
+            (self.peekAheadText(4, "petscii") or self.peekAheadText(4, "ascii")) and
+            self.peekAhead(5, .l_paren);
+    }
+
+    fn isC64PetsciiControl(self: *Parser) bool {
+        return self.peekAheadText(0, "c64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "petscii") and
+            self.peekAhead(3, .period) and
+            self.index + 4 < self.tokens.len and
+            (self.tokens[self.index + 4].tag == .identifier or self.tokens[self.index + 4].tag == .keyword_return);
+    }
+
     fn isStringBufferInit(self: *Parser) bool {
         return self.peekAheadText(1, "c64") and
             self.peekAhead(2, .period) and
@@ -973,6 +1101,52 @@ test "prefixes imported module string constants" {
     try std.testing.expectEqual(@as(usize, 1), parsed.program.string_constants.len);
     try std.testing.expectEqualStrings("mod_msg", parsed.program.string_constants[0].name);
     try std.testing.expectEqualSlices(u8, &.{ 'M', 'O', 'D', 'U', 'L', 'E' }, parsed.program.string_constants[0].bytes);
+}
+
+test "parses explicit string contexts and PETSCII controls as bytes" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const petscii_text = c64.petscii.clear ++ c64.string.petscii("go\x21");
+        \\const ascii_text = c64.string.ascii("go\n");
+        \\const ret = c64.petscii.return;
+        \\const ret_alias = c64.petscii.return_;
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 4), parsed.program.string_constants.len);
+    try std.testing.expectEqualSlices(u8, &.{ 0x93, 'G', 'O', '!' }, parsed.program.string_constants[0].bytes);
+    try std.testing.expectEqualSlices(u8, &.{ 'g', 'o', 0x0a }, parsed.program.string_constants[1].bytes);
+    try std.testing.expectEqualSlices(u8, &.{0x0d}, parsed.program.string_constants[2].bytes);
+    try std.testing.expectEqualSlices(u8, &.{0x0d}, parsed.program.string_constants[3].bytes);
+}
+
+test "parses multiline PETSCII string constants as return-joined bytes" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const text = c64.string.petscii(
+        \\    \\one
+        \\    \\two
+        \\);
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqualSlices(u8, &.{ 'O', 'N', 'E', 0x0d, 'T', 'W', 'O' }, parsed.program.string_constants[0].bytes);
+}
+
+test "parses multiline ASCII string constants as LF-joined bytes" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const text = c64.string.ascii(
+        \\    \\one
+        \\    \\two
+        \\);
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqualSlices(u8, &.{ 'o', 'n', 'e', 0x0a, 't', 'w', 'o' }, parsed.program.string_constants[0].bytes);
 }
 
 test "parser lowers inline asm placeholder to AST statement" {

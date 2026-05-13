@@ -8,6 +8,8 @@ Current accepted subset:
 - local modules with `const name = @import("file.zig64");`
 - module-scope string constants with `const name = "text";`
 - compile-time string concatenation with `const name = "hello, " ++ "world";`
+- explicit byte string contexts with `c64.string.petscii("text")` and `c64.string.ascii("text")`
+- PETSCII control byte constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, and color controls
 - `fn name(params...) ReturnType` and `export fn main() void`
 - function calls with positional `u8`/`bool` arguments
 - return values for `u8` and `bool` functions
@@ -53,11 +55,17 @@ Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u
 
 `c64.console.print` is the first stream-style output path. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte values, and `{x16}` for word values.
 
-Module-scope Zig64 string constants are encoded at compile time as fixed-length PETSCII byte tables. Lowercase ASCII source text is normalized to uppercase PETSCII for now, and `\n`/`\r` encode as PETSCII carriage return `$0d`. Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length.
+Module-scope Zig64 string constants are encoded at compile time as fixed-length 8-bit byte tables. Plain string literals default to PETSCII for C64-visible text: lowercase ASCII source text is normalized to uppercase PETSCII for now, `\n`/`\r` encode as PETSCII carriage return `$0d`, and `\xNN` inserts an exact byte. Zig64 rejects Unicode escapes such as `\u{...}` because strings are intentionally 8-bit only.
+
+Use `c64.string.petscii("...")` to make PETSCII intent explicit, or `c64.string.ascii("...")` for ASCII proxy bytes that preserve lowercase and use LF `$0a` for `\n`. Simple Zig multiline string literals are supported in these contexts; PETSCII multiline strings join lines with `$0d`, while ASCII proxy multiline strings join lines with `$0a`.
+
+PETSCII control constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, `reverse_off`, cursor controls, edit controls, and common color controls are compile-time byte fragments. They can be used in `++`, string assignment, and `c64.string.append` expressions without emitting extra labels or runtime code. `c64.petscii.return` is accepted as a Zig64 source convenience even though `return` is a Zig keyword.
+
+Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length.
 
 String `++` is supported for compile-time constants made from string literals and earlier module-scope string constants. Mutable strings use explicit fixed-capacity buffers because the C64 target has no default heap. A buffer tracks one byte of current length plus a static PETSCII data area, and `c64.string.append`/string assignment append bytes until capacity is reached. String buffers can be printed with `c64.console.puts`, passed to `c64.kernal.puts`, and passed to `c64.kernal.setName`.
 
-Sentinel strings, slices such as `[]const u8`, heap allocation, and UTF-8 beyond the current ASCII-to-PETSCII subset remain unsupported.
+Sentinel strings, slices such as `[]const u8`, heap allocation, and Unicode/UTF-8 string semantics remain unsupported.
 
 `c64.time.sleepFrames` waits for raster frame boundaries using `$d012`; `sleepFrames(30)` is roughly half a second on NTSC and a bit over half a second on PAL.
 

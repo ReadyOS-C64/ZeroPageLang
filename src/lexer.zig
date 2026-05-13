@@ -70,6 +70,14 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                     i += 1;
                 }
             },
+            '\\' => {
+                if (i + 1 < source.len and source[i + 1] == '\\') {
+                    i = try multilineString(allocator, &tokens, source, i);
+                } else {
+                    try tokens.append(allocator, .{ .tag = .invalid, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
             '(' => i = try one(allocator, &tokens, .l_paren, i),
             ')' => i = try one(allocator, &tokens, .r_paren, i),
             '{' => i = try one(allocator, &tokens, .l_brace, i),
@@ -152,6 +160,26 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
 fn one(allocator: std.mem.Allocator, tokens: *std.ArrayList(Token), tag: Token.Tag, i: usize) !usize {
     try tokens.append(allocator, .{ .tag = tag, .start = i, .end = i + 1 });
     return i + 1;
+}
+
+fn multilineString(allocator: std.mem.Allocator, tokens: *std.ArrayList(Token), source: []const u8, start: usize) !usize {
+    var i = start;
+    while (i < source.len) {
+        if (!(i + 1 < source.len and source[i] == '\\' and source[i + 1] == '\\')) break;
+        i += 2;
+        while (i < source.len and source[i] != '\n') : (i += 1) {}
+        if (i >= source.len) break;
+        const after_newline = i + 1;
+        var next = after_newline;
+        while (next < source.len and (source[next] == ' ' or source[next] == '\t')) : (next += 1) {}
+        if (!(next + 1 < source.len and source[next] == '\\' and source[next + 1] == '\\')) {
+            i = after_newline;
+            break;
+        }
+        i = next;
+    }
+    try tokens.append(allocator, .{ .tag = .string_literal, .start = start, .end = i });
+    return i;
 }
 
 fn isIdentContinue(ch: u8) bool {

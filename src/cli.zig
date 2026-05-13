@@ -194,11 +194,11 @@ fn renderParseError(path: []const u8, err: anyerror, stderr: anytype) !void {
 fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
     switch (err) {
         error.UnknownStringConstant => try stderr.print(
-            "{s}: error: unknown string constant; Zig64 currently supports module-scope string literals passed by const name\n",
+            "{s}: error: unknown string value; use a known string constant, fixed-capacity buffer, or PETSCII control constant\n",
             .{path},
         ),
         error.UnsupportedFormatArgument => try stderr.print(
-            "{s}: error: unsupported format argument; use string constants for {{s}} and scalar values for {{x}}/{{x16}}\n",
+            "{s}: error: unsupported format argument; use strings/buffers for {{s}} and scalar values for {{x}}/{{x16}}\n",
             .{path},
         ),
         else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
@@ -375,6 +375,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/10_inline_asm.zig64", .expected = &.{ "zig64_asm_0_loop", "jsr $ffd2", "sta $d020" } },
         .{ .path = "examples/small/11_strings_petscii.zig64", .expected = &.{ "zig64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
         .{ .path = "examples/small/12_mutable_strings.zig64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
+        .{ .path = "examples/small/13_string_controls.zig64", .expected = &.{ "zig64_str_title", "$93,$13", "$41", "stringAppend" } },
     };
 
     for (cases) |case| {
@@ -493,4 +494,18 @@ test "negative diagnostic rejects bad string format arguments" {
         \\}
     , &stderr.writer));
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported format argument") != null);
+}
+
+test "negative diagnostic rejects unicode string escape" {
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    try std.testing.expectError(error.UnsupportedUnicodeStringEscape, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/unicode_string_escape.zig64",
+        \\const c64 = @import("c64");
+        \\const msg = "bad \u{41}";
+        \\export fn main() void {
+        \\    c64.console.puts(msg);
+        \\}
+    , &stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "8-bit only") != null);
 }
