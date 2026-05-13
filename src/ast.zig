@@ -99,6 +99,11 @@ pub const Test6502Call = union(enum) {
     hit: u16,
     expect_hit_count: ExpectHitCount,
     snapshot: u16,
+    expect_equal_u8: ExpectExpr,
+    expect_equal_i8: ExpectExpr,
+    expect_equal_bool: ExpectExpr,
+    expect_equal_u16: ExpectExpr,
+    expect_string: ExpectString,
     expect_a: ExpectReg,
     expect_x: ExpectReg,
     expect_y: ExpectReg,
@@ -119,6 +124,18 @@ pub const ExpectHitCount = struct {
 pub const ExpectReg = struct {
     id: u16,
     expected: u16,
+};
+
+pub const ExpectExpr = struct {
+    id: u16,
+    expected: u16,
+    actual: Expr,
+};
+
+pub const ExpectString = struct {
+    id: u16,
+    actual: Value,
+    expected: []const u8,
 };
 
 pub const ExpectP = struct {
@@ -344,6 +361,7 @@ fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             else => {},
         },
         .field_assign => |field| freeExpr(allocator, field.value),
+        .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},
     }
 }
@@ -364,5 +382,16 @@ pub fn freePrintArg(allocator: std.mem.Allocator, arg: PrintArg) void {
     switch (arg) {
         .value => |expr| freeExpr(allocator, expr),
         .string => {},
+    }
+}
+
+fn freeTest6502Call(allocator: std.mem.Allocator, call: Test6502Call) void {
+    switch (call) {
+        .expect_equal_u8 => |expect| freeExpr(allocator, expect.actual),
+        .expect_equal_i8 => |expect| freeExpr(allocator, expect.actual),
+        .expect_equal_bool => |expect| freeExpr(allocator, expect.actual),
+        .expect_equal_u16 => |expect| freeExpr(allocator, expect.actual),
+        .expect_string => |expect| if (expect.expected.len != 0) allocator.free(expect.expected),
+        else => {},
     }
 }

@@ -34,7 +34,11 @@ Host 6502/6510 emulation:
 - The generated PRGs are loaded into a Peddle-backed host 6510 runner without launching VICE.
 - The runner starts at the `main` label, stops at `zig64_test_exit` or explicit `test6502` pass/fail hooks, and asserts screen RAM, border color, KERNAL output, and test hook observations.
 - Host hooks currently stub KERNAL `CHROUT` `$ffd2`, `GETIN` `$ffe4`, and `SETNAM` `$ffbd`, and provide deterministic reads for `$dc04` and `$d012` so sleep loops terminate.
-- Dedicated emu fixtures cover the Zig behavior-test categories that Zig64 currently implements: scalar locals and assignment, boolean values, function calls/parameters/returns, nested call expressions, local imports and namespace calls, `if`/`while`/`break`/`continue`, simple struct fields, string literals and compile-time concat, mutable string buffers, inline asm, and C64 builtin calls.
+- Pure language fixtures live under `tests/fixtures/emu/lang/pass/` and use only `@import("test6502")`, not `c64`. They assert compiler-output behavior for scalar locals and assignment, boolean values, expressions, function calls/parameters/returns, nested call expressions, local imports and namespace calls, `if`/`while`/`break`/`continue`, simple struct fields, string literals and compile-time concat, and inline asm register/local behavior.
+- Compile-negative fixtures live under `tests/fixtures/emu/lang/fail_compile/` and must include a `// zig64-emu-error: ...` marker that matches the expected diagnostic substring.
+- Runtime-negative fixtures live under `tests/fixtures/emu/lang/fail_runtime/` and must fail through a `test6502` assertion or explicit fail hook.
+- C64-facing emulator smoke fixtures live under `tests/fixtures/emu/smoke/`; the runner also keeps the `examples/small/` host-emulated smoke checks.
+- `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 100 pure `test6502` assertion calls.
 
 Assembler-backed integration:
 

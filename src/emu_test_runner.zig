@@ -11,6 +11,12 @@ const BorderColor = 0xd020;
 const KernalChrout = 0xffd2;
 const KernalGetin = 0xffe4;
 const KernalSetnam = 0xffbd;
+const TestStringPtr = 0x00fd;
+
+const LangPassDir = "tests/fixtures/emu/lang/pass";
+const LangCompileFailDir = "tests/fixtures/emu/lang/fail_compile";
+const LangRuntimeFailDir = "tests/fixtures/emu/lang/fail_runtime";
+const CompileErrorMarker = "zig64-emu-error:";
 
 const Case = struct {
     path: []const u8,
@@ -20,7 +26,7 @@ const Case = struct {
     expect_failure: bool = false,
 };
 
-const cases = [_]Case{
+const smoke_cases = [_]Case{
     .{ .path = "examples/small/01_border.zig64", .border = 6 },
     .{ .path = "examples/small/02_flow.zig64", .contains = &.{ "FLOW DEMO", "IF WHILE OK" } },
     .{ .path = "examples/small/03_functions.zig64", .contains = &.{ "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06" } },
@@ -34,18 +40,17 @@ const cases = [_]Case{
     .{ .path = "examples/small/11_strings_petscii.zig64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
     .{ .path = "examples/small/12_mutable_strings.zig64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
     .{ .path = "examples/small/13_string_controls.zig64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
-    .{ .path = "tests/fixtures/emu/feature_scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
-    .{ .path = "tests/fixtures/emu/feature_control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
-    .{ .path = "tests/fixtures/emu/feature_functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },
-    .{ .path = "tests/fixtures/emu/feature_nested_calls.zig64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
-    .{ .path = "tests/fixtures/emu/feature_struct_fields.zig64", .contains = &.{ "STRUCT", "04 02 13" } },
-    .{ .path = "tests/fixtures/emu/feature_strings_concat.zig64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
-    .{ .path = "tests/fixtures/emu/feature_mutable_strings.zig64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
-    .{ .path = "tests/fixtures/emu/feature_module_main.zig64", .contains = &.{ "MODULE", "07 01" } },
-    .{ .path = "tests/fixtures/emu/feature_inline_asm.zig64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
-    .{ .path = "tests/fixtures/emu/feature_c64_builtins.zig64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
-    .{ .path = "tests/fixtures/emu/test6502_pass.zig64", .expect_failure = false },
-    .{ .path = "tests/fixtures/emu/test6502_fail.zig64", .expect_failure = true },
+    .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
+    .{ .path = "tests/fixtures/emu/smoke/control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
+    .{ .path = "tests/fixtures/emu/smoke/functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },
+    .{ .path = "tests/fixtures/emu/smoke/nested_calls.zig64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
+    .{ .path = "tests/fixtures/emu/smoke/struct_fields.zig64", .contains = &.{ "STRUCT", "04 02 13" } },
+    .{ .path = "tests/fixtures/emu/smoke/strings_concat.zig64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
+    .{ .path = "tests/fixtures/emu/smoke/mutable_strings.zig64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
+    .{ .path = "tests/fixtures/emu/smoke/module_main.zig64", .contains = &.{ "MODULE", "07 01" } },
+    .{ .path = "tests/fixtures/emu/smoke/inline_asm.zig64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
+    .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zig64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
+    .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zig64", .expect_failure = false },
 };
 
 pub fn main(init: std.process.Init) u8 {
@@ -66,16 +71,55 @@ pub fn main(init: std.process.Init) u8 {
 fn run(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !void {
     try std.Io.Dir.cwd().createDirPath(io, "build/emu");
 
-    for (cases) |case| {
+    const lang_pass_count = try runLangPassFixtures(allocator, io, stdout, stderr);
+    const lang_compile_fail_count = try runCompileFailFixtures(allocator, io, stdout, stderr);
+    const lang_runtime_fail_count = try runRuntimeFailFixtures(allocator, io, stdout, stderr);
+
+    for (smoke_cases) |case| {
         try runCase(allocator, io, case, stdout, stderr);
     }
 
-    try stdout.print("host-emulated {d} compiler-output cases\n", .{cases.len});
+    try stdout.print(
+        "host-emulated {d} language pass, {d} language compile-fail, {d} language runtime-fail, {d} smoke cases\n",
+        .{ lang_pass_count, lang_compile_fail_count, lang_runtime_fail_count, smoke_cases.len },
+    );
+}
+
+fn runLangPassFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !usize {
+    var paths: std.ArrayList([]const u8) = .empty;
+    defer {
+        freePathList(allocator, paths.items);
+        paths.deinit(allocator);
+    }
+    try collectFixtures(allocator, io, LangPassDir, &paths);
+    for (paths.items) |path| try runCase(allocator, io, .{ .path = path }, stdout, stderr);
+    return paths.items.len;
+}
+
+fn runCompileFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !usize {
+    var paths: std.ArrayList([]const u8) = .empty;
+    defer {
+        freePathList(allocator, paths.items);
+        paths.deinit(allocator);
+    }
+    try collectFixtures(allocator, io, LangCompileFailDir, &paths);
+    for (paths.items) |path| try runCompileFailCase(allocator, io, path, stdout, stderr);
+    return paths.items.len;
+}
+
+fn runRuntimeFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !usize {
+    var paths: std.ArrayList([]const u8) = .empty;
+    defer {
+        freePathList(allocator, paths.items);
+        paths.deinit(allocator);
+    }
+    try collectFixtures(allocator, io, LangRuntimeFailDir, &paths);
+    for (paths.items) |path| try runRuntimeFailCase(allocator, io, path, stdout, stderr);
+    return paths.items.len;
 }
 
 fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype, stderr: anytype) !void {
-    const name = fixtureName(case.path);
-    const out_path = try std.fmt.allocPrint(allocator, "build/emu/{s}.prg", .{name});
+    const out_path = try outputPathFor(allocator, case.path);
     defer allocator.free(out_path);
 
     try compileFixture(allocator, io, case.path, out_path, stderr);
@@ -127,6 +171,52 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     try stdout.print("host-emulated {s}\n", .{case.path});
 }
 
+fn runRuntimeFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8, stdout: anytype, stderr: anytype) !void {
+    const out_path = try outputPathFor(allocator, path);
+    defer allocator.free(out_path);
+    try compileFixture(allocator, io, path, out_path, stderr);
+
+    const prg_file = try prg.readFile(allocator, out_path);
+    defer prg_file.deinit(allocator);
+
+    const labels_path = try std.fmt.allocPrint(allocator, "{s}.labels", .{out_path});
+    defer allocator.free(labels_path);
+    var labels = try Labels.load(allocator, labels_path);
+    defer labels.deinit(allocator);
+
+    var result = runPrg(allocator, prg_file.bytes, &labels) catch |err| switch (err) {
+        error.Test6502Failure => {
+            try stdout.print("expected language runtime failure: {s}\n", .{path});
+            return;
+        },
+        else => return err,
+    };
+    defer result.deinit(allocator);
+
+    try stderr.print("expected language runtime failure but case passed: {s}\n", .{path});
+    return error.ExpectedFailureDidNotFail;
+}
+
+fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8, stdout: anytype, stderr: anytype) !void {
+    const expected = try expectedCompileError(allocator, io, path);
+    defer allocator.free(expected);
+    const out_path = try outputPathFor(allocator, path);
+    defer allocator.free(out_path);
+    const argv = [_][]const u8{ "./zig-out/bin/zig64c", "compile", path, "-o", out_path };
+    const result = try std.process.run(allocator, io, .{ .argv = &argv });
+    defer allocator.free(result.stdout);
+    defer allocator.free(result.stderr);
+    if (result.term == .exited and result.term.exited == 0) {
+        try stderr.print("expected compile failure but case compiled: {s}\n", .{path});
+        return error.ExpectedCompileFailureDidNotFail;
+    }
+    if (std.mem.indexOf(u8, result.stderr, expected) == null and std.mem.indexOf(u8, result.stdout, expected) == null) {
+        try stderr.print("compile failure for {s} did not contain '{s}'\nstderr:\n{s}\nstdout:\n{s}\n", .{ path, expected, result.stderr, result.stdout });
+        return error.ExpectedCompileErrorMissing;
+    }
+    try stdout.print("expected language compile failure: {s}\n", .{path});
+}
+
 fn compileFixture(allocator: std.mem.Allocator, io: std.Io, input: []const u8, out_path: []const u8, stderr: anytype) !void {
     const argv = [_][]const u8{ "./zig-out/bin/zig64c", "compile", input, "-o", out_path };
     const result = try std.process.run(allocator, io, .{ .argv = &argv });
@@ -138,9 +228,52 @@ fn compileFixture(allocator: std.mem.Allocator, io: std.Io, input: []const u8, o
     }
 }
 
-fn fixtureName(path: []const u8) []const u8 {
-    const base = std.fs.path.basename(path);
-    return if (std.mem.endsWith(u8, base, ".zig64")) base[0 .. base.len - ".zig64".len] else base;
+fn outputPathFor(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
+    const name = try allocator.dupe(u8, path);
+    defer allocator.free(name);
+    for (name) |*ch| switch (ch.*) {
+        '/', '\\', '.' => ch.* = '_',
+        else => {},
+    };
+    return std.fmt.allocPrint(allocator, "build/emu/{s}.prg", .{name});
+}
+
+fn expectedCompileError(allocator: std.mem.Allocator, io: std.Io, path: []const u8) ![]u8 {
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(1024 * 1024));
+    defer allocator.free(bytes);
+    const marker_index = std.mem.indexOf(u8, bytes, CompileErrorMarker) orelse return error.MissingCompileErrorMarker;
+    const text_start = marker_index + CompileErrorMarker.len;
+    const line_end = std.mem.indexOfScalarPos(u8, bytes, text_start, '\n') orelse bytes.len;
+    const expected = std.mem.trim(u8, bytes[text_start..line_end], " \t\r");
+    if (expected.len == 0) return error.MissingCompileErrorMarker;
+    return try allocator.dupe(u8, expected);
+}
+
+fn collectFixtures(allocator: std.mem.Allocator, io: std.Io, root: []const u8, paths: *std.ArrayList([]const u8)) !void {
+    var dir = try std.Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
+    defer dir.close(io);
+    var it = dir.iterate();
+    while (try it.next(io)) |entry| {
+        if (std.mem.startsWith(u8, entry.name, ".") or std.mem.startsWith(u8, entry.name, "_")) continue;
+        const child = try std.fs.path.join(allocator, &.{ root, entry.name });
+        if (entry.kind == .directory) {
+            defer allocator.free(child);
+            try collectFixtures(allocator, io, child, paths);
+        } else if (entry.kind == .file and std.mem.endsWith(u8, entry.name, ".zig64")) {
+            try paths.append(allocator, child);
+        } else {
+            allocator.free(child);
+        }
+    }
+    std.mem.sort([]const u8, paths.items, {}, lessThanString);
+}
+
+fn lessThanString(_: void, lhs: []const u8, rhs: []const u8) bool {
+    return std.mem.lessThan(u8, lhs, rhs);
+}
+
+fn freePathList(allocator: std.mem.Allocator, paths: []const []const u8) void {
+    for (paths) |path| allocator.free(path);
 }
 
 const Labels = struct {
@@ -306,6 +439,20 @@ fn handleTest6502Hook(machine: *c.Zig64Peddle, state: *TestState, label: []const
         if (actual != parts[1]) return error.Test6502Failure;
         return;
     }
+    if (std.mem.startsWith(u8, body, "expect_equal_u8_")) return expectReg(body["expect_equal_u8_".len..], regs.a);
+    if (std.mem.startsWith(u8, body, "expect_equal_i8_")) return expectReg(body["expect_equal_i8_".len..], regs.a);
+    if (std.mem.startsWith(u8, body, "expect_equal_bool_")) return expectReg(body["expect_equal_bool_".len..], regs.a);
+    if (std.mem.startsWith(u8, body, "expect_equal_u16_")) {
+        const parts = try parseHookParts(body["expect_equal_u16_".len..], 2);
+        _ = parts[0];
+        const actual = @as(u16, @intCast(regs.a)) | (@as(u16, @intCast(regs.x)) << 8);
+        if (actual != parts[1]) return error.Test6502Failure;
+        return;
+    }
+    if (std.mem.startsWith(u8, body, "expect_string_")) {
+        try expectString(machine, body["expect_string_".len..], regs);
+        return;
+    }
     if (std.mem.startsWith(u8, body, "expect_a_")) return expectReg(body["expect_a_".len..], regs.a);
     if (std.mem.startsWith(u8, body, "expect_x_")) return expectReg(body["expect_x_".len..], regs.x);
     if (std.mem.startsWith(u8, body, "expect_y_")) return expectReg(body["expect_y_".len..], regs.y);
@@ -346,6 +493,21 @@ fn expectReg(text: []const u8, actual: anytype) !void {
     const parts = try parseHookParts(text, 2);
     _ = parts[0];
     if (@as(u16, @intCast(actual)) != parts[1]) return error.Test6502Failure;
+}
+
+fn expectString(machine: *c.Zig64Peddle, text: []const u8, regs: c.Zig64PeddleRegs) !void {
+    var it = std.mem.splitScalar(u8, text, '_');
+    _ = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
+    const expected_len = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
+    const expected_hex = it.next() orelse return error.InvalidTest6502Hook;
+    if (it.next() != null) return error.InvalidTest6502Hook;
+    if (expected_hex.len != expected_len * 2) return error.InvalidTest6502Hook;
+    if (@as(u16, @intCast(regs.a)) != expected_len) return error.Test6502Failure;
+    const actual_ptr = read16(machine, TestStringPtr);
+    for (0..expected_len) |offset| {
+        const expected = try std.fmt.parseInt(u8, expected_hex[offset * 2 .. offset * 2 + 2], 16);
+        if (c.zig64_peddle_read(machine, actual_ptr +% @as(u16, @intCast(offset))) != expected) return error.Test6502Failure;
+    }
 }
 
 fn parseHookPart(text: []const u8) !u16 {

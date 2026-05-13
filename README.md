@@ -41,7 +41,7 @@ Useful overrides:
 - `ZIG64C_VICE_X64SC=/path/to/x64sc`
 - `ZIG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj`
 
-`zig build emu-test` compiles selected fixtures to PRGs and executes them in a fast host 6510 runner.
+`zig build emu-test` compiles selected fixtures to PRGs and executes them in a fast host 6510 runner. Its core suite is pure language coverage through `@import("test6502")`; C64 screen/KERNAL fixtures remain secondary smoke coverage.
 
 VICE tests are optional. `zig build e2e` runs host and assembler-backed checks; VICE smoke runs are script-driven and environment-gated.
 

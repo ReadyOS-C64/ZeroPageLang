@@ -1,0 +1,23 @@
+const test6502 = @import("test6502");
+
+const hello = "hello";
+const world = "world";
+const greeting = hello ++ ", " ++ world;
+const escaped = "a\x21\n";
+const control = "line\r";
+const multi =
+    \\one
+    \\two
+;
+
+export fn main() void {
+    test6502.expectString(1, hello, "HELLO");
+    test6502.expectString(2, world, "WORLD");
+    test6502.expectString(3, greeting, "HELLO, WORLD");
+    test6502.expectString(4, escaped, "A!\n");
+    test6502.expectString(5, control, "LINE\r");
+    test6502.expectString(6, multi, "ONE\rTWO");
+    test6502.expectEqualU8(7, 1, true);
+    test6502.expectEqualBool(8, true, true);
+    test6502.pass();
+}

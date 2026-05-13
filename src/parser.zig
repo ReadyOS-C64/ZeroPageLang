@@ -504,6 +504,16 @@ const Parser = struct {
             .{ .expect_hit_count = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
         else if (std.mem.eql(u8, member, "snapshot"))
             .{ .snapshot = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "expectEqualU8"))
+            .{ .expect_equal_u8 = try self.parseTest6502ExpectExpr(.number) }
+        else if (std.mem.eql(u8, member, "expectEqualI8"))
+            .{ .expect_equal_i8 = try self.parseTest6502ExpectExpr(.number) }
+        else if (std.mem.eql(u8, member, "expectEqualBool"))
+            .{ .expect_equal_bool = try self.parseTest6502ExpectExpr(.bool) }
+        else if (std.mem.eql(u8, member, "expectEqualU16"))
+            .{ .expect_equal_u16 = try self.parseTest6502ExpectExpr(.number) }
+        else if (std.mem.eql(u8, member, "expectString"))
+            .{ .expect_string = try self.parseTest6502ExpectString() }
         else if (std.mem.eql(u8, member, "expectA"))
             .{ .expect_a = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
         else if (std.mem.eql(u8, member, "expectX"))
@@ -543,6 +553,33 @@ const Parser = struct {
 
     fn parseTest6502Arg(self: *Parser) ParseError!u16 {
         return try self.parseU16();
+    }
+
+    const Test6502ExpectedKind = enum { number, bool };
+
+    fn parseTest6502ExpectExpr(self: *Parser, comptime kind: Test6502ExpectedKind) ParseError!ast.ExpectExpr {
+        const id = try self.parseTest6502Arg();
+        try self.expect(.comma);
+        const expected = switch (kind) {
+            .number => try self.parseTest6502Arg(),
+            .bool => @as(u16, @intFromBool(try self.parseBoolLiteral())),
+        };
+        try self.expect(.comma);
+        return .{ .id = id, .expected = expected, .actual = try self.parseExpr() };
+    }
+
+    fn parseTest6502ExpectString(self: *Parser) ParseError!ast.ExpectString {
+        const id = try self.parseTest6502Arg();
+        try self.expect(.comma);
+        const actual = try self.parseValue();
+        try self.expect(.comma);
+        return .{ .id = id, .actual = actual, .expected = try self.parseStringBytes(.petscii) };
+    }
+
+    fn parseBoolLiteral(self: *Parser) ParseError!bool {
+        if (self.eat(.keyword_true)) return true;
+        if (self.eat(.keyword_false)) return false;
+        return error.UnexpectedToken;
     }
 
     fn parseInlineAsmPlaceholder(self: *Parser, asm_index: usize) ParseError!ast.Stmt {

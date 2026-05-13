@@ -1,0 +1,37 @@
+const test6502 = @import("test6502");
+
+fn copyByte(input: u8, signed: i8, ok: bool) u8 {
+    var out: u8 = 0;
+    asm {
+        lda @input
+        clc
+        adc #1
+        sta @out
+        lda @signed
+        sta @out
+        lda @ok
+        beq done
+        lda #$ff
+        sta @out
+done:
+    }
+    return out;
+}
+
+export fn main() void {
+    var copied: u8 = copyByte(9, 8, false);
+    test6502.expectEqualU8(1, 8, copied);
+    test6502.expectEqualU8(2, 8, copyByte(1, 8, false));
+    test6502.expectEqualU8(3, 255, copyByte(1, 8, true));
+    var direct: u8 = 0;
+    asm {
+        lda #$2a
+        sta @direct
+    }
+    test6502.expectEqualU8(4, 42, direct);
+    test6502.expectSP(5, 255);
+    test6502.expectEqualBool(6, true, direct == 42);
+    test6502.expectEqualU8(7, 43, direct + 1);
+    test6502.expectEqualBool(8, false, direct == 41);
+    test6502.pass();
+}

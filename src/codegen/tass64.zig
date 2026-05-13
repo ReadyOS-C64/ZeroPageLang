@@ -155,7 +155,7 @@ const Emitter = struct {
                 try w.print("    jmp while_{d}_top\n", .{loop.top});
             },
             .inline_asm => |block| try self.emitInlineAsm(function_name, block),
-            .test6502 => |call| try self.emitTest6502Call(call),
+            .test6502 => |call| try self.emitTest6502Call(function_name, call),
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
             .field_assign => |field| {
                 switch (field.path) {
@@ -246,9 +246,21 @@ const Emitter = struct {
         }
     }
 
-    fn emitTest6502Call(self: *Emitter, call: ast.Test6502Call) !void {
+    fn emitTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) !void {
         const label = try self.test6502Label(call);
         const stable_label = try self.ensureTest6502Hook(label);
+        switch (call) {
+            .expect_equal_u8 => |expect| try self.emitExprToA(function_name, expect.actual),
+            .expect_equal_i8 => |expect| try self.emitExprToA(function_name, expect.actual),
+            .expect_equal_bool => |expect| try self.emitExprToA(function_name, expect.actual),
+            .expect_equal_u16 => |expect| try self.emitExprToAX(function_name, expect.actual),
+            .expect_string => |expect| {
+                const source = try self.resolveStringSource(function_name, expect.actual);
+                try self.emitLoadStringSourcePointer("zig64_string_ptr", source);
+                try self.emitStringSourceLenToA(source);
+            },
+            else => {},
+        }
         try self.out.writer.print("    jsr {s}\n", .{stable_label});
     }
 
@@ -258,6 +270,11 @@ const Emitter = struct {
             .hit => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_hit_{x:0>4}", .{id}),
             .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             .snapshot => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_snapshot_{x:0>4}", .{id}),
+            .expect_equal_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_i8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_i8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_bool => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_equal_u16 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_string => |expect| try self.test6502StringLabel(expect),
             .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             .expect_y => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_y_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
@@ -269,6 +286,17 @@ const Emitter = struct {
             .pass => std.fmt.allocPrint(self.allocator, "zig64_test6502_pass", .{}),
             .fail => |code| std.fmt.allocPrint(self.allocator, "zig64_test6502_fail_{x:0>4}", .{code}),
         };
+    }
+
+    fn test6502StringLabel(self: *Emitter, expect: ast.ExpectString) ![]const u8 {
+        var hex: std.ArrayList(u8) = .empty;
+        defer hex.deinit(self.allocator);
+        for (expect.expected) |byte| {
+            var buf: [2]u8 = undefined;
+            _ = try std.fmt.bufPrint(&buf, "{x:0>2}", .{byte});
+            try hex.appendSlice(self.allocator, &buf);
+        }
+        return std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_string_{x:0>4}_{x:0>4}_{s}", .{ expect.id, expect.expected.len, hex.items });
     }
 
     fn ensureTest6502Hook(self: *Emitter, label: []const u8) ![]const u8 {
@@ -387,6 +415,10 @@ const Emitter = struct {
         }
     }
 
+    fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        try self.emitValueToAX(function_name, try exprAsValue(expr));
+    }
+
     fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
         const w = &self.out.writer;
         const target_label = try self.labelForTarget(call.target);
@@ -418,6 +450,17 @@ const Emitter = struct {
             .char => |ch| try w.print("    lda #{d}\n", .{screenCode(ch)}),
             .ident => |ident| try w.print("    lda {s}_{s}\n", .{ function_name, ident }),
             .field => |field| try w.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+        }
+    }
+
+    fn emitValueToAX(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    ldx #{d}\n    lda #{d}\n", .{ @as(u8, @truncate(n >> 8)), @as(u8, @truncate(n)) }),
+            .bool => |b| try w.print("    ldx #0\n    lda #{d}\n", .{@intFromBool(b)}),
+            .char => |ch| try w.print("    ldx #0\n    lda #{d}\n", .{screenCode(ch)}),
+            .ident => |ident| try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident }),
+            .field => |field| try w.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
         }
     }
 

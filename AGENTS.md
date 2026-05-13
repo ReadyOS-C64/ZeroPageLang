@@ -13,6 +13,7 @@ Operational rules:
 - When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include Zig64 inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.
 - Vendor the Zig compiler/parser source files needed for reference or adaptation under `third_party/zig-parser/`, preserving license notes and pinning them to the toolchain release. Prefer copying coherent Zig subtrees, not isolated files with hidden dependencies.
 - Keep VICE tests optional and environment-gated.
+- Keep fast host-emulated language tests independent from C64 IO when possible: put pure `test6502` assertion fixtures under `tests/fixtures/emu/lang/`, and keep screen/KERNAL/MMIO behavior under `tests/fixtures/emu/smoke/` or the small-demo VICE smoke layer.
 - Resolve host tools from explicit env vars, then `../zig64tooling`, then `PATH`.
 - Record implementation notes and tradeoffs in `AgentWorking/`.
 - Record durable design learnings and future-agent guidance in `AgentWorking/LEARNINGS.md`.

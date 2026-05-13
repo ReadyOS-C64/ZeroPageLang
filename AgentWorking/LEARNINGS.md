@@ -73,3 +73,12 @@ When broadening expression support, check whether evaluation order can clobber:
 - C64 memory-mapped registers.
 
 The nested-call fix uses depth-indexed `zig64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
+
+## Language Tests Should Not Depend On The C64 Library
+
+Fast emulator tests now have two jobs, and keeping them separate matters:
+
+- `tests/fixtures/emu/lang/` tests the Zig64 language subset with only `@import("test6502")`.
+- `tests/fixtures/emu/smoke/` and `examples/small/` test C64-facing behavior such as screen RAM, KERNAL calls, VIC/CIA hooks, and convenience libraries.
+
+When adding a language feature, first write a pure `test6502` fixture that asserts values directly. Then add C64 smoke coverage only if the feature changes an IO-facing contract. This keeps the fast suite about compiler semantics instead of accidentally proving that a demo happened to draw the right text.
