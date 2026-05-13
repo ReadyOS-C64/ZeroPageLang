@@ -1,11 +1,14 @@
 const std = @import("std");
 
 pub const Program = struct {
+    type_decls: []TypeDecl = &.{},
     string_constants: []StringConstant = &.{},
     array_constants: []ArrayConstant = &.{},
     functions: []Function,
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
+        for (self.type_decls) |decl| decl.deinit(allocator);
+        if (self.type_decls.len != 0) allocator.free(self.type_decls);
         for (self.string_constants) |constant| constant.deinit(allocator);
         if (self.string_constants.len != 0) allocator.free(self.string_constants);
         for (self.array_constants) |constant| constant.deinit(allocator);
@@ -34,6 +37,27 @@ pub const Program = struct {
         }
         return null;
     }
+
+    pub fn findTypeDecl(self: Program, name: []const u8) ?TypeDecl {
+        for (self.type_decls) |decl| {
+            if (std.mem.eql(u8, decl.name(), name)) return decl;
+        }
+        return null;
+    }
+
+    pub fn findEnum(self: Program, name: []const u8) ?EnumDecl {
+        if (self.findTypeDecl(name)) |decl| {
+            if (decl == .@"enum") return decl.@"enum";
+        }
+        return null;
+    }
+
+    pub fn findStruct(self: Program, name: []const u8) ?StructDecl {
+        if (self.findTypeDecl(name)) |decl| {
+            if (decl == .@"struct") return decl.@"struct";
+        }
+        return null;
+    }
 };
 
 pub const StringConstant = struct {
@@ -59,6 +83,53 @@ pub const Type = union(enum) {
     custom: []const u8,
 };
 
+pub const TypeDecl = union(enum) {
+    @"enum": EnumDecl,
+    @"struct": StructDecl,
+
+    pub fn name(self: TypeDecl) []const u8 {
+        return switch (self) {
+            .@"enum" => |decl| decl.name,
+            .@"struct" => |decl| decl.name,
+        };
+    }
+
+    pub fn deinit(self: TypeDecl, allocator: std.mem.Allocator) void {
+        switch (self) {
+            .@"enum" => |decl| decl.deinit(allocator),
+            .@"struct" => |decl| decl.deinit(allocator),
+        }
+    }
+};
+
+pub const EnumDecl = struct {
+    name: []const u8,
+    tags: []EnumTag,
+
+    pub fn deinit(self: EnumDecl, allocator: std.mem.Allocator) void {
+        if (self.tags.len != 0) allocator.free(self.tags);
+    }
+};
+
+pub const EnumTag = struct {
+    name: []const u8,
+    value: u8,
+};
+
+pub const StructDecl = struct {
+    name: []const u8,
+    fields: []StructFieldDecl,
+
+    pub fn deinit(self: StructDecl, allocator: std.mem.Allocator) void {
+        if (self.fields.len != 0) allocator.free(self.fields);
+    }
+};
+
+pub const StructFieldDecl = struct {
+    name: []const u8,
+    ty: Type,
+};
+
 pub const ScalarType = enum {
     bool,
     u8,
@@ -70,7 +141,12 @@ pub const ScalarType = enum {
 
 pub const ArrayType = struct {
     len: u16,
-    elem: ScalarType,
+    elem: ArrayElemType,
+};
+
+pub const ArrayElemType = union(enum) {
+    scalar: ScalarType,
+    custom: []const u8,
 };
 
 pub const ArrayConstant = struct {
@@ -261,6 +337,7 @@ pub const StringPart = union(enum) {
 pub const StructVar = struct {
     name: []const u8,
     type_name: []const u8,
+    mutable: bool = true,
     fields: []StructFieldInit,
 };
 
@@ -272,17 +349,20 @@ pub const StructFieldInit = struct {
 pub const AddAssign = struct {
     name: []const u8,
     value: Expr,
+    name_owned: bool = false,
 };
 
 pub const Assign = struct {
     name: []const u8,
     value: Expr,
+    name_owned: bool = false,
 };
 
 pub const ArrayAssign = struct {
     name: []const u8,
     index: Expr,
     value: Expr,
+    name_owned: bool = false,
 };
 
 pub const WhileStmt = struct {
@@ -388,6 +468,7 @@ pub const Expr = union(enum) {
     call: CallExpr,
     array_literal: ArrayLiteral,
     array_index: ArrayIndex,
+    struct_literal: StructLiteral,
 };
 
 pub const BinaryExpr = struct {
@@ -413,7 +494,13 @@ pub const ArrayLiteral = struct {
 
 pub const ArrayIndex = struct {
     name: []const u8,
+    name_owned: bool = false,
     index: *Expr,
+};
+
+pub const StructLiteral = struct {
+    type_name: []const u8,
+    fields: []StructFieldInit,
 };
 
 pub const Value = union(enum) {
@@ -422,11 +509,18 @@ pub const Value = union(enum) {
     char: u8,
     ident: []const u8,
     field: FieldRef,
+    enum_literal: EnumLiteral,
 };
 
 pub const FieldRef = struct {
     base: []const u8,
+    base_owned: bool = false,
     field: []const u8,
+};
+
+pub const EnumLiteral = struct {
+    enum_name: ?[]const u8,
+    tag: []const u8,
 };
 
 pub const CallExpr = struct {
@@ -506,15 +600,15 @@ pub fn freeStmtList(allocator: std.mem.Allocator, list: []Stmt) void {
 pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
     switch (stmt) {
         .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
-        .assign => |assign| freeExpr(allocator, assign.value),
-        .add_assign => |assign| freeExpr(allocator, assign.value),
-        .sub_assign => |assign| freeExpr(allocator, assign.value),
-        .mul_assign => |assign| freeExpr(allocator, assign.value),
-        .bit_and_assign => |assign| freeExpr(allocator, assign.value),
-        .bit_or_assign => |assign| freeExpr(allocator, assign.value),
-        .bit_xor_assign => |assign| freeExpr(allocator, assign.value),
-        .shl_assign => |assign| freeExpr(allocator, assign.value),
-        .shr_assign => |assign| freeExpr(allocator, assign.value),
+        .assign => |assign| freeNamedValueAssign(allocator, assign),
+        .add_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .sub_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .mul_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .bit_and_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .bit_or_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .bit_xor_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .shl_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .shr_assign => |assign| freeNamedValueAssign(allocator, assign),
         .array_assign => |assign| freeArrayAssign(allocator, assign),
         .array_add_assign => |assign| freeArrayAssign(allocator, assign),
         .array_sub_assign => |assign| freeArrayAssign(allocator, assign),
@@ -572,6 +666,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
 
 pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
+        .value => |value| freeValue(allocator, value),
         .call => |call| freeCall(allocator, call),
         .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
             freeExpr(allocator, binary.lhs.*);
@@ -605,10 +700,22 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             for (literal.values) |value| freeExpr(allocator, value);
             if (literal.values.len != 0) allocator.free(literal.values);
         },
+        .struct_literal => |literal| {
+            for (literal.fields) |field| freeExpr(allocator, field.value);
+            if (literal.fields.len != 0) allocator.free(literal.fields);
+        },
         .array_index => |index| {
             freeExpr(allocator, index.index.*);
             allocator.destroy(index.index);
+            if (index.name_owned) allocator.free(index.name);
         },
+        .c64_read_petscii, .c64_wait_petscii => {},
+    }
+}
+
+fn freeValue(allocator: std.mem.Allocator, value: Value) void {
+    switch (value) {
+        .field => |field| if (field.base_owned) allocator.free(field.base),
         else => {},
     }
 }
@@ -616,6 +723,12 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
 fn freeArrayAssign(allocator: std.mem.Allocator, assign: ArrayAssign) void {
     freeExpr(allocator, assign.index);
     freeExpr(allocator, assign.value);
+    if (assign.name_owned) allocator.free(assign.name);
+}
+
+fn freeNamedValueAssign(allocator: std.mem.Allocator, assign: anytype) void {
+    freeExpr(allocator, assign.value);
+    if (assign.name_owned) allocator.free(assign.name);
 }
 
 fn freeCall(allocator: std.mem.Allocator, call: CallExpr) void {

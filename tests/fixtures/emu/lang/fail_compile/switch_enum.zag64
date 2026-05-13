@@ -1,4 +1,4 @@
-// zag64-emu-error: unsupported switch selector
+// zag64-emu-error: valid Zig syntax, but unsupported Zag64 subset construct
 const test6502 = @import("test6502");
 
 const Mode = enum { one, two };

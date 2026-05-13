@@ -20,6 +20,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "16_inline_asm_strings") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_inline_asm_strings_smoke", "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE");
     if (std.mem.indexOf(u8, prg_path, "17_for_array_loop") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_for_array_loop_smoke", "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK");
     if (std.mem.indexOf(u8, prg_path, "18_switch_dispatch") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_switch_dispatch_smoke", "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK");
+    if (std.mem.indexOf(u8, prg_path, "19_enum_struct_game") != null) return emitEnumStructGamePlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -325,6 +326,68 @@ fn emitKeyboardInputPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
     , .{prg_path});
 }
 
+fn emitEnumStructGamePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_enum_struct_game_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_prompt
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "PRESS 1 5 9"
+        \\      wait_timeout_s: 10
+        \\  - id: send_moves
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [49, 53, 57]
+        \\      inter_key_delay_s: 0.12
+        \\  - id: wait_success
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "GAME OK"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_cells
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "CELLS 01 02 01"
+        \\  - id: assert_history
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "HIST 00 04 08"
+        \\  - id: assert_moves
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "MOVES 03"
+        \\
+    , .{prg_path});
+}
+
 pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
@@ -514,4 +577,15 @@ test "VICE switch dispatch demo plan asserts visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DISPATCH 27") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0200") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "SWITCH OK") != null);
+}
+
+test "VICE enum struct game demo plan injects moves and asserts visible state" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/19_enum_struct_game.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_enum_struct_game_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.sequence") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [49, 53, 57]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "CELLS 01 02 01") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "HIST 00 04 08") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "GAME OK") != null);
 }

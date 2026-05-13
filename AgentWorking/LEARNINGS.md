@@ -172,6 +172,17 @@ Consequences:
 - Reject payload captures, enum/type/error/optional/union switches, switch loops, labeled switch control, signed ranges, non-scalar results, and peer-type cleverness until those semantics are explicitly designed.
 - Keep switch comparison/helper labels internal so adding switch lowering does not perturb structural `if_N`, `while_N`, or `for_N` anchors.
 
+## Composites Are Flattened Storage
+
+Zag64 structs and enums should unlock useful Zig-shaped state models, but the ABI is still static storage. `enum(u8)` is a named byte tag type, and supported structs flatten their scalar, enum, fixed-array, and nested-struct fields into labels such as `main_game_board_cells`.
+
+Consequences:
+
+- Treat enum tags as typed bytes. Qualified tags and context-typed `.tag` literals are fine, but raw integer assignment, mixed enum comparison, casts, payloads, methods, and reflection stay rejected.
+- Treat struct variables as storage aggregates, not values. Field-path reads/writes are supported; struct params, returns, assignment/copy, pointers/address-of, and arrays of structs are not.
+- Const composite locals make all flattened fields immutable. That is source-level immutability over static slots, not a full Zig comptime constant model.
+- When adding composite tests, include both direct field paths and nested indexed field paths such as `game.board.cells[i]`, because that is where parser flattening, type lookup, storage labels, and array lowering all meet.
+
 ## Unit Tests Need Runtime Pudding
 
 Assembly-shape unit tests are useful, but any unit source snippet that embeds observable `test6502` behavior should have matching host-emulated coverage. The unit can prove labels, helper emission, or absence of bloat; the emu fixture proves the generated machine code actually does the thing.

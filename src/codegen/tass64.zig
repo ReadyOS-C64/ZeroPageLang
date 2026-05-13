@@ -145,11 +145,12 @@ const Emitter = struct {
                 const binding = try self.expectBinding(function_name, assign.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
+                if (self.isStructType(binding.ty)) return error.UnsupportedStruct;
                 if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, assign.value);
                     try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
                 } else {
-                    try self.emitExprToA(function_name, assign.value);
+                    try self.emitExprToAExpected(function_name, assign.value, binding.ty);
                     try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
                 }
             },
@@ -252,7 +253,7 @@ const Emitter = struct {
                 if (isWordType(function.return_type)) {
                     try self.emitExprToAX(function_name, expr);
                 } else {
-                    try self.emitExprToA(function_name, expr);
+                    try self.emitExprToAExpected(function_name, expr, function.return_type);
                 }
                 try w.writeAll("    rts\n");
             },
@@ -289,7 +290,7 @@ const Emitter = struct {
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
             },
             else => {
-                try self.emitExprToA(function_name, decl.init);
+                try self.emitExprToAExpected(function_name, decl.init, ty);
                 try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
             },
         }
@@ -308,7 +309,7 @@ const Emitter = struct {
         defer array_ref.deinit(self.allocator);
         const index_label = try self.forIndexLabel(function_name, for_stmt.id);
         defer self.allocator.free(index_label);
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
 
         try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ index_label, index_label });
         try self.out.writer.print("for_{d}_top:\n", .{for_stmt.id});
@@ -392,6 +393,7 @@ const Emitter = struct {
         self.uses_switch = true;
         const operand_ty = try self.exprType(function_name, operand);
         if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
+        if (operand_ty == .custom and !self.isEnumType(operand_ty)) return error.UnsupportedSwitchType;
         if (isWordType(operand_ty)) {
             try self.emitExprToAX(function_name, operand);
             try self.out.writer.writeAll("    sta zag64_switch_value\n    stx zag64_switch_value+1\n");
@@ -704,10 +706,36 @@ const Emitter = struct {
                 .test6502 => |call| if (try self.findBindingInTest6502Call(function_name, call, name)) |binding| return binding,
                 .builtin => |builtin| if (try self.findBindingInBuiltin(function_name, builtin, name)) |binding| return binding,
                 .field_assign => |field| if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding,
-                .struct_var => |struct_var| for (struct_var.fields) |field| {
-                    if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding;
+                .struct_var => |struct_var| {
+                    if (std.mem.eql(u8, struct_var.name, name)) return .{ .ty = .{ .custom = struct_var.type_name }, .mutable = struct_var.mutable };
+                    if (std.mem.startsWith(u8, name, struct_var.name) and name.len > struct_var.name.len and name[struct_var.name.len] == '_') {
+                        const suffix = name[struct_var.name.len + 1 ..];
+                        if (try self.resolveStructPathType(struct_var.type_name, suffix)) |ty| return .{ .ty = ty, .mutable = struct_var.mutable };
+                    }
+                    for (struct_var.fields) |field| {
+                        if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding;
+                    }
                 },
                 else => {},
+            }
+        }
+        return null;
+    }
+
+    fn resolveStructPathType(self: *Emitter, struct_name: []const u8, suffix: []const u8) !?ast.Type {
+        const decl = self.program.findStruct(struct_name) orelse return error.UnsupportedStruct;
+        for (decl.fields) |field| {
+            if (std.mem.eql(u8, suffix, field.name)) return field.ty;
+            if (std.mem.startsWith(u8, suffix, field.name) and suffix.len > field.name.len and suffix[field.name.len] == '_') {
+                const rest = suffix[field.name.len + 1 ..];
+                switch (field.ty) {
+                    .custom => |nested| {
+                        if (self.program.findStruct(nested) != null) {
+                            if (try self.resolveStructPathType(nested, rest)) |ty| return ty;
+                        }
+                    },
+                    else => {},
+                }
             }
         }
         return null;
@@ -744,6 +772,12 @@ const Emitter = struct {
             .array_literal => |literal| blk: {
                 for (literal.values) |value| {
                     if (try self.findBindingInExpr(function_name, value, name)) |binding| break :blk binding;
+                }
+                break :blk null;
+            },
+            .struct_literal => |literal| blk: {
+                for (literal.fields) |field| {
+                    if (try self.findBindingInExpr(function_name, field.value, name)) |binding| break :blk binding;
                 }
                 break :blk null;
             },
@@ -818,6 +852,39 @@ const Emitter = struct {
         };
     }
 
+    fn isEnumType(self: *Emitter, ty: ast.Type) bool {
+        return switch (ty) {
+            .custom => |name| self.program.findEnum(name) != null,
+            else => false,
+        };
+    }
+
+    fn isStructType(self: *Emitter, ty: ast.Type) bool {
+        return switch (ty) {
+            .custom => |name| self.program.findStruct(name) != null,
+            else => false,
+        };
+    }
+
+    fn enumTagValue(self: *Emitter, enum_name: []const u8, tag_name: []const u8) !u8 {
+        const decl = self.program.findEnum(enum_name) orelse return error.UnsupportedEnumLiteral;
+        for (decl.tags) |tag| {
+            if (std.mem.eql(u8, tag.name, tag_name)) return tag.value;
+        }
+        return error.UnsupportedEnumLiteral;
+    }
+
+    fn enumLiteralValue(self: *Emitter, expected_ty: ast.Type, literal: ast.EnumLiteral) !u8 {
+        const enum_name = switch (expected_ty) {
+            .custom => |name| name,
+            else => return error.UnsupportedEnumLiteral,
+        };
+        if (literal.enum_name) |actual_name| {
+            if (!std.mem.eql(u8, actual_name, enum_name)) return error.UnsupportedEnumLiteral;
+        }
+        return try self.enumTagValue(enum_name, literal.tag);
+    }
+
     fn isInlineAsmByteType(ty: ast.Type) bool {
         return switch (ty) {
             .u8, .i8, .bool => true,
@@ -830,22 +897,65 @@ const Emitter = struct {
             .array => |name| blk: {
                 const array_ref = try self.resolveArray(function_name, name);
                 defer array_ref.deinit(self.allocator);
-                break :blk scalarTypeToType(array_ref.ty.elem);
+                break :blk arrayElemToType(array_ref.ty.elem);
             },
             .array_indexed => |name| blk: {
                 const array_ref = try self.resolveArray(function_name, name);
                 defer array_ref.deinit(self.allocator);
-                break :blk scalarTypeToType(array_ref.ty.elem);
+                break :blk arrayElemToType(array_ref.ty.elem);
             },
             .range => .usize,
         };
     }
 
     fn emitStructVar(self: *Emitter, function_name: []const u8, struct_var: ast.StructVar) !void {
-        _ = struct_var.type_name;
-        for (struct_var.fields) |field| {
-            try self.emitExprToA(function_name, field.value);
-            try self.out.writer.print("    sta {s}_{s}_{s}\n", .{ function_name, struct_var.name, field.name });
+        try self.emitStructLiteralFields(function_name, struct_var.name, struct_var.type_name, struct_var.fields);
+    }
+
+    fn emitStructLiteralFields(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit) !void {
+        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+        for (decl.fields) |field_decl| {
+            const init = findStructFieldInit(fields, field_decl.name) orelse return error.UnsupportedStruct;
+            const field_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field_decl.name });
+            defer self.allocator.free(field_name);
+            switch (field_decl.ty) {
+                .array => |array_ty| {
+                    const literal = switch (init.value) {
+                        .array_literal => |literal| literal,
+                        else => return error.UnsupportedArrayLiteral,
+                    };
+                    try self.validateArrayLiteral(function_name, array_ty, literal);
+                    for (literal.values, 0..) |value, index| {
+                        try self.emitStoreArrayElementImmediate(function_name, field_name, array_ty, @as(u16, @intCast(index)), value);
+                    }
+                },
+                .custom => |custom| {
+                    if (self.program.findStruct(custom) != null) {
+                        const literal = switch (init.value) {
+                            .struct_literal => |literal| literal,
+                            else => return error.UnsupportedStruct,
+                        };
+                        if (!std.mem.eql(u8, literal.type_name, custom)) return error.UnsupportedStruct;
+                        try self.emitStructLiteralFields(function_name, field_name, custom, literal.fields);
+                    } else if (self.program.findEnum(custom) != null) {
+                        try self.emitExprToAExpected(function_name, init.value, field_decl.ty);
+                        try self.out.writer.print("    sta {s}_{s}\n", .{ function_name, field_name });
+                    } else {
+                        return error.UnsupportedStruct;
+                    }
+                },
+                .u16, .i16, .usize => {
+                    try self.emitExprToAX(function_name, init.value);
+                    try self.out.writer.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, field_name, function_name, field_name });
+                },
+                else => {
+                    try self.emitExprToAExpected(function_name, init.value, field_decl.ty);
+                    try self.out.writer.print("    sta {s}_{s}\n", .{ function_name, field_name });
+                },
+            }
+        }
+        for (fields) |init| {
+            if (findStructFieldDecl(decl, init.name) == null) return error.UnsupportedStruct;
         }
     }
 
@@ -873,7 +983,7 @@ const Emitter = struct {
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
         try self.validateArrayElementValue(function_name, array_ref.ty, assign.value);
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         const lhs = try self.arrayIndexExpr(assign.name, assign.index);
@@ -907,7 +1017,7 @@ const Emitter = struct {
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
         try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
@@ -922,7 +1032,7 @@ const Emitter = struct {
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
         const lhs = try self.arrayIndexExpr(assign.name, assign.index);
@@ -957,7 +1067,7 @@ const Emitter = struct {
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
         self.uses_shift = true;
@@ -1017,11 +1127,11 @@ const Emitter = struct {
     }
 
     fn emitStoreArrayElement(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, value: ast.Expr) !void {
-        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        const elem_ty = arrayElemToType(array_ref.ty.elem);
         if (isWordType(elem_ty)) {
             try self.emitExprToAX(function_name, value);
         } else {
-            try self.emitExprToA(function_name, value);
+            try self.emitExprToAExpected(function_name, value, elem_ty);
         }
         try self.emitStoreArrayElementFromResult(function_name, array_ref, index, elem_ty);
     }
@@ -1085,6 +1195,7 @@ const Emitter = struct {
                 .else_expr = try self.cloneExprPtr(if_expr.else_expr.*),
             } },
             .switch_expr, .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
+            .struct_literal => return error.UnsupportedStruct,
             .call => |call| blk: {
                 var args: std.ArrayList(ast.Expr) = .empty;
                 errdefer {
@@ -1094,7 +1205,11 @@ const Emitter = struct {
                 for (call.args) |arg| try args.append(self.allocator, try self.cloneExpr(arg));
                 break :blk .{ .call = .{ .target = call.target, .args = try args.toOwnedSlice(self.allocator) } };
             },
-            .array_index => |index| .{ .array_index = .{ .name = index.name, .index = try self.cloneExprPtr(index.index.*) } },
+            .array_index => |index| .{ .array_index = .{
+                .name = if (index.name_owned) try self.allocator.dupe(u8, index.name) else index.name,
+                .name_owned = index.name_owned,
+                .index = try self.cloneExprPtr(index.index.*),
+            } },
         };
     }
 
@@ -1167,7 +1282,37 @@ const Emitter = struct {
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAOwned(function_name, index),
             .array_literal => return error.UnsupportedArrayByValue,
+            .struct_literal => return error.UnsupportedStruct,
         }
+    }
+
+    fn emitExprToAExpected(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!void {
+        if (self.isStructType(expected_ty)) return error.UnsupportedStruct;
+        switch (expr) {
+            .value => |value| switch (value) {
+                .enum_literal => |literal| {
+                    try self.out.writer.print("    lda #{d}\n", .{try self.enumLiteralValue(expected_ty, literal)});
+                    return;
+                },
+                else => {},
+            },
+            .if_expr => |if_expr| {
+                try self.emitIfExprToAExpected(function_name, if_expr, expected_ty);
+                return;
+            },
+            .switch_expr => |switch_expr| {
+                try self.emitSwitchExprToAExpected(function_name, switch_expr, expected_ty);
+                return;
+            },
+            .block_expr => |block_expr| {
+                try self.emitBlockExprToAExpected(function_name, block_expr, expected_ty);
+                return;
+            },
+            else => {},
+        }
+        try self.emitExprToA(function_name, expr);
+        const actual_ty = try self.exprType(function_name, expr);
+        if (self.isEnumType(expected_ty) and !typesEqual(expected_ty, actual_ty)) return error.UnsupportedEnumLiteral;
     }
 
     const MathOp = enum { add, sub };
@@ -1302,10 +1447,28 @@ const Emitter = struct {
         if (try self.comparisonNeedsWord(function_name, binary)) {
             try self.emitWordCompare(function_name, binary);
         } else {
+            const lhs_ty_maybe = self.exprType(function_name, binary.lhs.*) catch |err| switch (err) {
+                error.UnsupportedEnumLiteral => null,
+                else => return err,
+            };
+            const rhs_ty_maybe = self.exprType(function_name, binary.rhs.*) catch |err| switch (err) {
+                error.UnsupportedEnumLiteral => null,
+                else => return err,
+            };
+            const lhs_ty = if (lhs_ty_maybe) |ty|
+                ty
+            else if (rhs_ty_maybe) |ty|
+                try self.exprTypeAllowContext(function_name, binary.lhs.*, ty)
+            else
+                return error.UnsupportedEnumLiteral;
+            const rhs_ty = if (rhs_ty_maybe) |ty|
+                ty
+            else
+                try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty);
             self.uses_math_tmp = true;
-            try self.emitExprToA(function_name, binary.lhs.*);
+            try self.emitExprToAExpected(function_name, binary.lhs.*, rhs_ty);
             try w.writeAll("    pha\n");
-            try self.emitExprToA(function_name, binary.rhs.*);
+            try self.emitExprToAExpected(function_name, binary.rhs.*, lhs_ty);
             try w.writeAll("    sta zag64_math_tmp\n    pla\n    cmp zag64_math_tmp\n");
         }
         switch (op) {
@@ -1342,14 +1505,28 @@ const Emitter = struct {
 
     fn emitIfExprToA(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) anyerror!void {
         const w = &self.out.writer;
-        _ = try self.ifExprType(function_name, if_expr);
+        const result_ty = try self.ifExprType(function_name, if_expr);
         try self.expectBoolExpr(function_name, if_expr.condition.*);
         const id = self.nextLabel();
         try self.emitExprToA(function_name, if_expr.condition.*);
         try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
-        try self.emitExprToA(function_name, if_expr.then_expr.*);
+        try self.emitExprToAExpected(function_name, if_expr.then_expr.*, result_ty);
         try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
-        try self.emitExprToA(function_name, if_expr.else_expr.*);
+        try self.emitExprToAExpected(function_name, if_expr.else_expr.*, result_ty);
+        try w.print("if_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitIfExprToAExpected(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr, expected_ty: ast.Type) anyerror!void {
+        const w = &self.out.writer;
+        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        _ = try self.exprTypeAllowContext(function_name, if_expr.then_expr.*, expected_ty);
+        _ = try self.exprTypeAllowContext(function_name, if_expr.else_expr.*, expected_ty);
+        const id = self.nextLabel();
+        try self.emitExprToA(function_name, if_expr.condition.*);
+        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        try self.emitExprToAExpected(function_name, if_expr.then_expr.*, expected_ty);
+        try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
+        try self.emitExprToAExpected(function_name, if_expr.else_expr.*, expected_ty);
         try w.print("if_expr_{d}_done:\n", .{id});
     }
 
@@ -1357,6 +1534,15 @@ const Emitter = struct {
         const result_ty = try self.blockExprType(function_name, block_expr);
         const id = self.nextLabel();
         try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = result_ty });
+        defer _ = self.block_stack.pop();
+        try self.emitStmtList(function_name, block_expr.body);
+        try self.out.writer.print("block_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitBlockExprToAExpected(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr, expected_ty: ast.Type) anyerror!void {
+        _ = try self.blockExprTypeExpected(function_name, block_expr, expected_ty);
+        const id = self.nextLabel();
+        try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = expected_ty });
         defer _ = self.block_stack.pop();
         try self.emitStmtList(function_name, block_expr.body);
         try self.out.writer.print("block_expr_{d}_done:\n", .{id});
@@ -1457,6 +1643,7 @@ const Emitter = struct {
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAXOwned(function_name, index),
             .array_literal => return error.UnsupportedArrayByValue,
+            .struct_literal => return error.UnsupportedStruct,
         }
     }
 
@@ -1503,7 +1690,34 @@ const Emitter = struct {
             if (isWordType(result_ty)) {
                 try self.emitExprToAX(function_name, prong.value);
             } else {
-                try self.emitExprToA(function_name, prong.value);
+                try self.emitExprToAExpected(function_name, prong.value, result_ty);
+            }
+            try self.out.writer.print("    jmp switch_expr_{d}_done\n", .{id});
+        }
+        try self.out.writer.print("switch_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitSwitchExprToAExpected(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr, expected_ty: ast.Type) anyerror!void {
+        const id = self.nextLabel();
+        const operand_ty = try self.prepareSwitchOperand(function_name, switch_expr.operand.*);
+        try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
+        for (switch_expr.prongs) |prong| _ = try self.exprTypeAllowContext(function_name, prong.value, expected_ty);
+        const else_index = switchExprElseIndex(switch_expr.prongs);
+        for (switch_expr.prongs, 0..) |prong, prong_index| {
+            if (prongHasElse(prong.selectors)) continue;
+            try self.emitSwitchSelectorTests("switch_expr", operand_ty, prong.selectors, id, prong_index);
+        }
+        if (else_index) |index| {
+            try self.out.writer.print("    jmp switch_expr_{d}_case_{d}\n", .{ id, index });
+        } else {
+            try self.out.writer.print("    jmp switch_expr_{d}_done\n", .{id});
+        }
+        for (switch_expr.prongs, 0..) |prong, prong_index| {
+            try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
+            if (isWordType(expected_ty)) {
+                try self.emitExprToAX(function_name, prong.value);
+            } else {
+                try self.emitExprToAExpected(function_name, prong.value, expected_ty);
             }
             try self.out.writer.print("    jmp switch_expr_{d}_done\n", .{id});
         }
@@ -1532,7 +1746,7 @@ const Emitter = struct {
     }
 
     fn emitSwitchScalarTest(self: *Emitter, operand_ty: ast.Type, value: ast.Value, next_label: []const u8, target_label: []const u8) !void {
-        const literal = try switchSelectorLiteral(value);
+        const literal = try self.validateSwitchSelectorValue(operand_ty, value);
         if (isWordType(operand_ty)) {
             try self.out.writer.print(
                 "    lda zag64_switch_value+1\n    cmp #{d}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n    jmp {s}\n",
@@ -1579,7 +1793,7 @@ const Emitter = struct {
         if (isWordType(block.result_ty)) {
             try self.emitExprToAX(function_name, break_expr.value);
         } else {
-            try self.emitExprToA(function_name, break_expr.value);
+            try self.emitExprToAExpected(function_name, break_expr.value, block.result_ty);
         }
         try self.out.writer.print("    jmp block_expr_{d}_done\n", .{block.id});
     }
@@ -1603,7 +1817,7 @@ const Emitter = struct {
                 try self.emitExprToAX(function_name, arg);
                 try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
             } else {
-                try self.emitExprToA(function_name, arg);
+                try self.emitExprToAExpected(function_name, arg, param.ty);
                 try w.print("    sta zag64_call_arg_{d}\n", .{base + index});
             }
         }
@@ -1628,7 +1842,14 @@ const Emitter = struct {
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
                 try w.print("    lda {s}_{s}\n", .{ function_name, ident });
             },
-            .field => |field| try self.emitFieldToA(function_name, field),
+            .field => |field| {
+                if (self.program.findEnum(field.base)) |_| {
+                    try w.print("    lda #{d}\n", .{try self.enumTagValue(field.base, field.field)});
+                } else {
+                    try self.emitFieldToA(function_name, field);
+                }
+            },
+            .enum_literal => return error.UnsupportedEnumLiteral,
         }
     }
 
@@ -1647,7 +1868,14 @@ const Emitter = struct {
                     try w.print("    ldx #0\n    lda {s}_{s}\n", .{ function_name, ident });
                 }
             },
-            .field => |field| try self.emitFieldToAX(function_name, field),
+            .field => |field| {
+                if (self.program.findEnum(field.base)) |_| {
+                    try w.print("    ldx #0\n    lda #{d}\n", .{try self.enumTagValue(field.base, field.field)});
+                } else {
+                    try self.emitFieldToAX(function_name, field);
+                }
+            },
+            .enum_literal => return error.UnsupportedEnumLiteral,
         }
     }
 
@@ -1695,7 +1923,25 @@ const Emitter = struct {
     }
 
     fn comparisonNeedsWord(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !bool {
-        return try self.exprNeedsWord(function_name, binary.lhs.*) or try self.exprNeedsWord(function_name, binary.rhs.*);
+        const lhs_ty_maybe = self.exprType(function_name, binary.lhs.*) catch |err| switch (err) {
+            error.UnsupportedEnumLiteral => null,
+            else => return err,
+        };
+        const rhs_ty_maybe = self.exprType(function_name, binary.rhs.*) catch |err| switch (err) {
+            error.UnsupportedEnumLiteral => null,
+            else => return err,
+        };
+        const lhs_ty = if (lhs_ty_maybe) |ty|
+            ty
+        else if (rhs_ty_maybe) |ty|
+            try self.exprTypeAllowContext(function_name, binary.lhs.*, ty)
+        else
+            return error.UnsupportedEnumLiteral;
+        const rhs_ty = if (rhs_ty_maybe) |ty|
+            ty
+        else
+            try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty);
+        return isWordType(lhs_ty) or isWordType(rhs_ty);
     }
 
     fn exprNeedsWord(self: *Emitter, function_name: []const u8, expr: ast.Expr) !bool {
@@ -1722,15 +1968,24 @@ const Emitter = struct {
             .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
             .array_index => |index| isWordType(try self.exprType(function_name, .{ .array_index = index })),
             .array_literal => return error.UnsupportedArrayByValue,
+            .struct_literal => return error.UnsupportedStruct,
         };
     }
 
     fn validateComparison(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
-        const lhs_ty = try self.exprType(function_name, binary.lhs.*);
-        const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+        const lhs_ty_raw = self.exprType(function_name, binary.lhs.*) catch |err| switch (err) {
+            error.UnsupportedEnumLiteral => try self.exprType(function_name, binary.rhs.*),
+            else => return err,
+        };
+        const rhs_ty = try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty_raw);
+        const lhs_ty = try self.exprTypeAllowContext(function_name, binary.lhs.*, rhs_ty);
+        if ((self.isEnumType(lhs_ty) or self.isEnumType(rhs_ty)) and !typesEqual(lhs_ty, rhs_ty)) return error.UnsupportedEnumLiteral;
         switch (op) {
-            .eq, .ne => {},
+            .eq, .ne => {
+                if (self.isEnumType(lhs_ty) or self.isEnumType(rhs_ty)) return;
+            },
             .lt, .lte, .gt, .gte => {
+                if (self.isEnumType(lhs_ty) or self.isEnumType(rhs_ty)) return error.UnsupportedSwitchRange;
                 if (isBoolType(lhs_ty) or isBoolType(rhs_ty)) return error.UnsupportedBoolOrderedComparison;
                 if (isSignedType(lhs_ty) or isSignedType(rhs_ty)) return error.UnsupportedSignedOrderedComparison;
             },
@@ -1800,7 +2055,29 @@ const Emitter = struct {
     }
 
     fn validateArrayElementValue(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, value: ast.Expr) !void {
-        const elem_ty = scalarTypeToType(array_ty.elem);
+        const elem_ty = arrayElemToType(array_ty.elem);
+        if (self.isEnumType(elem_ty)) {
+            switch (value) {
+                .value => |v| switch (v) {
+                    .field => |field| {
+                        if (self.program.findEnum(field.base)) |_| {
+                            _ = try self.enumTagValue(field.base, field.field);
+                            if (!typesEqual(elem_ty, .{ .custom = field.base })) return error.UnsupportedArrayLiteral;
+                            return;
+                        }
+                    },
+                    .enum_literal => |literal| {
+                        _ = try self.enumLiteralValue(elem_ty, literal);
+                        return;
+                    },
+                    else => {},
+                },
+                else => {},
+            }
+            const value_ty = try self.exprTypeAllowContext(function_name, value, elem_ty);
+            if (!typesEqual(elem_ty, value_ty)) return error.UnsupportedArrayLiteral;
+            return;
+        }
         const value_ty = try self.exprType(function_name, value);
         if (isBoolType(elem_ty)) {
             if (!isBoolType(value_ty)) return error.UnsupportedArrayLiteral;
@@ -1869,13 +2146,41 @@ const Emitter = struct {
                 if (literal.ty) |ty| break :blk .{ .array = ty };
                 break :blk error.UnsupportedArrayLiteral;
             },
+            .struct_literal => return error.UnsupportedStruct,
             .array_index => |index| blk: {
                 const array_ref = try self.resolveArray(function_name, index.name);
                 defer array_ref.deinit(self.allocator);
                 try self.validateArrayIndexLiteral(array_ref.ty, index.index.*);
-                break :blk scalarTypeToType(array_ref.ty.elem);
+                break :blk arrayElemToType(array_ref.ty.elem);
             },
         };
+    }
+
+    fn exprTypeAllowContext(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!ast.Type {
+        switch (expr) {
+            .value => |value| switch (value) {
+                .enum_literal => |literal| {
+                    _ = try self.enumLiteralValue(expected_ty, literal);
+                    return expected_ty;
+                },
+                else => {},
+            },
+            .if_expr => |if_expr| {
+                try self.expectBoolExpr(function_name, if_expr.condition.*);
+                _ = try self.exprTypeAllowContext(function_name, if_expr.then_expr.*, expected_ty);
+                _ = try self.exprTypeAllowContext(function_name, if_expr.else_expr.*, expected_ty);
+                return expected_ty;
+            },
+            .switch_expr => |switch_expr| {
+                const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
+                try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
+                for (switch_expr.prongs) |prong| _ = try self.exprTypeAllowContext(function_name, prong.value, expected_ty);
+                return expected_ty;
+            },
+            .block_expr => |block_expr| return try self.blockExprTypeExpected(function_name, block_expr, expected_ty),
+            else => {},
+        }
+        return try self.exprType(function_name, expr);
     }
 
     fn ifExprType(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) !ast.Type {
@@ -1889,6 +2194,13 @@ const Emitter = struct {
         var result_ty: ?ast.Type = null;
         try self.collectBlockBreakTypes(function_name, block_expr.body, block_expr.label, &result_ty);
         return result_ty orelse error.UnsupportedBlockExpressionMissingBreak;
+    }
+
+    fn blockExprTypeExpected(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr, expected_ty: ast.Type) !ast.Type {
+        var found = false;
+        try self.collectBlockBreakTypesExpected(function_name, block_expr.body, block_expr.label, expected_ty, &found);
+        if (!found) return error.UnsupportedBlockExpressionMissingBreak;
+        return expected_ty;
     }
 
     fn switchExprType(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) !ast.Type {
@@ -1908,6 +2220,7 @@ const Emitter = struct {
     fn validateSwitchProngs(self: *Emitter, function_name: []const u8, operand_ty: ast.Type, stmt_prongs: ?[]const ast.SwitchStmtProng, expr_prongs: ?[]const ast.SwitchExprProng) !void {
         _ = function_name;
         if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
+        if (operand_ty == .custom and !self.isEnumType(operand_ty)) return error.UnsupportedSwitchType;
         var ranges: std.ArrayList(SwitchCoveredRange) = .empty;
         defer ranges.deinit(self.allocator);
         var has_else = false;
@@ -1954,12 +2267,25 @@ const Emitter = struct {
     }
 
     fn validateSwitchSelectorValue(self: *Emitter, operand_ty: ast.Type, value: ast.Value) !u16 {
-        _ = self;
-        const literal = try switchSelectorLiteral(value);
+        const literal = if (self.isEnumType(operand_ty))
+            switch (value) {
+                .field => |field| blk: {
+                    if (self.program.findEnum(field.base)) |_| {
+                        if (!typesEqual(operand_ty, .{ .custom = field.base })) return error.UnsupportedSwitchSelector;
+                        break :blk @as(u16, try self.enumTagValue(field.base, field.field));
+                    }
+                    return error.UnsupportedSwitchSelector;
+                },
+                .enum_literal => |enum_literal| @as(u16, try self.enumLiteralValue(operand_ty, enum_literal)),
+                else => return error.UnsupportedSwitchSelector,
+            }
+        else
+            try switchSelectorLiteral(value);
         switch (operand_ty) {
             .bool => if (literal > 1) return error.UnsupportedSwitchSelector,
             .u8, .i8 => if (literal > 255) return error.UnsupportedSwitchSelector,
             .u16, .i16, .usize => {},
+            .custom => {},
             else => return error.UnsupportedSwitchType,
         }
         if (isBoolType(operand_ty) and !switchSelectorIsBool(value)) return error.UnsupportedSwitchSelector;
@@ -1984,6 +2310,26 @@ const Emitter = struct {
                 .if_stmt => |if_stmt| {
                     try self.collectBlockBreakTypes(function_name, if_stmt.then_body, label, result_ty);
                     try self.collectBlockBreakTypes(function_name, if_stmt.else_body, label, result_ty);
+                },
+                else => {},
+            }
+        }
+    }
+
+    fn collectBlockBreakTypesExpected(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt, label: []const u8, expected_ty: ast.Type, found: *bool) anyerror!void {
+        for (statements) |stmt| {
+            switch (stmt) {
+                .break_expr => |break_expr| {
+                    if (!std.mem.eql(u8, break_expr.label, label)) continue;
+                    _ = try self.exprTypeAllowContext(function_name, break_expr.value, expected_ty);
+                    found.* = true;
+                },
+                .while_stmt => |while_stmt| try self.collectBlockBreakTypesExpected(function_name, while_stmt.body, label, expected_ty, found),
+                .for_stmt => |for_stmt| try self.collectBlockBreakTypesExpected(function_name, for_stmt.body, label, expected_ty, found),
+                .switch_stmt => |switch_stmt| for (switch_stmt.prongs) |prong| try self.collectBlockBreakTypesExpected(function_name, prong.body, label, expected_ty, found),
+                .if_stmt => |if_stmt| {
+                    try self.collectBlockBreakTypesExpected(function_name, if_stmt.then_body, label, expected_ty, found);
+                    try self.collectBlockBreakTypesExpected(function_name, if_stmt.else_body, label, expected_ty, found);
                 },
                 else => {},
             }
@@ -2043,6 +2389,7 @@ const Emitter = struct {
                 break :blk (try self.expectBinding(function_name, ident)).ty;
             },
             .field => |field| blk: {
+                if (self.program.findEnum(field.base)) |_| break :blk .{ .custom = field.base };
                 if (std.mem.eql(u8, field.field, "len")) {
                     const maybe_ref: ?ArrayRef = self.resolveArray(function_name, field.base) catch |err| switch (err) {
                         error.UnknownVariable => null,
@@ -2055,6 +2402,7 @@ const Emitter = struct {
                 }
                 break :blk ast.Type.u8;
             },
+            .enum_literal => return error.UnsupportedEnumLiteral,
         };
     }
 
@@ -2864,7 +3212,7 @@ const Emitter = struct {
     fn emitArrayData(self: *Emitter, ty: ast.ArrayType, values: []const ast.Expr) !void {
         var column: usize = 0;
         for (values) |value| {
-            const literal = try self.arrayConstValue(value);
+            const literal = try self.arrayConstValue(ty, value);
             if (column == 0) {
                 try self.out.writer.writeAll("    .byte ");
             } else {
@@ -2885,13 +3233,22 @@ const Emitter = struct {
         if (column != 0 or values.len == 0) try self.out.writer.writeAll("\n");
     }
 
-    fn arrayConstValue(self: *Emitter, expr: ast.Expr) !u16 {
-        _ = self;
+    fn arrayConstValue(self: *Emitter, ty: ast.ArrayType, expr: ast.Expr) !u16 {
         return switch (expr) {
             .value => |value| switch (value) {
                 .int => |n| n,
                 .bool => |b| @as(u16, @intFromBool(b)),
                 .char => |ch| screenCode(ch),
+                .field => |field| blk: {
+                    const elem_ty = arrayElemToType(ty.elem);
+                    if (!self.isEnumType(elem_ty)) break :blk error.UnsupportedArrayLiteral;
+                    if (self.program.findEnum(field.base)) |_| {
+                        if (!typesEqual(elem_ty, .{ .custom = field.base })) break :blk error.UnsupportedArrayLiteral;
+                        break :blk try self.enumTagValue(field.base, field.field);
+                    }
+                    break :blk error.UnsupportedArrayLiteral;
+                },
+                .enum_literal => |literal| try self.enumLiteralValue(arrayElemToType(ty.elem), literal),
                 else => error.UnsupportedArrayLiteral,
             },
             else => error.UnsupportedArrayLiteral,
@@ -2926,10 +3283,8 @@ const Emitter = struct {
                 .array_shr_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
                 .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
                 .struct_var => |struct_var| {
-                    for (struct_var.fields) |field| {
-                        try self.out.writer.print("{s}_{s}_{s}:\n    .byte 0\n", .{ function_name, struct_var.name, field.name });
-                        try self.emitVarSlotsForExpr(function_name, field.value);
-                    }
+                    try self.emitStructSlots(function_name, struct_var.name, struct_var.type_name);
+                    for (struct_var.fields) |field| try self.emitVarSlotsForExpr(function_name, field.value);
                 },
                 .while_stmt => |while_stmt| {
                     try self.emitVarSlotsForExpr(function_name, while_stmt.condition);
@@ -2979,7 +3334,26 @@ const Emitter = struct {
             .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
             .array_literal => |literal| for (literal.values) |value| try self.emitVarSlotsForExpr(function_name, value),
             .array_index => |index| try self.emitVarSlotsForExpr(function_name, index.index.*),
+            .struct_literal => |literal| for (literal.fields) |field| try self.emitVarSlotsForExpr(function_name, field.value),
             .value, .c64_read_petscii, .c64_wait_petscii => {},
+        }
+    }
+
+    fn emitStructSlots(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
+        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+        for (decl.fields) |field| {
+            const name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field.name });
+            defer self.allocator.free(name);
+            switch (field.ty) {
+                .custom => |custom| {
+                    if (self.program.findStruct(custom) != null) {
+                        try self.emitStructSlots(function_name, name, custom);
+                    } else {
+                        try self.emitSlot(function_name, name, field.ty);
+                    }
+                },
+                else => try self.emitSlot(function_name, name, field.ty),
+            }
         }
     }
 
@@ -3018,6 +3392,10 @@ const Emitter = struct {
             .array => |array_ty| {
                 try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
                 try self.emitZeroBytes(arrayStorageBytes(array_ty));
+            },
+            .custom => |custom| {
+                if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
+                try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
             },
             .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
             else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
@@ -3179,18 +3557,38 @@ fn scalarTypeToType(ty: ast.ScalarType) ast.Type {
     };
 }
 
-fn arrayTypesEqual(a: ast.ArrayType, b: ast.ArrayType) bool {
-    return a.len == b.len and a.elem == b.elem;
+fn arrayElemToType(elem: ast.ArrayElemType) ast.Type {
+    return switch (elem) {
+        .scalar => |scalar| scalarTypeToType(scalar),
+        .custom => |name| .{ .custom = name },
+    };
 }
 
-fn arrayElemIsWord(elem: ast.ScalarType) bool {
+fn arrayTypesEqual(a: ast.ArrayType, b: ast.ArrayType) bool {
+    if (a.len != b.len) return false;
+    return switch (a.elem) {
+        .scalar => |a_scalar| switch (b.elem) {
+            .scalar => |b_scalar| a_scalar == b_scalar,
+            else => false,
+        },
+        .custom => |a_name| switch (b.elem) {
+            .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+            else => false,
+        },
+    };
+}
+
+fn arrayElemIsWord(elem: ast.ArrayElemType) bool {
     return switch (elem) {
-        .u16, .i16, .usize => true,
+        .scalar => |scalar| switch (scalar) {
+            .u16, .i16, .usize => true,
+            else => false,
+        },
         else => false,
     };
 }
 
-fn arrayElemSize(elem: ast.ScalarType) u16 {
+fn arrayElemSize(elem: ast.ArrayElemType) u16 {
     return if (arrayElemIsWord(elem)) 2 else 1;
 }
 
@@ -3205,7 +3603,7 @@ fn arrayOffsetLiteral(ty: ast.ArrayType, index: ast.Expr) ?u16 {
 
 fn isScalarSwitchType(ty: ast.Type) bool {
     return switch (ty) {
-        .bool, .u8, .i8, .u16, .i16, .usize => true,
+        .bool, .u8, .i8, .u16, .i16, .usize, .custom => true,
         else => false,
     };
 }
@@ -3238,6 +3636,20 @@ fn coversBoolBoth(ranges: []const SwitchCoveredRange) bool {
         if (range.first <= 1 and range.last >= 1) covers_true = true;
     }
     return covers_false and covers_true;
+}
+
+fn findStructFieldInit(fields: []const ast.StructFieldInit, name: []const u8) ?ast.StructFieldInit {
+    for (fields) |field| {
+        if (std.mem.eql(u8, field.name, name)) return field;
+    }
+    return null;
+}
+
+fn findStructFieldDecl(decl: ast.StructDecl, name: []const u8) ?ast.StructFieldDecl {
+    for (decl.fields) |field| {
+        if (std.mem.eql(u8, field.name, name)) return field;
+    }
+    return null;
 }
 
 fn prongHasElse(selectors: []const ast.SwitchSelector) bool {
@@ -3414,6 +3826,44 @@ test "emits functions with params returns bools and struct fields" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_marker_x") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "hexNibbleToScreen") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, ".word 0") != null);
+}
+
+test "emits enum tags and flattened nested composite storage" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty = 0, x = 1, o };
+        \\const Board = struct { cells: [9]Cell };
+        \\const Game = struct { board: Board, history: [9]u8, move_count: u8 };
+        \\fn winner(cell: Cell) Cell { return cell; }
+        \\export fn main() void {
+        \\    var game = Game{
+        \\        .board = Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } },
+        \\        .history = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        \\        .move_count = 0,
+        \\    };
+        \\    game.board.cells[0] = Cell.x;
+        \\    game.history[0] = 4;
+        \\    const chosen: Cell = if (game.board.cells[0] == .x) .o else .empty;
+        \\    const from_switch: Cell = switch (winner(chosen)) {
+        \\        Cell.o => .x,
+        \\        else => .empty,
+        \\    };
+        \\    test6502.expectEqualU8(1, 1, game.board.cells[0]);
+        \\    test6502.expectEqualU8(2, 4, game.history[0]);
+        \\    test6502.expectEqualU8(3, 1, from_switch);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_board_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_history:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_move_count:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_chosen:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1") != null);
 }
 
 test "emits console print newline scroll runtime and CIA sleep" {

@@ -6,6 +6,7 @@ const prg = @import("prg.zig");
 const tass64 = @import("codegen/tass64.zig");
 const vice_plan = @import("vice/plan.zig");
 const parser = @import("parser.zig");
+const ast = @import("ast.zig");
 
 pub fn run(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.process.Environ.Map, args: []const []const u8, stdout: anytype, stderr: anytype) !void {
     if (args.len <= 1 or std.mem.eql(u8, args[1], "--help") or std.mem.eql(u8, args[1], "-h")) {
@@ -86,14 +87,17 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
         allocator.free(imports);
     }
 
-    var functions: std.ArrayList(@import("ast.zig").Function) = .empty;
-    var string_constants: std.ArrayList(@import("ast.zig").StringConstant) = .empty;
-    var array_constants: std.ArrayList(@import("ast.zig").ArrayConstant) = .empty;
+    var functions: std.ArrayList(ast.Function) = .empty;
+    var string_constants: std.ArrayList(ast.StringConstant) = .empty;
+    var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
+    var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
     errdefer {
         for (string_constants.items) |constant| constant.deinit(allocator);
         string_constants.deinit(allocator);
         for (array_constants.items) |constant| constant.deinit(allocator);
         array_constants.deinit(allocator);
+        for (type_decls.items) |decl| decl.deinit(allocator);
+        type_decls.deinit(allocator);
         for (functions.items) |function| function.deinit(allocator);
         functions.deinit(allocator);
     }
@@ -105,6 +109,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
             try renderParseError(imported.path, err, stderr);
             return err;
         };
+        try moveTypeDecls(allocator, &type_decls, &parsed_import);
         try moveStringConstants(allocator, &string_constants, &parsed_import);
         try moveArrayConstants(allocator, &array_constants, &parsed_import);
         try moveFunctions(allocator, &functions, &parsed_import);
@@ -115,12 +120,14 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
         try renderParseError(path, err, stderr);
         return err;
     };
+    try moveTypeDecls(allocator, &type_decls, &parsed_main);
     try moveStringConstants(allocator, &string_constants, &parsed_main);
     try moveArrayConstants(allocator, &array_constants, &parsed_main);
     try moveFunctions(allocator, &functions, &parsed_main);
     try parsed_sources.append(allocator, parsed_main);
 
-    const program = @import("ast.zig").Program{
+    const program = ast.Program{
+        .type_decls = try type_decls.toOwnedSlice(allocator),
         .string_constants = try string_constants.toOwnedSlice(allocator),
         .array_constants = try array_constants.toOwnedSlice(allocator),
         .functions = try functions.toOwnedSlice(allocator),
@@ -132,19 +139,25 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
     };
 }
 
-fn moveStringConstants(allocator: std.mem.Allocator, string_constants: *std.ArrayList(@import("ast.zig").StringConstant), parsed_program: *parser.ParseResult) !void {
+fn moveTypeDecls(allocator: std.mem.Allocator, type_decls: *std.ArrayList(ast.TypeDecl), parsed_program: *parser.ParseResult) !void {
+    for (parsed_program.program.type_decls) |decl| try type_decls.append(allocator, decl);
+    if (parsed_program.program.type_decls.len != 0) allocator.free(parsed_program.program.type_decls);
+    parsed_program.program.type_decls = &.{};
+}
+
+fn moveStringConstants(allocator: std.mem.Allocator, string_constants: *std.ArrayList(ast.StringConstant), parsed_program: *parser.ParseResult) !void {
     for (parsed_program.program.string_constants) |constant| try string_constants.append(allocator, constant);
     if (parsed_program.program.string_constants.len != 0) allocator.free(parsed_program.program.string_constants);
     parsed_program.program.string_constants = &.{};
 }
 
-fn moveArrayConstants(allocator: std.mem.Allocator, array_constants: *std.ArrayList(@import("ast.zig").ArrayConstant), parsed_program: *parser.ParseResult) !void {
+fn moveArrayConstants(allocator: std.mem.Allocator, array_constants: *std.ArrayList(ast.ArrayConstant), parsed_program: *parser.ParseResult) !void {
     for (parsed_program.program.array_constants) |constant| try array_constants.append(allocator, constant);
     if (parsed_program.program.array_constants.len != 0) allocator.free(parsed_program.program.array_constants);
     parsed_program.program.array_constants = &.{};
 }
 
-fn moveFunctions(allocator: std.mem.Allocator, functions: *std.ArrayList(@import("ast.zig").Function), parsed_program: *parser.ParseResult) !void {
+fn moveFunctions(allocator: std.mem.Allocator, functions: *std.ArrayList(ast.Function), parsed_program: *parser.ParseResult) !void {
     for (parsed_program.program.functions) |function| try functions.append(allocator, function);
     if (parsed_program.program.functions.len != 0) allocator.free(parsed_program.program.functions);
     parsed_program.program.functions = &.{};
@@ -350,6 +363,22 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported array index; literal indexes must be within the fixed array length\n",
             .{path},
         ),
+        error.UnsupportedEnum => try stderr.print(
+            "{s}: error: unsupported enum; Zag64 enums currently require explicit enum(u8) byte tags\n",
+            .{path},
+        ),
+        error.UnsupportedEnumLiteral => try stderr.print(
+            "{s}: error: unsupported enum literal; enum tags must exist and match the destination enum type\n",
+            .{path},
+        ),
+        error.UnsupportedStruct => try stderr.print(
+            "{s}: error: unsupported struct; Zag64 structs currently flatten scalar, enum, fixed array, and nested struct fields\n",
+            .{path},
+        ),
+        error.UnsupportedCompositeField => try stderr.print(
+            "{s}: error: unsupported composite field; field paths must resolve to known flattened scalar or fixed-array storage\n",
+            .{path},
+        ),
         else => try stderr.print("{s}: error: Zag64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }
@@ -544,6 +573,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/16_inline_asm_strings.zag64", .expected = &.{ "zag64_str_source", "sta main_msg_data,y", "sta main_msg_len", "cpy #14" } },
         .{ .path = "examples/small/17_for_array_loop.zag64", .expected = &.{ "for_0_top", "for_1_top", "zag64_arr_lookup_table", "consolePutHexByte" } },
         .{ .path = "examples/small/18_switch_dispatch.zag64", .expected = &.{ "switch_0_case", "switch_expr_", "zag64_switch_value", "consolePutHexByte" } },
+        .{ .path = "examples/small/19_enum_struct_game.zag64", .expected = &.{ "main_game_board_cells", "main_game_history", "keyboardWaitPetscii", "switch_" } },
     };
 
     for (cases) |case| {

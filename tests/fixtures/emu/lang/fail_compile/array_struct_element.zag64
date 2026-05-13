@@ -1,10 +1,10 @@
-// zag64-emu-error: unsupported array type
+// zag64-emu-error: unsupported struct
 const test6502 = @import("test6502");
 
 const Point = struct { x: u8 };
 
 export fn main() void {
     var xs: [2]Point = .{ Point{ .x = 1 }, Point{ .x = 2 } };
-    test6502.expectEqualU8(1, 1, xs[0].x);
+    _ = xs;
     test6502.pass();
 }
