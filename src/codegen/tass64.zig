@@ -33,6 +33,12 @@ const StringSource = union(enum) {
     buffer: StringBufferRef,
 };
 
+const Binding = struct {
+    ty: ast.Type,
+    mutable: bool,
+    inline_asm_allowed: bool = true,
+};
+
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
@@ -104,9 +110,9 @@ const Emitter = struct {
             .string_assign => |assign| try self.emitStringAssign(function_name, assign),
             .struct_var => |struct_var| try self.emitStructVar(function_name, struct_var),
             .assign => |assign| {
-                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                const ty = findVariableType(function, assign.name) orelse return error.UnknownVariable;
-                if (isWordType(ty)) {
+                const binding = try self.expectBinding(function_name, assign.name);
+                if (!binding.mutable) return error.ImmutableLocalMutation;
+                if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, assign.value);
                     try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
                 } else {
@@ -115,9 +121,9 @@ const Emitter = struct {
                 }
             },
             .add_assign => |add| {
-                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                const ty = findVariableType(function, add.name) orelse return error.UnknownVariable;
-                if (isWordType(ty)) {
+                const binding = try self.expectBinding(function_name, add.name);
+                if (!binding.mutable) return error.ImmutableLocalMutation;
+                if (isWordType(binding.ty)) {
                     self.uses_math_tmp = true;
                     try self.emitValueToAX(function_name, add.value);
                     try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
@@ -131,10 +137,10 @@ const Emitter = struct {
                 }
             },
             .sub_assign => |sub| {
-                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                const ty = findVariableType(function, sub.name) orelse return error.UnknownVariable;
+                const binding = try self.expectBinding(function_name, sub.name);
+                if (!binding.mutable) return error.ImmutableLocalMutation;
                 self.uses_math_tmp = true;
-                if (isWordType(ty)) {
+                if (isWordType(binding.ty)) {
                     try self.emitValueToAX(function_name, sub.value);
                     try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
                     try w.print(
@@ -206,7 +212,8 @@ const Emitter = struct {
 
     fn emitVarDecl(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) !void {
         const w = &self.out.writer;
-        switch (decl.ty) {
+        const ty = try self.localDeclType(function_name, decl);
+        switch (ty) {
             .u16, .i16, .usize => {
                 try self.emitExprToAX(function_name, decl.init);
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
@@ -368,8 +375,9 @@ const Emitter = struct {
             if (name_end == name_start) return error.InvalidInlineAsmVariableOperand;
 
             const name = operand[name_start..name_end];
-            const ty = findVariableType(function, name) orelse return error.UnknownInlineAsmVariable;
-            if (!isInlineAsmByteType(ty)) return error.UnsupportedInlineAsmVariableType;
+            const binding = try self.expectBinding(function.name, name);
+            if (!binding.inline_asm_allowed) return error.UnsupportedInlineAsmConstOperand;
+            if (!isInlineAsmByteType(binding.ty)) return error.UnsupportedInlineAsmVariableType;
             const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function.name, name });
             defer self.allocator.free(symbol);
             try rewritten.appendSlice(self.allocator, symbol);
@@ -379,26 +387,40 @@ const Emitter = struct {
         return try rewritten.toOwnedSlice(self.allocator);
     }
 
-    fn findVariableType(function: ast.Function, name: []const u8) ?ast.Type {
-        for (function.params) |param| {
-            if (std.mem.eql(u8, param.name, name)) return param.ty;
-        }
-        return findVariableTypeInStmts(function.body, name);
+    fn expectBinding(self: *Emitter, function_name: []const u8, name: []const u8) anyerror!Binding {
+        return (try self.findBinding(function_name, name)) orelse error.UnknownVariable;
     }
 
-    fn findVariableTypeInStmts(statements: []const ast.Stmt, name: []const u8) ?ast.Type {
+    fn findBinding(self: *Emitter, function_name: []const u8, name: []const u8) anyerror!?Binding {
+        const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+        for (function.params) |param| {
+            if (std.mem.eql(u8, param.name, name)) return .{ .ty = param.ty, .mutable = true };
+        }
+        return try self.findBindingInStmts(function_name, function.body, name);
+    }
+
+    fn findBindingInStmts(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt, name: []const u8) anyerror!?Binding {
         for (statements) |stmt| {
             switch (stmt) {
-                .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return decl.ty,
-                .while_stmt => |while_stmt| if (findVariableTypeInStmts(while_stmt.body, name)) |ty| return ty,
+                .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return .{
+                    .ty = try self.localDeclType(function_name, decl),
+                    .mutable = decl.mutable,
+                    .inline_asm_allowed = decl.mutable,
+                },
+                .while_stmt => |while_stmt| if (try self.findBindingInStmts(function_name, while_stmt.body, name)) |binding| return binding,
                 .if_stmt => |if_stmt| {
-                    if (findVariableTypeInStmts(if_stmt.then_body, name)) |ty| return ty;
-                    if (findVariableTypeInStmts(if_stmt.else_body, name)) |ty| return ty;
+                    if (try self.findBindingInStmts(function_name, if_stmt.then_body, name)) |binding| return binding;
+                    if (try self.findBindingInStmts(function_name, if_stmt.else_body, name)) |binding| return binding;
                 },
                 else => {},
             }
         }
         return null;
+    }
+
+    fn localDeclType(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) anyerror!ast.Type {
+        if (decl.ty) |ty| return ty;
+        return try self.exprType(function_name, decl.init);
     }
 
     fn isWordType(ty: ast.Type) bool {
@@ -641,7 +663,10 @@ const Emitter = struct {
             .int => |n| try w.print("    lda #{d}\n", .{@as(u8, @truncate(n))}),
             .bool => |b| try w.print("    lda #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    lda #{d}\n", .{screenCode(ch)}),
-            .ident => |ident| try w.print("    lda {s}_{s}\n", .{ function_name, ident }),
+            .ident => |ident| {
+                _ = try self.expectBinding(function_name, ident);
+                try w.print("    lda {s}_{s}\n", .{ function_name, ident });
+            },
             .field => |field| try w.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
         }
     }
@@ -653,9 +678,8 @@ const Emitter = struct {
             .bool => |b| try w.print("    ldx #0\n    lda #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    ldx #0\n    lda #{d}\n", .{screenCode(ch)}),
             .ident => |ident| {
-                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                const ty = findVariableType(function, ident) orelse return error.UnknownVariable;
-                if (isWordType(ty)) {
+                const binding = try self.expectBinding(function_name, ident);
+                if (isWordType(binding.ty)) {
                     try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident });
                 } else {
                     try w.print("    ldx #0\n    lda {s}_{s}\n", .{ function_name, ident });
@@ -710,7 +734,7 @@ const Emitter = struct {
         if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
     }
 
-    fn exprType(self: *Emitter, function_name: []const u8, expr: ast.Expr) !ast.Type {
+    fn exprType(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!ast.Type {
         return switch (expr) {
             .value => |value| try self.valueType(function_name, value),
             .add, .sub => |binary| blk: {
@@ -725,14 +749,13 @@ const Emitter = struct {
         };
     }
 
-    fn valueType(self: *Emitter, function_name: []const u8, value: ast.Value) !ast.Type {
+    fn valueType(self: *Emitter, function_name: []const u8, value: ast.Value) anyerror!ast.Type {
         return switch (value) {
             .int => |n| if (n > 255) ast.Type.u16 else ast.Type.u8,
             .bool => .bool,
             .char => .u8,
             .ident => |ident| blk: {
-                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                break :blk findVariableType(function, ident) orelse return error.UnknownVariable;
+                break :blk (try self.expectBinding(function_name, ident)).ty;
             },
             .field => .u8,
         };
@@ -1436,7 +1459,7 @@ const Emitter = struct {
     fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
         for (statements) |stmt| {
             switch (stmt) {
-                .var_decl => |decl| try self.emitSlot(function_name, decl.name, decl.ty),
+                .var_decl => |decl| try self.emitSlot(function_name, decl.name, try self.localDeclType(function_name, decl)),
                 .string_var => |decl| try self.emitStringSlot(function_name, decl),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {

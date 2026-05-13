@@ -167,8 +167,9 @@ pub const ExpectStack = struct {
 
 pub const VarDecl = struct {
     name: []const u8,
-    ty: Type,
+    ty: ?Type,
     init: Expr,
+    mutable: bool = true,
 };
 
 pub const StringVar = struct {

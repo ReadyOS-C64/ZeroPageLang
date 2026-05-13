@@ -11,12 +11,12 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 ## Covered
 
-- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, and `lang/pass/strings.zig64`.
+- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, local `const`, inferred scalar locals, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, and `lang/pass/strings.zig64`.
 - `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, short-circuit `and`/`or`, bare bool conditions, stored comparison results, nested bool-return calls, and short-circuit precedence are covered by `lang/pass/bool.zig64`, `lang/pass/bool_short_circuit.zig64`, `lang/pass/conditions.zig64`, `lang/pass/comparisons.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
 - `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/comparisons.zig64`.
 - `if.zig`: then branch, else branch, nested if, direct `else if`, branch returns, bare bool conditions, negated bool conditions, comparison conditions, and bool-return calls as conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, and `lang/pass/else_if_syntax.zig64`.
 - `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `while (true)`, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, and word comparison loop conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
-- `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, and caller-local isolation are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/expressions.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
+- `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, caller-local isolation, local consts in helpers, and inferred locals from calls are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/expressions.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
 - `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64` and `lang/pass/struct_initializers.zig64`.
 - `import.zig`: local `.zig64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zig64` and `lang/pass/imports_extra.zig64`.
 - `string_literals.zig`: module-scope byte strings, compile-time `++`, escapes, exact bytes, multiline strings, skipped comment lines inside multiline strings, and PETSCII default encoding are covered by `lang/pass/strings.zig64`.
@@ -25,7 +25,7 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 - `asm.zig`: Zig64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zig64`. This is not Zig's full inline assembly model.
 - `integer_literals.zig`: supported only as constants that fit current Zig64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
-- `type.zig`: supported only for explicit scalar annotations and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
+- `type.zig`: supported only for explicit scalar annotations, limited inferred scalar locals, and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
 - `namespace_depends_on_compile_var.zig` and related namespace tests: only simple module constants/functions through local `.zig64` imports are covered.
 
 ## Compile-Negative Coverage
@@ -64,8 +64,13 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `string_repeat.zig64`: `**` string/array repetition.
 - `while_else.zig64`: `while ... else`.
 - `labeled_break_continue.zig64`: labeled loop control.
-- `local_const_binding.zig64`: local `const` binding.
-- `inferred_local.zig64`: inferred local variable type.
+- `const_assignment.zig64`, `const_add_assign.zig64`, and `const_sub_assign.zig64`: immutable local scalar bindings cannot be mutated.
+- `inline_asm_const_operand.zig64`: local `const` is not accepted as an inline-asm `@name` operand.
+- `inferred_string_local.zig64`: inferred string local.
+- `inferred_struct_const.zig64`: inferred local `const` struct value.
+- `inferred_oversized_integer.zig64`: inferred integer wider than `u16`.
+- `top_level_scalar_const_reference.zig64`: top-level scalar constants remain unsupported.
+- `inferred_block_expr.zig64`: inferred local from block expression.
 - `standalone_block_scope.zig64`: standalone nested block scope.
 - `typed_if_expression.zig64`: `if` used as a typed expression.
 - `else_if_expression.zig64`: expression-valued `if` with `else if`.

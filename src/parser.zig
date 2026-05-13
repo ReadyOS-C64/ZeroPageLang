@@ -442,6 +442,7 @@ const Parser = struct {
 
     fn parseStmt(self: *Parser) ParseError!ast.Stmt {
         if (self.peek(.keyword_var)) return try self.parseVar();
+        if (self.peek(.keyword_const)) return try self.parseLocalConst();
         if (self.peek(.keyword_while)) return try self.parseWhile();
         if (self.peek(.keyword_if)) return try self.parseIf();
         if (self.peek(.keyword_return)) return try self.parseReturn();
@@ -610,9 +611,19 @@ const Parser = struct {
 
     fn parseVar(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.keyword_var);
+        return try self.parseLocalBinding(true);
+    }
+
+    fn parseLocalConst(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_const);
+        return try self.parseLocalBinding(false);
+    }
+
+    fn parseLocalBinding(self: *Parser, mutable: bool) ParseError!ast.Stmt {
         const name = try self.expectIdent();
         if (self.peek(.equal) and self.peekAhead(1, .string_literal)) return error.UnsupportedRuntimeString;
         if (self.peek(.equal) and self.isStringBufferInit()) {
+            if (!mutable) return error.UnsupportedRuntimeString;
             try self.expect(.equal);
             _ = try self.expectIdent();
             try self.expect(.period);
@@ -631,10 +642,22 @@ const Parser = struct {
             if (self.peek(.string_literal)) return error.UnsupportedRuntimeString;
             const init = try self.parseExpr();
             try self.expect(.semicolon);
-            return .{ .var_decl = .{ .name = name, .ty = ty, .init = init } };
+            return .{ .var_decl = .{ .name = name, .ty = ty, .init = init, .mutable = mutable } };
         }
 
         try self.expect(.equal);
+        if (!mutable) {
+            if (self.peek(.string_literal)) return error.UnsupportedRuntimeString;
+            const init = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .var_decl = .{ .name = name, .ty = null, .init = init, .mutable = false } };
+        }
+        if (self.peek(.string_literal)) return error.UnsupportedRuntimeString;
+        if (!(self.peek(.identifier) and self.peekNext(.l_brace))) {
+            const init = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .var_decl = .{ .name = name, .ty = null, .init = init, .mutable = true } };
+        }
         const type_name = try self.expectIdent();
         try self.expect(.l_brace);
         var fields: std.ArrayList(ast.StructFieldInit) = .empty;

@@ -213,6 +213,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},
         ),
+        error.ImmutableLocalMutation => try stderr.print(
+            "{s}: error: immutable local binding cannot be assigned; use var for mutable storage\n",
+            .{path},
+        ),
+        error.UnsupportedInlineAsmConstOperand => try stderr.print(
+            "{s}: error: unsupported inline asm const operand; @name operands must refer to mutable byte locals or params\n",
+            .{path},
+        ),
         else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }

@@ -74,6 +74,16 @@ When broadening expression support, check whether evaluation order can clobber:
 
 The nested-call fix uses depth-indexed `zig64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
 
+## Local Const Is Not Comptime
+
+Zig64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.
+
+Consequences:
+
+- Enforce immutability at Zig64 lowering/codegen boundaries (`=`, `+=`, `-=`), even though the backing slot is ordinary memory.
+- Keep top-level scalar constants, block-expression constants, and local string/struct constants rejected until the compiler has a real semantic model for them.
+- Keep inline asm conservative: `@name` operands should refer to mutable byte locals or params until the asm layer can distinguish read-only operands from write targets.
+
 ## Codegen Labels Have Two Audiences
 
 Generated assembly labels are both machine plumbing and human/debug/test anchors. Structural labels that describe source statements, such as `while_N` and `if_N`, should have their own stable counter when tests or debugging workflows rely on their shape.
