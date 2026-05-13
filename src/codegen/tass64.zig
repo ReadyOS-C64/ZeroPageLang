@@ -337,7 +337,7 @@ const Emitter = struct {
         if (inst.operand.len != 0 and inline_asm.isLabelReference(analyzed, inst.operand)) {
             try w.print("    {s} zag64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
         } else if (inst.operand.len != 0) {
-            const operand = try self.rewriteInlineAsmOperand(function, inst.operand);
+            const operand = try self.rewriteInlineAsmOperand(function, inst.mnemonic, inst.operand);
             defer self.allocator.free(operand);
             try w.print("    {s} {s}\n", .{ inst.mnemonic, operand });
         } else {
@@ -418,7 +418,7 @@ const Emitter = struct {
         }
     }
 
-    fn rewriteInlineAsmOperand(self: *Emitter, function: ast.Function, operand: []const u8) ![]u8 {
+    fn rewriteInlineAsmOperand(self: *Emitter, function: ast.Function, mnemonic: []const u8, operand: []const u8) ![]u8 {
         var rewritten: std.ArrayList(u8) = .empty;
         errdefer rewritten.deinit(self.allocator);
 
@@ -430,13 +430,63 @@ const Emitter = struct {
                 continue;
             }
 
-            if (i > 0 and operand[i - 1] == '#') return error.InvalidInlineAsmVariableOperand;
+            const plain_immediate = i > 0 and operand[i - 1] == '#';
+            const pointer_immediate = i >= 2 and operand[i - 2] == '#' and (operand[i - 1] == '<' or operand[i - 1] == '>');
+            const any_immediate = plain_immediate or pointer_immediate;
             const name_start = i + 1;
             var name_end = name_start;
             while (name_end < operand.len and (std.ascii.isAlphanumeric(operand[name_end]) or operand[name_end] == '_')) : (name_end += 1) {}
             if (name_end == name_start) return error.InvalidInlineAsmVariableOperand;
 
             const name = operand[name_start..name_end];
+            if (name_end < operand.len and operand[name_end] == '.') {
+                const suffix_start = name_end + 1;
+                var suffix_end = suffix_start;
+                while (suffix_end < operand.len and (std.ascii.isAlphanumeric(operand[suffix_end]) or operand[suffix_end] == '_')) : (suffix_end += 1) {}
+                if (suffix_end == suffix_start) return error.UnsupportedInlineAsmStringOperand;
+
+                const suffix = operand[suffix_start..suffix_end];
+                if (std.mem.eql(u8, suffix, "data")) {
+                    if (plain_immediate) return error.UnsupportedInlineAsmStringOperand;
+                    if (self.program.findString(name)) |_| {
+                        if (inlineAsmMnemonicWritesMemory(mnemonic, operand)) return error.UnsupportedInlineAsmConstStringWrite;
+                        const symbol = try std.fmt.allocPrint(self.allocator, "zag64_str_{s}", .{name});
+                        defer self.allocator.free(symbol);
+                        try rewritten.appendSlice(self.allocator, symbol);
+                    } else if (self.findStringBuffer(function.name, name)) |buffer| {
+                        const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}_data", .{ buffer.function_name, buffer.name });
+                        defer self.allocator.free(symbol);
+                        try rewritten.appendSlice(self.allocator, symbol);
+                    } else {
+                        return error.UnknownInlineAsmStringOperand;
+                    }
+                    i = suffix_end;
+                    continue;
+                }
+
+                if (std.mem.eql(u8, suffix, "len")) {
+                    if (self.program.findString(name)) |constant| {
+                        if (!plain_immediate) return error.UnsupportedInlineAsmStringOperand;
+                        const len_text = try std.fmt.allocPrint(self.allocator, "{d}", .{constant.bytes.len});
+                        defer self.allocator.free(len_text);
+                        try rewritten.appendSlice(self.allocator, len_text);
+                    } else if (self.findStringBuffer(function.name, name)) |buffer| {
+                        if (any_immediate) return error.UnsupportedInlineAsmRuntimeStringLenImmediate;
+                        const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}_len", .{ buffer.function_name, buffer.name });
+                        defer self.allocator.free(symbol);
+                        try rewritten.appendSlice(self.allocator, symbol);
+                    } else {
+                        return error.UnknownInlineAsmStringOperand;
+                    }
+                    i = suffix_end;
+                    continue;
+                }
+
+                return error.UnsupportedInlineAsmStringOperand;
+            }
+
+            if (any_immediate) return error.InvalidInlineAsmVariableOperand;
+            if (self.program.findString(name) != null or self.findStringBuffer(function.name, name) != null) return error.UnsupportedInlineAsmStringOperand;
             const binding = try self.expectBinding(function.name, name);
             if (!binding.inline_asm_allowed) return error.UnsupportedInlineAsmConstOperand;
             if (!isInlineAsmByteType(binding.ty)) return error.UnsupportedInlineAsmVariableType;
@@ -447,6 +497,22 @@ const Emitter = struct {
         }
 
         return try rewritten.toOwnedSlice(self.allocator);
+    }
+
+    fn inlineAsmMnemonicWritesMemory(mnemonic: []const u8, operand: []const u8) bool {
+        if (inlineAsmMnemonicIn(mnemonic, &.{ "sta", "stx", "sty", "inc", "dec" })) return true;
+        if (inlineAsmMnemonicIn(mnemonic, &.{ "asl", "lsr", "rol", "ror" })) {
+            const trimmed = std.mem.trim(u8, operand, " \t\r");
+            return trimmed.len != 0 and !std.ascii.eqlIgnoreCase(trimmed, "a");
+        }
+        return false;
+    }
+
+    fn inlineAsmMnemonicIn(mnemonic: []const u8, list: []const []const u8) bool {
+        for (list) |candidate| {
+            if (std.ascii.eqlIgnoreCase(mnemonic, candidate)) return true;
+        }
+        return false;
     }
 
     fn expectBinding(self: *Emitter, function_name: []const u8, name: []const u8) anyerror!Binding {
@@ -3149,6 +3215,110 @@ test "inline asm rejects non-byte Zag64 variables" {
     defer parsed.deinit(std.testing.allocator);
 
     try std.testing.expectError(error.UnsupportedInlineAsmVariableType, emitProgram(std.testing.allocator, parsed.program));
+}
+
+test "inline asm rewrites string data and length operands" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const source = "abc";
+        \\export fn main() void {
+        \\    var msg = c64.string.buffer(8);
+        \\    asm {
+        \\        ldx #<@source.data
+        \\        ldy #>@source.data
+        \\        lda #@source.len
+        \\        sta @msg.len
+        \\        ldy #0
+        \\        lda @source.data,y
+        \\        sta @msg.data,y
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<zag64_str_source") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldy #>zag64_str_source") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_len") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda zag64_str_source,y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_data,y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend:") == null);
+}
+
+test "inline asm rejects unsafe string operand forms" {
+    const parser = @import("../parser.zig");
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\const source = "abc";
+            \\export fn main() void {
+            \\    asm {
+            \\        sta @source.data
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmConstStringWrite, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\const source = "abc";
+            \\export fn main() void {
+            \\    asm {
+            \\        lda @source
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    var msg = c64.string.buffer(8);
+            \\    asm {
+            \\        lda #@msg.len
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmRuntimeStringLenImmediate, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    var msg = c64.string.buffer(8);
+            \\    asm {
+            \\        lda @msg.ptr
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    asm {
+            \\        lda @missing.data
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnknownInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
 }
 
 test "screen code conversion handles uppercase text" {

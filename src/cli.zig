@@ -294,6 +294,22 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported inline asm const operand; @name operands must refer to mutable byte locals or params\n",
             .{path},
         ),
+        error.UnsupportedInlineAsmStringOperand => try stderr.print(
+            "{s}: error: unsupported inline asm string operand; use @name.data, #<@name.data, #>@name.data, #@const.len, or @buffer.len\n",
+            .{path},
+        ),
+        error.UnknownInlineAsmStringOperand => try stderr.print(
+            "{s}: error: unknown inline asm string operand; use a module string constant or mutable string buffer name\n",
+            .{path},
+        ),
+        error.UnsupportedInlineAsmConstStringWrite => try stderr.print(
+            "{s}: error: unsupported inline asm const string write; module string constants are read-only\n",
+            .{path},
+        ),
+        error.UnsupportedInlineAsmRuntimeStringLenImmediate => try stderr.print(
+            "{s}: error: unsupported inline asm runtime string length immediate; mutable buffer length lives in runtime storage\n",
+            .{path},
+        ),
         error.UnsupportedArrayByValue => try stderr.print(
             "{s}: error: unsupported array by-value use; fixed arrays are storage only in v1, not params, returns, or scalar values\n",
             .{path},
@@ -497,6 +513,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/13_string_controls.zag64", .expected = &.{ "zag64_str_title", "$93,$13", "$41", "stringAppend" } },
         .{ .path = "examples/small/14_keyboard_input.zag64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zag64_keyboard_key", "sta $d020" } },
         .{ .path = "examples/small/15_array_lookup.zag64", .expected = &.{ "zag64_arr_lookup_table", "main_values", "main_words", "consolePutHexByte" } },
+        .{ .path = "examples/small/16_inline_asm_strings.zag64", .expected = &.{ "zag64_str_source", "sta main_msg_data,y", "sta main_msg_len", "cpy #14" } },
     };
 
     for (cases) |case| {

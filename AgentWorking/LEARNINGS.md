@@ -149,3 +149,9 @@ Consequences:
 - Use module-scope `const` arrays for lookup tables and local arrays for function-static mutable buffers.
 - Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
 - Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zag64 has a runtime-safety story.
+
+## Inline Asm Should Use Stable Symbolic Operands
+
+Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.
+
+String interop follows that rule: `@name.data`, `#<@name.data`, `#>@name.data`, `#@const.len`, and `@buffer.len` are source contracts. Module string constants stay read-only; mutable string buffers expose raw data and length bytes because that is exactly the fixed storage model the C64 programmer is asking to touch.

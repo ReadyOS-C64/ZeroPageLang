@@ -25,6 +25,7 @@ Current small-demo coverage:
 - `examples/small/13_string_controls.zag64`: explicit PETSCII/ASCII byte contexts, `\xNN`, multiline strings, and compile-time PETSCII control constants.
 - `examples/small/14_keyboard_input.zag64`: PETSCII keyboard polling, buffered wait/read behavior, key constants, and VICE keyboard input automation.
 - `examples/small/15_array_lookup.zag64`: module-scope lookup tables, mutable local byte arrays, word arrays, `.len`, indexed mutation, and visible lookup output.
+- `examples/small/16_inline_asm_strings.zag64`: inline asm string operands, const string byte reads, mutable buffer byte/length writes, and visible copied string output.
 
 Fast host coverage:
 
@@ -41,6 +42,7 @@ Host 6502/6510 emulation:
 - Runtime-negative fixtures live under `tests/fixtures/emu/lang/fail_runtime/` and must fail through a `test6502` assertion or explicit fail hook.
 - C64-facing emulator smoke fixtures live under `tests/fixtures/emu/smoke/`; the runner also keeps the `examples/small/` host-emulated smoke checks.
 - `tests/fixtures/emu/smoke/keyboard_input.zag64` covers PETSCII keyboard polling, blocking buffered keypress reads, `c64.key.*` comparisons, and the host runner keyboard queue.
+- `tests/fixtures/emu/smoke/inline_asm_strings.zag64` covers inline asm copying module string bytes into a mutable string buffer, setting `.len`, and mutating one buffer byte.
 - `tests/fixtures/emu/lang/pass/arrays.zag64` covers local and module fixed scalar arrays, `.len`, literal/runtime indexing, bool/signed/unsigned/word element types, mutation, compound assignment, calls, returns, scalar `if`, and scalar block expressions.
 - `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 650 pure `test6502.expect*` assertions, plus lower-level hook checks for hits, snapshots, and pass/fail behavior.
 - The coverage map in `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md` tracks the pinned Zig 0.16 behavior-test checkout and the RepoQL-indexed upstream `github://ziglang/zig/test/behavior/**` inventory.
@@ -53,11 +55,12 @@ Assembler-backed integration:
 
 Optional VICE integration:
 
-- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 15. Demo 14 also injects PETSCII key bytes through the VICE task harness.
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 16. Demo 14 also injects PETSCII key bytes through the VICE task harness.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
 - The PETSCII string VICE smoke asserts `STRING DEMO`, `HELLO, WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.
 - The mutable string VICE smoke asserts `MUTABLE STRING DEMO`, `HELLO, MUTABLE OK`, `RUNTIME APPEND`, `KERNAL BUFFER OK`, and `BUFFER SETNAM OK`.
 - The string-controls VICE smoke asserts `CONTROLS DEMO`, `REVERSE`, `RAW BYTE: A`, `BUFFER`, and `ASCII PROXY: OK`.
 - The array-lookup VICE smoke asserts `ARRAY DEMO`, `LOOKUP 04 07 09`, `WORD 0101`, and `ARRAY OK`.
+- The inline-asm string VICE smoke asserts `INLINE ASM STRINGS`, `ASM STRING O!`, and `ASM STRING DONE`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

@@ -32,6 +32,7 @@ Inline asm v1 accepts:
 - NMOS 6502/6510 mnemonics;
 - 64tass-style operands such as `#$00`, `$d020`, `$0400,x`, and `$ffd2`;
 - Zag64 byte variable operands written as `@name`;
+- Zag64 string storage operands written as `@name.data`, `#<@name.data`, `#>@name.data`, `#@const_name.len`, and `@buffer_name.len`;
 - blank lines and `;` comments;
 - labels written as `name:`;
 - branches and `jmp` to labels in the same block;
@@ -65,6 +66,29 @@ fn copyWithAsm(unsigned_param: u8, signed_param: i8, glyph_param: u8, flag_param
 
 The `@` prefix is Zag64-only syntax. The compiler rewrites it to the generated 64tass storage label, such as `copyWithAsm_unsigned_param`, after checking that the referenced variable exists and is byte-sized.
 
+String interop uses explicit suffixes so inline asm does not rely on generated label names:
+
+```zig
+const source = "asm string ok";
+
+export fn main() void {
+    var msg = c64.string.buffer(32);
+    asm {
+        ldy #0
+copy:
+        lda @source.data,y
+        sta @msg.data,y
+        iny
+        cpy #@source.len
+        bne copy
+        lda #@source.len
+        sta @msg.len
+    }
+}
+```
+
+`@name.data` resolves to the byte data for a module-scope string constant or mutable string buffer. `#<@name.data` and `#>@name.data` produce pointer low/high immediates for KERNAL or custom routines. `#@const_name.len` produces an immediate byte length for a module-scope string constant. `@buffer_name.len` resolves to the mutable buffer's runtime length byte.
+
 ## Constraints
 
 Inline asm v1 rejects:
@@ -74,6 +98,10 @@ Inline asm v1 rejects:
 - branch or `jmp` targets outside the current block;
 - local `jsr` targets inside the same block;
 - `@name` references to non-existent variables or non-byte variables;
+- bare string operands such as `@string_name` without `.data` or `.len`;
+- writes to module-scope string constant data;
+- immediate mutable buffer lengths such as `#@buffer.len`;
+- unknown string suffixes such as `@buffer.ptr`;
 - immediate variable operands such as `#@name`;
 - `rts`, `rti`, and `brk`;
 - stack-mutating instructions such as `pha`, `pla`, `php`, `plp`, `tsx`, and `txs`;
@@ -111,5 +139,7 @@ The inline assembler is covered by:
 - preparser unit tests for extraction, placeholder rewriting, source positions, strings/comments, and unterminated blocks;
 - analyzer unit tests for duplicate labels, nonlocal jumps, clobber handling, and branch range checks;
 - codegen unit tests for generated labels and preservation wrappers;
+- codegen unit tests for stable string operand rewriting and rejected unsafe string forms;
 - assembler-backed small-demo coverage through `examples/small/10_inline_asm.zag64`;
+- string interop small-demo coverage through `examples/small/16_inline_asm_strings.zag64`;
 - optional VICE smoke coverage for visible screen output after inline asm and an external KERNAL `jsr`.
