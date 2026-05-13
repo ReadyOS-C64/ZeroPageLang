@@ -8,9 +8,11 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
         .allocator = allocator,
         .program = program,
         .out = .init(allocator),
+        .test_hook_labels = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
+    defer emitter.deinitTestHooks();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -45,6 +47,14 @@ const Emitter = struct {
     uses_sleep_frames: bool = false,
     inline_asm_id: usize = 0,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
+    test_hook_labels: std.StringHashMap(void),
+    test_hook_order: std.ArrayList([]const u8) = .empty,
+
+    fn deinitTestHooks(self: *Emitter) void {
+        for (self.test_hook_order.items) |label| self.allocator.free(label);
+        self.test_hook_order.deinit(self.allocator);
+        self.test_hook_labels.deinit();
+    }
 
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
@@ -65,6 +75,7 @@ const Emitter = struct {
         if (self.uses_hex) try self.emitHexNibbleRoutine();
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
+        try self.emitTest6502Stubs();
         try self.emitVarSlots();
         try self.emitStringConstants();
     }
@@ -141,6 +152,7 @@ const Emitter = struct {
                 try w.print("    jmp while_{d}_top\n", .{loop.top});
             },
             .inline_asm => |block| try self.emitInlineAsm(function_name, block),
+            .test6502 => |call| try self.emitTest6502Call(call),
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
             .field_assign => |field| {
                 switch (field.path) {
@@ -228,6 +240,50 @@ const Emitter = struct {
             try w.print("    {s} {s}\n", .{ inst.mnemonic, operand });
         } else {
             try w.print("    {s}\n", .{inst.mnemonic});
+        }
+    }
+
+    fn emitTest6502Call(self: *Emitter, call: ast.Test6502Call) !void {
+        const label = try self.test6502Label(call);
+        const stable_label = try self.ensureTest6502Hook(label);
+        try self.out.writer.print("    jsr {s}\n", .{stable_label});
+    }
+
+    fn test6502Label(self: *Emitter, call: ast.Test6502Call) ![]const u8 {
+        return switch (call) {
+            .mark => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_mark_{x:0>4}", .{id}),
+            .hit => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_hit_{x:0>4}", .{id}),
+            .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .snapshot => |id| std.fmt.allocPrint(self.allocator, "zig64_test6502_snapshot_{x:0>4}", .{id}),
+            .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_y => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_y_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_sp => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_sp_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .expect_p => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_p_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.mask, expect.expected }),
+            .expect_mem_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_mem_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
+            .expect_mem_u16 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_mem_u16_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
+            .expect_stack_u8 => |expect| std.fmt.allocPrint(self.allocator, "zig64_test6502_expect_stack_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.offset, expect.expected }),
+            .pass => std.fmt.allocPrint(self.allocator, "zig64_test6502_pass", .{}),
+            .fail => |code| std.fmt.allocPrint(self.allocator, "zig64_test6502_fail_{x:0>4}", .{code}),
+        };
+    }
+
+    fn ensureTest6502Hook(self: *Emitter, label: []const u8) ![]const u8 {
+        if (self.test_hook_labels.getKey(label)) |existing| {
+            self.allocator.free(label);
+            return existing;
+        }
+        try self.test_hook_labels.put(label, {});
+        try self.test_hook_order.append(self.allocator, label);
+        return label;
+    }
+
+    fn emitTest6502Stubs(self: *Emitter) !void {
+        if (self.test_hook_order.items.len == 0) return;
+        const w = &self.out.writer;
+        try w.writeAll("\n; host emulator test hooks\n");
+        for (self.test_hook_order.items) |label| {
+            try w.print("{s}:\n    rts\n", .{label});
         }
     }
 

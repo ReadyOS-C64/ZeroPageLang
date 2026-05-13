@@ -60,3 +60,10 @@
 - PETSCII remains default for C64-visible text; ASCII proxy strings preserve lowercase and LF newlines for future host/system protocols. All strings remain 8-bit byte data.
 - Added `examples/small/13_string_controls.zig64`; targeted VICE run `logs/vice_auto_20260512_192927` succeeded.
 - Full optional VICE run with all 13 small demos succeeded, ending with string controls run `logs/vice_auto_20260512_193406`.
+- Added fast host 6502/6510 emulation tests with Peddle vendored under `third_party/peddle/` at commit `c23e34a7e6516b284750b8c7caaa8c41948a407a`.
+- Peddle is linked only into the `zig64_emu_tests` runner used by `zig build emu-test`; the production `zig64c` executable and normal `zig build test` path remain pure Zig.
+- The host runner compiles fixtures through `zig64c` and 64tass, loads PRGs at `$0801`, starts execution at the `main` label, stops at `zig64_test_exit` or `test6502` pass/fail hooks, and asserts screen RAM, KERNAL output, border color, and hook observations.
+- Added test-only `@import("test6502")` hooks that lower to generated `JSR zig64_test6502_*` labels with `RTS` stubs. The host runner intercepts those `JSR`s before stack/register mutation so it can inspect the pre-call CPU state.
+- Current host runner stubs KERNAL `CHROUT` `$ffd2`, `GETIN` `$ffe4`, and `SETNAM` `$ffbd`; `$dc04` and `$d012` reads are deterministic so sleep loops terminate without VICE.
+- Expanded `zig build emu-test` with targeted fixtures derived from Zig's behavior-test categories that Zig64 currently supports: scalar vars/assignment, bools, calls/params/returns, local imports, control flow, struct fields, string literals/concat, mutable strings, inline asm, and C64 builtins.
+- `zig build emu-test` now host-emulates 24 compiler-output cases, including the 13 small demos, 9 focused feature fixtures, one positive `test6502` hook fixture, and one intentional negative fixture.

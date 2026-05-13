@@ -50,6 +50,7 @@ Current accepted subset:
 - `c64.time.sleepTicks(ticks);`
 - inline 6502/6510 assembly blocks with `asm { ... }`
 - `c64.time.sleepFrames(frames);`
+- test-only host emulation hooks through `const test6502 = @import("test6502");`
 
 Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u16`/`i16`/`usize` storage. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
 
@@ -70,6 +71,8 @@ Sentinel strings, slices such as `[]const u8`, heap allocation, and Unicode/UTF-
 `c64.time.sleepFrames` waits for raster frame boundaries using `$d012`; `sleepFrames(30)` is roughly half a second on NTSC and a bit over half a second on PAL.
 
 Source is first parsed with Zig's own parser (`std.zig.Ast.parse`). Zig64 lowering then rejects valid Zig syntax that is outside this subset.
+
+`test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zig64 lowering but is meant for fixtures, not production C64 programs. Supported calls are `mark`, `hit`, `expectHitCount`, `snapshot`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`. All v1 arguments are numeric constants so the code generator can encode each hook in a generated `JSR zig64_test6502_*` label.
 
 Inline assembly uses a Zig64 preparser so the user-facing `asm { ... }` block is extracted before the rest of the source is checked by Zig's parser. The block body uses 64tass-style 6502/6510 instruction syntax:
 

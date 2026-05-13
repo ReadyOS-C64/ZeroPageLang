@@ -11,6 +11,7 @@ zig build test
 zig build run -- --help
 zig build run -- asm examples/border.zig64 -o build/border.asm
 zig build run -- compile examples/border.zig64 -o build/border.prg
+zig build emu-test
 zig build e2e
 ```
 
@@ -39,6 +40,8 @@ Useful overrides:
 - `ZIG64C_64TASS=/path/to/64tass`
 - `ZIG64C_VICE_X64SC=/path/to/x64sc`
 - `ZIG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj`
+
+`zig build emu-test` compiles selected fixtures to PRGs and executes them in a fast host 6510 runner.
 
 VICE tests are optional. `zig build e2e` runs host and assembler-backed checks; VICE smoke runs are script-driven and environment-gated.
 

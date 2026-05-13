@@ -83,6 +83,7 @@ pub const Stmt = union(enum) {
     break_stmt,
     continue_stmt,
     inline_asm: InlineAsm,
+    test6502: Test6502Call,
     builtin: BuiltinCall,
     field_assign: FieldAssign,
 };
@@ -91,6 +92,51 @@ pub const InlineAsm = struct {
     source: []const u8,
     source_line: usize,
     source_column: usize,
+};
+
+pub const Test6502Call = union(enum) {
+    mark: u16,
+    hit: u16,
+    expect_hit_count: ExpectHitCount,
+    snapshot: u16,
+    expect_a: ExpectReg,
+    expect_x: ExpectReg,
+    expect_y: ExpectReg,
+    expect_sp: ExpectReg,
+    expect_p: ExpectP,
+    expect_mem_u8: ExpectMem,
+    expect_mem_u16: ExpectMem,
+    expect_stack_u8: ExpectStack,
+    pass,
+    fail: u16,
+};
+
+pub const ExpectHitCount = struct {
+    id: u16,
+    expected: u16,
+};
+
+pub const ExpectReg = struct {
+    id: u16,
+    expected: u16,
+};
+
+pub const ExpectP = struct {
+    id: u16,
+    mask: u16,
+    expected: u16,
+};
+
+pub const ExpectMem = struct {
+    id: u16,
+    addr: u16,
+    expected: u16,
+};
+
+pub const ExpectStack = struct {
+    id: u16,
+    offset: u16,
+    expected: u16,
 };
 
 pub const VarDecl = struct {

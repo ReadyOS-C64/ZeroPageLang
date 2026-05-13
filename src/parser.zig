@@ -474,6 +474,7 @@ const Parser = struct {
 
         if (self.peek(.period)) {
             if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
+            if (std.mem.eql(u8, first, "test6502")) return try self.parseTest6502Stmt();
             const target = try self.parseDottedTarget(first_token);
             const call = try self.parseCallAfterTarget(target);
             try self.expect(.semicolon);
@@ -488,6 +489,60 @@ const Parser = struct {
         }
 
         return error.UnsupportedStatement;
+    }
+
+    fn parseTest6502Stmt(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        try self.expect(.l_paren);
+
+        const call: ast.Test6502Call = if (std.mem.eql(u8, member, "mark"))
+            .{ .mark = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "hit"))
+            .{ .hit = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "expectHitCount"))
+            .{ .expect_hit_count = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "snapshot"))
+            .{ .snapshot = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "expectA"))
+            .{ .expect_a = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectX"))
+            .{ .expect_x = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectY"))
+            .{ .expect_y = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectSP"))
+            .{ .expect_sp = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectP"))
+            .{ .expect_p = .{ .id = try self.parseTest6502Arg(), .mask = try self.parseTest6502ArgAfterComma(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectMemU8"))
+            .{ .expect_mem_u8 = .{ .id = try self.parseTest6502Arg(), .addr = try self.parseTest6502ArgAfterComma(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectMemU16"))
+            .{ .expect_mem_u16 = .{ .id = try self.parseTest6502Arg(), .addr = try self.parseTest6502ArgAfterComma(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "expectStackU8"))
+            .{ .expect_stack_u8 = .{ .id = try self.parseTest6502Arg(), .offset = try self.parseTest6502ArgAfterComma(), .expected = try self.parseTest6502ArgAfterComma() } }
+        else if (std.mem.eql(u8, member, "pass"))
+            .pass
+        else if (std.mem.eql(u8, member, "fail"))
+            .{ .fail = try self.parseTest6502Arg1() }
+        else
+            return error.UnsupportedBuiltin;
+
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        return .{ .test6502 = call };
+    }
+
+    fn parseTest6502Arg1(self: *Parser) ParseError!u16 {
+        return try self.parseTest6502Arg();
+    }
+
+    fn parseTest6502ArgAfterComma(self: *Parser) ParseError!u16 {
+        try self.expect(.comma);
+        return try self.parseTest6502Arg();
+    }
+
+    fn parseTest6502Arg(self: *Parser) ParseError!u16 {
+        return try self.parseU16();
     }
 
     fn parseInlineAsmPlaceholder(self: *Parser, asm_index: usize) ParseError!ast.Stmt {
