@@ -80,6 +80,17 @@ pub const Type = union(enum) {
     i16,
     usize,
     array: ArrayType,
+    pointer: PointerType,
+    custom: []const u8,
+};
+
+pub const PointerType = struct {
+    child: PointerChildType,
+    is_volatile: bool = false,
+};
+
+pub const PointerChildType = union(enum) {
+    scalar: ScalarType,
     custom: []const u8,
 };
 
@@ -196,6 +207,7 @@ pub const Stmt = union(enum) {
     bit_xor_assign: AddAssign,
     shl_assign: AddAssign,
     shr_assign: AddAssign,
+    deref_assign: DerefAssign,
     array_assign: ArrayAssign,
     array_add_assign: ArrayAssign,
     array_sub_assign: ArrayAssign,
@@ -365,6 +377,11 @@ pub const ArrayAssign = struct {
     name_owned: bool = false,
 };
 
+pub const DerefAssign = struct {
+    target: Expr,
+    value: Expr,
+};
+
 pub const WhileStmt = struct {
     condition: Expr,
     body: []Stmt,
@@ -460,6 +477,10 @@ pub const Expr = union(enum) {
     bool_or: BinaryExpr,
     bit_not: *Expr,
     not: *Expr,
+    address_of: AddressOf,
+    deref: *Expr,
+    ptr_from_int: *Expr,
+    int_from_ptr: *Expr,
     c64_read_petscii,
     c64_wait_petscii,
     if_expr: IfExpr,
@@ -496,6 +517,12 @@ pub const ArrayIndex = struct {
     name: []const u8,
     name_owned: bool = false,
     index: *Expr,
+};
+
+pub const AddressOf = struct {
+    name: []const u8,
+    name_owned: bool = false,
+    index: ?u16 = null,
 };
 
 pub const StructLiteral = struct {
@@ -609,6 +636,10 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .bit_xor_assign => |assign| freeNamedValueAssign(allocator, assign),
         .shl_assign => |assign| freeNamedValueAssign(allocator, assign),
         .shr_assign => |assign| freeNamedValueAssign(allocator, assign),
+        .deref_assign => |assign| {
+            freeExpr(allocator, assign.target);
+            freeExpr(allocator, assign.value);
+        },
         .array_assign => |assign| freeArrayAssign(allocator, assign),
         .array_add_assign => |assign| freeArrayAssign(allocator, assign),
         .array_sub_assign => |assign| freeArrayAssign(allocator, assign),
@@ -674,10 +705,11 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, binary.rhs.*);
             allocator.destroy(binary.rhs);
         },
-        .not, .bit_not => |child| {
+        .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| {
             freeExpr(allocator, child.*);
             allocator.destroy(child);
         },
+        .address_of => |address| if (address.name_owned) allocator.free(address.name),
         .if_expr => |if_expr| {
             freeExpr(allocator, if_expr.condition.*);
             allocator.destroy(if_expr.condition);

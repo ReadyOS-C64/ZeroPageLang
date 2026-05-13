@@ -150,6 +150,19 @@ Consequences:
 - Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
 - Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zag64 has a runtime-safety story.
 
+## Pointers Are Explicit Machine Addresses
+
+Zag64 scalar pointers are a narrow bridge to fixed storage and C64 memory-mapped IO. They are word-sized addresses over the static-slot ABI, not a full Zig pointer/slice/lifetime model.
+
+Consequences:
+
+- Keep v1 targets scalar: `bool`, byte/word integer scalars, `usize`, and `enum(u8)`. Do not quietly extend pointers to structs, whole arrays, strings, or pointer-to-pointer until aggregate address semantics are designed.
+- Keep address-of narrow and obvious. `&local_scalar` and `&array[literal]` are stable fixed-storage addresses; `&const`, runtime-index address-of, and temporary address-of should remain rejected.
+- `@ptrFromInt` should require an explicit pointer destination type so MMIO intent is visible in source. Inferred integer-to-pointer casts are too easy to misread.
+- `*volatile T` means each source dereference emits a real load/store. It is useful for VIC/CIA/KERNAL-facing MMIO, but it is not a substitute for a richer memory model, alias analysis, or runtime safety.
+- Prefer `@intFromPtr` for observability and tests. Do not add pointer comparison or arithmetic until many-item pointers/indexing have a deliberate design.
+- Be careful choosing MMIO readback proofs. Host hooks may model simple register reads as RAM-like for test convenience, while real C64/VICE register read semantics can differ by chip/register. For VICE-visible examples, prove volatile reads through known readable memory such as screen RAM unless the specific hardware register's read behavior is part of the contract being tested.
+
 ## For Loops Follow The Storage Model
 
 Zag64 `for` should feel Zig-shaped where arrays and small count ranges are already supported, but it is still built over static slots. The v1 model is fixed-array and `0..N` iteration, not slices, pointers, iterator protocols, expression-valued `for`, or full lexical scoping.

@@ -58,6 +58,7 @@ pub const Token = struct {
         star_equal,
         ampersand,
         ampersand_equal,
+        at,
         pipe,
         pipe_equal,
         caret,
@@ -211,6 +212,7 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                     i += 1;
                 }
             },
+            '@' => i = try one(allocator, &tokens, .at, i),
             '|' => {
                 if (i + 1 < source.len and source[i + 1] == '=') {
                     try tokens.append(allocator, .{ .tag = .pipe_equal, .start = i, .end = i + 2 });
@@ -252,7 +254,12 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             },
             '0'...'9' => {
                 const start = i;
-                while (i < source.len and std.ascii.isDigit(source[i])) : (i += 1) {}
+                if (i + 1 < source.len and source[i] == '0' and (source[i + 1] == 'x' or source[i + 1] == 'X')) {
+                    i += 2;
+                    while (i < source.len and std.ascii.isHex(source[i])) : (i += 1) {}
+                } else {
+                    while (i < source.len and std.ascii.isDigit(source[i])) : (i += 1) {}
+                }
                 try tokens.append(allocator, .{ .tag = .number, .start = start, .end = i });
             },
             'A'...'Z', 'a'...'z', '_' => {

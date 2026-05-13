@@ -22,6 +22,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "18_switch_dispatch") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_switch_dispatch_smoke", "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK");
     if (std.mem.indexOf(u8, prg_path, "19_enum_struct_game") != null) return emitEnumStructGamePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "20_struct_value_helpers") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_struct_value_helpers_smoke", "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK");
+    if (std.mem.indexOf(u8, prg_path, "21_pointer_mmio") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_pointer_mmio_smoke", "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -599,4 +600,14 @@ test "VICE struct value helper demo plan asserts visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "CELLS 01 02 01") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "HIST 00 04 08") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "STRUCT VALUE OK") != null);
+}
+
+test "VICE pointer MMIO demo plan asserts visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/21_pointer_mmio.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_pointer_mmio_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "POINTER MMIO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "LOCAL 21") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MMIO!") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "POKE OK") != null);
 }

@@ -379,6 +379,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported composite field; field paths must resolve to known flattened scalar or fixed-array storage\n",
             .{path},
         ),
+        error.UnsupportedPointerType => try stderr.print(
+            "{s}: error: unsupported pointer type; Zag64 pointer v1 supports *T and *volatile T for scalar or enum storage only\n",
+            .{path},
+        ),
+        error.UnsupportedPointerTarget => try stderr.print(
+            "{s}: error: unsupported pointer target; address-of targets mutable scalar storage or literal-index array elements\n",
+            .{path},
+        ),
+        error.UnsupportedPointerCast => try stderr.print(
+            "{s}: error: unsupported pointer builtin; use @ptrFromInt in a typed pointer context or @intFromPtr on a scalar pointer\n",
+            .{path},
+        ),
         else => try stderr.print("{s}: error: Zag64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }

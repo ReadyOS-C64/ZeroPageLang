@@ -1,113 +1,90 @@
-# Next Feature Plan: Limited Scalar Enums
+# Next Feature Plan: Limited Many-Item Pointer Indexing
 
 ## Recommendation
 
-The next best language feature is limited scalar `enum` support, not another integer width or a larger control-flow construct.
+The next best language feature is limited many-item pointer indexing, not a new integer width or more aggregate value semantics.
 
-Enums fit the feature order we have built so far:
+Scalar pointers now cover fixed storage and explicit MMIO cells. The natural next Zig-shaped step is a narrow `[*]T` / `[*]volatile T` surface for byte/word tables, screen/color memory, and buffer-like C64 code:
 
-- fixed arrays give useful tables;
-- `for` iterates those tables;
-- scalar `switch` dispatches values;
-- C64 keyboard constants and PETSCII control codes now need named states and commands;
-- Zig's own `enum.zig` and `switch.zig` behavior tests naturally pair enum tags with switch dispatch.
+```zig
+var screen: [*]volatile u8 = @ptrFromInt(0x0400);
+screen[i] = value;
+```
 
-This is a high-leverage step for C64 programs because menu states, input commands, animation modes, and parser states are much clearer as named tags than as raw bytes. It is also smaller than pointers/slices and less semantically risky than signed arithmetic or `u32`.
+This is more immediately useful than `u32`, division, or slices because Zag64 already has arrays, `for`, switch dispatch, and volatile MMIO. It also keeps slices, allocation, and pointer lifetimes deferred.
 
 ## Proposed v1 Surface
 
-Support simple enum declarations:
+Support many-item pointer types:
 
-```zig
-const Mode = enum {
-    idle,
-    menu,
-    running,
-    done,
-};
-```
+- `[*]T` and `[*]volatile T` where `T` is a current scalar or `enum(u8)`.
+- Typed `@ptrFromInt(expr)` into a many-item pointer.
+- `@intFromPtr(ptr)` for observability.
+- `ptr[index]` loads and stores.
+- Compound element assignment where `T` already supports the operator.
+- Many-item pointer params and returns.
 
-and optionally explicit `u8` backing syntax:
-
-```zig
-const KeyAction = enum(u8) {
-    none = 0,
-    accept = 13,
-    down = 17,
-};
-```
-
-Supported values and operations:
-
-- `Mode.idle` and context-typed `.idle` enum literals.
-- Local `var` and `const` enum bindings.
-- Enum params and return values.
-- Assignment between matching enum types.
-- `==` and `!=` between matching enum types.
-- `switch` over enum values using tag selectors, with either exhaustive tag coverage or `else`.
-- Enum values in scalar block expressions and scalar `if` expressions when both branches are the same enum type.
+Support index expressions that are current unsigned scalar values. Literal indexes may be accepted directly; runtime indexes lower through the same unchecked fixed-storage model as arrays.
 
 ## Lowering And ABI
 
-- Store v1 enum values as one byte in the existing static-slot ABI.
-- Require at most 256 tags.
-- Explicit values, when supported, must fit in `u8` and be unique.
-- Return enum values in `A`, like `u8`.
-- Function params and local slots use the same one-byte storage convention as `u8`.
-- Switch over enum should evaluate the operand once, then compare the stored tag byte. Keep switch helper labels internal so structural labels remain stable.
+- A many-item pointer value is still a 16-bit address in the same word convention as `usize`: low byte in `A`, high byte in `X`, `.word` static slots.
+- `ptr[index]` materializes `base + index * element_size` into zero-page pointer scratch, then loads or stores through `(zp),y`.
+- Byte and enum elements load/store one byte. Word elements load/store low byte at offset `0` and high byte at offset `1`.
+- `volatile` many-item pointers emit an actual load/store for each source element access.
+- Use internal scratch labels and scratch storage so structural `if_N`, `while_N`, `for_N`, and `switch_N` labels stay stable.
 
 ## Boundaries
 
 Keep these compile-negative in v1:
 
-- enum payloads;
-- enum methods;
-- non-`u8` enum backing types;
-- duplicate tag names or duplicate explicit values;
-- unknown tags;
-- comparing different enum types;
-- assigning raw integers to enum variables without a cast;
-- `@intFromEnum`, `@enumFromInt`, `@tagName`, reflection, and comptime enum behavior;
-- arrays of enums until array element typing is deliberately broadened beyond the current scalar list;
-- packed/extern/non-exhaustive enum forms;
-- enum switch payload captures, switch loops, and labeled switch control.
+- Slices (`[]T`) and sentinel pointers.
+- Pointer captures in `for`.
+- Pointer arithmetic other than indexing.
+- Pointer comparison other than explicit `@intFromPtr` comparisons.
+- `ptr.len`; many-item pointers do not carry length.
+- Address-of to create many-item pointers from arrays, unless a separate explicit design chooses array decay.
+- Pointers to structs, arrays, strings, pointers, optionals, or non-scalar types.
+- Runtime safety checks and bounds checks.
 
 ## Test Coverage
 
-Add pure host-emulated pass coverage under `tests/fixtures/emu/lang/pass/enums.zag64`:
+Add pure host-emulated pass fixtures:
 
-- declarations with inferred ordinal tags;
-- declarations with explicit `u8` values;
-- local typed `const` and `var`;
-- inferred local enum values from typed sources;
-- params and returns;
-- mutation through assignment;
-- equality and inequality;
-- enum-valued scalar `if` and block expressions;
-- enum `switch` as statement and expression;
-- exhaustive enum `switch` without `else`;
-- `else` enum `switch` fallback;
-- use with `c64.key.*`-style explicit values in a pure test via matching numeric tag values.
+- `many_item_pointers.zag64`: byte, enum, word, and `usize` element loads/stores; literal and runtime indexes; params; returns; `@intFromPtr`; compound element assignment; use inside calls, `if`, `switch`, block expressions, and `for` loops.
+- `volatile_pointer_indexing.zag64`: screen/color/VIC-style memory writes and reads through `[*]volatile u8`, with host memory assertions rather than C64 screen text as the primary proof.
 
-Add compile-negative fixtures for each v1 boundary, especially unknown tags, mixed enum types, raw integer assignment, duplicate tags/values, missing enum switch case without `else`, payloads, methods, reflection builtins, and enum arrays if those stay out of scope.
+Add compile-negative fixtures:
 
-Unit coverage should pin parser/lowering behavior for enum declarations, typed enum literals, diagnostics, and assembly shape. Emu coverage should prove the generated code executes every behavior-bearing unit shape.
+- slice type;
+- pointer capture;
+- pointer arithmetic;
+- pointer comparison;
+- pointer `.len`;
+- address-of whole array to many-item pointer;
+- many-item pointer to struct/array/string;
+- sentinel pointer;
+- pointer-to-pointer.
+
+Add one C64 smoke example:
+
+- `examples/small/22_pointer_indexing.zag64`, writing screen/color RAM through `[*]volatile u8`, using a fixed table and a loop to render visible text.
 
 ## Docs And Notes
 
 Update:
 
-- `docs/language.md`: enum syntax, storage, switch exhaustiveness, and boundaries.
-- `docs/abi.md`: one-byte enum storage/return convention.
-- `docs/testing.md`: new pure emu fixture and compile-negative categories.
-- `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md`: move the supported slice of `enum.zig` from unsupported to partially covered.
-- `AgentWorking/LEARNINGS.md`: record that Zag64 enums are named scalar tags over fixed byte storage, not full Zig comptime/reflection enum semantics.
+- `docs/language.md`: many-item pointer syntax, indexing, volatile behavior, and boundaries.
+- `docs/abi.md`: indexed pointer scratch and element-size convention.
+- `docs/testing.md`: new fixtures and smoke example.
+- `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md`: move the indexed pointer slice of `pointers.zig`/`ptrfromint.zig` forward while keeping slices unsupported.
+- `AgentWorking/LEARNINGS.md`: record that many-item pointer indexing is still unchecked fixed-address code, not slices or Zig's full pointer provenance/lifetime model.
 - `AgentWorking/SESSION_NOTES.md`: fixture counts and verification results.
 
 ## Deferred Alternatives
 
-- `u32`: useful eventually, but doubles down on wider arithmetic and ABI work before state-machine expressiveness.
-- signed ordered arithmetic: should wait until signed semantics and casts are explicit.
-- division/remainder: useful but helper-heavy and less foundational than named states.
-- pointers/slices: important, but much larger because they change string/array lifetime and ABI assumptions.
-- `for`/`switch` advanced forms: labels, `else`, payloads, slices, and pointer captures should wait for a real lexical-scope and pointer model.
+- `u32`: useful eventually, but it adds ABI and helper pressure before pointer-indexed C64 memory is ergonomic.
+- division/remainder: helper-heavy and less foundational for memory/register work.
+- slices: need pointer plus length and a real boundary story.
+- pointer captures: should wait until many-item pointer indexing and lexical capture rules are stable.
+- struct pointers: should wait until aggregate address and field-offset semantics are designed deliberately.

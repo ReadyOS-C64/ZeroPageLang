@@ -57,6 +57,17 @@ const ArrayRef = struct {
     }
 };
 
+const AddressTarget = struct {
+    pointer_ty: ast.Type,
+    label: []const u8,
+    offset: u16 = 0,
+    label_owned: bool = false,
+
+    fn deinit(self: AddressTarget, allocator: std.mem.Allocator) void {
+        if (self.label_owned) allocator.free(self.label);
+    }
+};
+
 const SwitchCoveredRange = struct {
     first: u16,
     last: u16,
@@ -79,6 +90,7 @@ const Emitter = struct {
     uses_multiply: bool = false,
     uses_shift: bool = false,
     uses_switch: bool = false,
+    uses_pointer: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -97,7 +109,7 @@ const Emitter = struct {
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
         try emitBasicStub(w);
-        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n* = $080d\n");
+        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         try self.emitFunction(main);
@@ -150,14 +162,15 @@ const Emitter = struct {
                     try self.emitStructExprToStorage(function_name, assign.name, type_name, assign.value);
                     return;
                 }
-                if (isWordType(binding.ty)) {
-                    try self.emitExprToAX(function_name, assign.value);
+                if (isWideValueType(binding.ty)) {
+                    try self.emitExprToAXExpected(function_name, assign.value, binding.ty);
                     try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
                 } else {
                     try self.emitExprToAExpected(function_name, assign.value, binding.ty);
                     try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
                 }
             },
+            .deref_assign => |assign| try self.emitDerefAssign(function_name, assign),
             .add_assign => |add| {
                 const binding = try self.expectBinding(function_name, add.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
@@ -256,8 +269,8 @@ const Emitter = struct {
                 const function = self.findFunction(function_name) orelse return error.UnknownFunction;
                 if (self.isStructType(function.return_type)) {
                     try self.emitStructExprToStorage(function_name, "return", function.return_type.custom, expr);
-                } else if (isWordType(function.return_type)) {
-                    try self.emitExprToAX(function_name, expr);
+                } else if (isWideValueType(function.return_type)) {
+                    try self.emitExprToAXExpected(function_name, expr, function.return_type);
                 } else {
                     try self.emitExprToAExpected(function_name, expr, function.return_type);
                 }
@@ -299,8 +312,8 @@ const Emitter = struct {
                     try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
                 }
             },
-            .u16, .i16, .usize => {
-                try self.emitExprToAX(function_name, decl.init);
+            .u16, .i16, .usize, .pointer => {
+                try self.emitExprToAXExpected(function_name, decl.init, ty);
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
             },
             else => {
@@ -692,6 +705,10 @@ const Emitter = struct {
                 .bit_xor_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .shl_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .shr_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .deref_assign => |assign| {
+                    if (try self.findBindingInExpr(function_name, assign.target, name)) |binding| return binding;
+                    if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding;
+                },
                 .array_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
                 .array_add_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
                 .array_sub_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
@@ -776,7 +793,8 @@ const Emitter = struct {
                 if (try self.findBindingInExpr(function_name, binary.rhs.*, name)) |binding| break :blk binding;
                 break :blk null;
             },
-            .not, .bit_not => |child| try self.findBindingInExpr(function_name, child.*, name),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.findBindingInExpr(function_name, child.*, name),
+            .address_of => null,
             .if_expr => |if_expr| blk: {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, if_expr.then_expr.*, name)) |binding| break :blk binding;
@@ -859,6 +877,17 @@ const Emitter = struct {
         };
     }
 
+    fn isPointerType(ty: ast.Type) bool {
+        return switch (ty) {
+            .pointer => true,
+            else => false,
+        };
+    }
+
+    fn isWideValueType(ty: ast.Type) bool {
+        return isWordType(ty) or isPointerType(ty);
+    }
+
     fn isArrayType(ty: ast.Type) bool {
         return switch (ty) {
             .array => true,
@@ -892,6 +921,33 @@ const Emitter = struct {
             .custom => |name| self.program.findStruct(name) != null,
             else => false,
         };
+    }
+
+    fn pointerChildToType(child: ast.PointerChildType) ast.Type {
+        return switch (child) {
+            .scalar => |scalar| scalarTypeToType(scalar),
+            .custom => |name| .{ .custom = name },
+        };
+    }
+
+    fn pointerChildTypesEqual(a: ast.PointerChildType, b: ast.PointerChildType) bool {
+        return switch (a) {
+            .scalar => |a_scalar| switch (b) {
+                .scalar => |b_scalar| a_scalar == b_scalar,
+                else => false,
+            },
+            .custom => |a_name| switch (b) {
+                .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+                else => false,
+            },
+        };
+    }
+
+    fn validatePointerChildType(self: *Emitter, child: ast.PointerChildType) !ast.Type {
+        const ty = pointerChildToType(child);
+        if (self.isStructType(ty) or isArrayType(ty)) return error.UnsupportedPointerType;
+        if (ty == .custom and !self.isEnumType(ty)) return error.UnsupportedPointerType;
+        return ty;
     }
 
     fn enumTagValue(self: *Emitter, enum_name: []const u8, tag_name: []const u8) !u8 {
@@ -1074,6 +1130,31 @@ const Emitter = struct {
         try self.validateArrayElementValue(function_name, array_ref.ty, assign.value);
         try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
         try self.emitStoreArrayElement(function_name, array_ref, assign.index, assign.value);
+    }
+
+    fn emitDerefAssign(self: *Emitter, function_name: []const u8, assign: ast.DerefAssign) !void {
+        const ptr_expr = switch (assign.target) {
+            .deref => |child| child.*,
+            else => return error.UnsupportedPointerTarget,
+        };
+        const ptr_ty = try self.exprType(function_name, ptr_expr);
+        if (ptr_ty != .pointer) return error.UnsupportedPointerTarget;
+        const child_ty = try self.validatePointerChildType(ptr_ty.pointer.child);
+        self.uses_pointer = true;
+        if (isWordType(child_ty)) {
+            try self.emitExprToAX(function_name, assign.value);
+            try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        } else {
+            try self.emitExprToAExpected(function_name, assign.value, child_ty);
+            try self.out.writer.writeAll("    sta zag64_ptr_value\n");
+        }
+        try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
+        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n");
+        if (isWordType(child_ty)) {
+            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
+        } else {
+            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
+        }
     }
 
     fn emitArrayMathAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: MathOp) !void {
@@ -1272,6 +1353,56 @@ const Emitter = struct {
         return error.UnknownVariable;
     }
 
+    fn resolveAddressTarget(self: *Emitter, function_name: []const u8, address: ast.AddressOf) !AddressTarget {
+        if (address.index) |literal_index| {
+            const array_ref = try self.resolveArray(function_name, address.name);
+            if (!array_ref.mutable) {
+                array_ref.deinit(self.allocator);
+                return error.UnsupportedPointerTarget;
+            }
+            if (literal_index >= array_ref.ty.len) {
+                array_ref.deinit(self.allocator);
+                return error.UnsupportedArrayIndex;
+            }
+            const child_ty = arrayElemToType(array_ref.ty.elem);
+            if (isArrayType(child_ty) or self.isStructType(child_ty)) {
+                array_ref.deinit(self.allocator);
+                return error.UnsupportedPointerTarget;
+            }
+            const pointer_ty = ast.Type{ .pointer = .{
+                .child = arrayElemToPointerChild(array_ref.ty.elem),
+                .is_volatile = false,
+            } };
+            return .{ .pointer_ty = pointer_ty, .label = array_ref.label, .offset = literal_index * arrayElemSize(array_ref.ty.elem), .label_owned = array_ref.label_owned };
+        }
+        const binding = try self.expectBinding(function_name, address.name);
+        if (!binding.mutable) return error.UnsupportedPointerTarget;
+        if (isArrayType(binding.ty) or self.isStructType(binding.ty)) return error.UnsupportedPointerTarget;
+        if (binding.ty == .pointer) return error.UnsupportedPointerTarget;
+        const pointer_ty = ast.Type{ .pointer = .{
+            .child = try self.typeToPointerChild(binding.ty),
+            .is_volatile = false,
+        } };
+        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, address.name });
+        return .{ .pointer_ty = pointer_ty, .label = label, .label_owned = true };
+    }
+
+    fn typeToPointerChild(self: *Emitter, ty: ast.Type) !ast.PointerChildType {
+        return switch (ty) {
+            .bool => .{ .scalar = .bool },
+            .u8 => .{ .scalar = .u8 },
+            .i8 => .{ .scalar = .i8 },
+            .u16 => .{ .scalar = .u16 },
+            .i16 => .{ .scalar = .i16 },
+            .usize => .{ .scalar = .usize },
+            .custom => |name| blk: {
+                if (self.program.findEnum(name) == null) return error.UnsupportedPointerType;
+                break :blk .{ .custom = name };
+            },
+            else => error.UnsupportedPointerType,
+        };
+    }
+
     fn arrayIndexExpr(self: *Emitter, name: []const u8, index: ast.Expr) !ast.ArrayIndex {
         const index_node = try self.allocator.create(ast.Expr);
         index_node.* = try self.cloneExpr(index);
@@ -1285,6 +1416,14 @@ const Emitter = struct {
             .c64_wait_petscii => .c64_wait_petscii,
             .not => |child| .{ .not = try self.cloneExprPtr(child.*) },
             .bit_not => |child| .{ .bit_not = try self.cloneExprPtr(child.*) },
+            .deref => |child| .{ .deref = try self.cloneExprPtr(child.*) },
+            .ptr_from_int => |child| .{ .ptr_from_int = try self.cloneExprPtr(child.*) },
+            .int_from_ptr => |child| .{ .int_from_ptr = try self.cloneExprPtr(child.*) },
+            .address_of => |address| .{ .address_of = .{
+                .name = if (address.name_owned) try self.allocator.dupe(u8, address.name) else address.name,
+                .name_owned = address.name_owned,
+                .index = address.index,
+            } },
             .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| try self.cloneBinaryExpr(expr, binary),
             .if_expr => |if_expr| .{ .if_expr = .{
                 .condition = try self.cloneExprPtr(if_expr.condition.*),
@@ -1373,6 +1512,9 @@ const Emitter = struct {
             .bit_not => |child| try self.emitBitNotToAX(function_name, child),
             .c64_read_petscii => try self.emitKeyboardReadPetscii(),
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
+            .deref => |child| try self.emitDerefToA(function_name, child.*),
+            .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
+            .address_of, .ptr_from_int => return error.UnsupportedPointerCast,
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .switch_expr => |switch_expr| try self.emitSwitchExprToA(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
@@ -1412,6 +1554,26 @@ const Emitter = struct {
         if (self.isEnumType(expected_ty) and !typesEqual(expected_ty, actual_ty)) return error.UnsupportedEnumLiteral;
     }
 
+    fn emitExprToAXExpected(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!void {
+        if (expected_ty == .pointer) {
+            _ = try self.exprTypeAllowContext(function_name, expr, expected_ty);
+            switch (expr) {
+                .ptr_from_int => |child| {
+                    const child_ty = try self.exprType(function_name, child.*);
+                    if (!isNumericScalarType(child_ty) or isBoolType(child_ty) or isSignedType(child_ty)) return error.UnsupportedPointerCast;
+                    try self.emitExprToAX(function_name, child.*);
+                    return;
+                },
+                .address_of => |address| {
+                    try self.emitAddressOfToAX(function_name, address, expected_ty);
+                    return;
+                },
+                else => {},
+            }
+        }
+        try self.emitExprToAX(function_name, expr);
+    }
+
     const MathOp = enum { add, sub };
     const BitwiseOp = enum { bit_and, bit_or, bit_xor };
     const ShiftOp = enum { shl, shr };
@@ -1420,6 +1582,7 @@ const Emitter = struct {
 
     fn emitByteBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp) !void {
         self.uses_math_tmp = true;
+        try self.validateAddSub(function_name, binary);
         try self.emitExprToA(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n");
         try self.emitExprToA(function_name, binary.rhs.*);
@@ -1645,12 +1808,44 @@ const Emitter = struct {
         try self.out.writer.print("block_expr_{d}_done:\n", .{id});
     }
 
+    fn emitAddressOfToAX(self: *Emitter, function_name: []const u8, address: ast.AddressOf, expected_ty: ast.Type) !void {
+        const target = try self.resolveAddressTarget(function_name, address);
+        defer target.deinit(self.allocator);
+        if (!typesEqual(expected_ty, target.pointer_ty)) return error.UnsupportedPointerTarget;
+        const offset = target.offset;
+        try self.out.writer.print("    ldx #>{s}+{d}\n    lda #<{s}+{d}\n", .{ target.label, offset, target.label, offset });
+    }
+
+    fn emitDerefToA(self: *Emitter, function_name: []const u8, ptr_expr: ast.Expr) !void {
+        const ptr_ty = try self.exprType(function_name, ptr_expr);
+        if (ptr_ty != .pointer) return error.UnsupportedPointerTarget;
+        _ = try self.validatePointerChildType(ptr_ty.pointer.child);
+        self.uses_pointer = true;
+        try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
+        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+    }
+
+    fn emitDerefToAX(self: *Emitter, function_name: []const u8, ptr_expr: ast.Expr) !void {
+        const ptr_ty = try self.exprType(function_name, ptr_expr);
+        if (ptr_ty != .pointer) return error.UnsupportedPointerTarget;
+        const child_ty = try self.validatePointerChildType(ptr_ty.pointer.child);
+        if (!isWordType(child_ty)) {
+            try self.emitDerefToA(function_name, ptr_expr);
+            try self.out.writer.writeAll("    ldx #0\n");
+            return;
+        }
+        self.uses_pointer = true;
+        try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
+        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+    }
+
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToAX(function_name, value),
             .add => |add| {
                 self.uses_math_tmp = true;
+                try self.validateAddSub(function_name, add);
                 try self.emitExprToAX(function_name, add.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, add.rhs.*);
@@ -1674,6 +1869,7 @@ const Emitter = struct {
             .shr => |shr| try self.emitShiftToAX(function_name, shr, .shr),
             .sub => |sub| {
                 self.uses_math_tmp = true;
+                try self.validateAddSub(function_name, sub);
                 try self.emitExprToAX(function_name, sub.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, sub.rhs.*);
@@ -1734,6 +1930,10 @@ const Emitter = struct {
                 try self.emitKeyboardWaitPetscii();
                 try w.writeAll("    ldx #0\n");
             },
+            .address_of => |address| try self.emitAddressOfToAX(function_name, address, try self.exprType(function_name, .{ .address_of = address })),
+            .ptr_from_int => return error.UnsupportedPointerCast,
+            .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
+            .deref => |child| try self.emitDerefToAX(function_name, child.*),
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .switch_expr => |switch_expr| try self.emitSwitchExprToAX(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
@@ -1912,8 +2112,8 @@ const Emitter = struct {
             const param = callee.params[index];
             if (self.isStructType(param.ty)) {
                 continue;
-            } else if (isWordType(param.ty)) {
-                try self.emitExprToAX(function_name, arg);
+            } else if (isWideValueType(param.ty)) {
+                try self.emitExprToAXExpected(function_name, arg, param.ty);
                 try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
@@ -1923,7 +2123,7 @@ const Emitter = struct {
         for (callee.params, 0..) |param, index| {
             if (self.isStructType(param.ty)) {
                 try self.emitStructExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
-            } else if (isWordType(param.ty)) {
+            } else if (isWideValueType(param.ty)) {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n    lda zag64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
             } else {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
@@ -1963,7 +2163,7 @@ const Emitter = struct {
             .ident => |ident| {
                 const binding = try self.expectBinding(function_name, ident);
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
-                if (isWordType(binding.ty)) {
+                if (isWideValueType(binding.ty)) {
                     try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident });
                 } else {
                     try w.print("    ldx #0\n    lda {s}_{s}\n", .{ function_name, ident });
@@ -2054,7 +2254,7 @@ const Emitter = struct {
         return switch (expr) {
             .value => |value| switch (value) {
                 .int => |n| n > 255,
-                else => isWordType(try self.valueType(function_name, value)),
+                else => isWideValueType(try self.valueType(function_name, value)),
             },
             .add, .sub => true,
             .mul => |mul| blk: {
@@ -2067,11 +2267,13 @@ const Emitter = struct {
             .shl => |shl| isWordType(try self.exprType(function_name, .{ .shl = shl })),
             .shr => |shr| isWordType(try self.exprType(function_name, .{ .shr = shr })),
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
-            .call => |call| isWordType((try self.functionForCall(call)).return_type),
+            .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
-            .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
-            .switch_expr => |switch_expr| isWordType(try self.switchExprType(function_name, switch_expr)),
-            .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
+            .address_of, .ptr_from_int, .int_from_ptr => true,
+            .deref => |child| isWideValueType(try self.exprType(function_name, .{ .deref = child })),
+            .if_expr => |if_expr| isWideValueType(try self.ifExprType(function_name, if_expr)),
+            .switch_expr => |switch_expr| isWideValueType(try self.switchExprType(function_name, switch_expr)),
+            .block_expr => |block_expr| isWideValueType(try self.blockExprType(function_name, block_expr)),
             .array_index => |index| isWordType(try self.exprType(function_name, .{ .array_index = index })),
             .array_literal => return error.UnsupportedArrayByValue,
             .struct_literal => return error.UnsupportedStruct,
@@ -2085,6 +2287,7 @@ const Emitter = struct {
         };
         const rhs_ty = try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty_raw);
         const lhs_ty = try self.exprTypeAllowContext(function_name, binary.lhs.*, rhs_ty);
+        if (isPointerType(lhs_ty) or isPointerType(rhs_ty)) return error.UnsupportedPointerCast;
         if ((self.isEnumType(lhs_ty) or self.isEnumType(rhs_ty)) and !typesEqual(lhs_ty, rhs_ty)) return error.UnsupportedEnumLiteral;
         switch (op) {
             .eq, .ne => {
@@ -2103,6 +2306,12 @@ const Emitter = struct {
             try self.exprType(function_name, binary.lhs.*),
             try self.exprType(function_name, binary.rhs.*),
         );
+    }
+
+    fn validateAddSub(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        const lhs_ty = try self.exprType(function_name, binary.lhs.*);
+        const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+        if (isPointerType(lhs_ty) or isPointerType(rhs_ty)) return error.UnsupportedPointerCast;
     }
 
     fn validateMultiplicationTypes(self: *Emitter, lhs_ty: ast.Type, rhs_ty: ast.Type) !void {
@@ -2212,6 +2421,7 @@ const Emitter = struct {
         return switch (expr) {
             .value => |value| try self.valueType(function_name, value),
             .add, .sub => |binary| blk: {
+                try self.validateAddSub(function_name, binary);
                 const lhs_ty = try self.exprType(function_name, binary.lhs.*);
                 const rhs_ty = try self.exprType(function_name, binary.rhs.*);
                 if (isWordType(lhs_ty)) break :blk lhs_ty;
@@ -2244,6 +2454,22 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
+            .address_of => |address| blk: {
+                const target = try self.resolveAddressTarget(function_name, address);
+                defer target.deinit(self.allocator);
+                break :blk target.pointer_ty;
+            },
+            .ptr_from_int => return error.UnsupportedPointerCast,
+            .int_from_ptr => |child| blk: {
+                const ptr_ty = try self.exprType(function_name, child.*);
+                if (ptr_ty != .pointer) return error.UnsupportedPointerCast;
+                break :blk ast.Type.usize;
+            },
+            .deref => |child| blk: {
+                const ptr_ty = try self.exprType(function_name, child.*);
+                if (ptr_ty != .pointer) return error.UnsupportedPointerTarget;
+                break :blk try self.validatePointerChildType(ptr_ty.pointer.child);
+            },
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
             .switch_expr => |switch_expr| try self.switchExprType(function_name, switch_expr),
             .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
@@ -2284,6 +2510,20 @@ const Emitter = struct {
                 return expected_ty;
             },
             .block_expr => |block_expr| return try self.blockExprTypeExpected(function_name, block_expr, expected_ty),
+            .ptr_from_int => |child| {
+                if (expected_ty != .pointer) return error.UnsupportedPointerCast;
+                _ = try self.validatePointerChildType(expected_ty.pointer.child);
+                const child_ty = try self.exprType(function_name, child.*);
+                if (!isNumericScalarType(child_ty) or isBoolType(child_ty) or isSignedType(child_ty)) return error.UnsupportedPointerCast;
+                return expected_ty;
+            },
+            .address_of => |address| {
+                if (expected_ty != .pointer) return error.UnsupportedPointerTarget;
+                const target = try self.resolveAddressTarget(function_name, address);
+                defer target.deinit(self.allocator);
+                if (!typesEqual(expected_ty, target.pointer_ty)) return error.UnsupportedPointerTarget;
+                return expected_ty;
+            },
             else => {},
         }
         return try self.exprType(function_name, expr);
@@ -2463,6 +2703,10 @@ const Emitter = struct {
             .usize => b == .usize,
             .array => |a_array| switch (b) {
                 .array => |b_array| arrayTypesEqual(a_array, b_array),
+                else => false,
+            },
+            .pointer => |a_ptr| switch (b) {
+                .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
                 else => false,
             },
             .custom => |a_name| switch (b) {
@@ -3290,6 +3534,7 @@ const Emitter = struct {
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
         if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
         if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
+        if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
         for (0..self.max_call_arg_temps) |index| {
             try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
         }
@@ -3399,6 +3644,10 @@ const Emitter = struct {
                 .bit_xor_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .shl_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .shr_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .deref_assign => |assign| {
+                    try self.emitVarSlotsForExpr(function_name, assign.target);
+                    try self.emitVarSlotsForExpr(function_name, assign.value);
+                },
                 .array_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
                 .array_add_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
                 .array_sub_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
@@ -3447,7 +3696,8 @@ const Emitter = struct {
                 try self.emitVarSlotsForExpr(function_name, binary.lhs.*);
                 try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
             },
-            .not, .bit_not => |child| try self.emitVarSlotsForExpr(function_name, child.*),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.emitVarSlotsForExpr(function_name, child.*),
+            .address_of => {},
             .if_expr => |if_expr| {
                 try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
                 try self.emitVarSlotsForExpr(function_name, if_expr.then_expr.*);
@@ -3523,6 +3773,10 @@ const Emitter = struct {
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
                 try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
+            },
+            .pointer => |ptr| {
+                _ = try self.validatePointerChildType(ptr.child);
+                try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
             },
             .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
             else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
@@ -3687,6 +3941,13 @@ fn scalarTypeToType(ty: ast.ScalarType) ast.Type {
 fn arrayElemToType(elem: ast.ArrayElemType) ast.Type {
     return switch (elem) {
         .scalar => |scalar| scalarTypeToType(scalar),
+        .custom => |name| .{ .custom = name },
+    };
+}
+
+fn arrayElemToPointerChild(elem: ast.ArrayElemType) ast.PointerChildType {
+    return switch (elem) {
+        .scalar => |scalar| .{ .scalar = scalar },
         .custom => |name| .{ .custom = name },
     };
 }
@@ -3923,6 +4184,46 @@ test "emits fixed array for loops with stable labels" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_2_done") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_for_0_index") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_index:\n    .word 0") != null);
+}
+
+test "emits scalar pointer address-of and dereference stores" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    var byte: u8 = 1;
+        \\    var word: u16 = 0;
+        \\    const byte_ptr: *u8 = &byte;
+        \\    const word_ptr: *u16 = &word;
+        \\    byte_ptr.* = 7;
+        \\    word_ptr.* = 0x1234;
+        \\    test6502.expectEqualU8(1, 7, byte);
+        \\    test6502.expectEqualU16(2, 0x1234, word);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "#<main_byte") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_ptr_value") != null);
+}
+
+test "emits volatile pointer from integer for MMIO stores" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    const border: *volatile u8 = @ptrFromInt(0xd020);
+        \\    border.* = 6;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
 }
 
 test "emits functions with params returns bools and struct fields" {

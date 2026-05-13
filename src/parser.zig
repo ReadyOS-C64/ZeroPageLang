@@ -35,6 +35,9 @@ const ParseError = error{
     UnsupportedArrayLiteral,
     UnsupportedArraySize,
     UnsupportedArrayRepeat,
+    UnsupportedPointerType,
+    UnsupportedPointerTarget,
+    UnsupportedPointerCast,
     UnsupportedEnum,
     UnsupportedEnumLiteral,
     UnsupportedStruct,
@@ -342,6 +345,18 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported array repetition",
             "Zag64 fixed arrays do not yet support Zig's ** repetition syntax",
         },
+        error.UnsupportedPointerType => .{
+            "unsupported pointer type",
+            "Zag64 pointer v1 supports *T and *volatile T for scalar or enum storage only",
+        },
+        error.UnsupportedPointerTarget => .{
+            "unsupported pointer target",
+            "Zag64 address-of currently targets mutable scalar storage or literal-index array elements",
+        },
+        error.UnsupportedPointerCast => .{
+            "unsupported pointer builtin",
+            "Zag64 pointer v1 supports only @ptrFromInt in typed pointer contexts and @intFromPtr for scalar pointers",
+        },
         error.UnsupportedEnum => .{
             "unsupported enum",
             "Zag64 enums currently require explicit enum(u8) tags with byte-sized values",
@@ -592,6 +607,18 @@ const Parser = struct {
     }
 
     fn parseType(self: *Parser) ParseError!ast.Type {
+        if (self.eat(.star)) {
+            var is_volatile = false;
+            if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "volatile")) {
+                self.index += 1;
+                is_volatile = true;
+            }
+            if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "const")) return error.UnsupportedPointerType;
+            return .{ .pointer = .{
+                .child = try self.parsePointerChildType(),
+                .is_volatile = is_volatile,
+            } };
+        }
         if (self.eat(.l_bracket)) {
             const len = try self.parseU16();
             if (self.eat(.colon)) return error.UnsupportedArrayType;
@@ -609,6 +636,17 @@ const Parser = struct {
         if (self.eat(.keyword_i16)) return .i16;
         if (self.eat(.keyword_usize)) return .usize;
         return .{ .custom = try self.expectIdent() };
+    }
+
+    fn parsePointerChildType(self: *Parser) ParseError!ast.PointerChildType {
+        if (self.eat(.keyword_bool)) return .{ .scalar = .bool };
+        if (self.eat(.keyword_u8)) return .{ .scalar = .u8 };
+        if (self.eat(.keyword_i8)) return .{ .scalar = .i8 };
+        if (self.eat(.keyword_u16)) return .{ .scalar = .u16 };
+        if (self.eat(.keyword_i16)) return .{ .scalar = .i16 };
+        if (self.eat(.keyword_usize)) return .{ .scalar = .usize };
+        if (self.peek(.identifier)) return .{ .custom = try self.expectIdent() };
+        return error.UnsupportedPointerType;
     }
 
     fn parseArrayElemType(self: *Parser) ParseError!ast.ArrayElemType {
@@ -663,6 +701,7 @@ const Parser = struct {
 
         const first_token = try self.expectToken(.identifier);
         const first = self.text(first_token);
+        if (self.peek(.period) and self.peekNext(.star)) return try self.parseDerefAssign(first);
         if (self.peek(.l_bracket)) return try self.parseArrayAssign(first, false);
         if (self.peek(.period) and self.dottedPathAssignOrIndexStart() and !std.mem.eql(u8, first, "c64") and !std.mem.eql(u8, first, "test6502")) {
             const path = try self.parseDottedPathName(first);
@@ -781,6 +820,28 @@ const Parser = struct {
             .angle_right_angle_right_equal => .{ .array_shr_assign = assign },
             else => unreachable,
         };
+    }
+
+    fn parseDerefAssign(self: *Parser, first: []const u8) ParseError!ast.Stmt {
+        try self.expect(.period);
+        try self.expect(.star);
+        const tag = self.tokens[self.index].tag;
+        switch (tag) {
+            .equal => self.index += 1,
+            else => return error.UnsupportedPointerTarget,
+        }
+        const ident_node = try self.allocator.create(ast.Expr);
+        ident_node.* = .{ .value = .{ .ident = first } };
+        errdefer {
+            ast.freeExpr(self.allocator, ident_node.*);
+            self.allocator.destroy(ident_node);
+        }
+        const target = ast.Expr{ .deref = ident_node };
+        errdefer ast.freeExpr(self.allocator, target);
+        const value = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, value);
+        try self.expect(.semicolon);
+        return .{ .deref_assign = .{ .target = target, .value = value } };
     }
 
     const DottedPath = struct {
@@ -1521,6 +1582,9 @@ const Parser = struct {
     }
 
     fn parseUnary(self: *Parser) ParseError!ast.Expr {
+        if (self.eat(.ampersand)) {
+            return .{ .address_of = try self.parseAddressOfTarget() };
+        }
         if (self.eat(.bang)) {
             const child = try self.allocator.create(ast.Expr);
             child.* = try self.parseUnary();
@@ -1552,6 +1616,17 @@ const Parser = struct {
         if (self.isC64KeyboardCall()) {
             return try self.parseC64KeyboardExpr();
         }
+        if (self.peek(.at)) {
+            return try self.parsePointerBuiltinExpr();
+        }
+        if (self.peek(.identifier) and self.peekNext(.period) and self.peekAhead(2, .star)) {
+            const child = try self.allocator.create(ast.Expr);
+            const name = try self.expectIdent();
+            try self.expect(.period);
+            try self.expect(.star);
+            child.* = .{ .value = .{ .ident = name } };
+            return .{ .deref = child };
+        }
         if (self.isArrayLiteralStart()) {
             return .{ .array_literal = try self.parseArrayLiteral() };
         }
@@ -1576,6 +1651,41 @@ const Parser = struct {
             return .{ .call = try self.parseCallAfterTarget(target) };
         }
         return .{ .value = try self.parseValue() };
+    }
+
+    fn parseAddressOfTarget(self: *Parser) ParseError!ast.AddressOf {
+        const first = try self.expectIdent();
+        var name = first;
+        var owned = false;
+        if (self.peek(.period) and !self.peekNext(.star)) {
+            const path = try self.parseDottedPathName(first);
+            name = path.name;
+            owned = path.owned;
+        }
+        var index: ?u16 = null;
+        if (self.eat(.l_bracket)) {
+            if (!self.peek(.number)) {
+                if (owned) self.allocator.free(name);
+                return error.UnsupportedPointerTarget;
+            }
+            index = try self.parseU16();
+            try self.expect(.r_bracket);
+        }
+        return .{ .name = name, .name_owned = owned, .index = index };
+    }
+
+    fn parsePointerBuiltinExpr(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.at);
+        const name = try self.expectIdent();
+        try self.expect(.l_paren);
+        const child = try self.allocator.create(ast.Expr);
+        errdefer self.allocator.destroy(child);
+        child.* = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, child.*);
+        try self.expect(.r_paren);
+        if (std.mem.eql(u8, name, "ptrFromInt")) return .{ .ptr_from_int = child };
+        if (std.mem.eql(u8, name, "intFromPtr")) return .{ .int_from_ptr = child };
+        return error.UnsupportedStatement;
     }
 
     fn parseIfExpr(self: *Parser) ParseError!ast.Expr {
@@ -1992,7 +2102,11 @@ const Parser = struct {
 
     fn parseU16(self: *Parser) ParseError!u16 {
         const token = try self.expectToken(.number);
-        return std.fmt.parseInt(u16, self.text(token), 10);
+        const literal = self.text(token);
+        if (std.mem.startsWith(u8, literal, "0x") or std.mem.startsWith(u8, literal, "0X")) {
+            return std.fmt.parseInt(u16, literal[2..], 16);
+        }
+        return std.fmt.parseInt(u16, literal, 10);
     }
 
     fn parseString(self: *Parser) ParseError![]const u8 {
