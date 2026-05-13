@@ -80,6 +80,28 @@ Assembler-backed integration:
 - `zag64c compile` verifies each PRG load address is `$0801`.
 - `scripts/verify_sampleapps.sh --skip-build` separately compiles app-scale samples under `sampleapps/` so they can grow beyond the small-demo suite.
 
+Refactor byte-equivalence workflow:
+
+- Before a behavior-preserving backend refactor, run the full PRG-producing suite and snapshot every generated PRG hash under an untracked `build/refactor-baseline/` directory.
+- Use a command shape like:
+
+```sh
+mkdir -p build/refactor-baseline/pre/files
+find build -type f \( -name '*.prg' -o -name '*.asm' -o -name '*.labels' -o -name '*.vice.yaml' \) \
+  ! -path 'build/refactor-baseline/*' ! -path 'build/refactor-after/*' -print | sort |
+  while IFS= read -r f; do
+    dest="build/refactor-baseline/pre/files/$f"
+    mkdir -p "$(dirname "$dest")"
+    cp "$f" "$dest"
+  done
+find build -type f -name '*.prg' \
+  ! -path 'build/refactor-baseline/*' ! -path 'build/refactor-after/*' -print |
+  sort | xargs shasum -a 256 > build/refactor-baseline/pre/prg.sha256
+```
+
+- After the refactor, rerun the same suites, create a post-refactor manifest, and `diff -u` the pre/post PRG hash manifests. Existing PRGs must remain byte-for-byte identical; if a suspicious output pattern appears during the refactor, record it for a later bug-fix pass instead of changing behavior.
+- Assembly text, `.labels`, and VICE plans are copied for diagnosis, but PRG byte identity is the acceptance gate.
+
 Optional VICE integration:
 
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 23. Demos 14 and 19 inject PETSCII key bytes through the VICE task harness.
