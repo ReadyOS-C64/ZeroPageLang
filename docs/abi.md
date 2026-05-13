@@ -13,6 +13,7 @@ Current temporary call ABI:
 - `u16`, `i16`, and `usize` locals are reserved as `.word` slots and support the current simple expression grammar for initialization, assignment, `+=`, `-=`, `+`, and `-`.
 - Struct-like locals are lowered to static byte fields named `function_value_field`.
 - Addition/subtraction currently uses a compiler-owned static scratch word `zig64_math_tmp`; byte math uses the low byte.
+- Comparison expressions materialize `false` as `A=0` and `true` as `A=1`. Byte comparisons use the low byte of `zig64_math_tmp`; word comparisons compare `X` high byte first and `A` low byte second, preserving unsigned 16-bit ordering for `u16` and `usize`.
 - Hex screen output currently uses a compiler-owned static scratch byte `zig64_hex_tmp`.
 - Console output uses static cursor bytes `zig64_console_x` and `zig64_console_y`, a temporary character byte, and zero-page pointer `$fb/$fc` while writing to screen/color RAM.
 - Module-scope string constants are emitted as fixed-length PETSCII byte tables. Console and KERNAL string helpers pass length in `A` and read bytes through zero-page pointer `$fd/$fe`.

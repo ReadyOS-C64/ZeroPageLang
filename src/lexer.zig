@@ -41,12 +41,19 @@ pub const Token = struct {
         period,
         equal,
         equal_equal,
+        bang,
+        bang_equal,
         plus,
         plus_plus,
         plus_equal,
         minus,
         minus_equal,
         angle_left,
+        angle_left_equal,
+        angle_right,
+        angle_right_equal,
+        keyword_and,
+        keyword_or,
     };
 };
 
@@ -86,7 +93,33 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
             ':' => i = try one(allocator, &tokens, .colon, i),
             ',' => i = try one(allocator, &tokens, .comma, i),
             '.' => i = try one(allocator, &tokens, .period, i),
-            '<' => i = try one(allocator, &tokens, .angle_left, i),
+            '<' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .angle_left_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .angle_left, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '>' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .angle_right_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .angle_right, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '!' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .bang_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .bang, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
             '=' => {
                 if (i + 1 < source.len and source[i + 1] == '=') {
                     try tokens.append(allocator, .{ .tag = .equal_equal, .start = i, .end = i + 2 });
@@ -212,6 +245,8 @@ fn keywordTag(text: []const u8) Token.Tag {
     if (std.mem.eql(u8, text, "while")) return .keyword_while;
     if (std.mem.eql(u8, text, "if")) return .keyword_if;
     if (std.mem.eql(u8, text, "else")) return .keyword_else;
+    if (std.mem.eql(u8, text, "and")) return .keyword_and;
+    if (std.mem.eql(u8, text, "or")) return .keyword_or;
     return .identifier;
 }
 

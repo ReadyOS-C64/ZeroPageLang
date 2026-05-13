@@ -76,8 +76,8 @@ pub const Stmt = union(enum) {
     assign: Assign,
     add_assign: AddAssign,
     sub_assign: AddAssign,
-    while_less: WhileLess,
-    if_eq: IfEq,
+    while_stmt: WhileStmt,
+    if_stmt: IfStmt,
     call: CallExpr,
     return_expr: Expr,
     break_stmt,
@@ -221,15 +221,13 @@ pub const Assign = struct {
     value: Expr,
 };
 
-pub const WhileLess = struct {
-    lhs: Value,
-    rhs: Value,
+pub const WhileStmt = struct {
+    condition: Expr,
     body: []Stmt,
 };
 
-pub const IfEq = struct {
-    lhs: Value,
-    rhs: Value,
+pub const IfStmt = struct {
+    condition: Expr,
     then_body: []Stmt,
     else_body: []Stmt,
 };
@@ -248,12 +246,18 @@ pub const Expr = union(enum) {
     add: BinaryExpr,
     sub: BinaryExpr,
     eq: BinaryExpr,
+    ne: BinaryExpr,
+    lt: BinaryExpr,
+    lte: BinaryExpr,
+    gt: BinaryExpr,
+    gte: BinaryExpr,
+    not: *Expr,
     call: CallExpr,
 };
 
 pub const BinaryExpr = struct {
-    lhs: Value,
-    rhs: Value,
+    lhs: *Expr,
+    rhs: *Expr,
 };
 
 pub const Value = union(enum) {
@@ -352,10 +356,14 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             for (struct_var.fields) |field| freeExpr(allocator, field.value);
             if (struct_var.fields.len != 0) allocator.free(struct_var.fields);
         },
-        .while_less => |while_less| freeStmtList(allocator, while_less.body),
-        .if_eq => |if_eq| {
-            freeStmtList(allocator, if_eq.then_body);
-            freeStmtList(allocator, if_eq.else_body);
+        .while_stmt => |while_stmt| {
+            freeExpr(allocator, while_stmt.condition);
+            freeStmtList(allocator, while_stmt.body);
+        },
+        .if_stmt => |if_stmt| {
+            freeExpr(allocator, if_stmt.condition);
+            freeStmtList(allocator, if_stmt.then_body);
+            freeStmtList(allocator, if_stmt.else_body);
         },
         .call => |call| freeCall(allocator, call),
         .return_expr => |expr| freeExpr(allocator, expr),
@@ -381,6 +389,16 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
 pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
         .call => |call| freeCall(allocator, call),
+        .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte => |binary| {
+            freeExpr(allocator, binary.lhs.*);
+            allocator.destroy(binary.lhs);
+            freeExpr(allocator, binary.rhs.*);
+            allocator.destroy(binary.rhs);
+        },
+        .not => |child| {
+            freeExpr(allocator, child.*);
+            allocator.destroy(child);
+        },
         else => {},
     }
 }

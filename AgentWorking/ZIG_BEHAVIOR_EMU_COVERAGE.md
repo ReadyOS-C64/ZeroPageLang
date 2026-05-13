@@ -12,10 +12,10 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 ## Covered
 
 - `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, and `lang/pass/strings.zig64`.
-- `bool.zig`: bool literals, storage, equality, params, returns, and nested bool-return calls are covered by `lang/pass/bool.zig64`.
-- `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, and word params/returns are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, and `lang/pass/u16_math.zig64`.
-- `if.zig`: then branch, else branch, nested if, nested-if else-if shape, and branch returns are covered by `lang/pass/control_flow.zig64` and `lang/pass/control_flow_returns.zig64`.
-- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `break`, `continue`, helper-loop returns, and zero-iteration helper returns are covered by `lang/pass/control_flow.zig64` and `lang/pass/control_flow_returns.zig64`.
+- `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, bare bool conditions, and nested bool-return calls are covered by `lang/pass/bool.zig64`, `lang/pass/conditions.zig64`, and `lang/pass/comparisons.zig64`.
+- `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/comparisons.zig64`.
+- `if.zig`: then branch, else branch, nested if, nested-if else-if shape, branch returns, bare bool conditions, negated bool conditions, comparison conditions, and bool-return calls as conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, and `lang/pass/conditions.zig64`.
+- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, and word comparison loop conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, and `lang/pass/conditions.zig64`.
 - `call.zig`: no-arg calls, byte/word params, byte/word return values, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, and caller-local isolation are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/expressions.zig64`.
 - `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64` and `lang/pass/struct_initializers.zig64`.
 - `import.zig`: local `.zig64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zig64` and `lang/pass/imports_extra.zig64`.
@@ -40,8 +40,13 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `string_slice.zig64`: `[]const u8` string slice type.
 - `string_sentinel.zig64`: sentinel string type.
 - `bad_arity.zig64`: function argument count mismatch.
-- `bool_not.zig64`: `!` boolean operator.
-- `if_bool_condition.zig64`: bare bool `if` condition instead of current `value == value` shape.
+- `bool_ordered_compare.zig64`: ordered comparison on `bool`.
+- `signed_i8_ordered_compare.zig64`: ordered comparison on `i8`.
+- `signed_i16_ordered_compare.zig64`: ordered comparison on `i16`.
+- `integer_condition.zig64`: integer value used as an `if` condition.
+- `chained_comparison.zig64`: chained comparison rejected by the Zig syntax front door.
+- `logical_and.zig64`: short-circuit `and`, deferred until implemented as true control flow.
+- `logical_or.zig64`: short-circuit `or`, deferred until implemented as true control flow.
 - `multiply.zig64`: `*` arithmetic operator.
 - `unknown_function.zig64`: unknown function call.
 - `runtime_string_var.zig64`: runtime string variable shape.

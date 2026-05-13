@@ -1,8 +1,8 @@
-// zig64-emu-error: valid Zig syntax, but unsupported Zig64 subset construct
+// zig64-emu-error: unsupported non-bool condition
 const test6502 = @import("test6502");
+
 export fn main() void {
-    var ok: bool = true;
-    if (ok) {
+    if (1) {
         test6502.pass();
     } else {
         test6502.fail(1);

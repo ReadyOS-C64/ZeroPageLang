@@ -22,6 +22,8 @@ const ParseError = error{
     UnsupportedStringEscape,
     UnsupportedUnicodeStringEscape,
     UnsupportedCharLiteral,
+    UnsupportedChainedComparison,
+    UnsupportedLogicalAndOr,
     InvalidCharacter,
     Overflow,
     UnterminatedInlineAsm,
@@ -272,6 +274,14 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.UnsupportedUnicodeStringEscape => .{
             "unsupported string escape: unicode",
             "Zig64 strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
+        },
+        error.UnsupportedChainedComparison => .{
+            "unsupported comparison expression: chained comparison",
+            "Zig64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
+        },
+        error.UnsupportedLogicalAndOr => .{
+            "unsupported boolean keyword",
+            "Zig64 v0 does not support short-circuit boolean keywords yet; use nested if statements or named bools",
         },
         else => null,
     };
@@ -653,25 +663,21 @@ const Parser = struct {
     fn parseWhile(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.keyword_while);
         try self.expect(.l_paren);
-        const lhs = try self.parseValue();
-        try self.expect(.angle_left);
-        const rhs = try self.parseValue();
+        const condition = try self.parseExpr();
         try self.expect(.r_paren);
         const body = try self.parseBlock();
-        return .{ .while_less = .{ .lhs = lhs, .rhs = rhs, .body = body } };
+        return .{ .while_stmt = .{ .condition = condition, .body = body } };
     }
 
     fn parseIf(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.keyword_if);
         try self.expect(.l_paren);
-        const lhs = try self.parseValue();
-        try self.expect(.equal_equal);
-        const rhs = try self.parseValue();
+        const condition = try self.parseExpr();
         try self.expect(.r_paren);
         const then_body = try self.parseBlock();
         var else_body: []ast.Stmt = &.{};
         if (self.eat(.keyword_else)) else_body = try self.parseBlock();
-        return .{ .if_eq = .{ .lhs = lhs, .rhs = rhs, .then_body = then_body, .else_body = else_body } };
+        return .{ .if_stmt = .{ .condition = condition, .then_body = then_body, .else_body = else_body } };
     }
 
     fn parseReturn(self: *Parser) ParseError!ast.Stmt {
@@ -855,17 +861,96 @@ const Parser = struct {
     }
 
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
+        return try self.parseComparison();
+    }
+
+    fn parseComparison(self: *Parser) ParseError!ast.Expr {
+        const lhs = try self.parseAddSub();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        const op = self.comparisonOp() orelse {
+            if (self.peek(.keyword_and) or self.peek(.keyword_or)) return error.UnsupportedLogicalAndOr;
+            return lhs;
+        };
+        self.index += 1;
+
+        const lhs_node = try self.allocator.create(ast.Expr);
+        lhs_node.* = lhs;
+        errdefer {
+            ast.freeExpr(self.allocator, lhs_node.*);
+            self.allocator.destroy(lhs_node);
+        }
+
+        const rhs = try self.parseAddSub();
+        errdefer ast.freeExpr(self.allocator, rhs);
+        if (self.comparisonOp() != null) return error.UnsupportedChainedComparison;
+        if (self.peek(.keyword_and) or self.peek(.keyword_or)) return error.UnsupportedLogicalAndOr;
+        const rhs_node = try self.allocator.create(ast.Expr);
+        rhs_node.* = rhs;
+
+        return switch (op) {
+            .equal_equal => .{ .eq = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            .bang_equal => .{ .ne = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            .angle_left => .{ .lt = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            .angle_left_equal => .{ .lte = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            .angle_right => .{ .gt = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            .angle_right_equal => .{ .gte = .{ .lhs = lhs_node, .rhs = rhs_node } },
+            else => unreachable,
+        };
+    }
+
+    fn parseAddSub(self: *Parser) ParseError!ast.Expr {
+        const lhs = try self.parseUnary();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        if (self.peek(.plus_plus)) return error.UnsupportedStringConcat;
+        if (self.peek(.plus) or self.peek(.minus)) {
+            const tag = self.tokens[self.index].tag;
+            self.index += 1;
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseUnary();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            return switch (tag) {
+                .plus => .{ .add = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                .minus => .{ .sub = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                else => unreachable,
+            };
+        }
+        return lhs;
+    }
+
+    fn parseUnary(self: *Parser) ParseError!ast.Expr {
+        if (self.eat(.bang)) {
+            const child = try self.allocator.create(ast.Expr);
+            child.* = try self.parseUnary();
+            return .{ .not = child };
+        }
+        return try self.parsePrimary();
+    }
+
+    fn parsePrimary(self: *Parser) ParseError!ast.Expr {
+        if (self.eat(.l_paren)) {
+            const expr = try self.parseExpr();
+            try self.expect(.r_paren);
+            return expr;
+        }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
             const target = try self.parseCallTarget();
             return .{ .call = try self.parseCallAfterTarget(target) };
         }
+        return .{ .value = try self.parseValue() };
+    }
 
-        const lhs = try self.parseValue();
-        if (self.peek(.plus_plus)) return error.UnsupportedStringConcat;
-        if (self.eat(.plus)) return .{ .add = .{ .lhs = lhs, .rhs = try self.parseValue() } };
-        if (self.eat(.minus)) return .{ .sub = .{ .lhs = lhs, .rhs = try self.parseValue() } };
-        if (self.eat(.equal_equal)) return .{ .eq = .{ .lhs = lhs, .rhs = try self.parseValue() } };
-        return .{ .value = lhs };
+    fn comparisonOp(self: *Parser) ?Token.Tag {
+        const tag = self.tokens[self.index].tag;
+        return switch (tag) {
+            .equal_equal, .bang_equal, .angle_left, .angle_left_equal, .angle_right, .angle_right_equal => tag,
+            else => null,
+        };
     }
 
     fn parseStringExpr(self: *Parser) ParseError!ast.StringExpr {

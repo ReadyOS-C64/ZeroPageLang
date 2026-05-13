@@ -201,6 +201,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported format argument; use strings/buffers for {{s}} and scalar values for {{x}}/{{x16}}\n",
             .{path},
         ),
+        error.UnsupportedSignedOrderedComparison => try stderr.print(
+            "{s}: error: unsupported signed ordered comparison; i8/i16 ordering is deferred until signed semantics are explicit\n",
+            .{path},
+        ),
+        error.UnsupportedBoolOrderedComparison => try stderr.print(
+            "{s}: error: unsupported bool ordered comparison; use ==, !=, if (flag), or !flag\n",
+            .{path},
+        ),
+        error.UnsupportedNonBoolCondition => try stderr.print(
+            "{s}: error: unsupported non-bool condition; if/while and ! require a bool expression\n",
+            .{path},
+        ),
         else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }

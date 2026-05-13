@@ -38,6 +38,7 @@ const Emitter = struct {
     program: ast.Program,
     out: std.Io.Writer.Allocating,
     label_id: usize = 0,
+    control_label_id: usize = 0,
     uses_hex: bool = false,
     uses_math_tmp: bool = false,
     uses_console: bool = false,
@@ -145,27 +146,27 @@ const Emitter = struct {
                     try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
                 }
             },
-            .while_less => |while_less| {
-                const id = self.nextLabel();
+            .while_stmt => |while_stmt| {
+                const id = self.nextControlLabel();
                 try w.print("while_{d}_top:\n", .{id});
-                try self.emitValueToA(function_name, while_less.lhs);
-                try self.emitCmp(function_name, while_less.rhs);
-                try w.print("    bcc while_{d}_body\n", .{id});
+                try self.expectBoolExpr(function_name, while_stmt.condition);
+                try self.emitExprToA(function_name, while_stmt.condition);
+                try w.print("    cmp #0\n    bne while_{d}_body\n", .{id});
                 try w.print("    jmp while_{d}_done\nwhile_{d}_body:\n", .{ id, id });
                 try self.loop_stack.append(self.allocator, .{ .top = id, .done = id });
                 defer _ = self.loop_stack.pop();
-                try self.emitStmtList(function_name, while_less.body);
+                try self.emitStmtList(function_name, while_stmt.body);
                 try w.print("    jmp while_{d}_top\nwhile_{d}_done:\n", .{ id, id });
             },
-            .if_eq => |if_eq| {
-                const id = self.nextLabel();
-                try self.emitValueToA(function_name, if_eq.lhs);
-                try self.emitCmp(function_name, if_eq.rhs);
-                try w.print("    beq if_{d}_then\n", .{id});
+            .if_stmt => |if_stmt| {
+                const id = self.nextControlLabel();
+                try self.expectBoolExpr(function_name, if_stmt.condition);
+                try self.emitExprToA(function_name, if_stmt.condition);
+                try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
                 try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
-                try self.emitStmtList(function_name, if_eq.then_body);
+                try self.emitStmtList(function_name, if_stmt.then_body);
                 try w.print("    jmp if_{d}_done\nif_{d}_else:\n", .{ id, id });
-                try self.emitStmtList(function_name, if_eq.else_body);
+                try self.emitStmtList(function_name, if_stmt.else_body);
                 try w.print("if_{d}_done:\n", .{id});
             },
             .call => |call| {
@@ -389,10 +390,10 @@ const Emitter = struct {
         for (statements) |stmt| {
             switch (stmt) {
                 .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return decl.ty,
-                .while_less => |while_less| if (findVariableTypeInStmts(while_less.body, name)) |ty| return ty,
-                .if_eq => |if_eq| {
-                    if (findVariableTypeInStmts(if_eq.then_body, name)) |ty| return ty;
-                    if (findVariableTypeInStmts(if_eq.else_body, name)) |ty| return ty;
+                .while_stmt => |while_stmt| if (findVariableTypeInStmts(while_stmt.body, name)) |ty| return ty,
+                .if_stmt => |if_stmt| {
+                    if (findVariableTypeInStmts(if_stmt.then_body, name)) |ty| return ty;
+                    if (findVariableTypeInStmts(if_stmt.else_body, name)) |ty| return ty;
                 },
                 else => {},
             }
@@ -403,6 +404,20 @@ const Emitter = struct {
     fn isWordType(ty: ast.Type) bool {
         return switch (ty) {
             .u16, .i16, .usize => true,
+            else => false,
+        };
+    }
+
+    fn isSignedType(ty: ast.Type) bool {
+        return switch (ty) {
+            .i8, .i16 => true,
+            else => false,
+        };
+    }
+
+    fn isBoolType(ty: ast.Type) bool {
+        return switch (ty) {
+            .bool => true,
             else => false,
         };
     }
@@ -426,30 +441,63 @@ const Emitter = struct {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToA(function_name, value),
-            .add => |add| {
-                try self.emitValueToA(function_name, add.lhs);
-                try w.writeAll("    clc\n");
-                try self.emitAdc(function_name, add.rhs);
-            },
-            .sub => |sub| {
-                self.uses_math_tmp = true;
-                try self.emitValueToA(function_name, sub.rhs);
-                try w.writeAll("    sta zig64_math_tmp\n");
-                try self.emitValueToA(function_name, sub.lhs);
-                try w.writeAll("    sec\n    sbc zig64_math_tmp\n");
-            },
-            .eq => |eq| {
+            .add => |add| try self.emitByteBinaryMath(function_name, add, .add),
+            .sub => |sub| try self.emitByteBinaryMath(function_name, sub, .sub),
+            .eq => |eq| try self.emitCompareToA(function_name, eq, .eq),
+            .ne => |ne| try self.emitCompareToA(function_name, ne, .ne),
+            .lt => |lt| try self.emitCompareToA(function_name, lt, .lt),
+            .lte => |lte| try self.emitCompareToA(function_name, lte, .lte),
+            .gt => |gt| try self.emitCompareToA(function_name, gt, .gt),
+            .gte => |gte| try self.emitCompareToA(function_name, gte, .gte),
+            .not => |child| {
                 const id = self.nextLabel();
-                try self.emitValueToA(function_name, eq.lhs);
-                try self.emitCmp(function_name, eq.rhs);
-                try w.print("    beq expr_eq_{d}_true\n", .{id});
-                try w.writeAll("    lda #0\n");
-                try w.print("    jmp expr_eq_{d}_done\nexpr_eq_{d}_true:\n", .{ id, id });
-                try w.writeAll("    lda #1\n");
-                try w.print("expr_eq_{d}_done:\n", .{id});
+                try self.expectBoolExpr(function_name, child.*);
+                try self.emitExprToA(function_name, child.*);
+                try w.print("    cmp #0\n    beq bool_not_{d}_true\n", .{id});
+                try w.print("    jmp bool_not_{d}_false\nbool_not_{d}_true:\n", .{ id, id });
+                try w.print("    lda #1\n    jmp bool_not_{d}_done\nbool_not_{d}_false:\n    lda #0\nbool_not_{d}_done:\n", .{ id, id, id });
             },
             .call => |call| try self.emitCall(function_name, call),
         }
+    }
+
+    const MathOp = enum { add, sub };
+    const CompareOp = enum { eq, ne, lt, lte, gt, gte };
+
+    fn emitByteBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp) !void {
+        self.uses_math_tmp = true;
+        try self.emitExprToA(function_name, binary.lhs.*);
+        try self.out.writer.writeAll("    pha\n");
+        try self.emitExprToA(function_name, binary.rhs.*);
+        try self.out.writer.writeAll("    sta zig64_math_tmp\n    pla\n");
+        switch (op) {
+            .add => try self.out.writer.writeAll("    clc\n    adc zig64_math_tmp\n"),
+            .sub => try self.out.writer.writeAll("    sec\n    sbc zig64_math_tmp\n"),
+        }
+    }
+
+    fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
+        const w = &self.out.writer;
+        try self.validateComparison(function_name, binary, op);
+        const id = self.nextLabel();
+        if (try self.comparisonNeedsWord(function_name, binary)) {
+            try self.emitWordCompare(function_name, binary);
+        } else {
+            self.uses_math_tmp = true;
+            try self.emitExprToA(function_name, binary.lhs.*);
+            try w.writeAll("    pha\n");
+            try self.emitExprToA(function_name, binary.rhs.*);
+            try w.writeAll("    sta zig64_math_tmp\n    pla\n    cmp zig64_math_tmp\n");
+        }
+        switch (op) {
+            .eq => try w.print("    beq cmp_{d}_true\n", .{id}),
+            .ne => try w.print("    bne cmp_{d}_true\n", .{id}),
+            .lt => try w.print("    bcc cmp_{d}_true\n", .{id}),
+            .lte => try w.print("    beq cmp_{d}_true\n    bcc cmp_{d}_true\n", .{ id, id }),
+            .gt => try w.print("    bne cmp_{d}_maybe\n    jmp cmp_{d}_false\ncmp_{d}_maybe:\n    bcs cmp_{d}_true\n", .{ id, id, id, id }),
+            .gte => try w.print("    bcs cmp_{d}_true\n", .{id}),
+        }
+        try w.print("cmp_{d}_false:\n    lda #0\n    jmp cmp_{d}_done\ncmp_{d}_true:\n    lda #1\ncmp_{d}_done:\n", .{ id, id, id, id });
     }
 
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
@@ -458,9 +506,10 @@ const Emitter = struct {
             .value => |value| try self.emitValueToAX(function_name, value),
             .add => |add| {
                 self.uses_math_tmp = true;
-                try self.emitValueToAX(function_name, add.lhs);
-                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
-                try self.emitValueToAX(function_name, add.rhs);
+                try self.emitExprToAX(function_name, add.lhs.*);
+                try w.writeAll("    pha\n    txa\n    pha\n");
+                try self.emitExprToAX(function_name, add.rhs.*);
+                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    clc
                     \\    adc zig64_math_tmp
@@ -474,9 +523,10 @@ const Emitter = struct {
             },
             .sub => |sub| {
                 self.uses_math_tmp = true;
-                try self.emitValueToAX(function_name, sub.rhs);
-                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
-                try self.emitValueToAX(function_name, sub.lhs);
+                try self.emitExprToAX(function_name, sub.lhs.*);
+                try w.writeAll("    pha\n    txa\n    pha\n");
+                try self.emitExprToAX(function_name, sub.rhs.*);
+                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    sec
                     \\    sbc zig64_math_tmp
@@ -490,6 +540,30 @@ const Emitter = struct {
             },
             .eq => |eq| {
                 try self.emitExprToA(function_name, .{ .eq = eq });
+                try w.writeAll("    ldx #0\n");
+            },
+            .ne => |ne| {
+                try self.emitExprToA(function_name, .{ .ne = ne });
+                try w.writeAll("    ldx #0\n");
+            },
+            .lt => |lt| {
+                try self.emitExprToA(function_name, .{ .lt = lt });
+                try w.writeAll("    ldx #0\n");
+            },
+            .lte => |lte| {
+                try self.emitExprToA(function_name, .{ .lte = lte });
+                try w.writeAll("    ldx #0\n");
+            },
+            .gt => |gt| {
+                try self.emitExprToA(function_name, .{ .gt = gt });
+                try w.writeAll("    ldx #0\n");
+            },
+            .gte => |gte| {
+                try self.emitExprToA(function_name, .{ .gte = gte });
+                try w.writeAll("    ldx #0\n");
+            },
+            .not => |child| {
+                try self.emitExprToA(function_name, .{ .not = child });
                 try w.writeAll("    ldx #0\n");
             },
             .call => |call| try self.emitCall(function_name, call),
@@ -557,6 +631,85 @@ const Emitter = struct {
             },
             .field => |field| try w.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
         }
+    }
+
+    fn emitWordCompare(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        self.uses_math_tmp = true;
+        try self.emitExprToAX(function_name, binary.lhs.*);
+        try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
+        try self.emitExprToAX(function_name, binary.rhs.*);
+        try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        const id = self.nextLabel();
+        try self.out.writer.print(
+            "    cpx zig64_math_tmp+1\n    bne cmp_word_{d}_done\n    cmp zig64_math_tmp\ncmp_word_{d}_done:\n",
+            .{ id, id },
+        );
+    }
+
+    fn comparisonNeedsWord(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !bool {
+        return try self.exprNeedsWord(function_name, binary.lhs.*) or try self.exprNeedsWord(function_name, binary.rhs.*);
+    }
+
+    fn exprNeedsWord(self: *Emitter, function_name: []const u8, expr: ast.Expr) !bool {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int => |n| n > 255,
+                else => isWordType(try self.valueType(function_name, value)),
+            },
+            .add, .sub => true,
+            .call => |call| isWordType((try self.functionForCall(call)).return_type),
+            .eq, .ne, .lt, .lte, .gt, .gte, .not => false,
+        };
+    }
+
+    fn validateComparison(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
+        const lhs_ty = try self.exprType(function_name, binary.lhs.*);
+        const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+        switch (op) {
+            .eq, .ne => {},
+            .lt, .lte, .gt, .gte => {
+                if (isBoolType(lhs_ty) or isBoolType(rhs_ty)) return error.UnsupportedBoolOrderedComparison;
+                if (isSignedType(lhs_ty) or isSignedType(rhs_ty)) return error.UnsupportedSignedOrderedComparison;
+            },
+        }
+    }
+
+    fn expectBoolExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
+    }
+
+    fn exprType(self: *Emitter, function_name: []const u8, expr: ast.Expr) !ast.Type {
+        return switch (expr) {
+            .value => |value| try self.valueType(function_name, value),
+            .add, .sub => |binary| blk: {
+                const lhs_ty = try self.exprType(function_name, binary.lhs.*);
+                const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+                if (isWordType(lhs_ty)) break :blk lhs_ty;
+                if (isWordType(rhs_ty)) break :blk rhs_ty;
+                break :blk .u8;
+            },
+            .eq, .ne, .lt, .lte, .gt, .gte, .not => .bool,
+            .call => |call| (try self.functionForCall(call)).return_type,
+        };
+    }
+
+    fn valueType(self: *Emitter, function_name: []const u8, value: ast.Value) !ast.Type {
+        return switch (value) {
+            .int => |n| if (n > 255) ast.Type.u16 else ast.Type.u8,
+            .bool => .bool,
+            .char => .u8,
+            .ident => |ident| blk: {
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                break :blk findVariableType(function, ident) orelse return error.UnknownVariable;
+            },
+            .field => .u8,
+        };
+    }
+
+    fn functionForCall(self: *Emitter, call: ast.CallExpr) !ast.Function {
+        const target_label = try self.labelForTarget(call.target);
+        defer self.allocator.free(target_label);
+        return self.findFunction(target_label) orelse error.UnknownFunction;
     }
 
     fn emitCmp(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
@@ -1258,10 +1411,10 @@ const Emitter = struct {
                         try self.out.writer.print("{s}_{s}_{s}:\n    .byte 0\n", .{ function_name, struct_var.name, field.name });
                     }
                 },
-                .while_less => |while_less| try self.emitVarSlotsFor(function_name, while_less.body),
-                .if_eq => |if_eq| {
-                    try self.emitVarSlotsFor(function_name, if_eq.then_body);
-                    try self.emitVarSlotsFor(function_name, if_eq.else_body);
+                .while_stmt => |while_stmt| try self.emitVarSlotsFor(function_name, while_stmt.body),
+                .if_stmt => |if_stmt| {
+                    try self.emitVarSlotsFor(function_name, if_stmt.then_body);
+                    try self.emitVarSlotsFor(function_name, if_stmt.else_body);
                 },
                 else => {},
             }
@@ -1308,10 +1461,10 @@ const Emitter = struct {
                 .string_var => |decl| if (std.mem.eql(u8, decl.name, name)) {
                     return .{ .function_name = function_name, .name = decl.name, .capacity = decl.capacity };
                 },
-                .while_less => |while_less| if (findStringBufferInStmts(function_name, while_less.body, name)) |buffer| return buffer,
-                .if_eq => |if_eq| {
-                    if (findStringBufferInStmts(function_name, if_eq.then_body, name)) |buffer| return buffer;
-                    if (findStringBufferInStmts(function_name, if_eq.else_body, name)) |buffer| return buffer;
+                .while_stmt => |while_stmt| if (findStringBufferInStmts(function_name, while_stmt.body, name)) |buffer| return buffer,
+                .if_stmt => |if_stmt| {
+                    if (findStringBufferInStmts(function_name, if_stmt.then_body, name)) |buffer| return buffer;
+                    if (findStringBufferInStmts(function_name, if_stmt.else_body, name)) |buffer| return buffer;
                 },
                 else => {},
             }
@@ -1330,6 +1483,12 @@ const Emitter = struct {
     fn nextLabel(self: *Emitter) usize {
         const id = self.label_id;
         self.label_id += 1;
+        return id;
+    }
+
+    fn nextControlLabel(self: *Emitter) usize {
+        const id = self.control_label_id;
+        self.control_label_id += 1;
         return id;
     }
 
