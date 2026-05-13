@@ -347,7 +347,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedPointerType => .{
             "unsupported pointer type",
-            "Zag64 pointer v1 supports *T and *volatile T for scalar or enum storage only",
+            "Zag64 pointer v1 supports *T, *volatile T, [*]T, and [*]volatile T for scalar or enum storage only",
         },
         error.UnsupportedPointerTarget => .{
             "unsupported pointer target",
@@ -620,6 +620,20 @@ const Parser = struct {
             } };
         }
         if (self.eat(.l_bracket)) {
+            if (self.eat(.star)) {
+                try self.expect(.r_bracket);
+                var is_volatile = false;
+                if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "volatile")) {
+                    self.index += 1;
+                    is_volatile = true;
+                }
+                if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "const")) return error.UnsupportedPointerType;
+                return .{ .pointer = .{
+                    .child = try self.parsePointerChildType(),
+                    .is_volatile = is_volatile,
+                    .is_many = true,
+                } };
+            }
             const len = try self.parseU16();
             if (self.eat(.colon)) return error.UnsupportedArrayType;
             try self.expect(.r_bracket);
@@ -2530,6 +2544,43 @@ test "parser lowers scalar switch statements and expressions" {
             else => return error.TestExpectedSwitchExpr,
         },
         else => return error.TestExpectedLocalDecl,
+    }
+}
+
+test "parser lowers many-item pointer types and indexed access" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\fn peek(ptr: [*]volatile u8, index: u8) u8 {
+        \\    return ptr[index];
+        \\}
+        \\export fn main() void {
+        \\    const screen: [*]volatile u8 = @ptrFromInt(0x0400);
+        \\    screen[1] = 7;
+        \\    test6502.expectEqualU8(1, 7, peek(screen, 1));
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const peek_fn = parsed.program.findFunction("peek").?;
+    switch (peek_fn.params[0].ty) {
+        .pointer => |ptr| {
+            try std.testing.expect(ptr.is_many);
+            try std.testing.expect(ptr.is_volatile);
+            try std.testing.expectEqual(ast.PointerChildType{ .scalar = .u8 }, ptr.child);
+        },
+        else => return error.TestExpectedPointer,
+    }
+    switch (peek_fn.body[0]) {
+        .return_expr => |expr| switch (expr) {
+            .array_index => |index| try std.testing.expectEqualStrings("ptr", index.name),
+            else => return error.TestExpectedArrayIndex,
+        },
+        else => return error.TestExpectedReturn,
+    }
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[1]) {
+        .array_assign => |assign| try std.testing.expectEqualStrings("screen", assign.name),
+        else => return error.TestExpectedArrayAssign,
     }
 }
 

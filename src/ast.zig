@@ -87,6 +87,7 @@ pub const Type = union(enum) {
 pub const PointerType = struct {
     child: PointerChildType,
     is_volatile: bool = false,
+    is_many: bool = false,
 };
 
 pub const PointerChildType = union(enum) {

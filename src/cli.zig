@@ -586,6 +586,9 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/17_for_array_loop.zag64", .expected = &.{ "for_0_top", "for_1_top", "zag64_arr_lookup_table", "consolePutHexByte" } },
         .{ .path = "examples/small/18_switch_dispatch.zag64", .expected = &.{ "switch_0_case", "switch_expr_", "zag64_switch_value", "consolePutHexByte" } },
         .{ .path = "examples/small/19_enum_struct_game.zag64", .expected = &.{ "main_game_board_cells", "main_game_history", "keyboardWaitPetscii", "switch_" } },
+        .{ .path = "examples/small/20_struct_value_helpers.zag64", .expected = &.{ "newGame", "boardScore", "main_snapshot_board_cells", "consolePutHexByte" } },
+        .{ .path = "examples/small/21_pointer_mmio.zag64", .expected = &.{ "zag64_ptr_tmp", "sta (zag64_ptr_tmp),y", "main_local_ptr", "consolePutHexByte" } },
+        .{ .path = "examples/small/22_pointer_indexing.zag64", .expected = &.{ "zag64_arr_message", "sta (zag64_ptr_tmp),y", "main_value_ptr", "for_0_top" } },
     };
 
     for (cases) |case| {

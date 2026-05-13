@@ -49,6 +49,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/19_enum_struct_game.zag64", .contains = &.{ "ENUM STRUCT GAME", "CELLS 01 02 01", "HIST 00 04 08", "GAME OK" }, .keyboard = &.{ '1', 0, '5', 0, '9', 0 }, .border = 5 },
     .{ .path = "examples/small/20_struct_value_helpers.zag64", .contains = &.{ "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK" }, .border = 5 },
     .{ .path = "examples/small/21_pointer_mmio.zag64", .contains = &.{ "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK" }, .border = 5 },
+    .{ .path = "examples/small/22_pointer_indexing.zag64", .contains = &.{ "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

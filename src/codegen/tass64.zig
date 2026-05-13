@@ -950,6 +950,31 @@ const Emitter = struct {
         return ty;
     }
 
+    fn maybeManyPointerIndexChildType(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr) !?ast.Type {
+        if (try self.findBinding(function_name, name)) |binding| {
+            if (binding.ty == .pointer) {
+                if (!binding.ty.pointer.is_many) return error.UnsupportedPointerTarget;
+                const child_ty = try self.validatePointerChildType(binding.ty.pointer.child);
+                try self.validatePointerIndexExpr(function_name, index);
+                return child_ty;
+            }
+        }
+        return null;
+    }
+
+    fn expectManyPointerIndex(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr) !struct { ptr_ty: ast.Type, child_ty: ast.Type } {
+        const binding = try self.expectBinding(function_name, name);
+        if (binding.ty != .pointer or !binding.ty.pointer.is_many) return error.UnsupportedPointerTarget;
+        const child_ty = try self.validatePointerChildType(binding.ty.pointer.child);
+        try self.validatePointerIndexExpr(function_name, index);
+        return .{ .ptr_ty = binding.ty, .child_ty = child_ty };
+    }
+
+    fn validatePointerIndexExpr(self: *Emitter, function_name: []const u8, index: ast.Expr) !void {
+        const index_ty = try self.exprType(function_name, index);
+        if (!isNumericScalarType(index_ty) or isBoolType(index_ty) or isSignedType(index_ty)) return error.UnsupportedArrayIndex;
+    }
+
     fn enumTagValue(self: *Emitter, enum_name: []const u8, tag_name: []const u8) !u8 {
         const decl = self.program.findEnum(enum_name) orelse return error.UnsupportedEnumLiteral;
         for (decl.tags) |tag| {
@@ -1124,6 +1149,10 @@ const Emitter = struct {
     }
 
     fn emitArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
+            try self.emitStorePointerIndexElement(function_name, assign, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1158,6 +1187,35 @@ const Emitter = struct {
     }
 
     fn emitArrayMathAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: MathOp) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
+            try self.validatePointerElementValue(function_name, elem_ty, assign.value);
+            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+            defer {
+                ast.freeExpr(self.allocator, lhs.index.*);
+                self.allocator.destroy(lhs.index);
+            }
+            const value_node = try self.allocator.create(ast.Expr);
+            value_node.* = try self.cloneExpr(assign.value);
+            defer {
+                ast.freeExpr(self.allocator, value_node.*);
+                self.allocator.destroy(value_node);
+            }
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = .{ .array_index = lhs };
+            defer self.allocator.destroy(lhs_node);
+            const combined = switch (op) {
+                .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
+                .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
+            };
+            if (isWordType(elem_ty)) {
+                try self.emitExprToAX(function_name, combined);
+            } else {
+                try self.emitExprToA(function_name, combined);
+            }
+            lhs_node.* = .{ .value = .{ .int = 0 } };
+            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1192,6 +1250,17 @@ const Emitter = struct {
     }
 
     fn emitArrayMulAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
+            try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
+            var index_copy = assign.index;
+            try self.emitPointerIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
+            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.emitExprToAX(function_name, assign.value);
+            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            self.uses_multiply = true;
+            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1207,6 +1276,36 @@ const Emitter = struct {
     }
 
     fn emitArrayBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: BitwiseOp) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
+            try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
+            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+            defer {
+                ast.freeExpr(self.allocator, lhs.index.*);
+                self.allocator.destroy(lhs.index);
+            }
+            const value_node = try self.allocator.create(ast.Expr);
+            value_node.* = try self.cloneExpr(assign.value);
+            defer {
+                ast.freeExpr(self.allocator, value_node.*);
+                self.allocator.destroy(value_node);
+            }
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = .{ .array_index = lhs };
+            defer self.allocator.destroy(lhs_node);
+            const combined = switch (op) {
+                .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
+                .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
+                .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
+            };
+            if (isWordType(elem_ty)) {
+                try self.emitExprToAX(function_name, combined);
+            } else {
+                try self.emitExprToA(function_name, combined);
+            }
+            lhs_node.* = .{ .value = .{ .int = 0 } };
+            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1242,6 +1341,17 @@ const Emitter = struct {
     }
 
     fn emitArrayShiftAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: ShiftOp) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
+            try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
+            self.uses_shift = true;
+            try self.emitExprToA(function_name, assign.value);
+            try self.out.writer.writeAll("    sta zag64_shift_count\n");
+            var index_copy = assign.index;
+            try self.emitPointerIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
+            try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1257,13 +1367,25 @@ const Emitter = struct {
     }
 
     fn emitArrayIndexToAOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
-        const array_ref = try self.resolveArray(function_name, index.name);
+        const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
+            error.UnknownVariable => {
+                try self.emitPointerIndexToA(function_name, index);
+                return;
+            },
+            else => return err,
+        };
         defer array_ref.deinit(self.allocator);
         try self.emitArrayIndexToA(function_name, array_ref, index.index.*);
     }
 
     fn emitArrayIndexToAXOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
-        const array_ref = try self.resolveArray(function_name, index.name);
+        const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
+            error.UnknownVariable => {
+                try self.emitPointerIndexToAX(function_name, index);
+                return;
+            },
+            else => return err,
+        };
         defer array_ref.deinit(self.allocator);
         try self.emitArrayIndexToAX(function_name, array_ref, index.index.*);
     }
@@ -1839,6 +1961,65 @@ const Emitter = struct {
         try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
     }
 
+    fn emitPointerIndexAddressToTmp(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr, ptr_ty: ast.Type, child_ty: ast.Type) !void {
+        self.uses_pointer = true;
+        try self.emitExprToAXExpected(function_name, .{ .value = .{ .ident = name } }, ptr_ty);
+        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n");
+        try self.emitExprToAX(function_name, index);
+        if (isWordType(child_ty)) {
+            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+        }
+        try self.out.writer.writeAll(
+            "    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n" ++
+                "    clc\n    lda zag64_ptr_tmp\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n" ++
+                "    lda zag64_ptr_tmp+1\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+        );
+    }
+
+    fn emitPointerIndexToA(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const resolved = try self.expectManyPointerIndex(function_name, index.name, index.index.*);
+        try self.emitPointerIndexAddressToTmp(function_name, index.name, index.index.*, resolved.ptr_ty, resolved.child_ty);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+    }
+
+    fn emitPointerIndexToAX(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const resolved = try self.expectManyPointerIndex(function_name, index.name, index.index.*);
+        if (!isWordType(resolved.child_ty)) {
+            try self.emitPointerIndexToA(function_name, index);
+            try self.out.writer.writeAll("    ldx #0\n");
+            return;
+        }
+        try self.emitPointerIndexAddressToTmp(function_name, index.name, index.index.*, resolved.ptr_ty, resolved.child_ty);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+    }
+
+    fn emitStorePointerIndexElement(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, elem_ty: ast.Type) !void {
+        try self.validatePointerElementValue(function_name, elem_ty, assign.value);
+        if (isWordType(elem_ty)) {
+            try self.emitExprToAXExpected(function_name, assign.value, elem_ty);
+        } else {
+            try self.emitExprToAExpected(function_name, assign.value, elem_ty);
+        }
+        try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+    }
+
+    fn emitStorePointerIndexElementFromResult(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr, elem_ty: ast.Type) !void {
+        const resolved = try self.expectManyPointerIndex(function_name, name, index);
+        if (!typesEqual(elem_ty, resolved.child_ty)) return error.UnsupportedPointerTarget;
+        if (isWordType(elem_ty)) {
+            self.uses_math_tmp = true;
+            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+        } else {
+            try self.out.writer.writeAll("    pha\n");
+        }
+        try self.emitPointerIndexAddressToTmp(function_name, name, index, resolved.ptr_ty, resolved.child_ty);
+        if (isWordType(elem_ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+        } else {
+            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+        }
+    }
+
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
@@ -2406,6 +2587,25 @@ const Emitter = struct {
         _ = try commonScalarBranchType(elem_ty, value_ty, error.UnsupportedArrayLiteral);
     }
 
+    fn validatePointerElementValue(self: *Emitter, function_name: []const u8, elem_ty: ast.Type, value: ast.Expr) !void {
+        if (self.isEnumType(elem_ty)) {
+            const value_ty = try self.exprTypeAllowContext(function_name, value, elem_ty);
+            if (!typesEqual(elem_ty, value_ty)) return error.UnsupportedPointerType;
+            return;
+        }
+        const value_ty = try self.exprType(function_name, value);
+        if (isBoolType(elem_ty)) {
+            if (!isBoolType(value_ty)) return error.UnsupportedPointerType;
+            return;
+        }
+        if (isSignedType(elem_ty)) {
+            if (isSignedType(value_ty) or exprIntLiteral(value) != null) return;
+            return error.UnsupportedPointerType;
+        }
+        if (isBoolType(value_ty) or isSignedType(value_ty)) return error.UnsupportedPointerType;
+        _ = try commonScalarBranchType(elem_ty, value_ty, error.UnsupportedPointerType);
+    }
+
     fn validateArrayIndexLiteral(self: *Emitter, array_ty: ast.ArrayType, index: ast.Expr) !void {
         _ = self;
         if (exprIntLiteral(index)) |literal| {
@@ -2480,7 +2680,13 @@ const Emitter = struct {
             },
             .struct_literal => return error.UnsupportedStruct,
             .array_index => |index| blk: {
-                const array_ref = try self.resolveArray(function_name, index.name);
+                const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
+                    error.UnknownVariable => {
+                        if (try self.maybeManyPointerIndexChildType(function_name, index.name, index.index.*)) |child_ty| break :blk child_ty;
+                        return err;
+                    },
+                    else => return err,
+                };
                 defer array_ref.deinit(self.allocator);
                 try self.validateArrayIndexLiteral(array_ref.ty, index.index.*);
                 break :blk arrayElemToType(array_ref.ty.elem);
@@ -2706,7 +2912,7 @@ const Emitter = struct {
                 else => false,
             },
             .pointer => |a_ptr| switch (b) {
-                .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
+                .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
                 else => false,
             },
             .custom => |a_name| switch (b) {
@@ -4225,6 +4431,31 @@ test "emits volatile pointer from integer for MMIO stores" {
     defer std.testing.allocator.free(asm_text);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+}
+
+test "emits many-item pointer indexing loads and stores" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    const bytes: [*]volatile u8 = @ptrFromInt(0x0400);
+        \\    const words: [*]u16 = @ptrFromInt(0x0800);
+        \\    bytes[2] = 7;
+        \\    words[1] = 0x1234;
+        \\    const b: u8 = bytes[2];
+        \\    const w: u16 = words[1];
+        \\    _ = b;
+        \\    _ = w;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_bytes") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_words") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta zag64_ptr_value") != null);
 }
 
 test "emits functions with params returns bools and struct fields" {

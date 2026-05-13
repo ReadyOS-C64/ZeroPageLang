@@ -160,7 +160,8 @@ Consequences:
 - Keep address-of narrow and obvious. `&local_scalar` and `&array[literal]` are stable fixed-storage addresses; `&const`, runtime-index address-of, and temporary address-of should remain rejected.
 - `@ptrFromInt` should require an explicit pointer destination type so MMIO intent is visible in source. Inferred integer-to-pointer casts are too easy to misread.
 - `*volatile T` means each source dereference emits a real load/store. It is useful for VIC/CIA/KERNAL-facing MMIO, but it is not a substitute for a richer memory model, alias analysis, or runtime safety.
-- Prefer `@intFromPtr` for observability and tests. Do not add pointer comparison or arithmetic until many-item pointers/indexing have a deliberate design.
+- `[*]T` and `[*]volatile T` are unchecked fixed-address indexing tools. They are for C64 screen/color/MMIO tables and explicit pointer-backed buffers, not slices, array decay, provenance, or lifetime semantics.
+- Prefer `@intFromPtr` for observability and tests. Do not add pointer comparison or arithmetic until there is a deliberate semantic model beyond indexed fixed-address access.
 - Be careful choosing MMIO readback proofs. Host hooks may model simple register reads as RAM-like for test convenience, while real C64/VICE register read semantics can differ by chip/register. For VICE-visible examples, prove volatile reads through known readable memory such as screen RAM unless the specific hardware register's read behavior is part of the contract being tested.
 
 ## For Loops Follow The Storage Model
