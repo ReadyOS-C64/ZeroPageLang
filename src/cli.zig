@@ -217,6 +217,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported if expression branch types; scalar if expressions require compatible bool or numeric branches\n",
             .{path},
         ),
+        error.UnsupportedBlockExpressionMissingBreak => try stderr.print(
+            "{s}: error: unsupported block expression; scalar block expressions require a matching break value\n",
+            .{path},
+        ),
+        error.UnsupportedBlockExpressionBreak => try stderr.print(
+            "{s}: error: unsupported block expression break; labeled break values must target an active scalar block expression\n",
+            .{path},
+        ),
+        error.UnsupportedBlockExpressionResult => try stderr.print(
+            "{s}: error: unsupported block expression result types; scalar block breaks require compatible bool or numeric values\n",
+            .{path},
+        ),
         error.ImmutableLocalMutation => try stderr.print(
             "{s}: error: immutable local binding cannot be assigned; use var for mutable storage\n",
             .{path},

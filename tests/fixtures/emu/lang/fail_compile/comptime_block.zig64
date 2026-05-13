@@ -2,7 +2,8 @@
 const test6502 = @import("test6502");
 
 export fn main() void {
-    test6502.expectEqualBool(1, true, true or blk: {
-        break :blk false;
-    });
+    comptime {
+        _ = 1;
+    }
+    test6502.pass();
 }

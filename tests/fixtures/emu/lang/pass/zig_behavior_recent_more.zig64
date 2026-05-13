@@ -1,0 +1,67 @@
+const test6502 = @import("test6502");
+
+fn chooseByte(ok: bool, a: u8, b: u8) u8 {
+    return if (ok) a else b;
+}
+
+fn chooseWord(ok: bool, a: u16, b: u16) u16 {
+    return if (ok) a else b;
+}
+
+fn chooseBool(a: u8, b: u8) bool {
+    return if (a == b) true else a < b;
+}
+
+fn wordFromNestedIf(value: u16) u16 {
+    return if (value == 0) 1 else if (value < 1024) value + 2 else value - 3;
+}
+
+fn ignoredByte() u8 {
+    test6502.hit(1);
+    return 7;
+}
+
+fn ignoredWord() u16 {
+    test6502.hit(2);
+    return 1024;
+}
+
+fn rhsSkipped() bool {
+    test6502.hit(3);
+    return true;
+}
+
+export fn main() void {
+    const cmp = chooseBool(3, 4);
+    const byte_a = chooseByte(cmp, 10, 1);
+    const byte_b = if (chooseBool(9, 9)) chooseByte(true, 20, 0) else 3;
+    test6502.expectEqualU8(1, 10, byte_a);
+    test6502.expectEqualU8(2, 20, byte_b);
+
+    var word = chooseWord(byte_a == 10 and byte_b == 20, 4096, 1);
+    test6502.expectEqualU16(3, 4096, word);
+    word = if (false or word == 4096) word + 512 else word - 1;
+    test6502.expectEqualU16(4, 4608, word);
+
+    const nested_zero = wordFromNestedIf(0);
+    const nested_mid = wordFromNestedIf(512);
+    const nested_high = wordFromNestedIf(2048);
+    test6502.expectEqualU16(5, 1, nested_zero);
+    test6502.expectEqualU16(6, 514, nested_mid);
+    test6502.expectEqualU16(7, 2045, nested_high);
+
+    ignoredByte();
+    ignoredWord();
+    test6502.expectHitCount(1, 1);
+    test6502.expectHitCount(2, 1);
+
+    const sc = true or rhsSkipped();
+    test6502.expectEqualBool(8, true, sc);
+    test6502.expectHitCount(3, 0);
+
+    const inferred = if (sc) chooseByte(true, 55, 0) else 4;
+    var assigned = inferred;
+    assigned += 5;
+    test6502.expectEqualU8(9, 60, assigned);
+    test6502.pass();
+}

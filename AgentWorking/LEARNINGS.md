@@ -81,7 +81,7 @@ Zig64 local `const` should feel like Zig source syntax, but under the current AB
 Consequences:
 
 - Enforce immutability at Zig64 lowering/codegen boundaries (`=`, `+=`, `-=`), even though the backing slot is ordinary memory.
-- Keep top-level scalar constants, block-expression constants, and local string/struct constants rejected until the compiler has a real semantic model for them.
+- Keep top-level scalar constants and local string/struct constants rejected until the compiler has a real semantic model for them.
 - Keep inline asm conservative: `@name` operands should refer to mutable byte locals or params until the asm layer can distinguish read-only operands from write targets.
 
 ## Scalar If Expressions Need Explicit Branch Rules
@@ -91,9 +91,20 @@ Expression-valued `if` is Zig-shaped and useful immediately after local `const`/
 - A bool condition is required, just like statement `if`/`while`.
 - Matching bool or matching signed branch types are accepted.
 - Unsigned byte/word scalar branches may widen to a word result, with `usize` preserved when either branch is `usize`.
-- Mixed signed/unsigned, strings, structs, block expressions, and payload-capture forms stay rejected until there is a richer semantic layer.
+- Mixed signed/unsigned, strings, structs, and payload-capture forms stay rejected until there is a richer semantic layer.
 
 This avoids silently inventing type coercions that would later fight real Zig behavior.
+
+## Block Expressions Are Still Static-Slot Code
+
+Zig64 scalar block expressions make source look much more like ordinary Zig, but they are not a full lexical-scope model yet. A block-local `var` or `const` is still emitted as a function-static slot under the current ABI.
+
+Consequences:
+
+- Use block expressions for scalar control flow and result selection, not for hiding storage lifetime or enabling shadowing.
+- Require explicit `break :label scalar_expr` results so codegen can route all result paths through internal labels.
+- Keep string/struct results, payload captures, standalone block scopes, and mixed signedness rejected until a semantic layer can model them deliberately.
+- Treat `_ = scalar_expr;` as scalar side-effect evaluation only; pointer, tuple, and string discards stay out of scope.
 
 ## Codegen Labels Have Two Audiences
 

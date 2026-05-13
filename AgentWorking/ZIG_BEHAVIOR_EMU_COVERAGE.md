@@ -11,11 +11,11 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 ## Covered
 
-- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, local `const`, inferred scalar locals, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, and `lang/pass/strings.zig64`.
+- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, local `const`, inferred scalar locals, scalar block expressions, scalar discard statements, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, `lang/pass/block_expressions.zig64`, `lang/pass/discard_statements.zig64`, and `lang/pass/strings.zig64`.
 - `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, short-circuit `and`/`or`, bare bool conditions, stored comparison results, nested bool-return calls, short-circuit precedence, and bool-valued `if` expressions are covered by `lang/pass/bool.zig64`, `lang/pass/bool_short_circuit.zig64`, `lang/pass/conditions.zig64`, `lang/pass/comparisons.zig64`, `lang/pass/scalar_if_expressions.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
 - `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/comparisons.zig64`.
-- `if.zig`: then branch, else branch, nested if, direct `else if`, branch returns, bare bool conditions, negated bool conditions, comparison conditions, bool-return calls as conditions, and scalar expression-valued `if` are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, `lang/pass/else_if_syntax.zig64`, and `lang/pass/scalar_if_expressions.zig64`.
-- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `while (true)`, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, and word comparison loop conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
+- `if.zig`: then branch, else branch, nested if, direct `else if`, branch returns, bare bool conditions, negated bool conditions, comparison conditions, bool-return calls as conditions, scalar expression-valued `if`, and block expressions inside `if` branches are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, `lang/pass/else_if_syntax.zig64`, `lang/pass/scalar_if_expressions.zig64`, and `lang/pass/block_expressions.zig64`.
+- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `while (true)`, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, word comparison loop conditions, and block expressions that break from inside loops are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, `lang/pass/conditions.zig64`, `lang/pass/zig_behavior_control_extra.zig64`, and `lang/pass/block_expressions.zig64`.
 - `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, caller-local isolation, local consts in helpers, inferred locals from calls, and calls inside scalar `if` expressions are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/expressions.zig64`, `lang/pass/local_consts.zig64`, `lang/pass/inferred_locals.zig64`, `lang/pass/scalar_if_expressions.zig64`, `lang/pass/zig_behavior_parity_extra.zig64`, and `lang/pass/zig_behavior_control_extra.zig64`.
 - `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64` and `lang/pass/struct_initializers.zig64`.
 - `import.zig`: local `.zig64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zig64` and `lang/pass/imports_extra.zig64`.
@@ -48,7 +48,6 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `logical_and.zig64`: non-bool `and` operand.
 - `logical_or.zig64`: non-bool `or` operand.
 - `logical_nested_non_bool.zig64`: nested non-bool operand inside boolean expression.
-- `logical_block_rhs.zig64`: unsupported block expression as logical RHS.
 - `multiply.zig64`: `*` arithmetic operator.
 - `unknown_function.zig64`: unknown function call.
 - `runtime_string_var.zig64`: runtime string variable shape.
@@ -70,15 +69,22 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `inferred_struct_const.zig64`: inferred local `const` struct value.
 - `inferred_oversized_integer.zig64`: inferred integer wider than `u16`.
 - `top_level_scalar_const_reference.zig64`: top-level scalar constants remain unsupported.
-- `inferred_block_expr.zig64`: inferred local from block expression.
 - `standalone_block_scope.zig64`: standalone nested block scope.
 - `if_expression_bool_numeric_branches.zig64`: scalar `if` expression with incompatible bool/numeric branch values.
 - `if_expression_signed_unsigned_branches.zig64`: scalar `if` expression with mixed signed/unsigned branch values.
 - `if_expression_non_bool_condition.zig64`: scalar `if` expression with a non-bool condition.
 - `if_expression_string_branch.zig64`: string-valued `if` expression.
 - `if_expression_struct_branch.zig64`: struct-valued `if` expression.
-- `if_expression_block_branch.zig64`: block-valued branch expression.
 - `if_expression_payload_capture.zig64`: optional/error payload-capture `if` form.
+- `block_expression_missing_break.zig64`: block expression with no matching break value.
+- `block_expression_wrong_label.zig64`: labeled break value that targets no active block expression.
+- `block_expression_bool_numeric_result.zig64`: block expression with incompatible bool/numeric result values.
+- `block_expression_signed_unsigned_result.zig64`: block expression with mixed signed/unsigned result values.
+- `block_expression_string_result.zig64`: string-valued block expression.
+- `block_expression_struct_result.zig64`: struct-valued block expression.
+- `discard_pointer.zig64`, `discard_tuple.zig64`, and `discard_string.zig64`: non-scalar discard statements.
+- `comptime_block.zig64`: comptime block.
+- `undefined_local.zig64`: `undefined` scalar local.
 - `labeled_loop.zig64`: labeled loop and labeled break.
 - `while_continue_expression.zig64`: `while (...) : (...)` continue expression.
 - `void_parameter.zig64`: void value/parameter call shape.

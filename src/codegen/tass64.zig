@@ -12,6 +12,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
+    defer emitter.block_stack.deinit(allocator);
     defer emitter.deinitTestHooks();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
@@ -20,6 +21,12 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
 const LoopLabels = struct {
     top: usize,
     done: usize,
+};
+
+const BlockExprLabels = struct {
+    label: []const u8,
+    id: usize,
+    result_ty: ast.Type,
 };
 
 const StringBufferRef = struct {
@@ -57,6 +64,7 @@ const Emitter = struct {
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
+    block_stack: std.ArrayList(BlockExprLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
     test_hook_order: std.ArrayList([]const u8) = .empty,
 
@@ -179,6 +187,14 @@ const Emitter = struct {
                 try self.emitCall(function_name, call);
                 try w.writeAll("    ; discard return value\n");
             },
+            .discard => |expr| {
+                if (try self.exprNeedsWord(function_name, expr)) {
+                    try self.emitExprToAX(function_name, expr);
+                } else {
+                    try self.emitExprToA(function_name, expr);
+                }
+                try w.writeAll("    ; discard expression value\n");
+            },
             .return_expr => |expr| {
                 const function = self.findFunction(function_name) orelse return error.UnknownFunction;
                 if (isWordType(function.return_type)) {
@@ -192,6 +208,7 @@ const Emitter = struct {
                 const loop = self.currentLoop() orelse return error.BreakOutsideLoop;
                 try w.print("    jmp while_{d}_done\n", .{loop.done});
             },
+            .break_expr => |break_expr| try self.emitBlockBreakExpr(function_name, break_expr),
             .continue_stmt => {
                 const loop = self.currentLoop() orelse return error.ContinueOutsideLoop;
                 try w.print("    jmp while_{d}_top\n", .{loop.top});
@@ -402,20 +419,93 @@ const Emitter = struct {
     fn findBindingInStmts(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt, name: []const u8) anyerror!?Binding {
         for (statements) |stmt| {
             switch (stmt) {
-                .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return .{
-                    .ty = try self.localDeclType(function_name, decl),
-                    .mutable = decl.mutable,
-                    .inline_asm_allowed = decl.mutable,
+                .var_decl => |decl| {
+                    if (std.mem.eql(u8, decl.name, name)) return .{
+                        .ty = try self.localDeclType(function_name, decl),
+                        .mutable = decl.mutable,
+                        .inline_asm_allowed = decl.mutable,
+                    };
+                    if (try self.findBindingInExpr(function_name, decl.init, name)) |binding| return binding;
                 },
-                .while_stmt => |while_stmt| if (try self.findBindingInStmts(function_name, while_stmt.body, name)) |binding| return binding,
+                .assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .discard => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
+                .while_stmt => |while_stmt| {
+                    if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
+                    if (try self.findBindingInStmts(function_name, while_stmt.body, name)) |binding| return binding;
+                },
                 .if_stmt => |if_stmt| {
+                    if (try self.findBindingInExpr(function_name, if_stmt.condition, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, if_stmt.then_body, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, if_stmt.else_body, name)) |binding| return binding;
+                },
+                .call => |call| for (call.args) |arg| {
+                    if (try self.findBindingInExpr(function_name, arg, name)) |binding| return binding;
+                },
+                .return_expr => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
+                .break_expr => |break_expr| if (try self.findBindingInExpr(function_name, break_expr.value, name)) |binding| return binding,
+                .test6502 => |call| if (try self.findBindingInTest6502Call(function_name, call, name)) |binding| return binding,
+                .builtin => |builtin| if (try self.findBindingInBuiltin(function_name, builtin, name)) |binding| return binding,
+                .field_assign => |field| if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding,
+                .struct_var => |struct_var| for (struct_var.fields) |field| {
+                    if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding;
                 },
                 else => {},
             }
         }
         return null;
+    }
+
+    fn findBindingInExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr, name: []const u8) anyerror!?Binding {
+        return switch (expr) {
+            .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
+                if (try self.findBindingInExpr(function_name, binary.lhs.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, binary.rhs.*, name)) |binding| break :blk binding;
+                break :blk null;
+            },
+            .not => |child| try self.findBindingInExpr(function_name, child.*, name),
+            .if_expr => |if_expr| blk: {
+                if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, if_expr.then_expr.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, if_expr.else_expr.*, name)) |binding| break :blk binding;
+                break :blk null;
+            },
+            .block_expr => |block_expr| try self.findBindingInStmts(function_name, block_expr.body, name),
+            .call => |call| blk: {
+                for (call.args) |arg| {
+                    if (try self.findBindingInExpr(function_name, arg, name)) |binding| break :blk binding;
+                }
+                break :blk null;
+            },
+            .value => null,
+        };
+    }
+
+    fn findBindingInTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call, name: []const u8) anyerror!?Binding {
+        return switch (call) {
+            .expect_equal_u8 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_equal_i8 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_equal_bool => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_equal_u16 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            else => null,
+        };
+    }
+
+    fn findBindingInBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall, name: []const u8) anyerror!?Binding {
+        return switch (builtin) {
+            .put_at => |put| try self.findBindingInExpr(function_name, put.ch, name),
+            .hex_at => |hex| try self.findBindingInExpr(function_name, hex.value, name),
+            .hex16_at => |hex| try self.findBindingInExpr(function_name, hex.value, name),
+            .console_print => |print| blk: {
+                for (print.args) |arg| switch (arg) {
+                    .value => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| break :blk binding,
+                    .string => {},
+                };
+                break :blk null;
+            },
+            .sleep_ticks => |sleep| try self.findBindingInExpr(function_name, sleep.ticks, name),
+            .sleep_frames => |sleep| try self.findBindingInExpr(function_name, sleep.ticks, name),
+            else => null,
+        };
     }
 
     fn localDeclType(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) anyerror!ast.Type {
@@ -482,6 +572,7 @@ const Emitter = struct {
                 try w.print("    lda #1\n    jmp bool_not_{d}_done\nbool_not_{d}_false:\n    lda #0\nbool_not_{d}_done:\n", .{ id, id, id });
             },
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
+            .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
         }
     }
@@ -560,6 +651,15 @@ const Emitter = struct {
         try w.print("if_expr_{d}_done:\n", .{id});
     }
 
+    fn emitBlockExprToA(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr) anyerror!void {
+        const result_ty = try self.blockExprType(function_name, block_expr);
+        const id = self.nextLabel();
+        try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = result_ty });
+        defer _ = self.block_stack.pop();
+        try self.emitStmtList(function_name, block_expr.body);
+        try self.out.writer.print("block_expr_{d}_done:\n", .{id});
+    }
+
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
@@ -635,6 +735,7 @@ const Emitter = struct {
                 try w.writeAll("    ldx #0\n");
             },
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
+            .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
         }
     }
@@ -650,6 +751,26 @@ const Emitter = struct {
         try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
         try self.emitExprToAX(function_name, if_expr.else_expr.*);
         try w.print("if_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitBlockExprToAX(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr) anyerror!void {
+        const result_ty = try self.blockExprType(function_name, block_expr);
+        const id = self.nextLabel();
+        try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = result_ty });
+        defer _ = self.block_stack.pop();
+        try self.emitStmtList(function_name, block_expr.body);
+        try self.out.writer.print("block_expr_{d}_done:\n", .{id});
+        if (!isWordType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+    }
+
+    fn emitBlockBreakExpr(self: *Emitter, function_name: []const u8, break_expr: ast.BreakExpr) anyerror!void {
+        const block = self.currentBlockExpr(break_expr.label) orelse return error.UnsupportedBlockExpressionBreak;
+        if (isWordType(block.result_ty)) {
+            try self.emitExprToAX(function_name, break_expr.value);
+        } else {
+            try self.emitExprToA(function_name, break_expr.value);
+        }
+        try self.out.writer.print("    jmp block_expr_{d}_done\n", .{block.id});
     }
 
     fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
@@ -744,6 +865,7 @@ const Emitter = struct {
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
+            .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
         };
     }
 
@@ -775,6 +897,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
+            .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
             .call => |call| (try self.functionForCall(call)).return_type,
         };
     }
@@ -783,14 +906,41 @@ const Emitter = struct {
         try self.expectBoolExpr(function_name, if_expr.condition.*);
         const then_ty = try self.exprType(function_name, if_expr.then_expr.*);
         const else_ty = try self.exprType(function_name, if_expr.else_expr.*);
-        return commonIfBranchType(then_ty, else_ty);
+        return commonScalarBranchType(then_ty, else_ty, error.UnsupportedIfExpressionBranches);
     }
 
-    fn commonIfBranchType(then_ty: ast.Type, else_ty: ast.Type) !ast.Type {
+    fn blockExprType(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr) !ast.Type {
+        var result_ty: ?ast.Type = null;
+        try self.collectBlockBreakTypes(function_name, block_expr.body, block_expr.label, &result_ty);
+        return result_ty orelse error.UnsupportedBlockExpressionMissingBreak;
+    }
+
+    fn collectBlockBreakTypes(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt, label: []const u8, result_ty: *?ast.Type) anyerror!void {
+        for (statements) |stmt| {
+            switch (stmt) {
+                .break_expr => |break_expr| {
+                    if (!std.mem.eql(u8, break_expr.label, label)) continue;
+                    const next_ty = try self.exprType(function_name, break_expr.value);
+                    result_ty.* = if (result_ty.*) |existing|
+                        try commonScalarBranchType(existing, next_ty, error.UnsupportedBlockExpressionResult)
+                    else
+                        next_ty;
+                },
+                .while_stmt => |while_stmt| try self.collectBlockBreakTypes(function_name, while_stmt.body, label, result_ty),
+                .if_stmt => |if_stmt| {
+                    try self.collectBlockBreakTypes(function_name, if_stmt.then_body, label, result_ty);
+                    try self.collectBlockBreakTypes(function_name, if_stmt.else_body, label, result_ty);
+                },
+                else => {},
+            }
+        }
+    }
+
+    fn commonScalarBranchType(then_ty: ast.Type, else_ty: ast.Type, incompatible_err: anyerror) !ast.Type {
         if (typesEqual(then_ty, else_ty)) return then_ty;
-        if (isBoolType(then_ty) or isBoolType(else_ty)) return error.UnsupportedIfExpressionBranches;
-        if (isSignedType(then_ty) or isSignedType(else_ty)) return error.UnsupportedIfExpressionBranches;
-        if (!isNumericScalarType(then_ty) or !isNumericScalarType(else_ty)) return error.UnsupportedIfExpressionBranches;
+        if (isBoolType(then_ty) or isBoolType(else_ty)) return incompatible_err;
+        if (isSignedType(then_ty) or isSignedType(else_ty)) return incompatible_err;
+        if (!isNumericScalarType(then_ty) or !isNumericScalarType(else_ty)) return incompatible_err;
         if (isUsizeType(then_ty) or isUsizeType(else_ty)) return .usize;
         if (isWordType(then_ty) or isWordType(else_ty)) return .u16;
         return .u8;
@@ -1536,20 +1686,79 @@ const Emitter = struct {
     fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
         for (statements) |stmt| {
             switch (stmt) {
-                .var_decl => |decl| try self.emitSlot(function_name, decl.name, try self.localDeclType(function_name, decl)),
+                .var_decl => |decl| {
+                    try self.emitSlot(function_name, decl.name, try self.localDeclType(function_name, decl));
+                    try self.emitVarSlotsForExpr(function_name, decl.init);
+                },
                 .string_var => |decl| try self.emitStringSlot(function_name, decl),
+                .assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {
                         try self.out.writer.print("{s}_{s}_{s}:\n    .byte 0\n", .{ function_name, struct_var.name, field.name });
+                        try self.emitVarSlotsForExpr(function_name, field.value);
                     }
                 },
-                .while_stmt => |while_stmt| try self.emitVarSlotsFor(function_name, while_stmt.body),
+                .while_stmt => |while_stmt| {
+                    try self.emitVarSlotsForExpr(function_name, while_stmt.condition);
+                    try self.emitVarSlotsFor(function_name, while_stmt.body);
+                },
                 .if_stmt => |if_stmt| {
+                    try self.emitVarSlotsForExpr(function_name, if_stmt.condition);
                     try self.emitVarSlotsFor(function_name, if_stmt.then_body);
                     try self.emitVarSlotsFor(function_name, if_stmt.else_body);
                 },
+                .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
+                .return_expr => |expr| try self.emitVarSlotsForExpr(function_name, expr),
+                .break_expr => |break_expr| try self.emitVarSlotsForExpr(function_name, break_expr.value),
+                .test6502 => |call| try self.emitVarSlotsForTest6502Call(function_name, call),
+                .builtin => |builtin| try self.emitVarSlotsForBuiltin(function_name, builtin),
+                .field_assign => |field| try self.emitVarSlotsForExpr(function_name, field.value),
                 else => {},
             }
+        }
+    }
+
+    fn emitVarSlotsForExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
+        switch (expr) {
+            .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+                try self.emitVarSlotsForExpr(function_name, binary.lhs.*);
+                try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
+            },
+            .not => |child| try self.emitVarSlotsForExpr(function_name, child.*),
+            .if_expr => |if_expr| {
+                try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
+                try self.emitVarSlotsForExpr(function_name, if_expr.then_expr.*);
+                try self.emitVarSlotsForExpr(function_name, if_expr.else_expr.*);
+            },
+            .block_expr => |block_expr| try self.emitVarSlotsFor(function_name, block_expr.body),
+            .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
+            .value => {},
+        }
+    }
+
+    fn emitVarSlotsForTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) anyerror!void {
+        switch (call) {
+            .expect_equal_u8 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
+            .expect_equal_i8 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
+            .expect_equal_bool => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
+            .expect_equal_u16 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
+            else => {},
+        }
+    }
+
+    fn emitVarSlotsForBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) anyerror!void {
+        switch (builtin) {
+            .put_at => |put| try self.emitVarSlotsForExpr(function_name, put.ch),
+            .hex_at => |hex| try self.emitVarSlotsForExpr(function_name, hex.value),
+            .hex16_at => |hex| try self.emitVarSlotsForExpr(function_name, hex.value),
+            .console_print => |print| for (print.args) |arg| switch (arg) {
+                .value => |expr| try self.emitVarSlotsForExpr(function_name, expr),
+                .string => {},
+            },
+            .sleep_ticks => |sleep| try self.emitVarSlotsForExpr(function_name, sleep.ticks),
+            .sleep_frames => |sleep| try self.emitVarSlotsForExpr(function_name, sleep.ticks),
+            else => {},
         }
     }
 
@@ -1627,6 +1836,16 @@ const Emitter = struct {
     fn currentLoop(self: *Emitter) ?LoopLabels {
         if (self.loop_stack.items.len == 0) return null;
         return self.loop_stack.items[self.loop_stack.items.len - 1];
+    }
+
+    fn currentBlockExpr(self: *Emitter, label: []const u8) ?BlockExprLabels {
+        var index = self.block_stack.items.len;
+        while (index > 0) {
+            index -= 1;
+            const block = self.block_stack.items[index];
+            if (std.mem.eql(u8, block.label, label)) return block;
+        }
+        return null;
     }
 };
 

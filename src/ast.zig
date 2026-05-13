@@ -79,8 +79,10 @@ pub const Stmt = union(enum) {
     while_stmt: WhileStmt,
     if_stmt: IfStmt,
     call: CallExpr,
+    discard: Expr,
     return_expr: Expr,
     break_stmt,
+    break_expr: BreakExpr,
     continue_stmt,
     inline_asm: InlineAsm,
     test6502: Test6502Call,
@@ -242,6 +244,11 @@ pub const FieldPath = enum {
     c64_vic_border,
 };
 
+pub const BreakExpr = struct {
+    label: []const u8,
+    value: Expr,
+};
+
 pub const Expr = union(enum) {
     value: Value,
     add: BinaryExpr,
@@ -256,6 +263,7 @@ pub const Expr = union(enum) {
     bool_or: BinaryExpr,
     not: *Expr,
     if_expr: IfExpr,
+    block_expr: BlockExpr,
     call: CallExpr,
 };
 
@@ -268,6 +276,11 @@ pub const IfExpr = struct {
     condition: *Expr,
     then_expr: *Expr,
     else_expr: *Expr,
+};
+
+pub const BlockExpr = struct {
+    label: []const u8,
+    body: []Stmt,
 };
 
 pub const Value = union(enum) {
@@ -376,7 +389,9 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeStmtList(allocator, if_stmt.else_body);
         },
         .call => |call| freeCall(allocator, call),
+        .discard => |expr| freeExpr(allocator, expr),
         .return_expr => |expr| freeExpr(allocator, expr),
+        .break_expr => |break_expr| freeExpr(allocator, break_expr.value),
         .builtin => |builtin| switch (builtin) {
             .console_print => |print| {
                 for (print.args) |arg| freePrintArg(allocator, arg);
@@ -417,6 +432,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, if_expr.else_expr.*);
             allocator.destroy(if_expr.else_expr);
         },
+        .block_expr => |block_expr| freeStmtList(allocator, block_expr.body),
         else => {},
     }
 }

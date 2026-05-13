@@ -229,6 +229,7 @@ pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "u32")) return error.UnsupportedU32;
     if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
     if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
+    if (containsWord(source, "undefined")) return error.UnsupportedStatement;
     return null;
 }
 
@@ -447,6 +448,12 @@ const Parser = struct {
         if (self.peek(.keyword_if)) return try self.parseIf();
         if (self.peek(.keyword_return)) return try self.parseReturn();
         if (self.eat(.keyword_break)) {
+            if (self.eat(.colon)) {
+                const label = try self.expectIdent();
+                const value = try self.parseExpr();
+                try self.expect(.semicolon);
+                return .{ .break_expr = .{ .label = label, .value = value } };
+            }
             try self.expect(.semicolon);
             return .break_stmt;
         }
@@ -458,6 +465,12 @@ const Parser = struct {
         const first_token = try self.expectToken(.identifier);
         const first = self.text(first_token);
         if (self.eat(.equal)) {
+            if (std.mem.eql(u8, first, "_")) {
+                if (self.peek(.string_literal)) return error.UnsupportedStatement;
+                const value = try self.parseExpr();
+                try self.expect(.semicolon);
+                return .{ .discard = value };
+            }
             if (self.peek(.string_literal) or self.peekStringConcatStart()) {
                 const expr = try self.parseStringExpr();
                 try self.expect(.semicolon);
@@ -1002,6 +1015,9 @@ const Parser = struct {
         if (self.peek(.keyword_if)) {
             return try self.parseIfExpr();
         }
+        if (self.peek(.identifier) and self.peekNext(.colon) and self.peekAhead(2, .l_brace)) {
+            return try self.parseBlockExpr();
+        }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
             const target = try self.parseCallTarget();
             return .{ .call = try self.parseCallAfterTarget(target) };
@@ -1043,6 +1059,13 @@ const Parser = struct {
             .then_expr = then_node,
             .else_expr = else_node,
         } };
+    }
+
+    fn parseBlockExpr(self: *Parser) ParseError!ast.Expr {
+        const label = try self.expectIdent();
+        try self.expect(.colon);
+        const body = try self.parseBlock();
+        return .{ .block_expr = .{ .label = label, .body = body } };
     }
 
     fn comparisonOp(self: *Parser) ?Token.Tag {
