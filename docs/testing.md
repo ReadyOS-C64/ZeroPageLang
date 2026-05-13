@@ -33,6 +33,10 @@ Current small-demo coverage:
 - `examples/small/21_pointer_mmio.zag64`: scalar pointers, typed `@ptrFromInt`, volatile MMIO stores/loads, local address-of, dereference expressions, and direct screen-memory writes.
 - `examples/small/22_pointer_indexing.zag64`: many-item pointers, `[*]volatile u8` screen/color writes, pointer-indexed local buffers, table-driven `for`, and visible indexed output.
 
+Current sample-app coverage:
+
+- `sampleapps/ticzagtoe/ticzagtoe.zag64`: a playable TicZagToe app using cursor-key PETSCII input, flattened `Cell`/`Board`/`Game` state, move-history bitmasks, deterministic AI, direct screen/color RAM board rendering through `[*]volatile u8`, and inline asm border feedback.
+
 Fast host coverage:
 
 - `zig build test` lowers every small demo and checks for expected assembly features.
@@ -44,6 +48,7 @@ Host 6502/6510 emulation:
 - The runner starts at the `main` label, stops at `zag64_test_exit` or explicit `test6502` pass/fail hooks, and asserts screen RAM, border color, KERNAL output, and test hook observations.
 - Host hooks currently stub KERNAL `CHROUT` `$ffd2`, queued `GETIN` `$ffe4`, and `SETNAM` `$ffbd`, and provide deterministic reads for `$dc04` and `$d012` so sleep loops terminate.
 - Pure language fixtures live under `tests/fixtures/emu/lang/pass/` and use only `@import("test6502")`, not `c64`. They assert compiler-output behavior for scalar locals and assignment, local `const`, inferred scalar locals, boolean values, `!`, short-circuit `and`/`or`, byte and word expressions, unsigned multiplication, unsigned bitwise masks, unsigned shifts, scalar expression-valued `if`, scalar expression-valued `switch`, limited scalar block expressions, scalar discard statements, fixed-size scalar/enum arrays and indexed element mutation, scalar pointers, many-item pointer indexing, volatile MMIO reads/writes, fixed-array/range `for` loops, `u16`/`i16`/`usize` math, scalar and enum equality/inequality, unsigned ordered comparisons, function calls/parameters/returns, nested call expressions, local imports and namespace aliases, `if`/`else if`/`while`/`for`/`switch`/`break`/`continue`, helper returns, simple and nested flattened struct fields, exact-type flattened struct copies/params/returns, field-path array indexing, string literals and compile-time concat, Zig multiline-string comment-line skipping, and inline asm register/local behavior.
+- Larger pure integration fixtures may live in themed subfolders such as `tests/fixtures/emu/lang/pass/integration/`; the recursive runner discovers them automatically. `integration/ticzagtoe_core.zag64` exercises the TicZagToe rules without C64 UI code, including 2-player wins/draws, AI wins/draws, early dead-board draws, invalid moves, and move-history snapshots.
 - Compile-negative fixtures live under `tests/fixtures/emu/lang/fail_compile/` and must include a `// zag64-emu-error: ...` marker that matches the expected diagnostic substring.
 - Runtime-negative fixtures live under `tests/fixtures/emu/lang/fail_runtime/` and must fail through a `test6502` assertion or explicit fail hook.
 - C64-facing emulator smoke fixtures live under `tests/fixtures/emu/smoke/`; the runner also keeps the `examples/small/` host-emulated smoke checks.
@@ -66,10 +71,12 @@ Assembler-backed integration:
 - `zig build e2e` runs `scripts/verify_small_demos.sh --skip-build`.
 - The script compiles every small demo to a `.prg` through `zag64c` and 64tass.
 - `zag64c compile` verifies each PRG load address is `$0801`.
+- `scripts/verify_sampleapps.sh --skip-build` separately compiles app-scale samples under `sampleapps/` so they can grow beyond the small-demo suite.
 
 Optional VICE integration:
 
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 21. Demos 14 and 19 inject PETSCII key bytes through the VICE task harness.
+- `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
 - The PETSCII string VICE smoke asserts `STRING DEMO`, `HELLO, WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.

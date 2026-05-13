@@ -211,3 +211,9 @@ Keep doing the same after each language pass against Zig's own behavior tests. T
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.
 
 String interop follows that rule: `@name.data`, `#<@name.data`, `#>@name.data`, `#@const.len`, and `@buffer.len` are source contracts. Module string constants stay read-only; mutable string buffers expose raw data and length bytes because that is exactly the fixed storage model the C64 programmer is asking to touch.
+
+## Sample Apps Can Be Larger Than Examples
+
+Use `sampleapps/<name>/` for app-scale Zag64 programs that are meant to be played or driven end-to-end, and keep `examples/small/` focused on compact language/runtime demonstrations. Give each sample app its own verification path so app flows can use longer VICE automation without slowing or cluttering the small-demo loop.
+
+When a sample app has meaningful pure logic, mirror that logic in a `tests/fixtures/emu/lang/pass/integration/` fixture that imports only `test6502`. Zag64 cannot yet share arrays of structs, slices, or multi-file app modules ergonomically enough for a single reusable game-core module, so duplicating a one-file core between the playable app and pure fixture is an acceptable v1 tradeoff when the test fixture asserts the duplicated rules exhaustively.

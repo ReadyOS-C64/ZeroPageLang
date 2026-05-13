@@ -3,6 +3,7 @@ const std = @import("std");
 pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     if (std.mem.indexOf(u8, prg_path, "core_demo") != null) return emitCoreDemoPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "text_demo") != null) return emitTextDemoPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "ticzagtoe") != null) return emitTicZagToePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
     if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
     if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
@@ -61,6 +62,156 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
         \\        - label: border_register
         \\          start: 53280
         \\          end: 53280
+        \\
+    , .{prg_path});
+}
+
+fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_sample_ticzagtoe
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_ticzagtoe
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_ready
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "CURSORS MOVE"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_title
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "TICZAGTOE"
+        \\  - id: invalid_move
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [133, 32, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_invalid_move
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "INVALID MOVE"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_selected_x_block
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 1238
+        \\      end: 1238
+        \\      equals_hex: "A0"
+        \\  - id: play_2p_x_win
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [133, 32, 29, 32, 157, 17, 32, 157, 145, 32, 29, 145, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_2p_x_win
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "2P X WINS"
+        \\      wait_timeout_s: 10
+        \\  - id: play_2p_o_win
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [133, 32, 29, 32, 29, 32, 157, 17, 32, 157, 32, 29, 17, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_2p_o_win
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "2P O WINS"
+        \\      wait_timeout_s: 10
+        \\  - id: play_2p_draw
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [133, 32, 29, 32, 29, 32, 29, 17, 32, 29, 32, 157, 17, 32, 157, 145, 32, 17, 32, 157, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_2p_draw
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "2P DRAW"
+        \\      wait_timeout_s: 10
+        \\  - id: play_2p_dead_draw
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [133, 32, 29, 32, 29, 32, 29, 17, 32, 29, 32, 157, 17, 32, 29, 32, 29, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_2p_dead_draw
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "2P DEAD DRAW"
+        \\      wait_timeout_s: 10
+        \\  - id: play_ai_x_win
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [134, 32, 29, 145, 32, 157, 32, 157, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_ai_x_win
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "AI X WINS"
+        \\      wait_timeout_s: 10
+        \\  - id: play_ai_o_win
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [134, 32, 29, 32, 157, 17, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_ai_o_win
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "AI O WINS"
+        \\      wait_timeout_s: 10
+        \\  - id: play_ai_draw
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [134, 32, 157, 32, 157, 145, 32, 29, 32, 29, 145, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_ai_draw
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "AI DRAW"
+        \\      wait_timeout_s: 10
+        \\  - id: play_ai_dead_draw
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [134, 32, 29, 32, 157, 145, 32, 157, 145, 32]
+        \\      inter_key_delay_s: 0.10
+        \\  - id: wait_ai_dead_draw
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "AI DEAD DRAW"
+        \\      wait_timeout_s: 10
+        \\  - id: dump_board
+        \\    type: dump.memory_ranges
+        \\    params:
+        \\      ranges:
+        \\        - label: ticzagtoe_screen
+        \\          start: 1238
+        \\          end: 1648
+        \\        - label: ticzagtoe_color
+        \\          start: 55510
+        \\          end: 55920
         \\
     , .{prg_path});
 }
@@ -515,6 +666,26 @@ test "VICE text demo plan asserts visible text" {
     defer std.testing.allocator.free(yaml);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ZAG64 TEXT DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IF BRANCH OK") != null);
+}
+
+test "VICE TicZagToe sample plan drives UI scenarios" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/sampleapps/ticzagtoe.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_sample_ticzagtoe") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TICZAGTOE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [133, 32, 32]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "INVALID MOVE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "2P X WINS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "2P O WINS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "2P DRAW") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "2P DEAD DRAW") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "AI X WINS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "AI O WINS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "AI DRAW") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "AI DEAD DRAW") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"A0\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ticzagtoe_color") != null);
 }
 
 test "VICE core demo plan asserts module and bool output" {
