@@ -671,7 +671,16 @@ const Parser = struct {
         try self.expect(.r_paren);
         const then_body = try self.parseBlock();
         var else_body: []ast.Stmt = &.{};
-        if (self.eat(.keyword_else)) else_body = try self.parseBlock();
+        if (self.eat(.keyword_else)) {
+            if (self.peek(.keyword_if)) {
+                const nested_if = try self.parseIf();
+                errdefer ast.freeStmt(self.allocator, nested_if);
+                else_body = try self.allocator.alloc(ast.Stmt, 1);
+                else_body[0] = nested_if;
+            } else {
+                else_body = try self.parseBlock();
+            }
+        }
         return .{ .if_stmt = .{ .condition = condition, .then_body = then_body, .else_body = else_body } };
     }
 
