@@ -274,6 +274,30 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported for range; Zag64 range loops currently support 0..N with a byte-sized literal or fixed array .len\n",
             .{path},
         ),
+        error.UnsupportedSwitchType => try stderr.print(
+            "{s}: error: unsupported switch operand; scalar switch currently supports bool, u8, i8, u16, i16, and usize\n",
+            .{path},
+        ),
+        error.UnsupportedSwitchSelector => try stderr.print(
+            "{s}: error: unsupported switch selector; switch prongs require compatible scalar constants\n",
+            .{path},
+        ),
+        error.UnsupportedSwitchRange => try stderr.print(
+            "{s}: error: unsupported switch range; ranges are unsigned scalar constant ranges only\n",
+            .{path},
+        ),
+        error.UnsupportedSwitchMissingElse => try stderr.print(
+            "{s}: error: unsupported non-exhaustive switch; integer switches require else and bool switches require true/false or else\n",
+            .{path},
+        ),
+        error.UnsupportedSwitchDuplicateSelector => try stderr.print(
+            "{s}: error: unsupported duplicate switch selector; scalar switch prongs must not overlap\n",
+            .{path},
+        ),
+        error.UnsupportedSwitchResult => try stderr.print(
+            "{s}: error: unsupported switch expression result types; scalar switch expressions require compatible bool or numeric prong values\n",
+            .{path},
+        ),
         error.UnsupportedIfExpressionBranches => try stderr.print(
             "{s}: error: unsupported if expression branch types; scalar if expressions require compatible bool or numeric branches\n",
             .{path},
@@ -518,6 +542,8 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/14_keyboard_input.zag64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zag64_keyboard_key", "sta $d020" } },
         .{ .path = "examples/small/15_array_lookup.zag64", .expected = &.{ "zag64_arr_lookup_table", "main_values", "main_words", "consolePutHexByte" } },
         .{ .path = "examples/small/16_inline_asm_strings.zag64", .expected = &.{ "zag64_str_source", "sta main_msg_data,y", "sta main_msg_len", "cpy #14" } },
+        .{ .path = "examples/small/17_for_array_loop.zag64", .expected = &.{ "for_0_top", "for_1_top", "zag64_arr_lookup_table", "consolePutHexByte" } },
+        .{ .path = "examples/small/18_switch_dispatch.zag64", .expected = &.{ "switch_0_case", "switch_expr_", "zag64_switch_value", "consolePutHexByte" } },
     };
 
     for (cases) |case| {

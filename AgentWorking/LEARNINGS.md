@@ -161,6 +161,17 @@ Consequences:
 - Avoid reusing payload/index names in the same function until Zag64 has a true lexical-scope model or unique scoped storage mapping.
 - Keep `for_N` labels structural and separate from internal scratch labels, like `while_N` and `if_N`.
 
+## Switch Is Scalar Dispatch, Not Full Zig Switching
+
+Zag64 `switch` should be useful for byte tables, PETSCII commands, state machines, and small word dispatch, but v1 is deliberately scalar. It evaluates the operand once into compiler-owned static scratch storage and compares constant prongs in source order.
+
+Consequences:
+
+- Keep selectors compile-time and scalar: literals, chars, bools, C64 key/PETSCII constants, lists, and unsigned ranges.
+- Require `else` for integer switches until a richer exhaustiveness model exists; bool may cover both values directly.
+- Reject payload captures, enum/type/error/optional/union switches, switch loops, labeled switch control, signed ranges, non-scalar results, and peer-type cleverness until those semantics are explicitly designed.
+- Keep switch comparison/helper labels internal so adding switch lowering does not perturb structural `if_N`, `while_N`, or `for_N` anchors.
+
 ## Inline Asm Should Use Stable Symbolic Operands
 
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.

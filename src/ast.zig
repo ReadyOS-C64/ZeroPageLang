@@ -131,6 +131,7 @@ pub const Stmt = union(enum) {
     array_shr_assign: ArrayAssign,
     while_stmt: WhileStmt,
     for_stmt: ForStmt,
+    switch_stmt: SwitchStmt,
     if_stmt: IfStmt,
     call: CallExpr,
     discard: Expr,
@@ -314,6 +315,37 @@ pub const IfStmt = struct {
     else_body: []Stmt,
 };
 
+pub const SwitchStmt = struct {
+    operand: Expr,
+    prongs: []SwitchStmtProng,
+};
+
+pub const SwitchStmtProng = struct {
+    selectors: []SwitchSelector,
+    body: []Stmt,
+};
+
+pub const SwitchExpr = struct {
+    operand: *Expr,
+    prongs: []SwitchExprProng,
+};
+
+pub const SwitchExprProng = struct {
+    selectors: []SwitchSelector,
+    value: Expr,
+};
+
+pub const SwitchSelector = union(enum) {
+    scalar: Value,
+    range: SwitchRange,
+    else_prong,
+};
+
+pub const SwitchRange = struct {
+    first: Value,
+    last: Value,
+};
+
 pub const FieldAssign = struct {
     path: FieldPath,
     value: Expr,
@@ -351,6 +383,7 @@ pub const Expr = union(enum) {
     c64_read_petscii,
     c64_wait_petscii,
     if_expr: IfExpr,
+    switch_expr: SwitchExpr,
     block_expr: BlockExpr,
     call: CallExpr,
     array_literal: ArrayLiteral,
@@ -501,6 +534,14 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeStmtList(allocator, while_stmt.body);
         },
         .for_stmt => |for_stmt| freeStmtList(allocator, for_stmt.body),
+        .switch_stmt => |switch_stmt| {
+            freeExpr(allocator, switch_stmt.operand);
+            for (switch_stmt.prongs) |prong| {
+                if (prong.selectors.len != 0) allocator.free(prong.selectors);
+                freeStmtList(allocator, prong.body);
+            }
+            if (switch_stmt.prongs.len != 0) allocator.free(switch_stmt.prongs);
+        },
         .if_stmt => |if_stmt| {
             freeExpr(allocator, if_stmt.condition);
             freeStmtList(allocator, if_stmt.then_body);
@@ -549,6 +590,15 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             allocator.destroy(if_expr.then_expr);
             freeExpr(allocator, if_expr.else_expr.*);
             allocator.destroy(if_expr.else_expr);
+        },
+        .switch_expr => |switch_expr| {
+            freeExpr(allocator, switch_expr.operand.*);
+            allocator.destroy(switch_expr.operand);
+            for (switch_expr.prongs) |prong| {
+                if (prong.selectors.len != 0) allocator.free(prong.selectors);
+                freeExpr(allocator, prong.value);
+            }
+            if (switch_expr.prongs.len != 0) allocator.free(switch_expr.prongs);
         },
         .block_expr => |block_expr| freeStmtList(allocator, block_expr.body),
         .array_literal => |literal| {

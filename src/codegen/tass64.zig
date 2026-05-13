@@ -57,6 +57,11 @@ const ArrayRef = struct {
     }
 };
 
+const SwitchCoveredRange = struct {
+    first: u16,
+    last: u16,
+};
+
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
@@ -73,6 +78,7 @@ const Emitter = struct {
     uses_screen_tmp: bool = false,
     uses_multiply: bool = false,
     uses_shift: bool = false,
+    uses_switch: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -217,6 +223,7 @@ const Emitter = struct {
                 try w.print("    jmp while_{d}_top\nwhile_{d}_done:\n", .{ id, id });
             },
             .for_stmt => |for_stmt| try self.emitForStmt(function_name, for_stmt),
+            .switch_stmt => |switch_stmt| try self.emitSwitchStmt(function_name, switch_stmt),
             .if_stmt => |if_stmt| {
                 const id = self.nextControlLabel();
                 try self.expectBoolExpr(function_name, if_stmt.condition);
@@ -357,6 +364,42 @@ const Emitter = struct {
 
     fn forIndexLabel(self: *Emitter, function_name: []const u8, id: usize) ![]u8 {
         return try std.fmt.allocPrint(self.allocator, "{s}_for_{d}_index", .{ function_name, id });
+    }
+
+    fn emitSwitchStmt(self: *Emitter, function_name: []const u8, switch_stmt: ast.SwitchStmt) !void {
+        const id = self.nextLabel();
+        const operand_ty = try self.prepareSwitchOperand(function_name, switch_stmt.operand);
+        try self.validateSwitchProngs(function_name, operand_ty, switch_stmt.prongs, null);
+        const else_index = switchStmtElseIndex(switch_stmt.prongs);
+        for (switch_stmt.prongs, 0..) |prong, prong_index| {
+            if (prongHasElse(prong.selectors)) continue;
+            try self.emitSwitchSelectorTests("switch", operand_ty, prong.selectors, id, prong_index);
+        }
+        if (else_index) |index| {
+            try self.out.writer.print("    jmp switch_{d}_case_{d}\n", .{ id, index });
+        } else {
+            try self.out.writer.print("    jmp switch_{d}_done\n", .{id});
+        }
+        for (switch_stmt.prongs, 0..) |prong, prong_index| {
+            try self.out.writer.print("switch_{d}_case_{d}:\n", .{ id, prong_index });
+            try self.emitStmtList(function_name, prong.body);
+            try self.out.writer.print("    jmp switch_{d}_done\n", .{id});
+        }
+        try self.out.writer.print("switch_{d}_done:\n", .{id});
+    }
+
+    fn prepareSwitchOperand(self: *Emitter, function_name: []const u8, operand: ast.Expr) !ast.Type {
+        self.uses_switch = true;
+        const operand_ty = try self.exprType(function_name, operand);
+        if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
+        if (isWordType(operand_ty)) {
+            try self.emitExprToAX(function_name, operand);
+            try self.out.writer.writeAll("    sta zag64_switch_value\n    stx zag64_switch_value+1\n");
+        } else {
+            try self.emitExprToA(function_name, operand);
+            try self.out.writer.writeAll("    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n");
+        }
+        return operand_ty;
     }
 
     fn emitStringVar(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
@@ -642,6 +685,12 @@ const Emitter = struct {
                     }
                     if (try self.findBindingInStmts(function_name, for_stmt.body, name)) |binding| return binding;
                 },
+                .switch_stmt => |switch_stmt| {
+                    if (try self.findBindingInExpr(function_name, switch_stmt.operand, name)) |binding| return binding;
+                    for (switch_stmt.prongs) |prong| {
+                        if (try self.findBindingInStmts(function_name, prong.body, name)) |binding| return binding;
+                    }
+                },
                 .if_stmt => |if_stmt| {
                     if (try self.findBindingInExpr(function_name, if_stmt.condition, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, if_stmt.then_body, name)) |binding| return binding;
@@ -676,6 +725,13 @@ const Emitter = struct {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, if_expr.then_expr.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, if_expr.else_expr.*, name)) |binding| break :blk binding;
+                break :blk null;
+            },
+            .switch_expr => |switch_expr| blk: {
+                if (try self.findBindingInExpr(function_name, switch_expr.operand.*, name)) |binding| break :blk binding;
+                for (switch_expr.prongs) |prong| {
+                    if (try self.findBindingInExpr(function_name, prong.value, name)) |binding| break :blk binding;
+                }
                 break :blk null;
             },
             .block_expr => |block_expr| try self.findBindingInStmts(function_name, block_expr.body, name),
@@ -1028,7 +1084,7 @@ const Emitter = struct {
                 .then_expr = try self.cloneExprPtr(if_expr.then_expr.*),
                 .else_expr = try self.cloneExprPtr(if_expr.else_expr.*),
             } },
-            .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
+            .switch_expr, .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
             .call => |call| blk: {
                 var args: std.ArrayList(ast.Expr) = .empty;
                 errdefer {
@@ -1106,6 +1162,7 @@ const Emitter = struct {
             .c64_read_petscii => try self.emitKeyboardReadPetscii(),
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
+            .switch_expr => |switch_expr| try self.emitSwitchExprToA(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAOwned(function_name, index),
@@ -1395,6 +1452,7 @@ const Emitter = struct {
                 try w.writeAll("    ldx #0\n");
             },
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
+            .switch_expr => |switch_expr| try self.emitSwitchExprToAX(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAXOwned(function_name, index),
@@ -1423,6 +1481,97 @@ const Emitter = struct {
         try self.emitStmtList(function_name, block_expr.body);
         try self.out.writer.print("block_expr_{d}_done:\n", .{id});
         if (!isWordType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+    }
+
+    fn emitSwitchExprToA(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) anyerror!void {
+        const result_ty = try self.switchExprType(function_name, switch_expr);
+        const id = self.nextLabel();
+        const operand_ty = try self.prepareSwitchOperand(function_name, switch_expr.operand.*);
+        try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
+        const else_index = switchExprElseIndex(switch_expr.prongs);
+        for (switch_expr.prongs, 0..) |prong, prong_index| {
+            if (prongHasElse(prong.selectors)) continue;
+            try self.emitSwitchSelectorTests("switch_expr", operand_ty, prong.selectors, id, prong_index);
+        }
+        if (else_index) |index| {
+            try self.out.writer.print("    jmp switch_expr_{d}_case_{d}\n", .{ id, index });
+        } else {
+            try self.out.writer.print("    jmp switch_expr_{d}_done\n", .{id});
+        }
+        for (switch_expr.prongs, 0..) |prong, prong_index| {
+            try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
+            if (isWordType(result_ty)) {
+                try self.emitExprToAX(function_name, prong.value);
+            } else {
+                try self.emitExprToA(function_name, prong.value);
+            }
+            try self.out.writer.print("    jmp switch_expr_{d}_done\n", .{id});
+        }
+        try self.out.writer.print("switch_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitSwitchExprToAX(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) anyerror!void {
+        const result_ty = try self.switchExprType(function_name, switch_expr);
+        try self.emitSwitchExprToA(function_name, switch_expr);
+        if (!isWordType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+    }
+
+    fn emitSwitchSelectorTests(self: *Emitter, prefix: []const u8, operand_ty: ast.Type, selectors: []const ast.SwitchSelector, switch_id: usize, prong_index: usize) !void {
+        for (selectors, 0..) |selector, selector_index| {
+            const next_label = try std.fmt.allocPrint(self.allocator, "{s}_{d}_test_{d}_{d}_next", .{ prefix, switch_id, prong_index, selector_index });
+            defer self.allocator.free(next_label);
+            const target_label = try std.fmt.allocPrint(self.allocator, "{s}_{d}_case_{d}", .{ prefix, switch_id, prong_index });
+            defer self.allocator.free(target_label);
+            switch (selector) {
+                .scalar => |value| try self.emitSwitchScalarTest(operand_ty, value, next_label, target_label),
+                .range => |range| try self.emitSwitchRangeTest(operand_ty, range, next_label, target_label),
+                .else_prong => {},
+            }
+            try self.out.writer.print("{s}:\n", .{next_label});
+        }
+    }
+
+    fn emitSwitchScalarTest(self: *Emitter, operand_ty: ast.Type, value: ast.Value, next_label: []const u8, target_label: []const u8) !void {
+        const literal = try switchSelectorLiteral(value);
+        if (isWordType(operand_ty)) {
+            try self.out.writer.print(
+                "    lda zag64_switch_value+1\n    cmp #{d}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n    jmp {s}\n",
+                .{ @as(u8, @truncate(literal >> 8)), next_label, @as(u8, @truncate(literal)), target_label, next_label },
+            );
+        } else {
+            try self.out.writer.print(
+                "    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n",
+                .{ @as(u8, @truncate(literal)), target_label },
+            );
+        }
+    }
+
+    fn emitSwitchRangeTest(self: *Emitter, operand_ty: ast.Type, range: ast.SwitchRange, next_label: []const u8, target_label: []const u8) !void {
+        const first = try switchSelectorLiteral(range.first);
+        const last = try switchSelectorLiteral(range.last);
+        if (isWordType(operand_ty)) {
+            const low_ok = try std.fmt.allocPrint(self.allocator, "{s}_low_ok", .{next_label});
+            defer self.allocator.free(low_ok);
+            const high_check = try std.fmt.allocPrint(self.allocator, "{s}_high_check", .{next_label});
+            defer self.allocator.free(high_check);
+            try self.out.writer.print(
+                "    lda zag64_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    lda zag64_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n    bcc {s}\n    jmp {s}\n{s}:\n    jmp {s}\n",
+                .{
+                    @as(u8, @truncate(first >> 8)), next_label, low_ok,
+                    @as(u8, @truncate(first)), next_label, low_ok,
+                    @as(u8, @truncate(last >> 8)), target_label, high_check,
+                    @as(u8, @truncate(last)), target_label, target_label, next_label,
+                    high_check, next_label,
+                },
+            );
+        } else {
+            const low_ok = try std.fmt.allocPrint(self.allocator, "{s}_low_ok", .{next_label});
+            defer self.allocator.free(low_ok);
+            try self.out.writer.print(
+                "    lda zag64_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    cmp #{d}\n    beq {s}\n    bcc {s}\n",
+                .{ @as(u8, @truncate(first)), next_label, low_ok, @as(u8, @truncate(last)), target_label, target_label },
+            );
+        }
     }
 
     fn emitBlockBreakExpr(self: *Emitter, function_name: []const u8, break_expr: ast.BreakExpr) anyerror!void {
@@ -1569,6 +1718,7 @@ const Emitter = struct {
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
+            .switch_expr => |switch_expr| isWordType(try self.switchExprType(function_name, switch_expr)),
             .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
             .array_index => |index| isWordType(try self.exprType(function_name, .{ .array_index = index })),
             .array_literal => return error.UnsupportedArrayByValue,
@@ -1712,6 +1862,7 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
+            .switch_expr => |switch_expr| try self.switchExprType(function_name, switch_expr),
             .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
             .call => |call| (try self.functionForCall(call)).return_type,
             .array_literal => |literal| blk: {
@@ -1740,6 +1891,82 @@ const Emitter = struct {
         return result_ty orelse error.UnsupportedBlockExpressionMissingBreak;
     }
 
+    fn switchExprType(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) !ast.Type {
+        const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
+        try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
+        var result_ty: ?ast.Type = null;
+        for (switch_expr.prongs) |prong| {
+            const next_ty = try self.exprType(function_name, prong.value);
+            result_ty = if (result_ty) |existing|
+                try commonScalarBranchType(existing, next_ty, error.UnsupportedSwitchResult)
+            else
+                next_ty;
+        }
+        return result_ty orelse error.UnsupportedSwitchResult;
+    }
+
+    fn validateSwitchProngs(self: *Emitter, function_name: []const u8, operand_ty: ast.Type, stmt_prongs: ?[]const ast.SwitchStmtProng, expr_prongs: ?[]const ast.SwitchExprProng) !void {
+        _ = function_name;
+        if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
+        var ranges: std.ArrayList(SwitchCoveredRange) = .empty;
+        defer ranges.deinit(self.allocator);
+        var has_else = false;
+        if (stmt_prongs) |prongs| {
+            for (prongs) |prong| try self.validateSwitchSelectors(operand_ty, prong.selectors, &ranges, &has_else);
+        }
+        if (expr_prongs) |prongs| {
+            for (prongs) |prong| try self.validateSwitchSelectors(operand_ty, prong.selectors, &ranges, &has_else);
+        }
+        if (isBoolType(operand_ty)) {
+            if (!has_else and !coversBoolBoth(ranges.items)) return error.UnsupportedSwitchMissingElse;
+        } else if (!has_else) {
+            return error.UnsupportedSwitchMissingElse;
+        }
+    }
+
+    fn validateSwitchSelectors(self: *Emitter, operand_ty: ast.Type, selectors: []const ast.SwitchSelector, ranges: *std.ArrayList(SwitchCoveredRange), has_else: *bool) !void {
+        for (selectors) |selector| {
+            const covered = switch (selector) {
+                .else_prong => blk: {
+                    if (has_else.*) return error.UnsupportedSwitchDuplicateSelector;
+                    has_else.* = true;
+                    break :blk null;
+                },
+                .scalar => |value| blk: {
+                    const literal = try self.validateSwitchSelectorValue(operand_ty, value);
+                    break :blk SwitchCoveredRange{ .first = literal, .last = literal };
+                },
+                .range => |range| blk: {
+                    if (isBoolType(operand_ty) or isSignedType(operand_ty)) return error.UnsupportedSwitchRange;
+                    const first = try self.validateSwitchSelectorValue(operand_ty, range.first);
+                    const last = try self.validateSwitchSelectorValue(operand_ty, range.last);
+                    if (first > last) return error.UnsupportedSwitchRange;
+                    break :blk SwitchCoveredRange{ .first = first, .last = last };
+                },
+            };
+            if (covered) |range| {
+                for (ranges.items) |existing| {
+                    if (rangesOverlap(existing, range)) return error.UnsupportedSwitchDuplicateSelector;
+                }
+                try ranges.append(self.allocator, range);
+            }
+        }
+    }
+
+    fn validateSwitchSelectorValue(self: *Emitter, operand_ty: ast.Type, value: ast.Value) !u16 {
+        _ = self;
+        const literal = try switchSelectorLiteral(value);
+        switch (operand_ty) {
+            .bool => if (literal > 1) return error.UnsupportedSwitchSelector,
+            .u8, .i8 => if (literal > 255) return error.UnsupportedSwitchSelector,
+            .u16, .i16, .usize => {},
+            else => return error.UnsupportedSwitchType,
+        }
+        if (isBoolType(operand_ty) and !switchSelectorIsBool(value)) return error.UnsupportedSwitchSelector;
+        if (!isBoolType(operand_ty) and switchSelectorIsBool(value)) return error.UnsupportedSwitchSelector;
+        return literal;
+    }
+
     fn collectBlockBreakTypes(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt, label: []const u8, result_ty: *?ast.Type) anyerror!void {
         for (statements) |stmt| {
             switch (stmt) {
@@ -1753,6 +1980,7 @@ const Emitter = struct {
                 },
                 .while_stmt => |while_stmt| try self.collectBlockBreakTypes(function_name, while_stmt.body, label, result_ty),
                 .for_stmt => |for_stmt| try self.collectBlockBreakTypes(function_name, for_stmt.body, label, result_ty),
+                .switch_stmt => |switch_stmt| for (switch_stmt.prongs) |prong| try self.collectBlockBreakTypes(function_name, prong.body, label, result_ty),
                 .if_stmt => |if_stmt| {
                     try self.collectBlockBreakTypes(function_name, if_stmt.then_body, label, result_ty);
                     try self.collectBlockBreakTypes(function_name, if_stmt.else_body, label, result_ty);
@@ -2598,6 +2826,7 @@ const Emitter = struct {
         if (self.uses_string_runtime) try self.out.writer.writeAll("zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
         if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
+        if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
         for (0..self.max_call_arg_temps) |index| {
             try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
         }
@@ -2710,6 +2939,10 @@ const Emitter = struct {
                     try self.emitForSlots(function_name, for_stmt);
                     try self.emitVarSlotsFor(function_name, for_stmt.body);
                 },
+                .switch_stmt => |switch_stmt| {
+                    try self.emitVarSlotsForExpr(function_name, switch_stmt.operand);
+                    for (switch_stmt.prongs) |prong| try self.emitVarSlotsFor(function_name, prong.body);
+                },
                 .if_stmt => |if_stmt| {
                     try self.emitVarSlotsForExpr(function_name, if_stmt.condition);
                     try self.emitVarSlotsFor(function_name, if_stmt.then_body);
@@ -2737,6 +2970,10 @@ const Emitter = struct {
                 try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
                 try self.emitVarSlotsForExpr(function_name, if_expr.then_expr.*);
                 try self.emitVarSlotsForExpr(function_name, if_expr.else_expr.*);
+            },
+            .switch_expr => |switch_expr| {
+                try self.emitVarSlotsForExpr(function_name, switch_expr.operand.*);
+                for (switch_expr.prongs) |prong| try self.emitVarSlotsForExpr(function_name, prong.value);
             },
             .block_expr => |block_expr| try self.emitVarSlotsFor(function_name, block_expr.body),
             .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
@@ -2846,6 +3083,9 @@ const Emitter = struct {
                 },
                 .while_stmt => |while_stmt| if (findStringBufferInStmts(function_name, while_stmt.body, name)) |buffer| return buffer,
                 .for_stmt => |for_stmt| if (findStringBufferInStmts(function_name, for_stmt.body, name)) |buffer| return buffer,
+                .switch_stmt => |switch_stmt| for (switch_stmt.prongs) |prong| {
+                    if (findStringBufferInStmts(function_name, prong.body, name)) |buffer| return buffer;
+                },
                 .if_stmt => |if_stmt| {
                     if (findStringBufferInStmts(function_name, if_stmt.then_body, name)) |buffer| return buffer;
                     if (findStringBufferInStmts(function_name, if_stmt.else_body, name)) |buffer| return buffer;
@@ -2961,6 +3201,64 @@ fn arrayStorageBytes(ty: ast.ArrayType) u16 {
 fn arrayOffsetLiteral(ty: ast.ArrayType, index: ast.Expr) ?u16 {
     const literal = exprIntLiteral(index) orelse return null;
     return literal * arrayElemSize(ty.elem);
+}
+
+fn isScalarSwitchType(ty: ast.Type) bool {
+    return switch (ty) {
+        .bool, .u8, .i8, .u16, .i16, .usize => true,
+        else => false,
+    };
+}
+
+fn switchSelectorLiteral(value: ast.Value) !u16 {
+    return switch (value) {
+        .int => |n| n,
+        .bool => |b| @as(u16, @intFromBool(b)),
+        .char => |ch| screenCode(ch),
+        else => error.UnsupportedSwitchSelector,
+    };
+}
+
+fn switchSelectorIsBool(value: ast.Value) bool {
+    return switch (value) {
+        .bool => true,
+        else => false,
+    };
+}
+
+fn rangesOverlap(a: SwitchCoveredRange, b: SwitchCoveredRange) bool {
+    return a.first <= b.last and b.first <= a.last;
+}
+
+fn coversBoolBoth(ranges: []const SwitchCoveredRange) bool {
+    var covers_false = false;
+    var covers_true = false;
+    for (ranges) |range| {
+        if (range.first <= 0 and range.last >= 0) covers_false = true;
+        if (range.first <= 1 and range.last >= 1) covers_true = true;
+    }
+    return covers_false and covers_true;
+}
+
+fn prongHasElse(selectors: []const ast.SwitchSelector) bool {
+    for (selectors) |selector| {
+        if (selector == .else_prong) return true;
+    }
+    return false;
+}
+
+fn switchStmtElseIndex(prongs: []const ast.SwitchStmtProng) ?usize {
+    for (prongs, 0..) |prong, index| {
+        if (prongHasElse(prong.selectors)) return index;
+    }
+    return null;
+}
+
+fn switchExprElseIndex(prongs: []const ast.SwitchExprProng) ?usize {
+    for (prongs, 0..) |prong, index| {
+        if (prongHasElse(prong.selectors)) return index;
+    }
+    return null;
 }
 
 fn exprAsValue(expr: ast.Expr) !ast.Value {
@@ -3261,6 +3559,35 @@ test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #158") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_return") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_yellow") == null);
+}
+
+test "emits scalar switch dispatch and expression results" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key: u8 = c64.key.return_;
+        \\    const value = switch (key) {
+        \\        c64.key.return_ => 1,
+        \\        c64.key.cursor_down, c64.key.cursor_up => 2,
+        \\        else => 3,
+        \\    };
+        \\    switch (value) {
+        \\        1 => { c64.vic.border = 5; },
+        \\        else => { c64.vic.border = 2; },
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_switch_value:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #13") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #17") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
 }
 
 test "does not emit keyboard wait helper for nonblocking keyboard read" {

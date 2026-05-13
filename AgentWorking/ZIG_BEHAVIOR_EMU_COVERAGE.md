@@ -27,6 +27,7 @@ This file maps Zig's behavior-test themes onto the current Zag64 subset. "Covere
 - `array.zig`: fixed-size scalar arrays are covered for local `var`/`const` arrays, module-scope `const` arrays, `[N]T{ ... }`, `[_]T{ ... }`, destination-typed `.{ ... }`, `.len`, literal/runtime indexing, element mutation, mutation through `for` indexes, compound element assignment, and scalar element use in calls/returns/control/block expressions by `lang/pass/arrays.zag64` and the recent-feature parity cases in `lang/pass/zig_behavior_recent_more.zag64`. Slices, pointers, by-value array params/returns/copies, sentinel arrays, nested arrays, array concat/repetition, comptime array sizes, and non-scalar element arrays remain unsupported.
 - `asm.zig`: Zag64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zag64`. This is not Zig's full inline assembly model.
 - `for.zig`: statement-only `for` loops are represented for fixed scalar arrays, `array, 0..` index capture, fixed `0..N` ranges including fixed `.len`, `_` payload/index discards, nested loops, `break`, `continue`, payload copy behavior, scalar block use, ignored side-effect calls, and array mutation through captured indexes by `lang/pass/for_loops.zag64` and `lang/pass/zig_behavior_recent_more.zag64`. `for` expressions, `for ... else`, pointer captures, slices, strings-as-arrays, labeled loop control, repeated lexical shadowing, and general zip iteration remain unsupported.
+- `switch.zig`: scalar `switch` is represented for bool, byte, word, signed equality-only, `usize`, char selectors, comma-list selectors, unsigned ranges, `else`, statement prongs, scalar expression prongs, scalar block-expression prongs, nested switches, switches in local init/assignment/return/call args/conditions/loops, and C64 PETSCII/key dispatch through smoke coverage. Payload captures, enum/type/error/optional/union switches, switch loops, labeled switch control, signed ranges, non-scalar results, and full peer type resolution remain unsupported.
 - `integer_literals.zig`: supported only as constants that fit current Zag64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
 - `type.zig`: supported only for explicit scalar annotations, limited inferred scalar locals, and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
 - `namespace_depends_on_compile_var.zig` and related namespace tests: only simple module constants/functions through local `.zag64` imports are covered.
@@ -37,7 +38,13 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 
 - `std_import.zag64`: full Zig standard library import.
 - `defer.zag64`: `defer`.
-- `switch.zag64`: `switch`.
+- `switch_missing_else.zag64`: integer switches must include `else`.
+- `switch_duplicate_selector.zag64` and `switch_overlapping_range.zag64`: duplicate or overlapping selectors are rejected.
+- `switch_signed_range.zag64` and `switch_bool_range.zag64`: ranges are unsigned scalar only.
+- `switch_payload_capture.zag64`: switch payload captures remain unsupported.
+- `switch_loop_continue.zag64` and `switch_labeled.zag64`: switch loop/labeled-switch control remains unsupported.
+- `switch_incompatible_result.zag64` and `switch_non_scalar_result.zag64`: expression-valued switches require compatible scalar results.
+- `switch_enum.zag64`, `switch_type.zag64`, and `switch_nonconstant_selector.zag64`: enum/type switches and non-constant selectors remain outside the subset.
 - `for.zag64`: string iteration remains unsupported; Zag64 `for` currently iterates fixed scalar arrays or fixed `0..N` ranges only.
 - `for_else.zag64`: `for ... else`.
 - `for_expression.zag64`: expression-valued `for`.
@@ -232,7 +239,6 @@ Compile-negative or unsupported for now:
 - `src.zig`
 - `struct_contains_null_ptr_itself.zig`
 - `struct_contains_slice_of_itself.zig`
-- `switch.zig`
 - `switch_loop.zig`
 - `switch_on_captured_error.zig`
 - `switch_prong_err_enum.zig`

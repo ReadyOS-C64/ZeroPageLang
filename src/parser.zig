@@ -13,6 +13,9 @@ const ParseError = error{
     UnsupportedBuiltin,
     UnsupportedDefer,
     UnsupportedSwitch,
+    UnsupportedSwitchPayload,
+    UnsupportedSwitchRange,
+    UnsupportedSwitchSelector,
     UnsupportedFor,
     UnsupportedForElse,
     UnsupportedForPointerCapture,
@@ -233,7 +236,6 @@ fn advancePosition(ch: u8, line: *usize, column: *usize) void {
 
 pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "defer")) return error.UnsupportedDefer;
-    if (containsWord(source, "switch")) return error.UnsupportedSwitch;
     if (containsWord(source, "u32")) return error.UnsupportedU32;
     if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
     if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
@@ -250,7 +252,19 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedSwitch => .{
             "unsupported feature: switch",
-            "Zag64 v0 only supports if/else and while for control flow",
+            "Zag64 supports only scalar switch over bool, byte, and word values",
+        },
+        error.UnsupportedSwitchPayload => .{
+            "unsupported switch payload",
+            "Zag64 scalar switch prongs do not support payload captures",
+        },
+        error.UnsupportedSwitchRange => .{
+            "unsupported switch range",
+            "Zag64 switch ranges are unsigned scalar constant ranges only",
+        },
+        error.UnsupportedSwitchSelector => .{
+            "unsupported switch selector",
+            "Zag64 switch prongs require scalar constant selectors",
         },
         error.UnsupportedFor => .{
             "unsupported feature: for",
@@ -548,6 +562,7 @@ const Parser = struct {
         if (self.peek(.keyword_const)) return try self.parseLocalConst();
         if (self.peek(.keyword_while)) return try self.parseWhile();
         if (self.peek(.keyword_for)) return try self.parseFor();
+        if (self.peek(.keyword_switch)) return try self.parseSwitchStmt();
         if (self.peek(.keyword_if)) return try self.parseIf();
         if (self.peek(.keyword_return)) return try self.parseReturn();
         if (self.eat(.keyword_break)) {
@@ -948,6 +963,31 @@ const Parser = struct {
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "_")) return null;
         return name;
+    }
+
+    fn parseSwitchStmt(self: *Parser) ParseError!ast.Stmt {
+        const operand = try self.parseSwitchOperandStart();
+        errdefer ast.freeExpr(self.allocator, operand);
+        var prongs: std.ArrayList(ast.SwitchStmtProng) = .empty;
+        errdefer {
+            for (prongs.items) |prong| {
+                if (prong.selectors.len != 0) self.allocator.free(prong.selectors);
+                ast.freeStmtList(self.allocator, prong.body);
+            }
+            prongs.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const selectors = try self.parseSwitchSelectors();
+            errdefer if (selectors.len != 0) self.allocator.free(selectors);
+            try self.expectSwitchArrow();
+            if (self.peek(.pipe)) return error.UnsupportedSwitchPayload;
+            const body = try self.parseBlock();
+            errdefer ast.freeStmtList(self.allocator, body);
+            try prongs.append(self.allocator, .{ .selectors = selectors, .body = body });
+            _ = self.eat(.comma);
+        }
+        try self.expect(.r_brace);
+        return .{ .switch_stmt = .{ .operand = operand, .prongs = try prongs.toOwnedSlice(self.allocator) } };
     }
 
     fn parseIf(self: *Parser) ParseError!ast.Stmt {
@@ -1367,6 +1407,9 @@ const Parser = struct {
         if (self.peek(.keyword_if)) {
             return try self.parseIfExpr();
         }
+        if (self.peek(.keyword_switch)) {
+            return try self.parseSwitchExpr();
+        }
         if (self.peek(.identifier) and self.peekNext(.colon) and self.peekAhead(2, .l_brace)) {
             return try self.parseBlockExpr();
         }
@@ -1423,6 +1466,83 @@ const Parser = struct {
             .then_expr = then_node,
             .else_expr = else_node,
         } };
+    }
+
+    fn parseSwitchExpr(self: *Parser) ParseError!ast.Expr {
+        const operand = try self.parseSwitchOperandStart();
+        errdefer ast.freeExpr(self.allocator, operand);
+        const operand_node = try self.allocator.create(ast.Expr);
+        operand_node.* = operand;
+        errdefer {
+            ast.freeExpr(self.allocator, operand_node.*);
+            self.allocator.destroy(operand_node);
+        }
+
+        var prongs: std.ArrayList(ast.SwitchExprProng) = .empty;
+        errdefer {
+            for (prongs.items) |prong| {
+                if (prong.selectors.len != 0) self.allocator.free(prong.selectors);
+                ast.freeExpr(self.allocator, prong.value);
+            }
+            prongs.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const selectors = try self.parseSwitchSelectors();
+            errdefer if (selectors.len != 0) self.allocator.free(selectors);
+            try self.expectSwitchArrow();
+            if (self.peek(.pipe)) return error.UnsupportedSwitchPayload;
+            const value = try self.parseExpr();
+            errdefer ast.freeExpr(self.allocator, value);
+            try prongs.append(self.allocator, .{ .selectors = selectors, .value = value });
+            _ = self.eat(.comma);
+        }
+        try self.expect(.r_brace);
+        return .{ .switch_expr = .{ .operand = operand_node, .prongs = try prongs.toOwnedSlice(self.allocator) } };
+    }
+
+    fn parseSwitchOperandStart(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.keyword_switch);
+        try self.expect(.l_paren);
+        const operand = try self.parseExpr();
+        try self.expect(.r_paren);
+        try self.expect(.l_brace);
+        return operand;
+    }
+
+    fn parseSwitchSelectors(self: *Parser) ParseError![]ast.SwitchSelector {
+        var selectors: std.ArrayList(ast.SwitchSelector) = .empty;
+        errdefer selectors.deinit(self.allocator);
+        if (self.eat(.keyword_else)) {
+            try selectors.append(self.allocator, .else_prong);
+            return try selectors.toOwnedSlice(self.allocator);
+        }
+        while (true) {
+            const first = try self.parseSwitchScalarSelector();
+            if (self.eat(.period_period_period)) {
+                const last = try self.parseSwitchScalarSelector();
+                try selectors.append(self.allocator, .{ .range = .{ .first = first, .last = last } });
+            } else {
+                try selectors.append(self.allocator, .{ .scalar = first });
+            }
+            if (!self.eat(.comma)) break;
+            if (self.peek(.equal)) break;
+        }
+        return try selectors.toOwnedSlice(self.allocator);
+    }
+
+    fn parseSwitchScalarSelector(self: *Parser) ParseError!ast.Value {
+        if (self.peek(.number)) return .{ .int = try self.parseU16() };
+        if (self.eat(.keyword_true)) return .{ .bool = true };
+        if (self.eat(.keyword_false)) return .{ .bool = false };
+        if (self.peek(.char_literal)) return .{ .char = try self.parseChar() };
+        if (self.isC64KeyConstant()) return .{ .int = try self.parseC64KeyConstant() };
+        if (self.isC64PetsciiControl()) return .{ .int = try self.parseC64PetsciiControl() };
+        return error.UnsupportedSwitchSelector;
+    }
+
+    fn expectSwitchArrow(self: *Parser) ParseError!void {
+        try self.expect(.equal);
+        try self.expect(.angle_right);
     }
 
     fn parseBlockExpr(self: *Parser) ParseError!ast.Expr {
@@ -2059,5 +2179,56 @@ test "parser lowers supported for loop forms" {
             }
         },
         else => return error.TestExpectedForStmt,
+    }
+}
+
+test "parser lowers scalar switch statements and expressions" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    var x: u8 = 2;
+        \\    switch (x) {
+        \\        1, 2...3 => { test6502.hit(1); },
+        \\        else => { test6502.hit(2); },
+        \\    }
+        \\    const y = switch (x) {
+        \\        'A' => 1,
+        \\        c64.key.return_ => 2,
+        \\        else => 3,
+        \\    };
+        \\    _ = y;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    try std.testing.expectEqual(@as(usize, 4), main.body.len);
+    switch (main.body[1]) {
+        .switch_stmt => |switch_stmt| {
+            try std.testing.expectEqual(@as(usize, 2), switch_stmt.prongs.len);
+            try std.testing.expectEqual(@as(usize, 2), switch_stmt.prongs[0].selectors.len);
+            switch (switch_stmt.prongs[0].selectors[1]) {
+                .range => |range| {
+                    try std.testing.expectEqual(@as(u16, 2), range.first.int);
+                    try std.testing.expectEqual(@as(u16, 3), range.last.int);
+                },
+                else => return error.TestExpectedSwitchRange,
+            }
+        },
+        else => return error.TestExpectedSwitchStmt,
+    }
+    switch (main.body[2]) {
+        .var_decl => |decl| switch (decl.init) {
+            .switch_expr => |switch_expr| {
+                try std.testing.expectEqual(@as(usize, 3), switch_expr.prongs.len);
+                switch (switch_expr.prongs[1].selectors[0]) {
+                    .scalar => |value| try std.testing.expectEqual(@as(u16, 13), value.int),
+                    else => return error.TestExpectedSwitchSelector,
+                }
+            },
+            else => return error.TestExpectedSwitchExpr,
+        },
+        else => return error.TestExpectedLocalDecl,
     }
 }

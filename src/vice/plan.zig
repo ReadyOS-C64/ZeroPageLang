@@ -19,6 +19,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
     if (std.mem.indexOf(u8, prg_path, "16_inline_asm_strings") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_inline_asm_strings_smoke", "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE");
     if (std.mem.indexOf(u8, prg_path, "17_for_array_loop") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_for_array_loop_smoke", "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK");
+    if (std.mem.indexOf(u8, prg_path, "18_switch_dispatch") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_switch_dispatch_smoke", "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -503,4 +504,14 @@ test "VICE for array loop demo plan asserts visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "SUM 20") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INDEXED 04 08 0B") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "FOR OK") != null);
+}
+
+test "VICE switch dispatch demo plan asserts visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/18_switch_dispatch.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_switch_dispatch_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "SWITCH DISPATCH") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "DISPATCH 27") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0200") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "SWITCH OK") != null);
 }

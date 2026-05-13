@@ -48,10 +48,12 @@ Current accepted subset:
 - `for (array) |item| { ... }`
 - `for (array, 0..) |item, index| { ... }`
 - `for (0..N) |index| { ... }`
+- `switch (scalar) { selector => { ... }, else => { ... } }`
 - `break;`
 - `continue;`
 - `if (condition) { ... } else if (condition) { ... } else { ... }`
 - scalar expression-valued `if`: `const value = if (condition) yes_expr else no_expr;`
+- scalar expression-valued `switch`: `const value = switch (scalar) { selector => value_expr, else => fallback_expr };`
 - limited scalar block expressions: `const value = blk: { break :blk scalar_expr; };`
 - string literals and single-character literals
 - binary arithmetic: `+`, `-`, `*`
@@ -90,6 +92,8 @@ Fixed-size arrays are supported for scalar elements only: `[N]bool`, `[N]u8`, `[
 Array v1 intentionally prioritizes C64-useful lookup tables and small mutable buffers over full Zig array semantics. Array params, array returns, by-value array assignment/copies, slices, pointers/address-of, sentinel arrays, nested arrays, arrays of structs/strings, array concat, array repetition, and runtime bounds checks remain unsupported. Literal out-of-bounds indices are compile errors. Runtime indices lower unchecked. Each fixed array is currently limited to 255 bytes of storage so simple 6502 indexed addressing stays viable.
 
 `for` loops are supported as statement-only fixed iteration over the storage model above. `for (array) |item|` copies each scalar element into a read-only payload slot. `for (array, 0..) |item, index|` also exposes a `usize` index, and `for (0..N) |index|` counts from zero to a byte-sized literal or fixed-array `.len`. `_` may be used to discard a payload or index. `break` and `continue` work inside `for`, including nested loops; `continue` jumps to the loop increment. Payloads are scalar copies, not references, so mutating an array during iteration must use the captured index and `array[index] = ...`. Because Zag64 locals still use function-static slots, v1 does not provide full Zig lexical shadowing for repeated payload names in one function. `for` expressions, `for ... else`, pointer captures such as `|*item|`, slices, strings-as-arrays, arbitrary zip iteration, nonzero/runtime range starts, and runtime safety checks remain unsupported.
+
+Scalar `switch` is supported as both statement control flow and scalar expression control flow over `bool`, `u8`, `i8`, `u16`, `i16`, and `usize`. Selectors must be compile-time scalar constants: integer literals, bool literals, char literals, PETSCII/control constants such as `c64.key.return_`, comma-separated selector lists, or inclusive unsigned ranges such as `1...4`. Integer switches require an `else` prong. Bool switches may either cover both `true` and `false` or provide `else`. Expression-valued switch prongs may return compatible scalar values, including scalar block expressions. The switch operand is evaluated once into compiler-owned scratch storage and prongs are tested in source order. Zag64 intentionally rejects payload captures, pointer captures, switch loops, labeled switch, enum/type/error/optional/union switches, non-scalar switch results, missing integer `else`, duplicate or overlapping selectors, signed/bool ranges, and non-constant selectors.
 
 Bitwise `&`, `|`, `^`, unary `~`, shifts `<<`/`>>`, and their compound assignments are supported for unsigned `u8`, `u16`, and `usize` scalar expressions. Bitwise binary results widen like current unsigned arithmetic: `usize` if either side is `usize`, `u16` if either side is word-sized, otherwise `u8`. Unary `~` keeps the operand width. Shift results keep the left operand type; literal shift counts must be smaller than the left operand width, while runtime counts loop and naturally become zero after all bits shift out. Signed `i8`/`i16` bitwise and shift operators are intentionally rejected until Zag64 has explicit signed integer semantics and casts. Operator precedence follows Zig-shaped expression expectations: unary `!`/`~`, then `*`, then `+`/`-`, then shifts, `&`, `^`, `|`, comparisons, `and`, and `or`.
 
