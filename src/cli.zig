@@ -391,6 +391,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported pointer builtin; use @ptrFromInt in a typed pointer context or @intFromPtr on a scalar pointer\n",
             .{path},
         ),
+        error.UnsupportedCast => try stderr.print(
+            "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
+            .{path},
+        ),
+        error.Overflow => try stderr.print(
+            "{s}: error: integer value out of range for target storage\n",
+            .{path},
+        ),
         else => try stderr.print("{s}: error: Zag64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
     }
 }
@@ -589,6 +597,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/20_struct_value_helpers.zag64", .expected = &.{ "newGame", "boardScore", "main_snapshot_board_cells", "consolePutHexByte" } },
         .{ .path = "examples/small/21_pointer_mmio.zag64", .expected = &.{ "zag64_ptr_tmp", "sta (zag64_ptr_tmp),y", "main_local_ptr", "consolePutHexByte" } },
         .{ .path = "examples/small/22_pointer_indexing.zag64", .expected = &.{ "zag64_arr_message", "sta (zag64_ptr_tmp),y", "main_value_ptr", "for_0_top" } },
+        .{ .path = "examples/small/23_as_casts.zag64", .expected = &.{ "zag64_arr_table", "sta (zag64_ptr_tmp),y", "switch_", "main_values" } },
     };
 
     for (cases) |case| {

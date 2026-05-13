@@ -794,6 +794,7 @@ const Emitter = struct {
                 break :blk null;
             },
             .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.findBindingInExpr(function_name, child.*, name),
+            .as_cast => |as_cast| try self.findBindingInExpr(function_name, as_cast.expr.*, name),
             .address_of => null,
             .if_expr => |if_expr| blk: {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
@@ -948,6 +949,84 @@ const Emitter = struct {
         if (self.isStructType(ty) or isArrayType(ty)) return error.UnsupportedPointerType;
         if (ty == .custom and !self.isEnumType(ty)) return error.UnsupportedPointerType;
         return ty;
+    }
+
+    fn validateAsTargetType(self: *Emitter, ty: ast.Type) !void {
+        switch (ty) {
+            .bool, .u8, .i8, .u16, .i16, .usize => {},
+            .custom => {
+                if (!self.isEnumType(ty)) return error.UnsupportedCast;
+            },
+            .pointer => |ptr| {
+                _ = try self.validatePointerChildType(ptr.child);
+            },
+            else => return error.UnsupportedCast,
+        }
+    }
+
+    fn intLiteralFitsType(ty: ast.Type, literal: u16) bool {
+        return switch (ty) {
+            .u8, .i8 => literal <= 255,
+            .u16, .i16, .usize => true,
+            else => false,
+        };
+    }
+
+    fn isUnsignedIntegerType(ty: ast.Type) bool {
+        return switch (ty) {
+            .u8, .u16, .usize => true,
+            else => false,
+        };
+    }
+
+    fn validateAsCast(self: *Emitter, function_name: []const u8, cast: ast.AsCast) !ast.Type {
+        try self.validateAsTargetType(cast.ty);
+        if (cast.ty == .pointer) {
+            switch (cast.expr.*) {
+                .ptr_from_int, .address_of => {
+                    _ = try self.exprTypeAllowContext(function_name, cast.expr.*, cast.ty);
+                },
+                else => {
+                    const actual_ty = try self.exprType(function_name, cast.expr.*);
+                    if (!typesEqual(actual_ty, cast.ty)) return error.UnsupportedPointerCast;
+                },
+            }
+            return cast.ty;
+        }
+        if (self.isEnumType(cast.ty)) {
+            const actual_ty = try self.exprTypeAllowContext(function_name, cast.expr.*, cast.ty);
+            if (!typesEqual(actual_ty, cast.ty)) return error.UnsupportedEnumLiteral;
+            return cast.ty;
+        }
+        if (isBoolType(cast.ty)) {
+            if (!isBoolType(try self.exprType(function_name, cast.expr.*))) return error.UnsupportedCast;
+            return cast.ty;
+        }
+        if (exprIntLiteral(cast.expr.*)) |literal| {
+            if (!intLiteralFitsType(cast.ty, literal)) return error.Overflow;
+            return cast.ty;
+        }
+        const actual_ty = try self.exprType(function_name, cast.expr.*);
+        if (!isNumericScalarType(cast.ty) or !isNumericScalarType(actual_ty)) return error.UnsupportedCast;
+        if (typesEqual(cast.ty, actual_ty)) return cast.ty;
+        if (isSignedType(cast.ty) or isSignedType(actual_ty)) return error.UnsupportedCast;
+        if (isUnsignedIntegerType(cast.ty) and isUnsignedIntegerType(actual_ty)) {
+            if (cast.ty == .u8 and actual_ty != .u8) return error.Overflow;
+            if (cast.ty == .u16 and actual_ty == .usize) return error.Overflow;
+            return cast.ty;
+        }
+        return error.UnsupportedCast;
+    }
+
+    fn canUseTypedValueAs(self: *Emitter, value_ty: ast.Type, expected_ty: ast.Type) bool {
+        if (typesEqual(value_ty, expected_ty)) return true;
+        if (self.isEnumType(value_ty) or self.isEnumType(expected_ty)) return false;
+        if (isBoolType(value_ty) or isBoolType(expected_ty)) return false;
+        if (isSignedType(value_ty) or isSignedType(expected_ty)) return false;
+        if (!isNumericScalarType(value_ty) or !isNumericScalarType(expected_ty)) return false;
+        if (expected_ty == .u8 and value_ty != .u8) return false;
+        if (expected_ty == .u16 and value_ty == .usize) return false;
+        return true;
     }
 
     fn maybeManyPointerIndexChildType(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr) !?ast.Type {
@@ -1541,6 +1620,7 @@ const Emitter = struct {
             .deref => |child| .{ .deref = try self.cloneExprPtr(child.*) },
             .ptr_from_int => |child| .{ .ptr_from_int = try self.cloneExprPtr(child.*) },
             .int_from_ptr => |child| .{ .int_from_ptr = try self.cloneExprPtr(child.*) },
+            .as_cast => |as_cast| .{ .as_cast = .{ .ty = as_cast.ty, .expr = try self.cloneExprPtr(as_cast.expr.*) } },
             .address_of => |address| .{ .address_of = .{
                 .name = if (address.name_owned) try self.allocator.dupe(u8, address.name) else address.name,
                 .name_owned = address.name_owned,
@@ -1637,6 +1717,14 @@ const Emitter = struct {
             .deref => |child| try self.emitDerefToA(function_name, child.*),
             .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
             .address_of, .ptr_from_int => return error.UnsupportedPointerCast,
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                if (isWideValueType(as_cast.ty)) {
+                    try self.emitExprToAXExpected(function_name, as_cast.expr.*, as_cast.ty);
+                } else {
+                    try self.emitExprToAExpected(function_name, as_cast.expr.*, as_cast.ty);
+                }
+            },
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .switch_expr => |switch_expr| try self.emitSwitchExprToA(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
@@ -1669,6 +1757,12 @@ const Emitter = struct {
                 try self.emitBlockExprToAExpected(function_name, block_expr, expected_ty);
                 return;
             },
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                if (!self.canUseTypedValueAs(as_cast.ty, expected_ty)) return error.UnsupportedCast;
+                try self.emitExprToAExpected(function_name, as_cast.expr.*, as_cast.ty);
+                return;
+            },
             else => {},
         }
         try self.emitExprToA(function_name, expr);
@@ -1692,6 +1786,25 @@ const Emitter = struct {
                 },
                 else => {},
             }
+        }
+        switch (expr) {
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                if (isPointerType(expected_ty)) {
+                    if (!typesEqual(as_cast.ty, expected_ty)) return error.UnsupportedPointerCast;
+                    try self.emitExprToAXExpected(function_name, as_cast.expr.*, as_cast.ty);
+                    return;
+                }
+                if (!self.canUseTypedValueAs(as_cast.ty, expected_ty)) return error.UnsupportedCast;
+                if (isWideValueType(as_cast.ty)) {
+                    try self.emitExprToAXExpected(function_name, as_cast.expr.*, as_cast.ty);
+                } else {
+                    try self.emitExprToAExpected(function_name, as_cast.expr.*, as_cast.ty);
+                    try self.out.writer.writeAll("    ldx #0\n");
+                }
+                return;
+            },
+            else => {},
         }
         try self.emitExprToAX(function_name, expr);
     }
@@ -2114,6 +2227,15 @@ const Emitter = struct {
             .address_of => |address| try self.emitAddressOfToAX(function_name, address, try self.exprType(function_name, .{ .address_of = address })),
             .ptr_from_int => return error.UnsupportedPointerCast,
             .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                if (isWideValueType(as_cast.ty)) {
+                    try self.emitExprToAXExpected(function_name, as_cast.expr.*, as_cast.ty);
+                } else {
+                    try self.emitExprToAExpected(function_name, as_cast.expr.*, as_cast.ty);
+                    try self.out.writer.writeAll("    ldx #0\n");
+                }
+            },
             .deref => |child| try self.emitDerefToAX(function_name, child.*),
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .switch_expr => |switch_expr| try self.emitSwitchExprToAX(function_name, switch_expr),
@@ -2451,6 +2573,7 @@ const Emitter = struct {
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
             .address_of, .ptr_from_int, .int_from_ptr => true,
+            .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
             .deref => |child| isWideValueType(try self.exprType(function_name, .{ .deref = child })),
             .if_expr => |if_expr| isWideValueType(try self.ifExprType(function_name, if_expr)),
             .switch_expr => |switch_expr| isWideValueType(try self.switchExprType(function_name, switch_expr)),
@@ -2665,6 +2788,7 @@ const Emitter = struct {
                 if (ptr_ty != .pointer) return error.UnsupportedPointerCast;
                 break :blk ast.Type.usize;
             },
+            .as_cast => |as_cast| try self.validateAsCast(function_name, as_cast),
             .deref => |child| blk: {
                 const ptr_ty = try self.exprType(function_name, child.*);
                 if (ptr_ty != .pointer) return error.UnsupportedPointerTarget;
@@ -2716,6 +2840,15 @@ const Emitter = struct {
                 return expected_ty;
             },
             .block_expr => |block_expr| return try self.blockExprTypeExpected(function_name, block_expr, expected_ty),
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                if (isPointerType(expected_ty)) {
+                    if (!typesEqual(as_cast.ty, expected_ty)) return error.UnsupportedPointerCast;
+                    return expected_ty;
+                }
+                if (!self.canUseTypedValueAs(as_cast.ty, expected_ty)) return error.UnsupportedCast;
+                return expected_ty;
+            },
             .ptr_from_int => |child| {
                 if (expected_ty != .pointer) return error.UnsupportedPointerCast;
                 _ = try self.validatePointerChildType(expected_ty.pointer.child);
@@ -3904,6 +4037,7 @@ const Emitter = struct {
                 try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
             },
             .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.emitVarSlotsForExpr(function_name, child.*),
+            .as_cast => |as_cast| try self.emitVarSlotsForExpr(function_name, as_cast.expr.*),
             .address_of => {},
             .if_expr => |if_expr| {
                 try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
@@ -4456,6 +4590,27 @@ test "emits many-item pointer indexing loads and stores" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zag64_ptr_tmp),y") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta zag64_ptr_value") != null);
+}
+
+test "emits limited scalar as casts" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    const byte: u8 = @as(u8, 3);
+        \\    const word: u16 = @as(u16, byte);
+        \\    const screen: [*]volatile u8 = @as([*]volatile u8, @ptrFromInt(0x0400));
+        \\    screen[@as(u8, 1)] = byte;
+        \\    test6502.expectEqualU16(1, 3, word);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_screen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
 }
 
 test "emits functions with params returns bools and struct fields" {

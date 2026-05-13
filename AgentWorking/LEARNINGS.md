@@ -164,6 +164,17 @@ Consequences:
 - Prefer `@intFromPtr` for observability and tests. Do not add pointer comparison or arithmetic until there is a deliberate semantic model beyond indexed fixed-address access.
 - Be careful choosing MMIO readback proofs. Host hooks may model simple register reads as RAM-like for test convenience, while real C64/VICE register read semantics can differ by chip/register. For VICE-visible examples, prove volatile reads through known readable memory such as screen RAM unless the specific hardware register's read behavior is part of the contract being tested.
 
+## `@as` Is Type-Shaping, Not Reinterpretation
+
+Zag64 should accept `@as` where it makes already-supported Zig-shaped source clearer, especially because Zig's behavior tests use it constantly to pin widths. It should not become a back door to casts the compiler has not modeled.
+
+Consequences:
+
+- Allow fitting numeric literals, unsigned widening, matching enum values, bool no-op annotations, and exact same-type pointer annotations.
+- Keep runtime narrowing, signed reinterpretation, bool/integer conversion, raw integer-to-enum conversion, enum-to-integer conversion, pointer child/volatile conversion, aggregate casts, slices, strings, and other cast builtins rejected until each has a deliberate semantic model.
+- Treat exact pointer `@as` as documentation for an existing pointer type. Pointer provenance, array decay, pointer casts, and lifetime semantics are still out of scope.
+- Prefer diagnostics that say "unsupported @as cast" for cast boundary failures; reusing arithmetic or pointer helper errors hides the actual source construct the user wrote.
+
 ## For Loops Follow The Storage Model
 
 Zag64 `for` should feel Zig-shaped where arrays and small count ranges are already supported, but it is still built over static slots. The v1 model is fixed-array and `0..N` iteration, not slices, pointers, iterator protocols, expression-valued `for`, or full lexical scoping.

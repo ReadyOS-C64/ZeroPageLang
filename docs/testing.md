@@ -32,6 +32,7 @@ Current small-demo coverage:
 - `examples/small/20_struct_value_helpers.zag64`: exact-type flattened struct copies, struct-return init helpers, struct-param scoring helpers, enum arrays, nested structs, `for`, `switch`, and visible helper output.
 - `examples/small/21_pointer_mmio.zag64`: scalar pointers, typed `@ptrFromInt`, volatile MMIO stores/loads, local address-of, dereference expressions, and direct screen-memory writes.
 - `examples/small/22_pointer_indexing.zag64`: many-item pointers, `[*]volatile u8` screen/color writes, pointer-indexed local buffers, table-driven `for`, and visible indexed output.
+- `examples/small/23_as_casts.zag64`: limited scalar `@as`, explicit byte/word shaping, exact pointer annotations, table indexes, switch results, volatile screen/color pointers, and visible output.
 
 Current sample-app coverage:
 
@@ -47,7 +48,7 @@ Host 6502/6510 emulation:
 - The generated PRGs are loaded into a Peddle-backed host 6510 runner without launching VICE.
 - The runner starts at the `main` label, stops at `zag64_test_exit` or explicit `test6502` pass/fail hooks, and asserts screen RAM, border color, KERNAL output, and test hook observations.
 - Host hooks currently stub KERNAL `CHROUT` `$ffd2`, queued `GETIN` `$ffe4`, and `SETNAM` `$ffbd`, and provide deterministic reads for `$dc04` and `$d012` so sleep loops terminate.
-- Pure language fixtures live under `tests/fixtures/emu/lang/pass/` and use only `@import("test6502")`, not `c64`. They assert compiler-output behavior for scalar locals and assignment, local `const`, inferred scalar locals, boolean values, `!`, short-circuit `and`/`or`, byte and word expressions, unsigned multiplication, unsigned bitwise masks, unsigned shifts, scalar expression-valued `if`, scalar expression-valued `switch`, limited scalar block expressions, scalar discard statements, fixed-size scalar/enum arrays and indexed element mutation, scalar pointers, many-item pointer indexing, volatile MMIO reads/writes, fixed-array/range `for` loops, `u16`/`i16`/`usize` math, scalar and enum equality/inequality, unsigned ordered comparisons, function calls/parameters/returns, nested call expressions, local imports and namespace aliases, `if`/`else if`/`while`/`for`/`switch`/`break`/`continue`, helper returns, simple and nested flattened struct fields, exact-type flattened struct copies/params/returns, field-path array indexing, string literals and compile-time concat, Zig multiline-string comment-line skipping, and inline asm register/local behavior.
+- Pure language fixtures live under `tests/fixtures/emu/lang/pass/` and use only `@import("test6502")`, not `c64`. They assert compiler-output behavior for scalar locals and assignment, local `const`, inferred scalar locals, limited scalar/exact-pointer `@as`, boolean values, `!`, short-circuit `and`/`or`, byte and word expressions, unsigned multiplication, unsigned bitwise masks, unsigned shifts, scalar expression-valued `if`, scalar expression-valued `switch`, limited scalar block expressions, scalar discard statements, fixed-size scalar/enum arrays and indexed element mutation, scalar pointers, many-item pointer indexing, volatile MMIO reads/writes, fixed-array/range `for` loops, `u16`/`i16`/`usize` math, scalar and enum equality/inequality, unsigned ordered comparisons, function calls/parameters/returns, nested call expressions, local imports and namespace aliases, `if`/`else if`/`while`/`for`/`switch`/`break`/`continue`, helper returns, simple and nested flattened struct fields, exact-type flattened struct copies/params/returns, field-path array indexing, string literals and compile-time concat, Zig multiline-string comment-line skipping, and inline asm register/local behavior.
 - Larger pure integration fixtures may live in themed subfolders such as `tests/fixtures/emu/lang/pass/integration/`; the recursive runner discovers them automatically. `integration/ticzagtoe_core.zag64` exercises the TicZagToe rules without C64 UI code, including 2-player wins/draws, AI wins/draws, early dead-board draws, invalid moves, and move-history snapshots.
 - Compile-negative fixtures live under `tests/fixtures/emu/lang/fail_compile/` and must include a `// zag64-emu-error: ...` marker that matches the expected diagnostic substring.
 - Runtime-negative fixtures live under `tests/fixtures/emu/lang/fail_runtime/` and must fail through a `test6502` assertion or explicit fail hook.
@@ -60,6 +61,7 @@ Host 6502/6510 emulation:
 - `tests/fixtures/emu/lang/pass/parity/composites/enums.zag64`, `enum_arrays.zag64`, and `composite_structs.zag64` cover `enum(u8)` declarations, explicit and implicit tag values, context-typed enum literals, enum params/returns/comparisons/switches, enum arrays, `for` over enum arrays, and nested flattened `Cell`/`Board`/`Game` storage with `game.board.cells[i]`, `.len`, immutable const-composite reads, and mutable field-path writes.
 - Categorized parity fixtures live under `tests/fixtures/emu/lang/pass/parity/`. The recursive runner discovers these subfolders automatically; keep future broad sweeps grouped by theme instead of adding new catchall `zig_behavior_*` files.
 - `tests/fixtures/emu/lang/pass/parity/scalars/` contains the baseline scalar fixtures and newer numeric/operator parity coverage.
+- `tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zag64` covers accepted `@as` shapes: fitting numeric literals, unsigned widening, signed explicit storage from literals, bool no-op annotations, matching enum annotations, scalar if/block/switch results, array literals and indexes, typed `@ptrFromInt`, exact same-type pointer annotations, and volatile pointer annotations.
 - `tests/fixtures/emu/lang/pass/parity/control/` contains statement/expression control-flow, short-circuit, block-expression, and discard fixtures.
 - `tests/fixtures/emu/lang/pass/parity/calls/` contains function-call, parameter, return, side-effect, and caller-isolation fixtures.
 - `tests/fixtures/emu/lang/pass/parity/strings_asm/` contains string literal/concat/PETSCII and inline-asm language fixtures.
@@ -80,7 +82,7 @@ Assembler-backed integration:
 
 Optional VICE integration:
 
-- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 21. Demos 14 and 19 inject PETSCII key bytes through the VICE task harness.
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 23. Demos 14 and 19 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.
@@ -95,4 +97,5 @@ Optional VICE integration:
 - The struct-value-helper VICE smoke asserts `STRUCT VALUES`, `CELLS 01 02 01`, `HIST 00 04 08`, and `STRUCT VALUE OK`.
 - The pointer-MMIO VICE smoke asserts `POINTER MMIO`, `LOCAL 21`, direct screen-memory text `MMIO!`, and `POKE OK`.
 - The pointer-indexing VICE smoke asserts `POINTER INDEXING`, `LOCAL 2A 2B`, direct screen-memory text `INDEX! OK`, and `INDEX OK`.
+- The `@as` VICE smoke asserts `AS CASTS`, `BYTE 09 WORD 0109`, direct screen-memory text `AO!`, and `AS OK`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

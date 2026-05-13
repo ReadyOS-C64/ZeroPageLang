@@ -1631,7 +1631,7 @@ const Parser = struct {
             return try self.parseC64KeyboardExpr();
         }
         if (self.peek(.at)) {
-            return try self.parsePointerBuiltinExpr();
+            return try self.parseBuiltinExpr();
         }
         if (self.peek(.identifier) and self.peekNext(.period) and self.peekAhead(2, .star)) {
             const child = try self.allocator.create(ast.Expr);
@@ -1686,10 +1686,20 @@ const Parser = struct {
         return .{ .name = name, .name_owned = owned, .index = index };
     }
 
-    fn parsePointerBuiltinExpr(self: *Parser) ParseError!ast.Expr {
+    fn parseBuiltinExpr(self: *Parser) ParseError!ast.Expr {
         try self.expect(.at);
         const name = try self.expectIdent();
         try self.expect(.l_paren);
+        if (std.mem.eql(u8, name, "as")) {
+            const ty = try self.parseType();
+            try self.expect(.comma);
+            const child = try self.allocator.create(ast.Expr);
+            errdefer self.allocator.destroy(child);
+            child.* = try self.parseExpr();
+            errdefer ast.freeExpr(self.allocator, child.*);
+            try self.expect(.r_paren);
+            return .{ .as_cast = .{ .ty = ty, .expr = child } };
+        }
         const child = try self.allocator.create(ast.Expr);
         errdefer self.allocator.destroy(child);
         child.* = try self.parseExpr();
@@ -2581,6 +2591,40 @@ test "parser lowers many-item pointer types and indexed access" {
     switch (main.body[1]) {
         .array_assign => |assign| try std.testing.expectEqualStrings("screen", assign.name),
         else => return error.TestExpectedArrayAssign,
+    }
+}
+
+test "parser lowers limited as casts" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    const byte = @as(u8, 3);
+        \\    const screen: [*]volatile u8 = @as([*]volatile u8, @ptrFromInt(0x0400));
+        \\    test6502.expectEqualU8(1, 3, byte);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.init) {
+            .as_cast => |cast| try std.testing.expectEqual(ast.Type.u8, cast.ty),
+            else => return error.TestExpectedAsCast,
+        },
+        else => return error.TestExpectedVarDecl,
+    }
+    switch (main.body[1]) {
+        .var_decl => |decl| switch (decl.init) {
+            .as_cast => |cast| switch (cast.ty) {
+                .pointer => |ptr| {
+                    try std.testing.expect(ptr.is_many);
+                    try std.testing.expect(ptr.is_volatile);
+                },
+                else => return error.TestExpectedPointer,
+            },
+            else => return error.TestExpectedAsCast,
+        },
+        else => return error.TestExpectedVarDecl,
     }
 }
 

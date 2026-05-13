@@ -482,6 +482,7 @@ pub const Expr = union(enum) {
     deref: *Expr,
     ptr_from_int: *Expr,
     int_from_ptr: *Expr,
+    as_cast: AsCast,
     c64_read_petscii,
     c64_wait_petscii,
     if_expr: IfExpr,
@@ -524,6 +525,11 @@ pub const AddressOf = struct {
     name: []const u8,
     name_owned: bool = false,
     index: ?u16 = null,
+};
+
+pub const AsCast = struct {
+    ty: Type,
+    expr: *Expr,
 };
 
 pub const StructLiteral = struct {
@@ -711,6 +717,10 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             allocator.destroy(child);
         },
         .address_of => |address| if (address.name_owned) allocator.free(address.name),
+        .as_cast => |as_cast| {
+            freeExpr(allocator, as_cast.expr.*);
+            allocator.destroy(as_cast.expr);
+        },
         .if_expr => |if_expr| {
             freeExpr(allocator, if_expr.condition.*);
             allocator.destroy(if_expr.condition);
