@@ -1,4 +1,4 @@
-// zig64-emu-error: valid Zig syntax, but unsupported Zig64 subset construct
+// zig64-emu-error: unsupported array by-value use
 const test6502 = @import("test6502");
 
 export fn main() void {

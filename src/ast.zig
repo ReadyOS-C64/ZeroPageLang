@@ -2,11 +2,14 @@ const std = @import("std");
 
 pub const Program = struct {
     string_constants: []StringConstant = &.{},
+    array_constants: []ArrayConstant = &.{},
     functions: []Function,
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
         for (self.string_constants) |constant| constant.deinit(allocator);
         if (self.string_constants.len != 0) allocator.free(self.string_constants);
+        for (self.array_constants) |constant| constant.deinit(allocator);
+        if (self.array_constants.len != 0) allocator.free(self.array_constants);
         for (self.functions) |function| function.deinit(allocator);
         if (self.functions.len != 0) allocator.free(self.functions);
     }
@@ -20,6 +23,13 @@ pub const Program = struct {
 
     pub fn findString(self: Program, name: []const u8) ?StringConstant {
         for (self.string_constants) |constant| {
+            if (std.mem.eql(u8, constant.name, name)) return constant;
+        }
+        return null;
+    }
+
+    pub fn findArray(self: Program, name: []const u8) ?ArrayConstant {
+        for (self.array_constants) |constant| {
             if (std.mem.eql(u8, constant.name, name)) return constant;
         }
         return null;
@@ -45,7 +55,35 @@ pub const Type = union(enum) {
     u16,
     i16,
     usize,
+    array: ArrayType,
     custom: []const u8,
+};
+
+pub const ScalarType = enum {
+    bool,
+    u8,
+    i8,
+    u16,
+    i16,
+    usize,
+};
+
+pub const ArrayType = struct {
+    len: u16,
+    elem: ScalarType,
+};
+
+pub const ArrayConstant = struct {
+    name: []const u8,
+    name_owned: bool = false,
+    ty: ArrayType,
+    values: []Expr,
+
+    pub fn deinit(self: ArrayConstant, allocator: std.mem.Allocator) void {
+        if (self.name_owned) allocator.free(self.name);
+        for (self.values) |value| freeExpr(allocator, value);
+        if (self.values.len != 0) allocator.free(self.values);
+    }
 };
 
 pub const Function = struct {
@@ -82,6 +120,15 @@ pub const Stmt = union(enum) {
     bit_xor_assign: AddAssign,
     shl_assign: AddAssign,
     shr_assign: AddAssign,
+    array_assign: ArrayAssign,
+    array_add_assign: ArrayAssign,
+    array_sub_assign: ArrayAssign,
+    array_mul_assign: ArrayAssign,
+    array_bit_and_assign: ArrayAssign,
+    array_bit_or_assign: ArrayAssign,
+    array_bit_xor_assign: ArrayAssign,
+    array_shl_assign: ArrayAssign,
+    array_shr_assign: ArrayAssign,
     while_stmt: WhileStmt,
     if_stmt: IfStmt,
     call: CallExpr,
@@ -230,6 +277,12 @@ pub const Assign = struct {
     value: Expr,
 };
 
+pub const ArrayAssign = struct {
+    name: []const u8,
+    index: Expr,
+    value: Expr,
+};
+
 pub const WhileStmt = struct {
     condition: Expr,
     body: []Stmt,
@@ -280,6 +333,8 @@ pub const Expr = union(enum) {
     if_expr: IfExpr,
     block_expr: BlockExpr,
     call: CallExpr,
+    array_literal: ArrayLiteral,
+    array_index: ArrayIndex,
 };
 
 pub const BinaryExpr = struct {
@@ -296,6 +351,16 @@ pub const IfExpr = struct {
 pub const BlockExpr = struct {
     label: []const u8,
     body: []Stmt,
+};
+
+pub const ArrayLiteral = struct {
+    ty: ?ArrayType,
+    values: []Expr,
+};
+
+pub const ArrayIndex = struct {
+    name: []const u8,
+    index: *Expr,
 };
 
 pub const Value = union(enum) {
@@ -397,6 +462,15 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .bit_xor_assign => |assign| freeExpr(allocator, assign.value),
         .shl_assign => |assign| freeExpr(allocator, assign.value),
         .shr_assign => |assign| freeExpr(allocator, assign.value),
+        .array_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_add_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_sub_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_mul_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_bit_and_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_bit_or_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_bit_xor_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_shl_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_shr_assign => |assign| freeArrayAssign(allocator, assign),
         .string_assign => |assign| assign.expr.deinit(allocator),
         .struct_var => |struct_var| {
             for (struct_var.fields) |field| freeExpr(allocator, field.value);
@@ -456,8 +530,21 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             allocator.destroy(if_expr.else_expr);
         },
         .block_expr => |block_expr| freeStmtList(allocator, block_expr.body),
+        .array_literal => |literal| {
+            for (literal.values) |value| freeExpr(allocator, value);
+            if (literal.values.len != 0) allocator.free(literal.values);
+        },
+        .array_index => |index| {
+            freeExpr(allocator, index.index.*);
+            allocator.destroy(index.index);
+        },
         else => {},
     }
+}
+
+fn freeArrayAssign(allocator: std.mem.Allocator, assign: ArrayAssign) void {
+    freeExpr(allocator, assign.index);
+    freeExpr(allocator, assign.value);
 }
 
 fn freeCall(allocator: std.mem.Allocator, call: CallExpr) void {

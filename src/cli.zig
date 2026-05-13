@@ -87,9 +87,12 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
 
     var functions: std.ArrayList(@import("ast.zig").Function) = .empty;
     var string_constants: std.ArrayList(@import("ast.zig").StringConstant) = .empty;
+    var array_constants: std.ArrayList(@import("ast.zig").ArrayConstant) = .empty;
     errdefer {
         for (string_constants.items) |constant| constant.deinit(allocator);
         string_constants.deinit(allocator);
+        for (array_constants.items) |constant| constant.deinit(allocator);
+        array_constants.deinit(allocator);
         for (functions.items) |function| function.deinit(allocator);
         functions.deinit(allocator);
     }
@@ -102,6 +105,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
             return err;
         };
         try moveStringConstants(allocator, &string_constants, &parsed_import);
+        try moveArrayConstants(allocator, &array_constants, &parsed_import);
         try moveFunctions(allocator, &functions, &parsed_import);
         try parsed_sources.append(allocator, parsed_import);
     }
@@ -111,11 +115,13 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
         return err;
     };
     try moveStringConstants(allocator, &string_constants, &parsed_main);
+    try moveArrayConstants(allocator, &array_constants, &parsed_main);
     try moveFunctions(allocator, &functions, &parsed_main);
     try parsed_sources.append(allocator, parsed_main);
 
     const program = @import("ast.zig").Program{
         .string_constants = try string_constants.toOwnedSlice(allocator),
+        .array_constants = try array_constants.toOwnedSlice(allocator),
         .functions = try functions.toOwnedSlice(allocator),
     };
     defer program.deinit(allocator);
@@ -129,6 +135,12 @@ fn moveStringConstants(allocator: std.mem.Allocator, string_constants: *std.Arra
     for (parsed_program.program.string_constants) |constant| try string_constants.append(allocator, constant);
     if (parsed_program.program.string_constants.len != 0) allocator.free(parsed_program.program.string_constants);
     parsed_program.program.string_constants = &.{};
+}
+
+fn moveArrayConstants(allocator: std.mem.Allocator, array_constants: *std.ArrayList(@import("ast.zig").ArrayConstant), parsed_program: *parser.ParseResult) !void {
+    for (parsed_program.program.array_constants) |constant| try array_constants.append(allocator, constant);
+    if (parsed_program.program.array_constants.len != 0) allocator.free(parsed_program.program.array_constants);
+    parsed_program.program.array_constants = &.{};
 }
 
 fn moveFunctions(allocator: std.mem.Allocator, functions: *std.ArrayList(@import("ast.zig").Function), parsed_program: *parser.ParseResult) !void {
@@ -275,6 +287,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.UnsupportedInlineAsmConstOperand => try stderr.print(
             "{s}: error: unsupported inline asm const operand; @name operands must refer to mutable byte locals or params\n",
+            .{path},
+        ),
+        error.UnsupportedArrayByValue => try stderr.print(
+            "{s}: error: unsupported array by-value use; fixed arrays are storage only in v1, not params, returns, or scalar values\n",
+            .{path},
+        ),
+        error.UnsupportedArrayLiteral => try stderr.print(
+            "{s}: error: unsupported array literal; fixed arrays require scalar elements and a matching fixed length\n",
+            .{path},
+        ),
+        error.UnsupportedArrayIndex => try stderr.print(
+            "{s}: error: unsupported array index; literal indexes must be within the fixed array length\n",
             .{path},
         ),
         else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),
@@ -453,6 +477,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/12_mutable_strings.zig64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
         .{ .path = "examples/small/13_string_controls.zig64", .expected = &.{ "zig64_str_title", "$93,$13", "$41", "stringAppend" } },
         .{ .path = "examples/small/14_keyboard_input.zig64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zig64_keyboard_key", "sta $d020" } },
+        .{ .path = "examples/small/15_array_lookup.zig64", .expected = &.{ "zig64_arr_lookup_table", "main_values", "main_words", "consolePutHexByte" } },
     };
 
     for (cases) |case| {

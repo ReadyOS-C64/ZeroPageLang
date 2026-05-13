@@ -9,6 +9,7 @@ Current accepted subset:
 - `const c64 = @import("c64");`
 - local modules with `const name = @import("file.zig64");`
 - module-scope string constants with `const name = "text";`
+- module-scope fixed scalar array constants with `const name = [_]u8{ ... };` or `const name: [N]u16 = .{ ... };`
 - compile-time string concatenation with `const name = "hello, " ++ "world";`
 - explicit byte string contexts with `c64.string.petscii("text")` and `c64.string.ascii("text")`
 - PETSCII control byte constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, and color controls
@@ -25,6 +26,11 @@ Current accepted subset:
 - `var name = scalar_expression;`
 - `const name: scalar_type = expression;`
 - `const name = scalar_expression;`
+- local fixed scalar arrays such as `var table: [4]u8 = .{ 1, 2, 3, 4 };`
+- local fixed scalar array constants such as `const table = [_]u16{ 256, 511 };`
+- fixed array reads with `array[index]`
+- fixed array length with `array.len`
+- fixed array element mutation with `array[index] = expression;` and supported compound assignments
 - fixed-capacity mutable strings with `var name = c64.string.buffer(capacity);`
 - small struct-like records through `const Name = struct { field: u8, ... };` and `var value = Name{ .field = ... };`
 - `name += expression;`
@@ -75,6 +81,10 @@ Current accepted subset:
 - test-only host emulation hooks through `const test6502 = @import("test6502");`
 
 Supported scalar values are currently `bool`, `u8`, `i8`, `u16`, `i16`, and `usize`. Word-sized values use the same simple expression grammar as byte values for initialization, assignment, `+=`, `-=`, `*=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `+`, `-`, `*`, unsigned bitwise/shift expressions, params, returns, and `test6502.expectEqualU16`. Local `const` is immutable Zig64 scalar storage, not a full Zig comptime constant model. Inferred local `var` and `const` bindings are limited to scalar expressions: bool expressions infer `bool`, char literals infer `u8`, integer literals infer `u8` through `255` and `u16` through `65535`, calls infer from return type, identifiers infer from their binding, fields infer `u8`, scalar `if` and block expressions infer from compatible result types, and arithmetic follows the current expression type rules. Bare integer literals do not infer signed types; `i8`/`i16` inference only comes from an already typed signed value such as a function return or existing binding. `*` and `*=` are supported for unsigned scalar math on `u8`, `u16`, and `usize`; byte contexts keep the low byte, and word contexts keep the low 16 bits. Signed `i8`/`i16` multiplication is intentionally rejected until signed arithmetic has an explicit semantic/codegen pass.
+
+Fixed-size arrays are supported for scalar elements only: `[N]bool`, `[N]u8`, `[N]i8`, `[N]u16`, `[N]i16`, and `[N]usize`. Literals may use `[N]T{ ... }`, `[_]T{ ... }`, or `.{ ... }` when the destination type is explicit. Local `var` and `const` arrays are lowered as function-static storage, and module-scope `const` arrays are emitted as compile-time byte tables. `array[index]` works anywhere a scalar expression of the element type is accepted, including local init, assignment, return, call args, scalar `if`/block expressions, comparisons, and `test6502.expectEqual*`. `array.len` is a `usize` scalar value. Element assignments and compound assignments are supported when the element type supports the operator.
+
+Array v1 intentionally prioritizes C64-useful lookup tables and small mutable buffers over full Zig array semantics. Array params, array returns, by-value array assignment/copies, slices, pointers/address-of, sentinel arrays, nested arrays, arrays of structs/strings, array concat, array repetition, and runtime bounds checks remain unsupported. Literal out-of-bounds indices are compile errors. Runtime indices lower unchecked. Each fixed array is currently limited to 255 bytes of storage so simple 6502 indexed addressing stays viable.
 
 Bitwise `&`, `|`, `^`, unary `~`, shifts `<<`/`>>`, and their compound assignments are supported for unsigned `u8`, `u16`, and `usize` scalar expressions. Bitwise binary results widen like current unsigned arithmetic: `usize` if either side is `usize`, `u16` if either side is word-sized, otherwise `u8`. Unary `~` keeps the operand width. Shift results keep the left operand type; literal shift counts must be smaller than the left operand width, while runtime counts loop and naturally become zero after all bits shift out. Signed `i8`/`i16` bitwise and shift operators are intentionally rejected until Zig64 has explicit signed integer semantics and casts. Operator precedence follows Zig-shaped expression expectations: unary `!`/`~`, then `*`, then `+`/`-`, then shifts, `&`, `^`, `|`, comparisons, `and`, and `or`.
 

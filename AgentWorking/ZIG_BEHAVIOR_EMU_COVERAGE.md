@@ -24,6 +24,7 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 ## Partially Covered
 
+- `array.zig`: fixed-size scalar arrays are covered for local `var`/`const` arrays, module-scope `const` arrays, `[N]T{ ... }`, `[_]T{ ... }`, destination-typed `.{ ... }`, `.len`, literal/runtime indexing, element mutation, compound element assignment, and scalar element use in calls/returns/control expressions by `lang/pass/arrays.zig64`. Slices, pointers, by-value array params/returns/copies, sentinel arrays, nested arrays, array concat/repetition, and non-scalar element arrays remain unsupported.
 - `asm.zig`: Zig64 covers its own intentionally scoped 6502/6510 `asm { ... }` form, byte local/param references, writable byte params/locals, register/status restoration, and external `jsr` preservation in `lang/pass/inline_asm.zig64`. This is not Zig's full inline assembly model.
 - `integer_literals.zig`: supported only as constants that fit current Zig64 scalar storage (`u8`, `i8`, `u16`, `i16`, `usize`) and byte-oriented expression lowering. Wider integers are negative-tested.
 - `type.zig`: supported only for explicit scalar annotations, limited inferred scalar locals, and simple struct declarations. Type reflection, `@TypeOf`, comptime type values, and generic type behavior are unsupported.
@@ -99,6 +100,11 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `struct_assignment.zig64`: by-value struct assignment.
 - `struct_return.zig64`: by-value struct return.
 - `divide_operator.zig64`, `remainder_operator.zig64`, `wrapping_add.zig64`, `wrapping_subtract.zig64`, `wrapping_multiply.zig64`, and `wrapping_mul_assign.zig64`: unsupported numeric operators and Zig wrapping arithmetic forms.
+- `array_param.zig64`, `array_return.zig64`, and `array_assignment.zig64`: arrays are fixed storage in v1, not by-value ABI values.
+- `array_slice.zig64`, `array_address_of.zig64`, `array_as_cast.zig64`, and `sentinel_array.zig64`: slices, pointers/address-of, array casts, and sentinel arrays remain unsupported.
+- `array_concat.zig64` and `array_repeat.zig64`: array concat and repetition remain unsupported.
+- `nested_array.zig64`, `array_struct_element.zig64`, and `array_string_element.zig64`: nested and non-scalar element arrays remain unsupported.
+- `array_wrong_length.zig64`, `array_mixed_element_types.zig64`, `array_index_out_of_bounds.zig64`, and `array_too_large.zig64`: array literals and literal indexes must match the fixed scalar destination, and each array is limited to one 6502 indexed-addressing page.
 
 ## Runtime-Negative Coverage
 
@@ -106,7 +112,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_runtime/` prove the host runner fai
 
 ## Unsupported By Zig64 Subset
 
-These Zig behavior areas remain out of scope for the current compiler subset: arrays, slices, pointers, optionals, errors/error unions, enums, unions, vectors, floats, comptime execution, generics, `anytype`, async/suspend, atomics, packed/extern layout, alignment/address-space features, reflection builtins, allocators, full stdlib behavior, peer type resolution, varargs, and runtime safety semantics beyond explicit `test6502` hooks.
+These Zig behavior areas remain out of scope for the current compiler subset: slices, pointers, optionals, errors/error unions, enums, unions, vectors, floats, comptime execution, generics, `anytype`, async/suspend, atomics, packed/extern layout, alignment/address-space features, reflection builtins, allocators, full stdlib behavior, peer type resolution, varargs, and runtime safety semantics beyond explicit `test6502` hooks. Full Zig array value semantics remain out of scope beyond Zig64's fixed scalar storage subset.
 
 ## Full Behavior File Sweep
 
@@ -128,6 +134,7 @@ Covered or substantially represented by pure emu fixtures:
 
 Partially represented, with only the small scalar/control/module slice currently in scope:
 
+- `array.zig`: fixed scalar arrays, literals, `.len`, indexing, and element mutation are represented; slices, pointers, sentinel arrays, nested arrays, repetition/concat, and by-value array semantics are not.
 - `byval_arg_var.zig`: static params/locals, mutable params, caller-local isolation, and by-value byte behavior are represented; pointer/address semantics are not.
 - `fn.zig`: simple functions, void call statements, ignored return calls with side effects, helper locals, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
 - `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are compile-negative boundaries.
@@ -142,7 +149,6 @@ Compile-negative or unsupported for now:
 - `addrspace_and_linksection.zig`
 - `align.zig`
 - `alignof.zig`
-- `array.zig`
 - `atomics.zig`
 - `bitcast.zig`
 - `bitreverse.zig`

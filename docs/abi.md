@@ -11,6 +11,9 @@ Current temporary call ABI:
 - Callers evaluate argument expressions into compiler-owned scratch words named `zig64_call_arg_N`, then copy the needed low byte or full word into the callee's static parameter slots before `JSR`. Nested calls use deeper scratch slots while the outer call's pending argument values remain intact.
 - Locals are static slots named `function_local`.
 - `u16`, `i16`, and `usize` locals are reserved as `.word` slots and support the current simple expression grammar for initialization, assignment, `+=`, `-=`, `*=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `+`, `-`, unsigned `*`, and unsigned bitwise/shift operators.
+- Fixed-size local arrays are static slots named `function_array`. Byte-sized scalar arrays are contiguous bytes. Word-sized scalar arrays store each element as low byte then high byte. Module-scope `const` arrays are emitted as `zig64_arr_name` byte tables and use the same byte/word layout.
+- Literal array indices lower to direct label offsets. Runtime indices use `,Y` indexed addressing; word-array indices are doubled before indexing. There are no runtime bounds checks in v1, and each array is limited to 255 bytes so these simple addressing paths stay valid.
+- Array values are storage, not by-value ABI values. Arrays are not accepted as params, returns, assignment RHS values, or call arguments; only scalar element reads flow through `A` or `A`/`X`.
 - Struct-like locals are lowered to static byte fields named `function_value_field`.
 - Addition/subtraction and bitwise binary expressions currently use a compiler-owned static scratch word `zig64_math_tmp`; byte operations use the low byte.
 - Multiplication uses compiler-owned static scratch words `zig64_mul_lhs`, `zig64_mul_rhs`, and `zig64_mul_result`, plus a generated `zig64_mul16` helper. The helper treats operands as unsigned 16-bit values and returns the low 16 bits in `A`/`X`; byte contexts store only `A`.

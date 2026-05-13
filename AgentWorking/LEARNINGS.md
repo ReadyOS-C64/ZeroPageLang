@@ -138,3 +138,14 @@ For low-level compiler contracts such as inline asm preservation, it is acceptab
 Buffered PETSCII input and physical keyboard-matrix state are different APIs. `c64.keyboard.readPetscii()` and `waitPetscii()` are KERNAL `GETIN` helpers: they return PETSCII/control bytes from the input buffer, with `0` as no key. They are right for menus, prompts, and simple command input.
 
 Do not describe this as full key-up/key-down matrix scanning. A future held-key or game-control API should read the keyboard matrix or joystick state explicitly and document repeat/debounce behavior separately.
+
+## Arrays Are Fixed Storage First
+
+Zig64 fixed arrays should look like Zig source where that is useful, but v1 is deliberately storage-oriented. They are C64 lookup tables and small mutable buffers over the existing static-slot ABI, not slices, pointers, stack lifetimes, or full by-value Zig arrays.
+
+Consequences:
+
+- Keep array params, returns, assignment copies, address-of, slices, sentinel arrays, nested arrays, and non-scalar element arrays rejected until the ABI and semantic layer can model them deliberately.
+- Use module-scope `const` arrays for lookup tables and local arrays for function-static mutable buffers.
+- Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
+- Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zig64 has a runtime-safety story.

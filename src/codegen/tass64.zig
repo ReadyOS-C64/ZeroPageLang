@@ -46,6 +46,17 @@ const Binding = struct {
     inline_asm_allowed: bool = true,
 };
 
+const ArrayRef = struct {
+    ty: ast.ArrayType,
+    mutable: bool,
+    label: []const u8,
+    label_owned: bool = false,
+
+    fn deinit(self: ArrayRef, allocator: std.mem.Allocator) void {
+        if (self.label_owned) allocator.free(self.label);
+    }
+};
+
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
@@ -102,6 +113,7 @@ const Emitter = struct {
         try self.emitTest6502Stubs();
         try self.emitVarSlots();
         try self.emitStringConstants();
+        try self.emitArrayConstants();
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -126,6 +138,7 @@ const Emitter = struct {
             .assign => |assign| {
                 const binding = try self.expectBinding(function_name, assign.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
+                if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
                 if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, assign.value);
                     try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
@@ -182,6 +195,15 @@ const Emitter = struct {
             .bit_xor_assign => |assign| try self.emitBitwiseAssign(function_name, assign, .bit_xor),
             .shl_assign => |assign| try self.emitShiftAssign(function_name, assign, .shl),
             .shr_assign => |assign| try self.emitShiftAssign(function_name, assign, .shr),
+            .array_assign => |assign| try self.emitArrayAssign(function_name, assign),
+            .array_add_assign => |assign| try self.emitArrayMathAssign(function_name, assign, .add),
+            .array_sub_assign => |assign| try self.emitArrayMathAssign(function_name, assign, .sub),
+            .array_mul_assign => |assign| try self.emitArrayMulAssign(function_name, assign),
+            .array_bit_and_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_and),
+            .array_bit_or_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_or),
+            .array_bit_xor_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_xor),
+            .array_shl_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shl),
+            .array_shr_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shr),
             .while_stmt => |while_stmt| {
                 const id = self.nextControlLabel();
                 try w.print("while_{d}_top:\n", .{id});
@@ -253,6 +275,7 @@ const Emitter = struct {
         const w = &self.out.writer;
         const ty = try self.localDeclType(function_name, decl);
         switch (ty) {
+            .array => |array_ty| try self.emitArrayVarDecl(function_name, decl, array_ty),
             .u16, .i16, .usize => {
                 try self.emitExprToAX(function_name, decl.init);
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
@@ -458,6 +481,15 @@ const Emitter = struct {
                 .bit_xor_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .shl_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .shr_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .array_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_add_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_sub_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_mul_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_bit_and_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_bit_or_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_bit_xor_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_shl_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_shr_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
                 .discard => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
                 .while_stmt => |while_stmt| {
                     if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
@@ -506,8 +538,20 @@ const Emitter = struct {
                 }
                 break :blk null;
             },
+            .array_literal => |literal| blk: {
+                for (literal.values) |value| {
+                    if (try self.findBindingInExpr(function_name, value, name)) |binding| break :blk binding;
+                }
+                break :blk null;
+            },
+            .array_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii => null,
         };
+    }
+
+    fn findBindingInArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, name: []const u8) anyerror!?Binding {
+        if (try self.findBindingInExpr(function_name, assign.index, name)) |binding| return binding;
+        return try self.findBindingInExpr(function_name, assign.value, name);
     }
 
     fn findBindingInTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call, name: []const u8) anyerror!?Binding {
@@ -550,6 +594,13 @@ const Emitter = struct {
         };
     }
 
+    fn isArrayType(ty: ast.Type) bool {
+        return switch (ty) {
+            .array => true,
+            else => false,
+        };
+    }
+
     fn isSignedType(ty: ast.Type) bool {
         return switch (ty) {
             .i8, .i16 => true,
@@ -577,6 +628,287 @@ const Emitter = struct {
             try self.emitExprToA(function_name, field.value);
             try self.out.writer.print("    sta {s}_{s}_{s}\n", .{ function_name, struct_var.name, field.name });
         }
+    }
+
+    fn emitArrayVarDecl(self: *Emitter, function_name: []const u8, decl: ast.VarDecl, array_ty: ast.ArrayType) !void {
+        const literal = switch (decl.init) {
+            .array_literal => |literal| literal,
+            else => return error.UnsupportedArrayLiteral,
+        };
+        try self.validateArrayLiteral(function_name, array_ty, literal);
+        for (literal.values, 0..) |value, index| {
+            try self.emitStoreArrayElementImmediate(function_name, decl.name, array_ty, @as(u16, @intCast(index)), value);
+        }
+    }
+
+    fn emitArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) !void {
+        const array_ref = try self.resolveArray(function_name, assign.name);
+        defer array_ref.deinit(self.allocator);
+        if (!array_ref.mutable) return error.ImmutableLocalMutation;
+        try self.validateArrayElementValue(function_name, array_ref.ty, assign.value);
+        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
+        try self.emitStoreArrayElement(function_name, array_ref, assign.index, assign.value);
+    }
+
+    fn emitArrayMathAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: MathOp) !void {
+        const array_ref = try self.resolveArray(function_name, assign.name);
+        defer array_ref.deinit(self.allocator);
+        if (!array_ref.mutable) return error.ImmutableLocalMutation;
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        try self.validateArrayElementValue(function_name, array_ref.ty, assign.value);
+        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
+        const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+        defer {
+            ast.freeExpr(self.allocator, lhs.index.*);
+            self.allocator.destroy(lhs.index);
+        }
+        const value_node = try self.allocator.create(ast.Expr);
+        value_node.* = try self.cloneExpr(assign.value);
+        defer {
+            ast.freeExpr(self.allocator, value_node.*);
+            self.allocator.destroy(value_node);
+        }
+        const lhs_node = try self.allocator.create(ast.Expr);
+        lhs_node.* = .{ .array_index = lhs };
+        defer self.allocator.destroy(lhs_node);
+        const combined = switch (op) {
+            .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
+            .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
+        };
+        if (isWordType(elem_ty)) {
+            try self.emitExprToAX(function_name, combined);
+        } else {
+            try self.emitExprToA(function_name, combined);
+        }
+        lhs_node.* = .{ .value = .{ .int = 0 } };
+        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+    }
+
+    fn emitArrayMulAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) !void {
+        const array_ref = try self.resolveArray(function_name, assign.name);
+        defer array_ref.deinit(self.allocator);
+        if (!array_ref.mutable) return error.ImmutableLocalMutation;
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
+        try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
+        try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
+        try self.out.writer.writeAll("    sta zig64_mul_lhs\n    stx zig64_mul_lhs+1\n");
+        try self.emitExprToAX(function_name, assign.value);
+        try self.out.writer.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n    jsr zig64_mul16\n");
+        self.uses_multiply = true;
+        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+    }
+
+    fn emitArrayBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: BitwiseOp) !void {
+        const array_ref = try self.resolveArray(function_name, assign.name);
+        defer array_ref.deinit(self.allocator);
+        if (!array_ref.mutable) return error.ImmutableLocalMutation;
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
+        try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
+        const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+        defer {
+            ast.freeExpr(self.allocator, lhs.index.*);
+            self.allocator.destroy(lhs.index);
+        }
+        const value_node = try self.allocator.create(ast.Expr);
+        value_node.* = try self.cloneExpr(assign.value);
+        defer {
+            ast.freeExpr(self.allocator, value_node.*);
+            self.allocator.destroy(value_node);
+        }
+        const lhs_node = try self.allocator.create(ast.Expr);
+        lhs_node.* = .{ .array_index = lhs };
+        defer self.allocator.destroy(lhs_node);
+        const combined = switch (op) {
+            .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
+            .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
+            .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
+        };
+        if (isWordType(elem_ty)) {
+            try self.emitExprToAX(function_name, combined);
+        } else {
+            try self.emitExprToA(function_name, combined);
+        }
+        lhs_node.* = .{ .value = .{ .int = 0 } };
+        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+    }
+
+    fn emitArrayShiftAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: ShiftOp) !void {
+        const array_ref = try self.resolveArray(function_name, assign.name);
+        defer array_ref.deinit(self.allocator);
+        if (!array_ref.mutable) return error.ImmutableLocalMutation;
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
+        try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
+        self.uses_shift = true;
+        try self.emitExprToA(function_name, assign.value);
+        try self.out.writer.writeAll("    sta zig64_shift_count\n");
+        try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
+        try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+    }
+
+    fn emitArrayIndexToAOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const array_ref = try self.resolveArray(function_name, index.name);
+        defer array_ref.deinit(self.allocator);
+        try self.emitArrayIndexToA(function_name, array_ref, index.index.*);
+    }
+
+    fn emitArrayIndexToAXOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const array_ref = try self.resolveArray(function_name, index.name);
+        defer array_ref.deinit(self.allocator);
+        try self.emitArrayIndexToAX(function_name, array_ref, index.index.*);
+    }
+
+    fn emitArrayIndexToA(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr) !void {
+        try self.validateArrayIndexLiteral(array_ref.ty, index);
+        const offset = arrayOffsetLiteral(array_ref.ty, index);
+        if (offset) |literal_offset| {
+            try self.out.writer.print("    lda {s}+{d}\n", .{ array_ref.label, literal_offset });
+            return;
+        }
+        try self.emitExprToA(function_name, index);
+        if (arrayElemIsWord(array_ref.ty.elem)) try self.out.writer.writeAll("    asl\n");
+        try self.out.writer.print("    tay\n    lda {s},y\n", .{array_ref.label});
+    }
+
+    fn emitArrayIndexToAX(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr) !void {
+        try self.validateArrayIndexLiteral(array_ref.ty, index);
+        if (!arrayElemIsWord(array_ref.ty.elem)) {
+            try self.emitArrayIndexToA(function_name, array_ref, index);
+            try self.out.writer.writeAll("    ldx #0\n");
+            return;
+        }
+        const offset = arrayOffsetLiteral(array_ref.ty, index);
+        if (offset) |literal_offset| {
+            try self.out.writer.print("    ldx {s}+{d}\n    lda {s}+{d}\n", .{ array_ref.label, literal_offset + 1, array_ref.label, literal_offset });
+            return;
+        }
+        try self.emitExprToA(function_name, index);
+        try self.out.writer.print("    asl\n    tay\n    lda {s},y\n    pha\n    iny\n    lda {s},y\n    tax\n    pla\n", .{ array_ref.label, array_ref.label });
+    }
+
+    fn emitStoreArrayElementImmediate(self: *Emitter, function_name: []const u8, name: []const u8, array_ty: ast.ArrayType, index: u16, value: ast.Expr) !void {
+        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, name });
+        defer self.allocator.free(label);
+        const array_ref = ArrayRef{ .ty = array_ty, .mutable = true, .label = label };
+        try self.validateArrayElementValue(function_name, array_ty, value);
+        try self.emitStoreArrayElement(function_name, array_ref, .{ .value = .{ .int = index } }, value);
+    }
+
+    fn emitStoreArrayElement(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, value: ast.Expr) !void {
+        const elem_ty = scalarTypeToType(array_ref.ty.elem);
+        if (isWordType(elem_ty)) {
+            try self.emitExprToAX(function_name, value);
+        } else {
+            try self.emitExprToA(function_name, value);
+        }
+        try self.emitStoreArrayElementFromResult(function_name, array_ref, index, elem_ty);
+    }
+
+    fn emitStoreArrayElementFromResult(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, elem_ty: ast.Type) !void {
+        try self.validateArrayIndexLiteral(array_ref.ty, index);
+        if (isWordType(elem_ty)) {
+            self.uses_math_tmp = true;
+            try self.out.writer.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+        } else {
+            try self.out.writer.writeAll("    pha\n");
+        }
+        const offset = arrayOffsetLiteral(array_ref.ty, index);
+        if (offset) |literal_offset| {
+            if (isWordType(elem_ty)) {
+                try self.out.writer.print("    lda zig64_math_tmp\n    sta {s}+{d}\n    lda zig64_math_tmp+1\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset, array_ref.label, literal_offset + 1 });
+            } else {
+                try self.out.writer.print("    pla\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset });
+            }
+            return;
+        }
+        try self.emitExprToA(function_name, index);
+        if (isWordType(elem_ty)) {
+            try self.out.writer.print("    asl\n    tay\n    lda zig64_math_tmp\n    sta {s},y\n    iny\n    lda zig64_math_tmp+1\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
+        } else {
+            try self.out.writer.print("    tay\n    pla\n    sta {s},y\n", .{array_ref.label});
+        }
+    }
+
+    fn resolveArray(self: *Emitter, function_name: []const u8, name: []const u8) !ArrayRef {
+        if (try self.findBinding(function_name, name)) |binding| {
+            if (binding.ty == .array) {
+                const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, name });
+                return .{ .ty = binding.ty.array, .mutable = binding.mutable, .label = label, .label_owned = true };
+            }
+        }
+        if (self.program.findArray(name)) |constant| {
+            const label = try std.fmt.allocPrint(self.allocator, "zig64_arr_{s}", .{constant.name});
+            return .{ .ty = constant.ty, .mutable = false, .label = label, .label_owned = true };
+        }
+        return error.UnknownVariable;
+    }
+
+    fn arrayIndexExpr(self: *Emitter, name: []const u8, index: ast.Expr) !ast.ArrayIndex {
+        const index_node = try self.allocator.create(ast.Expr);
+        index_node.* = try self.cloneExpr(index);
+        return .{ .name = name, .index = index_node };
+    }
+
+    fn cloneExpr(self: *Emitter, expr: ast.Expr) anyerror!ast.Expr {
+        return switch (expr) {
+            .value => |value| .{ .value = value },
+            .c64_read_petscii => .c64_read_petscii,
+            .c64_wait_petscii => .c64_wait_petscii,
+            .not => |child| .{ .not = try self.cloneExprPtr(child.*) },
+            .bit_not => |child| .{ .bit_not = try self.cloneExprPtr(child.*) },
+            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| try self.cloneBinaryExpr(expr, binary),
+            .if_expr => |if_expr| .{ .if_expr = .{
+                .condition = try self.cloneExprPtr(if_expr.condition.*),
+                .then_expr = try self.cloneExprPtr(if_expr.then_expr.*),
+                .else_expr = try self.cloneExprPtr(if_expr.else_expr.*),
+            } },
+            .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
+            .call => |call| blk: {
+                var args: std.ArrayList(ast.Expr) = .empty;
+                errdefer {
+                    for (args.items) |arg| ast.freeExpr(self.allocator, arg);
+                    args.deinit(self.allocator);
+                }
+                for (call.args) |arg| try args.append(self.allocator, try self.cloneExpr(arg));
+                break :blk .{ .call = .{ .target = call.target, .args = try args.toOwnedSlice(self.allocator) } };
+            },
+            .array_index => |index| .{ .array_index = .{ .name = index.name, .index = try self.cloneExprPtr(index.index.*) } },
+        };
+    }
+
+    fn cloneExprPtr(self: *Emitter, expr: ast.Expr) !*ast.Expr {
+        const ptr = try self.allocator.create(ast.Expr);
+        ptr.* = try self.cloneExpr(expr);
+        return ptr;
+    }
+
+    fn cloneBinaryExpr(self: *Emitter, original: ast.Expr, binary: ast.BinaryExpr) !ast.Expr {
+        const cloned = ast.BinaryExpr{
+            .lhs = try self.cloneExprPtr(binary.lhs.*),
+            .rhs = try self.cloneExprPtr(binary.rhs.*),
+        };
+        return switch (original) {
+            .add => .{ .add = cloned },
+            .sub => .{ .sub = cloned },
+            .mul => .{ .mul = cloned },
+            .bit_and => .{ .bit_and = cloned },
+            .bit_or => .{ .bit_or = cloned },
+            .bit_xor => .{ .bit_xor = cloned },
+            .shl => .{ .shl = cloned },
+            .shr => .{ .shr = cloned },
+            .eq => .{ .eq = cloned },
+            .ne => .{ .ne = cloned },
+            .lt => .{ .lt = cloned },
+            .lte => .{ .lte = cloned },
+            .gt => .{ .gt = cloned },
+            .gte => .{ .gte = cloned },
+            .bool_and => .{ .bool_and = cloned },
+            .bool_or => .{ .bool_or = cloned },
+            else => unreachable,
+        };
     }
 
     fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
@@ -613,6 +945,8 @@ const Emitter = struct {
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
+            .array_index => |index| try self.emitArrayIndexToAOwned(function_name, index),
+            .array_literal => return error.UnsupportedArrayByValue,
         }
     }
 
@@ -900,6 +1234,8 @@ const Emitter = struct {
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
+            .array_index => |index| try self.emitArrayIndexToAXOwned(function_name, index),
+            .array_literal => return error.UnsupportedArrayByValue,
         }
     }
 
@@ -976,10 +1312,11 @@ const Emitter = struct {
             .bool => |b| try w.print("    lda #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    lda #{d}\n", .{screenCode(ch)}),
             .ident => |ident| {
-                _ = try self.expectBinding(function_name, ident);
+                const binding = try self.expectBinding(function_name, ident);
+                if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
                 try w.print("    lda {s}_{s}\n", .{ function_name, ident });
             },
-            .field => |field| try w.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+            .field => |field| try self.emitFieldToA(function_name, field),
         }
     }
 
@@ -991,14 +1328,45 @@ const Emitter = struct {
             .char => |ch| try w.print("    ldx #0\n    lda #{d}\n", .{screenCode(ch)}),
             .ident => |ident| {
                 const binding = try self.expectBinding(function_name, ident);
+                if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
                 if (isWordType(binding.ty)) {
                     try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident });
                 } else {
                     try w.print("    ldx #0\n    lda {s}_{s}\n", .{ function_name, ident });
                 }
             },
-            .field => |field| try w.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+            .field => |field| try self.emitFieldToAX(function_name, field),
         }
+    }
+
+    fn emitFieldToA(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
+        if (std.mem.eql(u8, field.field, "len")) {
+            const array_ref = self.resolveArray(function_name, field.base) catch |err| switch (err) {
+                error.UnknownVariable => null,
+                else => return err,
+            };
+            if (array_ref) |ref| {
+                defer ref.deinit(self.allocator);
+                try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(ref.ty.len))});
+                return;
+            }
+        }
+        try self.out.writer.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+    }
+
+    fn emitFieldToAX(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
+        if (std.mem.eql(u8, field.field, "len")) {
+            const array_ref = self.resolveArray(function_name, field.base) catch |err| switch (err) {
+                error.UnknownVariable => null,
+                else => return err,
+            };
+            if (array_ref) |ref| {
+                defer ref.deinit(self.allocator);
+                try self.out.writer.print("    ldx #{d}\n    lda #{d}\n", .{ @as(u8, @truncate(ref.ty.len >> 8)), @as(u8, @truncate(ref.ty.len)) });
+                return;
+            }
+        }
+        try self.out.writer.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
     }
 
     fn emitWordCompare(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
@@ -1039,6 +1407,8 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
             .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
+            .array_index => |index| isWordType(try self.exprType(function_name, .{ .array_index = index })),
+            .array_literal => return error.UnsupportedArrayByValue,
         };
     }
 
@@ -1108,6 +1478,36 @@ const Emitter = struct {
         }
     }
 
+    fn validateArrayLiteral(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, literal: ast.ArrayLiteral) !void {
+        if (literal.ty) |literal_ty| {
+            if (!arrayTypesEqual(array_ty, literal_ty)) return error.UnsupportedArrayLiteral;
+        }
+        if (literal.values.len != array_ty.len) return error.UnsupportedArrayLiteral;
+        for (literal.values) |value| try self.validateArrayElementValue(function_name, array_ty, value);
+    }
+
+    fn validateArrayElementValue(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, value: ast.Expr) !void {
+        const elem_ty = scalarTypeToType(array_ty.elem);
+        const value_ty = try self.exprType(function_name, value);
+        if (isBoolType(elem_ty)) {
+            if (!isBoolType(value_ty)) return error.UnsupportedArrayLiteral;
+            return;
+        }
+        if (isSignedType(elem_ty)) {
+            if (isSignedType(value_ty) or exprIntLiteral(value) != null) return;
+            return error.UnsupportedArrayLiteral;
+        }
+        if (isBoolType(value_ty) or isSignedType(value_ty)) return error.UnsupportedArrayLiteral;
+        _ = try commonScalarBranchType(elem_ty, value_ty, error.UnsupportedArrayLiteral);
+    }
+
+    fn validateArrayIndexLiteral(self: *Emitter, array_ty: ast.ArrayType, index: ast.Expr) !void {
+        _ = self;
+        if (exprIntLiteral(index)) |literal| {
+            if (literal >= array_ty.len) return error.UnsupportedArrayIndex;
+        }
+    }
+
     fn expectBoolExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
     }
@@ -1151,6 +1551,16 @@ const Emitter = struct {
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
             .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
             .call => |call| (try self.functionForCall(call)).return_type,
+            .array_literal => |literal| blk: {
+                if (literal.ty) |ty| break :blk .{ .array = ty };
+                break :blk error.UnsupportedArrayLiteral;
+            },
+            .array_index => |index| blk: {
+                const array_ref = try self.resolveArray(function_name, index.name);
+                defer array_ref.deinit(self.allocator);
+                try self.validateArrayIndexLiteral(array_ref.ty, index.index.*);
+                break :blk scalarTypeToType(array_ref.ty.elem);
+            },
         };
     }
 
@@ -1207,6 +1617,10 @@ const Emitter = struct {
             .u16 => b == .u16,
             .i16 => b == .i16,
             .usize => b == .usize,
+            .array => |a_array| switch (b) {
+                .array => |b_array| arrayTypesEqual(a_array, b_array),
+                else => false,
+            },
             .custom => |a_name| switch (b) {
                 .custom => |b_name| std.mem.eql(u8, a_name, b_name),
                 else => false,
@@ -1236,7 +1650,19 @@ const Emitter = struct {
             .ident => |ident| blk: {
                 break :blk (try self.expectBinding(function_name, ident)).ty;
             },
-            .field => .u8,
+            .field => |field| blk: {
+                if (std.mem.eql(u8, field.field, "len")) {
+                    const maybe_ref: ?ArrayRef = self.resolveArray(function_name, field.base) catch |err| switch (err) {
+                        error.UnknownVariable => null,
+                        else => return err,
+                    };
+                    if (maybe_ref) |ref| {
+                        defer ref.deinit(self.allocator);
+                        break :blk ast.Type.usize;
+                    }
+                }
+                break :blk ast.Type.u8;
+            },
         };
     }
 
@@ -2032,6 +2458,53 @@ const Emitter = struct {
         }
     }
 
+    fn emitArrayConstants(self: *Emitter) !void {
+        if (self.program.array_constants.len == 0) return;
+        try self.out.writer.writeAll("\n; fixed array constants\n");
+        for (self.program.array_constants) |constant| {
+            try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
+            try self.out.writer.print("zig64_arr_{s}:\n", .{constant.name});
+            try self.emitArrayData(constant.ty, constant.values);
+        }
+    }
+
+    fn emitArrayData(self: *Emitter, ty: ast.ArrayType, values: []const ast.Expr) !void {
+        var column: usize = 0;
+        for (values) |value| {
+            const literal = try self.arrayConstValue(value);
+            if (column == 0) {
+                try self.out.writer.writeAll("    .byte ");
+            } else {
+                try self.out.writer.writeAll(",");
+            }
+            if (arrayElemIsWord(ty.elem)) {
+                try self.out.writer.print("<{d},>{d}", .{ literal, literal });
+                column += 2;
+            } else {
+                try self.out.writer.print("{d}", .{@as(u8, @truncate(literal))});
+                column += 1;
+            }
+            if (column >= 16) {
+                try self.out.writer.writeAll("\n");
+                column = 0;
+            }
+        }
+        if (column != 0 or values.len == 0) try self.out.writer.writeAll("\n");
+    }
+
+    fn arrayConstValue(self: *Emitter, expr: ast.Expr) !u16 {
+        _ = self;
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int => |n| n,
+                .bool => |b| @as(u16, @intFromBool(b)),
+                .char => |ch| screenCode(ch),
+                else => error.UnsupportedArrayLiteral,
+            },
+            else => error.UnsupportedArrayLiteral,
+        };
+    }
+
     fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
         for (statements) |stmt| {
             switch (stmt) {
@@ -2049,6 +2522,15 @@ const Emitter = struct {
                 .bit_xor_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .shl_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .shr_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .array_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_add_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_sub_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_mul_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_bit_and_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_bit_or_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_bit_xor_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_shl_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
+                .array_shr_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
                 .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {
@@ -2090,8 +2572,15 @@ const Emitter = struct {
             },
             .block_expr => |block_expr| try self.emitVarSlotsFor(function_name, block_expr.body),
             .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
+            .array_literal => |literal| for (literal.values) |value| try self.emitVarSlotsForExpr(function_name, value),
+            .array_index => |index| try self.emitVarSlotsForExpr(function_name, index.index.*),
             .value, .c64_read_petscii, .c64_wait_petscii => {},
         }
+    }
+
+    fn emitVarSlotsForArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) anyerror!void {
+        try self.emitVarSlotsForExpr(function_name, assign.index);
+        try self.emitVarSlotsForExpr(function_name, assign.value);
     }
 
     fn emitVarSlotsForTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) anyerror!void {
@@ -2121,9 +2610,27 @@ const Emitter = struct {
 
     fn emitSlot(self: *Emitter, function_name: []const u8, name: []const u8, ty: ast.Type) !void {
         switch (ty) {
+            .array => |array_ty| {
+                try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
+                try self.emitZeroBytes(arrayStorageBytes(array_ty));
+            },
             .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
             else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
         }
+    }
+
+    fn emitZeroBytes(self: *Emitter, count: u16) !void {
+        var i: u16 = 0;
+        while (i < count) : (i += 1) {
+            if (i % 16 == 0) {
+                if (i != 0) try self.out.writer.writeAll("\n");
+                try self.out.writer.writeAll("    .byte ");
+            } else {
+                try self.out.writer.writeAll(",");
+            }
+            try self.out.writer.writeAll("0");
+        }
+        if (count != 0) try self.out.writer.writeAll("\n");
     }
 
     fn emitStringSlot(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
@@ -2226,6 +2733,41 @@ fn constU8(value: ast.Value) !u8 {
         .int => |n| std.math.cast(u8, n) orelse error.Overflow,
         else => error.ExpectedConstant,
     };
+}
+
+fn scalarTypeToType(ty: ast.ScalarType) ast.Type {
+    return switch (ty) {
+        .bool => .bool,
+        .u8 => .u8,
+        .i8 => .i8,
+        .u16 => .u16,
+        .i16 => .i16,
+        .usize => .usize,
+    };
+}
+
+fn arrayTypesEqual(a: ast.ArrayType, b: ast.ArrayType) bool {
+    return a.len == b.len and a.elem == b.elem;
+}
+
+fn arrayElemIsWord(elem: ast.ScalarType) bool {
+    return switch (elem) {
+        .u16, .i16, .usize => true,
+        else => false,
+    };
+}
+
+fn arrayElemSize(elem: ast.ScalarType) u16 {
+    return if (arrayElemIsWord(elem)) 2 else 1;
+}
+
+fn arrayStorageBytes(ty: ast.ArrayType) u16 {
+    return ty.len * arrayElemSize(ty.elem);
+}
+
+fn arrayOffsetLiteral(ty: ast.ArrayType, index: ast.Expr) ?u16 {
+    const literal = exprIntLiteral(index) orelse return null;
+    return literal * arrayElemSize(ty.elem);
 }
 
 fn exprAsValue(expr: ast.Expr) !ast.Value {

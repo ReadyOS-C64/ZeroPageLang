@@ -42,6 +42,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/12_mutable_strings.zig64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
     .{ .path = "examples/small/13_string_controls.zig64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
     .{ .path = "examples/small/14_keyboard_input.zig64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
+    .{ .path = "examples/small/15_array_lookup.zig64", .contains = &.{ "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },

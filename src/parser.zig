@@ -23,6 +23,11 @@ const ParseError = error{
     UnsupportedUnicodeStringEscape,
     UnsupportedCharLiteral,
     UnsupportedChainedComparison,
+    UnsupportedArrayType,
+    UnsupportedArrayByValue,
+    UnsupportedArrayLiteral,
+    UnsupportedArraySize,
+    UnsupportedArrayRepeat,
     InvalidCharacter,
     Overflow,
     UnterminatedInlineAsm,
@@ -229,6 +234,7 @@ pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "u32")) return error.UnsupportedU32;
     if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
     if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
+    if (std.mem.indexOf(u8, source, "**") != null) return error.UnsupportedArrayRepeat;
     if (containsWord(source, "undefined")) return error.UnsupportedStatement;
     return null;
 }
@@ -279,6 +285,26 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported comparison expression: chained comparison",
             "Zig64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
         },
+        error.UnsupportedArrayType => .{
+            "unsupported array type",
+            "Zig64 arrays currently support fixed-size scalar element types only",
+        },
+        error.UnsupportedArrayByValue => .{
+            "unsupported array by-value use",
+            "Zig64 arrays are fixed storage for locals and module constants; params, returns, and by-value copies are deferred",
+        },
+        error.UnsupportedArrayLiteral => .{
+            "unsupported array literal",
+            "Zig64 array literals require a fixed scalar destination type or [_]T literal with matching element count",
+        },
+        error.UnsupportedArraySize => .{
+            "unsupported array size",
+            "Zig64 array v1 keeps each fixed array within one 6502 indexed-addressing page",
+        },
+        error.UnsupportedArrayRepeat => .{
+            "unsupported array repetition",
+            "Zig64 fixed arrays do not yet support Zig's ** repetition syntax",
+        },
         else => null,
     };
 }
@@ -319,10 +345,13 @@ const Parser = struct {
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         var string_constants: std.ArrayList(ast.StringConstant) = .empty;
+        var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
         var functions: std.ArrayList(ast.Function) = .empty;
         errdefer {
             for (string_constants.items) |constant| constant.deinit(self.allocator);
             string_constants.deinit(self.allocator);
+            for (array_constants.items) |constant| constant.deinit(self.allocator);
+            array_constants.deinit(self.allocator);
             for (functions.items) |function| function.deinit(self.allocator);
             functions.deinit(self.allocator);
         }
@@ -330,7 +359,10 @@ const Parser = struct {
         while (!self.peek(.eof)) {
             if (self.eat(.keyword_const)) {
                 if (try self.parseTopLevelConst(string_constants.items)) |constant| {
-                    try string_constants.append(self.allocator, constant);
+                    switch (constant) {
+                        .string => |string| try string_constants.append(self.allocator, string),
+                        .array => |array| try array_constants.append(self.allocator, array),
+                    }
                 }
             } else {
                 try functions.append(self.allocator, try self.parseFunction());
@@ -339,13 +371,20 @@ const Parser = struct {
 
         return .{
             .string_constants = try string_constants.toOwnedSlice(self.allocator),
+            .array_constants = try array_constants.toOwnedSlice(self.allocator),
             .functions = try functions.toOwnedSlice(self.allocator),
         };
     }
 
-    fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?ast.StringConstant {
+    const TopLevelConst = union(enum) {
+        string: ast.StringConstant,
+        array: ast.ArrayConstant,
+    };
+
+    fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?TopLevelConst {
         const name = try self.expectIdent();
-        if (self.eat(.equal) and self.isTopLevelStringExprStart(known_strings)) {
+        if (self.peek(.equal) and self.isTopLevelStringExprStartAt(1, known_strings)) {
+            try self.expect(.equal);
             var bytes_list: std.ArrayList(u8) = .empty;
             errdefer bytes_list.deinit(self.allocator);
             try self.appendCompileTimeStringPart(&bytes_list, known_strings);
@@ -361,11 +400,33 @@ const Parser = struct {
             const bytes = try bytes_list.toOwnedSlice(self.allocator);
             errdefer if (bytes.len != 0) self.allocator.free(bytes);
             if (bytes.len > 255) return error.Overflow;
-            return .{
+            return .{ .string = .{
                 .name = constant_name,
                 .name_owned = self.function_prefix.len != 0,
                 .bytes = bytes,
-            };
+            } };
+        }
+
+        if ((self.peek(.colon) and self.peekAhead(1, .l_bracket)) or (self.peek(.equal) and self.isArrayLiteralStartAt(1))) {
+            var explicit_ty: ?ast.Type = null;
+            if (self.eat(.colon)) explicit_ty = try self.parseType();
+            try self.expect(.equal);
+            const literal = try self.parseArrayLiteral();
+            errdefer ast.freeExpr(self.allocator, .{ .array_literal = literal });
+            try self.expect(.semicolon);
+            const array_ty = try self.resolveArrayLiteralType(explicit_ty, literal);
+            try self.validateArrayLiteral(array_ty, literal);
+            const constant_name = if (self.function_prefix.len == 0)
+                name
+            else
+                try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ self.function_prefix, name });
+            errdefer if (self.function_prefix.len != 0) self.allocator.free(constant_name);
+            return .{ .array = .{
+                .name = constant_name,
+                .name_owned = self.function_prefix.len != 0,
+                .ty = array_ty,
+                .values = literal.values,
+            } };
         }
 
         while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
@@ -388,6 +449,7 @@ const Parser = struct {
         errdefer if (params.len != 0) self.allocator.free(params);
         try self.expect(.r_paren);
         const return_type = try self.parseType();
+        if (isArrayType(return_type)) return error.UnsupportedArrayByValue;
         const body = try self.parseBlock();
         return .{
             .name = name,
@@ -407,6 +469,7 @@ const Parser = struct {
             const name = try self.expectIdent();
             try self.expect(.colon);
             const ty = try self.parseType();
+            if (isArrayType(ty)) return error.UnsupportedArrayByValue;
             try params.append(self.allocator, .{ .name = name, .ty = ty });
             if (!self.eat(.comma)) break;
         }
@@ -415,6 +478,15 @@ const Parser = struct {
     }
 
     fn parseType(self: *Parser) ParseError!ast.Type {
+        if (self.eat(.l_bracket)) {
+            const len = try self.parseU16();
+            if (self.eat(.colon)) return error.UnsupportedArrayType;
+            try self.expect(.r_bracket);
+            const elem = try self.parseScalarType();
+            const array_ty = ast.ArrayType{ .len = len, .elem = elem };
+            try validateArrayStorageSize(self, array_ty);
+            return .{ .array = array_ty };
+        }
         if (self.eat(.keyword_void)) return .void;
         if (self.eat(.keyword_bool)) return .bool;
         if (self.eat(.keyword_u8)) return .u8;
@@ -423,6 +495,16 @@ const Parser = struct {
         if (self.eat(.keyword_i16)) return .i16;
         if (self.eat(.keyword_usize)) return .usize;
         return .{ .custom = try self.expectIdent() };
+    }
+
+    fn parseScalarType(self: *Parser) ParseError!ast.ScalarType {
+        if (self.eat(.keyword_bool)) return .bool;
+        if (self.eat(.keyword_u8)) return .u8;
+        if (self.eat(.keyword_i8)) return .i8;
+        if (self.eat(.keyword_u16)) return .u16;
+        if (self.eat(.keyword_i16)) return .i16;
+        if (self.eat(.keyword_usize)) return .usize;
+        return error.UnsupportedArrayType;
     }
 
     fn parseBlock(self: *Parser) ParseError![]ast.Stmt {
@@ -464,6 +546,7 @@ const Parser = struct {
 
         const first_token = try self.expectToken(.identifier);
         const first = self.text(first_token);
+        if (self.peek(.l_bracket)) return try self.parseArrayAssign(first);
         if (self.eat(.equal)) {
             if (std.mem.eql(u8, first, "_")) {
                 if (self.peek(.string_literal)) return error.UnsupportedStatement;
@@ -538,6 +621,32 @@ const Parser = struct {
         }
 
         return error.UnsupportedStatement;
+    }
+
+    fn parseArrayAssign(self: *Parser, name: []const u8) ParseError!ast.Stmt {
+        const index = try self.parseArrayIndexExpr();
+        errdefer ast.freeExpr(self.allocator, index);
+        const tag = self.tokens[self.index].tag;
+        switch (tag) {
+            .equal, .plus_equal, .minus_equal, .star_equal, .ampersand_equal, .pipe_equal, .caret_equal, .angle_left_angle_left_equal, .angle_right_angle_right_equal => self.index += 1,
+            else => return error.UnsupportedStatement,
+        }
+        const value = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, value);
+        try self.expect(.semicolon);
+        const assign = ast.ArrayAssign{ .name = name, .index = index, .value = value };
+        return switch (tag) {
+            .equal => .{ .array_assign = assign },
+            .plus_equal => .{ .array_add_assign = assign },
+            .minus_equal => .{ .array_sub_assign = assign },
+            .star_equal => .{ .array_mul_assign = assign },
+            .ampersand_equal => .{ .array_bit_and_assign = assign },
+            .pipe_equal => .{ .array_bit_or_assign = assign },
+            .caret_equal => .{ .array_bit_xor_assign = assign },
+            .angle_left_angle_left_equal => .{ .array_shl_assign = assign },
+            .angle_right_angle_right_equal => .{ .array_shr_assign = assign },
+            else => unreachable,
+        };
     }
 
     fn parseTest6502Stmt(self: *Parser) ParseError!ast.Stmt {
@@ -696,6 +805,11 @@ const Parser = struct {
             return .{ .var_decl = .{ .name = name, .ty = null, .init = init, .mutable = false } };
         }
         if (self.peek(.string_literal)) return error.UnsupportedRuntimeString;
+        if (self.isArrayLiteralStart()) {
+            const init = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .var_decl = .{ .name = name, .ty = null, .init = init, .mutable = true } };
+        }
         if (!(self.peek(.identifier) and self.peekNext(.l_brace))) {
             const init = try self.parseExpr();
             try self.expect(.semicolon);
@@ -1153,6 +1267,15 @@ const Parser = struct {
         if (self.isC64KeyboardCall()) {
             return try self.parseC64KeyboardExpr();
         }
+        if (self.isArrayLiteralStart()) {
+            return .{ .array_literal = try self.parseArrayLiteral() };
+        }
+        if (self.peek(.identifier) and self.peekNext(.l_bracket)) {
+            const name = try self.expectIdent();
+            const index = try self.allocator.create(ast.Expr);
+            index.* = try self.parseArrayIndexExpr();
+            return .{ .array_index = .{ .name = name, .index = index } };
+        }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
             const target = try self.parseCallTarget();
             return .{ .call = try self.parseCallAfterTarget(target) };
@@ -1201,6 +1324,68 @@ const Parser = struct {
         try self.expect(.colon);
         const body = try self.parseBlock();
         return .{ .block_expr = .{ .label = label, .body = body } };
+    }
+
+    fn parseArrayIndexExpr(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.l_bracket);
+        const index = try self.parseExpr();
+        try self.expect(.r_bracket);
+        return index;
+    }
+
+    fn parseArrayLiteral(self: *Parser) ParseError!ast.ArrayLiteral {
+        var ty: ?ast.ArrayType = null;
+        if (self.eat(.l_bracket)) {
+            var inferred_len = false;
+            var len: u16 = 0;
+            if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "_")) {
+                _ = try self.expectIdent();
+                inferred_len = true;
+            } else {
+                len = try self.parseU16();
+            }
+            if (self.eat(.colon)) return error.UnsupportedArrayType;
+            try self.expect(.r_bracket);
+            const elem = try self.parseScalarType();
+            ty = .{ .len = len, .elem = elem };
+            if (!inferred_len) try validateArrayStorageSize(self, ty.?);
+        } else {
+            try self.expect(.period);
+        }
+        try self.expect(.l_brace);
+        var values: std.ArrayList(ast.Expr) = .empty;
+        errdefer {
+            for (values.items) |value| ast.freeExpr(self.allocator, value);
+            values.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const value = try self.parseExpr();
+            try values.append(self.allocator, value);
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_brace);
+        const owned_values = try values.toOwnedSlice(self.allocator);
+        if (ty) |*array_ty| {
+            if (array_ty.len == 0) array_ty.len = std.math.cast(u16, owned_values.len) orelse return error.UnsupportedArraySize;
+            if (array_ty.len != owned_values.len) return error.UnsupportedArrayLiteral;
+            try validateArrayStorageSize(self, array_ty.*);
+        }
+        return .{ .ty = ty, .values = owned_values };
+    }
+
+    fn resolveArrayLiteralType(self: *Parser, explicit_ty: ?ast.Type, literal: ast.ArrayLiteral) ParseError!ast.ArrayType {
+        if (explicit_ty) |ty| {
+            if (ty != .array) return error.UnsupportedArrayType;
+            return ty.array;
+        }
+        if (literal.ty) |ty| return ty;
+        _ = self;
+        return error.UnsupportedArrayLiteral;
+    }
+
+    fn validateArrayLiteral(self: *Parser, array_ty: ast.ArrayType, literal: ast.ArrayLiteral) ParseError!void {
+        _ = self;
+        if (array_ty.len != literal.values.len) return error.UnsupportedArrayLiteral;
     }
 
     fn comparisonOp(self: *Parser) ?Token.Tag {
@@ -1455,6 +1640,14 @@ const Parser = struct {
     }
 
     fn isTopLevelStringExprStart(self: *Parser, known_strings: []const ast.StringConstant) bool {
+        return self.isTopLevelStringExprStartAt(0, known_strings);
+    }
+
+    fn isTopLevelStringExprStartAt(self: *Parser, offset: usize, known_strings: []const ast.StringConstant) bool {
+        if (self.index + offset >= self.tokens.len) return false;
+        const saved = self.index;
+        self.index += offset;
+        defer self.index = saved;
         if (self.peek(.string_literal) or self.isC64StringContext() or self.isC64PetsciiControl()) return true;
         if (!self.peek(.identifier)) return false;
         if (self.peekNext(.plus_plus)) return true;
@@ -1509,6 +1702,14 @@ const Parser = struct {
             self.peekAhead(5, .l_paren);
     }
 
+    fn isArrayLiteralStart(self: *Parser) bool {
+        return self.isArrayLiteralStartAt(0);
+    }
+
+    fn isArrayLiteralStartAt(self: *Parser, offset: usize) bool {
+        return self.peekAhead(offset, .l_bracket) or (self.peekAhead(offset, .period) and self.peekAhead(offset + 1, .l_brace));
+    }
+
     fn parseC64KeyboardExpr(self: *Parser) ParseError!ast.Expr {
         _ = try self.expectIdent();
         try self.expect(.period);
@@ -1540,6 +1741,24 @@ fn valueAsU8(value: ast.Value) ParseError!u8 {
         .int => |n| std.math.cast(u8, n) orelse error.Overflow,
         else => error.UnexpectedToken,
     };
+}
+
+fn isArrayType(ty: ast.Type) bool {
+    return switch (ty) {
+        .array => true,
+        else => false,
+    };
+}
+
+fn arrayElemSize(elem: ast.ScalarType) u16 {
+    return switch (elem) {
+        .u16, .i16, .usize => 2,
+        else => 1,
+    };
+}
+
+fn validateArrayStorageSize(_: *Parser, ty: ast.ArrayType) ParseError!void {
+    if (@as(u32, ty.len) * arrayElemSize(ty.elem) > 255) return error.UnsupportedArraySize;
 }
 
 fn inlineAsmPlaceholderIndex(name: []const u8) ?usize {

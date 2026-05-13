@@ -16,6 +16,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
     if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
     if (std.mem.indexOf(u8, prg_path, "14_keyboard_input") != null) return emitKeyboardInputPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -471,4 +472,14 @@ test "VICE keyboard demo plan injects PETSCII keys" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [65]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [17]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WAIT DOWN OK") != null);
+}
+
+test "VICE array lookup demo plan asserts visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/15_array_lookup.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_array_lookup_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ARRAY DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "LOOKUP 04 07 09") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0101") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ARRAY OK") != null);
 }
