@@ -19,6 +19,79 @@ zig build e2e
 
 The north-star spec is [zag64_microcompiler_agent_spec.md](zag64_microcompiler_agent_spec.md).
 
+## Setup, Build, And Run
+
+Zag64 is developed with the pinned Zig toolchain and C64 tools described below. Put Zig `0.16.0` on `PATH` or invoke it by absolute path. The local default is a sibling `../zig64tooling` directory, but that is just this checkout's current convention. If your tools live elsewhere, set the explicit environment variables and adjust paths as needed.
+
+```sh
+export ZAG64C_ZIG=/path/to/zig
+export ZAG64C_64TASS=/path/to/64tass
+export ZAG64C_VICE_X64SC=/path/to/x64sc
+```
+
+Check what the compiler can see:
+
+```sh
+zig build run -- tools
+```
+
+Build the compiler:
+
+```sh
+zig build
+# or, if Zig is not on PATH:
+/path/to/zig build
+```
+
+Run the compiler through Zig's build runner while developing:
+
+```sh
+zig build run -- --help
+zig build run -- asm examples/border.zag64 -o build/border.asm
+zig build run -- compile examples/border.zag64 -o build/border.prg
+```
+
+Run the installed binary directly after `zig build`:
+
+```sh
+./zig-out/bin/zag64c --help
+./zig-out/bin/zag64c asm examples/border.zag64 -o build/border.asm
+./zig-out/bin/zag64c compile examples/border.zag64 -o build/border.prg
+./zig-out/bin/zag64c explain tools
+```
+
+`compile` writes the generated assembly next to the requested PRG as `out.prg.asm` and writes VICE labels as `out.prg.labels`.
+
+Run test layers:
+
+```sh
+zig build test
+zig build asm-test
+zig build e2e
+zig build emu-test
+```
+
+`asm-test` and `e2e` compile the small examples through 64tass. `emu-test` also builds and links the vendored Peddle emulator into the host-side test runner. For the small-demo script directly:
+
+```sh
+scripts/verify_small_demos.sh
+scripts/verify_small_demos.sh --skip-build
+```
+
+Optional VICE automation is deliberately local/environment-gated. It needs `x64sc` and the separate VICE task harness path; the exact harness path may need to be changed for your machine.
+
+```sh
+export ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj
+scripts/verify_small_demos.sh --vice
+./zig-out/bin/zag64c run-vice build/border.prg -o build/border.vice.yaml
+```
+
+To run a generated PRG manually in VICE, launch the C64 emulator with the PRG path, for example:
+
+```sh
+x64sc build/border.prg
+```
+
 ## Philosophy
 
 Zag64 aims for small, inspectable programs rather than broad language compatibility. The compiler should make C64 costs visible: byte and word widths matter, storage is mostly static, helpers are emitted only when used, and APIs that map to fixed C64 addressing or KERNAL conventions stay narrow on purpose.
@@ -76,6 +149,21 @@ The fast suite is layered so language work can move without launching a full emu
 - C64-facing smoke fixtures cover screen RAM, border color, KERNAL output, keyboard input, and timing behavior.
 
 VICE integration is optional and environment-gated. The repo can generate VICE task plans and scripts for smoke automation, but the external VICE automation framework those plans target has not been released yet.
+
+## Third-Party Dependencies And Libraries
+
+Zag64 currently has no package dependencies listed in `build.zig.zon`; the dependency surface is the host tools plus the vendored source trees under `third_party/`.
+
+- [Zig](https://ziglang.org/) `0.16.0`: builds `zag64c`, runs Zig unit tests, and provides the active syntax front door through `std.zig.Ast.parse`. The compiler intentionally parses with Zig first, then rejects unsupported-but-valid Zig during Zag64 lowering.
+- [Zig source repository](https://github.com/ziglang/zig): the pinned `lib/std/zig` parser/AST subtree is vendored under `third_party/zig-parser/std-zig/` as a local reference copy. It is not compiled into the normal build today.
+- [64tass](https://sourceforge.net/projects/tass64/) `1.60.3243`: assembles generated 6502/6510 code into C64 `.prg` files and emits VICE label files during `zag64c compile`.
+- [Peddle](https://github.com/dirkwhoffmann/Peddle) at commit `c23e34a7e6516b284750b8c7caaa8c41948a407a`: vendored under `third_party/peddle/` and linked only into `zig build emu-test` for fast host-side 6502/6510 PRG execution.
+- [VICE](https://vice-emu.sourceforge.io/): optional C64 emulator integration. `x64sc` is used for manual PRG runs and for environment-gated smoke automation when `ZAG64C_VICE_X64SC` and the local VICE task harness are available.
+- [.NET SDK](https://dotnet.microsoft.com/) and the local VICE task harness: optional only for `scripts/verify_small_demos.sh --vice`. The harness path is local to the developer environment, so set `ZAG64C_VICE_TASKS` when it differs.
+- [Bash](https://www.gnu.org/software/bash/): used by `scripts/verify_small_demos.sh` for small-demo verification.
+- A host C++20 toolchain and standard library: used by Zig's build runner when compiling the Peddle-backed `emu-test` runner.
+
+Tool resolution order is explicit environment variables, then `../zig64tooling`, then `PATH`. The `../zig64tooling` layout is intentionally preserved as local tooling convention, but it is not required if the env vars point at equivalent tools.
 
 ## Vendored Zig Parser Reference
 
