@@ -1,0 +1,241 @@
+const std = @import("std");
+
+pub const Program = struct {
+    functions: []Function,
+
+    pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
+        for (self.functions) |function| function.deinit(allocator);
+        if (self.functions.len != 0) allocator.free(self.functions);
+    }
+
+    pub fn findFunction(self: Program, name: []const u8) ?Function {
+        for (self.functions) |function| {
+            if (std.mem.eql(u8, function.name, name)) return function;
+        }
+        return null;
+    }
+};
+
+pub const Type = union(enum) {
+    void,
+    bool,
+    u8,
+    i8,
+    u16,
+    i16,
+    usize,
+    custom: []const u8,
+};
+
+pub const Function = struct {
+    name: []const u8,
+    name_owned: bool = false,
+    exported: bool,
+    params: []Param,
+    return_type: Type,
+    body: []Stmt,
+
+    pub fn deinit(self: Function, allocator: std.mem.Allocator) void {
+        if (self.name_owned) allocator.free(self.name);
+        if (self.params.len != 0) allocator.free(self.params);
+        freeStmtList(allocator, self.body);
+    }
+};
+
+pub const Param = struct {
+    name: []const u8,
+    ty: Type,
+};
+
+pub const Stmt = union(enum) {
+    var_decl: VarDecl,
+    struct_var: StructVar,
+    assign: Assign,
+    add_assign: AddAssign,
+    sub_assign: AddAssign,
+    while_less: WhileLess,
+    if_eq: IfEq,
+    call: CallExpr,
+    return_expr: Expr,
+    break_stmt,
+    continue_stmt,
+    inline_asm: InlineAsm,
+    builtin: BuiltinCall,
+    field_assign: FieldAssign,
+};
+
+pub const InlineAsm = struct {
+    source: []const u8,
+    source_line: usize,
+    source_column: usize,
+};
+
+pub const VarDecl = struct {
+    name: []const u8,
+    ty: Type,
+    init: Expr,
+};
+
+pub const StructVar = struct {
+    name: []const u8,
+    type_name: []const u8,
+    fields: []StructFieldInit,
+};
+
+pub const StructFieldInit = struct {
+    name: []const u8,
+    value: Value,
+};
+
+pub const AddAssign = struct {
+    name: []const u8,
+    value: Value,
+};
+
+pub const Assign = struct {
+    name: []const u8,
+    value: Expr,
+};
+
+pub const WhileLess = struct {
+    lhs: Value,
+    rhs: Value,
+    body: []Stmt,
+};
+
+pub const IfEq = struct {
+    lhs: Value,
+    rhs: Value,
+    then_body: []Stmt,
+    else_body: []Stmt,
+};
+
+pub const FieldAssign = struct {
+    path: FieldPath,
+    value: Value,
+};
+
+pub const FieldPath = enum {
+    c64_vic_border,
+};
+
+pub const Expr = union(enum) {
+    value: Value,
+    add: BinaryExpr,
+    sub: BinaryExpr,
+    eq: BinaryExpr,
+    call: CallExpr,
+};
+
+pub const BinaryExpr = struct {
+    lhs: Value,
+    rhs: Value,
+};
+
+pub const Value = union(enum) {
+    int: u16,
+    bool: bool,
+    char: u8,
+    ident: []const u8,
+    field: FieldRef,
+};
+
+pub const FieldRef = struct {
+    base: []const u8,
+    field: []const u8,
+};
+
+pub const CallExpr = struct {
+    target: []const u8,
+    args: []Value,
+};
+
+pub const BuiltinCall = union(enum) {
+    screen_clear,
+    puts_at: PutsAt,
+    put_at: PutAt,
+    hex_at: HexAt,
+    hex16_at: HexAt,
+    console_clear,
+    console_print: ConsolePrint,
+    sleep_ticks: SleepTicks,
+    sleep_frames: SleepTicks,
+};
+
+pub const PutsAt = struct {
+    x: Value,
+    y: Value,
+    text: []const u8,
+};
+
+pub const PutAt = struct {
+    x: Coord,
+    y: Value,
+    ch: Value,
+};
+
+pub const HexAt = struct {
+    x: Value,
+    y: Value,
+    value: Value,
+};
+
+pub const ConsolePrint = struct {
+    format: []const u8,
+    args: []PrintArg,
+};
+
+pub const PrintArg = union(enum) {
+    string: []const u8,
+    value: Value,
+};
+
+pub const SleepTicks = struct {
+    ticks: Value,
+};
+
+pub const Coord = union(enum) {
+    value: Value,
+    base_plus: BasePlus,
+};
+
+pub const BasePlus = struct {
+    base: u8,
+    offset: Value,
+};
+
+pub fn freeStmtList(allocator: std.mem.Allocator, list: []Stmt) void {
+    for (list) |stmt| freeStmt(allocator, stmt);
+    if (list.len != 0) allocator.free(list);
+}
+
+fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
+    switch (stmt) {
+        .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
+        .assign => |assign| freeExpr(allocator, assign.value),
+        .struct_var => |struct_var| if (struct_var.fields.len != 0) allocator.free(struct_var.fields),
+        .while_less => |while_less| freeStmtList(allocator, while_less.body),
+        .if_eq => |if_eq| {
+            freeStmtList(allocator, if_eq.then_body);
+            freeStmtList(allocator, if_eq.else_body);
+        },
+        .call => |call| freeCall(allocator, call),
+        .return_expr => |expr| freeExpr(allocator, expr),
+        .builtin => |builtin| switch (builtin) {
+            .console_print => |print| if (print.args.len != 0) allocator.free(print.args),
+            else => {},
+        },
+        else => {},
+    }
+}
+
+fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
+    switch (expr) {
+        .call => |call| freeCall(allocator, call),
+        else => {},
+    }
+}
+
+fn freeCall(allocator: std.mem.Allocator, call: CallExpr) void {
+    if (call.args.len != 0) allocator.free(call.args);
+}

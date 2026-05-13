@@ -1,0 +1,1054 @@
+const std = @import("std");
+const ast = @import("../ast.zig");
+const inline_asm = @import("../inline_asm.zig");
+
+pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+    var emitter = Emitter{
+        .allocator = allocator,
+        .program = program,
+        .out = .init(allocator),
+    };
+    errdefer emitter.out.deinit();
+    defer emitter.loop_stack.deinit(allocator);
+    try emitter.emit();
+    return try emitter.out.toOwnedSlice();
+}
+
+const LoopLabels = struct {
+    top: usize,
+    done: usize,
+};
+
+const Emitter = struct {
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    out: std.Io.Writer.Allocating,
+    label_id: usize = 0,
+    uses_hex: bool = false,
+    uses_math_tmp: bool = false,
+    uses_console: bool = false,
+    uses_sleep: bool = false,
+    uses_sleep_frames: bool = false,
+    inline_asm_id: usize = 0,
+    loop_stack: std.ArrayList(LoopLabels) = .empty,
+
+    fn emit(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try emitBasicStub(w);
+        try w.writeAll("\nzig64_console_ptr = $fb\n* = $080d\n");
+
+        const main = self.program.findFunction("main") orelse return error.MissingMain;
+        try self.emitFunction(main);
+        for (self.program.functions) |function| {
+            if (!std.mem.eql(u8, function.name, "main")) try self.emitFunction(function);
+        }
+
+        if (self.uses_console) self.uses_hex = true;
+        try self.emitClearScreenRoutine();
+        if (self.uses_console) try self.emitConsoleRoutines();
+        if (self.uses_hex) try self.emitHexNibbleRoutine();
+        if (self.uses_sleep) try self.emitSleepRoutine();
+        if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
+        try self.emitVarSlots();
+    }
+
+    fn emitFunction(self: *Emitter, function: ast.Function) !void {
+        const w = &self.out.writer;
+        try w.print("{s}:\n", .{function.name});
+        try self.emitStmtList(function.name, function.body);
+        if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zig64_test_exit:\n");
+        try w.writeAll("    rts\n\n");
+    }
+
+    fn emitStmtList(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) anyerror!void {
+        for (statements) |stmt| try self.emitStmt(function_name, stmt);
+    }
+
+    fn emitStmt(self: *Emitter, function_name: []const u8, stmt: ast.Stmt) anyerror!void {
+        const w = &self.out.writer;
+        switch (stmt) {
+            .var_decl => |decl| try self.emitVarDecl(function_name, decl),
+            .struct_var => |struct_var| try self.emitStructVar(function_name, struct_var),
+            .assign => |assign| {
+                try self.emitExprToA(function_name, assign.value);
+                try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
+            },
+            .add_assign => |add| {
+                try self.emitValueToA(function_name, add.value);
+                try w.print("    clc\n    adc {s}_{s}\n    sta {s}_{s}\n", .{ function_name, add.name, function_name, add.name });
+            },
+            .sub_assign => |sub| {
+                self.uses_math_tmp = true;
+                try self.emitValueToA(function_name, sub.value);
+                try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+            },
+            .while_less => |while_less| {
+                const id = self.nextLabel();
+                try w.print("while_{d}_top:\n", .{id});
+                try self.emitValueToA(function_name, while_less.lhs);
+                try self.emitCmp(function_name, while_less.rhs);
+                try w.print("    bcc while_{d}_body\n", .{id});
+                try w.print("    jmp while_{d}_done\nwhile_{d}_body:\n", .{ id, id });
+                try self.loop_stack.append(self.allocator, .{ .top = id, .done = id });
+                defer _ = self.loop_stack.pop();
+                try self.emitStmtList(function_name, while_less.body);
+                try w.print("    jmp while_{d}_top\nwhile_{d}_done:\n", .{ id, id });
+            },
+            .if_eq => |if_eq| {
+                const id = self.nextLabel();
+                try self.emitValueToA(function_name, if_eq.lhs);
+                try self.emitCmp(function_name, if_eq.rhs);
+                try w.print("    beq if_{d}_then\n", .{id});
+                try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
+                try self.emitStmtList(function_name, if_eq.then_body);
+                try w.print("    jmp if_{d}_done\nif_{d}_else:\n", .{ id, id });
+                try self.emitStmtList(function_name, if_eq.else_body);
+                try w.print("if_{d}_done:\n", .{id});
+            },
+            .call => |call| {
+                try self.emitCall(function_name, call);
+                try w.writeAll("    ; discard return value\n");
+            },
+            .return_expr => |expr| {
+                try self.emitExprToA(function_name, expr);
+                try w.writeAll("    rts\n");
+            },
+            .break_stmt => {
+                const loop = self.currentLoop() orelse return error.BreakOutsideLoop;
+                try w.print("    jmp while_{d}_done\n", .{loop.done});
+            },
+            .continue_stmt => {
+                const loop = self.currentLoop() orelse return error.ContinueOutsideLoop;
+                try w.print("    jmp while_{d}_top\n", .{loop.top});
+            },
+            .inline_asm => |block| try self.emitInlineAsm(function_name, block),
+            .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
+            .field_assign => |field| {
+                switch (field.path) {
+                    .c64_vic_border => {
+                        try self.emitValueToA(function_name, field.value);
+                        try w.writeAll("    sta $d020\n");
+                    },
+                }
+            },
+        }
+    }
+
+    fn emitVarDecl(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) !void {
+        const w = &self.out.writer;
+        switch (decl.ty) {
+            .u16, .i16, .usize => switch (decl.init) {
+                .value => |value| switch (value) {
+                    .int => |n| try w.print(
+                        "    lda #{d}\n    sta {s}_{s}\n    lda #{d}\n    sta {s}_{s}+1\n",
+                        .{ @as(u8, @truncate(n)), function_name, decl.name, @as(u8, @truncate(n >> 8)), function_name, decl.name },
+                    ),
+                    else => return error.UnsupportedExpression,
+                },
+                else => return error.UnsupportedExpression,
+            },
+            else => {
+                try self.emitExprToA(function_name, decl.init);
+                try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
+            },
+        }
+    }
+
+    fn emitInlineAsm(self: *Emitter, function_name: []const u8, block: ast.InlineAsm) !void {
+        const analyzed = try inline_asm.analyze(self.allocator, block);
+        defer analyzed.deinit(self.allocator);
+
+        const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+        const id = self.inline_asm_id;
+        self.inline_asm_id += 1;
+
+        const save_a = analyzed.clobbers.a or analyzed.clobbers.x or analyzed.clobbers.y;
+        const save_x = analyzed.clobbers.x;
+        const save_y = analyzed.clobbers.y;
+        const save_p = analyzed.clobbers.flags or save_a or save_x or save_y;
+        const w = &self.out.writer;
+
+        try w.print("    ; inline asm from Zig64 line {d}\n", .{block.source_line});
+        if (save_p) try w.writeAll("    php\n");
+        if (save_a) try w.writeAll("    pha\n");
+        if (save_x) try w.writeAll("    txa\n    pha\n");
+        if (save_y) try w.writeAll("    tya\n    pha\n");
+
+        for (analyzed.lines) |line| {
+            switch (line) {
+                .label => |label| try w.print("zig64_asm_{d}_{s}:\n", .{ id, label }),
+                .instruction => |inst| try self.emitInlineAsmInstruction(function, analyzed, id, inst),
+            }
+        }
+
+        if (save_y) try w.writeAll("    pla\n    tay\n");
+        if (save_x) try w.writeAll("    pla\n    tax\n");
+        if (save_a) try w.writeAll("    pla\n");
+        if (save_p) try w.writeAll("    plp\n");
+        try w.writeAll("    ; end inline asm\n");
+    }
+
+    fn emitInlineAsmInstruction(self: *Emitter, function: ast.Function, analyzed: inline_asm.AnalyzedBlock, id: usize, inst: inline_asm.Instruction) !void {
+        const w = &self.out.writer;
+        if (inst.operand.len != 0 and inline_asm.isLabelReference(analyzed, inst.operand)) {
+            try w.print("    {s} zig64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
+        } else if (inst.operand.len != 0) {
+            const operand = try self.rewriteInlineAsmOperand(function, inst.operand);
+            defer self.allocator.free(operand);
+            try w.print("    {s} {s}\n", .{ inst.mnemonic, operand });
+        } else {
+            try w.print("    {s}\n", .{inst.mnemonic});
+        }
+    }
+
+    fn rewriteInlineAsmOperand(self: *Emitter, function: ast.Function, operand: []const u8) ![]u8 {
+        var rewritten: std.ArrayList(u8) = .empty;
+        errdefer rewritten.deinit(self.allocator);
+
+        var i: usize = 0;
+        while (i < operand.len) {
+            if (operand[i] != '@') {
+                try rewritten.append(self.allocator, operand[i]);
+                i += 1;
+                continue;
+            }
+
+            if (i > 0 and operand[i - 1] == '#') return error.InvalidInlineAsmVariableOperand;
+            const name_start = i + 1;
+            var name_end = name_start;
+            while (name_end < operand.len and (std.ascii.isAlphanumeric(operand[name_end]) or operand[name_end] == '_')) : (name_end += 1) {}
+            if (name_end == name_start) return error.InvalidInlineAsmVariableOperand;
+
+            const name = operand[name_start..name_end];
+            const ty = findInlineAsmVariableType(function, name) orelse return error.UnknownInlineAsmVariable;
+            if (!isInlineAsmByteType(ty)) return error.UnsupportedInlineAsmVariableType;
+            const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function.name, name });
+            defer self.allocator.free(symbol);
+            try rewritten.appendSlice(self.allocator, symbol);
+            i = name_end;
+        }
+
+        return try rewritten.toOwnedSlice(self.allocator);
+    }
+
+    fn findInlineAsmVariableType(function: ast.Function, name: []const u8) ?ast.Type {
+        for (function.params) |param| {
+            if (std.mem.eql(u8, param.name, name)) return param.ty;
+        }
+        return findInlineAsmVariableTypeInStmts(function.body, name);
+    }
+
+    fn findInlineAsmVariableTypeInStmts(statements: []const ast.Stmt, name: []const u8) ?ast.Type {
+        for (statements) |stmt| {
+            switch (stmt) {
+                .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return decl.ty,
+                .while_less => |while_less| if (findInlineAsmVariableTypeInStmts(while_less.body, name)) |ty| return ty,
+                .if_eq => |if_eq| {
+                    if (findInlineAsmVariableTypeInStmts(if_eq.then_body, name)) |ty| return ty;
+                    if (findInlineAsmVariableTypeInStmts(if_eq.else_body, name)) |ty| return ty;
+                },
+                else => {},
+            }
+        }
+        return null;
+    }
+
+    fn isInlineAsmByteType(ty: ast.Type) bool {
+        return switch (ty) {
+            .u8, .i8, .bool => true,
+            else => false,
+        };
+    }
+
+    fn emitStructVar(self: *Emitter, function_name: []const u8, struct_var: ast.StructVar) !void {
+        _ = struct_var.type_name;
+        for (struct_var.fields) |field| {
+            try self.emitValueToA(function_name, field.value);
+            try self.out.writer.print("    sta {s}_{s}_{s}\n", .{ function_name, struct_var.name, field.name });
+        }
+    }
+
+    fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        const w = &self.out.writer;
+        switch (expr) {
+            .value => |value| try self.emitValueToA(function_name, value),
+            .add => |add| {
+                try self.emitValueToA(function_name, add.lhs);
+                try w.writeAll("    clc\n");
+                try self.emitAdc(function_name, add.rhs);
+            },
+            .sub => |sub| {
+                self.uses_math_tmp = true;
+                try self.emitValueToA(function_name, sub.rhs);
+                try w.writeAll("    sta zig64_math_tmp\n");
+                try self.emitValueToA(function_name, sub.lhs);
+                try w.writeAll("    sec\n    sbc zig64_math_tmp\n");
+            },
+            .eq => |eq| {
+                const id = self.nextLabel();
+                try self.emitValueToA(function_name, eq.lhs);
+                try self.emitCmp(function_name, eq.rhs);
+                try w.print("    beq expr_eq_{d}_true\n", .{id});
+                try w.writeAll("    lda #0\n");
+                try w.print("    jmp expr_eq_{d}_done\nexpr_eq_{d}_true:\n", .{ id, id });
+                try w.writeAll("    lda #1\n");
+                try w.print("expr_eq_{d}_done:\n", .{id});
+            },
+            .call => |call| try self.emitCall(function_name, call),
+        }
+    }
+
+    fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) !void {
+        const w = &self.out.writer;
+        const target_label = try self.labelForTarget(call.target);
+        defer self.allocator.free(target_label);
+
+        const callee = self.findFunction(target_label) orelse return error.UnknownFunction;
+        if (callee.params.len != call.args.len) return error.ArgumentCountMismatch;
+        for (callee.params, call.args) |param, arg| {
+            try self.emitValueToA(function_name, arg);
+            try w.print("    sta {s}_{s}\n", .{ callee.name, param.name });
+        }
+        try w.print("    jsr {s}\n", .{target_label});
+    }
+
+    fn emitValueToA(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    lda #{d}\n", .{@as(u8, @truncate(n))}),
+            .bool => |b| try w.print("    lda #{d}\n", .{@intFromBool(b)}),
+            .char => |ch| try w.print("    lda #{d}\n", .{screenCode(ch)}),
+            .ident => |ident| try w.print("    lda {s}_{s}\n", .{ function_name, ident }),
+            .field => |field| try w.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+        }
+    }
+
+    fn emitCmp(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    cmp #{d}\n", .{@as(u8, @truncate(n))}),
+            .bool => |b| try w.print("    cmp #{d}\n", .{@intFromBool(b)}),
+            .char => |ch| try w.print("    cmp #{d}\n", .{screenCode(ch)}),
+            .ident => |ident| try w.print("    cmp {s}_{s}\n", .{ function_name, ident }),
+            .field => |field| try w.print("    cmp {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+        }
+    }
+
+    fn emitAdc(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    adc #{d}\n", .{@as(u8, @truncate(n))}),
+            .bool => |b| try w.print("    adc #{d}\n", .{@intFromBool(b)}),
+            .char => |ch| try w.print("    adc #{d}\n", .{screenCode(ch)}),
+            .ident => |ident| try w.print("    adc {s}_{s}\n", .{ function_name, ident }),
+            .field => |field| try w.print("    adc {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+        }
+    }
+
+    fn emitBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) !void {
+        switch (builtin) {
+            .screen_clear => try self.out.writer.writeAll("    jsr clearScreen\n"),
+            .puts_at => |puts| try self.emitPutsAt(puts),
+            .put_at => |put| try self.emitPutAt(function_name, put),
+            .hex_at => |hex| try self.emitHexAt(function_name, hex),
+            .hex16_at => |hex| try self.emitHex16At(function_name, hex),
+            .console_clear => try self.emitConsoleClear(),
+            .console_print => |print| try self.emitConsolePrint(function_name, print),
+            .sleep_ticks => |sleep| try self.emitSleepTicks(function_name, sleep),
+            .sleep_frames => |sleep| try self.emitSleepFrames(function_name, sleep),
+        }
+    }
+
+    fn emitConsoleClear(self: *Emitter) !void {
+        self.uses_console = true;
+        try self.out.writer.writeAll("    jsr consoleClear\n");
+    }
+
+    fn emitConsolePrint(self: *Emitter, function_name: []const u8, print: ast.ConsolePrint) !void {
+        self.uses_console = true;
+        var arg_index: usize = 0;
+        var i: usize = 0;
+        while (i < print.format.len) {
+            if (print.format[i] == '\\' and i + 1 < print.format.len and print.format[i + 1] == 'n') {
+                try self.out.writer.writeAll("    jsr consoleNewline\n");
+                i += 2;
+            } else if (print.format[i] == '{') {
+                if (std.mem.startsWith(u8, print.format[i..], "{s}")) {
+                    const arg = try nextPrintArg(print, &arg_index);
+                    switch (arg) {
+                        .string => |text| try self.emitConsoleLiteral(text),
+                        else => return error.UnsupportedFormatArgument,
+                    }
+                    i += 3;
+                } else if (std.mem.startsWith(u8, print.format[i..], "{x16}")) {
+                    const arg = try nextPrintArg(print, &arg_index);
+                    switch (arg) {
+                        .value => |value| try self.emitConsoleHex16Value(function_name, value),
+                        else => return error.UnsupportedFormatArgument,
+                    }
+                    i += 5;
+                } else if (std.mem.startsWith(u8, print.format[i..], "{x}")) {
+                    const arg = try nextPrintArg(print, &arg_index);
+                    switch (arg) {
+                        .value => |value| try self.emitConsoleHexValue(function_name, value),
+                        else => return error.UnsupportedFormatArgument,
+                    }
+                    i += 3;
+                } else {
+                    return error.UnsupportedFormatString;
+                }
+            } else {
+                try self.emitConsoleChar(print.format[i]);
+                i += 1;
+            }
+        }
+        if (arg_index != print.args.len) return error.UnusedFormatArgument;
+    }
+
+    fn emitConsoleLiteral(self: *Emitter, text: []const u8) !void {
+        var i: usize = 0;
+        while (i < text.len) {
+            if (text[i] == '\\' and i + 1 < text.len and text[i + 1] == 'n') {
+                try self.out.writer.writeAll("    jsr consoleNewline\n");
+                i += 2;
+            } else {
+                try self.emitConsoleChar(text[i]);
+                i += 1;
+            }
+        }
+    }
+
+    fn emitConsoleChar(self: *Emitter, ch: u8) !void {
+        try self.out.writer.print("    lda #{d}\n    jsr consolePutChar\n", .{screenCode(ch)});
+    }
+
+    fn emitConsoleHexValue(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        self.uses_hex = true;
+        try self.emitValueToA(function_name, value);
+        try self.out.writer.writeAll("    jsr consolePutHexByte\n");
+    }
+
+    fn emitConsoleHex16Value(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        self.uses_hex = true;
+        switch (value) {
+            .int => |n| {
+                try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n >> 8))});
+                try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n))});
+            },
+            .ident => |ident| {
+                try self.out.writer.print("    lda {s}_{s}+1\n    jsr consolePutHexByte\n", .{ function_name, ident });
+                try self.out.writer.print("    lda {s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, ident });
+            },
+            .field => |field| {
+                try self.out.writer.writeAll("    lda #0\n    jsr consolePutHexByte\n");
+                try self.out.writer.print("    lda {s}_{s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, field.base, field.field });
+            },
+            else => return error.UnsupportedExpression,
+        }
+    }
+
+    fn emitSleepTicks(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
+        self.uses_sleep = true;
+        try self.emitValueToA(function_name, sleep.ticks);
+        try self.out.writer.writeAll("    jsr sleepTicks\n");
+    }
+
+    fn emitSleepFrames(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
+        self.uses_sleep_frames = true;
+        try self.emitValueToA(function_name, sleep.ticks);
+        try self.out.writer.writeAll("    jsr sleepFrames\n");
+    }
+
+    fn emitPutsAt(self: *Emitter, puts: ast.PutsAt) !void {
+        const w = &self.out.writer;
+        const x = try constU8(puts.x);
+        const y = try constU8(puts.y);
+        const screen_start = screenAddress(x, y);
+        const color_start = colorAddress(x, y);
+        for (puts.text, 0..) |ch, i| {
+            try w.print("    lda #{d}\n    sta ${x:0>4}\n", .{ screenCode(ch), screen_start + @as(u16, @intCast(i)) });
+            try w.print("    lda #1\n    sta ${x:0>4}\n", .{color_start + @as(u16, @intCast(i))});
+        }
+    }
+
+    fn emitPutAt(self: *Emitter, function_name: []const u8, put: ast.PutAt) !void {
+        const w = &self.out.writer;
+        const y = try constU8(put.y);
+        switch (put.x) {
+            .value => |value| switch (value) {
+                .int => |n| {
+                    const x = std.math.cast(u8, n) orelse return error.Overflow;
+                    try self.emitValueToA(function_name, put.ch);
+                    try w.print("    sta ${x:0>4}\n", .{screenAddress(x, y)});
+                    try w.print("    lda #3\n    sta ${x:0>4}\n", .{colorAddress(x, y)});
+                },
+                else => {
+                    try self.emitValueToX(function_name, value);
+                    try self.emitValueToA(function_name, put.ch);
+                    try w.print("    sta ${x:0>4},x\n", .{screenAddress(0, y)});
+                    try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(0, y)});
+                },
+            },
+            .base_plus => |base_plus| {
+                try self.emitValueToX(function_name, base_plus.offset);
+                try self.emitValueToA(function_name, put.ch);
+                try w.print("    sta ${x:0>4},x\n", .{screenAddress(base_plus.base, y)});
+                try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(base_plus.base, y)});
+            },
+        }
+    }
+
+    fn emitHexAt(self: *Emitter, function_name: []const u8, hex: ast.HexAt) !void {
+        self.uses_hex = true;
+        const x = try constU8(hex.x);
+        const y = try constU8(hex.y);
+        try self.emitValueToA(function_name, hex.value);
+        try self.emitHexByteAt(screenAddress(x, y));
+    }
+
+    fn emitHex16At(self: *Emitter, function_name: []const u8, hex: ast.HexAt) !void {
+        self.uses_hex = true;
+        const x = try constU8(hex.x);
+        const y = try constU8(hex.y);
+        const screen_start = screenAddress(x, y);
+
+        switch (hex.value) {
+            .int => |n| {
+                try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n >> 8))});
+                try self.emitHexByteAt(screen_start);
+                try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n))});
+                try self.emitHexByteAt(screen_start + 2);
+            },
+            .ident => |ident| {
+                try self.out.writer.print("    lda {s}_{s}+1\n", .{ function_name, ident });
+                try self.emitHexByteAt(screen_start);
+                try self.out.writer.print("    lda {s}_{s}\n", .{ function_name, ident });
+                try self.emitHexByteAt(screen_start + 2);
+            },
+            .field => |field| {
+                try self.out.writer.writeAll("    lda #0\n");
+                try self.emitHexByteAt(screen_start);
+                try self.out.writer.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+                try self.emitHexByteAt(screen_start + 2);
+            },
+            else => return error.UnsupportedExpression,
+        }
+    }
+
+    fn emitHexByteAt(self: *Emitter, screen_start: u16) !void {
+        const w = &self.out.writer;
+        try w.writeAll("    sta zig64_hex_tmp\n");
+        try w.writeAll("    lsr\n    lsr\n    lsr\n    lsr\n    jsr hexNibbleToScreen\n");
+        try w.print("    sta ${x:0>4}\n", .{screen_start});
+        try w.writeAll("    lda zig64_hex_tmp\n    jsr hexNibbleToScreen\n");
+        try w.print("    sta ${x:0>4}\n", .{screen_start + 1});
+        try w.print("    lda #7\n    sta ${x:0>4}\n    sta ${x:0>4}\n", .{ colorAddressFromScreen(screen_start), colorAddressFromScreen(screen_start + 1) });
+    }
+
+    fn emitValueToX(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        try self.emitValueToA(function_name, value);
+        try self.out.writer.writeAll("    tax\n");
+    }
+
+    fn emitClearScreenRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\clearScreen:
+            \\    ldx #0
+            \\    lda #32
+            \\clearScreenLoop:
+            \\    sta $0400,x
+            \\    sta $0500,x
+            \\    sta $0600,x
+            \\    sta $06e8,x
+            \\    inx
+            \\    bne clearScreenLoop
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitConsoleRoutines(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\consoleClear:
+            \\    jsr clearScreen
+            \\    lda #0
+            \\    sta zig64_console_x
+            \\    sta zig64_console_y
+            \\    rts
+            \\
+            \\consolePutChar:
+            \\    sta zig64_console_char_tmp
+            \\    ldy zig64_console_y
+            \\    lda consoleScreenRowLo,y
+            \\    sta zig64_console_ptr
+            \\    lda consoleScreenRowHi,y
+            \\    sta zig64_console_ptr+1
+            \\    ldy zig64_console_x
+            \\    lda zig64_console_char_tmp
+            \\    sta (zig64_console_ptr),y
+            \\    ldy zig64_console_y
+            \\    lda consoleColorRowLo,y
+            \\    sta zig64_console_ptr
+            \\    lda consoleColorRowHi,y
+            \\    sta zig64_console_ptr+1
+            \\    ldy zig64_console_x
+            \\    lda #1
+            \\    sta (zig64_console_ptr),y
+            \\    inc zig64_console_x
+            \\    lda zig64_console_x
+            \\    cmp #40
+            \\    bcc consolePutCharDone
+            \\    jsr consoleNewline
+            \\consolePutCharDone:
+            \\    rts
+            \\
+            \\consoleNewline:
+            \\    lda #0
+            \\    sta zig64_console_x
+            \\    inc zig64_console_y
+            \\    lda zig64_console_y
+            \\    cmp #25
+            \\    bcc consoleNewlineDone
+            \\    lda #24
+            \\    sta zig64_console_y
+            \\    jsr consoleScroll
+            \\consoleNewlineDone:
+            \\    rts
+            \\
+            \\consoleScroll:
+            \\    ldx #0
+            \\consoleScrollPage:
+            \\    lda $0428,x
+            \\    sta $0400,x
+            \\    lda $0528,x
+            \\    sta $0500,x
+            \\    lda $0628,x
+            \\    sta $0600,x
+            \\    lda $d828,x
+            \\    sta $d800,x
+            \\    lda $d928,x
+            \\    sta $d900,x
+            \\    lda $da28,x
+            \\    sta $da00,x
+            \\    inx
+            \\    bne consoleScrollPage
+            \\    ldx #0
+            \\consoleScrollTail:
+            \\    lda $0728,x
+            \\    sta $0700,x
+            \\    lda $db28,x
+            \\    sta $db00,x
+            \\    inx
+            \\    cpx #192
+            \\    bne consoleScrollTail
+            \\    ldx #0
+            \\    lda #32
+            \\consoleClearLastLine:
+            \\    sta $07c0,x
+            \\    inx
+            \\    cpx #40
+            \\    bne consoleClearLastLine
+            \\    ldx #0
+            \\    lda #1
+            \\consoleColorLastLine:
+            \\    sta $dbc0,x
+            \\    inx
+            \\    cpx #40
+            \\    bne consoleColorLastLine
+            \\    rts
+            \\
+            \\consolePutHexByte:
+            \\    sta zig64_hex_tmp
+            \\    lsr
+            \\    lsr
+            \\    lsr
+            \\    lsr
+            \\    jsr hexNibbleToScreen
+            \\    jsr consolePutChar
+            \\    lda zig64_hex_tmp
+            \\    jsr hexNibbleToScreen
+            \\    jsr consolePutChar
+            \\    rts
+            \\
+            \\consoleScreenRowLo:
+            \\    .byte <$0400,<$0428,<$0450,<$0478,<$04a0,<$04c8,<$04f0,<$0518,<$0540,<$0568,<$0590,<$05b8,<$05e0,<$0608,<$0630,<$0658,<$0680,<$06a8,<$06d0,<$06f8,<$0720,<$0748,<$0770,<$0798,<$07c0
+            \\consoleScreenRowHi:
+            \\    .byte >$0400,>$0428,>$0450,>$0478,>$04a0,>$04c8,>$04f0,>$0518,>$0540,>$0568,>$0590,>$05b8,>$05e0,>$0608,>$0630,>$0658,>$0680,>$06a8,>$06d0,>$06f8,>$0720,>$0748,>$0770,>$0798,>$07c0
+            \\consoleColorRowLo:
+            \\    .byte <$d800,<$d828,<$d850,<$d878,<$d8a0,<$d8c8,<$d8f0,<$d918,<$d940,<$d968,<$d990,<$d9b8,<$d9e0,<$da08,<$da30,<$da58,<$da80,<$daa8,<$dad0,<$daf8,<$db20,<$db48,<$db70,<$db98,<$dbc0
+            \\consoleColorRowHi:
+            \\    .byte >$d800,>$d828,>$d850,>$d878,>$d8a0,>$d8c8,>$d8f0,>$d918,>$d940,>$d968,>$d990,>$d9b8,>$d9e0,>$da08,>$da30,>$da58,>$da80,>$daa8,>$dad0,>$daf8,>$db20,>$db48,>$db70,>$db98,>$dbc0
+            \\
+        );
+    }
+
+    fn emitHexNibbleRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\hexNibbleToScreen:
+            \\    and #$0f
+            \\    cmp #10
+            \\    bcc hexNibbleDigit
+            \\    sec
+            \\    sbc #9
+            \\    rts
+            \\hexNibbleDigit:
+            \\    clc
+            \\    adc #48
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitSleepRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\sleepTicks:
+            \\    sta zig64_sleep_count
+            \\    beq sleepTicksDone
+            \\sleepTicksOuter:
+            \\    lda $dc04
+            \\sleepTicksWait:
+            \\    cmp $dc04
+            \\    beq sleepTicksWait
+            \\    dec zig64_sleep_count
+            \\    bne sleepTicksOuter
+            \\sleepTicksDone:
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitSleepFramesRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\sleepFrames:
+            \\    sta zig64_sleep_count
+            \\    beq sleepFramesDone
+            \\sleepFramesOuter:
+            \\    lda #0
+            \\sleepFramesWaitNotZero:
+            \\    cmp $d012
+            \\    beq sleepFramesWaitNotZero
+            \\sleepFramesWaitZero:
+            \\    lda $d012
+            \\    bne sleepFramesWaitZero
+            \\    dec zig64_sleep_count
+            \\    bne sleepFramesOuter
+            \\sleepFramesDone:
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitVarSlots(self: *Emitter) !void {
+        try self.out.writer.writeAll("\n; static locals and params\n");
+        if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .byte 0\n");
+        if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
+        if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\n");
+        if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
+        for (self.program.functions) |function| {
+            for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
+            try self.emitVarSlotsFor(function.name, function.body);
+        }
+    }
+
+    fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
+        for (statements) |stmt| {
+            switch (stmt) {
+                .var_decl => |decl| try self.emitSlot(function_name, decl.name, decl.ty),
+                .struct_var => |struct_var| {
+                    for (struct_var.fields) |field| {
+                        try self.out.writer.print("{s}_{s}_{s}:\n    .byte 0\n", .{ function_name, struct_var.name, field.name });
+                    }
+                },
+                .while_less => |while_less| try self.emitVarSlotsFor(function_name, while_less.body),
+                .if_eq => |if_eq| {
+                    try self.emitVarSlotsFor(function_name, if_eq.then_body);
+                    try self.emitVarSlotsFor(function_name, if_eq.else_body);
+                },
+                else => {},
+            }
+        }
+    }
+
+    fn emitSlot(self: *Emitter, function_name: []const u8, name: []const u8, ty: ast.Type) !void {
+        switch (ty) {
+            .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
+            else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
+        }
+    }
+
+    fn findFunction(self: *Emitter, label: []const u8) ?ast.Function {
+        for (self.program.functions) |function| {
+            if (std.mem.eql(u8, function.name, label)) return function;
+        }
+        return null;
+    }
+
+    fn labelForTarget(self: *Emitter, target: []const u8) ![]u8 {
+        const label = try self.allocator.dupe(u8, target);
+        for (label) |*ch| {
+            if (ch.* == '.') ch.* = '_';
+        }
+        return label;
+    }
+
+    fn nextLabel(self: *Emitter) usize {
+        const id = self.label_id;
+        self.label_id += 1;
+        return id;
+    }
+
+    fn currentLoop(self: *Emitter) ?LoopLabels {
+        if (self.loop_stack.items.len == 0) return null;
+        return self.loop_stack.items[self.loop_stack.items.len - 1];
+    }
+};
+
+fn emitBasicStub(writer: anytype) !void {
+    try writer.writeAll(
+        \\; generated by zig64c
+        \\* = $0801
+        \\    .word basic_next
+        \\    .word 10
+        \\    .byte $9e
+        \\    .text "2061"
+        \\    .byte 0
+        \\basic_next:
+        \\    .word 0
+        \\
+    );
+}
+
+fn constU8(value: ast.Value) !u8 {
+    return switch (value) {
+        .int => |n| std.math.cast(u8, n) orelse error.Overflow,
+        else => error.ExpectedConstant,
+    };
+}
+
+fn nextPrintArg(print: ast.ConsolePrint, arg_index: *usize) !ast.PrintArg {
+    if (arg_index.* >= print.args.len) return error.MissingFormatArgument;
+    const arg = print.args[arg_index.*];
+    arg_index.* += 1;
+    return arg;
+}
+
+fn screenAddress(x: u8, y: u8) u16 {
+    return 0x0400 + (@as(u16, y) * 40) + x;
+}
+
+fn colorAddress(x: u8, y: u8) u16 {
+    return 0xd800 + (@as(u16, y) * 40) + x;
+}
+
+fn colorAddressFromScreen(screen_address: u16) u16 {
+    return 0xd800 + (screen_address - 0x0400);
+}
+
+fn screenCode(ch: u8) u8 {
+    return switch (ch) {
+        'A'...'Z' => ch - 'A' + 1,
+        'a'...'z' => ch - 'a' + 1,
+        else => ch,
+    };
+}
+
+test "emits parsed border program" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void { c64.vic.border = 6; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
+}
+
+test "emits parsed text program with calls branch and loop" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\fn drawFrame() void {
+        \\    var x: u8 = 0;
+        \\    while (x < 22) {
+        \\        x += 1;
+        \\        if (x == 3) { continue; }
+        \\        c64.screen.putAt(3 + x, 4, '*');
+        \\        if (x == 10) { break; }
+        \\    }
+        \\}
+        \\fn drawStatus() void {
+        \\    var row: u8 = 7;
+        \\    if (row == 7) { c64.screen.putsAt(5, 11, "IF BRANCH OK"); } else { c64.screen.putsAt(5, 11, "BAD"); }
+        \\}
+        \\export fn main() void {
+        \\    c64.screen.clear();
+        \\    c64.screen.putsAt(3, 2, "ZIG64 TEXT DEMO");
+        \\    drawFrame();
+        \\    drawStatus();
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "while_0_top") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "if_1_else") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr drawFrame") != null);
+}
+
+test "emits functions with params returns bools and struct fields" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const Marker = struct { x: u8, ch: u8 };
+        \\fn add8(a: u8, b: u8) u8 { return a + b; }
+        \\fn isFive(v: u8) bool { return v == 5; }
+        \\export fn main() void {
+        \\    var total: u8 = add8(2, 3);
+        \\    var ok: bool = isFive(total);
+        \\    var base: u16 = 1024;
+        \\    var delta: i8 = 1;
+        \\    var signed_base: i16 = 2048;
+        \\    var screen_ptr: usize = 1024;
+        \\    var marker = Marker{ .x = 12, .ch = '*' };
+        \\    c64.screen.hexAt(2, 2, total);
+        \\    c64.screen.hex16At(5, 2, base);
+        \\    if (ok == true) { c64.screen.putAt(marker.x, 10, marker.ch); }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_marker_x") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "hexNibbleToScreen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".word 0") != null);
+}
+
+test "emits console print newline scroll runtime and CIA sleep" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.clear();
+        \\    var i: u8 = 30;
+        \\    c64.console.print("HELLO {s} {x}\n", "WORLD", i);
+        \\    c64.time.sleepTicks(1);
+        \\    c64.time.sleepFrames(1);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consolePutChar") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consoleScroll") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepTicks") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$dc04") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepFrames") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$d012") != null);
+}
+
+test "emits inline asm with block-local labels and preservation" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\loop:
+        \\        lda #$00
+        \\        sta $d020
+        \\        bne loop
+        \\    }
+        \\    asm {
+        \\loop:
+        \\        inc $d021
+        \\        bne loop
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_asm_1_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bne zig64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n") != null);
+}
+
+test "external inline asm jsr forces full preservation" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\        lda #65
+        \\        jsr $ffd2
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n    txa\n    pha\n    tya\n    pha\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    jsr $ffd2\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    pla\n    tay\n    pla\n    tax\n    pla\n    plp\n") != null);
+}
+
+test "inline asm can read params and write byte locals" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\fn copy(input: u8, signed: i8, ok: bool) void {
+        \\    var out: u8 = 0;
+        \\    var signed_out: i8 = 0;
+        \\    var ok_out: bool = false;
+        \\    asm {
+        \\        lda @input
+        \\        sta @out
+        \\        lda @signed
+        \\        sta @signed_out
+        \\        lda @ok
+        \\        sta @ok_out
+        \\    }
+        \\}
+        \\export fn main() void {
+        \\    copy(7, 255, true);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_input") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_out") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_signed") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_ok_out") != null);
+}
+
+test "inline asm rejects non-byte Zig64 variables" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var word: u16 = 1024;
+        \\    asm {
+        \\        lda @word
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectError(error.UnsupportedInlineAsmVariableType, emitProgram(std.testing.allocator, parsed.program));
+}
+
+test "screen code conversion handles uppercase text" {
+    try std.testing.expectEqual(@as(u8, 26), screenCode('Z'));
+    try std.testing.expectEqual(@as(u8, 9), screenCode('I'));
+    try std.testing.expectEqual(@as(u8, 32), screenCode(' '));
+}

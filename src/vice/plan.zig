@@ -1,0 +1,340 @@
+const std = @import("std");
+
+pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    if (std.mem.indexOf(u8, prg_path, "core_demo") != null) return emitCoreDemoPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "text_demo") != null) return emitTextDemoPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zig64_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
+    if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
+    if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
+    if (std.mem.indexOf(u8, prg_path, "05_struct_fields") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_struct_smoke", "STRUCT DEMO", "FIELDS OK", "X Y CH");
+    if (std.mem.indexOf(u8, prg_path, "06_module_main") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_module_smoke", "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07");
+    if (std.mem.indexOf(u8, prg_path, "07_loop_control") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_loop_control_smoke", "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
+    if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zig64_border_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_border
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: dump_border
+        \\    type: dump.memory_ranges
+        \\    params:
+        \\      ranges:
+        \\        - label: border_register
+        \\          start: 53280
+        \\          end: 53280
+        \\
+    , .{prg_path});
+}
+
+fn emitTwoTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id: []const u8, first_text: []const u8, second_text: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: {s}
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_primary_text
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "{s}"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_secondary_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\
+    , .{ plan_id, prg_path, first_text, second_text });
+}
+
+fn emitThreeTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id: []const u8, first_text: []const u8, second_text: []const u8, third_text: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: {s}
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_primary_text
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "{s}"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_secondary_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_value_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\
+    , .{ plan_id, prg_path, first_text, second_text, third_text });
+}
+
+fn emitFourTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id: []const u8, first_text: []const u8, second_text: []const u8, third_text: []const u8, fourth_text: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: {s}
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_primary_text
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "{s}"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_secondary_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_third_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_fourth_text
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\
+    , .{ plan_id, prg_path, first_text, second_text, third_text, fourth_text });
+}
+
+pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zig64_core_demo_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_core_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "CORE LANGUAGE DEMO"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_module_call
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "MODULE PARAM RETURN"
+        \\  - id: assert_bool_branch
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "BOOL IF OK"
+        \\  - id: dump_screen
+        \\    type: dump.memory_ranges
+        \\    params:
+        \\      ranges:
+        \\        - label: screen
+        \\          start: 1024
+        \\          end: 2023
+        \\        - label: color
+        \\          start: 55296
+        \\          end: 56295
+        \\
+    , .{prg_path});
+}
+
+pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zig64_text_demo_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_text_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "ZIG64 TEXT DEMO"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_branch
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "IF BRANCH OK"
+        \\  - id: dump_screen
+        \\    type: dump.memory_ranges
+        \\    params:
+        \\      ranges:
+        \\        - label: screen
+        \\          start: 1024
+        \\          end: 2023
+        \\        - label: color
+        \\          start: 55296
+        \\          end: 56295
+        \\
+    , .{prg_path});
+}
+
+test "VICE plan uses supported task schema" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/border.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: vice.launch") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: dump.memory_ranges") != null);
+}
+
+test "VICE text demo plan asserts visible text" {
+    const yaml = try emitTextDemoPlan(std.testing.allocator, "/tmp/text_demo.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ZIG64 TEXT DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "IF BRANCH OK") != null);
+}
+
+test "VICE core demo plan asserts module and bool output" {
+    const yaml = try emitCoreDemoPlan(std.testing.allocator, "/tmp/core_demo.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "CORE LANGUAGE DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE PARAM RETURN") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "BOOL IF OK") != null);
+}
+
+test "VICE small demo plans assert visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/06_module_main.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_module_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "IMPORT CALL OK") != null);
+}

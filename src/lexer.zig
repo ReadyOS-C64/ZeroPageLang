@@ -1,0 +1,186 @@
+const std = @import("std");
+
+pub const Token = struct {
+    tag: Tag,
+    start: usize,
+    end: usize,
+
+    pub const Tag = enum {
+        invalid,
+        eof,
+        identifier,
+        number,
+        string_literal,
+        char_literal,
+        keyword_const,
+        keyword_export,
+        keyword_fn,
+        keyword_void,
+        keyword_bool,
+        keyword_var,
+        keyword_u8,
+        keyword_i8,
+        keyword_u16,
+        keyword_i16,
+        keyword_usize,
+        keyword_return,
+        keyword_break,
+        keyword_continue,
+        keyword_true,
+        keyword_false,
+        keyword_while,
+        keyword_if,
+        keyword_else,
+        l_paren,
+        r_paren,
+        l_brace,
+        r_brace,
+        semicolon,
+        colon,
+        comma,
+        period,
+        equal,
+        equal_equal,
+        plus,
+        plus_equal,
+        minus,
+        minus_equal,
+        angle_left,
+    };
+};
+
+pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
+    var tokens: std.ArrayList(Token) = .empty;
+    errdefer tokens.deinit(allocator);
+
+    var i: usize = 0;
+    while (i < source.len) {
+        const ch = source[i];
+        switch (ch) {
+            ' ', '\t', '\r', '\n' => {
+                i += 1;
+            },
+            '/' => {
+                if (i + 1 < source.len and source[i + 1] == '/') {
+                    i += 2;
+                    while (i < source.len and source[i] != '\n') i += 1;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .invalid, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '(' => i = try one(allocator, &tokens, .l_paren, i),
+            ')' => i = try one(allocator, &tokens, .r_paren, i),
+            '{' => i = try one(allocator, &tokens, .l_brace, i),
+            '}' => i = try one(allocator, &tokens, .r_brace, i),
+            ';' => i = try one(allocator, &tokens, .semicolon, i),
+            ':' => i = try one(allocator, &tokens, .colon, i),
+            ',' => i = try one(allocator, &tokens, .comma, i),
+            '.' => i = try one(allocator, &tokens, .period, i),
+            '<' => i = try one(allocator, &tokens, .angle_left, i),
+            '=' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .equal_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .equal, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '+' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .plus_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .plus, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '-' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .minus_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .minus, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '"' => {
+                const start = i;
+                i += 1;
+                while (i < source.len and source[i] != '"') : (i += 1) {}
+                if (i >= source.len) return error.UnterminatedString;
+                i += 1;
+                try tokens.append(allocator, .{ .tag = .string_literal, .start = start, .end = i });
+            },
+            '\'' => {
+                const start = i;
+                i += 1;
+                while (i < source.len and source[i] != '\'') : (i += 1) {}
+                if (i >= source.len) return error.UnterminatedChar;
+                i += 1;
+                try tokens.append(allocator, .{ .tag = .char_literal, .start = start, .end = i });
+            },
+            '0'...'9' => {
+                const start = i;
+                while (i < source.len and std.ascii.isDigit(source[i])) : (i += 1) {}
+                try tokens.append(allocator, .{ .tag = .number, .start = start, .end = i });
+            },
+            'A'...'Z', 'a'...'z', '_' => {
+                const start = i;
+                while (i < source.len and isIdentContinue(source[i])) : (i += 1) {}
+                try tokens.append(allocator, .{ .tag = keywordTag(source[start..i]), .start = start, .end = i });
+            },
+            else => {
+                try tokens.append(allocator, .{ .tag = .invalid, .start = i, .end = i + 1 });
+                i += 1;
+            },
+        }
+    }
+    try tokens.append(allocator, .{ .tag = .eof, .start = source.len, .end = source.len });
+    return try tokens.toOwnedSlice(allocator);
+}
+
+fn one(allocator: std.mem.Allocator, tokens: *std.ArrayList(Token), tag: Token.Tag, i: usize) !usize {
+    try tokens.append(allocator, .{ .tag = tag, .start = i, .end = i + 1 });
+    return i + 1;
+}
+
+fn isIdentContinue(ch: u8) bool {
+    return std.ascii.isAlphanumeric(ch) or ch == '_';
+}
+
+fn keywordTag(text: []const u8) Token.Tag {
+    if (std.mem.eql(u8, text, "const")) return .keyword_const;
+    if (std.mem.eql(u8, text, "export")) return .keyword_export;
+    if (std.mem.eql(u8, text, "fn")) return .keyword_fn;
+    if (std.mem.eql(u8, text, "void")) return .keyword_void;
+    if (std.mem.eql(u8, text, "bool")) return .keyword_bool;
+    if (std.mem.eql(u8, text, "var")) return .keyword_var;
+    if (std.mem.eql(u8, text, "u8")) return .keyword_u8;
+    if (std.mem.eql(u8, text, "i8")) return .keyword_i8;
+    if (std.mem.eql(u8, text, "u16")) return .keyword_u16;
+    if (std.mem.eql(u8, text, "i16")) return .keyword_i16;
+    if (std.mem.eql(u8, text, "usize")) return .keyword_usize;
+    if (std.mem.eql(u8, text, "return")) return .keyword_return;
+    if (std.mem.eql(u8, text, "break")) return .keyword_break;
+    if (std.mem.eql(u8, text, "continue")) return .keyword_continue;
+    if (std.mem.eql(u8, text, "true")) return .keyword_true;
+    if (std.mem.eql(u8, text, "false")) return .keyword_false;
+    if (std.mem.eql(u8, text, "while")) return .keyword_while;
+    if (std.mem.eql(u8, text, "if")) return .keyword_if;
+    if (std.mem.eql(u8, text, "else")) return .keyword_else;
+    return .identifier;
+}
+
+test "lexer recognizes Zig64 subset tokens" {
+    const tokens = try lex(std.testing.allocator, "fn main() void { var x: u8 = 0; while (x < 2) { x += 1; } }");
+    defer std.testing.allocator.free(tokens);
+    try std.testing.expectEqual(Token.Tag.keyword_fn, tokens[0].tag);
+    try std.testing.expectEqual(Token.Tag.identifier, tokens[1].tag);
+    var found_while = false;
+    for (tokens) |token| {
+        if (token.tag == .keyword_while) found_while = true;
+    }
+    try std.testing.expect(found_while);
+}

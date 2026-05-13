@@ -1,0 +1,787 @@
+const std = @import("std");
+const ast = @import("ast.zig");
+const lexer = @import("lexer.zig");
+
+const Token = lexer.Token;
+
+const ParseError = error{
+    OutOfMemory,
+    UnexpectedToken,
+    UnexpectedEof,
+    UnsupportedStatement,
+    UnsupportedBuiltin,
+    UnsupportedDefer,
+    UnsupportedSwitch,
+    UnsupportedFor,
+    UnsupportedU32,
+    UnsupportedCharLiteral,
+    InvalidCharacter,
+    Overflow,
+    UnterminatedInlineAsm,
+};
+
+pub const ParseResult = struct {
+    source: []u8,
+    tokens: []Token,
+    program: ast.Program,
+
+    pub fn deinit(self: ParseResult, allocator: std.mem.Allocator) void {
+        self.program.deinit(allocator);
+        allocator.free(self.tokens);
+        allocator.free(self.source);
+    }
+};
+
+pub const InlineAsmBlock = struct {
+    source: []const u8,
+    line: usize,
+    column: usize,
+};
+
+pub const AsmPreparseResult = struct {
+    source: []u8,
+    blocks: []InlineAsmBlock,
+
+    pub fn deinit(self: AsmPreparseResult, allocator: std.mem.Allocator) void {
+        allocator.free(self.source);
+        if (self.blocks.len != 0) allocator.free(self.blocks);
+    }
+};
+
+pub fn parseSource(allocator: std.mem.Allocator, source: []const u8) !ParseResult {
+    return parseSourceWithPrefix(allocator, source, "");
+}
+
+pub fn parseSourceWithPrefix(allocator: std.mem.Allocator, source: []const u8, prefix: []const u8) !ParseResult {
+    var prepared = try extractInlineAsmBlocks(allocator, source);
+    errdefer prepared.deinit(allocator);
+
+    try validateWithZigParser(allocator, prepared.source);
+    if (std.mem.indexOf(u8, prepared.source, "@import(\"std\")") != null) return error.UnsupportedStdImport;
+    if (unsupportedFeatureError(prepared.source)) |err| return err;
+
+    const tokens = try lexer.lex(allocator, prepared.source);
+    errdefer allocator.free(tokens);
+    var parser = Parser{
+        .allocator = allocator,
+        .source = prepared.source,
+        .tokens = tokens,
+        .function_prefix = prefix,
+        .inline_asm_blocks = prepared.blocks,
+    };
+    const program = try parser.parseProgram();
+    const rewritten_source = prepared.source;
+    if (prepared.blocks.len != 0) allocator.free(prepared.blocks);
+    prepared.source = &.{};
+    prepared.blocks = &.{};
+    return .{ .source = rewritten_source, .tokens = tokens, .program = program };
+}
+
+pub fn extractInlineAsmBlocks(allocator: std.mem.Allocator, source: []const u8) !AsmPreparseResult {
+    var rewritten: std.ArrayList(u8) = .empty;
+    errdefer rewritten.deinit(allocator);
+    var blocks: std.ArrayList(InlineAsmBlock) = .empty;
+    errdefer blocks.deinit(allocator);
+
+    var i: usize = 0;
+    var line: usize = 1;
+    var column: usize = 1;
+    while (i < source.len) {
+        if (source[i] == '/' and i + 1 < source.len and source[i + 1] == '/') {
+            while (i < source.len) : (i += 1) {
+                try rewritten.append(allocator, source[i]);
+                const ch = source[i];
+                advancePosition(ch, &line, &column);
+                if (ch == '\n') break;
+            }
+            continue;
+        }
+        if (source[i] == '"' or source[i] == '\'') {
+            const quote = source[i];
+            try rewritten.append(allocator, source[i]);
+            advancePosition(source[i], &line, &column);
+            i += 1;
+            while (i < source.len) : (i += 1) {
+                try rewritten.append(allocator, source[i]);
+                const ch = source[i];
+                advancePosition(ch, &line, &column);
+                if (ch == quote) {
+                    i += 1;
+                    break;
+                }
+            }
+            continue;
+        }
+        if (isInlineAsmStart(source, i)) {
+            var open_index = i + "asm".len;
+            while (open_index < source.len and std.ascii.isWhitespace(source[open_index])) : (open_index += 1) {}
+            const block_start_line = line;
+            const block_start_column = column;
+            const content_start = open_index + 1;
+            const close_index = findInlineAsmClose(source, content_start) orelse return error.UnterminatedInlineAsm;
+            const content = trimAsmBlock(source[content_start..close_index]);
+            try blocks.append(allocator, .{ .source = content, .line = block_start_line, .column = block_start_column });
+            const placeholder = try std.fmt.allocPrint(allocator, "zig64_inline_asm_{d}();", .{blocks.items.len - 1});
+            defer allocator.free(placeholder);
+            try rewritten.appendSlice(allocator, placeholder);
+            var preserve_lines = i;
+            while (preserve_lines <= close_index) : (preserve_lines += 1) {
+                if (source[preserve_lines] == '\n') try rewritten.append(allocator, '\n');
+            }
+
+            while (i <= close_index) : (i += 1) {
+                advancePosition(source[i], &line, &column);
+            }
+            continue;
+        }
+
+        try rewritten.append(allocator, source[i]);
+        advancePosition(source[i], &line, &column);
+        i += 1;
+    }
+
+    return .{
+        .source = try rewritten.toOwnedSlice(allocator),
+        .blocks = try blocks.toOwnedSlice(allocator),
+    };
+}
+
+fn isInlineAsmStart(source: []const u8, index: usize) bool {
+    if (!std.mem.startsWith(u8, source[index..], "asm")) return false;
+    if (index != 0 and isIdent(source[index - 1])) return false;
+    if (!isStatementBoundaryBefore(source, index)) return false;
+    const after = index + "asm".len;
+    if (after < source.len and isIdent(source[after])) return false;
+    var open_index = after;
+    while (open_index < source.len and std.ascii.isWhitespace(source[open_index])) : (open_index += 1) {}
+    return open_index < source.len and source[open_index] == '{';
+}
+
+fn isStatementBoundaryBefore(source: []const u8, index: usize) bool {
+    var cursor = index;
+    while (cursor > 0) {
+        cursor -= 1;
+        switch (source[cursor]) {
+            ' ', '\t', '\r' => continue,
+            '\n', '{', ';' => return true,
+            else => return false,
+        }
+    }
+    return true;
+}
+
+fn findInlineAsmClose(source: []const u8, content_start: usize) ?usize {
+    var line_start = content_start;
+    while (line_start < source.len) {
+        var line_end = line_start;
+        while (line_end < source.len and source[line_end] != '\n') : (line_end += 1) {}
+        var cursor = line_start;
+        while (cursor < line_end and (source[cursor] == ' ' or source[cursor] == '\t' or source[cursor] == '\r')) : (cursor += 1) {}
+        if (cursor < line_end and source[cursor] == '}') {
+            var after = cursor + 1;
+            while (after < line_end and (source[after] == ' ' or source[after] == '\t' or source[after] == '\r')) : (after += 1) {}
+            if (after == line_end) return cursor;
+        }
+        if (line_end >= source.len) break;
+        line_start = line_end + 1;
+    }
+    return null;
+}
+
+fn trimAsmBlock(source: []const u8) []const u8 {
+    var start: usize = 0;
+    while (start < source.len and (source[start] == '\n' or source[start] == '\r')) start += 1;
+    var end = source.len;
+    while (end > start and (source[end - 1] == '\n' or source[end - 1] == '\r' or source[end - 1] == ' ' or source[end - 1] == '\t')) end -= 1;
+    return source[start..end];
+}
+
+fn advancePosition(ch: u8, line: *usize, column: *usize) void {
+    if (ch == '\n') {
+        line.* += 1;
+        column.* = 1;
+    } else {
+        column.* += 1;
+    }
+}
+
+pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
+    if (containsWord(source, "defer")) return error.UnsupportedDefer;
+    if (containsWord(source, "switch")) return error.UnsupportedSwitch;
+    if (containsWord(source, "for")) return error.UnsupportedFor;
+    if (containsWord(source, "u32")) return error.UnsupportedU32;
+    return null;
+}
+
+pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8 } {
+    return switch (err) {
+        error.UnsupportedDefer => .{
+            "unsupported feature: defer",
+            "Zig64 v0 does not support defer/errdefer; write explicit cleanup or keep control flow simple",
+        },
+        error.UnsupportedSwitch => .{
+            "unsupported feature: switch",
+            "Zig64 v0 only supports if/else and while for control flow",
+        },
+        error.UnsupportedFor => .{
+            "unsupported feature: for",
+            "Zig64 v0 only supports while loops; use a u8 counter and while condition",
+        },
+        error.UnsupportedU32 => .{
+            "unsupported type: u32",
+            "Zig64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
+        },
+        else => null,
+    };
+}
+
+fn containsWord(source: []const u8, word: []const u8) bool {
+    var index: usize = 0;
+    while (std.mem.indexOfPos(u8, source, index, word)) |found| {
+        const before_ok = found == 0 or !isIdent(source[found - 1]);
+        const after_index = found + word.len;
+        const after_ok = after_index >= source.len or !isIdent(source[after_index]);
+        if (before_ok and after_ok) return true;
+        index = after_index;
+    }
+    return false;
+}
+
+fn isIdent(ch: u8) bool {
+    return std.ascii.isAlphanumeric(ch) or ch == '_';
+}
+
+fn validateWithZigParser(allocator: std.mem.Allocator, source: []const u8) !void {
+    const sentinel_source = try allocator.dupeZ(u8, source);
+    defer allocator.free(sentinel_source);
+
+    var tree = try std.zig.Ast.parse(allocator, sentinel_source, .zig);
+    defer tree.deinit(allocator);
+
+    if (tree.errors.len != 0) return error.ZigSyntaxError;
+}
+
+const Parser = struct {
+    allocator: std.mem.Allocator,
+    source: []const u8,
+    tokens: []const Token,
+    function_prefix: []const u8,
+    inline_asm_blocks: []const InlineAsmBlock,
+    index: usize = 0,
+
+    fn parseProgram(self: *Parser) ParseError!ast.Program {
+        var functions: std.ArrayList(ast.Function) = .empty;
+        errdefer {
+            for (functions.items) |function| function.deinit(self.allocator);
+            functions.deinit(self.allocator);
+        }
+
+        while (!self.peek(.eof)) {
+            if (self.eat(.keyword_const)) {
+                try self.skipTopLevelConst();
+            } else {
+                try functions.append(self.allocator, try self.parseFunction());
+            }
+        }
+
+        return .{ .functions = try functions.toOwnedSlice(self.allocator) };
+    }
+
+    fn skipTopLevelConst(self: *Parser) ParseError!void {
+        while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
+        try self.expect(.semicolon);
+    }
+
+    fn parseFunction(self: *Parser) ParseError!ast.Function {
+        const exported = self.eat(.keyword_export);
+        try self.expect(.keyword_fn);
+        const raw_name = try self.expectIdent();
+        const name = if (self.function_prefix.len == 0)
+            raw_name
+        else
+            try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ self.function_prefix, raw_name });
+        errdefer if (self.function_prefix.len != 0) self.allocator.free(name);
+
+        try self.expect(.l_paren);
+        const params = try self.parseParams();
+        errdefer if (params.len != 0) self.allocator.free(params);
+        try self.expect(.r_paren);
+        const return_type = try self.parseType();
+        const body = try self.parseBlock();
+        return .{
+            .name = name,
+            .name_owned = self.function_prefix.len != 0,
+            .exported = exported,
+            .params = params,
+            .return_type = return_type,
+            .body = body,
+        };
+    }
+
+    fn parseParams(self: *Parser) ParseError![]ast.Param {
+        var params: std.ArrayList(ast.Param) = .empty;
+        errdefer params.deinit(self.allocator);
+
+        while (!self.peek(.r_paren)) {
+            const name = try self.expectIdent();
+            try self.expect(.colon);
+            const ty = try self.parseType();
+            try params.append(self.allocator, .{ .name = name, .ty = ty });
+            if (!self.eat(.comma)) break;
+        }
+
+        return try params.toOwnedSlice(self.allocator);
+    }
+
+    fn parseType(self: *Parser) ParseError!ast.Type {
+        if (self.eat(.keyword_void)) return .void;
+        if (self.eat(.keyword_bool)) return .bool;
+        if (self.eat(.keyword_u8)) return .u8;
+        if (self.eat(.keyword_i8)) return .i8;
+        if (self.eat(.keyword_u16)) return .u16;
+        if (self.eat(.keyword_i16)) return .i16;
+        if (self.eat(.keyword_usize)) return .usize;
+        return .{ .custom = try self.expectIdent() };
+    }
+
+    fn parseBlock(self: *Parser) ParseError![]ast.Stmt {
+        try self.expect(.l_brace);
+        var statements: std.ArrayList(ast.Stmt) = .empty;
+        errdefer {
+            ast.freeStmtList(self.allocator, statements.items);
+            statements = .empty;
+        }
+
+        while (!self.peek(.r_brace)) {
+            if (self.peek(.eof)) return error.UnexpectedEof;
+            try statements.append(self.allocator, try self.parseStmt());
+        }
+        try self.expect(.r_brace);
+        return try statements.toOwnedSlice(self.allocator);
+    }
+
+    fn parseStmt(self: *Parser) ParseError!ast.Stmt {
+        if (self.peek(.keyword_var)) return try self.parseVar();
+        if (self.peek(.keyword_while)) return try self.parseWhile();
+        if (self.peek(.keyword_if)) return try self.parseIf();
+        if (self.peek(.keyword_return)) return try self.parseReturn();
+        if (self.eat(.keyword_break)) {
+            try self.expect(.semicolon);
+            return .break_stmt;
+        }
+        if (self.eat(.keyword_continue)) {
+            try self.expect(.semicolon);
+            return .continue_stmt;
+        }
+
+        const first_token = try self.expectToken(.identifier);
+        const first = self.text(first_token);
+        if (self.eat(.equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.plus_equal)) {
+            const value = try self.parseValue();
+            try self.expect(.semicolon);
+            return .{ .add_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.minus_equal)) {
+            const value = try self.parseValue();
+            try self.expect(.semicolon);
+            return .{ .sub_assign = .{ .name = first, .value = value } };
+        }
+
+        if (self.peek(.period)) {
+            if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
+            const target = try self.parseDottedTarget(first_token);
+            const call = try self.parseCallAfterTarget(target);
+            try self.expect(.semicolon);
+            return .{ .call = call };
+        }
+
+        if (self.peek(.l_paren)) {
+            if (inlineAsmPlaceholderIndex(first)) |asm_index| return try self.parseInlineAsmPlaceholder(asm_index);
+            const call = try self.parseCallAfterTarget(first);
+            try self.expect(.semicolon);
+            return .{ .call = call };
+        }
+
+        return error.UnsupportedStatement;
+    }
+
+    fn parseInlineAsmPlaceholder(self: *Parser, asm_index: usize) ParseError!ast.Stmt {
+        if (asm_index >= self.inline_asm_blocks.len) return error.UnsupportedStatement;
+        try self.expect(.l_paren);
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        const block = self.inline_asm_blocks[asm_index];
+        return .{ .inline_asm = .{
+            .source = block.source,
+            .source_line = block.line,
+            .source_column = block.column,
+        } };
+    }
+
+    fn parseVar(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_var);
+        const name = try self.expectIdent();
+        if (self.eat(.colon)) {
+            const ty = try self.parseType();
+            try self.expect(.equal);
+            const init = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .var_decl = .{ .name = name, .ty = ty, .init = init } };
+        }
+
+        try self.expect(.equal);
+        const type_name = try self.expectIdent();
+        try self.expect(.l_brace);
+        var fields: std.ArrayList(ast.StructFieldInit) = .empty;
+        errdefer fields.deinit(self.allocator);
+        while (!self.peek(.r_brace)) {
+            try self.expect(.period);
+            const field_name = try self.expectIdent();
+            try self.expect(.equal);
+            try fields.append(self.allocator, .{ .name = field_name, .value = try self.parseValue() });
+            _ = self.eat(.comma);
+        }
+        try self.expect(.r_brace);
+        try self.expect(.semicolon);
+        return .{ .struct_var = .{
+            .name = name,
+            .type_name = type_name,
+            .fields = try fields.toOwnedSlice(self.allocator),
+        } };
+    }
+
+    fn parseWhile(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_while);
+        try self.expect(.l_paren);
+        const lhs = try self.parseValue();
+        try self.expect(.angle_left);
+        const rhs = try self.parseValue();
+        try self.expect(.r_paren);
+        const body = try self.parseBlock();
+        return .{ .while_less = .{ .lhs = lhs, .rhs = rhs, .body = body } };
+    }
+
+    fn parseIf(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_if);
+        try self.expect(.l_paren);
+        const lhs = try self.parseValue();
+        try self.expect(.equal_equal);
+        const rhs = try self.parseValue();
+        try self.expect(.r_paren);
+        const then_body = try self.parseBlock();
+        var else_body: []ast.Stmt = &.{};
+        if (self.eat(.keyword_else)) else_body = try self.parseBlock();
+        return .{ .if_eq = .{ .lhs = lhs, .rhs = rhs, .then_body = then_body, .else_body = else_body } };
+    }
+
+    fn parseReturn(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.keyword_return);
+        const expr = try self.parseExpr();
+        try self.expect(.semicolon);
+        return .{ .return_expr = expr };
+    }
+
+    fn parseC64Stmt(self: *Parser, first: []const u8) ParseError!ast.Stmt {
+        _ = first;
+        try self.expect(.period);
+        const module = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+
+        if (std.mem.eql(u8, module, "vic") and std.mem.eql(u8, member, "border")) {
+            try self.expect(.equal);
+            const value = try self.parseValue();
+            try self.expect(.semicolon);
+            return .{ .field_assign = .{ .path = .c64_vic_border, .value = value } };
+        }
+
+        if (std.mem.eql(u8, module, "console")) return try self.parseConsoleStmt(member);
+        if (std.mem.eql(u8, module, "time")) return try self.parseTimeStmt(member);
+        if (!std.mem.eql(u8, module, "screen")) return error.UnsupportedBuiltin;
+
+        try self.expect(.l_paren);
+        if (std.mem.eql(u8, member, "clear")) {
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .screen_clear };
+        }
+        if (std.mem.eql(u8, member, "putsAt")) {
+            const x = try self.parseValue();
+            try self.expect(.comma);
+            const y = try self.parseValue();
+            try self.expect(.comma);
+            const literal_text = try self.parseString();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .puts_at = .{ .x = x, .y = y, .text = literal_text } } };
+        }
+        if (std.mem.eql(u8, member, "putAt")) {
+            const x = try self.parseCoord();
+            try self.expect(.comma);
+            const y = try self.parseValue();
+            try self.expect(.comma);
+            const ch = try self.parseValue();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .put_at = .{ .x = x, .y = y, .ch = ch } } };
+        }
+        if (std.mem.eql(u8, member, "hexAt")) {
+            const x = try self.parseValue();
+            try self.expect(.comma);
+            const y = try self.parseValue();
+            try self.expect(.comma);
+            const value = try self.parseValue();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .hex_at = .{ .x = x, .y = y, .value = value } } };
+        }
+        if (std.mem.eql(u8, member, "hex16At")) {
+            const x = try self.parseValue();
+            try self.expect(.comma);
+            const y = try self.parseValue();
+            try self.expect(.comma);
+            const value = try self.parseValue();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .hex16_at = .{ .x = x, .y = y, .value = value } } };
+        }
+
+        return error.UnsupportedBuiltin;
+    }
+
+    fn parseConsoleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+        try self.expect(.l_paren);
+        if (std.mem.eql(u8, member, "clear")) {
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .console_clear };
+        }
+
+        if (std.mem.eql(u8, member, "print")) {
+            const format = try self.parseString();
+            var args: std.ArrayList(ast.PrintArg) = .empty;
+            errdefer args.deinit(self.allocator);
+            while (self.eat(.comma)) {
+                if (self.peek(.string_literal)) {
+                    try args.append(self.allocator, .{ .string = try self.parseString() });
+                } else {
+                    try args.append(self.allocator, .{ .value = try self.parseValue() });
+                }
+            }
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .console_print = .{ .format = format, .args = try args.toOwnedSlice(self.allocator) } } };
+        }
+
+        return error.UnsupportedBuiltin;
+    }
+
+    fn parseTimeStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+        const is_sleep_ticks = std.mem.eql(u8, member, "sleepTicks");
+        const is_sleep_frames = std.mem.eql(u8, member, "sleepFrames");
+        if (!is_sleep_ticks and !is_sleep_frames) return error.UnsupportedBuiltin;
+        try self.expect(.l_paren);
+        const ticks = try self.parseValue();
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        if (is_sleep_frames) return .{ .builtin = .{ .sleep_frames = .{ .ticks = ticks } } };
+        return .{ .builtin = .{ .sleep_ticks = .{ .ticks = ticks } } };
+    }
+
+    fn parseCoord(self: *Parser) ParseError!ast.Coord {
+        const first = try self.parseValue();
+        if (self.eat(.plus)) {
+            return .{ .base_plus = .{ .base = try valueAsU8(first), .offset = try self.parseValue() } };
+        }
+        return .{ .value = first };
+    }
+
+    fn parseExpr(self: *Parser) ParseError!ast.Expr {
+        if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
+            const target = try self.parseCallTarget();
+            return .{ .call = try self.parseCallAfterTarget(target) };
+        }
+
+        const lhs = try self.parseValue();
+        if (self.eat(.plus)) return .{ .add = .{ .lhs = lhs, .rhs = try self.parseValue() } };
+        if (self.eat(.minus)) return .{ .sub = .{ .lhs = lhs, .rhs = try self.parseValue() } };
+        if (self.eat(.equal_equal)) return .{ .eq = .{ .lhs = lhs, .rhs = try self.parseValue() } };
+        return .{ .value = lhs };
+    }
+
+    fn parseCallTarget(self: *Parser) ParseError![]const u8 {
+        const first = try self.expectToken(.identifier);
+        if (self.peek(.period)) return try self.parseDottedTarget(first);
+        return self.text(first);
+    }
+
+    fn parseDottedTarget(self: *Parser, first: Token) ParseError![]const u8 {
+        try self.expect(.period);
+        const second = try self.expectToken(.identifier);
+        return self.source[first.start..second.end];
+    }
+
+    fn parseCallAfterTarget(self: *Parser, target: []const u8) ParseError!ast.CallExpr {
+        try self.expect(.l_paren);
+        var args: std.ArrayList(ast.Value) = .empty;
+        errdefer args.deinit(self.allocator);
+        while (!self.peek(.r_paren)) {
+            try args.append(self.allocator, try self.parseValue());
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_paren);
+        return .{ .target = target, .args = try args.toOwnedSlice(self.allocator) };
+    }
+
+    fn parseValue(self: *Parser) ParseError!ast.Value {
+        if (self.peek(.number)) return .{ .int = try self.parseU16() };
+        if (self.eat(.keyword_true)) return .{ .bool = true };
+        if (self.eat(.keyword_false)) return .{ .bool = false };
+        if (self.peek(.char_literal)) return .{ .char = try self.parseChar() };
+
+        const first = try self.expectIdent();
+        if (self.eat(.period)) {
+            return .{ .field = .{ .base = first, .field = try self.expectIdent() } };
+        }
+        return .{ .ident = first };
+    }
+
+    fn parseU16(self: *Parser) ParseError!u16 {
+        const token = try self.expectToken(.number);
+        return std.fmt.parseInt(u16, self.text(token), 10);
+    }
+
+    fn parseString(self: *Parser) ParseError![]const u8 {
+        const token = try self.expectToken(.string_literal);
+        return self.source[token.start + 1 .. token.end - 1];
+    }
+
+    fn parseChar(self: *Parser) ParseError!u8 {
+        const token = try self.expectToken(.char_literal);
+        const literal_text = self.source[token.start + 1 .. token.end - 1];
+        if (literal_text.len != 1) return error.UnsupportedCharLiteral;
+        return literal_text[0];
+    }
+
+    fn expectIdent(self: *Parser) ParseError![]const u8 {
+        const token = try self.expectToken(.identifier);
+        return self.text(token);
+    }
+
+    fn expect(self: *Parser, tag: Token.Tag) ParseError!void {
+        _ = try self.expectToken(tag);
+    }
+
+    fn expectToken(self: *Parser, tag: Token.Tag) ParseError!Token {
+        if (!self.peek(tag)) return error.UnexpectedToken;
+        const token = self.tokens[self.index];
+        self.index += 1;
+        return token;
+    }
+
+    fn eat(self: *Parser, tag: Token.Tag) bool {
+        if (!self.peek(tag)) return false;
+        self.index += 1;
+        return true;
+    }
+
+    fn peek(self: *Parser, tag: Token.Tag) bool {
+        return self.tokens[self.index].tag == tag;
+    }
+
+    fn peekNext(self: *Parser, tag: Token.Tag) bool {
+        return self.peekAhead(1, tag);
+    }
+
+    fn peekAhead(self: *Parser, offset: usize, tag: Token.Tag) bool {
+        return self.index + offset < self.tokens.len and self.tokens[self.index + offset].tag == tag;
+    }
+
+    fn text(self: *Parser, token: Token) []const u8 {
+        return self.source[token.start..token.end];
+    }
+};
+
+fn valueAsU8(value: ast.Value) ParseError!u8 {
+    return switch (value) {
+        .int => |n| std.math.cast(u8, n) orelse error.Overflow,
+        else => error.UnexpectedToken,
+    };
+}
+
+fn inlineAsmPlaceholderIndex(name: []const u8) ?usize {
+    const prefix = "zig64_inline_asm_";
+    if (!std.mem.startsWith(u8, name, prefix)) return null;
+    if (name.len == prefix.len) return null;
+    return std.fmt.parseInt(usize, name[prefix.len..], 10) catch null;
+}
+
+test "inline asm preparser extracts blocks and rewrites placeholders" {
+    const prepared = try extractInlineAsmBlocks(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\        lda #$00
+        \\        sta $d020
+        \\    }
+        \\    asm {
+        \\loop:
+        \\        inc $d021
+        \\        bne loop
+        \\    }
+        \\}
+    );
+    defer prepared.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 2), prepared.blocks.len);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zig64_inline_asm_0();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zig64_inline_asm_1();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.blocks[0].source, "sta $d020") != null);
+    try std.testing.expectEqual(@as(usize, 3), prepared.blocks[0].line);
+}
+
+test "inline asm preparser rejects unterminated block" {
+    try std.testing.expectError(error.UnterminatedInlineAsm, extractInlineAsmBlocks(std.testing.allocator,
+        \\export fn main() void {
+        \\    asm {
+        \\        nop
+    ));
+}
+
+test "inline asm preparser ignores comments and strings" {
+    const prepared = try extractInlineAsmBlocks(std.testing.allocator,
+        \\export fn main() void {
+        \\    // asm {
+        \\    c64.console.print("asm {");
+        \\}
+    );
+    defer prepared.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 0), prepared.blocks.len);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "asm {") != null);
+}
+
+test "parser lowers inline asm placeholder to AST statement" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\        lda #$00
+        \\        sta $d020
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    try std.testing.expectEqual(@as(usize, 1), main.body.len);
+    switch (main.body[0]) {
+        .inline_asm => |block| try std.testing.expect(std.mem.indexOf(u8, block.source, "lda #$00") != null),
+        else => return error.TestExpectedInlineAsm,
+    }
+}
