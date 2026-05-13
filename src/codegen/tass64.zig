@@ -145,7 +145,11 @@ const Emitter = struct {
                 const binding = try self.expectBinding(function_name, assign.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
-                if (self.isStructType(binding.ty)) return error.UnsupportedStruct;
+                if (self.isStructType(binding.ty)) {
+                    const type_name = binding.ty.custom;
+                    try self.emitStructExprToStorage(function_name, assign.name, type_name, assign.value);
+                    return;
+                }
                 if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, assign.value);
                     try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
@@ -250,7 +254,9 @@ const Emitter = struct {
             },
             .return_expr => |expr| {
                 const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-                if (isWordType(function.return_type)) {
+                if (self.isStructType(function.return_type)) {
+                    try self.emitStructExprToStorage(function_name, "return", function.return_type.custom, expr);
+                } else if (isWordType(function.return_type)) {
                     try self.emitExprToAX(function_name, expr);
                 } else {
                     try self.emitExprToAExpected(function_name, expr, function.return_type);
@@ -285,6 +291,14 @@ const Emitter = struct {
         const ty = try self.localDeclType(function_name, decl);
         switch (ty) {
             .array => |array_ty| try self.emitArrayVarDecl(function_name, decl, array_ty),
+            .custom => |custom| {
+                if (self.program.findStruct(custom) != null) {
+                    try self.emitStructExprToStorage(function_name, decl.name, custom, decl.init);
+                } else {
+                    try self.emitExprToAExpected(function_name, decl.init, ty);
+                    try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
+                }
+            },
             .u16, .i16, .usize => {
                 try self.emitExprToAX(function_name, decl.init);
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
@@ -640,6 +654,10 @@ const Emitter = struct {
         const function = self.findFunction(function_name) orelse return error.UnknownFunction;
         for (function.params) |param| {
             if (std.mem.eql(u8, param.name, name)) return .{ .ty = param.ty, .mutable = true };
+            if (self.isStructType(param.ty) and std.mem.startsWith(u8, name, param.name) and name.len > param.name.len and name[param.name.len] == '_') {
+                const suffix = name[param.name.len + 1 ..];
+                if (try self.resolveStructPathType(param.ty.custom, suffix)) |ty| return .{ .ty = ty, .mutable = true };
+            }
         }
         return try self.findBindingInStmts(function_name, function.body, name);
     }
@@ -648,11 +666,21 @@ const Emitter = struct {
         for (statements) |stmt| {
             switch (stmt) {
                 .var_decl => |decl| {
-                    if (std.mem.eql(u8, decl.name, name)) return .{
-                        .ty = try self.localDeclType(function_name, decl),
-                        .mutable = decl.mutable,
-                        .inline_asm_allowed = decl.mutable,
-                    };
+                    if (std.mem.eql(u8, decl.name, name)) {
+                        const decl_ty = try self.localDeclType(function_name, decl);
+                        return .{
+                            .ty = decl_ty,
+                            .mutable = decl.mutable,
+                            .inline_asm_allowed = decl.mutable,
+                        };
+                    }
+                    if (std.mem.startsWith(u8, name, decl.name) and name.len > decl.name.len and name[decl.name.len] == '_') {
+                        const decl_ty = try self.localDeclType(function_name, decl);
+                        const suffix = name[decl.name.len + 1 ..];
+                        if (self.isStructType(decl_ty)) {
+                            if (try self.resolveStructPathType(decl_ty.custom, suffix)) |ty| return .{ .ty = ty, .mutable = decl.mutable };
+                        }
+                    }
                     if (try self.findBindingInExpr(function_name, decl.init, name)) |binding| return binding;
                 },
                 .assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
@@ -912,7 +940,11 @@ const Emitter = struct {
         try self.emitStructLiteralFields(function_name, struct_var.name, struct_var.type_name, struct_var.fields);
     }
 
-    fn emitStructLiteralFields(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit) !void {
+    fn emitStructLiteralFields(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit) anyerror!void {
+        try self.emitStructLiteralFieldsFrom(function_name, function_name, prefix, type_name, fields);
+    }
+
+    fn emitStructLiteralFieldsFrom(self: *Emitter, dest_function: []const u8, eval_function: []const u8, prefix: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit) anyerror!void {
         const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
         for (decl.fields) |field_decl| {
             const init = findStructFieldInit(fields, field_decl.name) orelse return error.UnsupportedStruct;
@@ -924,38 +956,103 @@ const Emitter = struct {
                         .array_literal => |literal| literal,
                         else => return error.UnsupportedArrayLiteral,
                     };
-                    try self.validateArrayLiteral(function_name, array_ty, literal);
+                    try self.validateArrayLiteral(eval_function, array_ty, literal);
                     for (literal.values, 0..) |value, index| {
-                        try self.emitStoreArrayElementImmediate(function_name, field_name, array_ty, @as(u16, @intCast(index)), value);
+                        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, field_name });
+                        defer self.allocator.free(label);
+                        const array_ref = ArrayRef{ .ty = array_ty, .mutable = true, .label = label };
+                        try self.validateArrayElementValue(eval_function, array_ty, value);
+                        try self.emitStoreArrayElement(eval_function, array_ref, .{ .value = .{ .int = @as(u16, @intCast(index)) } }, value);
                     }
                 },
                 .custom => |custom| {
                     if (self.program.findStruct(custom) != null) {
-                        const literal = switch (init.value) {
-                            .struct_literal => |literal| literal,
-                            else => return error.UnsupportedStruct,
-                        };
-                        if (!std.mem.eql(u8, literal.type_name, custom)) return error.UnsupportedStruct;
-                        try self.emitStructLiteralFields(function_name, field_name, custom, literal.fields);
+                        try self.emitStructExprToFunctionStorage(dest_function, field_name, eval_function, custom, init.value);
                     } else if (self.program.findEnum(custom) != null) {
-                        try self.emitExprToAExpected(function_name, init.value, field_decl.ty);
-                        try self.out.writer.print("    sta {s}_{s}\n", .{ function_name, field_name });
+                        try self.emitExprToAExpected(eval_function, init.value, field_decl.ty);
+                        try self.out.writer.print("    sta {s}_{s}\n", .{ dest_function, field_name });
                     } else {
                         return error.UnsupportedStruct;
                     }
                 },
                 .u16, .i16, .usize => {
-                    try self.emitExprToAX(function_name, init.value);
-                    try self.out.writer.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, field_name, function_name, field_name });
+                    try self.emitExprToAX(eval_function, init.value);
+                    try self.out.writer.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ dest_function, field_name, dest_function, field_name });
                 },
                 else => {
-                    try self.emitExprToAExpected(function_name, init.value, field_decl.ty);
-                    try self.out.writer.print("    sta {s}_{s}\n", .{ function_name, field_name });
+                    try self.emitExprToAExpected(eval_function, init.value, field_decl.ty);
+                    try self.out.writer.print("    sta {s}_{s}\n", .{ dest_function, field_name });
                 },
             }
         }
         for (fields) |init| {
             if (findStructFieldDecl(decl, init.name) == null) return error.UnsupportedStruct;
+        }
+    }
+
+    fn emitStructExprToStorage(self: *Emitter, function_name: []const u8, dest_prefix: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
+        try self.emitStructExprToFunctionStorage(function_name, dest_prefix, function_name, type_name, expr);
+    }
+
+    fn emitStructExprToFunctionStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
+        switch (expr) {
+            .struct_literal => |literal| {
+                if (!std.mem.eql(u8, literal.type_name, type_name)) return error.UnsupportedStruct;
+                try self.emitStructLiteralFieldsFrom(dest_function, source_function, dest_prefix, type_name, literal.fields);
+            },
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const binding = try self.expectBinding(source_function, ident);
+                    if (!typesEqual(binding.ty, .{ .custom = type_name })) return error.UnsupportedStruct;
+                    try self.emitCopyStructStorage(dest_function, dest_prefix, source_function, ident, type_name);
+                },
+                .field => |field| {
+                    const source_prefix = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+                    defer self.allocator.free(source_prefix);
+                    const source_ty = try self.valueType(source_function, value);
+                    if (!typesEqual(source_ty, .{ .custom = type_name })) return error.UnsupportedStruct;
+                    try self.emitCopyStructStorage(dest_function, dest_prefix, source_function, source_prefix, type_name);
+                },
+                else => return error.UnsupportedStruct,
+            },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (!typesEqual(callee.return_type, .{ .custom = type_name })) return error.UnsupportedStruct;
+                try self.emitCall(source_function, call);
+                try self.emitCopyStructStorage(dest_function, dest_prefix, callee.name, "return", type_name);
+            },
+            else => return error.UnsupportedStruct,
+        }
+    }
+
+    fn emitCopyStructStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
+        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+        for (decl.fields) |field| {
+            const dest_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_prefix, field.name });
+            defer self.allocator.free(dest_field);
+            const source_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_prefix, field.name });
+            defer self.allocator.free(source_field);
+            switch (field.ty) {
+                .array => |array_ty| try self.emitCopyArrayStorage(dest_function, dest_field, source_function, source_field, arrayStorageBytes(array_ty)),
+                .custom => |custom| {
+                    if (self.program.findStruct(custom) != null) {
+                        try self.emitCopyStructStorage(dest_function, dest_field, source_function, source_field, custom);
+                    } else {
+                        try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
+                    }
+                },
+                .u16, .i16, .usize => try self.out.writer.print(
+                    "    lda {s}_{s}\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sta {s}_{s}+1\n",
+                    .{ source_function, source_field, dest_function, dest_field, source_function, source_field, dest_function, dest_field },
+                ),
+                else => try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field }),
+            }
+        }
+    }
+
+    fn emitCopyArrayStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
+        for (0..byte_count) |offset| {
+            try self.out.writer.print("    lda {s}_{s}+{d}\n    sta {s}_{s}+{d}\n", .{ source_function, source_name, offset, dest_function, dest_name, offset });
         }
     }
 
@@ -1813,7 +1910,9 @@ const Emitter = struct {
 
         for (call.args, 0..) |arg, index| {
             const param = callee.params[index];
-            if (isWordType(param.ty)) {
+            if (self.isStructType(param.ty)) {
+                continue;
+            } else if (isWordType(param.ty)) {
                 try self.emitExprToAX(function_name, arg);
                 try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
             } else {
@@ -1822,7 +1921,9 @@ const Emitter = struct {
             }
         }
         for (callee.params, 0..) |param, index| {
-            if (isWordType(param.ty)) {
+            if (self.isStructType(param.ty)) {
+                try self.emitStructExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
+            } else if (isWordType(param.ty)) {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n    lda zag64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
             } else {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
@@ -1906,7 +2007,12 @@ const Emitter = struct {
                 return;
             }
         }
-        try self.out.writer.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+        const ty = try self.valueType(function_name, .{ .field = field });
+        if (isWordType(ty)) {
+            try self.out.writer.print("    ldx {s}_{s}_{s}+1\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field, function_name, field.base, field.field });
+        } else {
+            try self.out.writer.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+        }
     }
 
     fn emitWordCompare(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
@@ -2390,6 +2496,15 @@ const Emitter = struct {
             },
             .field => |field| blk: {
                 if (self.program.findEnum(field.base)) |_| break :blk .{ .custom = field.base };
+                const maybe_binding = self.findBinding(function_name, field.base) catch |err| switch (err) {
+                    error.UnknownVariable => null,
+                    else => return err,
+                };
+                if (maybe_binding) |binding| {
+                    if (self.isStructType(binding.ty)) {
+                        if (try self.resolveStructPathType(binding.ty.custom, field.field)) |ty| break :blk ty;
+                    }
+                }
                 if (std.mem.eql(u8, field.field, "len")) {
                     const maybe_ref: ?ArrayRef = self.resolveArray(function_name, field.base) catch |err| switch (err) {
                         error.UnknownVariable => null,
@@ -3179,7 +3294,14 @@ const Emitter = struct {
             try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
         }
         for (self.program.functions) |function| {
-            for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
+            for (function.params) |param| {
+                if (self.isStructType(param.ty)) {
+                    try self.emitStructSlots(function.name, param.name, param.ty.custom);
+                } else {
+                    try self.emitSlot(function.name, param.name, param.ty);
+                }
+            }
+            if (self.isStructType(function.return_type)) try self.emitStructSlots(function.name, "return", function.return_type.custom);
             try self.emitVarSlotsFor(function.name, function.body);
         }
     }
@@ -3259,7 +3381,12 @@ const Emitter = struct {
         for (statements) |stmt| {
             switch (stmt) {
                 .var_decl => |decl| {
-                    try self.emitSlot(function_name, decl.name, try self.localDeclType(function_name, decl));
+                    const decl_ty = try self.localDeclType(function_name, decl);
+                    if (self.isStructType(decl_ty)) {
+                        try self.emitStructSlots(function_name, decl.name, decl_ty.custom);
+                    } else {
+                        try self.emitSlot(function_name, decl.name, decl_ty);
+                    }
                     try self.emitVarSlotsForExpr(function_name, decl.init);
                 },
                 .string_var => |decl| try self.emitStringSlot(function_name, decl),
@@ -3864,6 +3991,38 @@ test "emits enum tags and flattened nested composite storage" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_chosen:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1") != null);
+}
+
+test "emits limited struct value copies params and returns" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Board = struct { cells: [3]Cell, count: u8 };
+        \\fn makeBoard(mark: Cell) Board {
+        \\    return Board{ .cells = [_]Cell{ mark, .empty, .o }, .count = 2 };
+        \\}
+        \\fn score(board: Board) u8 {
+        \\    return board.count + board.cells[0] + board.cells[2];
+        \\}
+        \\export fn main() void {
+        \\    var board = makeBoard(.x);
+        \\    const snap = board;
+        \\    var other: Board = Board{ .cells = [_]Cell{ .empty, .empty, .empty }, .count = 0 };
+        \\    other = board;
+        \\    test6502.expectEqualU8(1, 5, score(other));
+        \\    test6502.expectEqualU8(2, 1, snap.cells[0]);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "makeBoard_return_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_board_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_board_cells+0\n    sta main_other_cells+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
 }
 
 test "emits console print newline scroll runtime and CIA sleep" {

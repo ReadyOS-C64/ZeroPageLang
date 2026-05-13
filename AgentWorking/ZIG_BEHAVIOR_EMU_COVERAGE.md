@@ -17,8 +17,8 @@ This file maps Zig's behavior-test themes onto the current Zag64 subset. "Covere
 - `bit_shifting.zig`: unsigned `u8`/`u16`/`usize` `<<` and `>>`, shifts by zero/one/several bits, byte-boundary crossing, full low-word fallout, runtime shift counts, shift compound assignments, and shift precedence are covered by `lang/pass/bitwise_shifts.zag64`.
 - `if.zig`: then branch, else branch, nested if, direct `else if`, branch returns, bare bool conditions, negated bool conditions, comparison conditions, bool-return calls as conditions, scalar expression-valued `if`, and block expressions inside `if` branches are covered by `lang/pass/control_flow.zag64`, `lang/pass/control_flow_returns.zag64`, `lang/pass/conditions.zag64`, `lang/pass/zig_behavior_control_extra.zag64`, `lang/pass/else_if_syntax.zag64`, `lang/pass/scalar_if_expressions.zag64`, and `lang/pass/block_expressions.zag64`.
 - `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `while (true)`, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, word comparison loop conditions, and block expressions that break from inside loops are covered by `lang/pass/control_flow.zag64`, `lang/pass/control_flow_returns.zag64`, `lang/pass/conditions.zag64`, `lang/pass/zig_behavior_control_extra.zag64`, and `lang/pass/block_expressions.zag64`.
-- `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, caller-local isolation, local consts in helpers, inferred locals from calls, and calls inside scalar `if` expressions are covered by `lang/pass/functions.zag64`, `lang/pass/function_params_locals.zag64`, `lang/pass/u16_math.zag64`, `lang/pass/expressions.zag64`, `lang/pass/local_consts.zag64`, `lang/pass/inferred_locals.zag64`, `lang/pass/scalar_if_expressions.zag64`, `lang/pass/zig_behavior_parity_extra.zag64`, and `lang/pass/zig_behavior_control_extra.zag64`.
-- `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, field use in expressions/branches, and the supported flattened composite slice of nested structs plus array fields are covered by `lang/pass/structs.zag64`, `lang/pass/struct_initializers.zag64`, and `lang/pass/composite_structs.zag64`.
+- `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, caller-local isolation, local consts in helpers, inferred locals from calls, calls inside scalar `if` expressions, and exact-type flattened struct params/returns are covered by `lang/pass/functions.zag64`, `lang/pass/function_params_locals.zag64`, `lang/pass/u16_math.zag64`, `lang/pass/expressions.zag64`, `lang/pass/local_consts.zag64`, `lang/pass/inferred_locals.zag64`, `lang/pass/scalar_if_expressions.zag64`, `lang/pass/zig_behavior_parity_extra.zag64`, `lang/pass/zig_behavior_control_extra.zag64`, and `lang/pass/struct_params_returns.zag64`.
+- `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, field use in expressions/branches, the supported flattened composite slice of nested structs plus array fields, exact-type by-value copies, const snapshots, struct params, and struct returns are covered by `lang/pass/structs.zag64`, `lang/pass/struct_initializers.zag64`, `lang/pass/composite_structs.zag64`, `lang/pass/zig_behavior_composite_extra.zag64`, `lang/pass/struct_values.zag64`, and `lang/pass/struct_params_returns.zag64`.
 - `import.zig`: local `.zag64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zag64` and `lang/pass/imports_extra.zag64`.
 - `string_literals.zig`: module-scope byte strings, compile-time `++`, escapes, exact bytes, multiline strings, skipped comment lines inside multiline strings, and PETSCII default encoding are covered by `lang/pass/strings.zag64`.
 
@@ -49,7 +49,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `switch_enum.zag64`: non-`enum(u8)` enum syntax remains outside the subset; enum tag switches for supported `enum(u8)` are now covered.
 - `switch_type.zag64` and `switch_nonconstant_selector.zag64`: type switches and non-constant selectors remain outside the subset.
 - `enum_missing_u8.zag64`, `enum_non_u8_backing.zag64`, `enum_out_of_range_tag.zag64`, `enum_duplicate_tag_name.zag64`, `enum_duplicate_tag_value.zag64`, `enum_unknown_tag.zag64`, `enum_raw_integer_assignment.zag64`, `enum_mixed_comparison.zag64`, and `enum_array_mixed_type.zag64`: enum v1 is byte-tagged, type-checked storage only.
-- `struct_missing_field.zag64`, `struct_extra_field.zag64`, `struct_const_field_assignment.zag64`, `struct_unknown_field_path.zag64`, `struct_assignment.zag64`, and `struct_return.zag64`: flattened structs require exact literal fields, immutable const-composite storage stays immutable, and by-value struct copy/return remains unsupported.
+- `struct_missing_field.zag64`, `struct_extra_field.zag64`, `struct_const_field_assignment.zag64`, `struct_unknown_field_path.zag64`, `struct_assignment.zag64`, `struct_return.zag64`, `struct_param_wrong_type.zag64`, `struct_field_on_temporary.zag64`, and `struct_comparison.zag64`: flattened structs require exact literal fields, immutable const-composite storage stays immutable, copies/params/returns are exact-type only, field access on temporary struct returns remains unsupported, and structs are not comparable scalar values.
 - `for.zag64`: string iteration remains unsupported; Zag64 `for` currently iterates fixed scalar arrays or fixed `0..N` ranges only.
 - `for_else.zag64`: `for ... else`.
 - `for_expression.zag64`: expression-valued `for`.
@@ -94,7 +94,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `const_assignment.zag64`, `const_add_assign.zag64`, `const_sub_assign.zag64`, and `const_mul_assign.zag64`: immutable local scalar bindings cannot be mutated.
 - `inline_asm_const_operand.zag64`: local `const` is not accepted as an inline-asm `@name` operand.
 - `inferred_string_local.zag64`: inferred string local.
-- `inferred_struct_const.zag64`: inferred local `const` struct value.
+- `inferred_struct_const.zag64`: inferred struct literal shapes that still lack an explicit supported destination.
 - `inferred_oversized_integer.zag64`: inferred integer wider than `u16`.
 - `top_level_scalar_const_reference.zag64`: top-level scalar constants remain unsupported.
 - `standalone_block_scope.zag64`: standalone nested block scope.
@@ -116,8 +116,9 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `labeled_loop.zag64`: labeled loop and labeled break.
 - `while_continue_expression.zag64`: `while (...) : (...)` continue expression.
 - `void_parameter.zag64`: void value/parameter call shape.
-- `struct_assignment.zag64`: by-value struct assignment.
-- `struct_return.zag64`: by-value struct return.
+- `struct_assignment.zag64`: assignment between different struct types with the same layout.
+- `struct_return.zag64`: returning a different struct type with the same layout.
+- `struct_param_wrong_type.zag64`, `struct_field_on_temporary.zag64`, and `struct_comparison.zag64`: struct params are exact-type only, struct-return temporaries are not addressable field bases, and structs are not scalar comparison values.
 - `divide_operator.zag64`, `remainder_operator.zag64`, `wrapping_add.zag64`, `wrapping_subtract.zag64`, `wrapping_multiply.zag64`, and `wrapping_mul_assign.zag64`: unsupported numeric operators and Zig wrapping arithmetic forms.
 - `array_param.zag64`, `array_return.zag64`, and `array_assignment.zag64`: arrays are fixed storage in v1, not by-value ABI values.
 - `array_comptime_len.zag64`: comptime array-size expressions remain unsupported; array sizes must be fixed numeric literals in v1.
@@ -133,7 +134,7 @@ Fixtures under `tests/fixtures/emu/lang/fail_runtime/` prove the host runner fai
 
 ## Unsupported By Zag64 Subset
 
-These Zig behavior areas remain out of scope for the current compiler subset: slices, pointers, optionals, errors/error unions, enums, unions, vectors, floats, comptime execution, generics, `anytype`, async/suspend, atomics, packed/extern layout, alignment/address-space features, reflection builtins, allocators, full stdlib behavior, peer type resolution, varargs, and runtime safety semantics beyond explicit `test6502` hooks. Full Zig array value semantics remain out of scope beyond Zag64's fixed scalar storage subset.
+These Zig behavior areas remain out of scope for the current compiler subset: slices, pointers, optionals, errors/error unions, full enum reflection/payload behavior, unions, vectors, floats, comptime execution, generics, `anytype`, async/suspend, atomics, packed/extern layout, alignment/address-space features, reflection builtins, allocators, full stdlib behavior, peer type resolution, varargs, and runtime safety semantics beyond explicit `test6502` hooks. Full Zig array value semantics remain out of scope beyond Zag64's fixed scalar storage subset.
 
 ## Full Behavior File Sweep
 
@@ -155,8 +156,8 @@ Covered or substantially represented by pure emu fixtures:
 
 Partially represented, with only the small scalar/control/module slice currently in scope:
 
-- `array.zig`: fixed scalar arrays, literals, `.len`, indexing, and element mutation are represented; slices, pointers, sentinel arrays, nested arrays, repetition/concat, and by-value array semantics are not.
-- `byval_arg_var.zig`: static params/locals, mutable params, caller-local isolation, and by-value byte behavior are represented; pointer/address semantics are not.
+- `array.zig`: fixed scalar/enum arrays, literals, `.len`, indexing, and element mutation are represented; slices, pointers, sentinel arrays, nested arrays, repetition/concat, standalone by-value array semantics, and arrays of structs are not.
+- `byval_arg_var.zig`: static params/locals, mutable params, caller-local isolation, by-value byte/word/enum behavior, and exact-type flattened struct params are represented; pointer/address semantics are not.
 - `fn.zig`: simple functions, void call statements, ignored return calls with side effects, helper locals, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
 - `for.zig`: fixed scalar array/range loops, `.len` ranges, `_` captures, mutation through captured indexes, scalar block bodies, and unlabeled `break`/`continue` are represented; pointer captures, slices, string iteration, `for ... else`, expression-valued `for`, labels, repeated lexical shadowing, and general multi-object iteration are not.
 - `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are compile-negative boundaries.
@@ -188,7 +189,6 @@ Compile-negative or unsupported for now:
 - `destructure.zig`
 - `duplicated_test_names.zig`
 - `empty_union.zig`
-- `enum.zig`
 - `error.zig`
 - `eval.zig`
 - `export_builtin.zig`

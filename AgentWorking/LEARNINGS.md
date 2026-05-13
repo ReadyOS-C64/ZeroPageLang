@@ -179,9 +179,10 @@ Zag64 structs and enums should unlock useful Zig-shaped state models, but the AB
 Consequences:
 
 - Treat enum tags as typed bytes. Qualified tags and context-typed `.tag` literals are fine, but raw integer assignment, mixed enum comparison, casts, payloads, methods, and reflection stay rejected.
-- Treat struct variables as storage aggregates, not values. Field-path reads/writes are supported; struct params, returns, assignment/copy, pointers/address-of, and arrays of structs are not.
+- Treat struct variables as storage aggregates with a narrow value surface. Field-path reads/writes are supported, and exact-type struct params, returns, assignment, and const snapshots copy flattened static storage byte-for-byte. Pointers/address-of, arrays of structs, layout-compatible conversion between different struct names, and full Zig value lifetime semantics are not.
 - Const composite locals make all flattened fields immutable. That is source-level immutability over static slots, not a full Zig comptime constant model.
 - When adding composite tests, include both direct field paths and nested indexed field paths such as `game.board.cells[i]`, because that is where parser flattening, type lookup, storage labels, and array lowering all meet.
+- Include word-sized nested fields in composite tests. A field path such as `board.row.weight` still needs the normal `A`/`X` word convention; otherwise low-byte-only field loading can hide until a host-emulated `expectEqualU16` checks the actual machine result.
 
 ## Unit Tests Need Runtime Pudding
 
