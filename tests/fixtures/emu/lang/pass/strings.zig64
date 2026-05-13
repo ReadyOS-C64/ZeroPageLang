@@ -26,6 +26,28 @@ const multi_three =
     \\green
     \\blue
 ;
+const multi_comment_start =
+    //\\skip
+    \\two
+    \\three
+;
+const multi_comment_middle =
+    \\one
+    //\\skip
+    \\three
+;
+const multi_comment_end =
+    \\one
+    \\two
+    //\\skip
+;
+const multi_comment_many =
+    \\one
+    //\\skip
+    \\three
+    //\\skip
+    \\five
+;
 
 export fn main() void {
     test6502.expectString(1, hello, "HELLO");
@@ -47,7 +69,11 @@ export fn main() void {
     test6502.expectString(17, concat_many, "A-WORLD!");
     test6502.expectString(18, multi, "ONE\rTWO");
     test6502.expectString(19, multi_three, "RED\rGREEN\rBLUE");
-    test6502.expectEqualU8(20, 1, true);
-    test6502.expectEqualBool(21, true, true);
+    test6502.expectString(20, multi_comment_start, "TWO\rTHREE");
+    test6502.expectString(21, multi_comment_middle, "ONE\rTHREE");
+    test6502.expectString(22, multi_comment_end, "ONE\rTWO");
+    test6502.expectString(23, multi_comment_many, "ONE\rTHREE\rFIVE");
+    test6502.expectEqualU8(24, 1, true);
+    test6502.expectEqualBool(25, true, true);
     test6502.pass();
 }

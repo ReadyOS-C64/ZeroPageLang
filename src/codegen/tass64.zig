@@ -103,8 +103,15 @@ const Emitter = struct {
             .string_assign => |assign| try self.emitStringAssign(function_name, assign),
             .struct_var => |struct_var| try self.emitStructVar(function_name, struct_var),
             .assign => |assign| {
-                try self.emitExprToA(function_name, assign.value);
-                try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                const ty = findVariableType(function, assign.name) orelse return error.UnknownVariable;
+                if (isWordType(ty)) {
+                    try self.emitExprToAX(function_name, assign.value);
+                    try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
+                } else {
+                    try self.emitExprToA(function_name, assign.value);
+                    try w.print("    sta {s}_{s}\n", .{ function_name, assign.name });
+                }
             },
             .add_assign => |add| {
                 try self.emitValueToA(function_name, add.value);
@@ -338,7 +345,7 @@ const Emitter = struct {
             if (name_end == name_start) return error.InvalidInlineAsmVariableOperand;
 
             const name = operand[name_start..name_end];
-            const ty = findInlineAsmVariableType(function, name) orelse return error.UnknownInlineAsmVariable;
+            const ty = findVariableType(function, name) orelse return error.UnknownInlineAsmVariable;
             if (!isInlineAsmByteType(ty)) return error.UnsupportedInlineAsmVariableType;
             const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function.name, name });
             defer self.allocator.free(symbol);
@@ -349,26 +356,33 @@ const Emitter = struct {
         return try rewritten.toOwnedSlice(self.allocator);
     }
 
-    fn findInlineAsmVariableType(function: ast.Function, name: []const u8) ?ast.Type {
+    fn findVariableType(function: ast.Function, name: []const u8) ?ast.Type {
         for (function.params) |param| {
             if (std.mem.eql(u8, param.name, name)) return param.ty;
         }
-        return findInlineAsmVariableTypeInStmts(function.body, name);
+        return findVariableTypeInStmts(function.body, name);
     }
 
-    fn findInlineAsmVariableTypeInStmts(statements: []const ast.Stmt, name: []const u8) ?ast.Type {
+    fn findVariableTypeInStmts(statements: []const ast.Stmt, name: []const u8) ?ast.Type {
         for (statements) |stmt| {
             switch (stmt) {
                 .var_decl => |decl| if (std.mem.eql(u8, decl.name, name)) return decl.ty,
-                .while_less => |while_less| if (findInlineAsmVariableTypeInStmts(while_less.body, name)) |ty| return ty,
+                .while_less => |while_less| if (findVariableTypeInStmts(while_less.body, name)) |ty| return ty,
                 .if_eq => |if_eq| {
-                    if (findInlineAsmVariableTypeInStmts(if_eq.then_body, name)) |ty| return ty;
-                    if (findInlineAsmVariableTypeInStmts(if_eq.else_body, name)) |ty| return ty;
+                    if (findVariableTypeInStmts(if_eq.then_body, name)) |ty| return ty;
+                    if (findVariableTypeInStmts(if_eq.else_body, name)) |ty| return ty;
                 },
                 else => {},
             }
         }
         return null;
+    }
+
+    fn isWordType(ty: ast.Type) bool {
+        return switch (ty) {
+            .u16, .i16, .usize => true,
+            else => false,
+        };
     }
 
     fn isInlineAsmByteType(ty: ast.Type) bool {
@@ -381,7 +395,7 @@ const Emitter = struct {
     fn emitStructVar(self: *Emitter, function_name: []const u8, struct_var: ast.StructVar) !void {
         _ = struct_var.type_name;
         for (struct_var.fields) |field| {
-            try self.emitValueToA(function_name, field.value);
+            try self.emitExprToA(function_name, field.value);
             try self.out.writer.print("    sta {s}_{s}_{s}\n", .{ function_name, struct_var.name, field.name });
         }
     }

@@ -138,6 +138,7 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
                 try stdout.print("expected host-emulation failure: {s}\n", .{case.path});
                 return;
             }
+            try stderr.print("{s}: host-emulation failed: {s}\n", .{ case.path, @errorName(err) });
             return err;
         },
         else => return err,

@@ -171,7 +171,13 @@ fn multilineString(allocator: std.mem.Allocator, tokens: *std.ArrayList(Token), 
         if (i >= source.len) break;
         const after_newline = i + 1;
         var next = after_newline;
-        while (next < source.len and (source[next] == ' ' or source[next] == '\t')) : (next += 1) {}
+        while (true) {
+            while (next < source.len and (source[next] == ' ' or source[next] == '\t')) : (next += 1) {}
+            if (!(next + 1 < source.len and source[next] == '/' and source[next + 1] == '/')) break;
+            while (next < source.len and source[next] != '\n') : (next += 1) {}
+            if (next >= source.len) break;
+            next += 1;
+        }
         if (!(next + 1 < source.len and source[next] == '\\' and source[next + 1] == '\\')) {
             i = after_newline;
             break;

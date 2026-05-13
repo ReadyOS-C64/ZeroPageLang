@@ -208,7 +208,7 @@ pub const StructVar = struct {
 
 pub const StructFieldInit = struct {
     name: []const u8,
-    value: Value,
+    value: Expr,
 };
 
 pub const AddAssign = struct {
@@ -348,7 +348,10 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
         .assign => |assign| freeExpr(allocator, assign.value),
         .string_assign => |assign| assign.expr.deinit(allocator),
-        .struct_var => |struct_var| if (struct_var.fields.len != 0) allocator.free(struct_var.fields),
+        .struct_var => |struct_var| {
+            for (struct_var.fields) |field| freeExpr(allocator, field.value);
+            if (struct_var.fields.len != 0) allocator.free(struct_var.fields);
+        },
         .while_less => |while_less| freeStmtList(allocator, while_less.body),
         .if_eq => |if_eq| {
             freeStmtList(allocator, if_eq.then_body);

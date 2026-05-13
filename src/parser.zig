@@ -638,7 +638,7 @@ const Parser = struct {
             try self.expect(.period);
             const field_name = try self.expectIdent();
             try self.expect(.equal);
-            try fields.append(self.allocator, .{ .name = field_name, .value = try self.parseValue() });
+            try fields.append(self.allocator, .{ .name = field_name, .value = try self.parseExpr() });
             _ = self.eat(.comma);
         }
         try self.expect(.r_brace);
@@ -984,6 +984,12 @@ const Parser = struct {
         while (line_start < token.end) {
             var cursor = line_start;
             while (cursor < token.end and (self.source[cursor] == ' ' or self.source[cursor] == '\t')) : (cursor += 1) {}
+            if (cursor + 1 < token.end and self.source[cursor] == '/' and self.source[cursor + 1] == '/') {
+                while (cursor < token.end and self.source[cursor] != '\n') : (cursor += 1) {}
+                if (cursor >= token.end) break;
+                line_start = cursor + 1;
+                continue;
+            }
             if (!(cursor + 1 < token.end and self.source[cursor] == '\\' and self.source[cursor + 1] == '\\')) return error.UnsupportedStringEscape;
             cursor += 2;
             const content_start = cursor;

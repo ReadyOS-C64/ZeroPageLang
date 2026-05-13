@@ -25,5 +25,21 @@ export fn main() void {
     test6502.expectEqualU8(12, 0, false);
     test6502.expectEqualU8(13, 1, 'A');
     test6502.expectEqualU8(14, 26, 'Z');
+    var word_zero: u16 = 0;
+    test6502.expectEqualU16(15, 0, word_zero);
+    var word_one: u16 = 1;
+    test6502.expectEqualU16(16, 1, word_one);
+    var word_byte_max: u16 = 255;
+    test6502.expectEqualU16(17, 255, word_byte_max);
+    var word_cross_byte: u16 = 256;
+    test6502.expectEqualU16(18, 256, word_cross_byte);
+    var word_max: u16 = 65535;
+    test6502.expectEqualU16(19, 65535, word_max);
+    var signed_word_neg_one: i16 = 65535;
+    test6502.expectEqualU16(20, 65535, signed_word_neg_one);
+    var ptr_max: usize = 65535;
+    test6502.expectEqualU16(21, 65535, ptr_max);
+    var byte_wrap_value: u8 = 255;
+    test6502.expectEqualU8(22, 255, byte_wrap_value);
     test6502.pass();
 }

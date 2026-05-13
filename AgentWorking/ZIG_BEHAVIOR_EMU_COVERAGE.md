@@ -11,15 +11,15 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 
 ## Covered
 
-- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, and simple globals are covered by `lang/pass/basic.zig64`.
+- `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, and `lang/pass/strings.zig64`.
 - `bool.zig`: bool literals, storage, equality, params, returns, and nested bool-return calls are covered by `lang/pass/bool.zig64`.
-- `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, expression ordering, and byte wrap behavior are covered by `lang/pass/assignments.zig64` and `lang/pass/expressions.zig64`.
-- `if.zig`: then branch, else branch, nested if, nested-if else-if shape, and branch returns are covered by `lang/pass/control_flow.zig64`.
-- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `break`, and `continue` are covered by `lang/pass/control_flow.zig64`.
-- `call.zig`: no-arg calls, params, return values, bool returns, nested calls, same-callee nested calls, and argument preservation are covered by `lang/pass/functions.zig64` and `lang/pass/expressions.zig64`.
-- `struct.zig`: simple struct declarations, fixed-field initializers, field reads, bool/u8 fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64`.
-- `import.zig`: local `.zig64` module imports, namespace constants, namespace functions, and dotted calls are covered by `lang/pass/modules.zig64`.
-- `string_literals.zig`: module-scope byte strings, compile-time `++`, escapes, multiline strings, and PETSCII default encoding are covered by `lang/pass/strings.zig64`.
+- `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, and word-sized storage/assignment boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, and `lang/pass/expressions.zig64`.
+- `if.zig`: then branch, else branch, nested if, nested-if else-if shape, and branch returns are covered by `lang/pass/control_flow.zig64` and `lang/pass/control_flow_returns.zig64`.
+- `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `break`, `continue`, helper-loop returns, and zero-iteration helper returns are covered by `lang/pass/control_flow.zig64` and `lang/pass/control_flow_returns.zig64`.
+- `call.zig`: no-arg calls, params, return values, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, and caller-local isolation are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, and `lang/pass/expressions.zig64`.
+- `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64` and `lang/pass/struct_initializers.zig64`.
+- `import.zig`: local `.zig64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zig64` and `lang/pass/imports_extra.zig64`.
+- `string_literals.zig`: module-scope byte strings, compile-time `++`, escapes, exact bytes, multiline strings, skipped comment lines inside multiline strings, and PETSCII default encoding are covered by `lang/pass/strings.zig64`.
 
 ## Partially Covered
 
@@ -50,6 +50,13 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `inline_asm_usize_param.zig64`: non-byte inline-asm parameter operand.
 - `string_bad_escape.zig64`: unsupported string escape.
 - `string_unicode_escape.zig64`: unsupported Unicode string escape.
+- `char_escape.zig64`: escaped char literal.
+- `char_unicode.zig64`: non-ASCII/Unicode char literal.
+- `global_scalar_var.zig64`: mutable scalar global variable.
+- `function_returning_string.zig64`: function returning string slice.
+- `string_repeat.zig64`: `**` string/array repetition.
+- `while_else.zig64`: `while ... else`.
+- `labeled_break_continue.zig64`: labeled loop control.
 
 ## Runtime-Negative Coverage
 
@@ -79,9 +86,9 @@ Covered or substantially represented by pure emu fixtures:
 
 Partially represented, with only the small scalar/control/module slice currently in scope:
 
-- `byval_arg_var.zig`: static params/locals and by-value byte behavior are represented; pointer/address semantics are not.
-- `fn.zig`: simple functions, void call statements, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
-- `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are not a supported language feature yet.
+- `byval_arg_var.zig`: static params/locals, mutable params, caller-local isolation, and by-value byte behavior are represented; pointer/address semantics are not.
+- `fn.zig`: simple functions, void call statements, ignored return calls with side effects, helper locals, and scalar returns are represented; function pointers, comptime function values, and advanced calling forms are not.
+- `globals.zig`: module-scope string constants are represented; mutable globals and non-string global variables are compile-negative boundaries.
 - `integer-literal` themes spread through `basic.zig`, `math.zig`, and `truncate.zig`: only byte/word constants that fit current storage are covered.
 - `namespace_depends_on_compile_var.zig`, `namespace_depends_on_compile_var/a.zig`, `namespace_depends_on_compile_var/b.zig`: simple local module namespaces are represented; compile-var-dependent namespace behavior is not.
 - `type.zig`, `typename.zig`, `sizeof_and_typeof.zig`: only explicit scalar type annotations and simple struct declarations are represented.
