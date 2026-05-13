@@ -12,11 +12,11 @@ This file maps Zig's behavior-test themes onto the current Zig64 subset. "Covere
 ## Covered
 
 - `basic.zig`: comments, empty functions, no-op calls, simple char literals, local mutation, simple globals, and multiline string comment-line behavior are covered by `lang/pass/basic.zig64`, `lang/pass/char_literals.zig64`, and `lang/pass/strings.zig64`.
-- `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, bare bool conditions, and nested bool-return calls are covered by `lang/pass/bool.zig64`, `lang/pass/conditions.zig64`, and `lang/pass/comparisons.zig64`.
+- `bool.zig`: bool literals, storage, equality/inequality, params, returns, unary `!`, bare bool conditions, stored comparison results, and nested bool-return calls are covered by `lang/pass/bool.zig64`, `lang/pass/conditions.zig64`, `lang/pass/comparisons.zig64`, and `lang/pass/zig_behavior_parity_extra.zig64`.
 - `math.zig`: byte addition/subtraction, `+=`, `-=`, sequential assignment, byte wrap behavior, word-sized storage/assignment boundaries, `u16` carry/borrow/wraparound, word params/returns, scalar equality/inequality, and unsigned ordered comparison boundaries are covered by `lang/pass/assignments.zig64`, `lang/pass/scalars.zig64`, `lang/pass/expressions.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/comparisons.zig64`.
 - `if.zig`: then branch, else branch, nested if, nested-if else-if shape, branch returns, bare bool conditions, negated bool conditions, comparison conditions, and bool-return calls as conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, and `lang/pass/conditions.zig64`.
 - `while.zig`: zero iterations, one iteration, multiple iterations, nested loops, `break`, `continue`, helper-loop returns, zero-iteration helper returns, negated bool loop conditions, and word comparison loop conditions are covered by `lang/pass/control_flow.zig64`, `lang/pass/control_flow_returns.zig64`, and `lang/pass/conditions.zig64`.
-- `call.zig`: no-arg calls, byte/word params, byte/word return values, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, and caller-local isolation are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, and `lang/pass/expressions.zig64`.
+- `call.zig`: no-arg calls, wider arity within the static-slot ABI, byte/word params, byte/word return values, call-as-return expressions, bool returns, nested calls, same-callee nested calls, ignored scalar-return calls with side effects, void calls, mutable params, and caller-local isolation are covered by `lang/pass/functions.zig64`, `lang/pass/function_params_locals.zig64`, `lang/pass/u16_math.zig64`, `lang/pass/expressions.zig64`, and `lang/pass/zig_behavior_parity_extra.zig64`.
 - `struct.zig`: simple struct declarations, fixed-field initializers, repeated instances, initializer values from locals/calls, field reads, bool/u8/char fields, and field use in expressions/branches are covered by `lang/pass/structs.zig64` and `lang/pass/struct_initializers.zig64`.
 - `import.zig`: local `.zig64` module imports, duplicate imports of the same module, empty module imports, namespace constants, namespace functions, aliases, and dotted calls are covered by `lang/pass/modules.zig64` and `lang/pass/imports_extra.zig64`.
 - `string_literals.zig`: module-scope byte strings, compile-time `++`, escapes, exact bytes, multiline strings, skipped comment lines inside multiline strings, and PETSCII default encoding are covered by `lang/pass/strings.zig64`.
@@ -62,6 +62,17 @@ Fixtures under `tests/fixtures/emu/lang/fail_compile/` pin unsupported-but-Zig-s
 - `string_repeat.zig64`: `**` string/array repetition.
 - `while_else.zig64`: `while ... else`.
 - `labeled_break_continue.zig64`: labeled loop control.
+- `local_const_binding.zig64`: local `const` binding.
+- `inferred_local.zig64`: inferred local variable type.
+- `standalone_block_scope.zig64`: standalone nested block scope.
+- `typed_if_expression.zig64`: `if` used as a typed expression.
+- `else_if_syntax.zig64`: direct `else if` syntax; use nested `if` inside `else` for now.
+- `labeled_loop.zig64`: labeled loop and labeled break.
+- `while_continue_expression.zig64`: `while (...) : (...)` continue expression.
+- `void_parameter.zig64`: void value/parameter call shape.
+- `struct_assignment.zig64`: by-value struct assignment.
+- `struct_return.zig64`: by-value struct return.
+- `divide_operator.zig64`, `remainder_operator.zig64`, and `shift_operator.zig64`: unsupported numeric operators.
 
 ## Runtime-Negative Coverage
 
