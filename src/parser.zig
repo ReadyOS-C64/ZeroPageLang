@@ -481,14 +481,19 @@ const Parser = struct {
             return .{ .assign = .{ .name = first, .value = value } };
         }
         if (self.eat(.plus_equal)) {
-            const value = try self.parseValue();
+            const value = try self.parseExpr();
             try self.expect(.semicolon);
             return .{ .add_assign = .{ .name = first, .value = value } };
         }
         if (self.eat(.minus_equal)) {
-            const value = try self.parseValue();
+            const value = try self.parseExpr();
             try self.expect(.semicolon);
             return .{ .sub_assign = .{ .name = first, .value = value } };
+        }
+        if (self.eat(.star_equal)) {
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            return .{ .mul_assign = .{ .name = first, .value = value } };
         }
 
         if (self.peek(.period)) {
@@ -973,12 +978,35 @@ const Parser = struct {
     }
 
     fn parseAddSub(self: *Parser) ParseError!ast.Expr {
-        const lhs = try self.parseUnary();
+        var lhs = try self.parseMul();
         errdefer ast.freeExpr(self.allocator, lhs);
-        if (self.peek(.plus_plus)) return error.UnsupportedStringConcat;
-        if (self.peek(.plus) or self.peek(.minus)) {
+        while (true) {
+            if (self.peek(.plus_plus)) return error.UnsupportedStringConcat;
+            if (!self.peek(.plus) and !self.peek(.minus)) break;
             const tag = self.tokens[self.index].tag;
             self.index += 1;
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseMul();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = switch (tag) {
+                .plus => .{ .add = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                .minus => .{ .sub = .{ .lhs = lhs_node, .rhs = rhs_node } },
+                else => unreachable,
+            };
+        }
+        return lhs;
+    }
+
+    fn parseMul(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseUnary();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.star)) {
             const lhs_node = try self.allocator.create(ast.Expr);
             lhs_node.* = lhs;
             errdefer {
@@ -988,11 +1016,7 @@ const Parser = struct {
             const rhs = try self.parseUnary();
             const rhs_node = try self.allocator.create(ast.Expr);
             rhs_node.* = rhs;
-            return switch (tag) {
-                .plus => .{ .add = .{ .lhs = lhs_node, .rhs = rhs_node } },
-                .minus => .{ .sub = .{ .lhs = lhs_node, .rhs = rhs_node } },
-                else => unreachable,
-            };
+            lhs = .{ .mul = .{ .lhs = lhs_node, .rhs = rhs_node } };
         }
         return lhs;
     }

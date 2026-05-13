@@ -60,6 +60,7 @@ const Emitter = struct {
     uses_sleep: bool = false,
     uses_sleep_frames: bool = false,
     uses_screen_tmp: bool = false,
+    uses_multiply: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
@@ -91,6 +92,7 @@ const Emitter = struct {
         if (self.uses_string_runtime) try self.emitStringRuntimeRoutine();
         if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
+        if (self.uses_multiply) try self.emitMultiplyRoutine();
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
@@ -133,14 +135,14 @@ const Emitter = struct {
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 if (isWordType(binding.ty)) {
                     self.uses_math_tmp = true;
-                    try self.emitValueToAX(function_name, add.value);
+                    try self.emitExprToAX(function_name, add.value);
                     try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
                     try w.print(
                         "    lda {s}_{s}\n    clc\n    adc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, add.name, function_name, add.name, function_name, add.name, function_name, add.name },
                     );
                 } else {
-                    try self.emitValueToA(function_name, add.value);
+                    try self.emitExprToA(function_name, add.value);
                     try w.print("    clc\n    adc {s}_{s}\n    sta {s}_{s}\n", .{ function_name, add.name, function_name, add.name });
                 }
             },
@@ -149,15 +151,26 @@ const Emitter = struct {
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 self.uses_math_tmp = true;
                 if (isWordType(binding.ty)) {
-                    try self.emitValueToAX(function_name, sub.value);
+                    try self.emitExprToAX(function_name, sub.value);
                     try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
                     try w.print(
                         "    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, sub.name, function_name, sub.name, function_name, sub.name, function_name, sub.name },
                     );
                 } else {
-                    try self.emitValueToA(function_name, sub.value);
+                    try self.emitExprToA(function_name, sub.value);
                     try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+                }
+            },
+            .mul_assign => |mul| {
+                const binding = try self.expectBinding(function_name, mul.name);
+                if (!binding.mutable) return error.ImmutableLocalMutation;
+                try self.validateMultiplicationTypes(binding.ty, try self.exprType(function_name, mul.value));
+                try self.emitMulAssign(function_name, mul, binding);
+                if (isWordType(binding.ty)) {
+                    try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, mul.name, function_name, mul.name });
+                } else {
+                    try w.print("    sta {s}_{s}\n", .{ function_name, mul.name });
                 }
             },
             .while_stmt => |while_stmt| {
@@ -428,6 +441,9 @@ const Emitter = struct {
                     if (try self.findBindingInExpr(function_name, decl.init, name)) |binding| return binding;
                 },
                 .assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .add_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .sub_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
+                .mul_assign => |assign| if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding,
                 .discard => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
                 .while_stmt => |while_stmt| {
                     if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
@@ -457,7 +473,7 @@ const Emitter = struct {
 
     fn findBindingInExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr, name: []const u8) anyerror!?Binding {
         return switch (expr) {
-            .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
+            .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
                 if (try self.findBindingInExpr(function_name, binary.lhs.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, binary.rhs.*, name)) |binding| break :blk binding;
                 break :blk null;
@@ -555,6 +571,7 @@ const Emitter = struct {
             .value => |value| try self.emitValueToA(function_name, value),
             .add => |add| try self.emitByteBinaryMath(function_name, add, .add),
             .sub => |sub| try self.emitByteBinaryMath(function_name, sub, .sub),
+            .mul => |mul| try self.emitMulToAX(function_name, mul),
             .eq => |eq| try self.emitCompareToA(function_name, eq, .eq),
             .ne => |ne| try self.emitCompareToA(function_name, ne, .ne),
             .lt => |lt| try self.emitCompareToA(function_name, lt, .lt),
@@ -591,6 +608,28 @@ const Emitter = struct {
             .add => try self.out.writer.writeAll("    clc\n    adc zig64_math_tmp\n"),
             .sub => try self.out.writer.writeAll("    sec\n    sbc zig64_math_tmp\n"),
         }
+    }
+
+    fn emitMulAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, binding: Binding) !void {
+        const w = &self.out.writer;
+        self.uses_multiply = true;
+        try self.emitExprToAX(function_name, assign.value);
+        try w.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n");
+        if (isWordType(binding.ty)) {
+            try w.print("    lda {s}_{s}\n    sta zig64_mul_lhs\n    lda {s}_{s}+1\n    sta zig64_mul_lhs+1\n", .{ function_name, assign.name, function_name, assign.name });
+        } else {
+            try w.print("    lda {s}_{s}\n    sta zig64_mul_lhs\n    lda #0\n    sta zig64_mul_lhs+1\n", .{ function_name, assign.name });
+        }
+        try w.writeAll("    jsr zig64_mul16\n");
+    }
+
+    fn emitMulToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        self.uses_multiply = true;
+        try self.validateMultiplication(function_name, binary);
+        try self.emitExprToAX(function_name, binary.lhs.*);
+        try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
+        try self.emitExprToAX(function_name, binary.rhs.*);
+        try self.out.writer.writeAll("    sta zig64_mul_rhs\n    stx zig64_mul_rhs+1\n    pla\n    sta zig64_mul_lhs+1\n    pla\n    sta zig64_mul_lhs\n    jsr zig64_mul16\n");
     }
 
     fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
@@ -681,6 +720,7 @@ const Emitter = struct {
                     \\
                 );
             },
+            .mul => |mul| try self.emitMulToAX(function_name, mul),
             .sub => |sub| {
                 self.uses_math_tmp = true;
                 try self.emitExprToAX(function_name, sub.lhs.*);
@@ -862,6 +902,10 @@ const Emitter = struct {
                 else => isWordType(try self.valueType(function_name, value)),
             },
             .add, .sub => true,
+            .mul => |mul| blk: {
+                const ty = try self.exprType(function_name, .{ .mul = mul });
+                break :blk isWordType(ty);
+            },
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
@@ -881,6 +925,20 @@ const Emitter = struct {
         }
     }
 
+    fn validateMultiplication(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        try self.validateMultiplicationTypes(
+            try self.exprType(function_name, binary.lhs.*),
+            try self.exprType(function_name, binary.rhs.*),
+        );
+    }
+
+    fn validateMultiplicationTypes(self: *Emitter, lhs_ty: ast.Type, rhs_ty: ast.Type) !void {
+        _ = self;
+        if (isBoolType(lhs_ty) or isBoolType(rhs_ty)) return error.UnsupportedBoolMultiplication;
+        if (isSignedType(lhs_ty) or isSignedType(rhs_ty)) return error.UnsupportedSignedMultiplication;
+        if (!isNumericScalarType(lhs_ty) or !isNumericScalarType(rhs_ty)) return error.UnsupportedMultiplicationType;
+    }
+
     fn expectBoolExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
     }
@@ -893,6 +951,14 @@ const Emitter = struct {
                 const rhs_ty = try self.exprType(function_name, binary.rhs.*);
                 if (isWordType(lhs_ty)) break :blk lhs_ty;
                 if (isWordType(rhs_ty)) break :blk rhs_ty;
+                break :blk .u8;
+            },
+            .mul => |binary| blk: {
+                try self.validateMultiplication(function_name, binary);
+                const lhs_ty = try self.exprType(function_name, binary.lhs.*);
+                const rhs_ty = try self.exprType(function_name, binary.rhs.*);
+                if (isUsizeType(lhs_ty) or isUsizeType(rhs_ty)) break :blk .usize;
+                if (isWordType(lhs_ty) or isWordType(rhs_ty)) break :blk .u16;
                 break :blk .u8;
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
@@ -1611,6 +1677,38 @@ const Emitter = struct {
         );
     }
 
+    fn emitMultiplyRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zig64_mul16:
+            \\    lda #0
+            \\    sta zig64_mul_result
+            \\    sta zig64_mul_result+1
+            \\    ldx #16
+            \\zig64_mul16_loop:
+            \\    lda zig64_mul_rhs
+            \\    and #1
+            \\    beq zig64_mul16_skip_add
+            \\    lda zig64_mul_result
+            \\    clc
+            \\    adc zig64_mul_lhs
+            \\    sta zig64_mul_result
+            \\    lda zig64_mul_result+1
+            \\    adc zig64_mul_lhs+1
+            \\    sta zig64_mul_result+1
+            \\zig64_mul16_skip_add:
+            \\    asl zig64_mul_lhs
+            \\    rol zig64_mul_lhs+1
+            \\    lsr zig64_mul_rhs+1
+            \\    ror zig64_mul_rhs
+            \\    dex
+            \\    bne zig64_mul16_loop
+            \\    lda zig64_mul_result
+            \\    ldx zig64_mul_result+1
+            \\    rts
+            \\
+        );
+    }
+
     fn emitSleepRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\sleepTicks:
@@ -1653,6 +1751,7 @@ const Emitter = struct {
     fn emitVarSlots(self: *Emitter) !void {
         try self.out.writer.writeAll("\n; static locals and params\n");
         if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .word 0\n");
+        if (self.uses_multiply) try self.out.writer.writeAll("zig64_mul_lhs:\n    .word 0\nzig64_mul_rhs:\n    .word 0\nzig64_mul_result:\n    .word 0\n");
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
         if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
@@ -1692,6 +1791,9 @@ const Emitter = struct {
                 },
                 .string_var => |decl| try self.emitStringSlot(function_name, decl),
                 .assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .add_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .sub_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
+                .mul_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
                 .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {
@@ -1721,7 +1823,7 @@ const Emitter = struct {
 
     fn emitVarSlotsForExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         switch (expr) {
-            .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
                 try self.emitVarSlotsForExpr(function_name, binary.lhs.*);
                 try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
             },

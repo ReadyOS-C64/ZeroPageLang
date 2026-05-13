@@ -76,6 +76,7 @@ pub const Stmt = union(enum) {
     assign: Assign,
     add_assign: AddAssign,
     sub_assign: AddAssign,
+    mul_assign: AddAssign,
     while_stmt: WhileStmt,
     if_stmt: IfStmt,
     call: CallExpr,
@@ -216,7 +217,7 @@ pub const StructFieldInit = struct {
 
 pub const AddAssign = struct {
     name: []const u8,
-    value: Value,
+    value: Expr,
 };
 
 pub const Assign = struct {
@@ -253,6 +254,7 @@ pub const Expr = union(enum) {
     value: Value,
     add: BinaryExpr,
     sub: BinaryExpr,
+    mul: BinaryExpr,
     eq: BinaryExpr,
     ne: BinaryExpr,
     lt: BinaryExpr,
@@ -374,6 +376,9 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
     switch (stmt) {
         .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
         .assign => |assign| freeExpr(allocator, assign.value),
+        .add_assign => |assign| freeExpr(allocator, assign.value),
+        .sub_assign => |assign| freeExpr(allocator, assign.value),
+        .mul_assign => |assign| freeExpr(allocator, assign.value),
         .string_assign => |assign| assign.expr.deinit(allocator),
         .struct_var => |struct_var| {
             for (struct_var.fields) |field| freeExpr(allocator, field.value);
@@ -414,7 +419,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
 pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
         .call => |call| freeCall(allocator, call),
-        .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+        .add, .sub, .mul, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
             freeExpr(allocator, binary.lhs.*);
             allocator.destroy(binary.lhs);
             freeExpr(allocator, binary.rhs.*);

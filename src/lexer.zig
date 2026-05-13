@@ -48,6 +48,8 @@ pub const Token = struct {
         plus_equal,
         minus,
         minus_equal,
+        star,
+        star_equal,
         angle_left,
         angle_left_equal,
         angle_right,
@@ -147,6 +149,15 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                     i += 2;
                 } else {
                     try tokens.append(allocator, .{ .tag = .minus, .start = i, .end = i + 1 });
+                    i += 1;
+                }
+            },
+            '*' => {
+                if (i + 1 < source.len and source[i + 1] == '=') {
+                    try tokens.append(allocator, .{ .tag = .star_equal, .start = i, .end = i + 2 });
+                    i += 2;
+                } else {
+                    try tokens.append(allocator, .{ .tag = .star, .start = i, .end = i + 1 });
                     i += 1;
                 }
             },

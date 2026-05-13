@@ -10,9 +10,10 @@ Current temporary call ABI:
 - `u16`, `i16`, and `usize` return values are returned as low byte in `A` and high byte in `X`.
 - Callers evaluate argument expressions into compiler-owned scratch words named `zig64_call_arg_N`, then copy the needed low byte or full word into the callee's static parameter slots before `JSR`. Nested calls use deeper scratch slots while the outer call's pending argument values remain intact.
 - Locals are static slots named `function_local`.
-- `u16`, `i16`, and `usize` locals are reserved as `.word` slots and support the current simple expression grammar for initialization, assignment, `+=`, `-=`, `+`, and `-`.
+- `u16`, `i16`, and `usize` locals are reserved as `.word` slots and support the current simple expression grammar for initialization, assignment, `+=`, `-=`, `*=`, `+`, `-`, and unsigned `*`.
 - Struct-like locals are lowered to static byte fields named `function_value_field`.
 - Addition/subtraction currently uses a compiler-owned static scratch word `zig64_math_tmp`; byte math uses the low byte.
+- Multiplication uses compiler-owned static scratch words `zig64_mul_lhs`, `zig64_mul_rhs`, and `zig64_mul_result`, plus a generated `zig64_mul16` helper. The helper treats operands as unsigned 16-bit values and returns the low 16 bits in `A`/`X`; byte contexts store only `A`.
 - Comparison expressions materialize `false` as `A=0` and `true` as `A=1`. Byte comparisons use the low byte of `zig64_math_tmp`; word comparisons compare `X` high byte first and `A` low byte second, preserving unsigned 16-bit ordering for `u16` and `usize`.
 - Short-circuit `and`/`or` expressions also materialize `false` as `A=0` and `true` as `A=1`, but use branch control flow so the right-hand side is not evaluated when the left-hand side determines the result.
 - Hex screen output currently uses a compiler-owned static scratch byte `zig64_hex_tmp`.

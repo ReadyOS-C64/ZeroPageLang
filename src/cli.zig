@@ -209,6 +209,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported bool ordered comparison; use ==, !=, if (flag), or !flag\n",
             .{path},
         ),
+        error.UnsupportedSignedMultiplication => try stderr.print(
+            "{s}: error: unsupported signed multiplication; i8/i16 multiplication is deferred until signed arithmetic semantics are explicit\n",
+            .{path},
+        ),
+        error.UnsupportedBoolMultiplication => try stderr.print(
+            "{s}: error: unsupported bool multiplication; use boolean operators for bool expressions\n",
+            .{path},
+        ),
+        error.UnsupportedMultiplicationType => try stderr.print(
+            "{s}: error: unsupported multiplication operands; * currently supports unsigned scalar values only\n",
+            .{path},
+        ),
         error.UnsupportedNonBoolCondition => try stderr.print(
             "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},

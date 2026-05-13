@@ -31,6 +31,24 @@ fn rhsSkipped() bool {
     return true;
 }
 
+fn blockSelect(value: u8) u8 {
+    return outer: {
+        const picked = if (value < 10) inner: {
+            break :inner value + 2;
+        } else 1;
+        break :outer picked + 3;
+    };
+}
+
+fn discardSideEffect(value: u8) u8 {
+    test6502.hit(4);
+    return value + 1;
+}
+
+fn boolPassThrough(flag: bool) bool {
+    return flag;
+}
+
 export fn main() void {
     const cmp = chooseBool(3, 4);
     const byte_a = chooseByte(cmp, 10, 1);
@@ -63,5 +81,23 @@ export fn main() void {
     var assigned = inferred;
     assigned += 5;
     test6502.expectEqualU8(9, 60, assigned);
+
+    const block_value = blockSelect(4);
+    test6502.expectEqualU8(10, 9, block_value);
+    _ = discardSideEffect(block_value);
+    test6502.expectHitCount(4, 1);
+
+    const nested_condition = if (blk: {
+        break :blk boolPassThrough(block_value == 9);
+    }) false or true else false;
+    test6502.expectEqualBool(11, true, nested_condition);
+
+    var word_again = blk: {
+        const base = chooseWord(nested_condition, 2048, 1);
+        break :blk if (base == 2048) base + 2048 else base;
+    };
+    test6502.expectEqualU16(12, 4096, word_again);
+    word_again -= 4095;
+    test6502.expectEqualU16(13, 1, word_again);
     test6502.pass();
 }
