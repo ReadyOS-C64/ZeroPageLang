@@ -1655,12 +1655,10 @@ const Parser = struct {
 
     fn parseAddressOfTarget(self: *Parser) ParseError!ast.AddressOf {
         const first = try self.expectIdent();
-        var name = first;
-        var owned = false;
+        const name = first;
+        const owned = false;
         if (self.peek(.period) and !self.peekNext(.star)) {
-            const path = try self.parseDottedPathName(first);
-            name = path.name;
-            owned = path.owned;
+            return error.UnsupportedPointerTarget;
         }
         var index: ?u16 = null;
         if (self.eat(.l_bracket)) {

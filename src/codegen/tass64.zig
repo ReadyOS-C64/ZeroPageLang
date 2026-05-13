@@ -2745,6 +2745,7 @@ const Emitter = struct {
                     else => return err,
                 };
                 if (maybe_binding) |binding| {
+                    if (binding.ty == .pointer and std.mem.eql(u8, field.field, "len")) return error.UnsupportedPointerTarget;
                     if (self.isStructType(binding.ty)) {
                         if (try self.resolveStructPathType(binding.ty.custom, field.field)) |ty| break :blk ty;
                     }
