@@ -1,0 +1,23 @@
+# Zig build output and compiler caches.
+.zig-cache/
+zig-out/
+
+# zig64c generated assembly, PRGs, labels, VICE plans, and run logs.
+build/
+logs/
+
+# Agent scratch space. Keep durable notes in AgentWorking/*.md committed.
+AgentWorking/tmp/
+AgentWorking/downloads/
+
+# Local indexing/cache state.
+.repoql/
+
+# Local machine/editor noise.
+.DS_Store
+.env
+.env.*
+!.env.example
+*.swp
+*.swo
+*~

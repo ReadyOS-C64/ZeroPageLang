@@ -1,0 +1,43 @@
+# Session Notes
+
+- Read the full Markdown spec and implemented M0 plumbing.
+- User requested a sibling `../zig64tooling` checkout for dependencies.
+- VICE harness reference is a sibling `../agenticdevharness/tools/vice_tasks_dotnet` checkout, overrideable with `ZIG64C_VICE_TASKS`.
+- Parser pivot: use Zig's own `std.zig.Ast.parse` as the authoritative syntax gate, then lower only the Zig64-supported subset into `src/ast.zig`.
+- Current accepted subset includes no-arg `fn`/`export fn`, `u8` locals, no-arg function calls, `while (x < number)`, `if (x == number) else`, `+=`, string literals, char literals, `c64.vic.border`, `c64.screen.clear`, `putsAt`, and `putAt`.
+- Vendored Zig 0.16.0 `lib/std/zig` parser/frontend support subtree under `third_party/zig-parser/std-zig/` per user guidance, replacing the earlier too-skinny three-file reference.
+- Text demo verification: `examples/text_demo.zig64` compiles to `build/text_demo.prg` at load address `$0801`, size 912 bytes. VICE automation run `logs/vice_auto_20260512_155350` succeeded, asserting `ZIG64 TEXT DEMO` and `IF BRANCH OK` on screen.
+- Negative tests added for Zig-valid but Zig64-invalid source: `@import("std")` and `defer`; async is rejected by Zig 0.16 syntax itself, so defer is the current valid-Zig unsupported control-flow example.
+- Core demo slice added: `examples/core_demo.zig64` imports `examples/math_demo.zig64`, calls module functions with parameters, receives `u8`/`bool` returns, stores `u16`/`i16`/`usize` constants plus an `i8`, lowers a tiny struct initializer into static fields, uses `while`/`if`, and writes screen text/chars.
+- Temporary ABI now uses static parameter/local slots and returns scalar values in A. This is not re-entrant but is enough for early C64-oriented examples.
+- Latest VICE automation run `logs/vice_auto_20260512_161705` succeeded for `build/core_demo.prg`, asserting `CORE LANGUAGE DEMO`, `MODULE PARAM RETURN`, and `BOOL IF OK`.
+- Small demo suite added under `examples/small/` to keep feature coverage fast and focused: border, flow control, function calls/returns, scalar type storage, struct fields, and local modules.
+- `zig build test` now lowers every small demo and checks assembly features. `zig build e2e` compiles all six small demos through 64tass via `scripts/verify_small_demos.sh --skip-build`.
+- Optional VICE small-demo run succeeded for visible-output demos:
+  - flow: `logs/vice_auto_20260512_162112`
+  - functions: `logs/vice_auto_20260512_162125`
+  - types: `logs/vice_auto_20260512_162136`
+  - struct fields: `logs/vice_auto_20260512_162148`
+  - module import: `logs/vice_auto_20260512_162200`
+- Codegen branch fix: generated `if`/`while` now uses a short conditional branch to a nearby label plus `jmp` around long blocks, avoiding 6502 branch-range failures caught by the small demos.
+- Added `c64.screen.hexAt` and `c64.screen.hex16At` to make demo variables observable in VICE instead of merely computing and discarding values.
+- Updated existing small demos and `examples/core_demo.zig64` to print computed variables and struct fields. Latest core demo VICE run: `logs/vice_auto_20260512_164026`.
+- Added `examples/small/07_loop_control.zig64` for `break`/`continue` and `examples/small/08_assignment_math.zig64` for assignment, `-=`, and binary subtraction.
+- Latest optional small-demo VICE run succeeded for all eight small demos with visible value assertions. New run IDs:
+  - flow: `logs/vice_auto_20260512_163857`
+  - functions: `logs/vice_auto_20260512_163909`
+  - types: `logs/vice_auto_20260512_163920`
+  - struct fields: `logs/vice_auto_20260512_163932`
+  - module import: `logs/vice_auto_20260512_163944`
+  - loop control: `logs/vice_auto_20260512_163955`
+  - assignment math: `logs/vice_auto_20260512_164007`
+- Added stream-style `c64.console.print` with `\n`, cursor advance, line wrap, bottom-row scrolling, `{s}`, `{x}`, and `{x16}` placeholders. Current parser uses direct arguments (`c64.console.print("hello {s}\n", "world");`) rather than Zig tuple formatting syntax.
+- Added `c64.time.sleepTicks(ticks)`, implemented as a busy wait watching CIA1 Timer A low byte `$dc04`.
+- Added `examples/small/09_console_scroll.zig64`; latest optional small-demo VICE run succeeded for all nine demos. Console scroll run: `logs/vice_auto_20260512_164553`.
+- Added Zig64 inline assembler using `asm { ... }` syntax via a preparser that extracts blocks, rewrites placeholder calls for Zig parser validation, and lowers the placeholders back into `inline_asm` AST statements.
+- Inline asm v1 accepts 6502/6510 instructions, operands, comments, blank lines, and block-local labels. Directives, macros, data declarations, stack-mutating instructions, `rts`/`rti`/`brk`, duplicate labels, nonlocal jumps, and too-far branches are rejected.
+- Inline asm codegen rewrites labels to generated per-block 64tass labels and saves/restores clobbered `A`, `X`, `Y`, and flags. External `jsr` targets such as `$ffd2` are assumed to clobber everything.
+- Added `examples/small/10_inline_asm.zig64` for border writes, a local label loop, and KERNAL `CHROUT` preservation before returning to Zig64 screen output.
+- Captured inline assembler design, constraints, diagnostics, and testing contract in `docs/inline-assembler.md`.
+- Extended inline asm with `@name` operands for byte-sized params and locals (`u8`, `i8`, `bool`). Codegen rewrites these to the generated static slot labels after validating scope and type.
+- Added `c64.time.sleepFrames(frames)`, implemented by watching VIC-II raster register `$d012`, and `examples/small/10_console_scroll_human.zig64` for human-paced scrolling. Launched interactively in VICE as process 82775.

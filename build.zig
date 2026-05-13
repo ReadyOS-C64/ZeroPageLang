@@ -1,0 +1,50 @@
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+
+    const exe = b.addExecutable(.{
+        .name = "zig64c",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/main.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    b.installArtifact(exe);
+
+    const run_cmd = b.addRunArtifact(exe);
+    if (b.args) |args| run_cmd.addArgs(args);
+    const run_step = b.step("run", "Run zig64c");
+    run_step.dependOn(&run_cmd.step);
+
+    const tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/root.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    const test_run = b.addRunArtifact(tests);
+    const test_step = b.step("test", "Run unit tests");
+    test_step.dependOn(&test_run.step);
+
+    const e2e_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
+    e2e_cmd.step.dependOn(b.getInstallStep());
+    const e2e_step = b.step("e2e", "Run end-to-end host tests");
+    e2e_step.dependOn(&test_run.step);
+    e2e_step.dependOn(&e2e_cmd.step);
+
+    const asm_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
+    asm_cmd.step.dependOn(b.getInstallStep());
+    const asm_step = b.step("asm-test", "Run assembler-backed tests");
+    asm_step.dependOn(&test_run.step);
+    asm_step.dependOn(&asm_cmd.step);
+
+    const vice_step = b.step("vice-test", "Run optional VICE integration tests");
+    vice_step.dependOn(&test_run.step);
+
+    const size_step = b.step("size-report", "Generate size report");
+    size_step.dependOn(&test_run.step);
+}
