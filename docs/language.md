@@ -7,6 +7,7 @@ Current accepted subset:
 - `const c64 = @import("c64");`
 - local modules with `const name = @import("file.zig64");`
 - module-scope string constants with `const name = "text";`
+- compile-time string concatenation with `const name = "hello, " ++ "world";`
 - `fn name(params...) ReturnType` and `export fn main() void`
 - function calls with positional `u8`/`bool` arguments
 - return values for `u8` and `bool` functions
@@ -16,10 +17,12 @@ Current accepted subset:
 - `var name: u16 = integer;`
 - `var name: i16 = integer;`
 - `var name: usize = integer;`
+- fixed-capacity mutable strings with `var name = c64.string.buffer(capacity);`
 - small struct-like records through `const Name = struct { field: u8, ... };` and `var value = Name{ .field = ... };`
 - `name += expression;`
 - `name -= expression;`
 - `name = expression;`
+- `string_buffer = string_part ++ string_part;`
 - `while (value < value) { ... }`
 - `break;`
 - `continue;`
@@ -39,6 +42,8 @@ Current accepted subset:
 - `c64.console.puts(string_constant);`
 - `c64.kernal.puts(string_constant);`
 - `c64.kernal.setName(string_constant);`
+- `c64.string.clear(string_buffer);`
+- `c64.string.append(string_buffer, string_part ++ string_part);`
 - `c64.console.print("value {x} addr {x16}\n", byte_value, word_value);`
 - `c64.time.sleepTicks(ticks);`
 - inline 6502/6510 assembly blocks with `asm { ... }`
@@ -48,7 +53,11 @@ Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u
 
 `c64.console.print` is the first stream-style output path. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte values, and `{x16}` for word values.
 
-Module-scope Zig64 string constants are encoded at compile time as fixed-length PETSCII byte tables. Lowercase ASCII source text is normalized to uppercase PETSCII for now, and `\n`/`\r` encode as PETSCII carriage return `$0d`. Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length. Sentinel strings, runtime string variables, string slices, and `++` string concatenation are valid Zig shapes that Zig64 rejects until a fuller runtime string model exists.
+Module-scope Zig64 string constants are encoded at compile time as fixed-length PETSCII byte tables. Lowercase ASCII source text is normalized to uppercase PETSCII for now, and `\n`/`\r` encode as PETSCII carriage return `$0d`. Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length.
+
+String `++` is supported for compile-time constants made from string literals and earlier module-scope string constants. Mutable strings use explicit fixed-capacity buffers because the C64 target has no default heap. A buffer tracks one byte of current length plus a static PETSCII data area, and `c64.string.append`/string assignment append bytes until capacity is reached. String buffers can be printed with `c64.console.puts`, passed to `c64.kernal.puts`, and passed to `c64.kernal.setName`.
+
+Sentinel strings, slices such as `[]const u8`, heap allocation, and UTF-8 beyond the current ASCII-to-PETSCII subset remain unsupported.
 
 `c64.time.sleepFrames` waits for raster frame boundaries using `$d012`; `sleepFrames(30)` is roughly half a second on NTSC and a bit over half a second on PAL.
 

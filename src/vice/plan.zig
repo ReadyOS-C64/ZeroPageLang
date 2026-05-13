@@ -12,7 +12,8 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
     if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zig64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
     if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zig64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
-    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_strings_petscii_smoke", "STRING DEMO", "HELLO WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan

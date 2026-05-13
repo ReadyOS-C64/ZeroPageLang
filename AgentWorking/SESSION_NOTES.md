@@ -49,3 +49,10 @@
 - Added `examples/small/11_strings_petscii.zig64` and VICE assertions for `STRING DEMO`, `HELLO WORLD`, `CONSOLE PUTS OK`, `KERNAL CHROUT OK`, and `SETNAM OK`.
 - Negative string diagnostics now cover unsupported `++` string concat, sentinel/slice string types, runtime string variables, unsupported escapes, and bad `{s}`/`{x}` format argument shapes.
 - Latest verification: `zig build test`, `zig build asm-test`, targeted PETSCII VICE run `logs/vice_auto_20260512_185757`, and full optional VICE run through all 11 small demos ending with `logs/vice_auto_20260512_190003` all succeeded.
+- Committed the first PETSCII const-string slice as `8a70394 Add PETSCII const string support`.
+- Re-ran the committed baseline VICE suite before extending strings; all 11 demos passed, ending with PETSCII run `logs/vice_auto_20260512_190445`.
+- Added compile-time string concat for module-scope constants, including `"hello, " ++ "world"` and concat using earlier string constants.
+- Added fixed-capacity mutable string buffers with `var msg = c64.string.buffer(capacity);`, string assignment from `++` expressions, `c64.string.append`, and `c64.string.clear`.
+- Mutable buffers are static `len` plus data storage; runtime append truncates at capacity and can feed console output, KERNAL `CHROUT`, and KERNAL `SETNAM`.
+- Added `examples/small/12_mutable_strings.zig64`; targeted VICE run `logs/vice_auto_20260512_191311` succeeded.
+- Full optional VICE run with all 12 small demos succeeded, ending with mutable string run `logs/vice_auto_20260512_191617`.

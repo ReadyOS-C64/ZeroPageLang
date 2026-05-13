@@ -20,6 +20,17 @@ const LoopLabels = struct {
     done: usize,
 };
 
+const StringBufferRef = struct {
+    function_name: []const u8,
+    name: []const u8,
+    capacity: u8,
+};
+
+const StringSource = union(enum) {
+    constant: ast.StringConstant,
+    buffer: StringBufferRef,
+};
+
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
@@ -28,6 +39,7 @@ const Emitter = struct {
     uses_hex: bool = false,
     uses_math_tmp: bool = false,
     uses_console: bool = false,
+    uses_string_runtime: bool = false,
     uses_kernal_string: bool = false,
     uses_sleep: bool = false,
     uses_sleep_frames: bool = false,
@@ -37,7 +49,7 @@ const Emitter = struct {
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
         try emitBasicStub(w);
-        try w.writeAll("\nzig64_console_ptr = $fb\nzig64_string_ptr = $fd\nzig64_kernal_ptr = zig64_string_ptr\n* = $080d\n");
+        try w.writeAll("\nzig64_console_ptr = $fb\nzig64_string_dst_ptr = $fb\nzig64_string_ptr = $fd\nzig64_string_src_ptr = $fd\nzig64_kernal_ptr = zig64_string_src_ptr\n* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         try self.emitFunction(main);
@@ -48,6 +60,7 @@ const Emitter = struct {
         if (self.uses_console) self.uses_hex = true;
         try self.emitClearScreenRoutine();
         if (self.uses_console) try self.emitConsoleRoutines();
+        if (self.uses_string_runtime) try self.emitStringRuntimeRoutine();
         if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
         if (self.uses_sleep) try self.emitSleepRoutine();
@@ -72,6 +85,8 @@ const Emitter = struct {
         const w = &self.out.writer;
         switch (stmt) {
             .var_decl => |decl| try self.emitVarDecl(function_name, decl),
+            .string_var => |decl| try self.emitStringVar(function_name, decl),
+            .string_assign => |assign| try self.emitStringAssign(function_name, assign),
             .struct_var => |struct_var| try self.emitStructVar(function_name, struct_var),
             .assign => |assign| {
                 try self.emitExprToA(function_name, assign.value);
@@ -156,6 +171,17 @@ const Emitter = struct {
                 try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
             },
         }
+    }
+
+    fn emitStringVar(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
+        _ = decl.capacity;
+        try self.out.writer.print("    lda #0\n    sta {s}_{s}_len\n", .{ function_name, decl.name });
+    }
+
+    fn emitStringAssign(self: *Emitter, function_name: []const u8, assign: ast.StringAssign) !void {
+        const buffer = self.findStringBuffer(function_name, assign.name) orelse return error.UnknownStringBuffer;
+        try self.out.writer.print("    lda #0\n    sta {s}_{s}_len\n", .{ function_name, assign.name });
+        try self.emitAppendStringExpr(function_name, buffer, assign.expr);
     }
 
     fn emitInlineAsm(self: *Emitter, function_name: []const u8, block: ast.InlineAsm) !void {
@@ -358,9 +384,11 @@ const Emitter = struct {
             .hex16_at => |hex| try self.emitHex16At(function_name, hex),
             .console_clear => try self.emitConsoleClear(),
             .console_print => |print| try self.emitConsolePrint(function_name, print),
-            .console_puts => |value| try self.emitConsolePuts(value),
-            .kernal_puts => |value| try self.emitKernalPuts(value),
-            .kernal_set_name => |value| try self.emitKernalSetName(value),
+            .console_puts => |value| try self.emitConsolePuts(function_name, value),
+            .string_append => |append| try self.emitStringAppend(function_name, append),
+            .string_clear => |value| try self.emitStringClear(function_name, value),
+            .kernal_puts => |value| try self.emitKernalPuts(function_name, value),
+            .kernal_set_name => |value| try self.emitKernalSetName(function_name, value),
             .sleep_ticks => |sleep| try self.emitSleepTicks(function_name, sleep),
             .sleep_frames => |sleep| try self.emitSleepFrames(function_name, sleep),
         }
@@ -384,7 +412,7 @@ const Emitter = struct {
                     const arg = try nextPrintArg(print, &arg_index);
                     switch (arg) {
                         .string => |text| try self.emitConsoleLiteral(text),
-                        .value => |value| try self.emitConsolePuts(value),
+                        .value => |value| try self.emitConsolePuts(function_name, value),
                     }
                     i += 3;
                 } else if (std.mem.startsWith(u8, print.format[i..], "{x16}")) {
@@ -429,41 +457,124 @@ const Emitter = struct {
         try self.out.writer.print("    lda #{d}\n    jsr consolePutChar\n", .{screenCode(ch)});
     }
 
-    fn emitConsolePuts(self: *Emitter, value: ast.Value) !void {
+    fn emitConsolePuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_console = true;
-        const constant = try self.expectStringConstant(value);
-        try self.emitLoadStringPointer("zig64_string_ptr", constant);
-        try self.out.writer.print("    lda #{d}\n    jsr consolePutString\n", .{constant.bytes.len});
+        const source = try self.resolveStringSource(function_name, value);
+        try self.emitLoadStringSourcePointer("zig64_string_ptr", source);
+        try self.emitStringSourceLenToA(source);
+        try self.out.writer.writeAll("    jsr consolePutString\n");
     }
 
-    fn emitKernalPuts(self: *Emitter, value: ast.Value) !void {
+    fn emitStringAppend(self: *Emitter, function_name: []const u8, append: ast.StringAppend) !void {
+        const buffer = try self.expectStringBuffer(function_name, append.target);
+        try self.emitAppendStringExpr(function_name, buffer, append.expr);
+    }
+
+    fn emitStringClear(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const buffer = try self.expectStringBuffer(function_name, value);
+        try self.out.writer.print("    lda #0\n    sta {s}_{s}_len\n", .{ buffer.function_name, buffer.name });
+    }
+
+    fn emitKernalPuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_kernal_string = true;
-        const constant = try self.expectStringConstant(value);
-        try self.emitLoadStringPointer("zig64_kernal_ptr", constant);
-        try self.out.writer.print("    lda #{d}\n    jsr kernalPutString\n", .{constant.bytes.len});
+        const source = try self.resolveStringSource(function_name, value);
+        try self.emitLoadStringSourcePointer("zig64_kernal_ptr", source);
+        try self.emitStringSourceLenToA(source);
+        try self.out.writer.writeAll("    jsr kernalPutString\n");
     }
 
-    fn emitKernalSetName(self: *Emitter, value: ast.Value) !void {
-        const constant = try self.expectStringConstant(value);
+    fn emitKernalSetName(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+        const source = try self.resolveStringSource(function_name, value);
+        try self.emitStringSourceLenToA(source);
+        switch (source) {
+            .constant => |constant| try self.out.writer.print(
+                "    ldx #<zig64_str_{s}\n    ldy #>zig64_str_{s}\n    jsr $ffbd\n",
+                .{ constant.name, constant.name },
+            ),
+            .buffer => |buffer| try self.out.writer.print(
+                "    ldx #<{s}_{s}_data\n    ldy #>{s}_{s}_data\n    jsr $ffbd\n",
+                .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
+            ),
+        }
+    }
+
+    fn emitAppendStringExpr(self: *Emitter, function_name: []const u8, buffer: StringBufferRef, expr: ast.StringExpr) !void {
+        for (expr.parts) |part| {
+            switch (part) {
+                .literal => |bytes| {
+                    for (bytes) |byte| try self.emitAppendByteToBuffer(buffer, byte);
+                },
+                .ident => |ident| {
+                    const source = try self.resolveStringIdent(function_name, ident);
+                    try self.emitAppendStringSource(buffer, source);
+                },
+            }
+        }
+    }
+
+    fn emitAppendByteToBuffer(self: *Emitter, buffer: StringBufferRef, byte: u8) !void {
+        const w = &self.out.writer;
+        const id = self.nextLabel();
+        try w.print("    lda {s}_{s}_len\n    cmp #{d}\n    bcs string_byte_{d}_done\n", .{ buffer.function_name, buffer.name, buffer.capacity, id });
+        try w.print("    tay\n    lda #{d}\n    sta {s}_{s}_data,y\n", .{ byte, buffer.function_name, buffer.name });
+        try w.print("    inc {s}_{s}_len\nstring_byte_{d}_done:\n", .{ buffer.function_name, buffer.name, id });
+    }
+
+    fn emitAppendStringSource(self: *Emitter, buffer: StringBufferRef, source: StringSource) !void {
+        self.uses_string_runtime = true;
+        try self.emitLoadStringSourcePointer("zig64_string_src_ptr", source);
         try self.out.writer.print(
-            "    lda #{d}\n    ldx #<zig64_str_{s}\n    ldy #>zig64_str_{s}\n    jsr $ffbd\n",
-            .{ constant.bytes.len, constant.name, constant.name },
+            "    lda #<{s}_{s}_data\n    sta zig64_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zig64_string_dst_ptr+1\n",
+            .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
+        );
+        try self.emitStringSourceLenToA(source);
+        try self.out.writer.writeAll("    sta zig64_string_src_len\n");
+        try self.out.writer.print(
+            "    lda {s}_{s}_len\n    sta zig64_string_dst_len\n    lda #{d}\n    sta zig64_string_dst_cap\n    jsr stringAppend\n    lda zig64_string_dst_len\n    sta {s}_{s}_len\n",
+            .{ buffer.function_name, buffer.name, buffer.capacity, buffer.function_name, buffer.name },
         );
     }
 
-    fn emitLoadStringPointer(self: *Emitter, pointer_name: []const u8, constant: ast.StringConstant) !void {
-        try self.out.writer.print(
-            "    lda #<zig64_str_{s}\n    sta {s}\n    lda #>zig64_str_{s}\n    sta {s}+1\n",
-            .{ constant.name, pointer_name, constant.name, pointer_name },
-        );
+    fn emitLoadStringSourcePointer(self: *Emitter, pointer_name: []const u8, source: StringSource) !void {
+        switch (source) {
+            .constant => |constant| try self.out.writer.print(
+                "    lda #<zig64_str_{s}\n    sta {s}\n    lda #>zig64_str_{s}\n    sta {s}+1\n",
+                .{ constant.name, pointer_name, constant.name, pointer_name },
+            ),
+            .buffer => |buffer| try self.out.writer.print(
+                "    lda #<{s}_{s}_data\n    sta {s}\n    lda #>{s}_{s}_data\n    sta {s}+1\n",
+                .{ buffer.function_name, buffer.name, pointer_name, buffer.function_name, buffer.name, pointer_name },
+            ),
+        }
     }
 
-    fn expectStringConstant(self: *Emitter, value: ast.Value) !ast.StringConstant {
+    fn emitStringSourceLenToA(self: *Emitter, source: StringSource) !void {
+        switch (source) {
+            .constant => |constant| try self.out.writer.print("    lda #{d}\n", .{constant.bytes.len}),
+            .buffer => |buffer| try self.out.writer.print("    lda {s}_{s}_len\n", .{ buffer.function_name, buffer.name }),
+        }
+    }
+
+    fn resolveStringSource(self: *Emitter, function_name: []const u8, value: ast.Value) !StringSource {
         return switch (value) {
-            .ident => |ident| self.program.findString(ident) orelse return error.UnknownStringConstant,
+            .ident => |ident| try self.resolveStringIdent(function_name, ident),
             else => error.UnsupportedFormatArgument,
         };
     }
+
+    fn resolveStringIdent(self: *Emitter, function_name: []const u8, ident: []const u8) !StringSource {
+        if (self.program.findString(ident)) |constant| return .{ .constant = constant };
+        if (self.findStringBuffer(function_name, ident)) |buffer| return .{ .buffer = buffer };
+        return error.UnknownStringConstant;
+    }
+
+    fn expectStringBuffer(self: *Emitter, function_name: []const u8, value: ast.Value) !StringBufferRef {
+        return switch (value) {
+            .ident => |ident| self.findStringBuffer(function_name, ident) orelse return error.UnknownStringBuffer,
+            else => error.UnsupportedFormatArgument,
+        };
+    }
+
 
     fn emitConsoleHexValue(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         self.uses_hex = true;
@@ -788,6 +899,31 @@ const Emitter = struct {
         );
     }
 
+    fn emitStringRuntimeRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\stringAppend:
+            \\    lda #0
+            \\    sta zig64_string_index
+            \\stringAppendLoop:
+            \\    lda zig64_string_index
+            \\    cmp zig64_string_src_len
+            \\    beq stringAppendDone
+            \\    lda zig64_string_dst_len
+            \\    cmp zig64_string_dst_cap
+            \\    beq stringAppendDone
+            \\    ldy zig64_string_index
+            \\    lda (zig64_string_src_ptr),y
+            \\    ldy zig64_string_dst_len
+            \\    sta (zig64_string_dst_ptr),y
+            \\    inc zig64_string_index
+            \\    inc zig64_string_dst_len
+            \\    jmp stringAppendLoop
+            \\stringAppendDone:
+            \\    rts
+            \\
+        );
+    }
+
     fn emitHexNibbleRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\hexNibbleToScreen:
@@ -850,6 +986,7 @@ const Emitter = struct {
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
         if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
+        if (self.uses_string_runtime) try self.out.writer.writeAll("zig64_string_src_len:\n    .byte 0\nzig64_string_dst_len:\n    .byte 0\nzig64_string_dst_cap:\n    .byte 0\nzig64_string_index:\n    .byte 0\n");
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
         for (self.program.functions) |function| {
             for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);
@@ -876,6 +1013,7 @@ const Emitter = struct {
         for (statements) |stmt| {
             switch (stmt) {
                 .var_decl => |decl| try self.emitSlot(function_name, decl.name, decl.ty),
+                .string_var => |decl| try self.emitStringSlot(function_name, decl),
                 .struct_var => |struct_var| {
                     for (struct_var.fields) |field| {
                         try self.out.writer.print("{s}_{s}_{s}:\n    .byte 0\n", .{ function_name, struct_var.name, field.name });
@@ -898,9 +1036,46 @@ const Emitter = struct {
         }
     }
 
+    fn emitStringSlot(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
+        try self.out.writer.print("{s}_{s}_len:\n    .byte 0\n{s}_{s}_data:\n", .{ function_name, decl.name, function_name, decl.name });
+        var i: u8 = 0;
+        while (i < decl.capacity) : (i += 1) {
+            if (i % 16 == 0) {
+                if (i != 0) try self.out.writer.writeAll("\n");
+                try self.out.writer.writeAll("    .byte ");
+            } else {
+                try self.out.writer.writeAll(",");
+            }
+            try self.out.writer.writeAll("0");
+        }
+        if (decl.capacity != 0) try self.out.writer.writeAll("\n");
+    }
+
     fn findFunction(self: *Emitter, label: []const u8) ?ast.Function {
         for (self.program.functions) |function| {
             if (std.mem.eql(u8, function.name, label)) return function;
+        }
+        return null;
+    }
+
+    fn findStringBuffer(self: *Emitter, function_name: []const u8, name: []const u8) ?StringBufferRef {
+        const function = self.findFunction(function_name) orelse return null;
+        return findStringBufferInStmts(function.name, function.body, name);
+    }
+
+    fn findStringBufferInStmts(function_name: []const u8, statements: []const ast.Stmt, name: []const u8) ?StringBufferRef {
+        for (statements) |stmt| {
+            switch (stmt) {
+                .string_var => |decl| if (std.mem.eql(u8, decl.name, name)) {
+                    return .{ .function_name = function_name, .name = decl.name, .capacity = decl.capacity };
+                },
+                .while_less => |while_less| if (findStringBufferInStmts(function_name, while_less.body, name)) |buffer| return buffer,
+                .if_eq => |if_eq| {
+                    if (findStringBufferInStmts(function_name, if_eq.then_body, name)) |buffer| return buffer;
+                    if (findStringBufferInStmts(function_name, if_eq.else_body, name)) |buffer| return buffer;
+                },
+                else => {},
+            }
         }
         return null;
     }
@@ -1118,6 +1293,31 @@ test "rejects scalar for string formatter and string for hex formatter" {
     );
     defer bad_hex_arg.deinit(std.testing.allocator);
     try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_hex_arg.program));
+}
+
+test "emits mutable string buffer assignment append and output" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const prefix = "hello, ";
+        \\const subject = "mutable";
+        \\export fn main() void {
+        \\    var msg = c64.string.buffer(32);
+        \\    msg = prefix ++ subject;
+        \\    c64.string.append(msg, " ok\n");
+        \\    c64.console.puts(msg);
+        \\    c64.kernal.setName(msg);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_len") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_data") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_string_dst_cap") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<main_msg_data") != null);
 }
 
 test "emits inline asm with block-local labels and preservation" {

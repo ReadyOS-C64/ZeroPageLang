@@ -374,6 +374,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/09_console_scroll.zig64", .expected = &.{ "consoleScroll", "consolePutHexByte", "sleepTicks", "$dc04" } },
         .{ .path = "examples/small/10_inline_asm.zig64", .expected = &.{ "zig64_asm_0_loop", "jsr $ffd2", "sta $d020" } },
         .{ .path = "examples/small/11_strings_petscii.zig64", .expected = &.{ "zig64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
+        .{ .path = "examples/small/12_mutable_strings.zig64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
     };
 
     for (cases) |case| {
@@ -457,13 +458,13 @@ test "negative diagnostic rejects unsupported valid Zig integer width" {
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "32-bit math is feature-gated") != null);
 }
 
-test "negative diagnostic rejects unsupported string concat" {
+test "negative diagnostic rejects unsupported non-literal const string concat" {
     var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stderr.deinit();
 
     try std.testing.expectError(error.UnsupportedStringConcat, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/string_concat.zig64",
         \\const c64 = @import("c64");
-        \\const msg = "a" ++ "b";
+        \\const msg = missing ++ "b";
         \\export fn main() void {}
     , &stderr.writer));
     try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported string expression: ++") != null);

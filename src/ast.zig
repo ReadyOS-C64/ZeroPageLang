@@ -70,6 +70,8 @@ pub const Param = struct {
 
 pub const Stmt = union(enum) {
     var_decl: VarDecl,
+    string_var: StringVar,
+    string_assign: StringAssign,
     struct_var: StructVar,
     assign: Assign,
     add_assign: AddAssign,
@@ -95,6 +97,35 @@ pub const VarDecl = struct {
     name: []const u8,
     ty: Type,
     init: Expr,
+};
+
+pub const StringVar = struct {
+    name: []const u8,
+    capacity: u8,
+};
+
+pub const StringAssign = struct {
+    name: []const u8,
+    expr: StringExpr,
+};
+
+pub const StringExpr = struct {
+    parts: []StringPart,
+
+    pub fn deinit(self: StringExpr, allocator: std.mem.Allocator) void {
+        for (self.parts) |part| {
+            switch (part) {
+                .literal => |bytes| if (bytes.len != 0) allocator.free(bytes),
+                .ident => {},
+            }
+        }
+        if (self.parts.len != 0) allocator.free(self.parts);
+    }
+};
+
+pub const StringPart = union(enum) {
+    literal: []const u8,
+    ident: []const u8,
 };
 
 pub const StructVar = struct {
@@ -180,6 +211,8 @@ pub const BuiltinCall = union(enum) {
     console_clear,
     console_print: ConsolePrint,
     console_puts: Value,
+    string_append: StringAppend,
+    string_clear: Value,
     kernal_puts: Value,
     kernal_set_name: Value,
     sleep_ticks: SleepTicks,
@@ -207,6 +240,11 @@ pub const HexAt = struct {
 pub const ConsolePrint = struct {
     format: []const u8,
     args: []PrintArg,
+};
+
+pub const StringAppend = struct {
+    target: Value,
+    expr: StringExpr,
 };
 
 pub const PrintArg = union(enum) {
@@ -237,6 +275,7 @@ fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
     switch (stmt) {
         .var_decl => |var_decl| freeExpr(allocator, var_decl.init),
         .assign => |assign| freeExpr(allocator, assign.value),
+        .string_assign => |assign| assign.expr.deinit(allocator),
         .struct_var => |struct_var| if (struct_var.fields.len != 0) allocator.free(struct_var.fields),
         .while_less => |while_less| freeStmtList(allocator, while_less.body),
         .if_eq => |if_eq| {
@@ -247,6 +286,7 @@ fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .return_expr => |expr| freeExpr(allocator, expr),
         .builtin => |builtin| switch (builtin) {
             .console_print => |print| if (print.args.len != 0) allocator.free(print.args),
+            .string_append => |append| append.expr.deinit(allocator),
             else => {},
         },
         else => {},

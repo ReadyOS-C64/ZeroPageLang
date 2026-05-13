@@ -216,7 +216,6 @@ pub fn unsupportedFeatureError(source: []const u8) ?anyerror {
     if (containsWord(source, "switch")) return error.UnsupportedSwitch;
     if (containsWord(source, "for")) return error.UnsupportedFor;
     if (containsWord(source, "u32")) return error.UnsupportedU32;
-    if (std.mem.indexOf(u8, source, "++") != null) return error.UnsupportedStringConcat;
     if (std.mem.indexOf(u8, source, "[:0]") != null or std.mem.indexOf(u8, source, "[*:0]") != null) return error.UnsupportedStringSentinel;
     if (std.mem.indexOf(u8, source, "[]const u8") != null or std.mem.indexOf(u8, source, "[]u8") != null) return error.UnsupportedStringSlice;
     return null;
@@ -310,7 +309,7 @@ const Parser = struct {
 
         while (!self.peek(.eof)) {
             if (self.eat(.keyword_const)) {
-                if (try self.parseTopLevelConst()) |constant| {
+                if (try self.parseTopLevelConst(string_constants.items)) |constant| {
                     try string_constants.append(self.allocator, constant);
                 }
             } else {
@@ -324,18 +323,22 @@ const Parser = struct {
         };
     }
 
-    fn parseTopLevelConst(self: *Parser) ParseError!?ast.StringConstant {
+    fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?ast.StringConstant {
         const name = try self.expectIdent();
-        if (self.eat(.equal) and self.peek(.string_literal)) {
-            const raw = try self.parseString();
-            if (self.peek(.plus)) return error.UnsupportedStringConcat;
+        if (self.eat(.equal) and (self.peek(.string_literal) or self.peekStringConcatStart())) {
+            var bytes_list: std.ArrayList(u8) = .empty;
+            errdefer bytes_list.deinit(self.allocator);
+            try self.appendCompileTimeStringPart(&bytes_list, known_strings);
+            while (self.eat(.plus_plus)) {
+                try self.appendCompileTimeStringPart(&bytes_list, known_strings);
+            }
             try self.expect(.semicolon);
             const constant_name = if (self.function_prefix.len == 0)
                 name
             else
                 try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ self.function_prefix, name });
             errdefer if (self.function_prefix.len != 0) self.allocator.free(constant_name);
-            const bytes = try petscii.encodeLiteral(self.allocator, raw);
+            const bytes = try bytes_list.toOwnedSlice(self.allocator);
             errdefer if (bytes.len != 0) self.allocator.free(bytes);
             if (bytes.len > 255) return error.Overflow;
             return .{
@@ -435,6 +438,11 @@ const Parser = struct {
         const first_token = try self.expectToken(.identifier);
         const first = self.text(first_token);
         if (self.eat(.equal)) {
+            if (self.peek(.string_literal) or self.peekStringConcatStart()) {
+                const expr = try self.parseStringExpr();
+                try self.expect(.semicolon);
+                return .{ .string_assign = .{ .name = first, .expr = expr } };
+            }
             const value = try self.parseExpr();
             try self.expect(.semicolon);
             return .{ .assign = .{ .name = first, .value = value } };
@@ -485,6 +493,19 @@ const Parser = struct {
         try self.expect(.keyword_var);
         const name = try self.expectIdent();
         if (self.peek(.equal) and self.peekAhead(1, .string_literal)) return error.UnsupportedRuntimeString;
+        if (self.peek(.equal) and self.isStringBufferInit()) {
+            try self.expect(.equal);
+            _ = try self.expectIdent();
+            try self.expect(.period);
+            _ = try self.expectIdent();
+            try self.expect(.period);
+            _ = try self.expectIdent();
+            try self.expect(.l_paren);
+            const capacity = std.math.cast(u8, try self.parseU16()) orelse return error.Overflow;
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .string_var = .{ .name = name, .capacity = capacity } };
+        }
         if (self.eat(.colon)) {
             const ty = try self.parseType();
             try self.expect(.equal);
@@ -562,6 +583,7 @@ const Parser = struct {
 
         if (std.mem.eql(u8, module, "console")) return try self.parseConsoleStmt(member);
         if (std.mem.eql(u8, module, "kernal")) return try self.parseKernalStmt(member);
+        if (std.mem.eql(u8, module, "string")) return try self.parseStringStmt(member);
         if (std.mem.eql(u8, module, "time")) return try self.parseTimeStmt(member);
         if (!std.mem.eql(u8, module, "screen")) return error.UnsupportedBuiltin;
 
@@ -659,6 +681,24 @@ const Parser = struct {
         return error.UnsupportedBuiltin;
     }
 
+    fn parseStringStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+        try self.expect(.l_paren);
+        const target = try self.parseValue();
+        if (std.mem.eql(u8, member, "append")) {
+            try self.expect(.comma);
+            const expr = try self.parseStringExpr();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .string_append = .{ .target = target, .expr = expr } } };
+        }
+        if (std.mem.eql(u8, member, "clear")) {
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .builtin = .{ .string_clear = target } };
+        }
+        return error.UnsupportedBuiltin;
+    }
+
     fn parseTimeStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
         const is_sleep_ticks = std.mem.eql(u8, member, "sleepTicks");
         const is_sleep_frames = std.mem.eql(u8, member, "sleepFrames");
@@ -686,10 +726,58 @@ const Parser = struct {
         }
 
         const lhs = try self.parseValue();
+        if (self.peek(.plus_plus)) return error.UnsupportedStringConcat;
         if (self.eat(.plus)) return .{ .add = .{ .lhs = lhs, .rhs = try self.parseValue() } };
         if (self.eat(.minus)) return .{ .sub = .{ .lhs = lhs, .rhs = try self.parseValue() } };
         if (self.eat(.equal_equal)) return .{ .eq = .{ .lhs = lhs, .rhs = try self.parseValue() } };
         return .{ .value = lhs };
+    }
+
+    fn parseStringExpr(self: *Parser) ParseError!ast.StringExpr {
+        var parts: std.ArrayList(ast.StringPart) = .empty;
+        errdefer {
+            for (parts.items) |part| switch (part) {
+                .literal => |bytes| if (bytes.len != 0) self.allocator.free(bytes),
+                .ident => {},
+            };
+            parts.deinit(self.allocator);
+        }
+
+        try parts.append(self.allocator, try self.parseStringPart());
+        while (self.eat(.plus_plus)) {
+            try parts.append(self.allocator, try self.parseStringPart());
+        }
+        return .{ .parts = try parts.toOwnedSlice(self.allocator) };
+    }
+
+    fn parseStringPart(self: *Parser) ParseError!ast.StringPart {
+        if (self.peek(.string_literal)) {
+            const bytes = try petscii.encodeLiteral(self.allocator, try self.parseString());
+            errdefer if (bytes.len != 0) self.allocator.free(bytes);
+            if (bytes.len > 255) return error.Overflow;
+            return .{ .literal = bytes };
+        }
+        return .{ .ident = try self.expectIdent() };
+    }
+
+    fn appendEncodedStringLiteral(self: *Parser, bytes_list: *std.ArrayList(u8)) ParseError!void {
+        const bytes = try petscii.encodeLiteral(self.allocator, try self.parseString());
+        defer if (bytes.len != 0) self.allocator.free(bytes);
+        try bytes_list.appendSlice(self.allocator, bytes);
+        if (bytes_list.items.len > 255) return error.Overflow;
+    }
+
+    fn appendCompileTimeStringPart(self: *Parser, bytes_list: *std.ArrayList(u8), known_strings: []const ast.StringConstant) ParseError!void {
+        if (self.peek(.string_literal)) return try self.appendEncodedStringLiteral(bytes_list);
+        const name = try self.expectIdent();
+        for (known_strings) |constant| {
+            if (std.mem.eql(u8, constant.name, name)) {
+                try bytes_list.appendSlice(self.allocator, constant.bytes);
+                if (bytes_list.items.len > 255) return error.Overflow;
+                return;
+            }
+        }
+        return error.UnsupportedStringConcat;
     }
 
     fn parseCallTarget(self: *Parser) ParseError![]const u8 {
@@ -780,6 +868,23 @@ const Parser = struct {
         return self.index + offset < self.tokens.len and self.tokens[self.index + offset].tag == tag;
     }
 
+    fn peekAheadText(self: *Parser, offset: usize, expected: []const u8) bool {
+        if (self.index + offset >= self.tokens.len) return false;
+        return std.mem.eql(u8, self.text(self.tokens[self.index + offset]), expected);
+    }
+
+    fn peekStringConcatStart(self: *Parser) bool {
+        return self.peek(.identifier) and self.peekNext(.plus_plus);
+    }
+
+    fn isStringBufferInit(self: *Parser) bool {
+        return self.peekAheadText(1, "c64") and
+            self.peekAhead(2, .period) and
+            self.peekAheadText(3, "string") and
+            self.peekAhead(4, .period) and
+            self.peekAheadText(5, "buffer");
+    }
+
     fn text(self: *Parser, token: Token) []const u8 {
         return self.source[token.start..token.end];
     }
@@ -847,14 +952,15 @@ test "inline asm preparser ignores comments and strings" {
 test "parses top-level string constants as PETSCII without null terminator" {
     const parsed = try parseSource(std.testing.allocator,
         \\const c64 = @import("c64");
-        \\const greeting = "hello\n";
+        \\const prefix = "hello";
+        \\const greeting = prefix ++ ", " ++ "world\n";
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
 
-    try std.testing.expectEqual(@as(usize, 1), parsed.program.string_constants.len);
-    try std.testing.expectEqualStrings("greeting", parsed.program.string_constants[0].name);
-    try std.testing.expectEqualSlices(u8, &.{ 'H', 'E', 'L', 'L', 'O', 0x0d }, parsed.program.string_constants[0].bytes);
+    try std.testing.expectEqual(@as(usize, 2), parsed.program.string_constants.len);
+    try std.testing.expectEqualStrings("greeting", parsed.program.string_constants[1].name);
+    try std.testing.expectEqualSlices(u8, &.{ 'H', 'E', 'L', 'L', 'O', ',', ' ', 'W', 'O', 'R', 'L', 'D', 0x0d }, parsed.program.string_constants[1].bytes);
 }
 
 test "prefixes imported module string constants" {

@@ -15,6 +15,8 @@ Current temporary call ABI:
 - Hex screen output currently uses a compiler-owned static scratch byte `zig64_hex_tmp`.
 - Console output uses static cursor bytes `zig64_console_x` and `zig64_console_y`, a temporary character byte, and zero-page pointer `$fb/$fc` while writing to screen/color RAM.
 - Module-scope string constants are emitted as fixed-length PETSCII byte tables. Console and KERNAL string helpers pass length in `A` and read bytes through zero-page pointer `$fd/$fe`.
+- Mutable string buffers are static slots named `function_name_len` plus `function_name_data`. The length is one byte, capacity is fixed at compile time, and append truncates when the buffer is full.
+- Runtime string append uses `$fb/$fc` as destination pointer, `$fd/$fe` as source pointer, and compiler-owned static scratch bytes for source length, destination length, capacity, and loop index.
 - `c64.kernal.setName` lowers to KERNAL `SETNAM` with `A=len`, `X/Y=ptr`, and `JSR $ffbd`; strings are not NUL-terminated by default.
 - `sleepTicks` watches the CIA1 Timer A low byte at `$dc04` and waits for it to change the requested number of times. It is a cooperative busy wait, not threading.
 - `sleepFrames` watches VIC-II raster line `$d012` for frame boundaries. It is also a cooperative busy wait.
