@@ -255,12 +255,19 @@ pub const Expr = union(enum) {
     bool_and: BinaryExpr,
     bool_or: BinaryExpr,
     not: *Expr,
+    if_expr: IfExpr,
     call: CallExpr,
 };
 
 pub const BinaryExpr = struct {
     lhs: *Expr,
     rhs: *Expr,
+};
+
+pub const IfExpr = struct {
+    condition: *Expr,
+    then_expr: *Expr,
+    else_expr: *Expr,
 };
 
 pub const Value = union(enum) {
@@ -401,6 +408,14 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
         .not => |child| {
             freeExpr(allocator, child.*);
             allocator.destroy(child);
+        },
+        .if_expr => |if_expr| {
+            freeExpr(allocator, if_expr.condition.*);
+            allocator.destroy(if_expr.condition);
+            freeExpr(allocator, if_expr.then_expr.*);
+            allocator.destroy(if_expr.then_expr);
+            freeExpr(allocator, if_expr.else_expr.*);
+            allocator.destroy(if_expr.else_expr);
         },
         else => {},
     }

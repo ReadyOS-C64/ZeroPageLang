@@ -213,6 +213,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},
         ),
+        error.UnsupportedIfExpressionBranches => try stderr.print(
+            "{s}: error: unsupported if expression branch types; scalar if expressions require compatible bool or numeric branches\n",
+            .{path},
+        ),
         error.ImmutableLocalMutation => try stderr.print(
             "{s}: error: immutable local binding cannot be assigned; use var for mutable storage\n",
             .{path},

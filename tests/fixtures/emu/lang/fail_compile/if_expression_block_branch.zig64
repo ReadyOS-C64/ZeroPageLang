@@ -2,6 +2,8 @@
 const test6502 = @import("test6502");
 
 export fn main() void {
-    var value: u8 = if (true) 1 else 2;
+    const value = if (true) blk: {
+        break :blk 1;
+    } else 2;
     test6502.expectEqualU8(1, 1, value);
 }

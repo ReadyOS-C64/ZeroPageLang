@@ -84,6 +84,17 @@ Consequences:
 - Keep top-level scalar constants, block-expression constants, and local string/struct constants rejected until the compiler has a real semantic model for them.
 - Keep inline asm conservative: `@name` operands should refer to mutable byte locals or params until the asm layer can distinguish read-only operands from write targets.
 
+## Scalar If Expressions Need Explicit Branch Rules
+
+Expression-valued `if` is Zig-shaped and useful immediately after local `const`/inference, but Zig64 does not yet have Zig's peer type resolution or comptime model. Keep v1 scalar-only and make branch compatibility explicit:
+
+- A bool condition is required, just like statement `if`/`while`.
+- Matching bool or matching signed branch types are accepted.
+- Unsigned byte/word scalar branches may widen to a word result, with `usize` preserved when either branch is `usize`.
+- Mixed signed/unsigned, strings, structs, block expressions, and payload-capture forms stay rejected until there is a richer semantic layer.
+
+This avoids silently inventing type coercions that would later fight real Zig behavior.
+
 ## Codegen Labels Have Two Audiences
 
 Generated assembly labels are both machine plumbing and human/debug/test anchors. Structural labels that describe source statements, such as `while_N` and `if_N`, should have their own stable counter when tests or debugging workflows rely on their shape.

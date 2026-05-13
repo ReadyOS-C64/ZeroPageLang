@@ -999,11 +999,50 @@ const Parser = struct {
             try self.expect(.r_paren);
             return expr;
         }
+        if (self.peek(.keyword_if)) {
+            return try self.parseIfExpr();
+        }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
             const target = try self.parseCallTarget();
             return .{ .call = try self.parseCallAfterTarget(target) };
         }
         return .{ .value = try self.parseValue() };
+    }
+
+    fn parseIfExpr(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.keyword_if);
+        try self.expect(.l_paren);
+        const condition = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, condition);
+        try self.expect(.r_paren);
+
+        const condition_node = try self.allocator.create(ast.Expr);
+        condition_node.* = condition;
+        errdefer {
+            ast.freeExpr(self.allocator, condition_node.*);
+            self.allocator.destroy(condition_node);
+        }
+
+        const then_expr = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, then_expr);
+        const then_node = try self.allocator.create(ast.Expr);
+        then_node.* = then_expr;
+        errdefer {
+            ast.freeExpr(self.allocator, then_node.*);
+            self.allocator.destroy(then_node);
+        }
+
+        try self.expect(.keyword_else);
+        const else_expr = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, else_expr);
+        const else_node = try self.allocator.create(ast.Expr);
+        else_node.* = else_expr;
+
+        return .{ .if_expr = .{
+            .condition = condition_node,
+            .then_expr = then_node,
+            .else_expr = else_node,
+        } };
     }
 
     fn comparisonOp(self: *Parser) ?Token.Tag {

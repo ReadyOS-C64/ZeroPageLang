@@ -481,6 +481,7 @@ const Emitter = struct {
                 try w.print("    jmp bool_not_{d}_false\nbool_not_{d}_true:\n", .{ id, id });
                 try w.print("    lda #1\n    jmp bool_not_{d}_done\nbool_not_{d}_false:\n    lda #0\nbool_not_{d}_done:\n", .{ id, id, id });
             },
+            .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .call => |call| try self.emitCall(function_name, call),
         }
     }
@@ -546,7 +547,20 @@ const Emitter = struct {
         }
     }
 
-    fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+    fn emitIfExprToA(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) anyerror!void {
+        const w = &self.out.writer;
+        _ = try self.ifExprType(function_name, if_expr);
+        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        const id = self.nextLabel();
+        try self.emitExprToA(function_name, if_expr.condition.*);
+        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        try self.emitExprToA(function_name, if_expr.then_expr.*);
+        try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
+        try self.emitExprToA(function_name, if_expr.else_expr.*);
+        try w.print("if_expr_{d}_done:\n", .{id});
+    }
+
+    fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToAX(function_name, value),
@@ -620,8 +634,22 @@ const Emitter = struct {
                 try self.emitExprToA(function_name, .{ .not = child });
                 try w.writeAll("    ldx #0\n");
             },
+            .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .call => |call| try self.emitCall(function_name, call),
         }
+    }
+
+    fn emitIfExprToAX(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) anyerror!void {
+        const w = &self.out.writer;
+        _ = try self.ifExprType(function_name, if_expr);
+        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        const id = self.nextLabel();
+        try self.emitExprToA(function_name, if_expr.condition.*);
+        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        try self.emitExprToAX(function_name, if_expr.then_expr.*);
+        try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
+        try self.emitExprToAX(function_name, if_expr.else_expr.*);
+        try w.print("if_expr_{d}_done:\n", .{id});
     }
 
     fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
@@ -715,6 +743,7 @@ const Emitter = struct {
             .add, .sub => true,
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
+            .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
         };
     }
 
@@ -745,7 +774,55 @@ const Emitter = struct {
                 break :blk .u8;
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
+            .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
             .call => |call| (try self.functionForCall(call)).return_type,
+        };
+    }
+
+    fn ifExprType(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) !ast.Type {
+        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        const then_ty = try self.exprType(function_name, if_expr.then_expr.*);
+        const else_ty = try self.exprType(function_name, if_expr.else_expr.*);
+        return commonIfBranchType(then_ty, else_ty);
+    }
+
+    fn commonIfBranchType(then_ty: ast.Type, else_ty: ast.Type) !ast.Type {
+        if (typesEqual(then_ty, else_ty)) return then_ty;
+        if (isBoolType(then_ty) or isBoolType(else_ty)) return error.UnsupportedIfExpressionBranches;
+        if (isSignedType(then_ty) or isSignedType(else_ty)) return error.UnsupportedIfExpressionBranches;
+        if (!isNumericScalarType(then_ty) or !isNumericScalarType(else_ty)) return error.UnsupportedIfExpressionBranches;
+        if (isUsizeType(then_ty) or isUsizeType(else_ty)) return .usize;
+        if (isWordType(then_ty) or isWordType(else_ty)) return .u16;
+        return .u8;
+    }
+
+    fn typesEqual(a: ast.Type, b: ast.Type) bool {
+        return switch (a) {
+            .void => b == .void,
+            .bool => b == .bool,
+            .u8 => b == .u8,
+            .i8 => b == .i8,
+            .u16 => b == .u16,
+            .i16 => b == .i16,
+            .usize => b == .usize,
+            .custom => |a_name| switch (b) {
+                .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+                else => false,
+            },
+        };
+    }
+
+    fn isNumericScalarType(ty: ast.Type) bool {
+        return switch (ty) {
+            .u8, .i8, .u16, .i16, .usize => true,
+            else => false,
+        };
+    }
+
+    fn isUsizeType(ty: ast.Type) bool {
+        return switch (ty) {
+            .usize => true,
+            else => false,
         };
     }
 
