@@ -178,6 +178,8 @@ Assembly-shape unit tests are useful, but any unit source snippet that embeds ob
 
 When auditing a unit test, ask: "If this source contains a value assertion, where does emu execute that assertion?" If the answer is nowhere, add or extend a pure `lang/pass` fixture. This catches stale expectations in unit-only snippets before they fossilize as misleading documentation.
 
+Keep doing the same after each language pass against Zig's own behavior tests. The valuable misses are often edge shapes rather than headline features: empty fixed arrays, zero-iteration loops, bool switches without `else`, exact-once operands, immutable element writes, and discarded expressions with side effects. Those are cheap to emulate and good at catching lowering assumptions.
+
 ## Inline Asm Should Use Stable Symbolic Operands
 
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.
