@@ -7,6 +7,7 @@ Operational rules:
 - Work in the smallest testable increments.
 - Add tests before or with every feature.
 - Keep unsupported Zag64 syntax explicitly rejected.
+- Use “Zag64”, `zag64c`, `.zag64`, and `.z64` for new project, compiler, and source-language references. Do not reintroduce legacy pre-rename project, compiler, or source-extension terminology except when quoting historical notes, old commits, or unchanged filesystem/tooling names. Treat `../zig64tooling` as an intentionally preserved sibling tooling path unless that directory is actually renamed.
 - Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by Zag64 semantic/lowering when outside the supported subset.
 - When auditing language behavior against Zig, use the pinned local `../zig64tooling/reference/zig-0.16.0/test/behavior` files as the release source of truth, and use RepoQL's `github://ziglang/zig` import for broad indexed search when helpful.
 - Keep Zag64 source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
