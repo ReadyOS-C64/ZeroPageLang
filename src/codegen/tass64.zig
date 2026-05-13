@@ -3372,7 +3372,7 @@ test "emits fixed array for loops with stable labels" {
         \\        if (i == 2) { break; }
         \\        sum += values[i];
         \\    }
-        \\    test6502.expectEqualU8(1, 14, sum);
+        \\    test6502.expectEqualU8(1, 18, sum);
         \\}
     );
     defer parsed.deinit(std.testing.allocator);
