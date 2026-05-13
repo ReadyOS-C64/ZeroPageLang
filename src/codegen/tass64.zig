@@ -62,6 +62,7 @@ const Emitter = struct {
     uses_screen_tmp: bool = false,
     uses_multiply: bool = false,
     uses_shift: bool = false,
+    uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
@@ -95,6 +96,7 @@ const Emitter = struct {
         if (self.uses_hex) try self.emitHexNibbleRoutine();
         if (self.uses_multiply) try self.emitMultiplyRoutine();
         if (self.uses_shift) try self.emitShiftRoutines();
+        if (self.uses_keyboard_wait) try self.emitKeyboardWaitRoutine();
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
@@ -504,7 +506,7 @@ const Emitter = struct {
                 }
                 break :blk null;
             },
-            .value => null,
+            .value, .c64_read_petscii, .c64_wait_petscii => null,
         };
     }
 
@@ -606,6 +608,8 @@ const Emitter = struct {
                 try w.print("    lda #1\n    jmp bool_not_{d}_done\nbool_not_{d}_false:\n    lda #0\nbool_not_{d}_done:\n", .{ id, id, id });
             },
             .bit_not => |child| try self.emitBitNotToAX(function_name, child),
+            .c64_read_petscii => try self.emitKeyboardReadPetscii(),
+            .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
             .if_expr => |if_expr| try self.emitIfExprToA(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
@@ -885,6 +889,14 @@ const Emitter = struct {
                 try w.writeAll("    ldx #0\n");
             },
             .bit_not => |child| try self.emitBitNotToAX(function_name, child),
+            .c64_read_petscii => {
+                try self.emitKeyboardReadPetscii();
+                try w.writeAll("    ldx #0\n");
+            },
+            .c64_wait_petscii => {
+                try self.emitKeyboardWaitPetscii();
+                try w.writeAll("    ldx #0\n");
+            },
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
@@ -1024,7 +1036,7 @@ const Emitter = struct {
             .shr => |shr| isWordType(try self.exprType(function_name, .{ .shr = shr })),
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
             .if_expr => |if_expr| isWordType(try self.ifExprType(function_name, if_expr)),
             .block_expr => |block_expr| isWordType(try self.blockExprType(function_name, block_expr)),
         };
@@ -1135,6 +1147,7 @@ const Emitter = struct {
                 break :blk try self.exprType(function_name, child.*);
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
+            .c64_read_petscii, .c64_wait_petscii => .u8,
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
             .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
             .call => |call| (try self.functionForCall(call)).return_type,
@@ -1514,6 +1527,15 @@ const Emitter = struct {
         try self.out.writer.writeAll("    jsr sleepFrames\n");
     }
 
+    fn emitKeyboardReadPetscii(self: *Emitter) !void {
+        try self.out.writer.writeAll("    jsr $ffe4\n");
+    }
+
+    fn emitKeyboardWaitPetscii(self: *Emitter) !void {
+        self.uses_keyboard_wait = true;
+        try self.out.writer.writeAll("    jsr keyboardWaitPetscii\n");
+    }
+
     fn emitPutsAt(self: *Emitter, puts: ast.PutsAt) !void {
         const w = &self.out.writer;
         const x = try constU8(puts.x);
@@ -1808,6 +1830,24 @@ const Emitter = struct {
         );
     }
 
+    fn emitKeyboardWaitRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\keyboardWaitPetscii:
+            \\keyboardWaitPetsciiDown:
+            \\    jsr $ffe4
+            \\    cmp #0
+            \\    beq keyboardWaitPetsciiDown
+            \\    sta zig64_keyboard_key
+            \\keyboardWaitPetsciiUp:
+            \\    jsr $ffe4
+            \\    cmp #0
+            \\    bne keyboardWaitPetsciiUp
+            \\    lda zig64_keyboard_key
+            \\    rts
+            \\
+        );
+    }
+
     fn emitStringRuntimeRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\stringAppend:
@@ -1964,6 +2004,7 @@ const Emitter = struct {
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
         if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
+        if (self.uses_keyboard_wait) try self.out.writer.writeAll("zig64_keyboard_key:\n    .byte 0\n");
         if (self.uses_string_runtime) try self.out.writer.writeAll("zig64_string_src_len:\n    .byte 0\nzig64_string_dst_len:\n    .byte 0\nzig64_string_dst_cap:\n    .byte 0\nzig64_string_index:\n    .byte 0\n");
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
         if (self.uses_screen_tmp) try self.out.writer.writeAll("zig64_screen_tmp:\n    .byte 0\n");
@@ -2049,7 +2090,7 @@ const Emitter = struct {
             },
             .block_expr => |block_expr| try self.emitVarSlotsFor(function_name, block_expr.body),
             .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
-            .value => {},
+            .value, .c64_read_petscii, .c64_wait_petscii => {},
         }
     }
 
@@ -2426,6 +2467,51 @@ test "emits PETSCII controls as inline bytes without extra labels" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $93,$13,$47,$4f") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_clear") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_home") == null);
+}
+
+test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key = c64.keyboard.readPetscii();
+        \\    var waited = c64.keyboard.waitPetscii();
+        \\    if (key == c64.key.return_ or waited == c64.key.cursor_down) {
+        \\        c64.vic.border = c64.key.yellow;
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr keyboardWaitPetscii") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_keyboard_key") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #13") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #17") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #158") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_return") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_str_yellow") == null);
+}
+
+test "does not emit keyboard wait helper for nonblocking keyboard read" {
+    const parser = @import("../parser.zig");
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key = c64.keyboard.readPetscii();
+        \\    c64.vic.border = key;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zig64_keyboard_key") == null);
 }
 
 test "emits inline asm with block-local labels and preservation" {

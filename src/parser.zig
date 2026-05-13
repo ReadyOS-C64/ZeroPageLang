@@ -1150,6 +1150,9 @@ const Parser = struct {
         if (self.peek(.identifier) and self.peekNext(.colon) and self.peekAhead(2, .l_brace)) {
             return try self.parseBlockExpr();
         }
+        if (self.isC64KeyboardCall()) {
+            return try self.parseC64KeyboardExpr();
+        }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
             const target = try self.parseCallTarget();
             return .{ .call = try self.parseCallAfterTarget(target) };
@@ -1382,6 +1385,7 @@ const Parser = struct {
         if (self.eat(.keyword_true)) return .{ .bool = true };
         if (self.eat(.keyword_false)) return .{ .bool = false };
         if (self.peek(.char_literal)) return .{ .char = try self.parseChar() };
+        if (self.isC64KeyConstant()) return .{ .int = try self.parseC64KeyConstant() };
 
         const first = try self.expectIdent();
         if (self.eat(.period)) {
@@ -1477,6 +1481,45 @@ const Parser = struct {
             self.peekAhead(3, .period) and
             self.index + 4 < self.tokens.len and
             (self.tokens[self.index + 4].tag == .identifier or self.tokens[self.index + 4].tag == .keyword_return);
+    }
+
+    fn isC64KeyConstant(self: *Parser) bool {
+        return self.peekAheadText(0, "c64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "key") and
+            self.peekAhead(3, .period) and
+            self.peekAhead(4, .identifier);
+    }
+
+    fn parseC64KeyConstant(self: *Parser) ParseError!u8 {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        return petscii.key(name) orelse error.UnsupportedBuiltin;
+    }
+
+    fn isC64KeyboardCall(self: *Parser) bool {
+        return self.peekAheadText(0, "c64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "keyboard") and
+            self.peekAhead(3, .period) and
+            (self.peekAheadText(4, "readPetscii") or self.peekAheadText(4, "waitPetscii")) and
+            self.peekAhead(5, .l_paren);
+    }
+
+    fn parseC64KeyboardExpr(self: *Parser) ParseError!ast.Expr {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        try self.expect(.l_paren);
+        try self.expect(.r_paren);
+        if (std.mem.eql(u8, member, "readPetscii")) return .c64_read_petscii;
+        if (std.mem.eql(u8, member, "waitPetscii")) return .c64_wait_petscii;
+        return error.UnsupportedBuiltin;
     }
 
     fn isStringBufferInit(self: *Parser) bool {

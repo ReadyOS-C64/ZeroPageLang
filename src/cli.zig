@@ -452,6 +452,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/11_strings_petscii.zig64", .expected = &.{ "zig64_str_greeting", "consolePutString", "kernalPutString", "jsr $ffbd" } },
         .{ .path = "examples/small/12_mutable_strings.zig64", .expected = &.{ "main_msg_len", "main_msg_data", "stringAppend", "ldx #<main_msg_data" } },
         .{ .path = "examples/small/13_string_controls.zig64", .expected = &.{ "zig64_str_title", "$93,$13", "$41", "stringAppend" } },
+        .{ .path = "examples/small/14_keyboard_input.zig64", .expected = &.{ "jsr $ffe4", "keyboardWaitPetscii", "zig64_keyboard_key", "sta $d020" } },
     };
 
     for (cases) |case| {

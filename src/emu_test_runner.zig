@@ -22,6 +22,7 @@ const Case = struct {
     path: []const u8,
     contains: []const []const u8 = &.{},
     kernal_contains: []const []const u8 = &.{},
+    keyboard: []const u8 = &.{},
     border: ?u8 = null,
     expect_failure: bool = false,
 };
@@ -40,6 +41,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/11_strings_petscii.zig64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
     .{ .path = "examples/small/12_mutable_strings.zig64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
     .{ .path = "examples/small/13_string_controls.zig64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
+    .{ .path = "examples/small/14_keyboard_input.zig64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zig64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zig64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zig64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -50,6 +52,7 @@ const smoke_cases = [_]Case{
     .{ .path = "tests/fixtures/emu/smoke/module_main.zig64", .contains = &.{ "MODULE", "07 01" } },
     .{ .path = "tests/fixtures/emu/smoke/inline_asm.zig64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
     .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zig64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
+    .{ .path = "tests/fixtures/emu/smoke/keyboard_input.zig64", .keyboard = &.{ 'A', 0, 0x11, 0, 0x9e, 0 }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zig64", .expect_failure = false },
 };
 
@@ -132,7 +135,7 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     var labels = try Labels.load(allocator, labels_path);
     defer labels.deinit(allocator);
 
-    var result = runPrg(allocator, prg_file.bytes, &labels) catch |err| switch (err) {
+    var result = runPrg(allocator, prg_file.bytes, &labels, case.keyboard) catch |err| switch (err) {
         error.Test6502Failure, error.InstructionBudgetExceeded, error.BrkEncountered => {
             if (case.expect_failure) {
                 try stdout.print("expected host-emulation failure: {s}\n", .{case.path});
@@ -185,7 +188,7 @@ fn runRuntimeFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     var labels = try Labels.load(allocator, labels_path);
     defer labels.deinit(allocator);
 
-    var result = runPrg(allocator, prg_file.bytes, &labels) catch |err| switch (err) {
+    var result = runPrg(allocator, prg_file.bytes, &labels, &.{}) catch |err| switch (err) {
         error.Test6502Failure => {
             try stdout.print("expected language runtime failure: {s}\n", .{path});
             return;
@@ -353,7 +356,7 @@ const TestState = struct {
     }
 };
 
-fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels) !RunResult {
+fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels, keyboard: []const u8) !RunResult {
     const parsed = try prg.read(bytes);
     const machine = c.zig64_peddle_create() orelse return error.EmulatorCreateFailed;
     defer c.zig64_peddle_destroy(machine);
@@ -366,6 +369,7 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
 
     var state = TestState.init(allocator);
     defer state.deinit();
+    state.keyboard = keyboard;
 
     const exit = labels.get("zig64_test_exit");
     var budget: usize = 1_000_000;

@@ -15,6 +15,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
     if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
     if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zig64_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
+    if (std.mem.indexOf(u8, prg_path, "14_keyboard_input") != null) return emitKeyboardInputPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -256,6 +257,70 @@ fn emitFiveTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id:
     , .{ plan_id, prg_path, first_text, second_text, third_text, fourth_text, fifth_text });
 }
 
+fn emitKeyboardInputPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zig64_small_keyboard_input_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch_demo
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_poll_prompt
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "POLL A"
+        \\      wait_timeout_s: 10
+        \\  - id: send_a
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [65]
+        \\      inter_key_delay_s: 0.05
+        \\  - id: wait_read_result
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "READ A OK"
+        \\      wait_timeout_s: 10
+        \\  - id: send_cursor_down
+        \\    type: input.sequence
+        \\    params:
+        \\      keys: [17]
+        \\      inter_key_delay_s: 0.05
+        \\  - id: wait_wait_result
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "WAIT DOWN OK"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_title
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "KEYBOARD DEMO"
+        \\
+    , .{prg_path});
+}
+
 pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
@@ -396,4 +461,14 @@ test "VICE small demo plans assert visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_module_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IMPORT CALL OK") != null);
+}
+
+test "VICE keyboard demo plan injects PETSCII keys" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/14_keyboard_input.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zig64_small_keyboard_input_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.sequence") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [65]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [17]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "WAIT DOWN OK") != null);
 }

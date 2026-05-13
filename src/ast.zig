@@ -275,6 +275,8 @@ pub const Expr = union(enum) {
     bool_or: BinaryExpr,
     bit_not: *Expr,
     not: *Expr,
+    c64_read_petscii,
+    c64_wait_petscii,
     if_expr: IfExpr,
     block_expr: BlockExpr,
     call: CallExpr,

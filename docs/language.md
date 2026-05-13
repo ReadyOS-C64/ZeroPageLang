@@ -12,6 +12,7 @@ Current accepted subset:
 - compile-time string concatenation with `const name = "hello, " ++ "world";`
 - explicit byte string contexts with `c64.string.petscii("text")` and `c64.string.ascii("text")`
 - PETSCII control byte constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, and color controls
+- PETSCII keyboard/control comparison constants such as `c64.key.none`, `space`, `return_`, cursor keys, edit keys, function keys, reverse controls, and color controls
 - `fn name(params...) ReturnType` and `export fn main() void`
 - function calls with positional scalar arguments, including nested call expressions in argument lists
 - return values for `u8`, `bool`, `u16`, `i16`, and `usize` functions
@@ -66,6 +67,8 @@ Current accepted subset:
 - `c64.string.clear(string_buffer);`
 - `c64.string.append(string_buffer, string_part ++ string_part);`
 - `c64.console.print("value {x} addr {x16}\n", .{ byte_value, word_value });`
+- `c64.keyboard.readPetscii();`
+- `c64.keyboard.waitPetscii();`
 - `c64.time.sleepTicks(ticks);`
 - inline 6502/6510 assembly blocks with `asm { ... }`
 - `c64.time.sleepFrames(frames);`
@@ -84,6 +87,8 @@ Module-scope Zig64 string constants are encoded at compile time as fixed-length 
 Use `c64.string.petscii("...")` to make PETSCII intent explicit, or `c64.string.ascii("...")` for ASCII proxy bytes that preserve lowercase and use LF `$0a` for `\n`. Simple Zig multiline string literals are supported in these contexts; PETSCII multiline strings join lines with `$0d`, while ASCII proxy multiline strings join lines with `$0a`.
 
 PETSCII control constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, `reverse_off`, cursor controls, edit controls, and common color controls are compile-time byte fragments. They can be used in `++`, string assignment, and `c64.string.append` expressions without emitting extra labels or runtime code. `c64.petscii.return` is accepted as a Zig64 source convenience even though `return` is a Zig keyword.
+
+Keyboard input is PETSCII/control-code centered. `c64.keyboard.readPetscii()` is a nonblocking scalar expression that lowers to KERNAL `GETIN` (`JSR $FFE4`) and returns the next buffered PETSCII key byte in `A`, or `0` when no key is available. `c64.keyboard.waitPetscii()` is a blocking single-thread helper that waits for one nonzero PETSCII byte, then waits until `GETIN` returns `0` before returning the saved byte; this gives simple programs a discrete buffered keypress shape. The helper is not a physical keyboard-matrix key-up detector, and key repeat/buffer behavior still follows the C64/KERNAL model. Use `c64.key.*` scalar constants for comparisons such as `c64.key.return_`, `cursor_down`, `delete`, `insert`, `space`, `f1` through `f8`, and color/control codes. These constants are scalar bytes and do not emit string labels.
 
 Zig64 does not append a NUL terminator by default. This matches the C64 KERNAL `SETNAM` convention, where filename strings are passed as pointer plus length.
 

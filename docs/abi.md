@@ -23,6 +23,8 @@ Current temporary call ABI:
 - Mutable string buffers are static slots named `function_name_len` plus `function_name_data`. The length is one byte, capacity is fixed at compile time, and append truncates when the buffer is full.
 - Runtime string append uses `$fb/$fc` as destination pointer, `$fd/$fe` as source pointer, and compiler-owned static scratch bytes for source length, destination length, capacity, and loop index.
 - `c64.kernal.setName` lowers to KERNAL `SETNAM` with `A=len`, `X/Y=ptr`, and `JSR $ffbd`; strings are not NUL-terminated by default.
+- `c64.keyboard.readPetscii()` lowers directly to KERNAL `GETIN` (`JSR $ffe4`) and returns the PETSCII byte in `A`, with `0` meaning no buffered key.
+- `c64.keyboard.waitPetscii()` emits a helper only when used. The helper loops on `GETIN` until a nonzero byte appears, stores it in compiler-owned `zig64_keyboard_key`, loops until `GETIN` returns `0`, then returns the saved byte in `A`.
 - `sleepTicks` watches the CIA1 Timer A low byte at `$dc04` and waits for it to change the requested number of times. It is a cooperative busy wait, not threading.
 - `sleepFrames` watches VIC-II raster line `$d012` for frame boundaries. It is also a cooperative busy wait.
 - Inline asm is emitted inside the current function. Zig64 analyzes each block for `A`, `X`, `Y`, and status flag clobbers, then emits save/restore code around the block as needed.

@@ -132,3 +132,9 @@ Fast emulator tests now have two jobs, and keeping them separate matters:
 When adding a language feature, first write a pure `test6502` fixture that asserts values directly. Then add C64 smoke coverage only if the feature changes an IO-facing contract. This keeps the fast suite about compiler semantics instead of accidentally proving that a demo happened to draw the right text.
 
 For low-level compiler contracts such as inline asm preservation, it is acceptable for `test6502` to grow small host-only control hooks. `primeRegs` is the model: it makes the precondition explicit, has no production meaning, and exists so tests can prove the compiler restored `A`/`X`/`Y`/`P` rather than guessing from startup state.
+
+## C64 Keyboard Input Has Two Layers
+
+Buffered PETSCII input and physical keyboard-matrix state are different APIs. `c64.keyboard.readPetscii()` and `waitPetscii()` are KERNAL `GETIN` helpers: they return PETSCII/control bytes from the input buffer, with `0` as no key. They are right for menus, prompts, and simple command input.
+
+Do not describe this as full key-up/key-down matrix scanning. A future held-key or game-control API should read the keyboard matrix or joystick state explicitly and document repeat/debounce behavior separately.

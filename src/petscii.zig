@@ -77,6 +77,21 @@ pub fn control(name: []const u8) ?u8 {
     return null;
 }
 
+pub fn key(name: []const u8) ?u8 {
+    if (std.mem.eql(u8, name, "none")) return 0x00;
+    if (std.mem.eql(u8, name, "space")) return 0x20;
+    if (std.mem.eql(u8, name, "stop")) return 0x03;
+    if (std.mem.eql(u8, name, "f1")) return 0x85;
+    if (std.mem.eql(u8, name, "f2")) return 0x89;
+    if (std.mem.eql(u8, name, "f3")) return 0x86;
+    if (std.mem.eql(u8, name, "f4")) return 0x8a;
+    if (std.mem.eql(u8, name, "f5")) return 0x87;
+    if (std.mem.eql(u8, name, "f6")) return 0x8b;
+    if (std.mem.eql(u8, name, "f7")) return 0x88;
+    if (std.mem.eql(u8, name, "f8")) return 0x8c;
+    return control(name);
+}
+
 fn parseHexByte(text: []const u8) !u8 {
     if (text.len != 2) return error.UnsupportedStringEscape;
     return std.fmt.parseInt(u8, text, 16) catch return error.UnsupportedStringEscape;
