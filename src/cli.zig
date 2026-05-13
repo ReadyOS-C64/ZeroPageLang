@@ -210,7 +210,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.UnsupportedNonBoolCondition => try stderr.print(
-            "{s}: error: unsupported non-bool condition; if/while and ! require a bool expression\n",
+            "{s}: error: unsupported non-bool condition; if/while, !, and/or require bool expressions\n",
             .{path},
         ),
         else => try stderr.print("{s}: error: Zig64 lowering/codegen failed: {s}\n", .{ path, @errorName(err) }),

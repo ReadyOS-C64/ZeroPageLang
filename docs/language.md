@@ -35,6 +35,7 @@ Current accepted subset:
 - binary arithmetic: `+`, `-`
 - scalar comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
 - unary boolean not: `!condition`
+- short-circuit boolean operators: `and`, `or`
 - `c64.vic.border = value;`
 - `c64.screen.clear();`
 - `c64.screen.putsAt(x, y, "TEXT");`
@@ -56,7 +57,7 @@ Current accepted subset:
 - `c64.time.sleepFrames(frames);`
 - test-only host emulation hooks through `const test6502 = @import("test6502");`
 
-Supported scalar values are currently `bool`, `u8`, `i8`, `u16`, `i16`, and `usize`. Word-sized values use the same simple expression grammar as byte values for initialization, assignment, `+=`, `-=`, `+`, `-`, params, returns, and `test6502.expectEqualU16`. Comparisons produce `bool` values and may be used anywhere the current expression grammar is accepted, including variable initialization, assignment, returns, call arguments, `if`, `while`, and `test6502.expectEqualBool`. Equality and inequality are supported for all current scalar types. Ordered comparisons are supported for `u8`, `u16`, and `usize`; ordered `i8`/`i16` comparisons are intentionally rejected until signed ordering has an explicit semantic/codegen pass. `and` and `or` are also rejected for now because they require real Zig-style short-circuit behavior. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
+Supported scalar values are currently `bool`, `u8`, `i8`, `u16`, `i16`, and `usize`. Word-sized values use the same simple expression grammar as byte values for initialization, assignment, `+=`, `-=`, `+`, `-`, params, returns, and `test6502.expectEqualU16`. Comparisons produce `bool` values and may be used anywhere the current expression grammar is accepted, including variable initialization, assignment, returns, call arguments, `if`, `while`, and `test6502.expectEqualBool`. Equality and inequality are supported for all current scalar types. Ordered comparisons are supported for `u8`, `u16`, and `usize`; ordered `i8`/`i16` comparisons are intentionally rejected until signed ordering has an explicit semantic/codegen pass. `and` and `or` require bool operands and short-circuit like Zig: the right-hand side is skipped when the left-hand side determines the result. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
 
 `c64.console.print` is the first stream-style output path. It follows Zig's formatter shape: the first argument is a comptime string literal and format arguments live in an anonymous tuple literal such as `.{value}` or `.{ a, b }`. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte expressions, and `{x16}` for word values.
 

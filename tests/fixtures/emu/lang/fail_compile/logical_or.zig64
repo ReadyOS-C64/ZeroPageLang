@@ -1,6 +1,6 @@
-// zig64-emu-error: unsupported boolean keyword
+// zig64-emu-error: unsupported non-bool condition
 const test6502 = @import("test6502");
 
 export fn main() void {
-    test6502.expectEqualBool(1, true, false or true);
+    test6502.expectEqualBool(1, true, true or 1);
 }

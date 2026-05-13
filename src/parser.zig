@@ -23,7 +23,6 @@ const ParseError = error{
     UnsupportedUnicodeStringEscape,
     UnsupportedCharLiteral,
     UnsupportedChainedComparison,
-    UnsupportedLogicalAndOr,
     InvalidCharacter,
     Overflow,
     UnterminatedInlineAsm,
@@ -278,10 +277,6 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.UnsupportedChainedComparison => .{
             "unsupported comparison expression: chained comparison",
             "Zig64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
-        },
-        error.UnsupportedLogicalAndOr => .{
-            "unsupported boolean keyword",
-            "Zig64 v0 does not support short-circuit boolean keywords yet; use nested if statements or named bools",
         },
         else => null,
     };
@@ -861,14 +856,49 @@ const Parser = struct {
     }
 
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
-        return try self.parseComparison();
+        return try self.parseBoolOr();
+    }
+
+    fn parseBoolOr(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseBoolAnd();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.keyword_or)) {
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseBoolAnd();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = .{ .bool_or = .{ .lhs = lhs_node, .rhs = rhs_node } };
+        }
+        return lhs;
+    }
+
+    fn parseBoolAnd(self: *Parser) ParseError!ast.Expr {
+        var lhs = try self.parseComparison();
+        errdefer ast.freeExpr(self.allocator, lhs);
+        while (self.eat(.keyword_and)) {
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = lhs;
+            errdefer {
+                ast.freeExpr(self.allocator, lhs_node.*);
+                self.allocator.destroy(lhs_node);
+            }
+            const rhs = try self.parseComparison();
+            const rhs_node = try self.allocator.create(ast.Expr);
+            rhs_node.* = rhs;
+            lhs = .{ .bool_and = .{ .lhs = lhs_node, .rhs = rhs_node } };
+        }
+        return lhs;
     }
 
     fn parseComparison(self: *Parser) ParseError!ast.Expr {
         const lhs = try self.parseAddSub();
         errdefer ast.freeExpr(self.allocator, lhs);
         const op = self.comparisonOp() orelse {
-            if (self.peek(.keyword_and) or self.peek(.keyword_or)) return error.UnsupportedLogicalAndOr;
             return lhs;
         };
         self.index += 1;
@@ -883,7 +913,6 @@ const Parser = struct {
         const rhs = try self.parseAddSub();
         errdefer ast.freeExpr(self.allocator, rhs);
         if (self.comparisonOp() != null) return error.UnsupportedChainedComparison;
-        if (self.peek(.keyword_and) or self.peek(.keyword_or)) return error.UnsupportedLogicalAndOr;
         const rhs_node = try self.allocator.create(ast.Expr);
         rhs_node.* = rhs;
 

@@ -251,6 +251,8 @@ pub const Expr = union(enum) {
     lte: BinaryExpr,
     gt: BinaryExpr,
     gte: BinaryExpr,
+    bool_and: BinaryExpr,
+    bool_or: BinaryExpr,
     not: *Expr,
     call: CallExpr,
 };
@@ -389,7 +391,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
 pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
     switch (expr) {
         .call => |call| freeCall(allocator, call),
-        .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte => |binary| {
+        .add, .sub, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
             freeExpr(allocator, binary.lhs.*);
             allocator.destroy(binary.lhs);
             freeExpr(allocator, binary.rhs.*);

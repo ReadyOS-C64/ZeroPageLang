@@ -449,6 +449,8 @@ const Emitter = struct {
             .lte => |lte| try self.emitCompareToA(function_name, lte, .lte),
             .gt => |gt| try self.emitCompareToA(function_name, gt, .gt),
             .gte => |gte| try self.emitCompareToA(function_name, gte, .gte),
+            .bool_and => |and_expr| try self.emitLogicalToA(function_name, and_expr, .bool_and),
+            .bool_or => |or_expr| try self.emitLogicalToA(function_name, or_expr, .bool_or),
             .not => |child| {
                 const id = self.nextLabel();
                 try self.expectBoolExpr(function_name, child.*);
@@ -463,6 +465,7 @@ const Emitter = struct {
 
     const MathOp = enum { add, sub };
     const CompareOp = enum { eq, ne, lt, lte, gt, gte };
+    const LogicalOp = enum { bool_and, bool_or };
 
     fn emitByteBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp) !void {
         self.uses_math_tmp = true;
@@ -498,6 +501,27 @@ const Emitter = struct {
             .gte => try w.print("    bcs cmp_{d}_true\n", .{id}),
         }
         try w.print("cmp_{d}_false:\n    lda #0\n    jmp cmp_{d}_done\ncmp_{d}_true:\n    lda #1\ncmp_{d}_done:\n", .{ id, id, id, id });
+    }
+
+    fn emitLogicalToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: LogicalOp) !void {
+        const w = &self.out.writer;
+        try self.expectBoolExpr(function_name, binary.lhs.*);
+        try self.expectBoolExpr(function_name, binary.rhs.*);
+        const id = self.nextLabel();
+        switch (op) {
+            .bool_and => {
+                try self.emitExprToA(function_name, binary.lhs.*);
+                try w.print("    cmp #0\n    bne bool_and_{d}_rhs\n    jmp bool_and_{d}_false\nbool_and_{d}_rhs:\n", .{ id, id, id });
+                try self.emitExprToA(function_name, binary.rhs.*);
+                try w.print("    cmp #0\n    bne bool_and_{d}_true\n    jmp bool_and_{d}_false\nbool_and_{d}_true:\n    lda #1\n    jmp bool_and_{d}_done\nbool_and_{d}_false:\n    lda #0\nbool_and_{d}_done:\n", .{ id, id, id, id, id, id });
+            },
+            .bool_or => {
+                try self.emitExprToA(function_name, binary.lhs.*);
+                try w.print("    cmp #0\n    beq bool_or_{d}_rhs\n    jmp bool_or_{d}_true\nbool_or_{d}_rhs:\n", .{ id, id, id });
+                try self.emitExprToA(function_name, binary.rhs.*);
+                try w.print("    cmp #0\n    beq bool_or_{d}_false\n    jmp bool_or_{d}_true\nbool_or_{d}_false:\n    lda #0\n    jmp bool_or_{d}_done\nbool_or_{d}_true:\n    lda #1\nbool_or_{d}_done:\n", .{ id, id, id, id, id, id });
+            },
+        }
     }
 
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
@@ -560,6 +584,14 @@ const Emitter = struct {
             },
             .gte => |gte| {
                 try self.emitExprToA(function_name, .{ .gte = gte });
+                try w.writeAll("    ldx #0\n");
+            },
+            .bool_and => |and_expr| {
+                try self.emitExprToA(function_name, .{ .bool_and = and_expr });
+                try w.writeAll("    ldx #0\n");
+            },
+            .bool_or => |or_expr| {
+                try self.emitExprToA(function_name, .{ .bool_or = or_expr });
                 try w.writeAll("    ldx #0\n");
             },
             .not => |child| {
@@ -658,7 +690,7 @@ const Emitter = struct {
             },
             .add, .sub => true,
             .call => |call| isWordType((try self.functionForCall(call)).return_type),
-            .eq, .ne, .lt, .lte, .gt, .gte, .not => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => false,
         };
     }
 
@@ -688,7 +720,7 @@ const Emitter = struct {
                 if (isWordType(rhs_ty)) break :blk rhs_ty;
                 break :blk .u8;
             },
-            .eq, .ne, .lt, .lte, .gt, .gte, .not => .bool,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .call => |call| (try self.functionForCall(call)).return_type,
         };
     }
