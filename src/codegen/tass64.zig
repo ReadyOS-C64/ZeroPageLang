@@ -114,13 +114,36 @@ const Emitter = struct {
                 }
             },
             .add_assign => |add| {
-                try self.emitValueToA(function_name, add.value);
-                try w.print("    clc\n    adc {s}_{s}\n    sta {s}_{s}\n", .{ function_name, add.name, function_name, add.name });
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                const ty = findVariableType(function, add.name) orelse return error.UnknownVariable;
+                if (isWordType(ty)) {
+                    self.uses_math_tmp = true;
+                    try self.emitValueToAX(function_name, add.value);
+                    try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                    try w.print(
+                        "    lda {s}_{s}\n    clc\n    adc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        .{ function_name, add.name, function_name, add.name, function_name, add.name, function_name, add.name },
+                    );
+                } else {
+                    try self.emitValueToA(function_name, add.value);
+                    try w.print("    clc\n    adc {s}_{s}\n    sta {s}_{s}\n", .{ function_name, add.name, function_name, add.name });
+                }
             },
             .sub_assign => |sub| {
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                const ty = findVariableType(function, sub.name) orelse return error.UnknownVariable;
                 self.uses_math_tmp = true;
-                try self.emitValueToA(function_name, sub.value);
-                try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+                if (isWordType(ty)) {
+                    try self.emitValueToAX(function_name, sub.value);
+                    try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                    try w.print(
+                        "    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zig64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        .{ function_name, sub.name, function_name, sub.name, function_name, sub.name, function_name, sub.name },
+                    );
+                } else {
+                    try self.emitValueToA(function_name, sub.value);
+                    try w.print("    sta zig64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zig64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+                }
             },
             .while_less => |while_less| {
                 const id = self.nextLabel();
@@ -150,7 +173,12 @@ const Emitter = struct {
                 try w.writeAll("    ; discard return value\n");
             },
             .return_expr => |expr| {
-                try self.emitExprToA(function_name, expr);
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                if (isWordType(function.return_type)) {
+                    try self.emitExprToAX(function_name, expr);
+                } else {
+                    try self.emitExprToA(function_name, expr);
+                }
                 try w.writeAll("    rts\n");
             },
             .break_stmt => {
@@ -178,15 +206,9 @@ const Emitter = struct {
     fn emitVarDecl(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) !void {
         const w = &self.out.writer;
         switch (decl.ty) {
-            .u16, .i16, .usize => switch (decl.init) {
-                .value => |value| switch (value) {
-                    .int => |n| try w.print(
-                        "    lda #{d}\n    sta {s}_{s}\n    lda #{d}\n    sta {s}_{s}+1\n",
-                        .{ @as(u8, @truncate(n)), function_name, decl.name, @as(u8, @truncate(n >> 8)), function_name, decl.name },
-                    ),
-                    else => return error.UnsupportedExpression,
-                },
-                else => return error.UnsupportedExpression,
+            .u16, .i16, .usize => {
+                try self.emitExprToAX(function_name, decl.init);
+                try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
             },
             else => {
                 try self.emitExprToA(function_name, decl.init);
@@ -431,7 +453,47 @@ const Emitter = struct {
     }
 
     fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
-        try self.emitValueToAX(function_name, try exprAsValue(expr));
+        const w = &self.out.writer;
+        switch (expr) {
+            .value => |value| try self.emitValueToAX(function_name, value),
+            .add => |add| {
+                self.uses_math_tmp = true;
+                try self.emitValueToAX(function_name, add.lhs);
+                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                try self.emitValueToAX(function_name, add.rhs);
+                try w.writeAll(
+                    \\    clc
+                    \\    adc zig64_math_tmp
+                    \\    sta zig64_math_tmp
+                    \\    txa
+                    \\    adc zig64_math_tmp+1
+                    \\    tax
+                    \\    lda zig64_math_tmp
+                    \\
+                );
+            },
+            .sub => |sub| {
+                self.uses_math_tmp = true;
+                try self.emitValueToAX(function_name, sub.rhs);
+                try w.writeAll("    sta zig64_math_tmp\n    stx zig64_math_tmp+1\n");
+                try self.emitValueToAX(function_name, sub.lhs);
+                try w.writeAll(
+                    \\    sec
+                    \\    sbc zig64_math_tmp
+                    \\    sta zig64_math_tmp
+                    \\    txa
+                    \\    sbc zig64_math_tmp+1
+                    \\    tax
+                    \\    lda zig64_math_tmp
+                    \\
+                );
+            },
+            .eq => |eq| {
+                try self.emitExprToA(function_name, .{ .eq = eq });
+                try w.writeAll("    ldx #0\n");
+            },
+            .call => |call| try self.emitCall(function_name, call),
+        }
     }
 
     fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
@@ -448,11 +510,21 @@ const Emitter = struct {
         defer self.call_arg_depth = base;
 
         for (call.args, 0..) |arg, index| {
-            try self.emitExprToA(function_name, arg);
-            try w.print("    sta zig64_call_arg_{d}\n", .{base + index});
+            const param = callee.params[index];
+            if (isWordType(param.ty)) {
+                try self.emitExprToAX(function_name, arg);
+                try w.print("    sta zig64_call_arg_{d}\n    stx zig64_call_arg_{d}+1\n", .{ base + index, base + index });
+            } else {
+                try self.emitExprToA(function_name, arg);
+                try w.print("    sta zig64_call_arg_{d}\n", .{base + index});
+            }
         }
         for (callee.params, 0..) |param, index| {
-            try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
+            if (isWordType(param.ty)) {
+                try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n    lda zig64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
+            } else {
+                try w.print("    lda zig64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
+            }
         }
         try w.print("    jsr {s}\n", .{target_label});
     }
@@ -474,7 +546,15 @@ const Emitter = struct {
             .int => |n| try w.print("    ldx #{d}\n    lda #{d}\n", .{ @as(u8, @truncate(n >> 8)), @as(u8, @truncate(n)) }),
             .bool => |b| try w.print("    ldx #0\n    lda #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    ldx #0\n    lda #{d}\n", .{screenCode(ch)}),
-            .ident => |ident| try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident }),
+            .ident => |ident| {
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                const ty = findVariableType(function, ident) orelse return error.UnknownVariable;
+                if (isWordType(ty)) {
+                    try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident });
+                } else {
+                    try w.print("    ldx #0\n    lda {s}_{s}\n", .{ function_name, ident });
+                }
+            },
             .field => |field| try w.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
         }
     }
@@ -1137,7 +1217,7 @@ const Emitter = struct {
 
     fn emitVarSlots(self: *Emitter) !void {
         try self.out.writer.writeAll("\n; static locals and params\n");
-        if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .byte 0\n");
+        if (self.uses_math_tmp) try self.out.writer.writeAll("zig64_math_tmp:\n    .word 0\n");
         if (self.uses_hex) try self.out.writer.writeAll("zig64_hex_tmp:\n    .byte 0\n");
         if (self.uses_console) try self.out.writer.writeAll("zig64_console_x:\n    .byte 0\nzig64_console_y:\n    .byte 0\nzig64_console_char_tmp:\n    .byte 0\nzig64_console_string_len:\n    .byte 0\nzig64_console_string_index:\n    .byte 0\n");
         if (self.uses_kernal_string) try self.out.writer.writeAll("zig64_kernal_string_len:\n    .byte 0\nzig64_kernal_string_index:\n    .byte 0\n");
@@ -1145,7 +1225,7 @@ const Emitter = struct {
         if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zig64_sleep_count:\n    .byte 0\n");
         if (self.uses_screen_tmp) try self.out.writer.writeAll("zig64_screen_tmp:\n    .byte 0\n");
         for (0..self.max_call_arg_temps) |index| {
-            try self.out.writer.print("zig64_call_arg_{d}:\n    .byte 0\n", .{index});
+            try self.out.writer.print("zig64_call_arg_{d}:\n    .word 0\n", .{index});
         }
         for (self.program.functions) |function| {
             for (function.params) |param| try self.emitSlot(function.name, param.name, param.ty);

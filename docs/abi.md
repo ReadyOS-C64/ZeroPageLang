@@ -5,13 +5,14 @@ M0 emits a fixed startup stub and a simple `RTS` return path.
 Current temporary call ABI:
 
 - Functions are emitted as 6502 subroutines and return with `RTS`.
-- Function parameters are stored in static byte slots named `function_param`.
+- Function parameters are stored in static slots named `function_param`; byte-sized params use `.byte` slots and word-sized params use `.word` slots.
 - `u8`, `i8`, and `bool` return values are returned in `A`.
-- Callers evaluate argument expressions into compiler-owned scratch bytes named `zig64_call_arg_N`, then copy those bytes into the callee's static parameter slots before `JSR`. Nested calls use deeper scratch slots while the outer call's pending argument values remain intact.
+- `u16`, `i16`, and `usize` return values are returned as low byte in `A` and high byte in `X`.
+- Callers evaluate argument expressions into compiler-owned scratch words named `zig64_call_arg_N`, then copy the needed low byte or full word into the callee's static parameter slots before `JSR`. Nested calls use deeper scratch slots while the outer call's pending argument values remain intact.
 - Locals are static slots named `function_local`.
-- `u16`, `i16`, and `usize` locals are reserved as `.word` slots and currently support constant initialization.
+- `u16`, `i16`, and `usize` locals are reserved as `.word` slots and support the current simple expression grammar for initialization, assignment, `+=`, `-=`, `+`, and `-`.
 - Struct-like locals are lowered to static byte fields named `function_value_field`.
-- Subtraction currently uses a compiler-owned static scratch byte `zig64_math_tmp`.
+- Addition/subtraction currently uses a compiler-owned static scratch word `zig64_math_tmp`; byte math uses the low byte.
 - Hex screen output currently uses a compiler-owned static scratch byte `zig64_hex_tmp`.
 - Console output uses static cursor bytes `zig64_console_x` and `zig64_console_y`, a temporary character byte, and zero-page pointer `$fb/$fc` while writing to screen/color RAM.
 - Module-scope string constants are emitted as fixed-length PETSCII byte tables. Console and KERNAL string helpers pass length in `A` and read bytes through zero-page pointer `$fd/$fe`.

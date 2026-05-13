@@ -13,14 +13,14 @@ Current accepted subset:
 - explicit byte string contexts with `c64.string.petscii("text")` and `c64.string.ascii("text")`
 - PETSCII control byte constants such as `c64.petscii.clear`, `home`, `return`, `reverse_on`, and color controls
 - `fn name(params...) ReturnType` and `export fn main() void`
-- function calls with positional `u8`/`bool` arguments, including nested call expressions in argument lists
-- return values for `u8` and `bool` functions
+- function calls with positional scalar arguments, including nested call expressions in argument lists
+- return values for `u8`, `bool`, `u16`, `i16`, and `usize` functions
 - `var name: u8 = expression;`
 - `var name: bool = expression;`
 - `var name: i8 = integer;`
-- `var name: u16 = integer;`
-- `var name: i16 = integer;`
-- `var name: usize = integer;`
+- `var name: u16 = expression;`
+- `var name: i16 = expression;`
+- `var name: usize = expression;`
 - fixed-capacity mutable strings with `var name = c64.string.buffer(capacity);`
 - small struct-like records through `const Name = struct { field: u8, ... };` and `var value = Name{ .field = ... };`
 - `name += expression;`
@@ -54,7 +54,7 @@ Current accepted subset:
 - `c64.time.sleepFrames(frames);`
 - test-only host emulation hooks through `const test6502 = @import("test6502");`
 
-Supported scalar values are currently `bool`, `u8`, `i8`, and constant-backed `u16`/`i16`/`usize` storage. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
+Supported scalar values are currently `bool`, `u8`, `i8`, `u16`, `i16`, and `usize`. Word-sized values use the same simple expression grammar as byte values for initialization, assignment, `+=`, `-=`, `+`, `-`, params, returns, and `test6502.expectEqualU16`. Zig64 structs are lowered as fixed byte fields, not heap objects or Zig runtime values. Hex screen output is a debug/verification-oriented micro-library helper so examples can prove their values visibly in VICE.
 
 `c64.console.print` is the first stream-style output path. It follows Zig's formatter shape: the first argument is a comptime string literal and format arguments live in an anonymous tuple literal such as `.{value}` or `.{ a, b }`. It keeps an internal cursor, handles `\n`, wraps at column 40, and scrolls when the cursor advances past the bottom row. Current formatting intentionally supports only the subset needed by early examples: literal strings, `{s}` for compile-time string literal arguments, `{x}` for byte expressions, and `{x16}` for word values.
 
