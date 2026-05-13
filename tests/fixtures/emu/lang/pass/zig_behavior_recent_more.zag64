@@ -56,6 +56,8 @@ fn nestedMulWord(a: u16, b: u16, c: u16) u16 {
 const byte_table = [_]u8{ 2, 4, 8, 16 };
 const word_table = [_]u16{ 257, 514, 1028 };
 const flag_table = [_]bool{ true, false, true, true };
+const mask_table = [_]u8{ 1, 3, 7, 15 };
+const greeting = "for array ok";
 
 fn indexedByte(index: u8) u8 {
     return byte_table[index] | 1;
@@ -67,6 +69,48 @@ fn indexedWord(index: u8) u16 {
 
 fn chooseIndexed(ok: bool, index: u8) u8 {
     return if (ok and flag_table[index]) byte_table[index] else 0;
+}
+
+fn mutateThroughIndex() u8 {
+    var values: [4]u8 = .{ 1, 2, 3, 4 };
+    for (values, 0..) |mut_item, mut_index| {
+        values[mut_index] = (mut_item + mut_index) * 2;
+    }
+    return values[0] + values[1] + values[2] + values[3];
+}
+
+fn nestedForBlockValue() u16 {
+    return outer: {
+        var total: u16 = 0;
+        for (0..word_table.len) |word_loop_index| {
+            for (mask_table, 0..) |mask_value, mask_index| {
+                if (mask_index == word_loop_index) {
+                    total += (word_table[word_loop_index] & 511) + mask_value;
+                    continue;
+                }
+                if (mask_index == 3) {
+                    break;
+                }
+            }
+        }
+        break :outer total;
+    };
+}
+
+fn ignoredArraySideEffect() u8 {
+    test6502.hit(5);
+    return mask_table[3];
+}
+
+fn forWithDiscardedCaptures() u8 {
+    var count: u8 = 0;
+    for (byte_table) |_| {
+        count += 1;
+    }
+    for (byte_table, 0..) |_, discard_index| {
+        count += discard_index;
+    }
+    return count;
 }
 
 export fn main() void {
@@ -156,5 +200,13 @@ export fn main() void {
     test6502.expectEqualU16(22, 4, byte_table.len);
     test6502.expectEqualU8(23, 8, chooseIndexed(true, 2));
     test6502.expectEqualU8(24, 0, chooseIndexed(true, 1));
+    test6502.expectEqualU8(25, 32, mutateThroughIndex());
+    test6502.expectEqualU16(26, 274, nestedForBlockValue());
+    _ = ignoredArraySideEffect();
+    test6502.expectHitCount(5, 1);
+    test6502.expectEqualU8(27, 10, forWithDiscardedCaptures());
+    test6502.expectString(28, greeting, "for array ok");
+    test6502.expectEqualU8(29, 15, mask_table[(byte_table.len - 1)]);
+    test6502.expectEqualU16(30, 514, word_table[mask_table[0]]);
     test6502.pass();
 }
