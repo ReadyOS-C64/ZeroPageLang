@@ -41,3 +41,4 @@
 - Captured inline assembler design, constraints, diagnostics, and testing contract in `docs/inline-assembler.md`.
 - Extended inline asm with `@name` operands for byte-sized params and locals (`u8`, `i8`, `bool`). Codegen rewrites these to the generated static slot labels after validating scope and type.
 - Added `c64.time.sleepFrames(frames)`, implemented by watching VIC-II raster register `$d012`, and `examples/small/10_console_scroll_human.zig64` for human-paced scrolling. Launched interactively in VICE as process 82775.
+- Clarified README and `third_party/zig-parser/README.md`: the vendored `std-zig/` tree is a byte-for-byte Zig 0.16.0 `lib/std/zig` reference copy, not compiled by the active build, while `zig64c` uses the host Zig `std.zig.Ast.parse` front door before Zig64 lowering and 64tass codegen.
