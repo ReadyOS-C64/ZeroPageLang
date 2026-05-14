@@ -84,6 +84,17 @@ Consequences:
 - Keep top-level scalar constants and local string/struct constants rejected until the compiler has a real semantic model for them.
 - Keep inline asm conservative: `@name` operands should refer to mutable byte locals or params until the asm layer can distinguish read-only operands from write targets.
 
+## Layout Comptime Is ABI Introspection
+
+Zag64 `@sizeOf`, `@alignOf`, and `@offsetOf` are host-known layout facts over the current static 6502 ABI, not general comptime execution. They should disappear into immediate scalar values and must not become a back door for arbitrary constant evaluation.
+
+Keep the boundary crisp:
+
+- `@sizeOf(T)` returns flattened storage bytes for supported Zag64 types.
+- `@offsetOf(T, "field.path")` follows flattened struct field paths and reports byte offsets from the aggregate anchor.
+- `@alignOf(T)` is currently `1` because the ABI is byte-aligned.
+- Array lengths can use literal/layout arithmetic, but runtime values, local constants, type reflection, `@TypeOf`, and `comptime {}` stay rejected until a real semantic/comptime model exists.
+
 ## Scalar If Expressions Need Explicit Branch Rules
 
 Expression-valued `if` is Zig-shaped and useful immediately after local `const`/inference, but Zag64 does not yet have Zig's peer type resolution or comptime model. Keep v1 scalar-only and make branch compatibility explicit:
@@ -210,6 +221,8 @@ Consequences:
 - Const composite locals make all flattened fields immutable. That is source-level immutability over static slots, not a full Zig comptime constant model.
 - When adding composite tests, include both direct field paths and nested indexed field paths such as `game.board.cells[i]`, because that is where parser flattening, type lookup, storage labels, and array lowering all meet.
 - Include word-sized nested fields in composite tests. A field path such as `board.row.weight` still needs the normal `A`/`X` word convention; otherwise low-byte-only field loading can hide until a host-emulated `expectEqualU16` checks the actual machine result.
+- Fixed arrays of structs are array-of-records storage, not parallel field arrays. `items[i].field` must lower as `base + i * @sizeOf(Item) + @offsetOf(Item, "field")`; flattening it to `items_field[i]` would silently change layout and would make later interop/layout builtins lie.
+- Keep struct-array payload captures conservative until scoped aggregate payload storage is designed. `for (items, 0..) |_, i| { items[i].field ... }` is the v1 idiom; `for (items) |item|` would imply a read-only struct copy payload and a new static-slot naming story.
 
 ## Optionals Use Explicit Presence Storage
 

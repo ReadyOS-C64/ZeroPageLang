@@ -109,15 +109,16 @@ The supported subset currently includes:
 - `export fn main() void`, ordinary functions, scalar params, scalar returns, and local module imports.
 - `bool`, `u8`, `i8`, `u16`, `i16`, and `usize` scalar storage.
 - `var`, immutable local `const`, and limited inferred scalar locals.
-- Fixed scalar/enum arrays, `enum(u8)`, flattened nested structs, exact-type struct copies/params/returns, and nonvolatile `*Struct` in-place field mutation.
+- Fixed scalar/enum arrays, fixed arrays of supported structs, `enum(u8)`, flattened nested structs, exact-type struct copies/params/returns, and nonvolatile `*Struct` in-place field mutation.
 - Scalar, enum, many-item, and volatile pointer forms for the supported storage model, including typed `@ptrFromInt`, `@intFromPtr`, and limited exact-pointer `@as`.
+- Narrow layout comptime through `@sizeOf`, `@alignOf`, `@offsetOf`, and literal/layout arithmetic in array lengths.
 - Module-scope string constants, compile-time string concat, fixed-capacity mutable strings, and inline-asm string operands.
 - `if`/`else if`/`else`, `while`, fixed-array/range `for`, scalar `switch`, `break`, `continue`, scalar `if`/`switch` expressions, limited scalar block expressions, and scalar discard statements.
 - Byte/word arithmetic, unsigned multiplication, unsigned bitwise and shifts, scalar comparisons, short-circuit `and`/`or`, and `!`.
 - The built-in `c64` micro-library for border color, screen output, console printing, KERNAL string calls, keyboard PETSCII input, simple string buffers, and timing waits.
 - Test-only `@import("test6502")` hooks for host-emulated PRG assertions.
 
-Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `defer`, slices, heap allocation, by-value arrays, arrays of structs, pointer casts/arithmetic/comparison, volatile or many-item struct pointers, raw integer-to-struct pointers, `u32`, division/remainder, signed ordered/bitwise/multiply semantics, full comptime/reflection, and Zig's full inline assembly model.
+Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `defer`, slices, heap allocation, by-value arrays, arrays of strings/unions/nested arrays, pointer casts/arithmetic/comparison, volatile or many-item struct pointers, raw integer-to-struct pointers, `u32`, division/remainder, signed ordered/bitwise/multiply semantics, full comptime/reflection, and Zig's full inline assembly model.
 
 ## Build Chain
 

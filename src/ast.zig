@@ -254,6 +254,7 @@ pub const Stmt = union(enum) {
     array_bit_xor_assign: ArrayAssign,
     array_shl_assign: ArrayAssign,
     array_shr_assign: ArrayAssign,
+    array_field_assign: ArrayFieldAssign,
     while_stmt: WhileStmt,
     for_stmt: ForStmt,
     switch_stmt: SwitchStmt,
@@ -424,6 +425,15 @@ pub const ArrayAssign = struct {
     name_owned: bool = false,
 };
 
+pub const ArrayFieldAssign = struct {
+    name: []const u8,
+    index: Expr,
+    field_path: []const u8,
+    value: Expr,
+    name_owned: bool = false,
+    field_owned: bool = false,
+};
+
 pub const DerefAssign = struct {
     target: Expr,
     value: Expr,
@@ -531,6 +541,9 @@ pub const Expr = union(enum) {
     deref: *Expr,
     ptr_from_int: *Expr,
     int_from_ptr: *Expr,
+    size_of: Type,
+    align_of: Type,
+    offset_of: OffsetOf,
     as_cast: AsCast,
     c64_read_petscii,
     c64_wait_petscii,
@@ -540,6 +553,7 @@ pub const Expr = union(enum) {
     call: CallExpr,
     array_literal: ArrayLiteral,
     array_index: ArrayIndex,
+    array_field_index: ArrayFieldIndex,
     struct_literal: StructLiteral,
 };
 
@@ -571,6 +585,14 @@ pub const ArrayIndex = struct {
     index: *Expr,
 };
 
+pub const ArrayFieldIndex = struct {
+    name: []const u8,
+    name_owned: bool = false,
+    index: *Expr,
+    field_path: []const u8,
+    field_owned: bool = false,
+};
+
 pub const AddressOf = struct {
     name: []const u8,
     name_owned: bool = false,
@@ -580,6 +602,11 @@ pub const AddressOf = struct {
 pub const AsCast = struct {
     ty: Type,
     expr: *Expr,
+};
+
+pub const OffsetOf = struct {
+    ty: Type,
+    field_path: []const u8,
 };
 
 pub const StructLiteral = struct {
@@ -707,6 +734,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         .array_bit_xor_assign => |assign| freeArrayAssign(allocator, assign),
         .array_shl_assign => |assign| freeArrayAssign(allocator, assign),
         .array_shr_assign => |assign| freeArrayAssign(allocator, assign),
+        .array_field_assign => |assign| freeArrayFieldAssign(allocator, assign),
         .string_assign => |assign| assign.expr.deinit(allocator),
         .struct_var => |struct_var| {
             for (struct_var.fields) |field| freeExpr(allocator, field.value);
@@ -767,6 +795,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, child.*);
             allocator.destroy(child);
         },
+        .size_of, .align_of, .offset_of => {},
         .address_of => |address| if (address.name_owned) allocator.free(address.name),
         .as_cast => |as_cast| {
             freeExpr(allocator, as_cast.expr.*);
@@ -803,6 +832,12 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             allocator.destroy(index.index);
             if (index.name_owned) allocator.free(index.name);
         },
+        .array_field_index => |index| {
+            freeExpr(allocator, index.index.*);
+            allocator.destroy(index.index);
+            if (index.name_owned) allocator.free(index.name);
+            if (index.field_owned) allocator.free(index.field_path);
+        },
         .c64_read_petscii, .c64_wait_petscii => {},
     }
 }
@@ -818,6 +853,13 @@ fn freeArrayAssign(allocator: std.mem.Allocator, assign: ArrayAssign) void {
     freeExpr(allocator, assign.index);
     freeExpr(allocator, assign.value);
     if (assign.name_owned) allocator.free(assign.name);
+}
+
+fn freeArrayFieldAssign(allocator: std.mem.Allocator, assign: ArrayFieldAssign) void {
+    freeExpr(allocator, assign.index);
+    freeExpr(allocator, assign.value);
+    if (assign.name_owned) allocator.free(assign.name);
+    if (assign.field_owned) allocator.free(assign.field_path);
 }
 
 fn freeNamedValueAssign(allocator: std.mem.Allocator, assign: anytype) void {

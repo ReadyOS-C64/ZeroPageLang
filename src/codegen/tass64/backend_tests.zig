@@ -192,6 +192,33 @@ test "emits limited scalar as casts" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
 }
 
+test "emits layout comptime builtins as immediate values" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Header = struct { tag: u8, word: u16, cell: Cell, ok: bool };
+        \\const Nested = struct { a: u8, header: Header, tail: u16 };
+        \\const Event = union(enum) { none, key: u8, word: u16 };
+        \\export fn main() void {
+        \\    var bytes: [@sizeOf(Header) + @alignOf(Header)]u8 = .{ 0, 1, 2, 3, 4, 5 };
+        \\    test6502.expectEqualU16(1, 5, @sizeOf(Header));
+        \\    test6502.expectEqualU16(2, 3, @sizeOf(Event));
+        \\    test6502.expectEqualU16(3, 4, @offsetOf(Header, "ok"));
+        \\    test6502.expectEqualU16(4, 2, @offsetOf(Nested, "header.word"));
+        \\    test6502.expectEqualU8(5, 5, bytes[5]);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_bytes:\n    .byte 0,0,0,0,0,0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    ldx #$00\n    lda #$05") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    ldx #$00\n    lda #$03") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    ldx #$00\n    lda #$04") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    ldx #$00\n    lda #$02") != null);
+}
+
 test "emits functions with params returns bools and struct fields" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");
@@ -256,6 +283,33 @@ test "emits enum tags and flattened nested composite storage" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_chosen:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1") != null);
+}
+
+test "emits fixed arrays of struct field loads and stores" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Point = struct { x: u8, y: u8 };
+        \\const WordPoint = struct { x: u16, y: u16 };
+        \\const points_const = [_]Point{ Point{ .x = 1, .y = 2 }, Point{ .x = 3, .y = 4 } };
+        \\export fn main() void {
+        \\    var points: [2]Point = .{ Point{ .x = 5, .y = 6 }, Point{ .x = 7, .y = 8 } };
+        \\    var words: [2]WordPoint = .{ WordPoint{ .x = 256, .y = 511 }, WordPoint{ .x = 1024, .y = 2048 } };
+        \\    var idx: u8 = 1;
+        \\    points[idx].x = points_const[0].y;
+        \\    words[idx].y = words[0].x + 1;
+        \\    test6502.expectEqualU8(1, 2, points[1].x);
+        \\    test6502.expectEqualU16(2, 257, words[1].y);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_points_const:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_points:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_words:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_mul16") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
 }
 
 test "emits limited struct value copies params and returns" {

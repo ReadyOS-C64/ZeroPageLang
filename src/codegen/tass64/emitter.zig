@@ -77,6 +77,17 @@ const StructPathInfo = struct {
     offset: u16,
 };
 
+const ArrayFieldRef = struct {
+    array_ref: ArrayRef,
+    field_ty: ast.Type,
+    field_offset: u16,
+    elem_size: u16,
+
+    fn deinit(self: ArrayFieldRef, allocator: std.mem.Allocator) void {
+        self.array_ref.deinit(allocator);
+    }
+};
+
 const PointerStructPath = struct {
     pointer_label: []const u8,
     pointer_label_owned: bool = false,
@@ -319,6 +330,7 @@ const Emitter = struct {
             .array_bit_xor_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_xor),
             .array_shl_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shl),
             .array_shr_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shr),
+            .array_field_assign => |assign| try self.emitArrayFieldAssign(function_name, assign),
             .while_stmt => |while_stmt| {
                 const id = self.nextControlLabel();
                 try w.print("while_{d}_top:\n", .{id});
@@ -711,6 +723,10 @@ const Emitter = struct {
                 .array_bit_xor_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
                 .array_shl_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
                 .array_shr_assign => |assign| if (try self.findBindingInArrayAssign(function_name, assign, name)) |binding| return binding,
+                .array_field_assign => |assign| {
+                    if (try self.findBindingInExpr(function_name, assign.index, name)) |binding| return binding;
+                    if (try self.findBindingInExpr(function_name, assign.value, name)) |binding| return binding;
+                },
                 .discard => |expr| if (try self.findBindingInExpr(function_name, expr, name)) |binding| return binding,
                 .while_stmt => |while_stmt| {
                     if (try self.findBindingInExpr(function_name, while_stmt.condition, name)) |binding| return binding;
@@ -796,12 +812,55 @@ const Emitter = struct {
         return switch (ty) {
             .void => 0,
             .u16, .i16, .usize, .pointer => 2,
-            .array => |array_ty| arrayStorageBytes(array_ty),
+            .array => |array_ty| try self.arrayStorageBytesForOffset(array_ty),
+            .optional => |optional| if (optional.child == .pointer)
+                2
+            else
+                1 + try self.optionalPayloadBytesForOffset(optional.child),
             .custom => |custom| if (self.program.findStruct(custom) != null)
                 try self.structStorageBytesForOffset(custom)
+            else if (self.program.findUnion(custom) != null)
+                try self.unionStorageBytes(custom)
+            else if (self.program.findEnum(custom) != null)
+                1
             else
-                1,
+                error.UnsupportedStruct,
             else => 1,
+        };
+    }
+
+    fn optionalPayloadBytesForOffset(self: *Emitter, child: ast.OptionalChildType) anyerror!u16 {
+        return switch (child) {
+            .scalar => |scalar| switch (scalar) {
+                .u16, .i16, .usize => 2,
+                else => 1,
+            },
+            .pointer => 2,
+            .custom => |custom| if (self.program.findEnum(custom) != null)
+                1
+            else
+                error.UnsupportedOptional,
+        };
+    }
+
+    fn arrayStorageBytesForOffset(self: *Emitter, ty: ast.ArrayType) anyerror!u16 {
+        const elem_size = try self.arrayElemStorageBytesForOffset(ty.elem);
+        const total = @as(u32, ty.len) * @as(u32, elem_size);
+        return std.math.cast(u16, total) orelse error.Overflow;
+    }
+
+    fn arrayElemStorageBytesForOffset(self: *Emitter, elem: ast.ArrayElemType) anyerror!u16 {
+        return switch (elem) {
+            .scalar => |scalar| switch (scalar) {
+                .u16, .i16, .usize => 2,
+                else => 1,
+            },
+            .custom => |custom| if (self.program.findEnum(custom) != null)
+                1
+            else if (self.program.findStruct(custom) != null)
+                try self.structStorageBytesForOffset(custom)
+            else
+                error.UnsupportedArrayType,
         };
     }
 
@@ -810,6 +869,41 @@ const Emitter = struct {
         var total: u16 = 0;
         for (decl.fields) |field| total += try self.typeStorageBytesForOffset(field.ty);
         return total;
+    }
+
+    fn offsetOf(self: *Emitter, ty: ast.Type, field_path: []const u8) anyerror!u16 {
+        if (ty != .custom or self.program.findStruct(ty.custom) == null) return error.UnsupportedStruct;
+        return try self.offsetOfStruct(ty.custom, field_path);
+    }
+
+    fn offsetOfStruct(self: *Emitter, struct_name: []const u8, field_path: []const u8) anyerror!u16 {
+        const decl = self.program.findStruct(struct_name) orelse return error.UnsupportedStruct;
+        const dot = std.mem.indexOfScalar(u8, field_path, '.');
+        const head = if (dot) |idx| field_path[0..idx] else field_path;
+        if (head.len == 0) return error.UnknownField;
+        const tail = if (dot) |idx| field_path[idx + 1 ..] else "";
+        var offset: u16 = 0;
+        for (decl.fields) |field| {
+            if (std.mem.eql(u8, field.name, head)) {
+                if (tail.len == 0) return offset;
+                if (field.ty != .custom or self.program.findStruct(field.ty.custom) == null) return error.UnknownField;
+                return offset + try self.offsetOfStruct(field.ty.custom, tail);
+            }
+            offset += try self.typeStorageBytesForOffset(field.ty);
+        }
+        return error.UnknownField;
+    }
+
+    fn layoutComptimeValue(self: *Emitter, expr: ast.Expr) anyerror!u16 {
+        return switch (expr) {
+            .size_of => |ty| try self.typeStorageBytesForOffset(ty),
+            .align_of => |ty| blk: {
+                _ = try self.typeStorageBytesForOffset(ty);
+                break :blk 1;
+            },
+            .offset_of => |offset| try self.offsetOf(offset.ty, offset.field_path),
+            else => unreachable,
+        };
     }
 
     fn resolveStructPathInfo(self: *Emitter, struct_name: []const u8, suffix: []const u8) anyerror!?StructPathInfo {
@@ -886,7 +980,7 @@ const Emitter = struct {
             },
             .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.findBindingInExpr(function_name, child.*, name),
             .as_cast => |as_cast| try self.findBindingInExpr(function_name, as_cast.expr.*, name),
-            .address_of => null,
+            .address_of, .size_of, .align_of, .offset_of => null,
             .if_expr => |if_expr| blk: {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
                 if (if_expr.payload_name) |payload_name| {
@@ -933,6 +1027,7 @@ const Emitter = struct {
                 break :blk null;
             },
             .array_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
+            .array_field_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii => null,
         };
     }
@@ -1543,6 +1638,18 @@ const Emitter = struct {
         try self.emitStoreArrayElement(function_name, array_ref, assign.index, assign.value);
     }
 
+    fn emitArrayFieldAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayFieldAssign) !void {
+        const field_ref = try self.resolveArrayFieldRef(function_name, assign.name, assign.field_path);
+        defer field_ref.deinit(self.allocator);
+        if (!field_ref.array_ref.mutable) return error.ImmutableLocalMutation;
+        if (isWordType(field_ref.field_ty)) {
+            try self.emitExprToAXExpected(function_name, assign.value, field_ref.field_ty);
+        } else {
+            try self.emitExprToAExpected(function_name, assign.value, field_ref.field_ty);
+        }
+        try self.emitStoreArrayFieldFromResult(function_name, field_ref, assign.index);
+    }
+
     fn emitDerefAssign(self: *Emitter, function_name: []const u8, assign: ast.DerefAssign) !void {
         const ptr_expr = switch (assign.target) {
             .deref => |child| child.*,
@@ -1871,6 +1978,18 @@ const Emitter = struct {
         try self.emitArrayIndexToAX(function_name, array_ref, index.index.*);
     }
 
+    fn emitArrayFieldIndexToAOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayFieldIndex) !void {
+        const field_ref = try self.resolveArrayFieldRef(function_name, index.name, index.field_path);
+        defer field_ref.deinit(self.allocator);
+        try self.emitArrayFieldIndexToA(function_name, field_ref, index.index.*);
+    }
+
+    fn emitArrayFieldIndexToAXOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayFieldIndex) !void {
+        const field_ref = try self.resolveArrayFieldRef(function_name, index.name, index.field_path);
+        defer field_ref.deinit(self.allocator);
+        try self.emitArrayFieldIndexToAX(function_name, field_ref, index.index.*);
+    }
+
     fn emitArrayIndexToA(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr) !void {
         try self.validateArrayIndexLiteral(array_ref.ty, index);
         const offset = arrayOffsetLiteral(array_ref.ty, index);
@@ -1899,6 +2018,83 @@ const Emitter = struct {
         try self.out.writer.print("    asl\n    tay\n    lda {s},y\n    pha\n    iny\n    lda {s},y\n    tax\n    pla\n", .{ array_ref.label, array_ref.label });
     }
 
+    fn arrayFieldOffsetLiteral(self: *Emitter, field_ref: ArrayFieldRef, index: ast.Expr) ?u16 {
+        _ = self;
+        const literal = exprIntLiteral(index) orelse return null;
+        return literal * field_ref.elem_size + field_ref.field_offset;
+    }
+
+    fn emitArrayFieldIndexToA(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
+        try self.validateArrayIndexLiteral(field_ref.array_ref.ty, index);
+        if (self.arrayFieldOffsetLiteral(field_ref, index)) |literal_offset| {
+            try self.out.writer.print("    lda {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset });
+            return;
+        }
+        try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+    }
+
+    fn emitArrayFieldIndexToAX(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
+        if (!isWordType(field_ref.field_ty)) {
+            try self.emitArrayFieldIndexToA(function_name, field_ref, index);
+            try self.out.writer.writeAll("    ldx #0\n");
+            return;
+        }
+        try self.validateArrayIndexLiteral(field_ref.array_ref.ty, index);
+        if (self.arrayFieldOffsetLiteral(field_ref, index)) |literal_offset| {
+            try self.out.writer.print("    ldx {s}+{d}\n    lda {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset + 1, field_ref.array_ref.label, literal_offset });
+            return;
+        }
+        try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+    }
+
+    fn emitArrayFieldAddressToTmp(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
+        self.uses_pointer = true;
+        if (field_ref.elem_size == 1) {
+            try self.emitExprToAX(function_name, index);
+        } else if (field_ref.elem_size == 2) {
+            try self.emitExprToAX(function_name, index);
+            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+        } else {
+            self.uses_multiply = true;
+            try self.emitExprToAX(function_name, index);
+            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(field_ref.elem_size))});
+            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+        }
+        try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        try self.out.writer.print(
+            "    lda #<{s}\n    clc\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n    lda #>{s}\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+            .{ field_ref.array_ref.label, field_ref.array_ref.label },
+        );
+        try self.emitAddConstantToPtrTmp(field_ref.field_offset);
+    }
+
+    fn emitStoreArrayFieldFromResult(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
+        try self.validateArrayIndexLiteral(field_ref.array_ref.ty, index);
+        if (isWordType(field_ref.field_ty)) {
+            self.uses_math_tmp = true;
+            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+        } else {
+            try self.out.writer.writeAll("    pha\n");
+        }
+        if (self.arrayFieldOffsetLiteral(field_ref, index)) |literal_offset| {
+            if (isWordType(field_ref.field_ty)) {
+                try self.out.writer.print("    lda zag64_math_tmp\n    sta {s}+{d}\n    lda zag64_math_tmp+1\n    sta {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset, field_ref.array_ref.label, literal_offset + 1 });
+            } else {
+                try self.out.writer.print("    pla\n    sta {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset });
+            }
+            return;
+        }
+        try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
+        if (isWordType(field_ref.field_ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+        } else {
+            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+        }
+    }
+
     fn emitStoreArrayElementImmediate(self: *Emitter, function_name: []const u8, name: []const u8, array_ty: ast.ArrayType, index: u16, value: ast.Expr) !void {
         const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, name });
         defer self.allocator.free(label);
@@ -1909,12 +2105,78 @@ const Emitter = struct {
 
     fn emitStoreArrayElement(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, value: ast.Expr) !void {
         const elem_ty = arrayElemToType(array_ref.ty.elem);
+        if (self.isStructType(elem_ty)) {
+            try self.emitStoreArrayStructElement(function_name, array_ref, index, elem_ty.custom, value);
+            return;
+        }
         if (isWordType(elem_ty)) {
             try self.emitExprToAX(function_name, value);
         } else {
             try self.emitExprToAExpected(function_name, value, elem_ty);
         }
         try self.emitStoreArrayElementFromResult(function_name, array_ref, index, elem_ty);
+    }
+
+    fn emitStoreArrayStructElement(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, type_name: []const u8, value: ast.Expr) !void {
+        const literal_index = exprIntLiteral(index) orelse return error.UnsupportedArrayIndex;
+        if (literal_index >= array_ref.ty.len) return error.UnsupportedArrayIndex;
+        const literal = switch (value) {
+            .struct_literal => |literal| literal,
+            else => return error.UnsupportedStruct,
+        };
+        if (!std.mem.eql(u8, literal.type_name, type_name)) return error.UnsupportedStruct;
+        const elem_size = try self.arrayElemStorageBytesForOffset(array_ref.ty.elem);
+        try self.emitStructLiteralToArrayElement(function_name, array_ref.label, type_name, literal.fields, literal_index * elem_size);
+    }
+
+    fn emitStructLiteralToArrayElement(self: *Emitter, function_name: []const u8, label: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit, base_offset: u16) anyerror!void {
+        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+        var offset = base_offset;
+        for (decl.fields) |field_decl| {
+            const init = findStructFieldInit(fields, field_decl.name) orelse return error.UnsupportedStruct;
+            try self.emitExprToArrayElementField(function_name, label, field_decl.ty, init.value, offset);
+            offset += try self.typeStorageBytesForOffset(field_decl.ty);
+        }
+        for (fields) |init| {
+            if (findStructFieldDecl(decl, init.name) == null) return error.UnsupportedStruct;
+        }
+    }
+
+    fn emitExprToArrayElementField(self: *Emitter, function_name: []const u8, label: []const u8, ty: ast.Type, value: ast.Expr, offset: u16) anyerror!void {
+        switch (ty) {
+            .array => |array_ty| {
+                const literal = switch (value) {
+                    .array_literal => |literal| literal,
+                    else => return error.UnsupportedArrayLiteral,
+                };
+                try self.validateArrayLiteral(function_name, array_ty, literal);
+                const elem_size = try self.arrayElemStorageBytesForOffset(array_ty.elem);
+                for (literal.values, 0..) |elem_value, elem_index| {
+                    try self.emitExprToArrayElementField(function_name, label, arrayElemToType(array_ty.elem), elem_value, offset + @as(u16, @intCast(elem_index)) * elem_size);
+                }
+            },
+            .custom => |custom| {
+                if (self.program.findStruct(custom) != null) {
+                    const literal = switch (value) {
+                        .struct_literal => |literal| literal,
+                        else => return error.UnsupportedStruct,
+                    };
+                    if (!std.mem.eql(u8, literal.type_name, custom)) return error.UnsupportedStruct;
+                    try self.emitStructLiteralToArrayElement(function_name, label, custom, literal.fields, offset);
+                } else {
+                    try self.emitExprToAExpected(function_name, value, ty);
+                    try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
+                }
+            },
+            .u16, .i16, .usize => {
+                try self.emitExprToAXExpected(function_name, value, ty);
+                try self.out.writer.print("    sta {s}+{d}\n    stx {s}+{d}\n", .{ label, offset, label, offset + 1 });
+            },
+            else => {
+                try self.emitExprToAExpected(function_name, value, ty);
+                try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
+            },
+        }
     }
 
     fn emitStoreArrayElementFromResult(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, elem_ty: ast.Type) !void {
@@ -1954,6 +2216,23 @@ const Emitter = struct {
             return .{ .ty = constant.ty, .mutable = false, .label = label, .label_owned = true };
         }
         return error.UnknownVariable;
+    }
+
+    fn resolveArrayFieldRef(self: *Emitter, function_name: []const u8, name: []const u8, field_path: []const u8) !ArrayFieldRef {
+        const array_ref = try self.resolveArray(function_name, name);
+        errdefer array_ref.deinit(self.allocator);
+        const struct_name = switch (array_ref.ty.elem) {
+            .custom => |custom| if (self.program.findStruct(custom) != null) custom else return error.UnsupportedStruct,
+            else => return error.UnsupportedStruct,
+        };
+        const info = (try self.resolveStructPathInfo(struct_name, field_path)) orelse return error.UnknownField;
+        if (isArrayType(info.ty) or self.isStructType(info.ty)) return error.UnsupportedStruct;
+        return .{
+            .array_ref = array_ref,
+            .field_ty = info.ty,
+            .field_offset = info.offset,
+            .elem_size = try self.arrayElemStorageBytesForOffset(array_ref.ty.elem),
+        };
     }
 
     fn resolveAddressTarget(self: *Emitter, function_name: []const u8, address: ast.AddressOf) !AddressTarget {
@@ -2063,6 +2342,9 @@ const Emitter = struct {
             .ptr_from_int => |child| .{ .ptr_from_int = try self.cloneExprPtr(child.*) },
             .int_from_ptr => |child| .{ .int_from_ptr = try self.cloneExprPtr(child.*) },
             .as_cast => |as_cast| .{ .as_cast = .{ .ty = as_cast.ty, .expr = try self.cloneExprPtr(as_cast.expr.*) } },
+            .size_of => |ty| .{ .size_of = ty },
+            .align_of => |ty| .{ .align_of = ty },
+            .offset_of => |offset| .{ .offset_of = offset },
             .address_of => |address| .{ .address_of = .{
                 .name = if (address.name_owned) try self.allocator.dupe(u8, address.name) else address.name,
                 .name_owned = address.name_owned,
@@ -2090,6 +2372,13 @@ const Emitter = struct {
                 .name = if (index.name_owned) try self.allocator.dupe(u8, index.name) else index.name,
                 .name_owned = index.name_owned,
                 .index = try self.cloneExprPtr(index.index.*),
+            } },
+            .array_field_index => |index| .{ .array_field_index = .{
+                .name = if (index.name_owned) try self.allocator.dupe(u8, index.name) else index.name,
+                .name_owned = index.name_owned,
+                .index = try self.cloneExprPtr(index.index.*),
+                .field_path = if (index.field_owned) try self.allocator.dupe(u8, index.field_path) else index.field_path,
+                .field_owned = index.field_owned,
             } },
         };
     }
@@ -2157,6 +2446,10 @@ const Emitter = struct {
             .bit_not => |child| try self.emitBitNotToAX(function_name, child),
             .c64_read_petscii => try self.emitKeyboardReadPetscii(),
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
+            .size_of, .align_of, .offset_of => {
+                const value = try self.layoutComptimeValue(expr);
+                try w.print("    lda #${x:0>2}\n", .{@as(u8, @truncate(value))});
+            },
             .deref => |child| try self.emitDerefToA(function_name, child.*),
             .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
             .address_of, .ptr_from_int => return error.UnsupportedPointerCast,
@@ -2173,6 +2466,7 @@ const Emitter = struct {
             .block_expr => |block_expr| try self.emitBlockExprToA(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAOwned(function_name, index),
+            .array_field_index => |index| try self.emitArrayFieldIndexToAOwned(function_name, index),
             .array_literal => return error.UnsupportedArrayByValue,
             .struct_literal => return error.UnsupportedStruct,
         }
@@ -3152,6 +3446,10 @@ const Emitter = struct {
                 try self.emitKeyboardWaitPetscii();
                 try w.writeAll("    ldx #0\n");
             },
+            .size_of, .align_of, .offset_of => {
+                const value = try self.layoutComptimeValue(expr);
+                try w.print("    ldx #${x:0>2}\n    lda #${x:0>2}\n", .{ @as(u8, @truncate(value >> 8)), @as(u8, @truncate(value)) });
+            },
             .address_of => |address| try self.emitAddressOfToAX(function_name, address, try self.exprType(function_name, .{ .address_of = address })),
             .ptr_from_int => return error.UnsupportedPointerCast,
             .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
@@ -3170,6 +3468,7 @@ const Emitter = struct {
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
             .call => |call| try self.emitCall(function_name, call),
             .array_index => |index| try self.emitArrayIndexToAXOwned(function_name, index),
+            .array_field_index => |index| try self.emitArrayFieldIndexToAXOwned(function_name, index),
             .array_literal => return error.UnsupportedArrayByValue,
             .struct_literal => return error.UnsupportedStruct,
         }
@@ -3598,6 +3897,7 @@ const Emitter = struct {
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
+            .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
             .deref => |child| isWideValueType(try self.exprType(function_name, .{ .deref = child })),
@@ -3605,6 +3905,7 @@ const Emitter = struct {
             .switch_expr => |switch_expr| isWideValueType(try self.switchExprType(function_name, switch_expr)),
             .block_expr => |block_expr| isWideValueType(try self.blockExprType(function_name, block_expr)),
             .array_index => |index| isWordType(try self.exprType(function_name, .{ .array_index = index })),
+            .array_field_index => |index| isWordType(try self.exprType(function_name, .{ .array_field_index = index })),
             .array_literal => return error.UnsupportedArrayByValue,
             .struct_literal => return error.UnsupportedStruct,
         };
@@ -3702,6 +4003,10 @@ const Emitter = struct {
 
     fn validateArrayElementValue(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, value: ast.Expr) !void {
         const elem_ty = arrayElemToType(array_ty.elem);
+        if (self.isStructType(elem_ty)) {
+            _ = try self.exprTypeAllowContext(function_name, value, elem_ty);
+            return;
+        }
         if (self.isEnumType(elem_ty)) {
             switch (value) {
                 .value => |v| switch (v) {
@@ -3804,6 +4109,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
+            .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
                 const target = try self.resolveAddressTarget(function_name, address);
                 defer target.deinit(self.allocator);
@@ -3850,6 +4156,12 @@ const Emitter = struct {
                 try self.validateArrayIndexLiteral(array_ref.ty, index.index.*);
                 break :blk arrayElemToType(array_ref.ty.elem);
             },
+            .array_field_index => |index| blk: {
+                const field_ref = try self.resolveArrayFieldRef(function_name, index.name, index.field_path);
+                defer field_ref.deinit(self.allocator);
+                try self.validateArrayIndexLiteral(field_ref.array_ref.ty, index.index.*);
+                break :blk field_ref.field_ty;
+            },
         };
     }
 
@@ -3887,6 +4199,18 @@ const Emitter = struct {
                 if (self.isUnionType(expected_ty)) {
                     if (literal.type_name.len != 0 and !std.mem.eql(u8, expected_ty.custom, literal.type_name)) return error.UnsupportedStruct;
                     try self.validateUnionLiteral(function_name, expected_ty.custom, literal);
+                    return expected_ty;
+                }
+                if (self.isStructType(expected_ty)) {
+                    if (!std.mem.eql(u8, expected_ty.custom, literal.type_name)) return error.UnsupportedStruct;
+                    const decl = self.program.findStruct(expected_ty.custom) orelse return error.UnsupportedStruct;
+                    for (decl.fields) |field_decl| {
+                        const init = findStructFieldInit(literal.fields, field_decl.name) orelse return error.UnsupportedStruct;
+                        _ = try self.exprTypeAllowContext(function_name, init.value, field_decl.ty);
+                    }
+                    for (literal.fields) |init| {
+                        if (findStructFieldDecl(decl, init.name) == null) return error.UnsupportedStruct;
+                    }
                     return expected_ty;
                 }
             },

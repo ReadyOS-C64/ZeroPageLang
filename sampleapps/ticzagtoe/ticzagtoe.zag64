@@ -261,6 +261,18 @@ fn setBorderAsm(color: u8) void {
     }
 }
 
+fn drawAsmBadge() void {
+    var bright: u8 = 7;
+    var shadow: u8 = 1;
+    asm {
+        lda @bright
+        sta $d847
+        sta $d848
+        lda @shadow
+        sta $d849
+    }
+}
+
 fn cellOffset(index: u8) u16 {
     return switch (index) {
         0 => 214,
@@ -396,6 +408,8 @@ fn renderMessage(message: u8) void {
 fn render(board: Board, cursor: u8, mode: Mode, outcome: Outcome, turn: Cell, message: u8) void {
     c64.screen.clear();
     c64.screen.putsAt(2, 1, "TICZAGTOE");
+    c64.screen.putsAt(31, 1, "ASM");
+    drawAsmBadge();
     renderMode(mode);
     c64.screen.putsAt(2, 22, "RETURN ALSO PLAYS");
     drawBoard(board, cursor);

@@ -417,10 +417,13 @@ const Parser = struct {
     index: usize = 0,
     for_id: usize = 0,
     known_unions: std.ArrayList([]const u8) = .empty,
+    parsed_type_decls: ?*std.ArrayList(ast.TypeDecl) = null,
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         defer self.known_unions.deinit(self.allocator);
         var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
+        self.parsed_type_decls = &type_decls;
+        defer self.parsed_type_decls = null;
         var string_constants: std.ArrayList(ast.StringConstant) = .empty;
         var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
         var functions: std.ArrayList(ast.Function) = .empty;
@@ -680,7 +683,7 @@ const Parser = struct {
                     .is_many = true,
                 } };
             }
-            const len = try self.parseU16();
+            const len = try self.parseComptimeU16();
             if (self.eat(.colon)) return error.UnsupportedArrayType;
             try self.expect(.r_bracket);
             const elem = try self.parseArrayElemType();
@@ -894,6 +897,7 @@ const Parser = struct {
         errdefer if (name_owned) self.allocator.free(name);
         const index = try self.parseArrayIndexExpr();
         errdefer ast.freeExpr(self.allocator, index);
+        if (self.peek(.period)) return try self.parseArrayFieldAssign(name, name_owned, index);
         const tag = self.tokens[self.index].tag;
         switch (tag) {
             .equal, .plus_equal, .minus_equal, .star_equal, .ampersand_equal, .pipe_equal, .caret_equal, .angle_left_angle_left_equal, .angle_right_angle_right_equal => self.index += 1,
@@ -915,6 +919,28 @@ const Parser = struct {
             .angle_right_angle_right_equal => .{ .array_shr_assign = assign },
             else => unreachable,
         };
+    }
+
+    fn parseArrayFieldAssign(self: *Parser, name: []const u8, name_owned: bool, index: ast.Expr) ParseError!ast.Stmt {
+        const field_path = try self.parseDottedSuffixName();
+        errdefer self.allocator.free(field_path);
+        const tag = self.tokens[self.index].tag;
+        switch (tag) {
+            .equal => self.index += 1,
+            .plus_equal, .minus_equal, .star_equal, .ampersand_equal, .pipe_equal, .caret_equal, .angle_left_angle_left_equal, .angle_right_angle_right_equal => return error.UnsupportedStruct,
+            else => return error.UnsupportedStatement,
+        }
+        const value = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, value);
+        try self.expect(.semicolon);
+        return .{ .array_field_assign = .{
+            .name = name,
+            .index = index,
+            .field_path = field_path,
+            .value = value,
+            .name_owned = name_owned,
+            .field_owned = true,
+        } };
     }
 
     fn parseDerefAssign(self: *Parser, first: []const u8) ParseError!ast.Stmt {
@@ -953,6 +979,19 @@ const Parser = struct {
             try joined.appendSlice(self.allocator, try self.expectIdent());
         }
         return .{ .name = try joined.toOwnedSlice(self.allocator), .owned = true };
+    }
+
+    fn parseDottedSuffixName(self: *Parser) ParseError![]const u8 {
+        var joined = std.ArrayList(u8).empty;
+        errdefer joined.deinit(self.allocator);
+        var first = true;
+        while (self.eat(.period)) {
+            if (!first) try joined.append(self.allocator, '_');
+            try joined.appendSlice(self.allocator, try self.expectIdent());
+            first = false;
+        }
+        if (first) return error.UnexpectedToken;
+        return try joined.toOwnedSlice(self.allocator);
     }
 
     fn dottedPathAssignOrIndexStart(self: *Parser) bool {
@@ -1768,12 +1807,31 @@ const Parser = struct {
             const path = try self.parseDottedPathName(first);
             const index = try self.allocator.create(ast.Expr);
             index.* = try self.parseArrayIndexExpr();
+            if (self.peek(.period)) {
+                const field_path = try self.parseDottedSuffixName();
+                return .{ .array_field_index = .{
+                    .name = path.name,
+                    .name_owned = true,
+                    .index = index,
+                    .field_path = field_path,
+                    .field_owned = true,
+                } };
+            }
             return .{ .array_index = .{ .name = path.name, .name_owned = true, .index = index } };
         }
         if (self.peek(.identifier) and self.peekNext(.l_bracket)) {
             const name = try self.expectIdent();
             const index = try self.allocator.create(ast.Expr);
             index.* = try self.parseArrayIndexExpr();
+            if (self.peek(.period)) {
+                const field_path = try self.parseDottedSuffixName();
+                return .{ .array_field_index = .{
+                    .name = name,
+                    .index = index,
+                    .field_path = field_path,
+                    .field_owned = true,
+                } };
+            }
             return .{ .array_index = .{ .name = name, .index = index } };
         }
         if (self.peek(.identifier) and (self.peekNext(.l_paren) or (self.peekNext(.period) and self.peekAhead(3, .l_paren)))) {
@@ -1809,6 +1867,23 @@ const Parser = struct {
         try self.expect(.at);
         const name = try self.expectIdent();
         try self.expect(.l_paren);
+        if (std.mem.eql(u8, name, "sizeOf")) {
+            const ty = try self.parseType();
+            try self.expect(.r_paren);
+            return .{ .size_of = ty };
+        }
+        if (std.mem.eql(u8, name, "alignOf")) {
+            const ty = try self.parseType();
+            try self.expect(.r_paren);
+            return .{ .align_of = ty };
+        }
+        if (std.mem.eql(u8, name, "offsetOf")) {
+            const ty = try self.parseType();
+            try self.expect(.comma);
+            const field_path = try self.parseString();
+            try self.expect(.r_paren);
+            return .{ .offset_of = .{ .ty = ty, .field_path = field_path } };
+        }
         if (std.mem.eql(u8, name, "as")) {
             const ty = try self.parseType();
             try self.expect(.comma);
@@ -1977,7 +2052,7 @@ const Parser = struct {
                 _ = try self.expectIdent();
                 inferred_len = true;
             } else {
-                len = try self.parseU16();
+                len = try self.parseComptimeU16();
             }
             if (self.eat(.colon)) return error.UnsupportedArrayType;
             try self.expect(.r_bracket);
@@ -2279,6 +2354,176 @@ const Parser = struct {
         return std.fmt.parseInt(u16, literal, 10);
     }
 
+    fn parseComptimeU16(self: *Parser) ParseError!u16 {
+        const value = try self.parseComptimeAddSub();
+        return std.math.cast(u16, value) orelse error.Overflow;
+    }
+
+    fn parseComptimeAddSub(self: *Parser) ParseError!u32 {
+        var value = try self.parseComptimeMul();
+        while (self.peek(.plus) or self.peek(.minus)) {
+            const tag = self.tokens[self.index].tag;
+            self.index += 1;
+            const rhs = try self.parseComptimeMul();
+            value = switch (tag) {
+                .plus => value + rhs,
+                .minus => if (value >= rhs) value - rhs else return error.Overflow,
+                else => unreachable,
+            };
+            if (value > 65535) return error.Overflow;
+        }
+        return value;
+    }
+
+    fn parseComptimeMul(self: *Parser) ParseError!u32 {
+        var value = try self.parseComptimePrimary();
+        while (self.eat(.star)) {
+            const rhs = try self.parseComptimePrimary();
+            value *= rhs;
+            if (value > 65535) return error.Overflow;
+        }
+        return value;
+    }
+
+    fn parseComptimePrimary(self: *Parser) ParseError!u32 {
+        if (self.eat(.l_paren)) {
+            const value = try self.parseComptimeAddSub();
+            try self.expect(.r_paren);
+            return value;
+        }
+        if (self.peek(.number)) return try self.parseU16();
+        if (self.peek(.at)) return try self.parseLayoutBuiltinValue();
+        return error.UnsupportedArraySize;
+    }
+
+    fn parseLayoutBuiltinValue(self: *Parser) ParseError!u32 {
+        try self.expect(.at);
+        const name = try self.expectIdent();
+        try self.expect(.l_paren);
+        if (std.mem.eql(u8, name, "sizeOf")) {
+            const ty = try self.parseType();
+            try self.expect(.r_paren);
+            return try self.typeStorageBytes(ty);
+        }
+        if (std.mem.eql(u8, name, "alignOf")) {
+            const ty = try self.parseType();
+            try self.expect(.r_paren);
+            _ = try self.typeStorageBytes(ty);
+            return 1;
+        }
+        if (std.mem.eql(u8, name, "offsetOf")) {
+            const ty = try self.parseType();
+            try self.expect(.comma);
+            const field_path = try self.parseString();
+            try self.expect(.r_paren);
+            return try self.offsetOf(ty, field_path);
+        }
+        return error.UnsupportedStatement;
+    }
+
+    fn typeStorageBytes(self: *Parser, ty: ast.Type) ParseError!u16 {
+        return switch (ty) {
+            .void => 0,
+            .bool, .u8, .i8 => 1,
+            .u16, .i16, .usize, .pointer => 2,
+            .optional => |optional| if (optional.child == .pointer) 2 else 1 + try self.optionalPayloadBytes(optional.child),
+            .array => |array_ty| blk: {
+                const bytes = @as(u32, array_ty.len) * try self.arrayElemStorageBytes(array_ty.elem);
+                if (bytes > 65535) return error.Overflow;
+                break :blk @intCast(bytes);
+            },
+            .custom => |name| if (try self.findTypeDecl(name)) |decl| switch (decl) {
+                .@"enum" => 1,
+                .@"struct" => try self.structStorageBytes(decl.@"struct"),
+                .@"union" => try self.unionStorageBytes(decl.@"union"),
+            } else error.UnsupportedStruct,
+        };
+    }
+
+    fn optionalPayloadBytes(self: *Parser, child: ast.OptionalChildType) ParseError!u16 {
+        return switch (child) {
+            .scalar => |scalar| switch (scalar) {
+                .u16, .i16, .usize => 2,
+                else => 1,
+            },
+            .pointer => 2,
+            .custom => |name| if (try self.findTypeDecl(name)) |decl| switch (decl) {
+                .@"enum" => 1,
+                else => error.UnsupportedOptional,
+            } else error.UnsupportedOptional,
+        };
+    }
+
+    fn arrayElemStorageBytes(self: *Parser, elem: ast.ArrayElemType) ParseError!u16 {
+        return switch (elem) {
+            .scalar => |scalar| switch (scalar) {
+                .u16, .i16, .usize => 2,
+                else => 1,
+            },
+            .custom => |name| if (try self.findTypeDecl(name)) |decl| switch (decl) {
+                .@"enum" => 1,
+                .@"struct" => try self.structStorageBytes(decl.@"struct"),
+                else => error.UnsupportedArrayType,
+            } else error.UnsupportedArrayType,
+        };
+    }
+
+    fn structStorageBytes(self: *Parser, decl: ast.StructDecl) ParseError!u16 {
+        var total: u32 = 0;
+        for (decl.fields) |field| total += try self.typeStorageBytes(field.ty);
+        if (total > 65535) return error.Overflow;
+        return @intCast(total);
+    }
+
+    fn unionStorageBytes(self: *Parser, decl: ast.UnionDecl) ParseError!u16 {
+        var payload: u16 = 0;
+        for (decl.fields) |field| {
+            const bytes: u16 = if (field.ty) |ty| try self.typeStorageBytes(ty) else 0;
+            if (bytes > payload) payload = bytes;
+        }
+        return 1 + payload;
+    }
+
+    fn offsetOf(self: *Parser, ty: ast.Type, field_path: []const u8) ParseError!u16 {
+        if (ty != .custom) return error.UnsupportedStruct;
+        const decl = (try self.findTypeDecl(ty.custom)) orelse return error.UnsupportedStruct;
+        if (decl != .@"struct") return error.UnsupportedStruct;
+        return try self.offsetOfStruct(decl.@"struct", field_path);
+    }
+
+    const FieldPathSplit = struct { head: []const u8, tail: []const u8 };
+
+    fn splitFieldPath(field_path: []const u8) FieldPathSplit {
+        if (std.mem.indexOfScalar(u8, field_path, '.')) |dot| {
+            return .{ .head = field_path[0..dot], .tail = field_path[dot + 1 ..] };
+        }
+        return .{ .head = field_path, .tail = "" };
+    }
+
+    fn offsetOfStruct(self: *Parser, decl: ast.StructDecl, field_path: []const u8) ParseError!u16 {
+        const split = splitFieldPath(field_path);
+        var offset: u16 = 0;
+        for (decl.fields) |field| {
+            if (std.mem.eql(u8, field.name, split.head)) {
+                if (split.tail.len == 0) return offset;
+                if (field.ty != .custom) return error.UnsupportedStruct;
+                const child = (try self.findTypeDecl(field.ty.custom)) orelse return error.UnsupportedStruct;
+                if (child != .@"struct") return error.UnsupportedStruct;
+                return offset + try self.offsetOfStruct(child.@"struct", split.tail);
+            }
+            offset += try self.typeStorageBytes(field.ty);
+        }
+        return error.UnsupportedStruct;
+    }
+
+    fn findTypeDecl(self: *Parser, name: []const u8) ParseError!?ast.TypeDecl {
+        const list = self.parsed_type_decls orelse return null;
+        for (list.items) |decl| {
+            if (std.mem.eql(u8, decl.name(), name)) return decl;
+        }
+        return null;
+    }
+
     fn parseString(self: *Parser) ParseError![]const u8 {
         const token = try self.expectToken(.string_literal);
         return self.source[token.start + 1 .. token.end - 1];
@@ -2461,8 +2706,9 @@ fn arrayElemSize(elem: ast.ArrayElemType) u16 {
     };
 }
 
-fn validateArrayStorageSize(_: *Parser, ty: ast.ArrayType) ParseError!void {
-    if (@as(u32, ty.len) * arrayElemSize(ty.elem) > 255) return error.UnsupportedArraySize;
+fn validateArrayStorageSize(parser: *Parser, ty: ast.ArrayType) ParseError!void {
+    const elem_size = try parser.arrayElemStorageBytes(ty.elem);
+    if (@as(u32, ty.len) * elem_size > 255) return error.UnsupportedArraySize;
 }
 
 fn inlineAsmPlaceholderIndex(name: []const u8) ?usize {
@@ -2823,6 +3069,41 @@ test "parser lowers enum declarations and flattened composite paths" {
     }
 }
 
+test "parser lowers fixed arrays of struct field paths" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Point = struct { x: u8, y: u8 };
+        \\export fn main() void {
+        \\    var points: [2]Point = .{ Point{ .x = 1, .y = 2 }, Point{ .x = 3, .y = 4 } };
+        \\    points[1].x = points[0].y;
+        \\    test6502.expectEqualU8(1, 2, points[1].x);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[1]) {
+        .array_field_assign => |assign| {
+            try std.testing.expectEqualStrings("points", assign.name);
+            try std.testing.expectEqualStrings("x", assign.field_path);
+        },
+        else => return error.TestExpectedArrayAssign,
+    }
+    switch (main.body[2]) {
+        .test6502 => |call| switch (call) {
+            .expect_equal_u8 => |expect| switch (expect.actual) {
+                .array_field_index => |index| {
+                    try std.testing.expectEqualStrings("points", index.name);
+                    try std.testing.expectEqualStrings("x", index.field_path);
+                },
+                else => return error.TestExpectedArrayIndex,
+            },
+            else => return error.TestExpectedArrayIndex,
+        },
+        else => return error.TestExpectedTest6502,
+    }
+}
+
 test "parser lowers struct pointers and auto-deref field paths" {
     const parsed = try parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");
@@ -2883,5 +3164,41 @@ test "parser lowers struct pointers and auto-deref field paths" {
             else => return error.TestExpectedAddressOf,
         },
         else => return error.TestExpectedVarDecl,
+    }
+}
+
+test "parser lowers layout comptime builtins and arithmetic array lengths" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Header = struct { tag: u8, word: u16, cell: Cell, ok: bool };
+        \\const Nested = struct { a: u8, header: Header, tail: u16 };
+        \\export fn main() void {
+        \\    var bytes: [@sizeOf(Header) + @alignOf(Header)]u8 = .{ 0, 1, 2, 3, 4, 5 };
+        \\    test6502.expectEqualU16(1, 6, bytes.len);
+        \\    test6502.expectEqualU16(2, 1, @offsetOf(Header, "word"));
+        \\    test6502.expectEqualU16(3, 4, @offsetOf(Header, "ok"));
+        \\    test6502.expectEqualU16(4, 2, @offsetOf(Nested, "header.word"));
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.ty.?) {
+            .array => |array_ty| try std.testing.expectEqual(@as(u16, 6), array_ty.len),
+            else => return error.TestExpectedArray,
+        },
+        else => return error.TestExpectedVarDecl,
+    }
+    switch (main.body[2]) {
+        .test6502 => |call| switch (call) {
+            .expect_equal_u16 => |expect| switch (expect.actual) {
+                .offset_of => |offset| try std.testing.expectEqualStrings("word", offset.field_path),
+                else => return error.TestExpectedOffsetOf,
+            },
+            else => return error.TestExpectedOffsetOf,
+        },
+        else => return error.TestExpectedTest6502,
     }
 }

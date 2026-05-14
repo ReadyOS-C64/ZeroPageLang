@@ -5,8 +5,9 @@ const types = @import("types.zig");
 
 const arrayElemIsWord = types.arrayElemIsWord;
 const arrayElemToType = types.arrayElemToType;
-const arrayStorageBytes = types.arrayStorageBytes;
 const arrayTypesEqual = types.arrayTypesEqual;
+const findStructFieldDecl = types.findStructFieldDecl;
+const findStructFieldInit = types.findStructFieldInit;
 const optionalChildToType = types.optionalChildToType;
 const screenCode = runtime.screenCode;
 
@@ -33,6 +34,34 @@ fn optionalChildStorageBytes(child: ast.OptionalChildType) u16 {
         },
         .pointer => 2,
         .custom => 1,
+    };
+}
+
+fn arrayElemStorageBytes(self: anytype, elem: ast.ArrayElemType) anyerror!u16 {
+    return switch (elem) {
+        .scalar => |scalar| switch (scalar) {
+            .u16, .i16, .usize => 2,
+            else => 1,
+        },
+        .custom => |custom| if (self.program.findStruct(custom) != null)
+            try structStorageBytes(self, custom)
+        else if (self.program.findEnum(custom) != null)
+            1
+        else
+            error.UnsupportedArrayType,
+    };
+}
+
+fn arrayStorageBytes(self: anytype, ty: ast.ArrayType) anyerror!u16 {
+    const elem_bytes = try arrayElemStorageBytes(self, ty.elem);
+    const bytes = @as(u32, ty.len) * @as(u32, elem_bytes);
+    return std.math.cast(u16, bytes) orelse error.Overflow;
+}
+
+fn arrayElemStructName(self: anytype, elem: ast.ArrayElemType) ?[]const u8 {
+    return switch (elem) {
+        .custom => |custom| if (self.program.findStruct(custom) != null) custom else null,
+        else => null,
     };
 }
 
@@ -102,7 +131,7 @@ fn emitCopyStructFieldsInline(self: anytype, dest_function: []const u8, dest_pre
         const source_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_prefix, field.name });
         defer self.allocator.free(source_field);
         switch (field.ty) {
-            .array => |array_ty| try emitCopyArrayStorage(self, dest_function, dest_field, source_function, source_field, arrayStorageBytes(array_ty)),
+            .array => |array_ty| try emitCopyArrayStorage(self, dest_function, dest_field, source_function, source_field, try arrayStorageBytes(self, array_ty)),
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) {
                     try emitCopyStructFieldsInline(self, dest_function, dest_field, source_function, source_field, custom);
@@ -155,7 +184,7 @@ fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
         .void => 0,
         .u16, .i16, .usize, .pointer => 2,
         .optional => |optional| if (optional.child == .pointer) 2 else 1 + optionalChildStorageBytes(optional.child),
-        .array => |array_ty| arrayStorageBytes(array_ty),
+        .array => |array_ty| try arrayStorageBytes(self, array_ty),
         .custom => |custom| if (self.program.findStruct(custom) != null)
             try structStorageBytes(self, custom)
         else if (self.program.findUnion(custom) != null)
@@ -241,6 +270,10 @@ pub fn emitArrayConstants(self: anytype) !void {
 }
 
 pub fn emitArrayData(self: anytype, ty: ast.ArrayType, values: []const ast.Expr) !void {
+    if (arrayElemStructName(self, ty.elem)) |struct_name| {
+        for (values) |value| try emitLiteralDataForType(self, .{ .custom = struct_name }, value);
+        return;
+    }
     var column: usize = 0;
     for (values) |value| {
         const literal = try arrayConstValue(self, ty, value);
@@ -286,6 +319,78 @@ pub fn arrayConstValue(self: anytype, ty: ast.ArrayType, expr: ast.Expr) !u16 {
     };
 }
 
+fn emitLiteralDataForType(self: anytype, ty: ast.Type, expr: ast.Expr) anyerror!void {
+    switch (ty) {
+        .array => |array_ty| {
+            const literal = switch (expr) {
+                .array_literal => |literal| literal,
+                else => return error.UnsupportedArrayLiteral,
+            };
+            try self.validateArrayLiteral("main", array_ty, literal);
+            for (literal.values) |value| try emitLiteralDataForType(self, arrayElemToType(array_ty.elem), value);
+        },
+        .custom => |custom| {
+            if (self.program.findStruct(custom)) |decl| {
+                const literal = switch (expr) {
+                    .struct_literal => |literal| literal,
+                    else => return error.UnsupportedStruct,
+                };
+                if (!std.mem.eql(u8, literal.type_name, custom)) return error.UnsupportedStruct;
+                for (decl.fields) |field| {
+                    const init = findStructFieldInit(literal.fields, field.name) orelse return error.UnsupportedStruct;
+                    try emitLiteralDataForType(self, field.ty, init.value);
+                }
+                for (literal.fields) |init| {
+                    if (findStructFieldDecl(decl, init.name) == null) return error.UnsupportedStruct;
+                }
+                return;
+            }
+            const value = try scalarConstValue(self, ty, expr);
+            try emitScalarData(self, ty, value);
+        },
+        else => {
+            const value = try scalarConstValue(self, ty, expr);
+            try emitScalarData(self, ty, value);
+        },
+    }
+}
+
+fn scalarConstValue(self: anytype, expected_ty: ast.Type, expr: ast.Expr) anyerror!u16 {
+    if (self.isEnumType(expected_ty)) {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .field => |field| blk: {
+                    if (self.program.findEnum(field.base)) |_| {
+                        if (!typesEqual(expected_ty, .{ .custom = field.base })) break :blk error.UnsupportedArrayLiteral;
+                        break :blk try self.enumTagValue(field.base, field.field);
+                    }
+                    break :blk error.UnsupportedArrayLiteral;
+                },
+                .enum_literal => |literal| try self.enumLiteralValue(expected_ty, literal),
+                else => error.UnsupportedArrayLiteral,
+            },
+            else => error.UnsupportedArrayLiteral,
+        };
+    }
+    return switch (expr) {
+        .value => |value| switch (value) {
+            .int => |n| n,
+            .bool => |b| @as(u16, @intFromBool(b)),
+            .char => |ch| screenCode(ch),
+            else => error.UnsupportedArrayLiteral,
+        },
+        else => error.UnsupportedArrayLiteral,
+    };
+}
+
+fn emitScalarData(self: anytype, ty: ast.Type, value: u16) !void {
+    if (ty == .u16 or ty == .i16 or ty == .usize) {
+        try self.out.writer.print("    .byte <{d},>{d}\n", .{ value, value });
+    } else {
+        try self.out.writer.print("    .byte {d}\n", .{@as(u8, @truncate(value))});
+    }
+}
+
 pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []const ast.Stmt) !void {
     for (statements) |stmt| {
         switch (stmt) {
@@ -321,6 +426,10 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .array_bit_xor_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
             .array_shl_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
             .array_shr_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_field_assign => |assign| {
+                try emitVarSlotsForExpr(self, function_name, assign.index);
+                try emitVarSlotsForExpr(self, function_name, assign.value);
+            },
             .discard => |expr| try emitVarSlotsForExpr(self, function_name, expr),
             .struct_var => |struct_var| {
                 try emitStructSlots(self, function_name, struct_var.name, struct_var.type_name);
@@ -377,7 +486,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         },
         .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try emitVarSlotsForExpr(self, function_name, child.*),
         .as_cast => |as_cast| try emitVarSlotsForExpr(self, function_name, as_cast.expr.*),
-        .address_of => {},
+        .address_of, .size_of, .align_of, .offset_of => {},
         .if_expr => |if_expr| {
             try emitVarSlotsForExpr(self, function_name, if_expr.condition.*);
             if (if_expr.payload_name) |payload_name| {
@@ -406,6 +515,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .array_literal => |literal| for (literal.values) |value| try emitVarSlotsForExpr(self, function_name, value),
         .array_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
+        .array_field_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
         .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
         .value, .c64_read_petscii, .c64_wait_petscii => {},
     }
@@ -471,7 +581,7 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
     switch (ty) {
         .array => |array_ty| {
             try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
-            try emitZeroBytes(self, arrayStorageBytes(array_ty));
+            try emitZeroBytes(self, try arrayStorageBytes(self, array_ty));
         },
         .custom => |custom| {
             if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
