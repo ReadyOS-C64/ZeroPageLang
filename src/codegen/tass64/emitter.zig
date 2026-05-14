@@ -2210,8 +2210,42 @@ const Emitter = struct {
 
     fn emitPointerStructPathAddressToTmp(self: *Emitter, path: PointerStructPath) !void {
         self.uses_pointer = true;
-        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ path.pointer_label, path.pointer_label });
+        try self.emitPointerStructBaseToTmp(path.pointer_label);
         try self.emitAddConstantToPtrTmp(path.offset);
+    }
+
+    fn emitPointerStructBaseToTmp(self: *Emitter, pointer_label: []const u8) !void {
+        self.uses_pointer = true;
+        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ pointer_label, pointer_label });
+    }
+
+    fn pointerStructScalarOffsetFitsY(path: PointerStructPath) bool {
+        return if (isWordType(path.ty)) path.offset <= 254 else path.offset <= 255;
+    }
+
+    fn pointerStructArrayOffsetFitsY(path: PointerStructArrayPath) bool {
+        const bytes = arrayStorageBytes(path.ty);
+        if (bytes == 0) return path.offset <= 255;
+        return path.offset <= 255 and path.offset + bytes - 1 <= 255;
+    }
+
+    fn emitPointerStructPathBaseAndY(self: *Emitter, path: PointerStructPath) !bool {
+        if (!pointerStructScalarOffsetFitsY(path)) return false;
+        try self.emitPointerStructBaseToTmp(path.pointer_label);
+        try self.out.writer.print("    ldy #{d}\n", .{path.offset});
+        return true;
+    }
+
+    fn emitPointerStructArrayBaseAndY(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr) !bool {
+        if (!pointerStructArrayOffsetFitsY(path)) return false;
+        try self.emitExprToA(function_name, index);
+        if (arrayElemIsWord(path.ty.elem)) try self.out.writer.writeAll("    asl\n");
+        if (path.offset != 0) {
+            try self.out.writer.print("    clc\n    adc #{d}\n", .{path.offset});
+        }
+        try self.out.writer.writeAll("    tay\n");
+        try self.emitPointerStructBaseToTmp(path.pointer_label);
+        return true;
     }
 
     fn emitPointerStructArrayAddressToTmp(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr) !void {
@@ -2233,19 +2267,26 @@ const Emitter = struct {
         const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        try self.emitPointerStructPathAddressToTmp(path);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+        if (!try self.emitPointerStructPathBaseAndY(path)) {
+            try self.emitPointerStructPathAddressToTmp(path);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
+        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n");
     }
 
     fn emitPointerStructPathToAX(self: *Emitter, function_name: []const u8, flat_name: []const u8) !void {
         const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        try self.emitPointerStructPathAddressToTmp(path);
+        const y_ready = try self.emitPointerStructPathBaseAndY(path);
+        if (!y_ready) {
+            try self.emitPointerStructPathAddressToTmp(path);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
         if (isWordType(path.ty)) {
-            try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+            try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
         } else {
-            try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    ldx #0\n");
+            try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    ldx #0\n");
         }
     }
 
@@ -2271,11 +2312,15 @@ const Emitter = struct {
         } else {
             try self.out.writer.writeAll("    sta zag64_ptr_value\n");
         }
-        try self.emitPointerStructPathAddressToTmp(path);
+        const y_ready = try self.emitPointerStructPathBaseAndY(path);
+        if (!y_ready) {
+            try self.emitPointerStructPathAddressToTmp(path);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
         if (isWordType(path.ty)) {
-            try self.out.writer.writeAll("    ldy #0\n    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    ldy #0\n    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
         }
     }
 
@@ -2338,8 +2383,11 @@ const Emitter = struct {
         const path = (try self.resolvePointerStructArrayPath(function_name, index.name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         try self.validateArrayIndexLiteral(path.ty, index.index.*);
-        try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*)) {
+            try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
+        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n");
     }
 
     fn emitPointerStructArrayIndexToAX(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
@@ -2351,8 +2399,11 @@ const Emitter = struct {
             try self.out.writer.writeAll("    ldx #0\n");
             return;
         }
-        try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*)) {
+            try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
+        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
     }
 
     fn emitStorePointerStructArrayElement(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, elem_ty: ast.Type) !void {
@@ -2375,11 +2426,15 @@ const Emitter = struct {
             try self.out.writer.writeAll("    pha\n");
         }
         try self.validateArrayIndexLiteral(path.ty, index);
-        try self.emitPointerStructArrayAddressToTmp(function_name, path, index);
+        const y_ready = try self.emitPointerStructArrayBaseAndY(function_name, path, index);
+        if (!y_ready) {
+            try self.emitPointerStructArrayAddressToTmp(function_name, path, index);
+            try self.out.writer.writeAll("    ldy #0\n");
+        }
         if (isWordType(elem_ty)) {
-            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    pla\n    sta (zag64_ptr_tmp),y\n");
         }
     }
 

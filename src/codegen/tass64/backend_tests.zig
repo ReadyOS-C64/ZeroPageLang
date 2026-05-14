@@ -169,7 +169,7 @@ test "emits struct pointer field and nested array mutation" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "mutate_board:\n    .word 0") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_ptr_tmp") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "adc #3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldy #3\n    lda (zag64_ptr_tmp),y") != null);
 }
 
 test "emits limited scalar as casts" {
