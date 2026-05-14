@@ -1,0 +1,380 @@
+const std = @import("std");
+const ast = @import("../../ast.zig");
+const runtime = @import("runtime.zig");
+const types = @import("types.zig");
+
+const arrayElemIsWord = types.arrayElemIsWord;
+const arrayElemToType = types.arrayElemToType;
+const arrayStorageBytes = types.arrayStorageBytes;
+const arrayTypesEqual = types.arrayTypesEqual;
+const screenCode = runtime.screenCode;
+
+fn pointerChildTypesEqual(a: ast.PointerChildType, b: ast.PointerChildType) bool {
+    return switch (a) {
+        .scalar => |a_scalar| switch (b) {
+            .scalar => |b_scalar| a_scalar == b_scalar,
+            else => false,
+        },
+        .custom => |a_name| switch (b) {
+            .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+            else => false,
+        },
+    };
+}
+
+fn typesEqual(a: ast.Type, b: ast.Type) bool {
+    return switch (a) {
+        .void => b == .void,
+        .bool => b == .bool,
+        .u8 => b == .u8,
+        .i8 => b == .i8,
+        .u16 => b == .u16,
+        .i16 => b == .i16,
+        .usize => b == .usize,
+        .array => |a_array| switch (b) {
+            .array => |b_array| arrayTypesEqual(a_array, b_array),
+            else => false,
+        },
+        .pointer => |a_ptr| switch (b) {
+            .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
+            else => false,
+        },
+        .custom => |a_name| switch (b) {
+            .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+            else => false,
+        },
+    };
+}
+
+pub fn emitCopyStructStorage(self: anytype, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
+    const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+    for (decl.fields) |field| {
+        const dest_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_prefix, field.name });
+        defer self.allocator.free(dest_field);
+        const source_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_prefix, field.name });
+        defer self.allocator.free(source_field);
+        switch (field.ty) {
+            .array => |array_ty| try emitCopyArrayStorage(self, dest_function, dest_field, source_function, source_field, arrayStorageBytes(array_ty)),
+            .custom => |custom| {
+                if (self.program.findStruct(custom) != null) {
+                    try emitCopyStructStorage(self, dest_function, dest_field, source_function, source_field, custom);
+                } else {
+                    try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
+                }
+            },
+            .u16, .i16, .usize => try self.out.writer.print(
+                "    lda {s}_{s}\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sta {s}_{s}+1\n",
+                .{ source_function, source_field, dest_function, dest_field, source_function, source_field, dest_function, dest_field },
+            ),
+            else => try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field }),
+        }
+    }
+}
+
+pub fn emitCopyArrayStorage(self: anytype, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
+    for (0..byte_count) |offset| {
+        try self.out.writer.print("    lda {s}_{s}+{d}\n    sta {s}_{s}+{d}\n", .{ source_function, source_name, offset, dest_function, dest_name, offset });
+    }
+}
+
+pub fn emitVarSlots(self: anytype) !void {
+    try self.out.writer.writeAll("\n; static locals and params\n");
+    if (self.uses_math_tmp) try self.out.writer.writeAll("zag64_math_tmp:\n    .word 0\n");
+    if (self.uses_multiply) try self.out.writer.writeAll("zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
+    if (self.uses_shift) try self.out.writer.writeAll("zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
+    if (self.uses_hex) try self.out.writer.writeAll("zag64_hex_tmp:\n    .byte 0\n");
+    if (self.uses_console) try self.out.writer.writeAll("zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
+    if (self.uses_kernal_string) try self.out.writer.writeAll("zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
+    if (self.uses_keyboard_wait) try self.out.writer.writeAll("zag64_keyboard_key:\n    .byte 0\n");
+    if (self.uses_string_runtime) try self.out.writer.writeAll("zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
+    if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
+    if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
+    if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
+    if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
+    for (0..self.max_call_arg_temps) |index| {
+        try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
+    }
+    for (self.program.functions) |function| {
+        for (function.params) |param| {
+            if (self.isStructType(param.ty)) {
+                try emitStructSlots(self, function.name, param.name, param.ty.custom);
+            } else {
+                try emitSlot(self, function.name, param.name, param.ty);
+            }
+        }
+        if (self.isStructType(function.return_type)) try emitStructSlots(self, function.name, "return", function.return_type.custom);
+        try emitVarSlotsFor(self, function.name, function.body);
+    }
+}
+
+pub fn emitStringConstants(self: anytype) !void {
+    if (self.program.string_constants.len == 0) return;
+    try self.out.writer.writeAll("\n; PETSCII string constants\n");
+    for (self.program.string_constants) |constant| {
+        try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
+        if (constant.bytes.len == 0) continue;
+        try self.out.writer.writeAll("    .byte ");
+        for (constant.bytes, 0..) |byte, i| {
+            if (i != 0) try self.out.writer.writeAll(",");
+            try self.out.writer.print("${x:0>2}", .{byte});
+        }
+        try self.out.writer.writeAll("\n");
+    }
+}
+
+pub fn emitArrayConstants(self: anytype) !void {
+    if (self.program.array_constants.len == 0) return;
+    try self.out.writer.writeAll("\n; fixed array constants\n");
+    for (self.program.array_constants) |constant| {
+        try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
+        try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
+        try emitArrayData(self, constant.ty, constant.values);
+    }
+}
+
+pub fn emitArrayData(self: anytype, ty: ast.ArrayType, values: []const ast.Expr) !void {
+    var column: usize = 0;
+    for (values) |value| {
+        const literal = try arrayConstValue(self, ty, value);
+        if (column == 0) {
+            try self.out.writer.writeAll("    .byte ");
+        } else {
+            try self.out.writer.writeAll(",");
+        }
+        if (arrayElemIsWord(ty.elem)) {
+            try self.out.writer.print("<{d},>{d}", .{ literal, literal });
+            column += 2;
+        } else {
+            try self.out.writer.print("{d}", .{@as(u8, @truncate(literal))});
+            column += 1;
+        }
+        if (column >= 16) {
+            try self.out.writer.writeAll("\n");
+            column = 0;
+        }
+    }
+    if (column != 0 or values.len == 0) try self.out.writer.writeAll("\n");
+}
+
+pub fn arrayConstValue(self: anytype, ty: ast.ArrayType, expr: ast.Expr) !u16 {
+    return switch (expr) {
+        .value => |value| switch (value) {
+            .int => |n| n,
+            .bool => |b| @as(u16, @intFromBool(b)),
+            .char => |ch| screenCode(ch),
+            .field => |field| blk: {
+                const elem_ty = arrayElemToType(ty.elem);
+                if (!self.isEnumType(elem_ty)) break :blk error.UnsupportedArrayLiteral;
+                if (self.program.findEnum(field.base)) |_| {
+                    if (!typesEqual(elem_ty, .{ .custom = field.base })) break :blk error.UnsupportedArrayLiteral;
+                    break :blk try self.enumTagValue(field.base, field.field);
+                }
+                break :blk error.UnsupportedArrayLiteral;
+            },
+            .enum_literal => |literal| try self.enumLiteralValue(arrayElemToType(ty.elem), literal),
+            else => error.UnsupportedArrayLiteral,
+        },
+        else => error.UnsupportedArrayLiteral,
+    };
+}
+
+pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []const ast.Stmt) !void {
+    for (statements) |stmt| {
+        switch (stmt) {
+            .var_decl => |decl| {
+                const decl_ty = try self.localDeclType(function_name, decl);
+                if (self.isStructType(decl_ty)) {
+                    try emitStructSlots(self, function_name, decl.name, decl_ty.custom);
+                } else {
+                    try emitSlot(self, function_name, decl.name, decl_ty);
+                }
+                try emitVarSlotsForExpr(self, function_name, decl.init);
+            },
+            .string_var => |decl| try emitStringSlot(self, function_name, decl),
+            .assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .add_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .sub_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .mul_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .bit_and_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .bit_or_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .bit_xor_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .shl_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .shr_assign => |assign| try emitVarSlotsForExpr(self, function_name, assign.value),
+            .deref_assign => |assign| {
+                try emitVarSlotsForExpr(self, function_name, assign.target);
+                try emitVarSlotsForExpr(self, function_name, assign.value);
+            },
+            .array_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_add_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_sub_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_mul_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_bit_and_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_bit_or_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_bit_xor_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_shl_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .array_shr_assign => |assign| try emitVarSlotsForArrayAssign(self, function_name, assign),
+            .discard => |expr| try emitVarSlotsForExpr(self, function_name, expr),
+            .struct_var => |struct_var| {
+                try emitStructSlots(self, function_name, struct_var.name, struct_var.type_name);
+                for (struct_var.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value);
+            },
+            .while_stmt => |while_stmt| {
+                try emitVarSlotsForExpr(self, function_name, while_stmt.condition);
+                try emitVarSlotsFor(self, function_name, while_stmt.body);
+            },
+            .for_stmt => |for_stmt| {
+                try emitForSlots(self, function_name, for_stmt);
+                try emitVarSlotsFor(self, function_name, for_stmt.body);
+            },
+            .switch_stmt => |switch_stmt| {
+                try emitVarSlotsForExpr(self, function_name, switch_stmt.operand);
+                for (switch_stmt.prongs) |prong| try emitVarSlotsFor(self, function_name, prong.body);
+            },
+            .if_stmt => |if_stmt| {
+                try emitVarSlotsForExpr(self, function_name, if_stmt.condition);
+                try emitVarSlotsFor(self, function_name, if_stmt.then_body);
+                try emitVarSlotsFor(self, function_name, if_stmt.else_body);
+            },
+            .call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
+            .return_expr => |expr| try emitVarSlotsForExpr(self, function_name, expr),
+            .break_expr => |break_expr| try emitVarSlotsForExpr(self, function_name, break_expr.value),
+            .test6502 => |call| try emitVarSlotsForTest6502Call(self, function_name, call),
+            .builtin => |builtin| try emitVarSlotsForBuiltin(self, function_name, builtin),
+            .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
+            else => {},
+        }
+    }
+}
+
+pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.Expr) anyerror!void {
+    switch (expr) {
+        .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            try emitVarSlotsForExpr(self, function_name, binary.lhs.*);
+            try emitVarSlotsForExpr(self, function_name, binary.rhs.*);
+        },
+        .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try emitVarSlotsForExpr(self, function_name, child.*),
+        .as_cast => |as_cast| try emitVarSlotsForExpr(self, function_name, as_cast.expr.*),
+        .address_of => {},
+        .if_expr => |if_expr| {
+            try emitVarSlotsForExpr(self, function_name, if_expr.condition.*);
+            try emitVarSlotsForExpr(self, function_name, if_expr.then_expr.*);
+            try emitVarSlotsForExpr(self, function_name, if_expr.else_expr.*);
+        },
+        .switch_expr => |switch_expr| {
+            try emitVarSlotsForExpr(self, function_name, switch_expr.operand.*);
+            for (switch_expr.prongs) |prong| try emitVarSlotsForExpr(self, function_name, prong.value);
+        },
+        .block_expr => |block_expr| try emitVarSlotsFor(self, function_name, block_expr.body),
+        .call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
+        .array_literal => |literal| for (literal.values) |value| try emitVarSlotsForExpr(self, function_name, value),
+        .array_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
+        .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
+        .value, .c64_read_petscii, .c64_wait_petscii => {},
+    }
+}
+
+pub fn emitStructSlots(self: anytype, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
+    const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+    for (decl.fields) |field| {
+        const name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field.name });
+        defer self.allocator.free(name);
+        switch (field.ty) {
+            .custom => |custom| {
+                if (self.program.findStruct(custom) != null) {
+                    try emitStructSlots(self, function_name, name, custom);
+                } else {
+                    try emitSlot(self, function_name, name, field.ty);
+                }
+            },
+            else => try emitSlot(self, function_name, name, field.ty),
+        }
+    }
+}
+
+pub fn emitVarSlotsForArrayAssign(self: anytype, function_name: []const u8, assign: ast.ArrayAssign) anyerror!void {
+    try emitVarSlotsForExpr(self, function_name, assign.index);
+    try emitVarSlotsForExpr(self, function_name, assign.value);
+}
+
+pub fn emitVarSlotsForTest6502Call(self: anytype, function_name: []const u8, call: ast.Test6502Call) anyerror!void {
+    switch (call) {
+        .expect_equal_u8 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_equal_i8 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_equal_bool => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_equal_u16 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        else => {},
+    }
+}
+
+pub fn emitVarSlotsForBuiltin(self: anytype, function_name: []const u8, builtin: ast.BuiltinCall) anyerror!void {
+    switch (builtin) {
+        .put_at => |put| try emitVarSlotsForExpr(self, function_name, put.ch),
+        .hex_at => |hex| try emitVarSlotsForExpr(self, function_name, hex.value),
+        .hex16_at => |hex| try emitVarSlotsForExpr(self, function_name, hex.value),
+        .console_print => |print| for (print.args) |arg| switch (arg) {
+            .value => |expr| try emitVarSlotsForExpr(self, function_name, expr),
+            .string => {},
+        },
+        .sleep_ticks => |sleep| try emitVarSlotsForExpr(self, function_name, sleep.ticks),
+        .sleep_frames => |sleep| try emitVarSlotsForExpr(self, function_name, sleep.ticks),
+        else => {},
+    }
+}
+
+pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: ast.Type) !void {
+    switch (ty) {
+        .array => |array_ty| {
+            try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
+            try emitZeroBytes(self, arrayStorageBytes(array_ty));
+        },
+        .custom => |custom| {
+            if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
+            try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
+        },
+        .pointer => |ptr| {
+            _ = try self.validatePointerChildType(ptr.child);
+            try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
+        },
+        .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
+        else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
+    }
+}
+
+pub fn emitForSlots(self: anytype, function_name: []const u8, for_stmt: ast.ForStmt) !void {
+    try self.out.writer.print("{s}_for_{d}_index:\n    .word 0\n", .{ function_name, for_stmt.id });
+    if (for_stmt.item_name) |item_name| {
+        try emitSlot(self, function_name, item_name, try self.forItemType(function_name, for_stmt));
+    }
+    if (for_stmt.index_name) |index_name| {
+        try emitSlot(self, function_name, index_name, .usize);
+    }
+}
+
+pub fn emitZeroBytes(self: anytype, count: u16) !void {
+    var i: u16 = 0;
+    while (i < count) : (i += 1) {
+        if (i % 16 == 0) {
+            if (i != 0) try self.out.writer.writeAll("\n");
+            try self.out.writer.writeAll("    .byte ");
+        } else {
+            try self.out.writer.writeAll(",");
+        }
+        try self.out.writer.writeAll("0");
+    }
+    if (count != 0) try self.out.writer.writeAll("\n");
+}
+
+pub fn emitStringSlot(self: anytype, function_name: []const u8, decl: ast.StringVar) !void {
+    try self.out.writer.print("{s}_{s}_len:\n    .byte 0\n{s}_{s}_data:\n", .{ function_name, decl.name, function_name, decl.name });
+    var i: u8 = 0;
+    while (i < decl.capacity) : (i += 1) {
+        if (i % 16 == 0) {
+            if (i != 0) try self.out.writer.writeAll("\n");
+            try self.out.writer.writeAll("    .byte ");
+        } else {
+            try self.out.writer.writeAll(",");
+        }
+        try self.out.writer.writeAll("0");
+    }
+    if (decl.capacity != 0) try self.out.writer.writeAll("\n");
+}

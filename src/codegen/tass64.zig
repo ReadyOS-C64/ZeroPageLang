@@ -1,7 +1,9 @@
-const emitter = @import("tass64/emitter.zig");
+const backend_tests = @import("tass64/backend_tests.zig");
+const pipeline = @import("tass64/pipeline.zig");
 
-pub const emitProgram = emitter.emitProgram;
+pub const emitProgram = pipeline.emitProgram;
 
 test {
-    _ = emitter;
+    _ = backend_tests;
+    _ = pipeline;
 }

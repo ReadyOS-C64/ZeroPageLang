@@ -227,6 +227,10 @@ Do not fix discovered codegen bugs or clean up inefficient output inside a behav
 
 When splitting the 64tass backend, preserve `tass64.emitProgram(...)` as the public API. It is fine for the first split to keep behavior-bearing methods on the `Emitter` while extracting stateless type/layout helpers, binding data shapes, inline-asm helpers, and literal runtime routine text. Deeper statement/expression/storage extraction should stay mechanical and be guarded by PRG hash comparison.
 
+For the optimization seam, add a pipeline layer before adding the optimizer: `emitUnoptimizedAssembly(...)` should produce the existing assembly, and `finalizeAssembly(...)` should remain a no-op until a dedicated optimization pass. This keeps the API shape ready for peepholes without mixing refactor risk with intentional output changes.
+
+When moving recursive backend helpers out of `Emitter`, avoid wrapper-to-wrapper recursion through inferred error sets. Let extracted modules call their sibling extracted functions directly, and keep `Emitter` wrappers as compatibility shims for existing call sites.
+
 ## Inline Asm Should Use Stable Symbolic Operands
 
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.

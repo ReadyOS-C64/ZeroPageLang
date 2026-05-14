@@ -1,0 +1,643 @@
+const std = @import("std");
+const parser = @import("../../parser.zig");
+const pipeline = @import("pipeline.zig");
+const runtime = @import("runtime.zig");
+
+const emitProgram = pipeline.emitProgram;
+const screenCode = runtime.screenCode;
+
+test "emits parsed border program" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void { c64.vic.border = 6; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
+}
+
+test "emits parsed text program with calls branch and loop" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\fn drawFrame() void {
+        \\    var x: u8 = 0;
+        \\    while (x < 22) {
+        \\        x += 1;
+        \\        if (x == 3) { continue; }
+        \\        c64.screen.putAt(3 + x, 4, '*');
+        \\        if (x == 10) { break; }
+        \\    }
+        \\}
+        \\fn drawStatus() void {
+        \\    var row: u8 = 7;
+        \\    if (row == 7) { c64.screen.putsAt(5, 11, "IF BRANCH OK"); } else { c64.screen.putsAt(5, 11, "BAD"); }
+        \\}
+        \\export fn main() void {
+        \\    c64.screen.clear();
+        \\    c64.screen.putsAt(3, 2, "ZAG64 TEXT DEMO");
+        \\    drawFrame();
+        \\    drawStatus();
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "while_0_top") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "if_1_else") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr drawFrame") != null);
+}
+
+test "emits fixed array for loops with stable labels" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const values = [_]u8{ 1, 2, 3 };
+        \\export fn main() void {
+        \\    var sum: u8 = 0;
+        \\    for (values) |item| {
+        \\        sum += item;
+        \\    }
+        \\    for (values, 0..) |value, index| {
+        \\        sum += value + index;
+        \\        continue;
+        \\    }
+        \\    for (0..values.len) |i| {
+        \\        if (i == 2) { break; }
+        \\        sum += values[i];
+        \\    }
+        \\    test6502.expectEqualU8(1, 18, sum);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_0_top") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_1_next") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_2_done") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_for_0_index") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_index:\n    .word 0") != null);
+}
+
+test "emits scalar pointer address-of and dereference stores" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    var byte: u8 = 1;
+        \\    var word: u16 = 0;
+        \\    const byte_ptr: *u8 = &byte;
+        \\    const word_ptr: *u16 = &word;
+        \\    byte_ptr.* = 7;
+        \\    word_ptr.* = 0x1234;
+        \\    test6502.expectEqualU8(1, 7, byte);
+        \\    test6502.expectEqualU16(2, 0x1234, word);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "#<main_byte") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_ptr_value") != null);
+}
+
+test "emits volatile pointer from integer for MMIO stores" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    const border: *volatile u8 = @ptrFromInt(0xd020);
+        \\    border.* = 6;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+}
+
+test "emits many-item pointer indexing loads and stores" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    const bytes: [*]volatile u8 = @ptrFromInt(0x0400);
+        \\    const words: [*]u16 = @ptrFromInt(0x0800);
+        \\    bytes[2] = 7;
+        \\    words[1] = 0x1234;
+        \\    const b: u8 = bytes[2];
+        \\    const w: u16 = words[1];
+        \\    _ = b;
+        \\    _ = w;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_bytes") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_words") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta zag64_ptr_value") != null);
+}
+
+test "emits limited scalar as casts" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    const byte: u8 = @as(u8, 3);
+        \\    const word: u16 = @as(u16, byte);
+        \\    const screen: [*]volatile u8 = @as([*]volatile u8, @ptrFromInt(0x0400));
+        \\    screen[@as(u8, 1)] = byte;
+        \\    test6502.expectEqualU16(1, 3, word);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_screen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+}
+
+test "emits functions with params returns bools and struct fields" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const Marker = struct { x: u8, ch: u8 };
+        \\fn add8(a: u8, b: u8) u8 { return a + b; }
+        \\fn isFive(v: u8) bool { return v == 5; }
+        \\export fn main() void {
+        \\    var total: u8 = add8(2, 3);
+        \\    var ok: bool = isFive(total);
+        \\    var base: u16 = 1024;
+        \\    var delta: i8 = 1;
+        \\    var signed_base: i16 = 2048;
+        \\    var screen_ptr: usize = 1024;
+        \\    var marker = Marker{ .x = 12, .ch = '*' };
+        \\    c64.screen.hexAt(2, 2, total);
+        \\    c64.screen.hex16At(5, 2, base);
+        \\    if (ok == true) { c64.screen.putAt(marker.x, 10, marker.ch); }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_marker_x") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "hexNibbleToScreen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".word 0") != null);
+}
+
+test "emits enum tags and flattened nested composite storage" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty = 0, x = 1, o };
+        \\const Board = struct { cells: [9]Cell };
+        \\const Game = struct { board: Board, history: [9]u8, move_count: u8 };
+        \\fn winner(cell: Cell) Cell { return cell; }
+        \\export fn main() void {
+        \\    var game = Game{
+        \\        .board = Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } },
+        \\        .history = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        \\        .move_count = 0,
+        \\    };
+        \\    game.board.cells[0] = Cell.x;
+        \\    game.history[0] = 4;
+        \\    const chosen: Cell = if (game.board.cells[0] == .x) .o else .empty;
+        \\    const from_switch: Cell = switch (winner(chosen)) {
+        \\        Cell.o => .x,
+        \\        else => .empty,
+        \\    };
+        \\    test6502.expectEqualU8(1, 1, game.board.cells[0]);
+        \\    test6502.expectEqualU8(2, 4, game.history[0]);
+        \\    test6502.expectEqualU8(3, 1, from_switch);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_board_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_history:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_move_count:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_chosen:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1") != null);
+}
+
+test "emits limited struct value copies params and returns" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Board = struct { cells: [3]Cell, count: u8 };
+        \\fn makeBoard(mark: Cell) Board {
+        \\    return Board{ .cells = [_]Cell{ mark, .empty, .o }, .count = 2 };
+        \\}
+        \\fn score(board: Board) u8 {
+        \\    return board.count + board.cells[0] + board.cells[2];
+        \\}
+        \\export fn main() void {
+        \\    var board = makeBoard(.x);
+        \\    const snap = board;
+        \\    var other: Board = Board{ .cells = [_]Cell{ .empty, .empty, .empty }, .count = 0 };
+        \\    other = board;
+        \\    test6502.expectEqualU8(1, 5, score(other));
+        \\    test6502.expectEqualU8(2, 1, snap.cells[0]);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "makeBoard_return_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_board_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap_cells:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_board_cells+0\n    sta main_other_cells+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
+}
+
+test "emits console print newline scroll runtime and CIA sleep" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.clear();
+        \\    var i: u8 = 30;
+        \\    c64.console.print("HELLO {s} {x}\n", .{ "WORLD", i });
+        \\    c64.time.sleepTicks(add(0, 1));
+        \\    c64.time.sleepFrames(add(0, 1));
+        \\}
+        \\fn add(a: u8, b: u8) u8 { return a + b; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consolePutChar") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consoleScroll") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepTicks") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$dc04") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepFrames") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$d012") != null);
+}
+
+test "emits PETSCII string constants and length-counted console and KERNAL calls" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const greeting = "hello";
+        \\const kernal_line = "kernal\n";
+        \\const file_name = "demo,s,w";
+        \\export fn main() void {
+        \\    c64.console.clear();
+        \\    c64.console.print("{s}\n", .{greeting});
+        \\    c64.console.puts(greeting);
+        \\    c64.kernal.puts(kernal_line);
+        \\    c64.kernal.setName(file_name);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $48,$45,$4c,$4c,$4f") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$00") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr consolePutString") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "petsciiToScreen") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffd2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffbd") != null);
+}
+
+test "rejects scalar for string formatter and string for hex formatter" {
+    const bad_string_arg = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.print("{s}", .{1});
+        \\}
+    );
+    defer bad_string_arg.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_string_arg.program));
+
+    const bad_hex_arg = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const msg = "nope";
+        \\export fn main() void {
+        \\    c64.console.print("{x}", .{msg});
+        \\}
+    );
+    defer bad_hex_arg.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_hex_arg.program));
+}
+
+test "emits mutable string buffer assignment append and output" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const prefix = "hello, ";
+        \\const subject = "mutable";
+        \\export fn main() void {
+        \\    var msg = c64.string.buffer(32);
+        \\    msg = prefix ++ subject;
+        \\    c64.string.append(msg, " ok\n");
+        \\    c64.console.puts(msg);
+        \\    c64.kernal.setName(msg);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_len") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_data") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_string_dst_cap") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<main_msg_data") != null);
+}
+
+test "emits PETSCII controls as inline bytes without extra labels" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const title = c64.petscii.clear ++ c64.petscii.home ++ "go";
+        \\export fn main() void {
+        \\    c64.console.puts(title);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $93,$13,$47,$4f") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_clear") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_home") == null);
+}
+
+test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key = c64.keyboard.readPetscii();
+        \\    var waited = c64.keyboard.waitPetscii();
+        \\    if (key == c64.key.return_ or waited == c64.key.cursor_down) {
+        \\        c64.vic.border = c64.key.yellow;
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr keyboardWaitPetscii") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #13") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #17") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #158") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_return") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_yellow") == null);
+}
+
+test "emits scalar switch dispatch and expression results" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key: u8 = c64.key.return_;
+        \\    const value = switch (key) {
+        \\        c64.key.return_ => 1,
+        \\        c64.key.cursor_down, c64.key.cursor_up => 2,
+        \\        else => 3,
+        \\    };
+        \\    switch (value) {
+        \\        1 => { c64.vic.border = 5; },
+        \\        else => { c64.vic.border = 2; },
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_switch_value:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #13") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #17") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
+}
+
+test "does not emit keyboard wait helper for nonblocking keyboard read" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var key = c64.keyboard.readPetscii();
+        \\    c64.vic.border = key;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") == null);
+}
+
+test "emits inline asm with block-local labels and preservation" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\loop:
+        \\        lda #$00
+        \\        sta $d020
+        \\        bne loop
+        \\    }
+        \\    asm {
+        \\loop:
+        \\        inc $d021
+        \\        bne loop
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_1_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bne zag64_asm_0_loop") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n") != null);
+}
+
+test "external inline asm jsr forces full preservation" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    asm {
+        \\        lda #65
+        \\        jsr $ffd2
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n    txa\n    pha\n    tya\n    pha\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    jsr $ffd2\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    pla\n    tay\n    pla\n    tax\n    pla\n    plp\n") != null);
+}
+
+test "inline asm can read params and write byte locals" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\fn copy(input: u8, signed: i8, ok: bool) void {
+        \\    var out: u8 = 0;
+        \\    var signed_out: i8 = 0;
+        \\    var ok_out: bool = false;
+        \\    asm {
+        \\        lda @input
+        \\        sta @out
+        \\        lda @signed
+        \\        sta @signed_out
+        \\        lda @ok
+        \\        sta @ok_out
+        \\    }
+        \\}
+        \\export fn main() void {
+        \\    copy(7, 255, true);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_input") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_out") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_signed") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_ok_out") != null);
+}
+
+test "inline asm rejects non-byte Zag64 variables" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    var word: u16 = 1024;
+        \\    asm {
+        \\        lda @word
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectError(error.UnsupportedInlineAsmVariableType, emitProgram(std.testing.allocator, parsed.program));
+}
+
+test "inline asm rewrites string data and length operands" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const source = "abc";
+        \\export fn main() void {
+        \\    var msg = c64.string.buffer(8);
+        \\    asm {
+        \\        ldx #<@source.data
+        \\        ldy #>@source.data
+        \\        lda #@source.len
+        \\        sta @msg.len
+        \\        ldy #0
+        \\        lda @source.data,y
+        \\        sta @msg.data,y
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<zag64_str_source") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldy #>zag64_str_source") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_len") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda zag64_str_source,y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_data,y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend:") == null);
+}
+
+test "inline asm rejects unsafe string operand forms" {
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\const source = "abc";
+            \\export fn main() void {
+            \\    asm {
+            \\        sta @source.data
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmConstStringWrite, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\const source = "abc";
+            \\export fn main() void {
+            \\    asm {
+            \\        lda @source
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    var msg = c64.string.buffer(8);
+            \\    asm {
+            \\        lda #@msg.len
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmRuntimeStringLenImmediate, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    var msg = c64.string.buffer(8);
+            \\    asm {
+            \\        lda @msg.ptr
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
+
+    {
+        const parsed = try parser.parseSource(std.testing.allocator,
+            \\const c64 = @import("c64");
+            \\export fn main() void {
+            \\    asm {
+            \\        lda @missing.data
+            \\    }
+            \\}
+        );
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectError(error.UnknownInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
+    }
+}
+
+test "screen code conversion handles uppercase text" {
+    try std.testing.expectEqual(@as(u8, 26), screenCode('Z'));
+    try std.testing.expectEqual(@as(u8, 9), screenCode('I'));
+    try std.testing.expectEqual(@as(u8, 32), screenCode(' '));
+}

@@ -5,6 +5,8 @@ const bindings = @import("bindings.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const runtime = @import("runtime.zig");
+const storage = @import("storage.zig");
+const test6502_emit = @import("test6502_emit.zig");
 const types = @import("types.zig");
 
 const AddressTarget = bindings.AddressTarget;
@@ -445,207 +447,38 @@ const Emitter = struct {
     }
 
     fn emitInlineAsm(self: *Emitter, function_name: []const u8, block: ast.InlineAsm) !void {
-        const analyzed = try inline_asm.analyze(self.allocator, block);
-        defer analyzed.deinit(self.allocator);
-
-        const function = self.findFunction(function_name) orelse return error.UnknownFunction;
-        const id = self.inline_asm_id;
-        self.inline_asm_id += 1;
-
-        const save_a = analyzed.clobbers.a or analyzed.clobbers.x or analyzed.clobbers.y;
-        const save_x = analyzed.clobbers.x;
-        const save_y = analyzed.clobbers.y;
-        const save_p = analyzed.clobbers.flags or save_a or save_x or save_y;
-        const w = &self.out.writer;
-
-        try w.print("    ; inline asm from Zag64 line {d}\n", .{block.source_line});
-        if (save_p) try w.writeAll("    php\n");
-        if (save_a) try w.writeAll("    pha\n");
-        if (save_x) try w.writeAll("    txa\n    pha\n");
-        if (save_y) try w.writeAll("    tya\n    pha\n");
-
-        for (analyzed.lines) |line| {
-            switch (line) {
-                .label => |label| try w.print("zag64_asm_{d}_{s}:\n", .{ id, label }),
-                .instruction => |inst| try self.emitInlineAsmInstruction(function, analyzed, id, inst),
-            }
-        }
-
-        if (save_y) try w.writeAll("    pla\n    tay\n");
-        if (save_x) try w.writeAll("    pla\n    tax\n");
-        if (save_a) try w.writeAll("    pla\n");
-        if (save_p) try w.writeAll("    plp\n");
-        try w.writeAll("    ; end inline asm\n");
+        try inline_asm_emit.emitBlock(self, function_name, block);
     }
 
     fn emitInlineAsmInstruction(self: *Emitter, function: ast.Function, analyzed: inline_asm.AnalyzedBlock, id: usize, inst: inline_asm.Instruction) !void {
-        const w = &self.out.writer;
-        if (inst.operand.len != 0 and inline_asm.isLabelReference(analyzed, inst.operand)) {
-            try w.print("    {s} zag64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
-        } else if (inst.operand.len != 0) {
-            const operand = try self.rewriteInlineAsmOperand(function, inst.mnemonic, inst.operand);
-            defer self.allocator.free(operand);
-            try w.print("    {s} {s}\n", .{ inst.mnemonic, operand });
-        } else {
-            try w.print("    {s}\n", .{inst.mnemonic});
-        }
+        try inline_asm_emit.emitInstruction(self, function, analyzed, id, inst);
     }
 
     fn emitTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) !void {
-        const label = try self.test6502Label(call);
-        const stable_label = try self.ensureTest6502Hook(label);
-        switch (call) {
-            .expect_equal_u8 => |expect| try self.emitExprToA(function_name, expect.actual),
-            .expect_equal_i8 => |expect| try self.emitExprToA(function_name, expect.actual),
-            .expect_equal_bool => |expect| try self.emitExprToA(function_name, expect.actual),
-            .expect_equal_u16 => |expect| try self.emitExprToAX(function_name, expect.actual),
-            .expect_string => |expect| {
-                const source = try self.resolveStringSource(function_name, expect.actual);
-                try self.emitLoadStringSourcePointer("zag64_string_ptr", source);
-                try self.emitStringSourceLenToA(source);
-            },
-            else => {},
-        }
-        try self.out.writer.print("    jsr {s}\n", .{stable_label});
+        try test6502_emit.emitCall(self, function_name, call);
     }
 
     fn test6502Label(self: *Emitter, call: ast.Test6502Call) ![]const u8 {
-        return switch (call) {
-            .mark => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_mark_{x:0>4}", .{id}),
-            .prime_regs => |prime| std.fmt.allocPrint(self.allocator, "zag64_test6502_prime_regs_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}_{x:0>4}", .{ prime.id, prime.a, prime.x, prime.y, prime.p }),
-            .hit => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_hit_{x:0>4}", .{id}),
-            .expect_hit_count => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_hit_count_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .snapshot => |id| std.fmt.allocPrint(self.allocator, "zag64_test6502_snapshot_{x:0>4}", .{id}),
-            .expect_equal_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_i8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_i8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_bool => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_equal_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_string => |expect| try self.test6502StringLabel(expect),
-            .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_y => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_y_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_sp => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_sp_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .expect_p => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_p_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.mask, expect.expected }),
-            .expect_mem_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_mem_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
-            .expect_mem_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_mem_u16_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.addr, expect.expected }),
-            .expect_stack_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_stack_u8_{x:0>4}_{x:0>4}_{x:0>4}", .{ expect.id, expect.offset, expect.expected }),
-            .pass => std.fmt.allocPrint(self.allocator, "zag64_test6502_pass", .{}),
-            .fail => |code| std.fmt.allocPrint(self.allocator, "zag64_test6502_fail_{x:0>4}", .{code}),
-        };
+        return test6502_emit.labelForCall(self, call);
     }
 
     fn test6502StringLabel(self: *Emitter, expect: ast.ExpectString) ![]const u8 {
-        var hex: std.ArrayList(u8) = .empty;
-        defer hex.deinit(self.allocator);
-        for (expect.expected) |byte| {
-            var buf: [2]u8 = undefined;
-            _ = try std.fmt.bufPrint(&buf, "{x:0>2}", .{byte});
-            try hex.appendSlice(self.allocator, &buf);
-        }
-        return std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_string_{x:0>4}_{x:0>4}_{s}", .{ expect.id, expect.expected.len, hex.items });
+        return test6502_emit.stringLabel(self, expect);
     }
 
     fn ensureTest6502Hook(self: *Emitter, label: []const u8) ![]const u8 {
-        if (self.test_hook_labels.getKey(label)) |existing| {
-            self.allocator.free(label);
-            return existing;
-        }
-        try self.test_hook_labels.put(label, {});
-        try self.test_hook_order.append(self.allocator, label);
-        return label;
+        return test6502_emit.ensureHook(self, label);
     }
 
     fn emitTest6502Stubs(self: *Emitter) !void {
-        if (self.test_hook_order.items.len == 0) return;
-        const w = &self.out.writer;
-        try w.writeAll("\n; host emulator test hooks\n");
-        for (self.test_hook_order.items) |label| {
-            try w.print("{s}:\n    rts\n", .{label});
-        }
+        try test6502_emit.emitStubs(self);
     }
 
     fn rewriteInlineAsmOperand(self: *Emitter, function: ast.Function, mnemonic: []const u8, operand: []const u8) ![]u8 {
-        var rewritten: std.ArrayList(u8) = .empty;
-        errdefer rewritten.deinit(self.allocator);
-
-        var i: usize = 0;
-        while (i < operand.len) {
-            if (operand[i] != '@') {
-                try rewritten.append(self.allocator, operand[i]);
-                i += 1;
-                continue;
-            }
-
-            const plain_immediate = i > 0 and operand[i - 1] == '#';
-            const pointer_immediate = i >= 2 and operand[i - 2] == '#' and (operand[i - 1] == '<' or operand[i - 1] == '>');
-            const any_immediate = plain_immediate or pointer_immediate;
-            const name_start = i + 1;
-            var name_end = name_start;
-            while (name_end < operand.len and (std.ascii.isAlphanumeric(operand[name_end]) or operand[name_end] == '_')) : (name_end += 1) {}
-            if (name_end == name_start) return error.InvalidInlineAsmVariableOperand;
-
-            const name = operand[name_start..name_end];
-            if (name_end < operand.len and operand[name_end] == '.') {
-                const suffix_start = name_end + 1;
-                var suffix_end = suffix_start;
-                while (suffix_end < operand.len and (std.ascii.isAlphanumeric(operand[suffix_end]) or operand[suffix_end] == '_')) : (suffix_end += 1) {}
-                if (suffix_end == suffix_start) return error.UnsupportedInlineAsmStringOperand;
-
-                const suffix = operand[suffix_start..suffix_end];
-                if (std.mem.eql(u8, suffix, "data")) {
-                    if (plain_immediate) return error.UnsupportedInlineAsmStringOperand;
-                    if (self.program.findString(name)) |_| {
-                        if (inlineAsmMnemonicWritesMemory(mnemonic, operand)) return error.UnsupportedInlineAsmConstStringWrite;
-                        const symbol = try std.fmt.allocPrint(self.allocator, "zag64_str_{s}", .{name});
-                        defer self.allocator.free(symbol);
-                        try rewritten.appendSlice(self.allocator, symbol);
-                    } else if (self.findStringBuffer(function.name, name)) |buffer| {
-                        const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}_data", .{ buffer.function_name, buffer.name });
-                        defer self.allocator.free(symbol);
-                        try rewritten.appendSlice(self.allocator, symbol);
-                    } else {
-                        return error.UnknownInlineAsmStringOperand;
-                    }
-                    i = suffix_end;
-                    continue;
-                }
-
-                if (std.mem.eql(u8, suffix, "len")) {
-                    if (self.program.findString(name)) |constant| {
-                        if (!plain_immediate) return error.UnsupportedInlineAsmStringOperand;
-                        const len_text = try std.fmt.allocPrint(self.allocator, "{d}", .{constant.bytes.len});
-                        defer self.allocator.free(len_text);
-                        try rewritten.appendSlice(self.allocator, len_text);
-                    } else if (self.findStringBuffer(function.name, name)) |buffer| {
-                        if (any_immediate) return error.UnsupportedInlineAsmRuntimeStringLenImmediate;
-                        const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}_len", .{ buffer.function_name, buffer.name });
-                        defer self.allocator.free(symbol);
-                        try rewritten.appendSlice(self.allocator, symbol);
-                    } else {
-                        return error.UnknownInlineAsmStringOperand;
-                    }
-                    i = suffix_end;
-                    continue;
-                }
-
-                return error.UnsupportedInlineAsmStringOperand;
-            }
-
-            if (any_immediate) return error.InvalidInlineAsmVariableOperand;
-            if (self.program.findString(name) != null or self.findStringBuffer(function.name, name) != null) return error.UnsupportedInlineAsmStringOperand;
-            const binding = try self.expectBinding(function.name, name);
-            if (!binding.inline_asm_allowed) return error.UnsupportedInlineAsmConstOperand;
-            if (!isInlineAsmByteType(binding.ty)) return error.UnsupportedInlineAsmVariableType;
-            const symbol = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function.name, name });
-            defer self.allocator.free(symbol);
-            try rewritten.appendSlice(self.allocator, symbol);
-            i = name_end;
-        }
-
-        return try rewritten.toOwnedSlice(self.allocator);
+        return inline_asm_emit.rewriteOperand(self, function, mnemonic, operand);
     }
 
-    fn expectBinding(self: *Emitter, function_name: []const u8, name: []const u8) anyerror!Binding {
+    pub fn expectBinding(self: *Emitter, function_name: []const u8, name: []const u8) anyerror!Binding {
         return (try self.findBinding(function_name, name)) orelse error.UnknownVariable;
     }
 
@@ -852,7 +685,7 @@ const Emitter = struct {
         };
     }
 
-    fn localDeclType(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) anyerror!ast.Type {
+    pub fn localDeclType(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) anyerror!ast.Type {
         if (decl.ty) |ty| return ty;
         return try self.exprType(function_name, decl.init);
     }
@@ -896,14 +729,14 @@ const Emitter = struct {
         };
     }
 
-    fn isEnumType(self: *Emitter, ty: ast.Type) bool {
+    pub fn isEnumType(self: *Emitter, ty: ast.Type) bool {
         return switch (ty) {
             .custom => |name| self.program.findEnum(name) != null,
             else => false,
         };
     }
 
-    fn isStructType(self: *Emitter, ty: ast.Type) bool {
+    pub fn isStructType(self: *Emitter, ty: ast.Type) bool {
         return switch (ty) {
             .custom => |name| self.program.findStruct(name) != null,
             else => false,
@@ -930,7 +763,7 @@ const Emitter = struct {
         };
     }
 
-    fn validatePointerChildType(self: *Emitter, child: ast.PointerChildType) !ast.Type {
+    pub fn validatePointerChildType(self: *Emitter, child: ast.PointerChildType) !ast.Type {
         const ty = pointerChildToType(child);
         if (self.isStructType(ty) or isArrayType(ty)) return error.UnsupportedPointerType;
         if (ty == .custom and !self.isEnumType(ty)) return error.UnsupportedPointerType;
@@ -1040,7 +873,7 @@ const Emitter = struct {
         if (!isNumericScalarType(index_ty) or isBoolType(index_ty) or isSignedType(index_ty)) return error.UnsupportedArrayIndex;
     }
 
-    fn enumTagValue(self: *Emitter, enum_name: []const u8, tag_name: []const u8) !u8 {
+    pub fn enumTagValue(self: *Emitter, enum_name: []const u8, tag_name: []const u8) !u8 {
         const decl = self.program.findEnum(enum_name) orelse return error.UnsupportedEnumLiteral;
         for (decl.tags) |tag| {
             if (std.mem.eql(u8, tag.name, tag_name)) return tag.value;
@@ -1048,7 +881,7 @@ const Emitter = struct {
         return error.UnsupportedEnumLiteral;
     }
 
-    fn enumLiteralValue(self: *Emitter, expected_ty: ast.Type, literal: ast.EnumLiteral) !u8 {
+    pub fn enumLiteralValue(self: *Emitter, expected_ty: ast.Type, literal: ast.EnumLiteral) !u8 {
         const enum_name = switch (expected_ty) {
             .custom => |name| name,
             else => return error.UnsupportedEnumLiteral,
@@ -1059,14 +892,14 @@ const Emitter = struct {
         return try self.enumTagValue(enum_name, literal.tag);
     }
 
-    fn isInlineAsmByteType(ty: ast.Type) bool {
+    pub fn isInlineAsmByteType(ty: ast.Type) bool {
         return switch (ty) {
             .u8, .i8, .bool => true,
             else => false,
         };
     }
 
-    fn forItemType(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !ast.Type {
+    pub fn forItemType(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !ast.Type {
         return switch (for_stmt.source) {
             .array => |name| blk: {
                 const array_ref = try self.resolveArray(function_name, name);
@@ -1171,35 +1004,12 @@ const Emitter = struct {
         }
     }
 
-    fn emitCopyStructStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
-        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
-        for (decl.fields) |field| {
-            const dest_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_prefix, field.name });
-            defer self.allocator.free(dest_field);
-            const source_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_prefix, field.name });
-            defer self.allocator.free(source_field);
-            switch (field.ty) {
-                .array => |array_ty| try self.emitCopyArrayStorage(dest_function, dest_field, source_function, source_field, arrayStorageBytes(array_ty)),
-                .custom => |custom| {
-                    if (self.program.findStruct(custom) != null) {
-                        try self.emitCopyStructStorage(dest_function, dest_field, source_function, source_field, custom);
-                    } else {
-                        try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
-                    }
-                },
-                .u16, .i16, .usize => try self.out.writer.print(
-                    "    lda {s}_{s}\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sta {s}_{s}+1\n",
-                    .{ source_function, source_field, dest_function, dest_field, source_function, source_field, dest_function, dest_field },
-                ),
-                else => try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field }),
-            }
-        }
+    pub fn emitCopyStructStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
+        try storage.emitCopyStructStorage(self, dest_function, dest_prefix, source_function, source_prefix, type_name);
     }
 
-    fn emitCopyArrayStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
-        for (0..byte_count) |offset| {
-            try self.out.writer.print("    lda {s}_{s}+{d}\n    sta {s}_{s}+{d}\n", .{ source_function, source_name, offset, dest_function, dest_name, offset });
-        }
+    pub fn emitCopyArrayStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
+        try storage.emitCopyArrayStorage(self, dest_function, dest_name, source_function, source_name, byte_count);
     }
 
     fn emitArrayVarDecl(self: *Emitter, function_name: []const u8, decl: ast.VarDecl, array_ty: ast.ArrayType) !void {
@@ -1669,7 +1479,7 @@ const Emitter = struct {
         };
     }
 
-    fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
+    pub fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToA(function_name, value),
@@ -2113,7 +1923,7 @@ const Emitter = struct {
         }
     }
 
-    fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
+    pub fn emitExprToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToAX(function_name, value),
@@ -2645,7 +2455,7 @@ const Emitter = struct {
         }
     }
 
-    fn validateArrayLiteral(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, literal: ast.ArrayLiteral) !void {
+    pub fn validateArrayLiteral(self: *Emitter, function_name: []const u8, array_ty: ast.ArrayType, literal: ast.ArrayLiteral) !void {
         if (literal.ty) |literal_ty| {
             if (!arrayTypesEqual(array_ty, literal_ty)) return error.UnsupportedArrayLiteral;
         }
@@ -3278,7 +3088,7 @@ const Emitter = struct {
         );
     }
 
-    fn emitLoadStringSourcePointer(self: *Emitter, pointer_name: []const u8, source: StringSource) !void {
+    pub fn emitLoadStringSourcePointer(self: *Emitter, pointer_name: []const u8, source: StringSource) !void {
         switch (source) {
             .constant => |constant| try self.out.writer.print(
                 "    lda #<zag64_str_{s}\n    sta {s}\n    lda #>zag64_str_{s}\n    sta {s}+1\n",
@@ -3291,14 +3101,14 @@ const Emitter = struct {
         }
     }
 
-    fn emitStringSourceLenToA(self: *Emitter, source: StringSource) !void {
+    pub fn emitStringSourceLenToA(self: *Emitter, source: StringSource) !void {
         switch (source) {
             .constant => |constant| try self.out.writer.print("    lda #{d}\n", .{constant.bytes.len}),
             .buffer => |buffer| try self.out.writer.print("    lda {s}_{s}_len\n", .{ buffer.function_name, buffer.name }),
         }
     }
 
-    fn resolveStringSource(self: *Emitter, function_name: []const u8, value: ast.Value) !StringSource {
+    pub fn resolveStringSource(self: *Emitter, function_name: []const u8, value: ast.Value) !StringSource {
         return switch (value) {
             .ident => |ident| try self.resolveStringIdent(function_name, ident),
             else => error.UnsupportedFormatArgument,
@@ -3519,316 +3329,74 @@ const Emitter = struct {
         try runtime.emitSleepFramesRoutine(&self.out.writer);
     }
 
-    fn emitVarSlots(self: *Emitter) !void {
-        try self.out.writer.writeAll("\n; static locals and params\n");
-        if (self.uses_math_tmp) try self.out.writer.writeAll("zag64_math_tmp:\n    .word 0\n");
-        if (self.uses_multiply) try self.out.writer.writeAll("zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
-        if (self.uses_shift) try self.out.writer.writeAll("zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
-        if (self.uses_hex) try self.out.writer.writeAll("zag64_hex_tmp:\n    .byte 0\n");
-        if (self.uses_console) try self.out.writer.writeAll("zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
-        if (self.uses_kernal_string) try self.out.writer.writeAll("zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
-        if (self.uses_keyboard_wait) try self.out.writer.writeAll("zag64_keyboard_key:\n    .byte 0\n");
-        if (self.uses_string_runtime) try self.out.writer.writeAll("zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
-        if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
-        if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
-        if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
-        if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
-        for (0..self.max_call_arg_temps) |index| {
-            try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
-        }
-        for (self.program.functions) |function| {
-            for (function.params) |param| {
-                if (self.isStructType(param.ty)) {
-                    try self.emitStructSlots(function.name, param.name, param.ty.custom);
-                } else {
-                    try self.emitSlot(function.name, param.name, param.ty);
-                }
-            }
-            if (self.isStructType(function.return_type)) try self.emitStructSlots(function.name, "return", function.return_type.custom);
-            try self.emitVarSlotsFor(function.name, function.body);
-        }
+    pub fn emitVarSlots(self: *Emitter) !void {
+        try storage.emitVarSlots(self);
     }
 
-    fn emitStringConstants(self: *Emitter) !void {
-        if (self.program.string_constants.len == 0) return;
-        try self.out.writer.writeAll("\n; PETSCII string constants\n");
-        for (self.program.string_constants) |constant| {
-            try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
-            if (constant.bytes.len == 0) continue;
-            try self.out.writer.writeAll("    .byte ");
-            for (constant.bytes, 0..) |byte, i| {
-                if (i != 0) try self.out.writer.writeAll(",");
-                try self.out.writer.print("${x:0>2}", .{byte});
-            }
-            try self.out.writer.writeAll("\n");
-        }
+    pub fn emitStringConstants(self: *Emitter) !void {
+        try storage.emitStringConstants(self);
     }
 
-    fn emitArrayConstants(self: *Emitter) !void {
-        if (self.program.array_constants.len == 0) return;
-        try self.out.writer.writeAll("\n; fixed array constants\n");
-        for (self.program.array_constants) |constant| {
-            try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
-            try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
-            try self.emitArrayData(constant.ty, constant.values);
-        }
+    pub fn emitArrayConstants(self: *Emitter) !void {
+        try storage.emitArrayConstants(self);
     }
 
-    fn emitArrayData(self: *Emitter, ty: ast.ArrayType, values: []const ast.Expr) !void {
-        var column: usize = 0;
-        for (values) |value| {
-            const literal = try self.arrayConstValue(ty, value);
-            if (column == 0) {
-                try self.out.writer.writeAll("    .byte ");
-            } else {
-                try self.out.writer.writeAll(",");
-            }
-            if (arrayElemIsWord(ty.elem)) {
-                try self.out.writer.print("<{d},>{d}", .{ literal, literal });
-                column += 2;
-            } else {
-                try self.out.writer.print("{d}", .{@as(u8, @truncate(literal))});
-                column += 1;
-            }
-            if (column >= 16) {
-                try self.out.writer.writeAll("\n");
-                column = 0;
-            }
-        }
-        if (column != 0 or values.len == 0) try self.out.writer.writeAll("\n");
+    pub fn emitArrayData(self: *Emitter, ty: ast.ArrayType, values: []const ast.Expr) !void {
+        try storage.emitArrayData(self, ty, values);
     }
 
-    fn arrayConstValue(self: *Emitter, ty: ast.ArrayType, expr: ast.Expr) !u16 {
-        return switch (expr) {
-            .value => |value| switch (value) {
-                .int => |n| n,
-                .bool => |b| @as(u16, @intFromBool(b)),
-                .char => |ch| screenCode(ch),
-                .field => |field| blk: {
-                    const elem_ty = arrayElemToType(ty.elem);
-                    if (!self.isEnumType(elem_ty)) break :blk error.UnsupportedArrayLiteral;
-                    if (self.program.findEnum(field.base)) |_| {
-                        if (!typesEqual(elem_ty, .{ .custom = field.base })) break :blk error.UnsupportedArrayLiteral;
-                        break :blk try self.enumTagValue(field.base, field.field);
-                    }
-                    break :blk error.UnsupportedArrayLiteral;
-                },
-                .enum_literal => |literal| try self.enumLiteralValue(arrayElemToType(ty.elem), literal),
-                else => error.UnsupportedArrayLiteral,
-            },
-            else => error.UnsupportedArrayLiteral,
-        };
+    pub fn arrayConstValue(self: *Emitter, ty: ast.ArrayType, expr: ast.Expr) !u16 {
+        return storage.arrayConstValue(self, ty, expr);
     }
 
-    fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
-        for (statements) |stmt| {
-            switch (stmt) {
-                .var_decl => |decl| {
-                    const decl_ty = try self.localDeclType(function_name, decl);
-                    if (self.isStructType(decl_ty)) {
-                        try self.emitStructSlots(function_name, decl.name, decl_ty.custom);
-                    } else {
-                        try self.emitSlot(function_name, decl.name, decl_ty);
-                    }
-                    try self.emitVarSlotsForExpr(function_name, decl.init);
-                },
-                .string_var => |decl| try self.emitStringSlot(function_name, decl),
-                .assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .add_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .sub_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .mul_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .bit_and_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .bit_or_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .bit_xor_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .shl_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .shr_assign => |assign| try self.emitVarSlotsForExpr(function_name, assign.value),
-                .deref_assign => |assign| {
-                    try self.emitVarSlotsForExpr(function_name, assign.target);
-                    try self.emitVarSlotsForExpr(function_name, assign.value);
-                },
-                .array_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_add_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_sub_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_mul_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_bit_and_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_bit_or_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_bit_xor_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_shl_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .array_shr_assign => |assign| try self.emitVarSlotsForArrayAssign(function_name, assign),
-                .discard => |expr| try self.emitVarSlotsForExpr(function_name, expr),
-                .struct_var => |struct_var| {
-                    try self.emitStructSlots(function_name, struct_var.name, struct_var.type_name);
-                    for (struct_var.fields) |field| try self.emitVarSlotsForExpr(function_name, field.value);
-                },
-                .while_stmt => |while_stmt| {
-                    try self.emitVarSlotsForExpr(function_name, while_stmt.condition);
-                    try self.emitVarSlotsFor(function_name, while_stmt.body);
-                },
-                .for_stmt => |for_stmt| {
-                    try self.emitForSlots(function_name, for_stmt);
-                    try self.emitVarSlotsFor(function_name, for_stmt.body);
-                },
-                .switch_stmt => |switch_stmt| {
-                    try self.emitVarSlotsForExpr(function_name, switch_stmt.operand);
-                    for (switch_stmt.prongs) |prong| try self.emitVarSlotsFor(function_name, prong.body);
-                },
-                .if_stmt => |if_stmt| {
-                    try self.emitVarSlotsForExpr(function_name, if_stmt.condition);
-                    try self.emitVarSlotsFor(function_name, if_stmt.then_body);
-                    try self.emitVarSlotsFor(function_name, if_stmt.else_body);
-                },
-                .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
-                .return_expr => |expr| try self.emitVarSlotsForExpr(function_name, expr),
-                .break_expr => |break_expr| try self.emitVarSlotsForExpr(function_name, break_expr.value),
-                .test6502 => |call| try self.emitVarSlotsForTest6502Call(function_name, call),
-                .builtin => |builtin| try self.emitVarSlotsForBuiltin(function_name, builtin),
-                .field_assign => |field| try self.emitVarSlotsForExpr(function_name, field.value),
-                else => {},
-            }
-        }
+    pub fn emitVarSlotsFor(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) !void {
+        try storage.emitVarSlotsFor(self, function_name, statements);
     }
 
-    fn emitVarSlotsForExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
-        switch (expr) {
-            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
-                try self.emitVarSlotsForExpr(function_name, binary.lhs.*);
-                try self.emitVarSlotsForExpr(function_name, binary.rhs.*);
-            },
-            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.emitVarSlotsForExpr(function_name, child.*),
-            .as_cast => |as_cast| try self.emitVarSlotsForExpr(function_name, as_cast.expr.*),
-            .address_of => {},
-            .if_expr => |if_expr| {
-                try self.emitVarSlotsForExpr(function_name, if_expr.condition.*);
-                try self.emitVarSlotsForExpr(function_name, if_expr.then_expr.*);
-                try self.emitVarSlotsForExpr(function_name, if_expr.else_expr.*);
-            },
-            .switch_expr => |switch_expr| {
-                try self.emitVarSlotsForExpr(function_name, switch_expr.operand.*);
-                for (switch_expr.prongs) |prong| try self.emitVarSlotsForExpr(function_name, prong.value);
-            },
-            .block_expr => |block_expr| try self.emitVarSlotsFor(function_name, block_expr.body),
-            .call => |call| for (call.args) |arg| try self.emitVarSlotsForExpr(function_name, arg),
-            .array_literal => |literal| for (literal.values) |value| try self.emitVarSlotsForExpr(function_name, value),
-            .array_index => |index| try self.emitVarSlotsForExpr(function_name, index.index.*),
-            .struct_literal => |literal| for (literal.fields) |field| try self.emitVarSlotsForExpr(function_name, field.value),
-            .value, .c64_read_petscii, .c64_wait_petscii => {},
-        }
+    pub fn emitVarSlotsForExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
+        try storage.emitVarSlotsForExpr(self, function_name, expr);
     }
 
-    fn emitStructSlots(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
-        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
-        for (decl.fields) |field| {
-            const name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field.name });
-            defer self.allocator.free(name);
-            switch (field.ty) {
-                .custom => |custom| {
-                    if (self.program.findStruct(custom) != null) {
-                        try self.emitStructSlots(function_name, name, custom);
-                    } else {
-                        try self.emitSlot(function_name, name, field.ty);
-                    }
-                },
-                else => try self.emitSlot(function_name, name, field.ty),
-            }
-        }
+    pub fn emitStructSlots(self: *Emitter, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
+        try storage.emitStructSlots(self, function_name, prefix, type_name);
     }
 
-    fn emitVarSlotsForArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) anyerror!void {
-        try self.emitVarSlotsForExpr(function_name, assign.index);
-        try self.emitVarSlotsForExpr(function_name, assign.value);
+    pub fn emitVarSlotsForArrayAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) anyerror!void {
+        try storage.emitVarSlotsForArrayAssign(self, function_name, assign);
     }
 
-    fn emitVarSlotsForTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) anyerror!void {
-        switch (call) {
-            .expect_equal_u8 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
-            .expect_equal_i8 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
-            .expect_equal_bool => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
-            .expect_equal_u16 => |expect| try self.emitVarSlotsForExpr(function_name, expect.actual),
-            else => {},
-        }
+    pub fn emitVarSlotsForTest6502Call(self: *Emitter, function_name: []const u8, call: ast.Test6502Call) anyerror!void {
+        try storage.emitVarSlotsForTest6502Call(self, function_name, call);
     }
 
-    fn emitVarSlotsForBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) anyerror!void {
-        switch (builtin) {
-            .put_at => |put| try self.emitVarSlotsForExpr(function_name, put.ch),
-            .hex_at => |hex| try self.emitVarSlotsForExpr(function_name, hex.value),
-            .hex16_at => |hex| try self.emitVarSlotsForExpr(function_name, hex.value),
-            .console_print => |print| for (print.args) |arg| switch (arg) {
-                .value => |expr| try self.emitVarSlotsForExpr(function_name, expr),
-                .string => {},
-            },
-            .sleep_ticks => |sleep| try self.emitVarSlotsForExpr(function_name, sleep.ticks),
-            .sleep_frames => |sleep| try self.emitVarSlotsForExpr(function_name, sleep.ticks),
-            else => {},
-        }
+    pub fn emitVarSlotsForBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) anyerror!void {
+        try storage.emitVarSlotsForBuiltin(self, function_name, builtin);
     }
 
-    fn emitSlot(self: *Emitter, function_name: []const u8, name: []const u8, ty: ast.Type) !void {
-        switch (ty) {
-            .array => |array_ty| {
-                try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
-                try self.emitZeroBytes(arrayStorageBytes(array_ty));
-            },
-            .custom => |custom| {
-                if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
-                try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
-            },
-            .pointer => |ptr| {
-                _ = try self.validatePointerChildType(ptr.child);
-                try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
-            },
-            .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
-            else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),
-        }
+    pub fn emitSlot(self: *Emitter, function_name: []const u8, name: []const u8, ty: ast.Type) !void {
+        try storage.emitSlot(self, function_name, name, ty);
     }
 
-    fn emitForSlots(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !void {
-        try self.out.writer.print("{s}_for_{d}_index:\n    .word 0\n", .{ function_name, for_stmt.id });
-        if (for_stmt.item_name) |item_name| {
-            try self.emitSlot(function_name, item_name, try self.forItemType(function_name, for_stmt));
-        }
-        if (for_stmt.index_name) |index_name| {
-            try self.emitSlot(function_name, index_name, .usize);
-        }
+    pub fn emitForSlots(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt) !void {
+        try storage.emitForSlots(self, function_name, for_stmt);
     }
 
-    fn emitZeroBytes(self: *Emitter, count: u16) !void {
-        var i: u16 = 0;
-        while (i < count) : (i += 1) {
-            if (i % 16 == 0) {
-                if (i != 0) try self.out.writer.writeAll("\n");
-                try self.out.writer.writeAll("    .byte ");
-            } else {
-                try self.out.writer.writeAll(",");
-            }
-            try self.out.writer.writeAll("0");
-        }
-        if (count != 0) try self.out.writer.writeAll("\n");
+    pub fn emitZeroBytes(self: *Emitter, count: u16) !void {
+        try storage.emitZeroBytes(self, count);
     }
 
-    fn emitStringSlot(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
-        try self.out.writer.print("{s}_{s}_len:\n    .byte 0\n{s}_{s}_data:\n", .{ function_name, decl.name, function_name, decl.name });
-        var i: u8 = 0;
-        while (i < decl.capacity) : (i += 1) {
-            if (i % 16 == 0) {
-                if (i != 0) try self.out.writer.writeAll("\n");
-                try self.out.writer.writeAll("    .byte ");
-            } else {
-                try self.out.writer.writeAll(",");
-            }
-            try self.out.writer.writeAll("0");
-        }
-        if (decl.capacity != 0) try self.out.writer.writeAll("\n");
+    pub fn emitStringSlot(self: *Emitter, function_name: []const u8, decl: ast.StringVar) !void {
+        try storage.emitStringSlot(self, function_name, decl);
     }
 
-    fn findFunction(self: *Emitter, label: []const u8) ?ast.Function {
+    pub fn findFunction(self: *Emitter, label: []const u8) ?ast.Function {
         for (self.program.functions) |function| {
             if (std.mem.eql(u8, function.name, label)) return function;
         }
         return null;
     }
 
-    fn findStringBuffer(self: *Emitter, function_name: []const u8, name: []const u8) ?StringBufferRef {
+    pub fn findStringBuffer(self: *Emitter, function_name: []const u8, name: []const u8) ?StringBufferRef {
         const function = self.findFunction(function_name) orelse return null;
         return findStringBufferInStmts(function.name, function.body, name);
     }
@@ -3903,664 +3471,3 @@ const Emitter = struct {
         return null;
     }
 };
-
-test "emits parsed border program" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void { c64.vic.border = 6; }
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
-}
-
-test "emits parsed text program with calls branch and loop" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\fn drawFrame() void {
-        \\    var x: u8 = 0;
-        \\    while (x < 22) {
-        \\        x += 1;
-        \\        if (x == 3) { continue; }
-        \\        c64.screen.putAt(3 + x, 4, '*');
-        \\        if (x == 10) { break; }
-        \\    }
-        \\}
-        \\fn drawStatus() void {
-        \\    var row: u8 = 7;
-        \\    if (row == 7) { c64.screen.putsAt(5, 11, "IF BRANCH OK"); } else { c64.screen.putsAt(5, 11, "BAD"); }
-        \\}
-        \\export fn main() void {
-        \\    c64.screen.clear();
-        \\    c64.screen.putsAt(3, 2, "ZAG64 TEXT DEMO");
-        \\    drawFrame();
-        \\    drawStatus();
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "while_0_top") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "if_1_else") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr drawFrame") != null);
-}
-
-test "emits fixed array for loops with stable labels" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const test6502 = @import("test6502");
-        \\const values = [_]u8{ 1, 2, 3 };
-        \\export fn main() void {
-        \\    var sum: u8 = 0;
-        \\    for (values) |item| {
-        \\        sum += item;
-        \\    }
-        \\    for (values, 0..) |value, index| {
-        \\        sum += value + index;
-        \\        continue;
-        \\    }
-        \\    for (0..values.len) |i| {
-        \\        if (i == 2) { break; }
-        \\        sum += values[i];
-        \\    }
-        \\    test6502.expectEqualU8(1, 18, sum);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_0_top") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_1_next") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "for_2_done") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_for_0_index") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_index:\n    .word 0") != null);
-}
-
-test "emits scalar pointer address-of and dereference stores" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const test6502 = @import("test6502");
-        \\export fn main() void {
-        \\    var byte: u8 = 1;
-        \\    var word: u16 = 0;
-        \\    const byte_ptr: *u8 = &byte;
-        \\    const word_ptr: *u16 = &word;
-        \\    byte_ptr.* = 7;
-        \\    word_ptr.* = 0x1234;
-        \\    test6502.expectEqualU8(1, 7, byte);
-        \\    test6502.expectEqualU16(2, 0x1234, word);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "#<main_byte") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_ptr_value") != null);
-}
-
-test "emits volatile pointer from integer for MMIO stores" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\export fn main() void {
-        \\    const border: *volatile u8 = @ptrFromInt(0xd020);
-        \\    border.* = 6;
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
-}
-
-test "emits many-item pointer indexing loads and stores" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\export fn main() void {
-        \\    const bytes: [*]volatile u8 = @ptrFromInt(0x0400);
-        \\    const words: [*]u16 = @ptrFromInt(0x0800);
-        \\    bytes[2] = 7;
-        \\    words[1] = 0x1234;
-        \\    const b: u8 = bytes[2];
-        \\    const w: u16 = words[1];
-        \\    _ = b;
-        \\    _ = w;
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_bytes") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_words") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zag64_ptr_tmp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta zag64_ptr_value") != null);
-}
-
-test "emits limited scalar as casts" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const test6502 = @import("test6502");
-        \\export fn main() void {
-        \\    const byte: u8 = @as(u8, 3);
-        \\    const word: u16 = @as(u16, byte);
-        \\    const screen: [*]volatile u8 = @as([*]volatile u8, @ptrFromInt(0x0400));
-        \\    screen[@as(u8, 1)] = byte;
-        \\    test6502.expectEqualU16(1, 3, word);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_screen") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #4") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
-}
-
-test "emits functions with params returns bools and struct fields" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const Marker = struct { x: u8, ch: u8 };
-        \\fn add8(a: u8, b: u8) u8 { return a + b; }
-        \\fn isFive(v: u8) bool { return v == 5; }
-        \\export fn main() void {
-        \\    var total: u8 = add8(2, 3);
-        \\    var ok: bool = isFive(total);
-        \\    var base: u16 = 1024;
-        \\    var delta: i8 = 1;
-        \\    var signed_base: i16 = 2048;
-        \\    var screen_ptr: usize = 1024;
-        \\    var marker = Marker{ .x = 12, .ch = '*' };
-        \\    c64.screen.hexAt(2, 2, total);
-        \\    c64.screen.hex16At(5, 2, base);
-        \\    if (ok == true) { c64.screen.putAt(marker.x, 10, marker.ch); }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_marker_x") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "hexNibbleToScreen") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".word 0") != null);
-}
-
-test "emits enum tags and flattened nested composite storage" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const test6502 = @import("test6502");
-        \\const Cell = enum(u8) { empty = 0, x = 1, o };
-        \\const Board = struct { cells: [9]Cell };
-        \\const Game = struct { board: Board, history: [9]u8, move_count: u8 };
-        \\fn winner(cell: Cell) Cell { return cell; }
-        \\export fn main() void {
-        \\    var game = Game{
-        \\        .board = Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } },
-        \\        .history = [_]u8{ 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-        \\        .move_count = 0,
-        \\    };
-        \\    game.board.cells[0] = Cell.x;
-        \\    game.history[0] = 4;
-        \\    const chosen: Cell = if (game.board.cells[0] == .x) .o else .empty;
-        \\    const from_switch: Cell = switch (winner(chosen)) {
-        \\        Cell.o => .x,
-        \\        else => .empty,
-        \\    };
-        \\    test6502.expectEqualU8(1, 1, game.board.cells[0]);
-        \\    test6502.expectEqualU8(2, 4, game.history[0]);
-        \\    test6502.expectEqualU8(3, 1, from_switch);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_board_cells:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_history:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game_move_count:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_chosen:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1") != null);
-}
-
-test "emits limited struct value copies params and returns" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const test6502 = @import("test6502");
-        \\const Cell = enum(u8) { empty, x, o };
-        \\const Board = struct { cells: [3]Cell, count: u8 };
-        \\fn makeBoard(mark: Cell) Board {
-        \\    return Board{ .cells = [_]Cell{ mark, .empty, .o }, .count = 2 };
-        \\}
-        \\fn score(board: Board) u8 {
-        \\    return board.count + board.cells[0] + board.cells[2];
-        \\}
-        \\export fn main() void {
-        \\    var board = makeBoard(.x);
-        \\    const snap = board;
-        \\    var other: Board = Board{ .cells = [_]Cell{ .empty, .empty, .empty }, .count = 0 };
-        \\    other = board;
-        \\    test6502.expectEqualU8(1, 5, score(other));
-        \\    test6502.expectEqualU8(2, 1, snap.cells[0]);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "makeBoard_return_cells:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_board_cells:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap_cells:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_board_cells+0\n    sta main_other_cells+0") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
-}
-
-test "emits console print newline scroll runtime and CIA sleep" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    c64.console.clear();
-        \\    var i: u8 = 30;
-        \\    c64.console.print("HELLO {s} {x}\n", .{ "WORLD", i });
-        \\    c64.time.sleepTicks(add(0, 1));
-        \\    c64.time.sleepFrames(add(0, 1));
-        \\}
-        \\fn add(a: u8, b: u8) u8 { return a + b; }
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consolePutChar") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consoleScroll") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepTicks") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$dc04") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sleepFrames") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$d012") != null);
-}
-
-test "emits PETSCII string constants and length-counted console and KERNAL calls" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const greeting = "hello";
-        \\const kernal_line = "kernal\n";
-        \\const file_name = "demo,s,w";
-        \\export fn main() void {
-        \\    c64.console.clear();
-        \\    c64.console.print("{s}\n", .{greeting});
-        \\    c64.console.puts(greeting);
-        \\    c64.kernal.puts(kernal_line);
-        \\    c64.kernal.setName(file_name);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $48,$45,$4c,$4c,$4f") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "$00") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr consolePutString") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "petsciiToScreen") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffd2") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffbd") != null);
-}
-
-test "rejects scalar for string formatter and string for hex formatter" {
-    const parser = @import("../../parser.zig");
-    const bad_string_arg = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    c64.console.print("{s}", .{1});
-        \\}
-    );
-    defer bad_string_arg.deinit(std.testing.allocator);
-    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_string_arg.program));
-
-    const bad_hex_arg = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const msg = "nope";
-        \\export fn main() void {
-        \\    c64.console.print("{x}", .{msg});
-        \\}
-    );
-    defer bad_hex_arg.deinit(std.testing.allocator);
-    try std.testing.expectError(error.UnsupportedFormatArgument, emitProgram(std.testing.allocator, bad_hex_arg.program));
-}
-
-test "emits mutable string buffer assignment append and output" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const prefix = "hello, ";
-        \\const subject = "mutable";
-        \\export fn main() void {
-        \\    var msg = c64.string.buffer(32);
-        \\    msg = prefix ++ subject;
-        \\    c64.string.append(msg, " ok\n");
-        \\    c64.console.puts(msg);
-        \\    c64.kernal.setName(msg);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_len") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_msg_data") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_string_dst_cap") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<main_msg_data") != null);
-}
-
-test "emits PETSCII controls as inline bytes without extra labels" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const title = c64.petscii.clear ++ c64.petscii.home ++ "go";
-        \\export fn main() void {
-        \\    c64.console.puts(title);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, ".byte $93,$13,$47,$4f") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_clear") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_home") == null);
-}
-
-test "emits C64 PETSCII keyboard reads and key constants as scalar bytes" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    var key = c64.keyboard.readPetscii();
-        \\    var waited = c64.keyboard.waitPetscii();
-        \\    if (key == c64.key.return_ or waited == c64.key.cursor_down) {
-        \\        c64.vic.border = c64.key.yellow;
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr keyboardWaitPetscii") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #13") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #17") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #158") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_return") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_yellow") == null);
-}
-
-test "emits scalar switch dispatch and expression results" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    var key: u8 = c64.key.return_;
-        \\    const value = switch (key) {
-        \\        c64.key.return_ => 1,
-        \\        c64.key.cursor_down, c64.key.cursor_up => 2,
-        \\        else => 3,
-        \\    };
-        \\    switch (value) {
-        \\        1 => { c64.vic.border = 5; },
-        \\        else => { c64.vic.border = 2; },
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_switch_value:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_expr_") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "switch_") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #13") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #17") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
-}
-
-test "does not emit keyboard wait helper for nonblocking keyboard read" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    var key = c64.keyboard.readPetscii();
-        \\    c64.vic.border = key;
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr $ffe4") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "keyboardWaitPetscii:") == null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_keyboard_key") == null);
-}
-
-test "emits inline asm with block-local labels and preservation" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    asm {
-        \\loop:
-        \\        lda #$00
-        \\        sta $d020
-        \\        bne loop
-        \\    }
-        \\    asm {
-        \\loop:
-        \\        inc $d021
-        \\        bne loop
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_0_loop") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_asm_1_loop") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bne zag64_asm_0_loop") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n") != null);
-}
-
-test "external inline asm jsr forces full preservation" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    asm {
-        \\        lda #65
-        \\        jsr $ffd2
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    php\n    pha\n    txa\n    pha\n    tya\n    pha\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    jsr $ffd2\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    pla\n    tay\n    pla\n    tax\n    pla\n    plp\n") != null);
-}
-
-test "inline asm can read params and write byte locals" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\fn copy(input: u8, signed: i8, ok: bool) void {
-        \\    var out: u8 = 0;
-        \\    var signed_out: i8 = 0;
-        \\    var ok_out: bool = false;
-        \\    asm {
-        \\        lda @input
-        \\        sta @out
-        \\        lda @signed
-        \\        sta @signed_out
-        \\        lda @ok
-        \\        sta @ok_out
-        \\    }
-        \\}
-        \\export fn main() void {
-        \\    copy(7, 255, true);
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_input") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_out") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda copy_signed") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta copy_ok_out") != null);
-}
-
-test "inline asm rejects non-byte Zag64 variables" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\export fn main() void {
-        \\    var word: u16 = 1024;
-        \\    asm {
-        \\        lda @word
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    try std.testing.expectError(error.UnsupportedInlineAsmVariableType, emitProgram(std.testing.allocator, parsed.program));
-}
-
-test "inline asm rewrites string data and length operands" {
-    const parser = @import("../../parser.zig");
-    const parsed = try parser.parseSource(std.testing.allocator,
-        \\const c64 = @import("c64");
-        \\const source = "abc";
-        \\export fn main() void {
-        \\    var msg = c64.string.buffer(8);
-        \\    asm {
-        \\        ldx #<@source.data
-        \\        ldy #>@source.data
-        \\        lda #@source.len
-        \\        sta @msg.len
-        \\        ldy #0
-        \\        lda @source.data,y
-        \\        sta @msg.data,y
-        \\    }
-        \\}
-    );
-    defer parsed.deinit(std.testing.allocator);
-
-    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldx #<zag64_str_source") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "ldy #>zag64_str_source") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #3") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_len") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda zag64_str_source,y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_msg_data,y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stringAppend:") == null);
-}
-
-test "inline asm rejects unsafe string operand forms" {
-    const parser = @import("../../parser.zig");
-
-    {
-        const parsed = try parser.parseSource(std.testing.allocator,
-            \\const c64 = @import("c64");
-            \\const source = "abc";
-            \\export fn main() void {
-            \\    asm {
-            \\        sta @source.data
-            \\    }
-            \\}
-        );
-        defer parsed.deinit(std.testing.allocator);
-        try std.testing.expectError(error.UnsupportedInlineAsmConstStringWrite, emitProgram(std.testing.allocator, parsed.program));
-    }
-
-    {
-        const parsed = try parser.parseSource(std.testing.allocator,
-            \\const c64 = @import("c64");
-            \\const source = "abc";
-            \\export fn main() void {
-            \\    asm {
-            \\        lda @source
-            \\    }
-            \\}
-        );
-        defer parsed.deinit(std.testing.allocator);
-        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
-    }
-
-    {
-        const parsed = try parser.parseSource(std.testing.allocator,
-            \\const c64 = @import("c64");
-            \\export fn main() void {
-            \\    var msg = c64.string.buffer(8);
-            \\    asm {
-            \\        lda #@msg.len
-            \\    }
-            \\}
-        );
-        defer parsed.deinit(std.testing.allocator);
-        try std.testing.expectError(error.UnsupportedInlineAsmRuntimeStringLenImmediate, emitProgram(std.testing.allocator, parsed.program));
-    }
-
-    {
-        const parsed = try parser.parseSource(std.testing.allocator,
-            \\const c64 = @import("c64");
-            \\export fn main() void {
-            \\    var msg = c64.string.buffer(8);
-            \\    asm {
-            \\        lda @msg.ptr
-            \\    }
-            \\}
-        );
-        defer parsed.deinit(std.testing.allocator);
-        try std.testing.expectError(error.UnsupportedInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
-    }
-
-    {
-        const parsed = try parser.parseSource(std.testing.allocator,
-            \\const c64 = @import("c64");
-            \\export fn main() void {
-            \\    asm {
-            \\        lda @missing.data
-            \\    }
-            \\}
-        );
-        defer parsed.deinit(std.testing.allocator);
-        try std.testing.expectError(error.UnknownInlineAsmStringOperand, emitProgram(std.testing.allocator, parsed.program));
-    }
-}
-
-test "screen code conversion handles uppercase text" {
-    try std.testing.expectEqual(@as(u8, 26), screenCode('Z'));
-    try std.testing.expectEqual(@as(u8, 9), screenCode('I'));
-    try std.testing.expectEqual(@as(u8, 32), screenCode(' '));
-}
