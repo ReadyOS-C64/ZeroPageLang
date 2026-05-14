@@ -16,6 +16,8 @@ Primary output path: Zag64 source -> generated 64tass assembly -> CBM `.prg`
 Secondary output path: generated Kick Assembler assembly -> `.prg`  
 Primary verification: Zig unit tests, host-side 6502/6510 emulator, assembler round-trips, VICE binary monitor integration
 
+Status note, May 2026: this is the north-star specification, not the exact current implementation ledger. The current supported language surface is tracked in `docs/language.md`, ABI details in `docs/abi.md`, testing workflow in `docs/testing.md`, and design learnings in `AgentWorking/LEARNINGS.md`. Several v0-adjacent features from this spec are already implemented in a deliberately narrower form, including `enum(u8)`, fixed scalar/enum arrays, scalar `switch`, fixed-array/range `for`, many-item scalar pointers, nonvolatile `*Struct` field mutation, PETSCII keyboard input, host 6502 emulation tests, helper pruning, aggregate copy compaction, and conservative peepholes. Larger spec items such as heap allocation, slices, overlays/REU runtime, `@embedFile`, `@sizeOf`/`@offsetOf`, raw profiles, recursive stack ABI, and broad comptime remain future work.
+
 ---
 
 ## 1. Mission

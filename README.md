@@ -4,7 +4,7 @@ A Zig-inspired microcompiler for Commodore 64 / 6502.
 
 `zag64c` compiles a deliberately small, Zig-shaped language into 64tass assembly and C64 `.prg` files. Source files use `.zag64` by convention; `.z64` is accepted as a shorter alternate extension.
 
-Zag64 is not Zig, not a Zig compiler fork, and not a C64 port of Zig's standard library. It borrows the parts of Zig that are useful on a tiny machine: explicit integer widths, clear control flow, simple structs, fixed arrays, local modules, direct memory-mapped IO, and syntax that stays close to real Zig wherever the 6502 can support it honestly.
+Zag64 is not Zig, not a Zig compiler fork, and not a C64 port of Zig's standard library. It borrows the parts of Zig that are useful on a tiny machine: explicit integer widths, clear control flow, enums, flattened structs, fixed arrays, local modules, direct memory-mapped IO, and syntax that stays close to real Zig wherever the 6502 can support it honestly.
 
 ## Quick Start
 
@@ -15,6 +15,7 @@ zig build run -- asm examples/border.zag64 -o build/border.asm
 zig build run -- compile examples/border.zag64 -o build/border.prg
 zig build emu-test
 zig build e2e
+zig build size-report
 ```
 
 The north-star spec is [zag64_microcompiler_agent_spec.md](zag64_microcompiler_agent_spec.md).
@@ -83,6 +84,7 @@ Optional VICE automation is deliberately local/environment-gated. It needs `x64s
 ```sh
 export ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj
 scripts/verify_small_demos.sh --vice
+scripts/verify_sampleapps.sh --vice
 ./zig-out/bin/zag64c run-vice build/border.prg -o build/border.vice.yaml
 ```
 
@@ -106,14 +108,16 @@ The supported subset currently includes:
 
 - `export fn main() void`, ordinary functions, scalar params, scalar returns, and local module imports.
 - `bool`, `u8`, `i8`, `u16`, `i16`, and `usize` scalar storage.
-- `var` and immutable local `const` for scalar expressions.
-- Fixed scalar arrays, simple struct-like records, string constants, and fixed-capacity mutable strings.
-- `if`/`else if`/`else`, `while`, `break`, `continue`, scalar `if` expressions, and limited scalar block expressions.
-- Byte/word arithmetic, unsigned bitwise and shifts, scalar comparisons, `and`, `or`, and `!`.
+- `var`, immutable local `const`, and limited inferred scalar locals.
+- Fixed scalar/enum arrays, `enum(u8)`, flattened nested structs, exact-type struct copies/params/returns, and nonvolatile `*Struct` in-place field mutation.
+- Scalar, enum, many-item, and volatile pointer forms for the supported storage model, including typed `@ptrFromInt`, `@intFromPtr`, and limited exact-pointer `@as`.
+- Module-scope string constants, compile-time string concat, fixed-capacity mutable strings, and inline-asm string operands.
+- `if`/`else if`/`else`, `while`, fixed-array/range `for`, scalar `switch`, `break`, `continue`, scalar `if`/`switch` expressions, limited scalar block expressions, and scalar discard statements.
+- Byte/word arithmetic, unsigned multiplication, unsigned bitwise and shifts, scalar comparisons, short-circuit `and`/`or`, and `!`.
 - The built-in `c64` micro-library for border color, screen output, console printing, KERNAL string calls, keyboard PETSCII input, simple string buffers, and timing waits.
 - Test-only `@import("test6502")` hooks for host-emulated PRG assertions.
 
-Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `switch`, `defer`, slices, heap allocation, by-value arrays, most pointer forms, wider integer math, and Zig's full inline assembly model.
+Unsupported Zig constructs are rejected explicitly instead of guessed at. Examples include full `std`, generic functions, `defer`, slices, heap allocation, by-value arrays, arrays of structs, pointer casts/arithmetic/comparison, volatile or many-item struct pointers, raw integer-to-struct pointers, `u32`, division/remainder, signed ordered/bitwise/multiply semantics, full comptime/reflection, and Zig's full inline assembly model.
 
 ## Build Chain
 
@@ -126,8 +130,9 @@ For target programs, the pipeline is:
 3. Parse the rewritten source with the pinned host Zig parser through `std.zig.Ast.parse`.
 4. Lower only the supported Zag64 subset into the project AST in `src/ast.zig`.
 5. Reject valid Zig syntax outside the Zag64 subset with focused diagnostics.
-6. Emit 64tass assembly from `src/codegen/tass64.zig`.
+6. Emit 64tass assembly through the `src/codegen/tass64.zig` facade and backend modules under `src/codegen/tass64/`.
 7. For `compile`, invoke 64tass to produce a C64 `.prg`, generated assembly, and labels.
+8. Run the default-on conservative assembly finalizer for helper pruning, aggregate-copy compaction, and local peepholes.
 
 Pinned local tooling lives outside this repo. Host tools resolve from explicit env vars first, then the unchanged sibling `../zig64tooling` checkout, then `PATH`.
 
@@ -147,8 +152,10 @@ The fast suite is layered so language work can move without launching a full emu
 - `zig build emu-test` compiles language fixtures and smoke programs to PRGs, then runs them in a Peddle-backed host 6502/6510 runner.
 - Pure language fixtures live under `tests/fixtures/emu/lang/` and use `@import("test6502")` assertions so they stay independent from C64 screen and KERNAL IO.
 - C64-facing smoke fixtures cover screen RAM, border color, KERNAL output, keyboard input, and timing behavior.
+- `scripts/verify_sampleapps.sh --vice` drives app-scale VICE UI flows, currently including the playable TicZagToe sample.
+- `zig build size-report` compiles the PRG-producing suites and writes untracked size reports under `build/size-report/`.
 
-VICE integration is optional and environment-gated. The repo can generate VICE task plans and scripts for smoke automation, but the external VICE automation framework those plans target has not been released yet.
+VICE integration is optional and environment-gated. The repo can generate VICE task plans and scripts for smoke automation, but the external VICE automation framework path is local to the developer environment and should be supplied through `ZAG64C_VICE_TASKS` when it differs.
 
 ## Third-Party Dependencies And Libraries
 

@@ -1,51 +1,52 @@
-# Next Feature Plan: Limited Scalar `@as` Casts
+# Next Feature Plan: Pointer-Struct Address Optimization
 
 ## Recommendation
 
-The next best feature after many-item pointer indexing is limited scalar `@as(T, expr)` support, not `u32`, slices, struct pointers, or division.
+The next best step is not another language feature. It is a focused optimization pass for pointer-to-struct field address materialization.
 
-Zig's behavior tests use `@as` constantly to make literal widths and signedness explicit. Zag64 now has enough scalar, enum, array, pointer, switch, and composite surface that the lack of `@as` is becoming a source-shape tax in tests and examples. A narrow cast feature would improve parity without changing the static-slot ABI.
+Today Zag64 supports the source shape we wanted for in-place helpers:
 
-## Proposed v1 Surface
+```zig
+fn applyMove(game: *Game, index: u8) void {
+    game.board.cells[index] = game.turn;
+}
+```
 
-Support `@as(T, expr)` where `T` is:
+That is the right API direction, but the first implementation repeats a lot of address setup for each `game.board...` field access. TicZagToe proves the tradeoff: pointer-to-struct made the source more idiomatic, but the sample grew from the first optimization result until the sample was manually reshaped into a hybrid value/pointer style.
 
-- `bool`, only from `bool`;
-- `u8`, `i8`, `u16`, `i16`, or `usize` from numeric literals or already-supported scalar expressions;
-- a matching `enum(u8)` from a context-compatible enum expression, not from raw integers;
-- `*T`, `*volatile T`, `[*]T`, or `[*]volatile T` only when the expression is already the same pointer type or a typed `@ptrFromInt` result.
+## Proposed v1 Optimization Surface
 
-Use it in the same scalar expression positions already supported: local init, assignment, return, call args, `if`/`switch`/block expressions, array literals, pointer indexes, and `test6502.expectEqual*`.
+- Keep the source language unchanged.
+- Keep `*Struct` semantics unchanged: flattened static storage, auto-deref field paths, no raw integer struct pointers, no volatile struct pointers, no many-item struct pointers.
+- Optimize repeated pointer-struct field address calculation inside a local safe region.
+- Prefer simple, behavior-preserving patterns first:
+  - cache `base + constant flattened field offset` when multiple nearby field accesses share the same struct pointer;
+  - avoid recomputing a nested struct base such as `&game.board` when the helper already has it available;
+  - generate tighter lowering for array fields whose base offset is constant and whose runtime index is already materialized.
+- Preserve conservative optimizer boundaries around labels, branches, calls, inline asm, volatile accesses, stack operations, and `test6502` hooks unless a test proves the narrower transformation safe.
+
+## Tests To Add
+
+- Unit tests for optimized pointer-struct field lowering shape:
+  - repeated scalar field reads;
+  - repeated nested array element reads/writes;
+  - mixed word and byte fields;
+  - runtime index preservation when the index expression itself reads through a struct pointer.
+- Pure emu tests that keep the current `struct_pointers.zag64` and `struct_pointer_in_place_game.zag64` behavior intact while stressing optimized patterns.
+- A TicZagToe size regression check in the size-report workflow, comparing:
+  - original pre-optimization baseline;
+  - after round 1 de-bloat;
+  - after pointer-to-struct;
+  - after pointer-field optimization.
 
 ## Boundaries
 
-Keep these compile-negative until a richer semantic layer exists:
-
-- integer-to-enum casts;
-- enum-to-integer casts;
-- signed reinterpretation casts that depend on overflow or two's-complement intent;
-- pointer casts between different child types or volatility;
-- struct/array/string/slice casts;
-- `@intCast`, `@ptrCast`, `@bitCast`, `@truncate`, `@enumFromInt`, and `@intFromEnum`.
-
-## Test Coverage
-
-Add pure host-emulated pass fixtures for:
-
-- literal narrowing/widening where the literal fits;
-- explicit signed literal storage;
-- `@as` in call args, returns, scalar `if`/block/switch expressions, array literals, and pointer indexes;
-- no-op pointer `@as` for the exact same pointer type.
-
-Add compile-negative fixtures for:
-
-- out-of-range numeric casts;
-- bool/integer casts;
-- raw integer-to-enum and enum-to-integer casts;
-- pointer child/volatile mismatch casts;
-- aggregate/string/slice casts;
-- unsupported Zig cast builtins listed above.
+- Do not introduce a full IR or global optimizer in this pass.
+- Do not add pointer arithmetic, pointer comparison, pointer casts, struct slices, arrays of structs, or heap allocation.
+- Do not hide output changes behind weak tests. Any address materialization optimization needs host-emulated proof and the TicZagToe VICE plan should continue to pass.
 
 ## Docs And Notes
 
-Update `docs/language.md`, `docs/testing.md`, `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md`, `AgentWorking/LEARNINGS.md`, and `AgentWorking/SESSION_NOTES.md`. The durable nuance is that Zag64 `@as` should be a type-shaping annotation over already-supported scalar storage, not a back door to reinterpretation, pointer provenance, or full Zig peer type resolution.
+Update `docs/abi.md`, `docs/testing.md`, `AgentWorking/OPTIMIZATION_FINDINGS.md`, `AgentWorking/LEARNINGS.md`, and `AgentWorking/SESSION_NOTES.md`.
+
+The durable nuance: in-place source shape is an API/semantics win, but it only becomes a size win when pointer field address calculation is made cheap.

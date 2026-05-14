@@ -24,6 +24,8 @@ Operational rules:
 - Record ABI decisions in `docs/abi.md`.
 - Record C64 memory reservations in `docs/memory-model.md`.
 - After the core language and `c64` module functionality are mostly working, add unused helper/library pruning so PRGs only include runtime or module routines that are actually referenced. Keep the early implementation simple, such as a codegen usage pass that emits helpers on demand, then evolve toward finer symbol-level dead-code elimination if the runtime grows.
+- For optimization work, keep behavior proof stronger than size proof: host emu and VICE must still pass, and size reports must compare against the saved pre-optimization and prior-round baselines. If an idiomatic source feature grows a sample, document the tradeoff instead of hiding it; the next optimizer target should follow from measured output.
+- Keep `AgentWorking/NEXT_FEATURE_PLAN.md` current after a feature lands. It should describe the next likely language or optimizer step, not the feature that just shipped.
 
 Pinned external references:
 
