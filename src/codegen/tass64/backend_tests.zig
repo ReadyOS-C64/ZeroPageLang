@@ -739,6 +739,35 @@ test "inline asm rejects unsafe string operand forms" {
     }
 }
 
+test "emits tagged union storage and switch payload capture" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Event = union(enum) { none, key: u8, word: u16 };
+        \\fn makeKey(code: u8) Event {
+        \\    return Event{ .key = code };
+        \\}
+        \\fn score(event: Event) u8 {
+        \\    return switch (event) {
+        \\        .none => 0,
+        \\        .key => |key| key,
+        \\        .word => |value| if (value == 0x1234) 1 else 2,
+        \\    };
+        \\}
+        \\export fn main() void {
+        \\    var event: Event = makeKey(7);
+        \\    test6502.expectEqualU8(1, 7, score(event));
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_event:\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_event:\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_key:\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_union_switch_payload:\n") != null);
+}
+
 test "screen code conversion handles uppercase text" {
     try std.testing.expectEqual(@as(u8, 26), screenCode('Z'));
     try std.testing.expectEqual(@as(u8, 9), screenCode('I'));

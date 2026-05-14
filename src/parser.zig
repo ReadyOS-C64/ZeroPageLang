@@ -416,8 +416,10 @@ const Parser = struct {
     inline_asm_blocks: []const InlineAsmBlock,
     index: usize = 0,
     for_id: usize = 0,
+    known_unions: std.ArrayList([]const u8) = .empty,
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
+        defer self.known_unions.deinit(self.allocator);
         var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
         var string_constants: std.ArrayList(ast.StringConstant) = .empty;
         var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
@@ -437,7 +439,10 @@ const Parser = struct {
             if (self.eat(.keyword_const)) {
                 if (try self.parseTopLevelConst(string_constants.items)) |constant| {
                     switch (constant) {
-                        .type_decl => |decl| try type_decls.append(self.allocator, decl),
+                        .type_decl => |decl| {
+                            if (decl == .@"union") try self.known_unions.append(self.allocator, decl.@"union".name);
+                            try type_decls.append(self.allocator, decl);
+                        },
                         .string => |string| try string_constants.append(self.allocator, string),
                         .array => |array| try array_constants.append(self.allocator, array),
                     }
@@ -470,6 +475,10 @@ const Parser = struct {
         if (self.peek(.equal) and self.peekAheadText(1, "struct")) {
             try self.expect(.equal);
             return .{ .type_decl = .{ .@"struct" = try self.parseStructDecl(name) } };
+        }
+        if (self.peek(.equal) and self.peekAheadText(1, "union")) {
+            try self.expect(.equal);
+            return .{ .type_decl = .{ .@"union" = try self.parseUnionDecl(name) } };
         }
         if (self.peek(.equal) and self.isTopLevelStringExprStartAt(1, known_strings)) {
             try self.expect(.equal);
@@ -566,6 +575,34 @@ const Parser = struct {
         try self.expect(.r_brace);
         try self.expect(.semicolon);
         return .{ .name = name, .fields = try fields.toOwnedSlice(self.allocator) };
+    }
+
+    fn parseUnionDecl(self: *Parser, name: []const u8) ParseError!ast.UnionDecl {
+        const union_word = try self.expectIdent();
+        if (!std.mem.eql(u8, union_word, "union")) return error.UnsupportedStruct;
+        try self.expect(.l_paren);
+        const enum_word = try self.expectIdent();
+        if (!std.mem.eql(u8, enum_word, "enum")) return error.UnsupportedStruct;
+        try self.expect(.r_paren);
+        try self.expect(.l_brace);
+        var fields: std.ArrayList(ast.UnionFieldDecl) = .empty;
+        errdefer fields.deinit(self.allocator);
+        while (!self.peek(.r_brace)) {
+            const field_name = try self.expectIdent();
+            const ty: ?ast.Type = if (self.eat(.colon)) try self.parseType() else null;
+            try fields.append(self.allocator, .{ .name = field_name, .ty = ty });
+            _ = self.eat(.comma);
+        }
+        try self.expect(.r_brace);
+        try self.expect(.semicolon);
+        return .{ .name = name, .fields = try fields.toOwnedSlice(self.allocator) };
+    }
+
+    fn isKnownUnion(self: *Parser, name: []const u8) bool {
+        for (self.known_unions.items) |known| {
+            if (std.mem.eql(u8, known, name)) return true;
+        }
+        return false;
     }
 
     fn parseFunction(self: *Parser) ParseError!ast.Function {
@@ -1103,10 +1140,15 @@ const Parser = struct {
             const init = try self.parseExpr();
             try self.expect(.semicolon);
             if (init == .struct_literal) {
-                if (ty != .custom or !std.mem.eql(u8, ty.custom, init.struct_literal.type_name)) return error.UnsupportedStruct;
+                if (ty != .custom) return error.UnsupportedStruct;
+                if (self.isKnownUnion(ty.custom)) {
+                    if (init.struct_literal.type_name.len != 0 and !std.mem.eql(u8, ty.custom, init.struct_literal.type_name)) return error.UnsupportedStruct;
+                    return .{ .var_decl = .{ .name = name, .ty = ty, .init = init, .mutable = mutable } };
+                }
+                if (init.struct_literal.type_name.len != 0 and !std.mem.eql(u8, ty.custom, init.struct_literal.type_name)) return error.UnsupportedStruct;
                 return .{ .struct_var = .{
                     .name = name,
-                    .type_name = init.struct_literal.type_name,
+                    .type_name = ty.custom,
                     .mutable = mutable,
                     .fields = init.struct_literal.fields,
                 } };
@@ -1118,6 +1160,9 @@ const Parser = struct {
         if (self.peek(.identifier) and self.peekNext(.l_brace)) {
             const literal = try self.parseStructLiteral();
             try self.expect(.semicolon);
+            if (self.isKnownUnion(literal.type_name)) {
+                return .{ .var_decl = .{ .name = name, .ty = .{ .custom = literal.type_name }, .init = .{ .struct_literal = literal }, .mutable = mutable } };
+            }
             return .{ .struct_var = .{
                 .name = name,
                 .type_name = literal.type_name,
@@ -1709,6 +1754,9 @@ const Parser = struct {
             child.* = .{ .value = .{ .ident = name } };
             return .{ .deref = child };
         }
+        if (self.isAnonymousStructLiteralStart()) {
+            return .{ .struct_literal = try self.parseAnonymousStructLiteral() };
+        }
         if (self.isArrayLiteralStart()) {
             return .{ .array_literal = try self.parseArrayLiteral() };
         }
@@ -1885,6 +1933,10 @@ const Parser = struct {
         if (self.peek(.number)) return .{ .int = try self.parseU16() };
         if (self.eat(.keyword_true)) return .{ .bool = true };
         if (self.eat(.keyword_false)) return .{ .bool = false };
+        if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "null")) {
+            _ = try self.expectIdent();
+            return .null;
+        }
         if (self.peek(.char_literal)) return .{ .char = try self.parseChar() };
         if (self.isC64KeyConstant()) return .{ .int = try self.parseC64KeyConstant() };
         if (self.isC64PetsciiControl()) return .{ .int = try self.parseC64PetsciiControl() };
@@ -1956,16 +2008,38 @@ const Parser = struct {
         return .{ .ty = ty, .values = owned_values };
     }
 
+    fn isAnonymousStructLiteralStart(self: *Parser) bool {
+        return self.peek(.period) and
+            self.peekNext(.l_brace) and
+            self.peekAhead(2, .period) and
+            self.peekAhead(3, .identifier) and
+            self.peekAhead(4, .equal);
+    }
+
+    fn parseAnonymousStructLiteral(self: *Parser) ParseError!ast.StructLiteral {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        return try self.parseStructLiteralBody("");
+    }
+
     fn parseStructLiteral(self: *Parser) ParseError!ast.StructLiteral {
         const type_name = try self.expectIdent();
         try self.expect(.l_brace);
+        return try self.parseStructLiteralBody(type_name);
+    }
+
+    fn parseStructLiteralBody(self: *Parser, type_name: []const u8) ParseError!ast.StructLiteral {
         var fields: std.ArrayList(ast.StructFieldInit) = .empty;
         errdefer fields.deinit(self.allocator);
         while (!self.peek(.r_brace)) {
             try self.expect(.period);
             const field_name = try self.expectIdent();
             try self.expect(.equal);
-            try fields.append(self.allocator, .{ .name = field_name, .value = try self.parseExpr() });
+            const value: ast.Expr = if (self.eat(.l_brace)) blk: {
+                try self.expect(.r_brace);
+                break :blk .{ .value = .{ .int = 0 } };
+            } else try self.parseExpr();
+            try fields.append(self.allocator, .{ .name = field_name, .value = value });
             _ = self.eat(.comma);
         }
         try self.expect(.r_brace);

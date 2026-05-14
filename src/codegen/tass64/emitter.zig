@@ -118,6 +118,7 @@ const Emitter = struct {
     uses_multiply: bool = false,
     uses_shift: bool = false,
     uses_switch: bool = false,
+    uses_union_switch: bool = false,
     uses_pointer: bool = false,
     uses_optional_tmp: bool = false,
     uses_keyboard_wait: bool = false,
@@ -194,6 +195,10 @@ const Emitter = struct {
                 if (self.isStructType(binding.ty)) {
                     const type_name = binding.ty.custom;
                     try self.emitStructExprToStorage(function_name, assign.name, type_name, assign.value);
+                    return;
+                }
+                if (self.isUnionType(binding.ty)) {
+                    try self.emitUnionExprToStorage(function_name, assign.name, binding.ty.custom, assign.value);
                     return;
                 }
                 if (isOptionalType(binding.ty)) {
@@ -364,6 +369,8 @@ const Emitter = struct {
                 const function = self.findFunction(function_name) orelse return error.UnknownFunction;
                 if (self.isStructType(function.return_type)) {
                     try self.emitStructExprToStorage(function_name, "return", function.return_type.custom, expr);
+                } else if (self.isUnionType(function.return_type)) {
+                    try self.emitUnionExprToStorage(function_name, "return", function.return_type.custom, expr);
                 } else if (isOptionalType(function.return_type)) {
                     try self.emitOptionalExprToStorage(function_name, expr, function_name, "return", function.return_type.optional);
                 } else if (isWideValueType(function.return_type)) {
@@ -404,6 +411,8 @@ const Emitter = struct {
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) {
                     try self.emitStructExprToStorage(function_name, decl.name, custom, decl.init);
+                } else if (self.program.findUnion(custom) != null) {
+                    try self.emitUnionExprToStorage(function_name, decl.name, custom, decl.init);
                 } else {
                     try self.emitExprToAExpected(function_name, decl.init, ty);
                     try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
@@ -508,15 +517,24 @@ const Emitter = struct {
         }
         for (switch_stmt.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_{d}_case_{d}:\n", .{ id, prong_index });
-            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty, prong.selectors);
             try self.emitStmtList(function_name, prong.body);
             try self.out.writer.print("    jmp switch_{d}_done\n", .{id});
         }
         try self.out.writer.print("switch_{d}_done:\n", .{id});
     }
 
-    fn emitSwitchPayloadToSlot(self: *Emitter, function_name: []const u8, payload_name: []const u8, operand_ty: ast.Type) !void {
-        if (isWordType(operand_ty)) {
+    fn emitSwitchPayloadToSlot(self: *Emitter, function_name: []const u8, payload_name: []const u8, operand_ty: ast.Type, selectors: []const ast.SwitchSelector) !void {
+        if (operand_ty == .optional) {
+            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", operand_ty.optional, function_name, payload_name);
+        } else if (self.isUnionType(operand_ty)) {
+            const payload_ty = (try self.switchPayloadTypeForSelectors(operand_ty, selectors)) orelse return error.UnsupportedSwitchPayload;
+            if (isWordType(payload_ty) or isPointerType(payload_ty)) {
+                try self.out.writer.print("    lda zag64_union_switch_payload\n    sta {s}_{s}\n    lda zag64_union_switch_payload+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
+            } else {
+                try self.out.writer.print("    lda zag64_union_switch_payload\n    sta {s}_{s}\n", .{ function_name, payload_name });
+            }
+        } else if (isWordType(operand_ty)) {
             try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n    lda zag64_switch_value+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
         } else {
             try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n", .{ function_name, payload_name });
@@ -526,6 +544,16 @@ const Emitter = struct {
     fn prepareSwitchOperand(self: *Emitter, function_name: []const u8, operand: ast.Expr) !ast.Type {
         self.uses_switch = true;
         const operand_ty = try self.exprType(function_name, operand);
+        if (operand_ty == .optional) {
+            try self.emitOptionalExprToTemp(function_name, operand, operand_ty.optional);
+            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", operand_ty.optional);
+            try self.out.writer.writeAll("    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n");
+            return operand_ty;
+        } else if (self.isUnionType(operand_ty)) {
+            self.uses_union_switch = true;
+            try self.emitUnionExprToSwitchStorage(function_name, operand, operand_ty.custom);
+            return operand_ty;
+        }
         if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
         if (operand_ty == .custom and !self.isEnumType(operand_ty)) return error.UnsupportedSwitchType;
         if (isWordType(operand_ty)) {
@@ -702,7 +730,10 @@ const Emitter = struct {
                     const operand_ty = try self.exprType(function_name, switch_stmt.operand);
                     for (switch_stmt.prongs) |prong| {
                         if (prong.payload_name) |payload_name| {
-                            if (std.mem.eql(u8, payload_name, name)) return .{ .ty = operand_ty, .mutable = false };
+                            if (std.mem.eql(u8, payload_name, name)) {
+                                const payload_ty = (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload;
+                                return .{ .ty = payload_ty, .mutable = false };
+                            }
                         }
                         if (try self.findBindingInStmts(function_name, prong.body, name)) |binding| return binding;
                     }
@@ -873,7 +904,10 @@ const Emitter = struct {
                 const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
                 for (switch_expr.prongs) |prong| {
                     if (prong.payload_name) |payload_name| {
-                        if (std.mem.eql(u8, payload_name, name)) break :blk .{ .ty = operand_ty, .mutable = false };
+                        if (std.mem.eql(u8, payload_name, name)) {
+                            const payload_ty = (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload;
+                            break :blk .{ .ty = payload_ty, .mutable = false };
+                        }
                     }
                     if (try self.findBindingInExpr(function_name, prong.value, name)) |binding| break :blk binding;
                 }
@@ -1009,6 +1043,13 @@ const Emitter = struct {
     pub fn isStructType(self: *Emitter, ty: ast.Type) bool {
         return switch (ty) {
             .custom => |name| self.program.findStruct(name) != null,
+            else => false,
+        };
+    }
+
+    pub fn isUnionType(self: *Emitter, ty: ast.Type) bool {
+        return switch (ty) {
+            .custom => |name| self.program.findUnion(name) != null,
             else => false,
         };
     }
@@ -1292,6 +1333,143 @@ const Emitter = struct {
 
     fn emitStructExprToStorage(self: *Emitter, function_name: []const u8, dest_prefix: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
         try self.emitStructExprToFunctionStorage(function_name, dest_prefix, function_name, type_name, expr);
+    }
+
+    fn unionFieldIndex(self: *Emitter, type_name: []const u8, field_name: []const u8) !u8 {
+        const decl = self.program.findUnion(type_name) orelse return error.UnsupportedStruct;
+        for (decl.fields, 0..) |field, index| {
+            if (std.mem.eql(u8, field.name, field_name)) return @as(u8, @intCast(index));
+        }
+        return error.UnsupportedEnumLiteral;
+    }
+
+    fn unionFieldDecl(self: *Emitter, type_name: []const u8, field_name: []const u8) !ast.UnionFieldDecl {
+        const decl = self.program.findUnion(type_name) orelse return error.UnsupportedStruct;
+        for (decl.fields) |field| {
+            if (std.mem.eql(u8, field.name, field_name)) return field;
+        }
+        return error.UnsupportedEnumLiteral;
+    }
+
+    fn unionPayloadType(self: *Emitter, type_name: []const u8, field_name: []const u8) !?ast.Type {
+        return (try self.unionFieldDecl(type_name, field_name)).ty;
+    }
+
+    pub fn unionPayloadBytes(self: *Emitter, maybe_ty: ?ast.Type) !u16 {
+        const ty = maybe_ty orelse return 0;
+        try self.validateUnionPayloadType(ty);
+        return if (isWordType(ty) or isPointerType(ty)) 2 else 1;
+    }
+
+    pub fn unionStorageBytes(self: *Emitter, type_name: []const u8) !u16 {
+        const decl = self.program.findUnion(type_name) orelse return error.UnsupportedStruct;
+        var max_payload: u16 = 0;
+        for (decl.fields) |field| {
+            max_payload = @max(max_payload, try self.unionPayloadBytes(field.ty));
+        }
+        return 1 + max_payload;
+    }
+
+    fn validateUnionPayloadType(self: *Emitter, ty: ast.Type) !void {
+        switch (ty) {
+            .bool, .u8, .i8, .u16, .i16, .usize, .pointer => {},
+            .custom => {
+                if (!self.isEnumType(ty)) return error.UnsupportedStruct;
+            },
+            else => return error.UnsupportedStruct,
+        }
+    }
+
+    fn validateUnionLiteral(self: *Emitter, function_name: []const u8, type_name: []const u8, literal: ast.StructLiteral) !void {
+        if (literal.type_name.len != 0 and !std.mem.eql(u8, literal.type_name, type_name)) return error.UnsupportedStruct;
+        if (literal.fields.len != 1) return error.UnsupportedStruct;
+        const field = literal.fields[0];
+        const payload_ty = try self.unionPayloadType(type_name, field.name);
+        if (payload_ty) |ty| {
+            try self.validateUnionPayloadType(ty);
+            _ = try self.exprTypeAllowContext(function_name, field.value, ty);
+        }
+    }
+
+    fn emitUnionExprToStorage(self: *Emitter, function_name: []const u8, dest_name: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
+        try self.emitUnionExprToFunctionStorage(function_name, dest_name, function_name, type_name, expr);
+    }
+
+    fn emitUnionExprToFunctionStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
+        switch (expr) {
+            .struct_literal => |literal| try self.emitUnionLiteralToStorage(source_function, dest_function, dest_name, type_name, literal),
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const binding = try self.expectBinding(source_function, ident);
+                    if (!typesEqual(binding.ty, .{ .custom = type_name })) return error.UnsupportedStruct;
+                    try self.emitCopyUnionStorage(dest_function, dest_name, source_function, ident, type_name);
+                },
+                else => return error.UnsupportedStruct,
+            },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (!typesEqual(callee.return_type, .{ .custom = type_name })) return error.UnsupportedStruct;
+                try self.emitCall(source_function, call);
+                try self.emitCopyUnionStorage(dest_function, dest_name, callee.name, "return", type_name);
+            },
+            else => return error.UnsupportedStruct,
+        }
+    }
+
+    fn emitUnionLiteralToStorage(self: *Emitter, eval_function: []const u8, dest_function: []const u8, dest_name: []const u8, type_name: []const u8, literal: ast.StructLiteral) !void {
+        if (literal.type_name.len != 0 and !std.mem.eql(u8, literal.type_name, type_name)) return error.UnsupportedStruct;
+        if (literal.fields.len != 1) return error.UnsupportedStruct;
+        const field = literal.fields[0];
+        const tag = try self.unionFieldIndex(type_name, field.name);
+        const payload_ty = try self.unionPayloadType(type_name, field.name);
+        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_name });
+        defer self.allocator.free(label);
+        try self.out.writer.print("    lda #{d}\n    sta {s}\n", .{ tag, label });
+        if (payload_ty) |ty| {
+            try self.validateUnionPayloadType(ty);
+            if (isWordType(ty) or isPointerType(ty)) {
+                try self.emitExprToAXExpected(eval_function, field.value, ty);
+                try self.out.writer.print("    sta {s}+1\n    stx {s}+2\n", .{ label, label });
+            } else {
+                try self.emitExprToAExpected(eval_function, field.value, ty);
+                try self.out.writer.print("    sta {s}+1\n", .{label});
+            }
+        }
+    }
+
+    fn emitCopyUnionStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, type_name: []const u8) !void {
+        const byte_count = try self.unionStorageBytes(type_name);
+        const source_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_function, source_name });
+        defer self.allocator.free(source_label);
+        const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_name });
+        defer self.allocator.free(dest_label);
+        try storage.emitCopyRangeInline(self, dest_label, source_label, byte_count);
+    }
+
+    fn emitUnionExprToSwitchStorage(self: *Emitter, function_name: []const u8, expr: ast.Expr, type_name: []const u8) !void {
+        switch (expr) {
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const binding = try self.expectBinding(function_name, ident);
+                    if (!typesEqual(binding.ty, .{ .custom = type_name })) return error.UnsupportedStruct;
+                    try self.out.writer.print(
+                        "    lda {s}_{s}\n    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n    lda {s}_{s}+1\n    sta zag64_union_switch_payload\n    lda {s}_{s}+2\n    sta zag64_union_switch_payload+1\n",
+                        .{ function_name, ident, function_name, ident, function_name, ident },
+                    );
+                },
+                else => return error.UnsupportedStruct,
+            },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (!typesEqual(callee.return_type, .{ .custom = type_name })) return error.UnsupportedStruct;
+                try self.emitCall(function_name, call);
+                try self.out.writer.print(
+                    "    lda {s}_return\n    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n    lda {s}_return+1\n    sta zag64_union_switch_payload\n    lda {s}_return+2\n    sta zag64_union_switch_payload+1\n",
+                    .{ callee.name, callee.name, callee.name },
+                );
+            },
+            else => return error.UnsupportedStruct,
+        }
     }
 
     fn emitStructExprToFunctionStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, type_name: []const u8, expr: ast.Expr) anyerror!void {
@@ -2001,7 +2179,7 @@ const Emitter = struct {
     }
 
     fn emitExprToAExpected(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!void {
-        if (self.isStructType(expected_ty)) return error.UnsupportedStruct;
+        if (self.isStructType(expected_ty) or self.isUnionType(expected_ty)) return error.UnsupportedStruct;
         switch (expr) {
             .value => |value| switch (value) {
                 .enum_literal => |literal| {
@@ -3045,8 +3223,8 @@ const Emitter = struct {
         }
         for (switch_expr.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
-            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
-            if (isWordType(result_ty)) {
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty, prong.selectors);
+            if (isWideValueType(result_ty)) {
                 try self.emitExprToAX(function_name, prong.value);
             } else {
                 try self.emitExprToAExpected(function_name, prong.value, result_ty);
@@ -3073,8 +3251,8 @@ const Emitter = struct {
         }
         for (switch_expr.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
-            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
-            if (isWordType(expected_ty)) {
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty, prong.selectors);
+            if (isWideValueType(expected_ty)) {
                 try self.emitExprToAX(function_name, prong.value);
             } else {
                 try self.emitExprToAExpected(function_name, prong.value, expected_ty);
@@ -3087,7 +3265,7 @@ const Emitter = struct {
     fn emitSwitchExprToAX(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) anyerror!void {
         const result_ty = try self.switchExprType(function_name, switch_expr);
         try self.emitSwitchExprToA(function_name, switch_expr);
-        if (!isWordType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+        if (!isWideValueType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
     }
 
     fn emitSwitchSelectorTests(self: *Emitter, prefix: []const u8, operand_ty: ast.Type, selectors: []const ast.SwitchSelector, switch_id: usize, prong_index: usize) !void {
@@ -3106,6 +3284,14 @@ const Emitter = struct {
     }
 
     fn emitSwitchScalarTest(self: *Emitter, operand_ty: ast.Type, value: ast.Value, next_label: []const u8, target_label: []const u8) !void {
+        if (operand_ty == .optional) {
+            if (value != .null) return error.UnsupportedSwitchSelector;
+            try self.out.writer.print(
+                "    lda zag64_switch_value\n    cmp #0\n    beq {s}\n",
+                .{target_label},
+            );
+            return;
+        }
         const literal = try self.validateSwitchSelectorValue(operand_ty, value);
         if (isWordType(operand_ty)) {
             try self.out.writer.print(
@@ -3118,6 +3304,38 @@ const Emitter = struct {
                 .{ @as(u8, @truncate(literal)), target_label },
             );
         }
+    }
+
+    pub fn switchPayloadTypeForSelectors(self: *Emitter, operand_ty: ast.Type, selectors: []const ast.SwitchSelector) !?ast.Type {
+        if (operand_ty == .optional) {
+            if (selectors.len != 1) return error.UnsupportedSwitchPayload;
+            if (selectors[0] != .else_prong) return null;
+            return optionalPayloadType(operand_ty.optional);
+        }
+        if (!self.isUnionType(operand_ty)) return operand_ty;
+        if (selectors.len != 1) return error.UnsupportedSwitchPayload;
+        const selector = selectors[0];
+        if (selector != .scalar) return error.UnsupportedSwitchPayload;
+        const tag_name = try self.unionSelectorName(operand_ty.custom, selector.scalar);
+        return try self.unionPayloadType(operand_ty.custom, tag_name);
+    }
+
+    fn unionSelectorName(self: *Emitter, type_name: []const u8, value: ast.Value) ![]const u8 {
+        return switch (value) {
+            .enum_literal => |literal| blk: {
+                if (literal.enum_name) |name| {
+                    if (!std.mem.eql(u8, name, type_name)) return error.UnsupportedSwitchSelector;
+                }
+                _ = try self.unionFieldIndex(type_name, literal.tag);
+                break :blk literal.tag;
+            },
+            .field => |field| blk: {
+                if (!std.mem.eql(u8, field.base, type_name)) return error.UnsupportedSwitchSelector;
+                _ = try self.unionFieldIndex(type_name, field.field);
+                break :blk field.field;
+            },
+            else => return error.UnsupportedSwitchSelector,
+        };
     }
 
     fn emitSwitchRangeTest(self: *Emitter, operand_ty: ast.Type, range: ast.SwitchRange, next_label: []const u8, target_label: []const u8) !void {
@@ -3175,6 +3393,8 @@ const Emitter = struct {
             const param = callee.params[index];
             if (self.isStructType(param.ty)) {
                 continue;
+            } else if (self.isUnionType(param.ty)) {
+                continue;
             } else if (isOptionalType(param.ty)) {
                 continue;
             } else if (isWideValueType(param.ty)) {
@@ -3188,6 +3408,8 @@ const Emitter = struct {
         for (callee.params, 0..) |param, index| {
             if (self.isStructType(param.ty)) {
                 try self.emitStructExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
+            } else if (self.isUnionType(param.ty)) {
+                try self.emitUnionExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
             } else if (isOptionalType(param.ty)) {
                 try self.emitOptionalExprToStorage(function_name, call.args[index], callee.name, param.name, param.ty.optional);
             } else if (isWideValueType(param.ty)) {
@@ -3250,6 +3472,12 @@ const Emitter = struct {
     }
 
     fn emitFieldToA(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
+        if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+            error.UnknownVariable => null,
+            else => return err,
+        }) |binding| {
+            if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
+        }
         if (std.mem.eql(u8, field.field, "len")) {
             if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
                 defer path.deinit(self.allocator);
@@ -3278,6 +3506,12 @@ const Emitter = struct {
     }
 
     fn emitFieldToAX(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
+        if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+            error.UnknownVariable => null,
+            else => return err,
+        }) |binding| {
+            if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
+        }
         if (std.mem.eql(u8, field.field, "len")) {
             if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
                 defer path.deinit(self.allocator);
@@ -3384,6 +3618,7 @@ const Emitter = struct {
         const rhs_ty = try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty_raw);
         const lhs_ty = try self.exprTypeAllowContext(function_name, binary.lhs.*, rhs_ty);
         if (isPointerType(lhs_ty) or isPointerType(rhs_ty)) return error.UnsupportedPointerCast;
+        if (self.isUnionType(lhs_ty) or self.isUnionType(rhs_ty)) return error.UnsupportedStruct;
         if ((self.isEnumType(lhs_ty) or self.isEnumType(rhs_ty)) and !typesEqual(lhs_ty, rhs_ty)) return error.UnsupportedEnumLiteral;
         switch (op) {
             .eq, .ne => {
@@ -3594,7 +3829,10 @@ const Emitter = struct {
                 if (literal.ty) |ty| break :blk .{ .array = ty };
                 break :blk error.UnsupportedArrayLiteral;
             },
-            .struct_literal => return error.UnsupportedStruct,
+            .struct_literal => |literal| {
+                if (self.program.findUnion(literal.type_name) != null) return .{ .custom = literal.type_name };
+                return error.UnsupportedStruct;
+            },
             .array_index => |index| blk: {
                 const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
                     error.UnknownVariable => {
@@ -3645,6 +3883,13 @@ const Emitter = struct {
                 for (switch_expr.prongs) |prong| _ = try self.exprTypeAllowContext(function_name, prong.value, expected_ty);
                 return expected_ty;
             },
+            .struct_literal => |literal| {
+                if (self.isUnionType(expected_ty)) {
+                    if (literal.type_name.len != 0 and !std.mem.eql(u8, expected_ty.custom, literal.type_name)) return error.UnsupportedStruct;
+                    try self.validateUnionLiteral(function_name, expected_ty.custom, literal);
+                    return expected_ty;
+                }
+            },
             .block_expr => |block_expr| return try self.blockExprTypeExpected(function_name, block_expr, expected_ty),
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
@@ -3665,6 +3910,7 @@ const Emitter = struct {
             .call => |call| {
                 const callee = try self.functionForCall(call);
                 if (expected_ty == .optional and typesEqual(callee.return_type, expected_ty)) return expected_ty;
+                if (self.isUnionType(expected_ty) and typesEqual(callee.return_type, expected_ty)) return expected_ty;
             },
             .address_of => |address| {
                 if (expected_ty != .pointer) return error.UnsupportedPointerTarget;
@@ -3718,6 +3964,53 @@ const Emitter = struct {
 
     fn validateSwitchProngs(self: *Emitter, function_name: []const u8, operand_ty: ast.Type, stmt_prongs: ?[]const ast.SwitchStmtProng, expr_prongs: ?[]const ast.SwitchExprProng) !void {
         _ = function_name;
+        if (operand_ty == .optional) {
+            _ = try self.validateOptionalType(operand_ty.optional);
+            var has_null = false;
+            var has_else = false;
+            var else_has_payload = false;
+            if (stmt_prongs) |prongs| {
+                for (prongs) |prong| {
+                    try self.validateOptionalSwitchSelectors(prong.selectors, &has_null, &has_else);
+                    if (prong.payload_name != null) {
+                        if ((try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) == null) return error.UnsupportedSwitchPayload;
+                        else_has_payload = true;
+                    }
+                }
+            }
+            if (expr_prongs) |prongs| {
+                for (prongs) |prong| {
+                    try self.validateOptionalSwitchSelectors(prong.selectors, &has_null, &has_else);
+                    if (prong.payload_name != null) {
+                        if ((try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) == null) return error.UnsupportedSwitchPayload;
+                        else_has_payload = true;
+                    }
+                }
+            }
+            if (!has_else) return error.UnsupportedSwitchMissingElse;
+            if (else_has_payload and !has_null) return error.UnsupportedSwitchPayload;
+            return;
+        }
+        if (self.isUnionType(operand_ty)) {
+            var ranges: std.ArrayList(SwitchCoveredRange) = .empty;
+            defer ranges.deinit(self.allocator);
+            var has_else = false;
+            if (stmt_prongs) |prongs| {
+                for (prongs) |prong| {
+                    try self.validateSwitchSelectors(operand_ty, prong.selectors, &ranges, &has_else);
+                    if (prong.payload_name != null and (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) == null) return error.UnsupportedSwitchPayload;
+                }
+            }
+            if (expr_prongs) |prongs| {
+                for (prongs) |prong| {
+                    try self.validateSwitchSelectors(operand_ty, prong.selectors, &ranges, &has_else);
+                    if (prong.payload_name != null and (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) == null) return error.UnsupportedSwitchPayload;
+                }
+            }
+            const decl = self.program.findUnion(operand_ty.custom) orelse return error.UnsupportedStruct;
+            if (!has_else and ranges.items.len < decl.fields.len) return error.UnsupportedSwitchMissingElse;
+            return;
+        }
         if (!isScalarSwitchType(operand_ty)) return error.UnsupportedSwitchType;
         if (operand_ty == .custom and !self.isEnumType(operand_ty)) return error.UnsupportedSwitchType;
         var ranges: std.ArrayList(SwitchCoveredRange) = .empty;
@@ -3736,6 +4029,24 @@ const Emitter = struct {
         }
     }
 
+    fn validateOptionalSwitchSelectors(self: *Emitter, selectors: []const ast.SwitchSelector, has_null: *bool, has_else: *bool) !void {
+        _ = self;
+        for (selectors) |selector| {
+            switch (selector) {
+                .else_prong => {
+                    if (has_else.*) return error.UnsupportedSwitchDuplicateSelector;
+                    has_else.* = true;
+                },
+                .scalar => |value| {
+                    if (value != .null) return error.UnsupportedSwitchSelector;
+                    if (has_null.*) return error.UnsupportedSwitchDuplicateSelector;
+                    has_null.* = true;
+                },
+                .range => return error.UnsupportedSwitchRange,
+            }
+        }
+    }
+
     fn validateSwitchSelectors(self: *Emitter, operand_ty: ast.Type, selectors: []const ast.SwitchSelector, ranges: *std.ArrayList(SwitchCoveredRange), has_else: *bool) !void {
         for (selectors) |selector| {
             const covered = switch (selector) {
@@ -3749,6 +4060,7 @@ const Emitter = struct {
                     break :blk SwitchCoveredRange{ .first = literal, .last = literal };
                 },
                 .range => |range| blk: {
+                    if (self.isUnionType(operand_ty)) return error.UnsupportedSwitchRange;
                     if (isBoolType(operand_ty) or isSignedType(operand_ty)) return error.UnsupportedSwitchRange;
                     const first = try self.validateSwitchSelectorValue(operand_ty, range.first);
                     const last = try self.validateSwitchSelectorValue(operand_ty, range.last);
@@ -3766,7 +4078,9 @@ const Emitter = struct {
     }
 
     fn validateSwitchSelectorValue(self: *Emitter, operand_ty: ast.Type, value: ast.Value) !u16 {
-        const literal = if (self.isEnumType(operand_ty))
+        const literal = if (self.isUnionType(operand_ty))
+            @as(u16, try self.unionFieldIndex(operand_ty.custom, try self.unionSelectorName(operand_ty.custom, value)))
+        else if (self.isEnumType(operand_ty))
             switch (value) {
                 .field => |field| blk: {
                     if (self.program.findEnum(field.base)) |_| {
@@ -3904,6 +4218,7 @@ const Emitter = struct {
                 };
                 if (maybe_binding) |binding| {
                     if (binding.ty == .pointer and std.mem.eql(u8, field.field, "len")) return error.UnsupportedPointerTarget;
+                    if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
                     if (self.isStructType(binding.ty)) {
                         if (try self.resolveStructPathType(binding.ty.custom, field.field)) |ty| break :blk ty;
                     }

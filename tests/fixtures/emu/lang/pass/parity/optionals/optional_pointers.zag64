@@ -28,6 +28,13 @@ fn bumpFirst(board: ?*Board) void {
     }
 }
 
+fn secondCellSwitch(board: ?*Board) u8 {
+    return switch (board) {
+        null => 0,
+        else => |ptr| ptr.cells[1],
+    };
+}
+
 export fn main() void {
     var board = Board{
         .cells = .{ 4, 5, 6 },
@@ -54,6 +61,8 @@ export fn main() void {
     const null_value: u8 = if (maybeBoard(false, &board)) |missing| missing.cells[1] else 9;
     test6502.expectEqualU8(11, 5, value);
     test6502.expectEqualU8(12, 9, null_value);
+    test6502.expectEqualU8(13, 5, secondCellSwitch(maybe));
+    test6502.expectEqualU8(14, 0, secondCellSwitch(none));
 
     test6502.pass();
 }

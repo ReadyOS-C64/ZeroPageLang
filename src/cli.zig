@@ -295,6 +295,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported switch selector; switch prongs require compatible scalar constants\n",
             .{path},
         ),
+        error.UnsupportedSwitchPayload => try stderr.print(
+            "{s}: error: unsupported switch payload; payload captures require scalar switch operands or union prongs with payloads\n",
+            .{path},
+        ),
         error.UnsupportedSwitchRange => try stderr.print(
             "{s}: error: unsupported switch range; ranges are unsigned scalar constant ranges only\n",
             .{path},

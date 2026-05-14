@@ -196,7 +196,7 @@ Consequences:
 
 - Keep selectors compile-time and scalar: literals, chars, bools, C64 key/PETSCII constants, lists, and unsigned ranges.
 - Require `else` for integer switches until a richer exhaustiveness model exists; bool may cover both values directly.
-- Reject payload captures, enum/type/error/optional/union switches, switch loops, labeled switch control, signed ranges, non-scalar results, and peer-type cleverness until those semantics are explicitly designed.
+- Reject pointer captures, payload mutation, type/error switches, switch loops, labeled switch control, signed ranges, non-scalar results, and peer-type cleverness until those semantics are explicitly designed. Optional and tagged-union switches are now narrow special cases with explicit payload-copy rules, not a general Zig switch model.
 - Keep switch comparison/helper labels internal so adding switch lowering does not perturb structural `if_N`, `while_N`, or `for_N` anchors.
 
 ## Composites Are Flattened Storage
@@ -218,6 +218,19 @@ Zag64 optionals are Zig-shaped syntax over simple storage, not the full Zig opti
 When adding optional payload captures, materialize the optional expression exactly once before branching. This matters for call-return optionals because checking presence and then loading payload by re-emitting the expression would call the helper twice. Use compiler-owned scratch storage and emu tests with call-return optionals to prove the capture semantics.
 
 Payload captures are read-only copies under the current static-slot model. Reusing the same payload name multiple times in one function can collide with static labels until Zag64 grows real lexical scopes, so fixtures should either use unique capture names or add compile-negative coverage for the boundary.
+
+Optional switches use the same exact-once materialization rule as optional `if`: copy the optional into `zag64_optional_tmp`, switch on presence, and only allow an `else` payload capture when a separate `null` prong handles the null case. This keeps `else => |value|` from accidentally treating `null` as a payload-bearing case.
+
+## Tagged Unions Are Tag Plus Fixed Payload
+
+Zag64 `union(enum)` is a small static-storage construct, not the full Zig union/comptime/reflection model. Store byte 0 as the tag, reserve fixed payload bytes for the widest scalar/enum/pointer payload, and expose payloads only through `switch` captures.
+
+Consequences:
+
+- Keep union fields out of structs and arrays for v1; nested aggregate storage would need a separate layout and copy audit.
+- Reject payload field access like `event.key`. A switch capture is the source contract because it proves the active tag before exposing the payload copy.
+- Allow destination-typed `.{ .tag = value }` where the destination union is explicit, but do not generalize anonymous aggregate literals into full peer type resolution.
+- Keep payload captures read-only and exact-copy. Mutating a captured union payload would imply references into variant storage, which this ABI deliberately does not provide.
 
 ## Unit Tests Need Runtime Pudding
 

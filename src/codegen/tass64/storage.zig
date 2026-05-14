@@ -131,7 +131,7 @@ pub fn emitCopyArrayStorage(self: anytype, dest_function: []const u8, dest_name:
     try emitCopyRangeInline(self, dest_label, source_label, byte_count);
 }
 
-fn emitCopyRangeInline(self: anytype, dest_label: []const u8, source_label: []const u8, byte_count: u16) !void {
+pub fn emitCopyRangeInline(self: anytype, dest_label: []const u8, source_label: []const u8, byte_count: u16) !void {
     for (0..byte_count) |offset| {
         try self.out.writer.print("    lda {s}+{d}\n    sta {s}+{d}\n", .{ source_label, offset, dest_label, offset });
     }
@@ -158,6 +158,8 @@ fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
         .array => |array_ty| arrayStorageBytes(array_ty),
         .custom => |custom| if (self.program.findStruct(custom) != null)
             try structStorageBytes(self, custom)
+        else if (self.program.findUnion(custom) != null)
+            try self.unionStorageBytes(custom)
         else
             1,
         else => 1,
@@ -186,6 +188,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
     if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
     if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
+    if (self.uses_union_switch) try self.out.writer.writeAll("zag64_union_switch_payload:\n    .word 0\n");
     if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
     if (self.uses_optional_tmp) try self.out.writer.writeAll("zag64_optional_tmp:\n    .byte 0,0,0\n");
     for (0..self.max_call_arg_temps) |index| {
@@ -195,12 +198,16 @@ pub fn emitVarSlots(self: anytype) !void {
         for (function.params) |param| {
             if (self.isStructType(param.ty)) {
                 try emitStructSlots(self, function.name, param.name, param.ty.custom);
+            } else if (self.isUnionType(param.ty)) {
+                try emitSlot(self, function.name, param.name, param.ty);
             } else {
                 try emitSlot(self, function.name, param.name, param.ty);
             }
         }
         if (self.isStructType(function.return_type)) {
             try emitStructSlots(self, function.name, "return", function.return_type.custom);
+        } else if (self.isUnionType(function.return_type)) {
+            try emitSlot(self, function.name, "return", function.return_type);
         } else if (function.return_type == .optional) {
             try emitSlot(self, function.name, "return", function.return_type);
         }
@@ -331,7 +338,13 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
                 try emitVarSlotsForExpr(self, function_name, switch_stmt.operand);
                 const operand_ty = try self.exprType(function_name, switch_stmt.operand);
                 for (switch_stmt.prongs) |prong| {
-                    if (prong.payload_name) |payload_name| try emitSlot(self, function_name, payload_name, operand_ty);
+                    if (prong.payload_name) |payload_name| {
+                        const payload_ty = if (self.isUnionType(operand_ty))
+                            (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload
+                        else
+                            operand_ty;
+                        try emitSlot(self, function_name, payload_name, payload_ty);
+                    }
                     try emitVarSlotsFor(self, function_name, prong.body);
                 }
             },
@@ -379,7 +392,13 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
             try emitVarSlotsForExpr(self, function_name, switch_expr.operand.*);
             const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
             for (switch_expr.prongs) |prong| {
-                if (prong.payload_name) |payload_name| try emitSlot(self, function_name, payload_name, operand_ty);
+                if (prong.payload_name) |payload_name| {
+                    const payload_ty = if (self.isUnionType(operand_ty))
+                        (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload
+                    else
+                        operand_ty;
+                    try emitSlot(self, function_name, payload_name, payload_ty);
+                }
                 try emitVarSlotsForExpr(self, function_name, prong.value);
             }
         },
@@ -402,6 +421,8 @@ pub fn emitStructSlots(self: anytype, function_name: []const u8, prefix: []const
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) {
                     try emitStructSlots(self, function_name, name, custom);
+                } else if (self.program.findUnion(custom) != null) {
+                    return error.UnsupportedStruct;
                 } else {
                     try emitSlot(self, function_name, name, field.ty);
                 }
@@ -454,6 +475,11 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
         },
         .custom => |custom| {
             if (self.program.findStruct(custom) != null) return error.UnsupportedStruct;
+            if (self.program.findUnion(custom) != null) {
+                try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
+                try emitZeroBytes(self, try self.unionStorageBytes(custom));
+                return;
+            }
             try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
         },
         .pointer => |ptr| {

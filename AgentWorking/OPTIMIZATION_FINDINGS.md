@@ -80,3 +80,22 @@ Deferred opportunities:
 - Optimize pointer-struct field address materialization. Today repeated `base + flattened_offset + index` setup dominates some in-place code and can erase the copy-compaction win.
 - Consider local caching or helperized address calculation only after adding tests around flags, volatile-looking boundaries, nested runtime indexes, and `test6502` hook adjacency.
 - Hidden return-slot aliasing is still a separate ABI/lowering feature; pointer-to-struct did not implement it.
+
+## Current Status After Pointer Address Optimization And Optional/Union Work
+
+The pointer-address optimization pass restored the TicZagToe size win while preserving the in-place pointer-to-struct source shape. The later optional and tagged-union feature work did not change TicZagToe source, but the current size report is useful as the working baseline before the next optimization pass.
+
+Current `zig build size-report` highlights:
+
+| PRG | Original Round 1 Baseline | Current | Delta |
+| --- | ---: | ---: | ---: |
+| `build/sampleapps/ticzagtoe.prg` | 20205 | 9801 | -10404 |
+| `build/emu/tests_fixtures_emu_lang_pass_integration_ticzagtoe_core_zag64.prg` | 50811 | 6767 | -44044 |
+
+New optional/union demo size:
+
+| PRG | Current |
+| --- | ---: |
+| `build/small/24_optional_union_event.prg` | 1388 |
+
+The current report has 291 PRGs and no positive growth entries against the round-1 baseline; the total tracked delta is -58816 bytes. Keep `build/size-report/summary.md` untracked and regenerate it when comparing future optimizer changes.

@@ -59,6 +59,13 @@ pub const Program = struct {
         return null;
     }
 
+    pub fn findUnion(self: Program, name: []const u8) ?UnionDecl {
+        if (self.findTypeDecl(name)) |decl| {
+            if (decl == .@"union") return decl.@"union";
+        }
+        return null;
+    }
+
 };
 
 pub const StringConstant = struct {
@@ -110,11 +117,13 @@ pub const PointerChildType = union(enum) {
 pub const TypeDecl = union(enum) {
     @"enum": EnumDecl,
     @"struct": StructDecl,
+    @"union": UnionDecl,
 
     pub fn name(self: TypeDecl) []const u8 {
         return switch (self) {
             .@"enum" => |decl| decl.name,
             .@"struct" => |decl| decl.name,
+            .@"union" => |decl| decl.name,
         };
     }
 
@@ -122,6 +131,7 @@ pub const TypeDecl = union(enum) {
         switch (self) {
             .@"enum" => |decl| decl.deinit(allocator),
             .@"struct" => |decl| decl.deinit(allocator),
+            .@"union" => |decl| decl.deinit(allocator),
         }
     }
 };
@@ -152,6 +162,20 @@ pub const StructDecl = struct {
 pub const StructFieldDecl = struct {
     name: []const u8,
     ty: Type,
+};
+
+pub const UnionDecl = struct {
+    name: []const u8,
+    fields: []UnionFieldDecl,
+
+    pub fn deinit(self: UnionDecl, allocator: std.mem.Allocator) void {
+        if (self.fields.len != 0) allocator.free(self.fields);
+    }
+};
+
+pub const UnionFieldDecl = struct {
+    name: []const u8,
+    ty: ?Type = null,
 };
 
 pub const ScalarType = enum {
