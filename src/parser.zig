@@ -731,7 +731,27 @@ const Parser = struct {
                 try self.expect(.semicolon);
                 return .{ .assign = .{ .name = stable_name, .value = value, .name_owned = path.owned } };
             }
-            return error.UnsupportedStatement;
+            const tag = self.tokens[self.index].tag;
+            switch (tag) {
+                .plus_equal, .minus_equal, .star_equal, .ampersand_equal, .pipe_equal, .caret_equal, .angle_left_angle_left_equal, .angle_right_angle_right_equal => self.index += 1,
+                else => return error.UnsupportedStatement,
+            }
+            const stable_name = if (path.owned) try self.allocator.dupe(u8, path.name) else path.name;
+            errdefer if (path.owned) self.allocator.free(stable_name);
+            const value = try self.parseExpr();
+            try self.expect(.semicolon);
+            const assign = ast.AddAssign{ .name = stable_name, .value = value, .name_owned = path.owned };
+            return switch (tag) {
+                .plus_equal => .{ .add_assign = assign },
+                .minus_equal => .{ .sub_assign = assign },
+                .star_equal => .{ .mul_assign = assign },
+                .ampersand_equal => .{ .bit_and_assign = assign },
+                .pipe_equal => .{ .bit_or_assign = assign },
+                .caret_equal => .{ .bit_xor_assign = assign },
+                .angle_left_angle_left_equal => .{ .shl_assign = assign },
+                .angle_right_angle_right_equal => .{ .shr_assign = assign },
+                else => unreachable,
+            };
         }
         if (self.eat(.equal)) {
             if (std.mem.eql(u8, first, "_")) {
@@ -883,7 +903,10 @@ const Parser = struct {
             cursor += 1;
         }
         if (cursor >= self.tokens.len) return false;
-        return self.tokens[cursor].tag == .l_bracket or self.tokens[cursor].tag == .equal;
+        return switch (self.tokens[cursor].tag) {
+            .l_bracket, .equal, .plus_equal, .minus_equal, .star_equal, .ampersand_equal, .pipe_equal, .caret_equal, .angle_left_angle_left_equal, .angle_right_angle_right_equal => true,
+            else => false,
+        };
     }
 
     fn dottedPathIndexExprStart(self: *Parser) bool {
@@ -1669,10 +1692,13 @@ const Parser = struct {
 
     fn parseAddressOfTarget(self: *Parser) ParseError!ast.AddressOf {
         const first = try self.expectIdent();
-        const name = first;
-        const owned = false;
-        if (self.peek(.period) and !self.peekNext(.star)) {
-            return error.UnsupportedPointerTarget;
+        var name = first;
+        var owned = false;
+        if (self.peek(.period) and self.peekNext(.star)) return error.UnsupportedPointerTarget;
+        if (self.peek(.period)) {
+            const path = try self.parseDottedPathName(first);
+            name = path.name;
+            owned = path.owned;
         }
         var index: ?u16 = null;
         if (self.eat(.l_bracket)) {
@@ -2672,5 +2698,68 @@ test "parser lowers enum declarations and flattened composite paths" {
     switch (main.body[2]) {
         .assign => |assign| try std.testing.expectEqualStrings("game_move_count", assign.name),
         else => return error.TestExpectedAssign,
+    }
+}
+
+test "parser lowers struct pointers and auto-deref field paths" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Board = struct { cells: [3]u8, count: u8 };
+        \\const Game = struct { board: Board, score: u16 };
+        \\fn touch(game: *Game, index: u8) void {
+        \\    game.board.cells[index] = 7;
+        \\    game.board.cells[2] += 1;
+        \\    game.score = 0x1234;
+        \\}
+        \\export fn main() void {
+        \\    var game = Game{ .board = Board{ .cells = [_]u8{ 0, 0, 0 }, .count = 0 }, .score = 0 };
+        \\    const game_ptr: *Game = &game;
+        \\    const board_ptr: *Board = &game.board;
+        \\    touch(game_ptr, 1);
+        \\    test6502.expectEqualU8(1, 7, game.board.cells[1]);
+        \\    test6502.expectEqualU8(2, 1, board_ptr.cells[2]);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const touch = parsed.program.findFunction("touch").?;
+    switch (touch.params[0].ty) {
+        .pointer => |ptr| {
+            try std.testing.expect(!ptr.is_many);
+            try std.testing.expect(!ptr.is_volatile);
+            switch (ptr.child) {
+                .custom => |name| try std.testing.expectEqualStrings("Game", name),
+                else => return error.TestExpectedPointer,
+            }
+        },
+        else => return error.TestExpectedPointer,
+    }
+    switch (touch.body[0]) {
+        .array_assign => |assign| try std.testing.expectEqualStrings("game_board_cells", assign.name),
+        else => return error.TestExpectedArrayAssign,
+    }
+    switch (touch.body[1]) {
+        .array_add_assign => |assign| try std.testing.expectEqualStrings("game_board_cells", assign.name),
+        else => return error.TestExpectedArrayAssign,
+    }
+    switch (touch.body[2]) {
+        .assign => |assign| try std.testing.expectEqualStrings("game_score", assign.name),
+        else => return error.TestExpectedAssign,
+    }
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[1]) {
+        .var_decl => |decl| switch (decl.init) {
+            .address_of => |address| try std.testing.expectEqualStrings("game", address.name),
+            else => return error.TestExpectedAddressOf,
+        },
+        else => return error.TestExpectedVarDecl,
+    }
+    switch (main.body[2]) {
+        .var_decl => |decl| switch (decl.init) {
+            .address_of => |address| try std.testing.expectEqualStrings("game_board", address.name),
+            else => return error.TestExpectedAddressOf,
+        },
+        else => return error.TestExpectedVarDecl,
     }
 }

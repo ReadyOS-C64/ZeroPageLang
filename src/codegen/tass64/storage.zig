@@ -395,7 +395,7 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
             try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name });
         },
         .pointer => |ptr| {
-            _ = try self.validatePointerChildType(ptr.child);
+            _ = try self.validatePointerType(ptr);
             try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
         },
         .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),

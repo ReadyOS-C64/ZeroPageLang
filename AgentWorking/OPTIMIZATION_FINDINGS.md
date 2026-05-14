@@ -43,3 +43,40 @@ Deferred opportunities:
 - Pointer-to-struct/in-place mutation would be a language feature, not an optimizer-only change.
 - A later helper-usage pass could become symbol-level dead-code elimination, but the first pass deliberately keeps helper pruning flag-based.
 - Peepholes can grow after adding more flag-liveness and control-flow proof. For now, conservative local patterns are the right boundary.
+
+## Round 2: Pointer-To-Struct In-Place Mutation
+
+Baseline directory:
+
+- `build/opt-baseline/round2/`
+
+After directory:
+
+- `build/opt-after/round2/`
+
+Primary implementation choices:
+
+- Add the narrow language/storage feature needed for in-place helpers: nonvolatile `*Struct`, `&mutable_struct`, `&mutable_struct.nested`, and Zig-style auto-deref field paths.
+- Keep pointer-to-struct out of raw fixed-address MMIO in v1: no `@ptrFromInt(*Struct)`, no `*volatile Struct`, and no `[*]Struct`.
+- Convert TicZagToe hot mutation paths toward pointer helpers while preserving by-value struct fixtures as regression coverage.
+
+Size report highlights:
+
+| PRG | Round 1 After | Round 2 After | Delta From Round 1 After | Original Round 1 Baseline | Delta From Original |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `build/sampleapps/ticzagtoe.prg` | 9903 | 10984 | +1081 | 20205 | -9221 |
+| `build/emu/tests_fixtures_emu_lang_pass_integration_ticzagtoe_core_zag64.prg` | 7140 | 7411 | +271 | 50811 | -43400 |
+
+The honest result: pointer-to-struct is the right semantic feature for in-place source, but current pointer-field lowering is verbose enough that TicZagToe grows versus the round-1 copy-compacted value version. It is still much smaller than the original pre-optimization baseline. Treat this as a signal for the next optimizer target, not as a reason to remove the language feature.
+
+Behavior coverage added:
+
+- `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zag64` proves `*Board`/`*Game`, `&game`, `&game.board`, pointer returns, scalar/enum/word field reads and writes, nested array field mutation, `.len`, and `@intFromPtr` identity observations.
+- `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zag64` proves in-place game-state helpers, invalid move handling, AI-style temporary mutation/restore, and instance isolation.
+- Compile-negative fixtures pin rejected boundaries for raw-integer struct pointers, volatile struct pointers, explicit `ptr.*.field`, struct-valued field copies through pointers, const field address-of, temporary address-of, and existing pointer arithmetic/comparison/slice boundaries.
+
+Deferred opportunities:
+
+- Optimize pointer-struct field address materialization. Today repeated `base + flattened_offset + index` setup dominates some in-place code and can erase the copy-compaction win.
+- Consider local caching or helperized address calculation only after adding tests around flags, volatile-looking boundaries, nested runtime indexes, and `test6502` hook adjacency.
+- Hidden return-slot aliasing is still a separate ABI/lowering feature; pointer-to-struct did not implement it.

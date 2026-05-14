@@ -143,6 +143,35 @@ test "emits many-item pointer indexing loads and stores" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta zag64_ptr_value") != null);
 }
 
+test "emits struct pointer field and nested array mutation" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Board = struct { cells: [3]Cell, score: u16, turn: Cell };
+        \\fn mutate(board: *Board, index: u8) void {
+        \\    board.cells[index] = .x;
+        \\    board.score += 3;
+        \\    board.turn = .o;
+        \\}
+        \\export fn main() void {
+        \\    var board = Board{ .cells = [_]Cell{ .empty, .empty, .empty }, .score = 10, .turn = .x };
+        \\    mutate(&board, 1);
+        \\    test6502.expectEqualU8(1, 1, board.cells[1]);
+        \\    test6502.expectEqualU16(2, 13, board.score);
+        \\    test6502.expectEqualU8(3, 2, board.turn);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_board:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "mutate_board:\n    .word 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_ptr_tmp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "adc #3") != null);
+}
+
 test "emits limited scalar as casts" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");

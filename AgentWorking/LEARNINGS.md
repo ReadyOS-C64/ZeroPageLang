@@ -150,19 +150,21 @@ Consequences:
 - Keep each fixed array within 255 bytes while runtime indexing lowers through simple 6502 `,Y` addressing.
 - Literal indexes should be bounds-checked at compile time; runtime indexes are unchecked until Zag64 has a runtime-safety story.
 
-## Pointers Are Explicit Machine Addresses
+## Pointers Are Explicit Storage Addresses
 
-Zag64 scalar pointers are a narrow bridge to fixed storage and C64 memory-mapped IO. They are word-sized addresses over the static-slot ABI, not a full Zig pointer/slice/lifetime model.
+Zag64 pointers are a narrow bridge to fixed storage and C64 memory-mapped IO. They are word-sized addresses over the static-slot ABI, not a full Zig pointer/slice/lifetime model.
 
 Consequences:
 
-- Keep v1 targets scalar: `bool`, byte/word integer scalars, `usize`, and `enum(u8)`. Do not quietly extend pointers to structs, whole arrays, strings, or pointer-to-pointer until aggregate address semantics are designed.
-- Keep address-of narrow and obvious. `&local_scalar` and `&array[literal]` are stable fixed-storage addresses; `&const`, runtime-index address-of, and temporary address-of should remain rejected.
-- `@ptrFromInt` should require an explicit pointer destination type so MMIO intent is visible in source. Inferred integer-to-pointer casts are too easy to misread.
+- Keep pointer targets deliberate: scalar and `enum(u8)` pointers cover direct machine addresses; nonvolatile `*Struct` covers mutable flattened struct storage and in-place helpers. Whole arrays, strings, pointer-to-pointer, volatile struct pointers, and many-item struct pointers remain out of scope until their semantics are explicitly designed.
+- Keep address-of narrow and obvious. `&local_scalar`, `&array[literal]`, `&local_struct`, and `&local_struct.nested` are stable fixed-storage addresses; `&const`, runtime-index address-of, and temporary address-of should remain rejected.
+- `@ptrFromInt` should require an explicit pointer destination type and should stay scalar/enum-only for now so MMIO intent is visible in source. Inferred integer-to-pointer casts and raw integer-to-struct pointers are too easy to misread.
 - `*volatile T` means each source dereference emits a real load/store. It is useful for VIC/CIA/KERNAL-facing MMIO, but it is not a substitute for a richer memory model, alias analysis, or runtime safety.
 - `[*]T` and `[*]volatile T` are unchecked fixed-address indexing tools. They are for C64 screen/color/MMIO tables and explicit pointer-backed buffers, not slices, array decay, provenance, or lifetime semantics.
+- `*Struct` uses Zig-style auto-deref field access over flattened byte offsets. It enables in-place helpers like `applyMove(game: *Game)`, but it does not imply struct-valued field copies, explicit `ptr.*.field` syntax, pointer arithmetic, or full lifetime/provenance semantics.
 - Prefer `@intFromPtr` for observability and tests. Do not add pointer comparison or arithmetic until there is a deliberate semantic model beyond indexed fixed-address access.
 - Be careful choosing MMIO readback proofs. Host hooks may model simple register reads as RAM-like for test convenience, while real C64/VICE register read semantics can differ by chip/register. For VICE-visible examples, prove volatile reads through known readable memory such as screen RAM unless the specific hardware register's read behavior is part of the contract being tested.
+- In-place source shape and smaller output are related but not identical. Pointer-to-struct field lowering can be more verbose than copy-compacted value flow until the backend learns to cache/materialize pointer field addresses more efficiently.
 
 ## `@as` Is Type-Shaping, Not Reinterpretation
 
@@ -204,7 +206,7 @@ Zag64 structs and enums should unlock useful Zig-shaped state models, but the AB
 Consequences:
 
 - Treat enum tags as typed bytes. Qualified tags and context-typed `.tag` literals are fine, but raw integer assignment, mixed enum comparison, casts, payloads, methods, and reflection stay rejected.
-- Treat struct variables as storage aggregates with a narrow value surface. Field-path reads/writes are supported, and exact-type struct params, returns, assignment, and const snapshots copy flattened static storage byte-for-byte. Pointers/address-of, arrays of structs, layout-compatible conversion between different struct names, and full Zig value lifetime semantics are not.
+- Treat struct variables as storage aggregates with a narrow value surface. Field-path reads/writes are supported; exact-type struct params, returns, assignment, and const snapshots copy flattened static storage byte-for-byte; and nonvolatile `*Struct` can mutate flattened field paths in place. Arrays of structs, layout-compatible conversion between different struct names, struct-valued pointer-field copies, and full Zig value lifetime semantics are not.
 - Const composite locals make all flattened fields immutable. That is source-level immutability over static slots, not a full Zig comptime constant model.
 - When adding composite tests, include both direct field paths and nested indexed field paths such as `game.board.cells[i]`, because that is where parser flattening, type lookup, storage labels, and array lowering all meet.
 - Include word-sized nested fields in composite tests. A field path such as `board.row.weight` still needs the normal `A`/`X` word convention; otherwise low-byte-only field loading can hide until a host-emulated `expectEqualU16` checks the actual machine result.

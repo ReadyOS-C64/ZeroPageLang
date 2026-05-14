@@ -33,6 +33,7 @@ pub const AddressTarget = struct {
     pointer_ty: ast.Type,
     label: []const u8,
     offset: u16 = 0,
+    indirect: bool = false,
     label_owned: bool = false,
 
     pub fn deinit(self: AddressTarget, allocator: std.mem.Allocator) void {

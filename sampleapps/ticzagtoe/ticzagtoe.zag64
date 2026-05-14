@@ -27,19 +27,21 @@ fn emptyBoard() Board {
     return Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } };
 }
 
-fn newGame(mode: Mode) Game {
-    return Game{
-        .board = emptyBoard(),
-        .moves = [_]u8{ 255, 255, 255, 255, 255, 255, 255, 255, 255 },
-        .x_history = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-        .o_history = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-        .move_count = 0,
-        .turn = .x,
-        .cursor = 0,
-        .mode = mode,
-        .outcome = .playing,
-        .message = 0,
-    };
+fn initGame(game: *Game, mode: Mode) void {
+    for (0..9) |i| {
+        game.board.cells[i] = Cell.empty;
+        game.moves[i] = 255;
+    }
+    for (0..10) |j| {
+        game.x_history[j] = 0;
+        game.o_history[j] = 0;
+    }
+    game.move_count = 0;
+    game.turn = Cell.x;
+    game.cursor = 0;
+    game.mode = mode;
+    game.outcome = Outcome.playing;
+    game.message = 0;
 }
 
 fn nextTurn(turn: Cell) Cell {
@@ -64,7 +66,7 @@ fn bitFor(index: u8) u16 {
     };
 }
 
-fn maskFor(board: Board, mark: Cell) u16 {
+fn maskFor(board: *Board, mark: Cell) u16 {
     var bits: u16 = 0;
     for (0..9) |i| {
         if (board.cells[i] == mark) {
@@ -74,13 +76,16 @@ fn maskFor(board: Board, mark: Cell) u16 {
     return bits;
 }
 
-fn winner(board: Board) Cell {
+fn winner(board: *Board) Cell {
     for (0..win_a.len) |i| {
         const a = win_a[i];
         const b = win_b[i];
         const c = win_c[i];
-        if (board.cells[a] != Cell.empty and board.cells[a] == board.cells[b] and board.cells[a] == board.cells[c]) {
-            return board.cells[a];
+        const a_cell = board.cells[a];
+        const b_cell = board.cells[b];
+        const c_cell = board.cells[c];
+        if (a_cell != Cell.empty and a_cell == b_cell and a_cell == c_cell) {
+            return a_cell;
         }
     }
     return .empty;
@@ -90,16 +95,19 @@ fn blocksLine(cell: Cell, mark: Cell) bool {
     return cell != Cell.empty and cell != mark;
 }
 
-fn hasPotentialWin(board: Board, mark: Cell) bool {
+fn hasPotentialWin(board: *Board, mark: Cell) bool {
     for (0..win_a.len) |i| {
-        if (!blocksLine(board.cells[win_a[i]], mark) and !blocksLine(board.cells[win_b[i]], mark) and !blocksLine(board.cells[win_c[i]], mark)) {
+        const a_clear = !blocksLine(board.cells[win_a[i]], mark);
+        const b_clear = !blocksLine(board.cells[win_b[i]], mark);
+        const c_clear = !blocksLine(board.cells[win_c[i]], mark);
+        if (a_clear and b_clear and c_clear) {
             return true;
         }
     }
     return false;
 }
 
-fn boardFull(board: Board) bool {
+fn boardFull(board: *Board) bool {
     for (0..9) |i| {
         if (board.cells[i] == Cell.empty) {
             return false;
@@ -108,59 +116,72 @@ fn boardFull(board: Board) bool {
     return true;
 }
 
-fn deadBoard(board: Board) bool {
-    return !hasPotentialWin(board, .x) and !hasPotentialWin(board, .o);
+fn deadBoard(board: *Board) bool {
+    const x_possible = hasPotentialWin(board, .x);
+    const o_possible = hasPotentialWin(board, .o);
+    return !x_possible and !o_possible;
 }
 
-fn classifyOutcome(game: Game) Outcome {
-    const won = winner(game.board);
+fn classifyOutcome(game: *Game) Outcome {
+    const won = winner(&game.board);
+    const full = boardFull(&game.board);
+    const dead = deadBoard(&game.board);
     if (won == Cell.x) {
         return .x_win;
     } else if (won == Cell.o) {
         return .o_win;
-    } else if (boardFull(game.board)) {
+    } else if (full) {
         return .draw;
-    } else if (deadBoard(game.board)) {
+    } else if (dead) {
         return .dead_draw;
     } else {
         return .playing;
     }
 }
 
-fn isValidMove(game: Game, index: u8) bool {
-    return index < 9 and game.outcome == Outcome.playing and game.board.cells[index] == Cell.empty;
+fn recordSnapshot(game: *Game) void {
+    game.x_history[game.move_count] = maskFor(&game.board, .x);
+    game.o_history[game.move_count] = maskFor(&game.board, .o);
 }
 
-fn recordSnapshot(game: Game) Game {
-    game.x_history[game.move_count] = maskFor(game.board, .x);
-    game.o_history[game.move_count] = maskFor(game.board, .o);
-    return game;
-}
-
-fn applyMove(game: Game, index: u8) Game {
-    if (!isValidMove(game, index)) {
+fn applyMove(game: *Game, index: u8) void {
+    var valid = true;
+    if (index >= 9) {
+        valid = false;
+    }
+    if (game.outcome != Outcome.playing) {
+        valid = false;
+    }
+    if (valid) {
+        if (game.board.cells[index] != Cell.empty) {
+            valid = false;
+        }
+    }
+    if (valid) {
+        game.board.cells[index] = game.turn;
+        game.moves[game.move_count] = index;
+        game.move_count = game.move_count + 1;
+        recordSnapshot(game);
+        game.outcome = classifyOutcome(game);
+        if (game.outcome == Outcome.playing) {
+            game.turn = nextTurn(game.turn);
+        }
+        game.message = 0;
+    } else {
         game.message = 1;
-        return game;
     }
-    game.board.cells[index] = game.turn;
-    game.moves[game.move_count] = index;
-    game.move_count = game.move_count + 1;
-    game.x_history[game.move_count] = maskFor(game.board, .x);
-    game.o_history[game.move_count] = maskFor(game.board, .o);
-    game.outcome = classifyOutcome(game);
-    if (game.outcome == Outcome.playing) {
-        game.turn = nextTurn(game.turn);
-    }
-    game.message = 0;
-    return game;
 }
 
-fn findWinningMove(board: Board, mark: Cell) u8 {
+fn findWinningMove(board: *Board, mark: Cell) u8 {
     for (0..9) |i| {
         if (board.cells[i] == Cell.empty) {
-            var trial: Board = board;
+            var trial = emptyBoard();
+            for (0..9) |j| {
+                trial.cells[j] = board.cells[j];
+            }
             trial.cells[i] = mark;
-            if (winner(trial) == mark) {
+            const won = winner(&trial);
+            if (won == mark) {
                 return i;
             }
         }
@@ -168,7 +189,7 @@ fn findWinningMove(board: Board, mark: Cell) u8 {
     return 255;
 }
 
-fn firstPreferredEmpty(board: Board) u8 {
+fn firstPreferredEmpty(board: *Board) u8 {
     for (0..ai_order.len) |i| {
         const index = ai_order[i];
         if (board.cells[index] == Cell.empty) {
@@ -178,26 +199,29 @@ fn firstPreferredEmpty(board: Board) u8 {
     return 255;
 }
 
-fn chooseAiMove(game: Game) u8 {
-    var move = findWinningMove(game.board, .o);
+fn chooseAiMove(game: *Game) u8 {
+    var move = findWinningMove(&game.board, .o);
     if (move < 9) {
         return move;
     }
-    move = findWinningMove(game.board, .x);
+    move = findWinningMove(&game.board, .x);
     if (move < 9) {
         return move;
     }
-    return firstPreferredEmpty(game.board);
+    return firstPreferredEmpty(&game.board);
 }
 
-fn applyAiIfNeeded(game: Game) Game {
-    if (game.mode == Mode.ai and game.outcome == Outcome.playing and game.turn == Cell.o) {
+fn applyAiIfNeeded(game: *Game) void {
+    const mode_ok = game.mode == Mode.ai;
+    const outcome_ok = game.outcome == Outcome.playing;
+    const turn_ok = game.turn == Cell.o;
+    const should_move = mode_ok and outcome_ok and turn_ok;
+    if (should_move) {
         const move = chooseAiMove(game);
         if (move < 9) {
-            return applyMove(game, move);
+            applyMove(game, move);
         }
     }
-    return game;
 }
 
 fn moveCursor(cursor: u8, key: u8) u8 {
@@ -380,29 +404,38 @@ fn render(game: Game) void {
     renderMessage(game);
 }
 
-fn handleKey(game: Game, key: u8) Game {
+fn handleKey(game: *Game, key: u8) void {
     if (key == c64.key.f1) {
-        return newGame(.two_player);
+        initGame(game, .two_player);
     } else if (key == c64.key.f3) {
-        return newGame(.ai);
+        initGame(game, .ai);
     } else if (key == c64.key.cursor_down or key == c64.key.cursor_up or key == c64.key.cursor_right or key == c64.key.cursor_left) {
         game.cursor = moveCursor(game.cursor, key);
         game.message = 0;
-        return game;
     } else if (key == c64.key.space or key == c64.key.return_) {
-        game = applyMove(game, game.cursor);
-        return applyAiIfNeeded(game);
-    } else {
-        return game;
+        applyMove(game, game.cursor);
+        applyAiIfNeeded(game);
     }
 }
 
 export fn main() void {
-    var game = newGame(.two_player);
+    var game = Game{
+        .board = Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } },
+        .moves = [_]u8{ 255, 255, 255, 255, 255, 255, 255, 255, 255 },
+        .x_history = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        .o_history = [_]u16{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        .move_count = 0,
+        .turn = .x,
+        .cursor = 0,
+        .mode = .two_player,
+        .outcome = .playing,
+        .message = 0,
+    };
+    const game_ptr: *Game = &game;
     render(game);
     while (true) {
         const key = c64.keyboard.waitPetscii();
-        game = handleKey(game, key);
+        handleKey(game_ptr, key);
         render(game);
     }
 }

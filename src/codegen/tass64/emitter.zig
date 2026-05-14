@@ -72,6 +72,33 @@ const BlockExprLabels = struct {
     result_ty: ast.Type,
 };
 
+const StructPathInfo = struct {
+    ty: ast.Type,
+    offset: u16,
+};
+
+const PointerStructPath = struct {
+    pointer_label: []const u8,
+    pointer_label_owned: bool = false,
+    ty: ast.Type,
+    offset: u16,
+
+    fn deinit(self: PointerStructPath, allocator: std.mem.Allocator) void {
+        if (self.pointer_label_owned) allocator.free(self.pointer_label);
+    }
+};
+
+const PointerStructArrayPath = struct {
+    pointer_label: []const u8,
+    pointer_label_owned: bool = false,
+    ty: ast.ArrayType,
+    offset: u16,
+
+    fn deinit(self: PointerStructArrayPath, allocator: std.mem.Allocator) void {
+        if (self.pointer_label_owned) allocator.free(self.pointer_label);
+    }
+};
+
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
@@ -155,6 +182,11 @@ const Emitter = struct {
             .string_assign => |assign| try self.emitStringAssign(function_name, assign),
             .struct_var => |struct_var| try self.emitStructVar(function_name, struct_var),
             .assign => |assign| {
+                if (try self.resolvePointerStructPath(function_name, assign.name)) |path| {
+                    path.deinit(self.allocator);
+                    try self.emitStorePointerStructPath(function_name, assign.name, assign.value);
+                    return;
+                }
                 const binding = try self.expectBinding(function_name, assign.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
@@ -173,6 +205,24 @@ const Emitter = struct {
             },
             .deref_assign => |assign| try self.emitDerefAssign(function_name, assign),
             .add_assign => |add| {
+                if (try self.resolvePointerStructPath(function_name, add.name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    self.uses_math_tmp = true;
+                    if (isWordType(path.ty)) {
+                        try self.emitExprToAX(function_name, add.value);
+                        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                        try self.emitPointerStructPathToAX(function_name, add.name);
+                        try w.writeAll("    clc\n    adc zag64_math_tmp\n    pha\n    txa\n    adc zag64_math_tmp+1\n    tax\n    pla\n");
+                    } else {
+                        try self.emitExprToA(function_name, add.value);
+                        try w.writeAll("    sta zag64_math_tmp\n");
+                        try self.emitPointerStructPathToA(function_name, add.name);
+                        try w.writeAll("    clc\n    adc zag64_math_tmp\n");
+                    }
+                    try self.emitStorePointerStructPathFromResult(function_name, add.name, path.ty);
+                    return;
+                }
                 const binding = try self.expectBinding(function_name, add.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 if (isWordType(binding.ty)) {
@@ -189,6 +239,24 @@ const Emitter = struct {
                 }
             },
             .sub_assign => |sub| {
+                if (try self.resolvePointerStructPath(function_name, sub.name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    self.uses_math_tmp = true;
+                    if (isWordType(path.ty)) {
+                        try self.emitExprToAX(function_name, sub.value);
+                        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                        try self.emitPointerStructPathToAX(function_name, sub.name);
+                        try w.writeAll("    sec\n    sbc zag64_math_tmp\n    pha\n    txa\n    sbc zag64_math_tmp+1\n    tax\n    pla\n");
+                    } else {
+                        try self.emitExprToA(function_name, sub.value);
+                        try w.writeAll("    sta zag64_math_tmp\n");
+                        try self.emitPointerStructPathToA(function_name, sub.name);
+                        try w.writeAll("    sec\n    sbc zag64_math_tmp\n");
+                    }
+                    try self.emitStorePointerStructPathFromResult(function_name, sub.name, path.ty);
+                    return;
+                }
                 const binding = try self.expectBinding(function_name, sub.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 self.uses_math_tmp = true;
@@ -205,6 +273,18 @@ const Emitter = struct {
                 }
             },
             .mul_assign => |mul| {
+                if (try self.resolvePointerStructPath(function_name, mul.name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    try self.validateMultiplicationTypes(path.ty, try self.exprType(function_name, mul.value));
+                    self.uses_multiply = true;
+                    try self.emitExprToAX(function_name, mul.value);
+                    try w.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n");
+                    try self.emitPointerStructPathToAX(function_name, mul.name);
+                    try w.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n    jsr zag64_mul16\n");
+                    try self.emitStorePointerStructPathFromResult(function_name, mul.name, path.ty);
+                    return;
+                }
                 const binding = try self.expectBinding(function_name, mul.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
                 try self.validateMultiplicationTypes(binding.ty, try self.exprType(function_name, mul.value));
@@ -602,6 +682,91 @@ const Emitter = struct {
         return null;
     }
 
+    fn typeStorageBytesForOffset(self: *Emitter, ty: ast.Type) anyerror!u16 {
+        return switch (ty) {
+            .void => 0,
+            .u16, .i16, .usize, .pointer => 2,
+            .array => |array_ty| arrayStorageBytes(array_ty),
+            .custom => |custom| if (self.program.findStruct(custom) != null)
+                try self.structStorageBytesForOffset(custom)
+            else
+                1,
+            else => 1,
+        };
+    }
+
+    fn structStorageBytesForOffset(self: *Emitter, struct_name: []const u8) anyerror!u16 {
+        const decl = self.program.findStruct(struct_name) orelse return error.UnsupportedStruct;
+        var total: u16 = 0;
+        for (decl.fields) |field| total += try self.typeStorageBytesForOffset(field.ty);
+        return total;
+    }
+
+    fn resolveStructPathInfo(self: *Emitter, struct_name: []const u8, suffix: []const u8) anyerror!?StructPathInfo {
+        const decl = self.program.findStruct(struct_name) orelse return error.UnsupportedStruct;
+        var offset: u16 = 0;
+        for (decl.fields) |field| {
+            if (std.mem.eql(u8, suffix, field.name)) {
+                return .{ .ty = field.ty, .offset = offset };
+            }
+            if (std.mem.startsWith(u8, suffix, field.name) and suffix.len > field.name.len and suffix[field.name.len] == '_') {
+                const rest = suffix[field.name.len + 1 ..];
+                switch (field.ty) {
+                    .custom => |nested| {
+                        if (self.program.findStruct(nested) != null) {
+                            if (try self.resolveStructPathInfo(nested, rest)) |info| {
+                                return .{ .ty = info.ty, .offset = offset + info.offset };
+                            }
+                        }
+                    },
+                    else => {},
+                }
+            }
+            offset += try self.typeStorageBytesForOffset(field.ty);
+        }
+        return null;
+    }
+
+    fn pointerStructName(self: *Emitter, ty: ast.Type) ?[]const u8 {
+        if (ty != .pointer or ty.pointer.is_many or ty.pointer.is_volatile) return null;
+        return switch (ty.pointer.child) {
+            .custom => |name| if (self.program.findStruct(name) != null) name else null,
+            else => null,
+        };
+    }
+
+    fn resolvePointerStructPath(self: *Emitter, function_name: []const u8, flat_name: []const u8) anyerror!?PointerStructPath {
+        var end = flat_name.len;
+        while (std.mem.lastIndexOfScalar(u8, flat_name[0..end], '_')) |split| {
+            const prefix = flat_name[0..split];
+            const suffix = flat_name[split + 1 ..];
+            if (try self.findBinding(function_name, prefix)) |binding| {
+                if (self.pointerStructName(binding.ty)) |struct_name| {
+                    if (try self.resolveStructPathInfo(struct_name, suffix)) |info| {
+                        const pointer_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, prefix });
+                        return .{ .pointer_label = pointer_label, .pointer_label_owned = true, .ty = info.ty, .offset = info.offset };
+                    }
+                }
+            }
+            end = split;
+        }
+        return null;
+    }
+
+    fn resolvePointerStructArrayPath(self: *Emitter, function_name: []const u8, flat_name: []const u8) anyerror!?PointerStructArrayPath {
+        const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return null;
+        if (path.ty != .array) {
+            path.deinit(self.allocator);
+            return null;
+        }
+        return .{
+            .pointer_label = path.pointer_label,
+            .pointer_label_owned = path.pointer_label_owned,
+            .ty = path.ty.array,
+            .offset = path.offset,
+        };
+    }
+
     fn findBindingInExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr, name: []const u8) anyerror!?Binding {
         return switch (expr) {
             .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| blk: {
@@ -767,6 +932,17 @@ const Emitter = struct {
         return ty;
     }
 
+    pub fn validatePointerType(self: *Emitter, ptr: ast.PointerType) !ast.Type {
+        const ty = pointerChildToType(ptr.child);
+        if (self.isStructType(ty)) {
+            if (ptr.is_many or ptr.is_volatile) return error.UnsupportedPointerType;
+            return ty;
+        }
+        if (isArrayType(ty)) return error.UnsupportedPointerType;
+        if (ty == .custom and !self.isEnumType(ty)) return error.UnsupportedPointerType;
+        return ty;
+    }
+
     fn validateAsTargetType(self: *Emitter, ty: ast.Type) !void {
         switch (ty) {
             .bool, .u8, .i8, .u16, .i16, .usize => {},
@@ -774,7 +950,7 @@ const Emitter = struct {
                 if (!self.isEnumType(ty)) return error.UnsupportedCast;
             },
             .pointer => |ptr| {
-                _ = try self.validatePointerChildType(ptr.child);
+                _ = try self.validatePointerType(ptr);
             },
             else => return error.UnsupportedCast,
         }
@@ -1025,6 +1201,14 @@ const Emitter = struct {
             try self.emitStorePointerIndexElement(function_name, assign, elem_ty);
             return;
         }
+        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            const elem_ty = arrayElemToType(path.ty.elem);
+            try self.validateArrayElementValue(function_name, path.ty, assign.value);
+            try self.validateArrayIndexLiteral(path.ty, assign.index);
+            try self.emitStorePointerStructArrayElement(function_name, assign, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1088,6 +1272,37 @@ const Emitter = struct {
             try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
             return;
         }
+        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            const elem_ty = arrayElemToType(path.ty.elem);
+            try self.validateArrayElementValue(function_name, path.ty, assign.value);
+            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+            defer {
+                ast.freeExpr(self.allocator, lhs.index.*);
+                self.allocator.destroy(lhs.index);
+            }
+            const value_node = try self.allocator.create(ast.Expr);
+            value_node.* = try self.cloneExpr(assign.value);
+            defer {
+                ast.freeExpr(self.allocator, value_node.*);
+                self.allocator.destroy(value_node);
+            }
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = .{ .array_index = lhs };
+            defer self.allocator.destroy(lhs_node);
+            const combined = switch (op) {
+                .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
+                .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
+            };
+            if (isWordType(elem_ty)) {
+                try self.emitExprToAX(function_name, combined);
+            } else {
+                try self.emitExprToA(function_name, combined);
+            }
+            lhs_node.* = .{ .value = .{ .int = 0 } };
+            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1133,6 +1348,19 @@ const Emitter = struct {
             try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
             return;
         }
+        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            const elem_ty = arrayElemToType(path.ty.elem);
+            try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
+            var index_copy = assign.index;
+            try self.emitPointerStructArrayIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
+            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.emitExprToAX(function_name, assign.value);
+            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            self.uses_multiply = true;
+            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1176,6 +1404,38 @@ const Emitter = struct {
             }
             lhs_node.* = .{ .value = .{ .int = 0 } };
             try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
+        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            const elem_ty = arrayElemToType(path.ty.elem);
+            try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
+            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
+            defer {
+                ast.freeExpr(self.allocator, lhs.index.*);
+                self.allocator.destroy(lhs.index);
+            }
+            const value_node = try self.allocator.create(ast.Expr);
+            value_node.* = try self.cloneExpr(assign.value);
+            defer {
+                ast.freeExpr(self.allocator, value_node.*);
+                self.allocator.destroy(value_node);
+            }
+            const lhs_node = try self.allocator.create(ast.Expr);
+            lhs_node.* = .{ .array_index = lhs };
+            defer self.allocator.destroy(lhs_node);
+            const combined = switch (op) {
+                .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
+                .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
+                .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
+            };
+            if (isWordType(elem_ty)) {
+                try self.emitExprToAX(function_name, combined);
+            } else {
+                try self.emitExprToA(function_name, combined);
+            }
+            lhs_node.* = .{ .value = .{ .int = 0 } };
+            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
             return;
         }
         const array_ref = try self.resolveArray(function_name, assign.name);
@@ -1224,6 +1484,19 @@ const Emitter = struct {
             try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
             return;
         }
+        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            const elem_ty = arrayElemToType(path.ty.elem);
+            try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
+            self.uses_shift = true;
+            try self.emitExprToA(function_name, assign.value);
+            try self.out.writer.writeAll("    sta zag64_shift_count\n");
+            var index_copy = assign.index;
+            try self.emitPointerStructArrayIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
+            try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            return;
+        }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
@@ -1241,7 +1514,12 @@ const Emitter = struct {
     fn emitArrayIndexToAOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
         const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
             error.UnknownVariable => {
-                try self.emitPointerIndexToA(function_name, index);
+                if (try self.resolvePointerStructArrayPath(function_name, index.name)) |path| {
+                    path.deinit(self.allocator);
+                    try self.emitPointerStructArrayIndexToA(function_name, index);
+                } else {
+                    try self.emitPointerIndexToA(function_name, index);
+                }
                 return;
             },
             else => return err,
@@ -1253,7 +1531,12 @@ const Emitter = struct {
     fn emitArrayIndexToAXOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
         const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
             error.UnknownVariable => {
-                try self.emitPointerIndexToAX(function_name, index);
+                if (try self.resolvePointerStructArrayPath(function_name, index.name)) |path| {
+                    path.deinit(self.allocator);
+                    try self.emitPointerStructArrayIndexToAX(function_name, index);
+                } else {
+                    try self.emitPointerIndexToAX(function_name, index);
+                }
                 return;
             },
             else => return err,
@@ -1349,7 +1632,27 @@ const Emitter = struct {
 
     fn resolveAddressTarget(self: *Emitter, function_name: []const u8, address: ast.AddressOf) !AddressTarget {
         if (address.index) |literal_index| {
-            const array_ref = try self.resolveArray(function_name, address.name);
+            const array_ref = self.resolveArray(function_name, address.name) catch |err| switch (err) {
+                error.UnknownVariable => {
+                    const ptr_array = (try self.resolvePointerStructArrayPath(function_name, address.name)) orelse return err;
+                    if (literal_index >= ptr_array.ty.len) {
+                        ptr_array.deinit(self.allocator);
+                        return error.UnsupportedArrayIndex;
+                    }
+                    const pointer_ty = ast.Type{ .pointer = .{
+                        .child = arrayElemToPointerChild(ptr_array.ty.elem),
+                        .is_volatile = false,
+                    } };
+                    return .{
+                        .pointer_ty = pointer_ty,
+                        .label = ptr_array.pointer_label,
+                        .label_owned = ptr_array.pointer_label_owned,
+                        .offset = ptr_array.offset + literal_index * arrayElemSize(ptr_array.ty.elem),
+                        .indirect = true,
+                    };
+                },
+                else => return err,
+            };
             if (!array_ref.mutable) {
                 array_ref.deinit(self.allocator);
                 return error.UnsupportedPointerTarget;
@@ -1369,9 +1672,29 @@ const Emitter = struct {
             } };
             return .{ .pointer_ty = pointer_ty, .label = array_ref.label, .offset = literal_index * arrayElemSize(array_ref.ty.elem), .label_owned = array_ref.label_owned };
         }
-        const binding = try self.expectBinding(function_name, address.name);
+        const binding = self.expectBinding(function_name, address.name) catch |err| switch (err) {
+            error.UnknownVariable => {
+                const path = (try self.resolvePointerStructPath(function_name, address.name)) orelse return err;
+                if (!self.isStructType(path.ty)) {
+                    path.deinit(self.allocator);
+                    return error.UnsupportedPointerTarget;
+                }
+                return .{
+                    .pointer_ty = .{ .pointer = .{ .child = .{ .custom = path.ty.custom }, .is_volatile = false } },
+                    .label = path.pointer_label,
+                    .label_owned = path.pointer_label_owned,
+                    .offset = path.offset,
+                    .indirect = true,
+                };
+            },
+            else => return err,
+        };
         if (!binding.mutable) return error.UnsupportedPointerTarget;
-        if (isArrayType(binding.ty) or self.isStructType(binding.ty)) return error.UnsupportedPointerTarget;
+        if (self.isStructType(binding.ty)) {
+            const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, address.name });
+            return .{ .pointer_ty = .{ .pointer = .{ .child = .{ .custom = binding.ty.custom }, .is_volatile = false } }, .label = label, .label_owned = true };
+        }
+        if (isArrayType(binding.ty)) return error.UnsupportedPointerTarget;
         if (binding.ty == .pointer) return error.UnsupportedPointerTarget;
         const pointer_ty = ast.Type{ .pointer = .{
             .child = try self.typeToPointerChild(binding.ty),
@@ -1390,7 +1713,7 @@ const Emitter = struct {
             .i16 => .{ .scalar = .i16 },
             .usize => .{ .scalar = .usize },
             .custom => |name| blk: {
-                if (self.program.findEnum(name) == null) return error.UnsupportedPointerType;
+                if (self.program.findEnum(name) == null and self.program.findStruct(name) == null) return error.UnsupportedPointerType;
                 break :blk .{ .custom = name };
             },
             else => error.UnsupportedPointerType,
@@ -1639,6 +1962,26 @@ const Emitter = struct {
 
     fn emitBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: BitwiseOp) !void {
         const w = &self.out.writer;
+        if (try self.resolvePointerStructPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+            try self.validateBitwiseTypes(path.ty, try self.exprType(function_name, assign.value));
+            self.uses_math_tmp = true;
+            try self.emitExprToAX(function_name, assign.value);
+            try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            if (isWordType(path.ty)) {
+                try self.emitPointerStructPathToAX(function_name, assign.name);
+                try self.emitBitwiseAccumulatorWithTmp(op, false);
+                try w.writeAll("    pha\n    txa\n");
+                try self.emitBitwiseAccumulatorWithTmp(op, true);
+                try w.writeAll("    tax\n    pla\n");
+            } else {
+                try self.emitPointerStructPathToA(function_name, assign.name);
+                try self.emitBitwiseAccumulatorWithTmp(op, false);
+            }
+            try self.emitStorePointerStructPathFromResult(function_name, assign.name, path.ty);
+            return;
+        }
         const binding = try self.expectBinding(function_name, assign.name);
         if (!binding.mutable) return error.ImmutableLocalMutation;
         try self.validateBitwiseTypes(binding.ty, try self.exprType(function_name, assign.value));
@@ -1660,6 +2003,18 @@ const Emitter = struct {
 
     fn emitShiftAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: ShiftOp) !void {
         const w = &self.out.writer;
+        if (try self.resolvePointerStructPath(function_name, assign.name)) |path| {
+            defer path.deinit(self.allocator);
+            if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+            try self.validateShiftTypes(path.ty, try self.exprType(function_name, assign.value), assign.value);
+            self.uses_shift = true;
+            try self.emitExprToA(function_name, assign.value);
+            try w.writeAll("    sta zag64_shift_count\n");
+            try self.emitPointerStructPathToAX(function_name, assign.name);
+            try w.print("    jsr {s}\n", .{shiftRoutineName(op)});
+            try self.emitStorePointerStructPathFromResult(function_name, assign.name, path.ty);
+            return;
+        }
         const binding = try self.expectBinding(function_name, assign.name);
         if (!binding.mutable) return error.ImmutableLocalMutation;
         try self.validateShiftTypes(binding.ty, try self.exprType(function_name, assign.value), assign.value);
@@ -1835,7 +2190,93 @@ const Emitter = struct {
         defer target.deinit(self.allocator);
         if (!typesEqual(expected_ty, target.pointer_ty)) return error.UnsupportedPointerTarget;
         const offset = target.offset;
-        try self.out.writer.print("    ldx #>{s}+{d}\n    lda #<{s}+{d}\n", .{ target.label, offset, target.label, offset });
+        if (target.indirect) {
+            self.uses_pointer = true;
+            try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ target.label, target.label });
+            try self.emitAddConstantToPtrTmp(offset);
+            try self.out.writer.writeAll("    ldx zag64_ptr_tmp+1\n    lda zag64_ptr_tmp\n");
+        } else {
+            try self.out.writer.print("    ldx #>{s}+{d}\n    lda #<{s}+{d}\n", .{ target.label, offset, target.label, offset });
+        }
+    }
+
+    fn emitAddConstantToPtrTmp(self: *Emitter, offset: u16) !void {
+        if (offset == 0) return;
+        try self.out.writer.print(
+            "    clc\n    lda zag64_ptr_tmp\n    adc #{d}\n    sta zag64_ptr_tmp\n    lda zag64_ptr_tmp+1\n    adc #{d}\n    sta zag64_ptr_tmp+1\n",
+            .{ @as(u8, @truncate(offset)), @as(u8, @truncate(offset >> 8)) },
+        );
+    }
+
+    fn emitPointerStructPathAddressToTmp(self: *Emitter, path: PointerStructPath) !void {
+        self.uses_pointer = true;
+        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ path.pointer_label, path.pointer_label });
+        try self.emitAddConstantToPtrTmp(path.offset);
+    }
+
+    fn emitPointerStructArrayAddressToTmp(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr) !void {
+        self.uses_pointer = true;
+        try self.emitExprToAX(function_name, index);
+        if (arrayElemIsWord(path.ty.elem)) {
+            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+        }
+        try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ path.pointer_label, path.pointer_label });
+        try self.emitAddConstantToPtrTmp(path.offset);
+        try self.out.writer.writeAll(
+            "    clc\n    lda zag64_ptr_tmp\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n" ++
+                "    lda zag64_ptr_tmp+1\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+        );
+    }
+
+    fn emitPointerStructPathToA(self: *Emitter, function_name: []const u8, flat_name: []const u8) !void {
+        const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+        try self.emitPointerStructPathAddressToTmp(path);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+    }
+
+    fn emitPointerStructPathToAX(self: *Emitter, function_name: []const u8, flat_name: []const u8) !void {
+        const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+        try self.emitPointerStructPathAddressToTmp(path);
+        if (isWordType(path.ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        } else {
+            try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    ldx #0\n");
+        }
+    }
+
+    fn emitStorePointerStructPath(self: *Emitter, function_name: []const u8, flat_name: []const u8, value: ast.Expr) !void {
+        const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+        if (isWordType(path.ty)) {
+            try self.emitExprToAXExpected(function_name, value, path.ty);
+        } else {
+            try self.emitExprToAExpected(function_name, value, path.ty);
+        }
+        try self.emitStorePointerStructPathFromResult(function_name, flat_name, path.ty);
+    }
+
+    fn emitStorePointerStructPathFromResult(self: *Emitter, function_name: []const u8, flat_name: []const u8, ty: ast.Type) !void {
+        const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        if (!typesEqual(path.ty, ty)) return error.UnsupportedPointerTarget;
+        if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+        if (isWordType(path.ty)) {
+            try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        } else {
+            try self.out.writer.writeAll("    sta zag64_ptr_value\n");
+        }
+        try self.emitPointerStructPathAddressToTmp(path);
+        if (isWordType(path.ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
+        } else {
+            try self.out.writer.writeAll("    ldy #0\n    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
+        }
     }
 
     fn emitDerefToA(self: *Emitter, function_name: []const u8, ptr_expr: ast.Expr) !void {
@@ -1891,6 +2332,55 @@ const Emitter = struct {
         }
         try self.emitPointerIndexAddressToTmp(function_name, index.name, index.index.*, resolved.ptr_ty, resolved.child_ty);
         try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+    }
+
+    fn emitPointerStructArrayIndexToA(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const path = (try self.resolvePointerStructArrayPath(function_name, index.name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        try self.validateArrayIndexLiteral(path.ty, index.index.*);
+        try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+    }
+
+    fn emitPointerStructArrayIndexToAX(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
+        const path = (try self.resolvePointerStructArrayPath(function_name, index.name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        try self.validateArrayIndexLiteral(path.ty, index.index.*);
+        if (!arrayElemIsWord(path.ty.elem)) {
+            try self.emitPointerStructArrayIndexToA(function_name, index);
+            try self.out.writer.writeAll("    ldx #0\n");
+            return;
+        }
+        try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
+        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+    }
+
+    fn emitStorePointerStructArrayElement(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, elem_ty: ast.Type) !void {
+        if (isWordType(elem_ty)) {
+            try self.emitExprToAXExpected(function_name, assign.value, elem_ty);
+        } else {
+            try self.emitExprToAExpected(function_name, assign.value, elem_ty);
+        }
+        try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
+    }
+
+    fn emitStorePointerStructArrayElementFromResult(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr, elem_ty: ast.Type) !void {
+        const path = (try self.resolvePointerStructArrayPath(function_name, name)) orelse return error.UnknownVariable;
+        defer path.deinit(self.allocator);
+        if (!typesEqual(elem_ty, arrayElemToType(path.ty.elem))) return error.UnsupportedPointerTarget;
+        if (isWordType(elem_ty)) {
+            self.uses_math_tmp = true;
+            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+        } else {
+            try self.out.writer.writeAll("    pha\n");
+        }
+        try self.validateArrayIndexLiteral(path.ty, index);
+        try self.emitPointerStructArrayAddressToTmp(function_name, path, index);
+        if (isWordType(elem_ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+        } else {
+            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+        }
     }
 
     fn emitStorePointerIndexElement(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, elem_ty: ast.Type) !void {
@@ -2272,6 +2762,11 @@ const Emitter = struct {
 
     fn emitFieldToA(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
         if (std.mem.eql(u8, field.field, "len")) {
+            if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
+                defer path.deinit(self.allocator);
+                try self.out.writer.print("    lda #{d}\n", .{path.ty.len});
+                return;
+            }
             const array_ref = self.resolveArray(function_name, field.base) catch |err| switch (err) {
                 error.UnknownVariable => null,
                 else => return err,
@@ -2282,11 +2777,24 @@ const Emitter = struct {
                 return;
             }
         }
+        const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+        defer self.allocator.free(flat_name);
+        if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+            defer path.deinit(self.allocator);
+            if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+            try self.emitPointerStructPathToA(function_name, flat_name);
+            return;
+        }
         try self.out.writer.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
     }
 
     fn emitFieldToAX(self: *Emitter, function_name: []const u8, field: ast.FieldRef) !void {
         if (std.mem.eql(u8, field.field, "len")) {
+            if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
+                defer path.deinit(self.allocator);
+                try self.out.writer.print("    ldx #0\n    lda #{d}\n", .{path.ty.len});
+                return;
+            }
             const array_ref = self.resolveArray(function_name, field.base) catch |err| switch (err) {
                 error.UnknownVariable => null,
                 else => return err,
@@ -2296,6 +2804,14 @@ const Emitter = struct {
                 try self.out.writer.print("    ldx #{d}\n    lda #{d}\n", .{ @as(u8, @truncate(ref.ty.len >> 8)), @as(u8, @truncate(ref.ty.len)) });
                 return;
             }
+        }
+        const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+        defer self.allocator.free(flat_name);
+        if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+            defer path.deinit(self.allocator);
+            if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+            try self.emitPointerStructPathToAX(function_name, flat_name);
+            return;
         }
         const ty = try self.valueType(function_name, .{ .field = field });
         if (isWordType(ty)) {
@@ -2594,6 +3110,11 @@ const Emitter = struct {
                 const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
                     error.UnknownVariable => {
                         if (try self.maybeManyPointerIndexChildType(function_name, index.name, index.index.*)) |child_ty| break :blk child_ty;
+                        if (try self.resolvePointerStructArrayPath(function_name, index.name)) |path| {
+                            defer path.deinit(self.allocator);
+                            try self.validateArrayIndexLiteral(path.ty, index.index.*);
+                            break :blk arrayElemToType(path.ty.elem);
+                        }
                         return err;
                     },
                     else => return err,
@@ -2876,6 +3397,19 @@ const Emitter = struct {
                         if (try self.resolveStructPathType(binding.ty.custom, field.field)) |ty| break :blk ty;
                     }
                 }
+                const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+                defer self.allocator.free(flat_name);
+                if (std.mem.eql(u8, field.field, "len")) {
+                    if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
+                        path.deinit(self.allocator);
+                        break :blk ast.Type.usize;
+                    }
+                }
+                if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    break :blk path.ty;
+                }
                 if (std.mem.eql(u8, field.field, "len")) {
                     const maybe_ref: ?ArrayRef = self.resolveArray(function_name, field.base) catch |err| switch (err) {
                         error.UnknownVariable => null,
@@ -2905,7 +3439,21 @@ const Emitter = struct {
             .bool => |b| try w.print("    cmp #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    cmp #{d}\n", .{screenCode(ch)}),
             .ident => |ident| try w.print("    cmp {s}_{s}\n", .{ function_name, ident }),
-            .field => |field| try w.print("    cmp {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+            .field => |field| {
+                const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+                defer self.allocator.free(flat_name);
+                if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    self.uses_math_tmp = true;
+                    try w.writeAll("    pha\n");
+                    try self.emitPointerStructPathToA(function_name, flat_name);
+                    try w.writeAll("    sta zag64_math_tmp\n    pla\n    cmp zag64_math_tmp\n");
+                } else {
+                    try w.print("    cmp {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+                }
+            },
+            .enum_literal => return error.UnsupportedEnumLiteral,
         }
     }
 
@@ -2916,7 +3464,21 @@ const Emitter = struct {
             .bool => |b| try w.print("    adc #{d}\n", .{@intFromBool(b)}),
             .char => |ch| try w.print("    adc #{d}\n", .{screenCode(ch)}),
             .ident => |ident| try w.print("    adc {s}_{s}\n", .{ function_name, ident }),
-            .field => |field| try w.print("    adc {s}_{s}_{s}\n", .{ function_name, field.base, field.field }),
+            .field => |field| {
+                const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+                defer self.allocator.free(flat_name);
+                if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+                    defer path.deinit(self.allocator);
+                    if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                    self.uses_math_tmp = true;
+                    try w.writeAll("    pha\n");
+                    try self.emitPointerStructPathToA(function_name, flat_name);
+                    try w.writeAll("    sta zag64_math_tmp\n    pla\n    adc zag64_math_tmp\n");
+                } else {
+                    try w.print("    adc {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+                }
+            },
+            .enum_literal => return error.UnsupportedEnumLiteral,
         }
     }
 

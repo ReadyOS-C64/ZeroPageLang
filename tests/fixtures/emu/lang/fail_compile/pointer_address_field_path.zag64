@@ -2,7 +2,7 @@
 const Pair = struct { value: u8 };
 
 export fn main() void {
-    var pair = Pair{ .value = 1 };
+    const pair = Pair{ .value = 1 };
     const ptr: *u8 = &pair.value;
     _ = ptr;
 }
