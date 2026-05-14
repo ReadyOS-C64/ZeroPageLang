@@ -1,6 +1,7 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const emitter = @import("emitter.zig");
+const optimizer = @import("optimizer.zig");
 
 pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     const assembly = try emitUnoptimizedAssembly(allocator, program);
@@ -13,6 +14,5 @@ pub fn emitUnoptimizedAssembly(allocator: std.mem.Allocator, program: ast.Progra
 }
 
 pub fn finalizeAssembly(allocator: std.mem.Allocator, assembly: []u8) ![]u8 {
-    _ = allocator;
-    return assembly;
+    return optimizer.finalizeAssembly(allocator, assembly);
 }

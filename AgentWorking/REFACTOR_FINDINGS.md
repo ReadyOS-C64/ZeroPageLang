@@ -31,3 +31,13 @@
 - Deferred follow-up: expression and statement lowering remain on `Emitter` because that is the likely optimization hotspot. Split them only when there is a concrete optimizer-facing design, and keep any split byte-preserving.
 - No suspicious output or known codegen bug was fixed in this pass. The only implementation wrinkle was avoiding Zig inferred-error-set cycles by having recursive extracted storage helpers call sibling functions directly rather than routing through `Emitter` wrappers.
 - Final verification passed with all required suites and optional VICE paths. The post-refactor 275-entry PRG manifest under `build/refactor-after/round2/prg.sha256` matched the round2 baseline exactly.
+
+## 2026-05-14: Third Safe Refactor Before Optimization
+
+- Baseline status before edits again had only unrelated dirty files: `.gitignore` and `examples/text_demo.zig`.
+- Baseline verification passed through the full PRG-producing suite, including host emu, small demos, sample apps, and optional VICE automation. The round3 baseline captured 275 generated PRGs under `build/refactor-baseline/round3/prg.sha256`.
+- Added `src/codegen/tass64/optimizer.zig` as the explicit optimizer insertion point. Its `finalizeAssembly(...)` is deliberately a no-op and is called through `pipeline.finalizeAssembly(...)`.
+- Extracted C64-facing builtin call-site emission into `src/codegen/tass64/c64_emit.zig`: console, string buffers, KERNAL strings, keyboard helpers, screen/color helpers, hex display, and sleep calls.
+- Kept core statement dispatch and expression lowering on `Emitter`. This should be the last behavior-preserving reshuffle before optimizer work; future optimizer commits may intentionally change output, but only with targeted tests and PRG delta review.
+- Mid-refactor verification passed `zig build test` and `zig build emu-test` with unchanged emu counts.
+- Final verification passed with all required suites and optional VICE paths. The post-refactor 275-entry PRG manifest under `build/refactor-after/round3/prg.sha256` matched the round3 baseline exactly.

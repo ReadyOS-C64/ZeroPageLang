@@ -2,6 +2,7 @@ const std = @import("std");
 const ast = @import("../../ast.zig");
 const inline_asm = @import("../../inline_asm.zig");
 const bindings = @import("bindings.zig");
+const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const runtime = @import("runtime.zig");
@@ -28,22 +29,16 @@ const arrayElemToType = types.arrayElemToType;
 const arrayOffsetLiteral = types.arrayOffsetLiteral;
 const arrayStorageBytes = types.arrayStorageBytes;
 const arrayTypesEqual = types.arrayTypesEqual;
-const colorAddress = runtime.colorAddress;
-const colorAddressFromScreen = runtime.colorAddressFromScreen;
-const constU8 = types.constU8;
 const coversBoolBoth = types.coversBoolBoth;
 const emitBasicStub = runtime.emitBasicStub;
-const exprAsValue = types.exprAsValue;
 const exprIntLiteral = types.exprIntLiteral;
 const findStructFieldDecl = types.findStructFieldDecl;
 const findStructFieldInit = types.findStructFieldInit;
 const inlineAsmMnemonicWritesMemory = inline_asm_emit.mnemonicWritesMemory;
 const isScalarSwitchType = types.isScalarSwitchType;
-const nextPrintArg = runtime.nextPrintArg;
 const prongHasElse = types.prongHasElse;
 const rangesOverlap = types.rangesOverlap;
 const scalarTypeToType = types.scalarTypeToType;
-const screenAddress = runtime.screenAddress;
 const screenCode = runtime.screenCode;
 const shiftRoutineName = types.shiftRoutineName;
 const switchExprElseIndex = types.switchExprElseIndex;
@@ -2225,7 +2220,7 @@ const Emitter = struct {
         try w.print("    jsr {s}\n", .{target_label});
     }
 
-    fn emitValueToA(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
+    pub fn emitValueToA(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
         const w = &self.out.writer;
         switch (value) {
             .int => |n| try w.print("    lda #{d}\n", .{@as(u8, @truncate(n))}),
@@ -2924,369 +2919,119 @@ const Emitter = struct {
     }
 
     fn emitBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) !void {
-        switch (builtin) {
-            .screen_clear => try self.out.writer.writeAll("    jsr clearScreen\n"),
-            .puts_at => |puts| try self.emitPutsAt(puts),
-            .put_at => |put| try self.emitPutAt(function_name, put),
-            .hex_at => |hex| try self.emitHexAt(function_name, hex),
-            .hex16_at => |hex| try self.emitHex16At(function_name, hex),
-            .console_clear => try self.emitConsoleClear(),
-            .console_print => |print| try self.emitConsolePrint(function_name, print),
-            .console_puts => |value| try self.emitConsolePuts(function_name, value),
-            .string_append => |append| try self.emitStringAppend(function_name, append),
-            .string_clear => |value| try self.emitStringClear(function_name, value),
-            .kernal_puts => |value| try self.emitKernalPuts(function_name, value),
-            .kernal_set_name => |value| try self.emitKernalSetName(function_name, value),
-            .sleep_ticks => |sleep| try self.emitSleepTicks(function_name, sleep),
-            .sleep_frames => |sleep| try self.emitSleepFrames(function_name, sleep),
-        }
+        try c64_emit.emitBuiltin(self, function_name, builtin);
     }
 
     fn emitConsoleClear(self: *Emitter) !void {
-        self.uses_console = true;
-        try self.out.writer.writeAll("    jsr consoleClear\n");
+        try c64_emit.emitConsoleClear(self);
     }
 
     fn emitConsolePrint(self: *Emitter, function_name: []const u8, print: ast.ConsolePrint) !void {
-        self.uses_console = true;
-        var arg_index: usize = 0;
-        var i: usize = 0;
-        while (i < print.format.len) {
-            if (print.format[i] == '\\' and i + 1 < print.format.len and print.format[i + 1] == 'n') {
-                try self.out.writer.writeAll("    jsr consoleNewline\n");
-                i += 2;
-            } else if (print.format[i] == '{') {
-                if (std.mem.startsWith(u8, print.format[i..], "{s}")) {
-                    const arg = try nextPrintArg(print, &arg_index);
-                    switch (arg) {
-                        .string => |text| try self.emitConsoleLiteral(text),
-                        .value => |expr| try self.emitConsoleStringExpr(function_name, expr),
-                    }
-                    i += 3;
-                } else if (std.mem.startsWith(u8, print.format[i..], "{x16}")) {
-                    const arg = try nextPrintArg(print, &arg_index);
-                    switch (arg) {
-                        .value => |expr| try self.emitConsoleHex16Expr(function_name, expr),
-                        else => return error.UnsupportedFormatArgument,
-                    }
-                    i += 5;
-                } else if (std.mem.startsWith(u8, print.format[i..], "{x}")) {
-                    const arg = try nextPrintArg(print, &arg_index);
-                    switch (arg) {
-                        .value => |expr| try self.emitConsoleHexExpr(function_name, expr),
-                        else => return error.UnsupportedFormatArgument,
-                    }
-                    i += 3;
-                } else {
-                    return error.UnsupportedFormatString;
-                }
-            } else {
-                try self.emitConsoleChar(print.format[i]);
-                i += 1;
-            }
-        }
-        if (arg_index != print.args.len) return error.UnusedFormatArgument;
+        try c64_emit.emitConsolePrint(self, function_name, print);
     }
 
     fn emitConsoleLiteral(self: *Emitter, text: []const u8) !void {
-        var i: usize = 0;
-        while (i < text.len) {
-            if (text[i] == '\\' and i + 1 < text.len and text[i + 1] == 'n') {
-                try self.out.writer.writeAll("    jsr consoleNewline\n");
-                i += 2;
-            } else {
-                try self.emitConsoleChar(text[i]);
-                i += 1;
-            }
-        }
+        try c64_emit.emitConsoleLiteral(self, text);
     }
 
     fn emitConsoleChar(self: *Emitter, ch: u8) !void {
-        try self.out.writer.print("    lda #{d}\n    jsr consolePutChar\n", .{screenCode(ch)});
+        try c64_emit.emitConsoleChar(self, ch);
     }
 
     fn emitConsolePuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
-        self.uses_console = true;
-        const source = try self.resolveStringSource(function_name, value);
-        try self.emitLoadStringSourcePointer("zag64_string_ptr", source);
-        try self.emitStringSourceLenToA(source);
-        try self.out.writer.writeAll("    jsr consolePutString\n");
+        try c64_emit.emitConsolePuts(self, function_name, value);
     }
 
     fn emitConsoleStringExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
-        const value = try exprAsValue(expr);
-        try self.emitConsolePuts(function_name, value);
+        try c64_emit.emitConsoleStringExpr(self, function_name, expr);
     }
 
     fn emitStringAppend(self: *Emitter, function_name: []const u8, append: ast.StringAppend) !void {
-        const buffer = try self.expectStringBuffer(function_name, append.target);
-        try self.emitAppendStringExpr(function_name, buffer, append.expr);
+        try c64_emit.emitStringAppend(self, function_name, append);
     }
 
     fn emitStringClear(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
-        const buffer = try self.expectStringBuffer(function_name, value);
-        try self.out.writer.print("    lda #0\n    sta {s}_{s}_len\n", .{ buffer.function_name, buffer.name });
+        try c64_emit.emitStringClear(self, function_name, value);
     }
 
     fn emitKernalPuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
-        self.uses_kernal_string = true;
-        const source = try self.resolveStringSource(function_name, value);
-        try self.emitLoadStringSourcePointer("zag64_kernal_ptr", source);
-        try self.emitStringSourceLenToA(source);
-        try self.out.writer.writeAll("    jsr kernalPutString\n");
+        try c64_emit.emitKernalPuts(self, function_name, value);
     }
 
     fn emitKernalSetName(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
-        const source = try self.resolveStringSource(function_name, value);
-        try self.emitStringSourceLenToA(source);
-        switch (source) {
-            .constant => |constant| try self.out.writer.print(
-                "    ldx #<zag64_str_{s}\n    ldy #>zag64_str_{s}\n    jsr $ffbd\n",
-                .{ constant.name, constant.name },
-            ),
-            .buffer => |buffer| try self.out.writer.print(
-                "    ldx #<{s}_{s}_data\n    ldy #>{s}_{s}_data\n    jsr $ffbd\n",
-                .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
-            ),
-        }
+        try c64_emit.emitKernalSetName(self, function_name, value);
     }
 
     fn emitAppendStringExpr(self: *Emitter, function_name: []const u8, buffer: StringBufferRef, expr: ast.StringExpr) !void {
-        for (expr.parts) |part| {
-            switch (part) {
-                .literal => |bytes| {
-                    for (bytes) |byte| try self.emitAppendByteToBuffer(buffer, byte);
-                },
-                .ident => |ident| {
-                    const source = try self.resolveStringIdent(function_name, ident);
-                    try self.emitAppendStringSource(buffer, source);
-                },
-            }
-        }
+        try c64_emit.emitAppendStringExpr(self, function_name, buffer, expr);
     }
 
     fn emitAppendByteToBuffer(self: *Emitter, buffer: StringBufferRef, byte: u8) !void {
-        const w = &self.out.writer;
-        const id = self.nextLabel();
-        try w.print("    lda {s}_{s}_len\n    cmp #{d}\n    bcs string_byte_{d}_done\n", .{ buffer.function_name, buffer.name, buffer.capacity, id });
-        try w.print("    tay\n    lda #{d}\n    sta {s}_{s}_data,y\n", .{ byte, buffer.function_name, buffer.name });
-        try w.print("    inc {s}_{s}_len\nstring_byte_{d}_done:\n", .{ buffer.function_name, buffer.name, id });
+        try c64_emit.emitAppendByteToBuffer(self, buffer, byte);
     }
 
     fn emitAppendStringSource(self: *Emitter, buffer: StringBufferRef, source: StringSource) !void {
-        self.uses_string_runtime = true;
-        try self.emitLoadStringSourcePointer("zag64_string_src_ptr", source);
-        try self.out.writer.print(
-            "    lda #<{s}_{s}_data\n    sta zag64_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zag64_string_dst_ptr+1\n",
-            .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
-        );
-        try self.emitStringSourceLenToA(source);
-        try self.out.writer.writeAll("    sta zag64_string_src_len\n");
-        try self.out.writer.print(
-            "    lda {s}_{s}_len\n    sta zag64_string_dst_len\n    lda #{d}\n    sta zag64_string_dst_cap\n    jsr stringAppend\n    lda zag64_string_dst_len\n    sta {s}_{s}_len\n",
-            .{ buffer.function_name, buffer.name, buffer.capacity, buffer.function_name, buffer.name },
-        );
+        try c64_emit.emitAppendStringSource(self, buffer, source);
     }
 
     pub fn emitLoadStringSourcePointer(self: *Emitter, pointer_name: []const u8, source: StringSource) !void {
-        switch (source) {
-            .constant => |constant| try self.out.writer.print(
-                "    lda #<zag64_str_{s}\n    sta {s}\n    lda #>zag64_str_{s}\n    sta {s}+1\n",
-                .{ constant.name, pointer_name, constant.name, pointer_name },
-            ),
-            .buffer => |buffer| try self.out.writer.print(
-                "    lda #<{s}_{s}_data\n    sta {s}\n    lda #>{s}_{s}_data\n    sta {s}+1\n",
-                .{ buffer.function_name, buffer.name, pointer_name, buffer.function_name, buffer.name, pointer_name },
-            ),
-        }
+        try c64_emit.emitLoadStringSourcePointer(self, pointer_name, source);
     }
 
     pub fn emitStringSourceLenToA(self: *Emitter, source: StringSource) !void {
-        switch (source) {
-            .constant => |constant| try self.out.writer.print("    lda #{d}\n", .{constant.bytes.len}),
-            .buffer => |buffer| try self.out.writer.print("    lda {s}_{s}_len\n", .{ buffer.function_name, buffer.name }),
-        }
+        try c64_emit.emitStringSourceLenToA(self, source);
     }
 
     pub fn resolveStringSource(self: *Emitter, function_name: []const u8, value: ast.Value) !StringSource {
-        return switch (value) {
-            .ident => |ident| try self.resolveStringIdent(function_name, ident),
-            else => error.UnsupportedFormatArgument,
-        };
-    }
-
-    fn resolveStringIdent(self: *Emitter, function_name: []const u8, ident: []const u8) !StringSource {
-        if (self.program.findString(ident)) |constant| return .{ .constant = constant };
-        if (self.findStringBuffer(function_name, ident)) |buffer| return .{ .buffer = buffer };
-        return error.UnknownStringConstant;
-    }
-
-    fn expectStringBuffer(self: *Emitter, function_name: []const u8, value: ast.Value) !StringBufferRef {
-        return switch (value) {
-            .ident => |ident| self.findStringBuffer(function_name, ident) orelse return error.UnknownStringBuffer,
-            else => error.UnsupportedFormatArgument,
-        };
+        return c64_emit.resolveStringSource(self, function_name, value);
     }
 
     fn emitConsoleHexExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
-        self.uses_hex = true;
-        if (self.exprNamesStringConstant(expr)) return error.UnsupportedFormatArgument;
-        try self.emitExprToA(function_name, expr);
-        try self.out.writer.writeAll("    jsr consolePutHexByte\n");
+        try c64_emit.emitConsoleHexExpr(self, function_name, expr);
     }
 
     fn emitConsoleHex16Expr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
-        self.uses_hex = true;
-        const value = try exprAsValue(expr);
-        if (self.valueNamesStringConstant(value)) return error.UnsupportedFormatArgument;
-        switch (value) {
-            .int => |n| {
-                try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n >> 8))});
-                try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n))});
-            },
-            .ident => |ident| {
-                try self.out.writer.print("    lda {s}_{s}+1\n    jsr consolePutHexByte\n", .{ function_name, ident });
-                try self.out.writer.print("    lda {s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, ident });
-            },
-            .field => |field| {
-                try self.out.writer.writeAll("    lda #0\n    jsr consolePutHexByte\n");
-                try self.out.writer.print("    lda {s}_{s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, field.base, field.field });
-            },
-            else => return error.UnsupportedExpression,
-        }
-    }
-
-    fn exprNamesStringConstant(self: *Emitter, expr: ast.Expr) bool {
-        return switch (expr) {
-            .value => |value| self.valueNamesStringConstant(value),
-            else => false,
-        };
-    }
-
-    fn valueNamesStringConstant(self: *Emitter, value: ast.Value) bool {
-        return switch (value) {
-            .ident => |ident| self.program.findString(ident) != null,
-            else => false,
-        };
+        try c64_emit.emitConsoleHex16Expr(self, function_name, expr);
     }
 
     fn emitSleepTicks(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
-        self.uses_sleep = true;
-        try self.emitExprToA(function_name, sleep.ticks);
-        try self.out.writer.writeAll("    jsr sleepTicks\n");
+        try c64_emit.emitSleepTicks(self, function_name, sleep);
     }
 
     fn emitSleepFrames(self: *Emitter, function_name: []const u8, sleep: ast.SleepTicks) !void {
-        self.uses_sleep_frames = true;
-        try self.emitExprToA(function_name, sleep.ticks);
-        try self.out.writer.writeAll("    jsr sleepFrames\n");
+        try c64_emit.emitSleepFrames(self, function_name, sleep);
     }
 
     fn emitKeyboardReadPetscii(self: *Emitter) !void {
-        try self.out.writer.writeAll("    jsr $ffe4\n");
+        try c64_emit.emitKeyboardReadPetscii(self);
     }
 
     fn emitKeyboardWaitPetscii(self: *Emitter) !void {
-        self.uses_keyboard_wait = true;
-        try self.out.writer.writeAll("    jsr keyboardWaitPetscii\n");
+        try c64_emit.emitKeyboardWaitPetscii(self);
     }
 
     fn emitPutsAt(self: *Emitter, puts: ast.PutsAt) !void {
-        const w = &self.out.writer;
-        const x = try constU8(puts.x);
-        const y = try constU8(puts.y);
-        const screen_start = screenAddress(x, y);
-        const color_start = colorAddress(x, y);
-        for (puts.text, 0..) |ch, i| {
-            try w.print("    lda #{d}\n    sta ${x:0>4}\n", .{ screenCode(ch), screen_start + @as(u16, @intCast(i)) });
-            try w.print("    lda #1\n    sta ${x:0>4}\n", .{color_start + @as(u16, @intCast(i))});
-        }
+        try c64_emit.emitPutsAt(self, puts);
     }
 
     fn emitPutAt(self: *Emitter, function_name: []const u8, put: ast.PutAt) !void {
-        const w = &self.out.writer;
-        const y = try constU8(put.y);
-        switch (put.x) {
-            .value => |value| switch (value) {
-                .int => |n| {
-                    const x = std.math.cast(u8, n) orelse return error.Overflow;
-                    try self.emitExprToA(function_name, put.ch);
-                    try w.print("    sta ${x:0>4}\n", .{screenAddress(x, y)});
-                    try w.print("    lda #3\n    sta ${x:0>4}\n", .{colorAddress(x, y)});
-                },
-                else => {
-                    self.uses_screen_tmp = true;
-                    try self.emitExprToA(function_name, put.ch);
-                    try w.writeAll("    sta zag64_screen_tmp\n");
-                    try self.emitValueToX(function_name, value);
-                    try w.writeAll("    lda zag64_screen_tmp\n");
-                    try w.print("    sta ${x:0>4},x\n", .{screenAddress(0, y)});
-                    try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(0, y)});
-                },
-            },
-            .base_plus => |base_plus| {
-                self.uses_screen_tmp = true;
-                try self.emitExprToA(function_name, put.ch);
-                try w.writeAll("    sta zag64_screen_tmp\n");
-                try self.emitValueToX(function_name, base_plus.offset);
-                try w.writeAll("    lda zag64_screen_tmp\n");
-                try w.print("    sta ${x:0>4},x\n", .{screenAddress(base_plus.base, y)});
-                try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(base_plus.base, y)});
-            },
-        }
+        try c64_emit.emitPutAt(self, function_name, put);
     }
 
     fn emitHexAt(self: *Emitter, function_name: []const u8, hex: ast.HexAt) !void {
-        self.uses_hex = true;
-        const x = try constU8(hex.x);
-        const y = try constU8(hex.y);
-        try self.emitExprToA(function_name, hex.value);
-        try self.emitHexByteAt(screenAddress(x, y));
+        try c64_emit.emitHexAt(self, function_name, hex);
     }
 
     fn emitHex16At(self: *Emitter, function_name: []const u8, hex: ast.HexAt) !void {
-        self.uses_hex = true;
-        const x = try constU8(hex.x);
-        const y = try constU8(hex.y);
-        const screen_start = screenAddress(x, y);
-        const value = try exprAsValue(hex.value);
-
-        switch (value) {
-            .int => |n| {
-                try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n >> 8))});
-                try self.emitHexByteAt(screen_start);
-                try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n))});
-                try self.emitHexByteAt(screen_start + 2);
-            },
-            .ident => |ident| {
-                try self.out.writer.print("    lda {s}_{s}+1\n", .{ function_name, ident });
-                try self.emitHexByteAt(screen_start);
-                try self.out.writer.print("    lda {s}_{s}\n", .{ function_name, ident });
-                try self.emitHexByteAt(screen_start + 2);
-            },
-            .field => |field| {
-                try self.out.writer.writeAll("    lda #0\n");
-                try self.emitHexByteAt(screen_start);
-                try self.out.writer.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
-                try self.emitHexByteAt(screen_start + 2);
-            },
-            else => return error.UnsupportedExpression,
-        }
+        try c64_emit.emitHex16At(self, function_name, hex);
     }
 
     fn emitHexByteAt(self: *Emitter, screen_start: u16) !void {
-        const w = &self.out.writer;
-        try w.writeAll("    sta zag64_hex_tmp\n");
-        try w.writeAll("    lsr\n    lsr\n    lsr\n    lsr\n    jsr hexNibbleToScreen\n");
-        try w.print("    sta ${x:0>4}\n", .{screen_start});
-        try w.writeAll("    lda zag64_hex_tmp\n    jsr hexNibbleToScreen\n");
-        try w.print("    sta ${x:0>4}\n", .{screen_start + 1});
-        try w.print("    lda #7\n    sta ${x:0>4}\n    sta ${x:0>4}\n", .{ colorAddressFromScreen(screen_start), colorAddressFromScreen(screen_start + 1) });
+        try c64_emit.emitHexByteAt(self, screen_start);
     }
 
     fn emitValueToX(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
-        try self.emitValueToA(function_name, value);
-        try self.out.writer.writeAll("    tax\n");
+        try c64_emit.emitValueToX(self, function_name, value);
     }
 
     fn emitClearScreenRoutine(self: *Emitter) !void {
@@ -3430,7 +3175,7 @@ const Emitter = struct {
         return label;
     }
 
-    fn nextLabel(self: *Emitter) usize {
+    pub fn nextLabel(self: *Emitter) usize {
         const id = self.label_id;
         self.label_id += 1;
         return id;

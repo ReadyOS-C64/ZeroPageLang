@@ -231,6 +231,8 @@ For the optimization seam, add a pipeline layer before adding the optimizer: `em
 
 When moving recursive backend helpers out of `Emitter`, avoid wrapper-to-wrapper recursion through inferred error sets. Let extracted modules call their sibling extracted functions directly, and keep `Emitter` wrappers as compatibility shims for existing call sites.
 
+The final pre-optimization refactor should leave expression lowering in place and only isolate low-risk library/runtime call-site emission. Put the optimizer behind an explicit module even while it is a no-op, then make the first real peephole pass a separate intentional output-changing commit with focused tests and PRG diff review.
+
 ## Inline Asm Should Use Stable Symbolic Operands
 
 Do not teach users to reach for generated labels such as `zag64_str_name` or `main_msg_data` from source. Those names are backend details. When inline asm needs compiler-managed storage, add a narrow symbolic operand surface and test the rewriting.
