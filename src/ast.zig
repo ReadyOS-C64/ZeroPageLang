@@ -58,6 +58,7 @@ pub const Program = struct {
         }
         return null;
     }
+
 };
 
 pub const StringConstant = struct {
@@ -81,7 +82,18 @@ pub const Type = union(enum) {
     usize,
     array: ArrayType,
     pointer: PointerType,
+    optional: OptionalType,
     custom: []const u8,
+};
+
+pub const OptionalType = struct {
+    child: OptionalChildType,
+};
+
+pub const OptionalChildType = union(enum) {
+    scalar: ScalarType,
+    custom: []const u8,
+    pointer: PointerType,
 };
 
 pub const PointerType = struct {
@@ -246,6 +258,11 @@ pub const Test6502Call = union(enum) {
     hit: u16,
     expect_hit_count: ExpectHitCount,
     snapshot: u16,
+    expect_null: ExpectOptional,
+    expect_some_u8: ExpectExpr,
+    expect_some_u16: ExpectExpr,
+    expect_some_bool: ExpectExpr,
+    expect_some_ptr: ExpectExpr,
     expect_equal_u8: ExpectExpr,
     expect_equal_i8: ExpectExpr,
     expect_equal_bool: ExpectExpr,
@@ -274,6 +291,11 @@ pub const PrimeRegs = struct {
     x: u16,
     y: u16,
     p: u16,
+};
+
+pub const ExpectOptional = struct {
+    id: u16,
+    actual: Expr,
 };
 
 pub const ExpectReg = struct {
@@ -409,6 +431,7 @@ pub const ForRangeEnd = union(enum) {
 
 pub const IfStmt = struct {
     condition: Expr,
+    payload_name: ?[]const u8 = null,
     then_body: []Stmt,
     else_body: []Stmt,
 };
@@ -420,6 +443,7 @@ pub const SwitchStmt = struct {
 
 pub const SwitchStmtProng = struct {
     selectors: []SwitchSelector,
+    payload_name: ?[]const u8 = null,
     body: []Stmt,
 };
 
@@ -430,6 +454,7 @@ pub const SwitchExpr = struct {
 
 pub const SwitchExprProng = struct {
     selectors: []SwitchSelector,
+    payload_name: ?[]const u8 = null,
     value: Expr,
 };
 
@@ -501,6 +526,7 @@ pub const BinaryExpr = struct {
 
 pub const IfExpr = struct {
     condition: *Expr,
+    payload_name: ?[]const u8 = null,
     then_expr: *Expr,
     else_expr: *Expr,
 };
@@ -541,6 +567,7 @@ pub const Value = union(enum) {
     int: u16,
     bool: bool,
     char: u8,
+    null,
     ident: []const u8,
     field: FieldRef,
     enum_literal: EnumLiteral,
@@ -788,6 +815,11 @@ pub fn freePrintArg(allocator: std.mem.Allocator, arg: PrintArg) void {
 
 fn freeTest6502Call(allocator: std.mem.Allocator, call: Test6502Call) void {
     switch (call) {
+        .expect_null => |expect| freeExpr(allocator, expect.actual),
+        .expect_some_u8 => |expect| freeExpr(allocator, expect.actual),
+        .expect_some_u16 => |expect| freeExpr(allocator, expect.actual),
+        .expect_some_bool => |expect| freeExpr(allocator, expect.actual),
+        .expect_some_ptr => |expect| freeExpr(allocator, expect.actual),
         .expect_equal_u8 => |expect| freeExpr(allocator, expect.actual),
         .expect_equal_i8 => |expect| freeExpr(allocator, expect.actual),
         .expect_equal_bool => |expect| freeExpr(allocator, expect.actual),

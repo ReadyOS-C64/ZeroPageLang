@@ -7,6 +7,7 @@ const arrayElemIsWord = types.arrayElemIsWord;
 const arrayElemToType = types.arrayElemToType;
 const arrayStorageBytes = types.arrayStorageBytes;
 const arrayTypesEqual = types.arrayTypesEqual;
+const optionalChildToType = types.optionalChildToType;
 const screenCode = runtime.screenCode;
 
 const copy_loop_threshold = 8;
@@ -19,6 +20,34 @@ fn pointerChildTypesEqual(a: ast.PointerChildType, b: ast.PointerChildType) bool
         },
         .custom => |a_name| switch (b) {
             .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+            else => false,
+        },
+    };
+}
+
+fn optionalChildStorageBytes(child: ast.OptionalChildType) u16 {
+    return switch (child) {
+        .scalar => |scalar| switch (scalar) {
+            .u16, .i16, .usize => 2,
+            else => 1,
+        },
+        .pointer => 2,
+        .custom => 1,
+    };
+}
+
+fn optionalChildTypesEqual(a: ast.OptionalChildType, b: ast.OptionalChildType) bool {
+    return switch (a) {
+        .scalar => |a_scalar| switch (b) {
+            .scalar => |b_scalar| a_scalar == b_scalar,
+            else => false,
+        },
+        .custom => |a_name| switch (b) {
+            .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+            else => false,
+        },
+        .pointer => |a_ptr| switch (b) {
+            .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
             else => false,
         },
     };
@@ -39,6 +68,10 @@ fn typesEqual(a: ast.Type, b: ast.Type) bool {
         },
         .pointer => |a_ptr| switch (b) {
             .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
+            else => false,
+        },
+        .optional => |a_optional| switch (b) {
+            .optional => |b_optional| optionalChildTypesEqual(a_optional.child, b_optional.child),
             else => false,
         },
         .custom => |a_name| switch (b) {
@@ -121,6 +154,7 @@ fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
     return switch (ty) {
         .void => 0,
         .u16, .i16, .usize, .pointer => 2,
+        .optional => |optional| if (optional.child == .pointer) 2 else 1 + optionalChildStorageBytes(optional.child),
         .array => |array_ty| arrayStorageBytes(array_ty),
         .custom => |custom| if (self.program.findStruct(custom) != null)
             try structStorageBytes(self, custom)
@@ -153,6 +187,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
     if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
     if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
+    if (self.uses_optional_tmp) try self.out.writer.writeAll("zag64_optional_tmp:\n    .byte 0,0,0\n");
     for (0..self.max_call_arg_temps) |index| {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
     }
@@ -164,7 +199,11 @@ pub fn emitVarSlots(self: anytype) !void {
                 try emitSlot(self, function.name, param.name, param.ty);
             }
         }
-        if (self.isStructType(function.return_type)) try emitStructSlots(self, function.name, "return", function.return_type.custom);
+        if (self.isStructType(function.return_type)) {
+            try emitStructSlots(self, function.name, "return", function.return_type.custom);
+        } else if (function.return_type == .optional) {
+            try emitSlot(self, function.name, "return", function.return_type);
+        }
         try emitVarSlotsFor(self, function.name, function.body);
     }
 }
@@ -290,10 +329,19 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             },
             .switch_stmt => |switch_stmt| {
                 try emitVarSlotsForExpr(self, function_name, switch_stmt.operand);
-                for (switch_stmt.prongs) |prong| try emitVarSlotsFor(self, function_name, prong.body);
+                const operand_ty = try self.exprType(function_name, switch_stmt.operand);
+                for (switch_stmt.prongs) |prong| {
+                    if (prong.payload_name) |payload_name| try emitSlot(self, function_name, payload_name, operand_ty);
+                    try emitVarSlotsFor(self, function_name, prong.body);
+                }
             },
             .if_stmt => |if_stmt| {
                 try emitVarSlotsForExpr(self, function_name, if_stmt.condition);
+                if (if_stmt.payload_name) |payload_name| {
+                    const condition_ty = try self.exprType(function_name, if_stmt.condition);
+                    if (condition_ty != .optional) return error.UnsupportedOptional;
+                    try emitSlot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child));
+                }
                 try emitVarSlotsFor(self, function_name, if_stmt.then_body);
                 try emitVarSlotsFor(self, function_name, if_stmt.else_body);
             },
@@ -319,12 +367,21 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .address_of => {},
         .if_expr => |if_expr| {
             try emitVarSlotsForExpr(self, function_name, if_expr.condition.*);
+            if (if_expr.payload_name) |payload_name| {
+                const condition_ty = try self.exprType(function_name, if_expr.condition.*);
+                if (condition_ty != .optional) return error.UnsupportedOptional;
+                try emitSlot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child));
+            }
             try emitVarSlotsForExpr(self, function_name, if_expr.then_expr.*);
             try emitVarSlotsForExpr(self, function_name, if_expr.else_expr.*);
         },
         .switch_expr => |switch_expr| {
             try emitVarSlotsForExpr(self, function_name, switch_expr.operand.*);
-            for (switch_expr.prongs) |prong| try emitVarSlotsForExpr(self, function_name, prong.value);
+            const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
+            for (switch_expr.prongs) |prong| {
+                if (prong.payload_name) |payload_name| try emitSlot(self, function_name, payload_name, operand_ty);
+                try emitVarSlotsForExpr(self, function_name, prong.value);
+            }
         },
         .block_expr => |block_expr| try emitVarSlotsFor(self, function_name, block_expr.body),
         .call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
@@ -365,6 +422,11 @@ pub fn emitVarSlotsForTest6502Call(self: anytype, function_name: []const u8, cal
         .expect_equal_i8 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
         .expect_equal_bool => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
         .expect_equal_u16 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_null => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_some_u8 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_some_u16 => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_some_bool => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
+        .expect_some_ptr => |expect| try emitVarSlotsForExpr(self, function_name, expect.actual),
         else => {},
     }
 }
@@ -397,6 +459,16 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
         .pointer => |ptr| {
             _ = try self.validatePointerType(ptr);
             try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
+        },
+        .optional => |optional| {
+            _ = try self.validateOptionalType(optional);
+            try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });
+            if (optional.child == .pointer) {
+                try self.out.writer.writeAll("    .word 0\n");
+            } else {
+                try self.out.writer.writeAll("    .byte 0\n");
+                try emitZeroBytes(self, optionalChildStorageBytes(optional.child));
+            }
         },
         .u16, .i16, .usize => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
         else => try self.out.writer.print("{s}_{s}:\n    .byte 0\n", .{ function_name, name }),

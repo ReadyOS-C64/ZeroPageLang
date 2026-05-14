@@ -39,6 +39,14 @@ pub fn arrayElemToPointerChild(elem: ast.ArrayElemType) ast.PointerChildType {
     };
 }
 
+pub fn optionalChildToType(child: ast.OptionalChildType) ast.Type {
+    return switch (child) {
+        .scalar => |scalar| scalarTypeToType(scalar),
+        .custom => |name| .{ .custom = name },
+        .pointer => |ptr| .{ .pointer = ptr },
+    };
+}
+
 pub fn arrayTypesEqual(a: ast.ArrayType, b: ast.ArrayType) bool {
     if (a.len != b.len) return false;
     return switch (a.elem) {

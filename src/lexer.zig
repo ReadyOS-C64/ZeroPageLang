@@ -49,6 +49,7 @@ pub const Token = struct {
         equal_equal,
         bang,
         bang_equal,
+        question_mark,
         plus,
         plus_plus,
         plus_equal,
@@ -164,6 +165,7 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) ![]Token {
                     i += 1;
                 }
             },
+            '?' => i = try one(allocator, &tokens, .question_mark, i),
             '=' => {
                 if (i + 1 < source.len and source[i + 1] == '=') {
                     try tokens.append(allocator, .{ .tag = .equal_equal, .start = i, .end = i + 2 });

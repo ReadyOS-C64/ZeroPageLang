@@ -119,6 +119,7 @@ const Emitter = struct {
     uses_shift: bool = false,
     uses_switch: bool = false,
     uses_pointer: bool = false,
+    uses_optional_tmp: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -193,6 +194,10 @@ const Emitter = struct {
                 if (self.isStructType(binding.ty)) {
                     const type_name = binding.ty.custom;
                     try self.emitStructExprToStorage(function_name, assign.name, type_name, assign.value);
+                    return;
+                }
+                if (isOptionalType(binding.ty)) {
+                    try self.emitOptionalExprToStorage(function_name, assign.value, function_name, assign.name, binding.ty.optional);
                     return;
                 }
                 if (isWideValueType(binding.ty)) {
@@ -325,10 +330,19 @@ const Emitter = struct {
             .switch_stmt => |switch_stmt| try self.emitSwitchStmt(function_name, switch_stmt),
             .if_stmt => |if_stmt| {
                 const id = self.nextControlLabel();
-                try self.expectBoolExpr(function_name, if_stmt.condition);
-                try self.emitExprToA(function_name, if_stmt.condition);
-                try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
-                try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
+                if (if_stmt.payload_name) |payload_name| {
+                    const optional_ty = try self.expectOptionalExpr(function_name, if_stmt.condition);
+                    try self.emitOptionalExprToTemp(function_name, if_stmt.condition, optional_ty);
+                    try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+                    try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
+                    try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
+                    try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+                } else {
+                    try self.expectBoolExpr(function_name, if_stmt.condition);
+                    try self.emitExprToA(function_name, if_stmt.condition);
+                    try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
+                    try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
+                }
                 try self.emitStmtList(function_name, if_stmt.then_body);
                 try w.print("    jmp if_{d}_done\nif_{d}_else:\n", .{ id, id });
                 try self.emitStmtList(function_name, if_stmt.else_body);
@@ -350,6 +364,8 @@ const Emitter = struct {
                 const function = self.findFunction(function_name) orelse return error.UnknownFunction;
                 if (self.isStructType(function.return_type)) {
                     try self.emitStructExprToStorage(function_name, "return", function.return_type.custom, expr);
+                } else if (isOptionalType(function.return_type)) {
+                    try self.emitOptionalExprToStorage(function_name, expr, function_name, "return", function.return_type.optional);
                 } else if (isWideValueType(function.return_type)) {
                     try self.emitExprToAXExpected(function_name, expr, function.return_type);
                 } else {
@@ -393,6 +409,7 @@ const Emitter = struct {
                     try w.print("    sta {s}_{s}\n", .{ function_name, decl.name });
                 }
             },
+            .optional => |optional| try self.emitOptionalExprToStorage(function_name, decl.init, function_name, decl.name, optional),
             .u16, .i16, .usize, .pointer => {
                 try self.emitExprToAXExpected(function_name, decl.init, ty);
                 try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, decl.name, function_name, decl.name });
@@ -491,10 +508,19 @@ const Emitter = struct {
         }
         for (switch_stmt.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_{d}_case_{d}:\n", .{ id, prong_index });
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
             try self.emitStmtList(function_name, prong.body);
             try self.out.writer.print("    jmp switch_{d}_done\n", .{id});
         }
         try self.out.writer.print("switch_{d}_done:\n", .{id});
+    }
+
+    fn emitSwitchPayloadToSlot(self: *Emitter, function_name: []const u8, payload_name: []const u8, operand_ty: ast.Type) !void {
+        if (isWordType(operand_ty)) {
+            try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n    lda zag64_switch_value+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
+        } else {
+            try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n", .{ function_name, payload_name });
+        }
     }
 
     fn prepareSwitchOperand(self: *Emitter, function_name: []const u8, operand: ast.Expr) !ast.Type {
@@ -549,6 +575,49 @@ const Emitter = struct {
 
     fn emitTest6502Stubs(self: *Emitter) !void {
         try test6502_emit.emitStubs(self);
+    }
+
+    pub fn emitTest6502ExpectNull(self: *Emitter, function_name: []const u8, expect: ast.ExpectOptional) !void {
+        const optional = try self.expectOptionalExpr(function_name, expect.actual);
+        try self.emitOptionalPresentToA(function_name, expect.actual, optional);
+        const label = try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0000", .{expect.id});
+        const stable_label = try self.ensureTest6502Hook(label);
+        try self.out.writer.print("    jsr {s}\n", .{stable_label});
+    }
+
+    pub fn emitTest6502ExpectSome(self: *Emitter, function_name: []const u8, expect: ast.ExpectExpr, expected_kind: ast.ScalarType) !void {
+        const optional = try self.expectOptionalExpr(function_name, expect.actual);
+        const payload_ty = optionalPayloadType(optional);
+        switch (expected_kind) {
+            .bool => if (payload_ty != .bool) return error.TypeMismatch,
+            .u8 => switch (payload_ty) {
+                .u8, .i8 => {},
+                .custom => {},
+                else => return error.TypeMismatch,
+            },
+            .u16 => switch (payload_ty) {
+                .u16, .i16, .usize => {},
+                else => return error.TypeMismatch,
+            },
+            .usize => if (payload_ty != .pointer) return error.TypeMismatch,
+            else => return error.TypeMismatch,
+        }
+
+        try self.emitOptionalExprToTemp(function_name, expect.actual, optional);
+        try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional);
+        const present_label = try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0001", .{expect.id});
+        const stable_present_label = try self.ensureTest6502Hook(present_label);
+        try self.out.writer.print("    jsr {s}\n", .{stable_present_label});
+
+        try self.emitOptionalPayloadFromLabelToAOrAX("zag64_optional_tmp", optional);
+        const value_label = switch (expected_kind) {
+            .bool => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .u8 => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .u16, .usize => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            else => unreachable,
+        };
+        const stable_value_label = try self.ensureTest6502Hook(value_label);
+        try self.out.writer.print("    jsr {s}\n", .{stable_value_label});
     }
 
     fn rewriteInlineAsmOperand(self: *Emitter, function: ast.Function, mnemonic: []const u8, operand: []const u8) ![]u8 {
@@ -630,12 +699,22 @@ const Emitter = struct {
                 },
                 .switch_stmt => |switch_stmt| {
                     if (try self.findBindingInExpr(function_name, switch_stmt.operand, name)) |binding| return binding;
+                    const operand_ty = try self.exprType(function_name, switch_stmt.operand);
                     for (switch_stmt.prongs) |prong| {
+                        if (prong.payload_name) |payload_name| {
+                            if (std.mem.eql(u8, payload_name, name)) return .{ .ty = operand_ty, .mutable = false };
+                        }
                         if (try self.findBindingInStmts(function_name, prong.body, name)) |binding| return binding;
                     }
                 },
                 .if_stmt => |if_stmt| {
                     if (try self.findBindingInExpr(function_name, if_stmt.condition, name)) |binding| return binding;
+                    if (if_stmt.payload_name) |payload_name| {
+                        if (std.mem.eql(u8, payload_name, name)) {
+                            const optional_ty = try self.expectOptionalExpr(function_name, if_stmt.condition);
+                            return .{ .ty = optionalPayloadType(optional_ty), .mutable = false };
+                        }
+                    }
                     if (try self.findBindingInStmts(function_name, if_stmt.then_body, name)) |binding| return binding;
                     if (try self.findBindingInStmts(function_name, if_stmt.else_body, name)) |binding| return binding;
                 },
@@ -779,13 +858,23 @@ const Emitter = struct {
             .address_of => null,
             .if_expr => |if_expr| blk: {
                 if (try self.findBindingInExpr(function_name, if_expr.condition.*, name)) |binding| break :blk binding;
+                if (if_expr.payload_name) |payload_name| {
+                    if (std.mem.eql(u8, payload_name, name)) {
+                        const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+                        break :blk .{ .ty = optionalPayloadType(optional_ty), .mutable = false };
+                    }
+                }
                 if (try self.findBindingInExpr(function_name, if_expr.then_expr.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, if_expr.else_expr.*, name)) |binding| break :blk binding;
                 break :blk null;
             },
             .switch_expr => |switch_expr| blk: {
                 if (try self.findBindingInExpr(function_name, switch_expr.operand.*, name)) |binding| break :blk binding;
+                const operand_ty = try self.exprType(function_name, switch_expr.operand.*);
                 for (switch_expr.prongs) |prong| {
+                    if (prong.payload_name) |payload_name| {
+                        if (std.mem.eql(u8, payload_name, name)) break :blk .{ .ty = operand_ty, .mutable = false };
+                    }
                     if (try self.findBindingInExpr(function_name, prong.value, name)) |binding| break :blk binding;
                 }
                 break :blk null;
@@ -825,6 +914,11 @@ const Emitter = struct {
             .expect_equal_i8 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
             .expect_equal_bool => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
             .expect_equal_u16 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_null => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_some_u8 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_some_u16 => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_some_bool => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
+            .expect_some_ptr => |expect| try self.findBindingInExpr(function_name, expect.actual, name),
             else => null,
         };
     }
@@ -866,8 +960,22 @@ const Emitter = struct {
         };
     }
 
+    fn isOptionalType(ty: ast.Type) bool {
+        return switch (ty) {
+            .optional => true,
+            else => false,
+        };
+    }
+
+    fn isOptionalPointerType(ty: ast.Type) bool {
+        return switch (ty) {
+            .optional => |optional| optional.child == .pointer,
+            else => false,
+        };
+    }
+
     fn isWideValueType(ty: ast.Type) bool {
-        return isWordType(ty) or isPointerType(ty);
+        return isWordType(ty) or isPointerType(ty) or isOptionalPointerType(ty);
     }
 
     fn isArrayType(ty: ast.Type) bool {
@@ -912,6 +1020,14 @@ const Emitter = struct {
         };
     }
 
+    fn optionalChildToType(child: ast.OptionalChildType) ast.Type {
+        return switch (child) {
+            .scalar => |scalar| scalarTypeToType(scalar),
+            .custom => |name| .{ .custom = name },
+            .pointer => |ptr| .{ .pointer = ptr },
+        };
+    }
+
     fn pointerChildTypesEqual(a: ast.PointerChildType, b: ast.PointerChildType) bool {
         return switch (a) {
             .scalar => |a_scalar| switch (b) {
@@ -923,6 +1039,27 @@ const Emitter = struct {
                 else => false,
             },
         };
+    }
+
+    fn optionalChildTypesEqual(a: ast.OptionalChildType, b: ast.OptionalChildType) bool {
+        return switch (a) {
+            .scalar => |a_scalar| switch (b) {
+                .scalar => |b_scalar| a_scalar == b_scalar,
+                else => false,
+            },
+            .custom => |a_name| switch (b) {
+                .custom => |b_name| std.mem.eql(u8, a_name, b_name),
+                else => false,
+            },
+            .pointer => |a_ptr| switch (b) {
+                .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
+                else => false,
+            },
+        };
+    }
+
+    fn optionalPayloadType(optional: ast.OptionalType) ast.Type {
+        return optionalChildToType(optional.child);
     }
 
     pub fn validatePointerChildType(self: *Emitter, child: ast.PointerChildType) !ast.Type {
@@ -941,6 +1078,17 @@ const Emitter = struct {
         if (isArrayType(ty)) return error.UnsupportedPointerType;
         if (ty == .custom and !self.isEnumType(ty)) return error.UnsupportedPointerType;
         return ty;
+    }
+
+    pub fn validateOptionalType(self: *Emitter, optional: ast.OptionalType) !ast.Type {
+        const child_ty = optionalPayloadType(optional);
+        if (child_ty == .pointer) {
+            _ = try self.validatePointerType(child_ty.pointer);
+            return child_ty;
+        }
+        if (self.isStructType(child_ty) or isArrayType(child_ty)) return error.UnsupportedStruct;
+        if (child_ty == .custom and !self.isEnumType(child_ty)) return error.UnsupportedEnumLiteral;
+        return child_ty;
     }
 
     fn validateAsTargetType(self: *Emitter, ty: ast.Type) !void {
@@ -1745,6 +1893,7 @@ const Emitter = struct {
             .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| try self.cloneBinaryExpr(expr, binary),
             .if_expr => |if_expr| .{ .if_expr = .{
                 .condition = try self.cloneExprPtr(if_expr.condition.*),
+                .payload_name = if_expr.payload_name,
                 .then_expr = try self.cloneExprPtr(if_expr.then_expr.*),
                 .else_expr = try self.cloneExprPtr(if_expr.else_expr.*),
             } },
@@ -2079,6 +2228,7 @@ const Emitter = struct {
 
     fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
         const w = &self.out.writer;
+        if (try self.emitOptionalNullCompareToA(function_name, binary, op)) return;
         try self.validateComparison(function_name, binary, op);
         const id = self.nextLabel();
         if (try self.comparisonNeedsWord(function_name, binary)) {
@@ -2119,6 +2269,34 @@ const Emitter = struct {
         try w.print("cmp_{d}_false:\n    lda #0\n    jmp cmp_{d}_done\ncmp_{d}_true:\n    lda #1\ncmp_{d}_done:\n", .{ id, id, id, id });
     }
 
+    fn emitOptionalNullCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !bool {
+        if (op != .eq and op != .ne) return false;
+        const lhs_null = exprIsNull(binary.lhs.*);
+        const rhs_null = exprIsNull(binary.rhs.*);
+        if (!lhs_null and !rhs_null) return false;
+        if (lhs_null and rhs_null) return error.UnsupportedOptional;
+        const optional_expr = if (lhs_null) binary.rhs.* else binary.lhs.*;
+        const optional_ty = try self.expectOptionalExpr(function_name, optional_expr);
+        const id = self.nextLabel();
+        try self.emitOptionalPresentToA(function_name, optional_expr, optional_ty);
+        try self.out.writer.writeAll("    cmp #0\n");
+        const true_on_null = (op == .eq);
+        if (true_on_null) {
+            try self.out.writer.print("    beq optional_cmp_{d}_true\n    jmp optional_cmp_{d}_false\n", .{ id, id });
+        } else {
+            try self.out.writer.print("    bne optional_cmp_{d}_true\n    jmp optional_cmp_{d}_false\n", .{ id, id });
+        }
+        try self.out.writer.print("optional_cmp_{d}_false:\n    lda #0\n    jmp optional_cmp_{d}_done\noptional_cmp_{d}_true:\n    lda #1\noptional_cmp_{d}_done:\n", .{ id, id, id, id });
+        return true;
+    }
+
+    fn exprIsNull(expr: ast.Expr) bool {
+        return switch (expr) {
+            .value => |value| value == .null,
+            else => false,
+        };
+    }
+
     fn emitLogicalToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: LogicalOp) !void {
         const w = &self.out.writer;
         try self.expectBoolExpr(function_name, binary.lhs.*);
@@ -2143,10 +2321,18 @@ const Emitter = struct {
     fn emitIfExprToA(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) anyerror!void {
         const w = &self.out.writer;
         const result_ty = try self.ifExprType(function_name, if_expr);
-        try self.expectBoolExpr(function_name, if_expr.condition.*);
         const id = self.nextLabel();
-        try self.emitExprToA(function_name, if_expr.condition.*);
-        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        if (if_expr.payload_name) |payload_name| {
+            const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+            try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+        } else {
+            try self.expectBoolExpr(function_name, if_expr.condition.*);
+            try self.emitExprToA(function_name, if_expr.condition.*);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        }
         try self.emitExprToAExpected(function_name, if_expr.then_expr.*, result_ty);
         try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
         try self.emitExprToAExpected(function_name, if_expr.else_expr.*, result_ty);
@@ -2155,12 +2341,20 @@ const Emitter = struct {
 
     fn emitIfExprToAExpected(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr, expected_ty: ast.Type) anyerror!void {
         const w = &self.out.writer;
-        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        if (if_expr.payload_name == null) try self.expectBoolExpr(function_name, if_expr.condition.*);
         _ = try self.exprTypeAllowContext(function_name, if_expr.then_expr.*, expected_ty);
         _ = try self.exprTypeAllowContext(function_name, if_expr.else_expr.*, expected_ty);
         const id = self.nextLabel();
-        try self.emitExprToA(function_name, if_expr.condition.*);
-        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        if (if_expr.payload_name) |payload_name| {
+            const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+            try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+        } else {
+            try self.emitExprToA(function_name, if_expr.condition.*);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        }
         try self.emitExprToAExpected(function_name, if_expr.then_expr.*, expected_ty);
         try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
         try self.emitExprToAExpected(function_name, if_expr.else_expr.*, expected_ty);
@@ -2206,6 +2400,230 @@ const Emitter = struct {
             "    clc\n    lda zag64_ptr_tmp\n    adc #{d}\n    sta zag64_ptr_tmp\n    lda zag64_ptr_tmp+1\n    adc #{d}\n    sta zag64_ptr_tmp+1\n",
             .{ @as(u8, @truncate(offset)), @as(u8, @truncate(offset >> 8)) },
         );
+    }
+
+    fn optionalPayloadIsWide(optional: ast.OptionalType) bool {
+        return isWideValueType(optionalPayloadType(optional));
+    }
+
+    fn expectOptionalExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !ast.OptionalType {
+        const ty = try self.exprType(function_name, expr);
+        if (ty != .optional) return error.UnsupportedNonBoolCondition;
+        _ = try self.validateOptionalType(ty.optional);
+        return ty.optional;
+    }
+
+    fn optionalSlotLabel(self: *Emitter, function_name: []const u8, name: []const u8) ![]u8 {
+        return try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, name });
+    }
+
+    fn emitOptionalNullToStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, optional: ast.OptionalType) !void {
+        const label = try self.optionalSlotLabel(dest_function, dest_name);
+        defer self.allocator.free(label);
+        if (optional.child == .pointer) {
+            try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ label, label });
+        } else {
+            const bytes: u8 = if (optionalPayloadIsWide(optional)) 3 else 2;
+            try self.out.writer.print("    lda #0\n", .{});
+            for (0..bytes) |offset| try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
+        }
+    }
+
+    fn emitCopyOptionalStorage(self: *Emitter, source_label: []const u8, dest_label: []const u8, optional: ast.OptionalType) !void {
+        const bytes: u8 = if (optional.child == .pointer) 2 else if (optionalPayloadIsWide(optional)) 3 else 2;
+        for (0..bytes) |offset| {
+            try self.out.writer.print("    lda {s}+{d}\n    sta {s}+{d}\n", .{ source_label, offset, dest_label, offset });
+        }
+    }
+
+    fn emitOptionalExprToStorage(self: *Emitter, function_name: []const u8, expr: ast.Expr, dest_function: []const u8, dest_name: []const u8, optional: ast.OptionalType) anyerror!void {
+        _ = try self.validateOptionalType(optional);
+        const dest_label = try self.optionalSlotLabel(dest_function, dest_name);
+        defer self.allocator.free(dest_label);
+        try self.emitOptionalExprToStorageByLabel(function_name, expr, dest_label, optional);
+    }
+
+    fn emitOptionalExprToStorageByLabel(self: *Emitter, function_name: []const u8, expr: ast.Expr, dest_label: []const u8, optional: ast.OptionalType) anyerror!void {
+        _ = try self.validateOptionalType(optional);
+        switch (expr) {
+            .value => |value| switch (value) {
+                .null => {
+                    if (optional.child == .pointer) {
+                        try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ dest_label, dest_label });
+                    } else {
+                        const bytes: u8 = if (optionalPayloadIsWide(optional)) 3 else 2;
+                        try self.out.writer.print("    lda #0\n", .{});
+                        for (0..bytes) |offset| try self.out.writer.print("    sta {s}+{d}\n", .{ dest_label, offset });
+                    }
+                    return;
+                },
+                .ident => |ident| {
+                    const binding = self.findBinding(function_name, ident) catch |err| switch (err) {
+                        error.UnknownVariable => null,
+                        else => return err,
+                    };
+                    if (binding) |found| {
+                        if (found.ty == .optional and optionalChildTypesEqual(found.ty.optional.child, optional.child)) {
+                            const source_label = try self.optionalSlotLabel(function_name, ident);
+                            defer self.allocator.free(source_label);
+                            try self.emitCopyOptionalStorage(source_label, dest_label, optional);
+                            return;
+                        }
+                    }
+                },
+                else => {},
+            },
+            .call => |call| {
+                const callee = self.functionForCall(call) catch |err| switch (err) {
+                    else => return err,
+                };
+                if (callee.return_type == .optional and optionalChildTypesEqual(callee.return_type.optional.child, optional.child)) {
+                    try self.emitCall(function_name, call);
+                    const source_label = try self.optionalSlotLabel(callee.name, "return");
+                    defer self.allocator.free(source_label);
+                    try self.emitCopyOptionalStorage(source_label, dest_label, optional);
+                    return;
+                }
+            },
+            .if_expr => |if_expr| {
+                try self.emitOptionalIfExprToStorage(function_name, if_expr, dest_label, optional);
+                return;
+            },
+            else => {},
+        }
+        if (optional.child == .pointer) {
+            try self.emitExprToAXExpected(function_name, expr, optionalPayloadType(optional));
+            try self.out.writer.print("    sta {s}\n    stx {s}+1\n", .{ dest_label, dest_label });
+        } else {
+            try self.out.writer.print("    lda #1\n    sta {s}\n", .{dest_label});
+            const payload_ty = optionalPayloadType(optional);
+            if (isWordType(payload_ty)) {
+                try self.emitExprToAXExpected(function_name, expr, payload_ty);
+                try self.out.writer.print("    sta {s}+1\n    stx {s}+2\n", .{ dest_label, dest_label });
+            } else {
+                try self.emitExprToAExpected(function_name, expr, payload_ty);
+                try self.out.writer.print("    sta {s}+1\n", .{dest_label});
+            }
+        }
+    }
+
+    fn emitOptionalIfExprToStorage(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr, dest_label: []const u8, optional: ast.OptionalType) anyerror!void {
+        const id = self.nextLabel();
+        if (if_expr.payload_name) |payload_name| {
+            const condition_optional = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+            try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, condition_optional);
+            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", condition_optional);
+            try self.out.writer.print("    cmp #0\n    beq optional_if_{d}_else\n", .{id});
+            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", condition_optional, function_name, payload_name);
+        } else {
+            try self.expectBoolExpr(function_name, if_expr.condition.*);
+            try self.emitExprToA(function_name, if_expr.condition.*);
+            try self.out.writer.print("    cmp #0\n    beq optional_if_{d}_else\n", .{id});
+        }
+        try self.emitOptionalExprToStorageByLabel(function_name, if_expr.then_expr.*, dest_label, optional);
+        try self.out.writer.print("    jmp optional_if_{d}_done\noptional_if_{d}_else:\n", .{ id, id });
+        try self.emitOptionalExprToStorageByLabel(function_name, if_expr.else_expr.*, dest_label, optional);
+        try self.out.writer.print("optional_if_{d}_done:\n", .{id});
+    }
+
+    fn emitOptionalPresentToA(self: *Emitter, function_name: []const u8, expr: ast.Expr, optional: ast.OptionalType) anyerror!void {
+        _ = try self.validateOptionalType(optional);
+        switch (expr) {
+            .value => |value| switch (value) {
+                .null => {
+                    try self.out.writer.writeAll("    lda #0\n");
+                    return;
+                },
+                .ident => |ident| {
+                    const label = try self.optionalSlotLabel(function_name, ident);
+                    defer self.allocator.free(label);
+                    try self.emitOptionalPresentFromLabelToA(label, optional);
+                    return;
+                },
+                else => {},
+            },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (callee.return_type != .optional) return error.UnsupportedNonBoolCondition;
+                try self.emitCall(function_name, call);
+                const label = try self.optionalSlotLabel(callee.name, "return");
+                defer self.allocator.free(label);
+                try self.emitOptionalPresentFromLabelToA(label, optional);
+                return;
+            },
+            else => {},
+        }
+        return error.UnsupportedNonBoolCondition;
+    }
+
+    fn emitOptionalExprToTemp(self: *Emitter, function_name: []const u8, expr: ast.Expr, optional: ast.OptionalType) anyerror!void {
+        self.uses_optional_tmp = true;
+        try self.emitOptionalExprToStorageByLabel(function_name, expr, "zag64_optional_tmp", optional);
+    }
+
+    fn emitOptionalPresentFromLabelToA(self: *Emitter, label: []const u8, optional: ast.OptionalType) !void {
+        if (optional.child == .pointer) {
+            try self.out.writer.print("    lda {s}\n    ora {s}+1\n", .{ label, label });
+        } else {
+            try self.out.writer.print("    lda {s}\n", .{label});
+        }
+    }
+
+    fn emitOptionalPayloadFromLabelToSlot(self: *Emitter, label: []const u8, optional: ast.OptionalType, dest_function: []const u8, dest_name: []const u8) anyerror!void {
+        const dest_label = try self.optionalSlotLabel(dest_function, dest_name);
+        defer self.allocator.free(dest_label);
+        try self.emitOptionalPayloadFromLabelToAOrAX(label, optional);
+        if (optionalPayloadIsWide(optional)) {
+            try self.out.writer.print("    sta {s}\n    stx {s}+1\n", .{ dest_label, dest_label });
+        } else {
+            try self.out.writer.print("    sta {s}\n", .{dest_label});
+        }
+    }
+
+    fn emitOptionalPayloadToSlot(self: *Emitter, function_name: []const u8, expr: ast.Expr, optional: ast.OptionalType, dest_function: []const u8, dest_name: []const u8) anyerror!void {
+        const dest_label = try self.optionalSlotLabel(dest_function, dest_name);
+        defer self.allocator.free(dest_label);
+        try self.emitOptionalPayloadToAOrAX(function_name, expr, optional);
+        if (optionalPayloadIsWide(optional)) {
+            try self.out.writer.print("    sta {s}\n    stx {s}+1\n", .{ dest_label, dest_label });
+        } else {
+            try self.out.writer.print("    sta {s}\n", .{dest_label});
+        }
+    }
+
+    fn emitOptionalPayloadToAOrAX(self: *Emitter, function_name: []const u8, expr: ast.Expr, optional: ast.OptionalType) anyerror!void {
+        switch (expr) {
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const label = try self.optionalSlotLabel(function_name, ident);
+                    defer self.allocator.free(label);
+                    try self.emitOptionalPayloadFromLabelToAOrAX(label, optional);
+                    return;
+                },
+                else => {},
+            },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (callee.return_type != .optional) return error.UnsupportedNonBoolCondition;
+                try self.emitCall(function_name, call);
+                const label = try self.optionalSlotLabel(callee.name, "return");
+                defer self.allocator.free(label);
+                try self.emitOptionalPayloadFromLabelToAOrAX(label, optional);
+                return;
+            },
+            else => {},
+        }
+        return error.UnsupportedNonBoolCondition;
+    }
+
+    fn emitOptionalPayloadFromLabelToAOrAX(self: *Emitter, label: []const u8, optional: ast.OptionalType) !void {
+        if (optional.child == .pointer) {
+            try self.out.writer.print("    ldx {s}+1\n    lda {s}\n", .{ label, label });
+        } else if (optionalPayloadIsWide(optional)) {
+            try self.out.writer.print("    ldx {s}+2\n    lda {s}+1\n", .{ label, label });
+        } else {
+            try self.out.writer.print("    lda {s}+1\n", .{label});
+        }
     }
 
     fn emitPointerStructPathAddressToTmp(self: *Emitter, path: PointerStructPath) !void {
@@ -2582,10 +3000,18 @@ const Emitter = struct {
     fn emitIfExprToAX(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) anyerror!void {
         const w = &self.out.writer;
         _ = try self.ifExprType(function_name, if_expr);
-        try self.expectBoolExpr(function_name, if_expr.condition.*);
         const id = self.nextLabel();
-        try self.emitExprToA(function_name, if_expr.condition.*);
-        try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        if (if_expr.payload_name) |payload_name| {
+            const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+            try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+        } else {
+            try self.expectBoolExpr(function_name, if_expr.condition.*);
+            try self.emitExprToA(function_name, if_expr.condition.*);
+            try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
+        }
         try self.emitExprToAX(function_name, if_expr.then_expr.*);
         try w.print("    jmp if_expr_{d}_done\nif_expr_{d}_else:\n", .{ id, id });
         try self.emitExprToAX(function_name, if_expr.else_expr.*);
@@ -2619,6 +3045,7 @@ const Emitter = struct {
         }
         for (switch_expr.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
             if (isWordType(result_ty)) {
                 try self.emitExprToAX(function_name, prong.value);
             } else {
@@ -2646,6 +3073,7 @@ const Emitter = struct {
         }
         for (switch_expr.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
+            if (prong.payload_name) |payload_name| try self.emitSwitchPayloadToSlot(function_name, payload_name, operand_ty);
             if (isWordType(expected_ty)) {
                 try self.emitExprToAX(function_name, prong.value);
             } else {
@@ -2747,6 +3175,8 @@ const Emitter = struct {
             const param = callee.params[index];
             if (self.isStructType(param.ty)) {
                 continue;
+            } else if (isOptionalType(param.ty)) {
+                continue;
             } else if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
                 try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
@@ -2758,6 +3188,8 @@ const Emitter = struct {
         for (callee.params, 0..) |param, index| {
             if (self.isStructType(param.ty)) {
                 try self.emitStructExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
+            } else if (isOptionalType(param.ty)) {
+                try self.emitOptionalExprToStorage(function_name, call.args[index], callee.name, param.name, param.ty.optional);
             } else if (isWideValueType(param.ty)) {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n    lda zag64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
             } else {
@@ -2786,6 +3218,7 @@ const Emitter = struct {
                 }
             },
             .enum_literal => return error.UnsupportedEnumLiteral,
+            .null => return error.UnsupportedOptional,
         }
     }
 
@@ -2812,6 +3245,7 @@ const Emitter = struct {
                 }
             },
             .enum_literal => return error.UnsupportedEnumLiteral,
+            .null => return error.UnsupportedOptional,
         }
     }
 
@@ -3098,7 +3532,7 @@ const Emitter = struct {
         if (!isBoolType(try self.exprType(function_name, expr))) return error.UnsupportedNonBoolCondition;
     }
 
-    fn exprType(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!ast.Type {
+    pub fn exprType(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!ast.Type {
         return switch (expr) {
             .value => |value| try self.valueType(function_name, value),
             .add, .sub => |binary| blk: {
@@ -3184,6 +3618,11 @@ const Emitter = struct {
     fn exprTypeAllowContext(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!ast.Type {
         switch (expr) {
             .value => |value| switch (value) {
+                .null => {
+                    if (expected_ty != .optional) return error.UnsupportedOptional;
+                    _ = try self.validateOptionalType(expected_ty.optional);
+                    return expected_ty;
+                },
                 .enum_literal => |literal| {
                     _ = try self.enumLiteralValue(expected_ty, literal);
                     return expected_ty;
@@ -3191,7 +3630,11 @@ const Emitter = struct {
                 else => {},
             },
             .if_expr => |if_expr| {
-                try self.expectBoolExpr(function_name, if_expr.condition.*);
+                if (if_expr.payload_name != null) {
+                    _ = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+                } else {
+                    try self.expectBoolExpr(function_name, if_expr.condition.*);
+                }
                 _ = try self.exprTypeAllowContext(function_name, if_expr.then_expr.*, expected_ty);
                 _ = try self.exprTypeAllowContext(function_name, if_expr.else_expr.*, expected_ty);
                 return expected_ty;
@@ -3219,6 +3662,10 @@ const Emitter = struct {
                 if (!isNumericScalarType(child_ty) or isBoolType(child_ty) or isSignedType(child_ty)) return error.UnsupportedPointerCast;
                 return expected_ty;
             },
+            .call => |call| {
+                const callee = try self.functionForCall(call);
+                if (expected_ty == .optional and typesEqual(callee.return_type, expected_ty)) return expected_ty;
+            },
             .address_of => |address| {
                 if (expected_ty != .pointer) return error.UnsupportedPointerTarget;
                 const target = try self.resolveAddressTarget(function_name, address);
@@ -3232,7 +3679,11 @@ const Emitter = struct {
     }
 
     fn ifExprType(self: *Emitter, function_name: []const u8, if_expr: ast.IfExpr) !ast.Type {
-        try self.expectBoolExpr(function_name, if_expr.condition.*);
+        if (if_expr.payload_name != null) {
+            _ = try self.expectOptionalExpr(function_name, if_expr.condition.*);
+        } else {
+            try self.expectBoolExpr(function_name, if_expr.condition.*);
+        }
         const then_ty = try self.exprType(function_name, if_expr.then_expr.*);
         const else_ty = try self.exprType(function_name, if_expr.else_expr.*);
         return commonScalarBranchType(then_ty, else_ty, error.UnsupportedIfExpressionBranches);
@@ -3411,6 +3862,10 @@ const Emitter = struct {
                 .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
                 else => false,
             },
+            .optional => |a_optional| switch (b) {
+                .optional => |b_optional| optionalChildTypesEqual(a_optional.child, b_optional.child),
+                else => false,
+            },
             .custom => |a_name| switch (b) {
                 .custom => |b_name| std.mem.eql(u8, a_name, b_name),
                 else => false,
@@ -3437,6 +3892,7 @@ const Emitter = struct {
             .int => |n| if (n > 255) ast.Type.u16 else ast.Type.u8,
             .bool => .bool,
             .char => .u8,
+            .null => error.UnsupportedOptional,
             .ident => |ident| blk: {
                 break :blk (try self.expectBinding(function_name, ident)).ty;
             },

@@ -211,6 +211,14 @@ Consequences:
 - When adding composite tests, include both direct field paths and nested indexed field paths such as `game.board.cells[i]`, because that is where parser flattening, type lookup, storage labels, and array lowering all meet.
 - Include word-sized nested fields in composite tests. A field path such as `board.row.weight` still needs the normal `A`/`X` word convention; otherwise low-byte-only field loading can hide until a host-emulated `expectEqualU16` checks the actual machine result.
 
+## Optionals Use Explicit Presence Storage
+
+Zag64 optionals are Zig-shaped syntax over simple storage, not the full Zig optional model. Scalar and enum optionals are `{present, payload}` records. Optional pointers use `$0000` as `null`, which is practical on C64 for ordinary user objects but must stay documented: ultra-low-level zero-page code that truly needs address `$0000` should use a non-optional pointer and a separate flag.
+
+When adding optional payload captures, materialize the optional expression exactly once before branching. This matters for call-return optionals because checking presence and then loading payload by re-emitting the expression would call the helper twice. Use compiler-owned scratch storage and emu tests with call-return optionals to prove the capture semantics.
+
+Payload captures are read-only copies under the current static-slot model. Reusing the same payload name multiple times in one function can collide with static labels until Zag64 grows real lexical scopes, so fixtures should either use unique capture names or add compile-negative coverage for the boundary.
+
 ## Unit Tests Need Runtime Pudding
 
 Assembly-shape unit tests are useful, but any unit source snippet that embeds observable `test6502` behavior should have matching host-emulated coverage. The unit can prove labels, helper emission, or absence of bloat; the emu fixture proves the generated machine code actually does the thing.

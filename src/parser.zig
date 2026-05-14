@@ -35,6 +35,7 @@ const ParseError = error{
     UnsupportedArrayLiteral,
     UnsupportedArraySize,
     UnsupportedArrayRepeat,
+    UnsupportedOptional,
     UnsupportedPointerType,
     UnsupportedPointerTarget,
     UnsupportedPointerCast,
@@ -345,6 +346,10 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported array repetition",
             "Zag64 fixed arrays do not yet support Zig's ** repetition syntax",
         },
+        error.UnsupportedOptional => .{
+            "unsupported optional type",
+            "Zag64 optionals currently support scalar, enum(u8), and exact supported pointer payloads only",
+        },
         error.UnsupportedPointerType => .{
             "unsupported pointer type",
             "Zag64 pointer v1 supports *T, *volatile T, [*]T, and [*]volatile T for scalar or enum storage only",
@@ -607,6 +612,10 @@ const Parser = struct {
     }
 
     fn parseType(self: *Parser) ParseError!ast.Type {
+        if (self.eat(.question_mark)) {
+            const child_ty = try self.parseType();
+            return .{ .optional = .{ .child = try self.typeToOptionalChild(child_ty) } };
+        }
         if (self.eat(.star)) {
             var is_volatile = false;
             if (self.peek(.identifier) and std.mem.eql(u8, self.text(self.tokens[self.index]), "volatile")) {
@@ -650,6 +659,21 @@ const Parser = struct {
         if (self.eat(.keyword_i16)) return .i16;
         if (self.eat(.keyword_usize)) return .usize;
         return .{ .custom = try self.expectIdent() };
+    }
+
+    fn typeToOptionalChild(self: *Parser, ty: ast.Type) ParseError!ast.OptionalChildType {
+        _ = self;
+        return switch (ty) {
+            .bool => .{ .scalar = .bool },
+            .u8 => .{ .scalar = .u8 },
+            .i8 => .{ .scalar = .i8 },
+            .u16 => .{ .scalar = .u16 },
+            .i16 => .{ .scalar = .i16 },
+            .usize => .{ .scalar = .usize },
+            .custom => |name| .{ .custom = name },
+            .pointer => |ptr| .{ .pointer = ptr },
+            else => error.UnsupportedOptional,
+        };
     }
 
     fn parsePointerChildType(self: *Parser) ParseError!ast.PointerChildType {
@@ -941,6 +965,19 @@ const Parser = struct {
             .{ .expect_hit_count = .{ .id = try self.parseTest6502Arg(), .expected = try self.parseTest6502ArgAfterComma() } }
         else if (std.mem.eql(u8, member, "snapshot"))
             .{ .snapshot = try self.parseTest6502Arg1() }
+        else if (std.mem.eql(u8, member, "expectNull"))
+            .{ .expect_null = .{ .id = try self.parseTest6502Arg(), .actual = blk: {
+                try self.expect(.comma);
+                break :blk try self.parseExpr();
+            } } }
+        else if (std.mem.eql(u8, member, "expectSomeU8"))
+            .{ .expect_some_u8 = try self.parseTest6502ExpectExpr(.number) }
+        else if (std.mem.eql(u8, member, "expectSomeU16"))
+            .{ .expect_some_u16 = try self.parseTest6502ExpectExpr(.number) }
+        else if (std.mem.eql(u8, member, "expectSomeBool"))
+            .{ .expect_some_bool = try self.parseTest6502ExpectExpr(.bool) }
+        else if (std.mem.eql(u8, member, "expectSomePtr"))
+            .{ .expect_some_ptr = try self.parseTest6502ExpectExpr(.number) }
         else if (std.mem.eql(u8, member, "expectEqualU8"))
             .{ .expect_equal_u8 = try self.parseTest6502ExpectExpr(.number) }
         else if (std.mem.eql(u8, member, "expectEqualI8"))
@@ -1214,10 +1251,10 @@ const Parser = struct {
             const selectors = try self.parseSwitchSelectors();
             errdefer if (selectors.len != 0) self.allocator.free(selectors);
             try self.expectSwitchArrow();
-            if (self.peek(.pipe)) return error.UnsupportedSwitchPayload;
+            const payload_name = try self.parseOptionalPayloadCapture();
             const body = try self.parseBlock();
             errdefer ast.freeStmtList(self.allocator, body);
-            try prongs.append(self.allocator, .{ .selectors = selectors, .body = body });
+            try prongs.append(self.allocator, .{ .selectors = selectors, .payload_name = payload_name, .body = body });
             _ = self.eat(.comma);
         }
         try self.expect(.r_brace);
@@ -1229,6 +1266,7 @@ const Parser = struct {
         try self.expect(.l_paren);
         const condition = try self.parseExpr();
         try self.expect(.r_paren);
+        const payload_name = try self.parseOptionalPayloadCapture();
         const then_body = try self.parseBlock();
         var else_body: []ast.Stmt = &.{};
         if (self.eat(.keyword_else)) {
@@ -1241,7 +1279,14 @@ const Parser = struct {
                 else_body = try self.parseBlock();
             }
         }
-        return .{ .if_stmt = .{ .condition = condition, .then_body = then_body, .else_body = else_body } };
+        return .{ .if_stmt = .{ .condition = condition, .payload_name = payload_name, .then_body = then_body, .else_body = else_body } };
+    }
+
+    fn parseOptionalPayloadCapture(self: *Parser) ParseError!?[]const u8 {
+        if (!self.eat(.pipe)) return null;
+        const name = try self.expectIdent();
+        try self.expect(.pipe);
+        return name;
     }
 
     fn parseReturn(self: *Parser) ParseError!ast.Stmt {
@@ -1750,6 +1795,7 @@ const Parser = struct {
             self.allocator.destroy(condition_node);
         }
 
+        const payload_name = try self.parseOptionalPayloadCapture();
         const then_expr = try self.parseExpr();
         errdefer ast.freeExpr(self.allocator, then_expr);
         const then_node = try self.allocator.create(ast.Expr);
@@ -1767,6 +1813,7 @@ const Parser = struct {
 
         return .{ .if_expr = .{
             .condition = condition_node,
+            .payload_name = payload_name,
             .then_expr = then_node,
             .else_expr = else_node,
         } };
@@ -1794,10 +1841,10 @@ const Parser = struct {
             const selectors = try self.parseSwitchSelectors();
             errdefer if (selectors.len != 0) self.allocator.free(selectors);
             try self.expectSwitchArrow();
-            if (self.peek(.pipe)) return error.UnsupportedSwitchPayload;
+            const payload_name = try self.parseOptionalPayloadCapture();
             const value = try self.parseExpr();
             errdefer ast.freeExpr(self.allocator, value);
-            try prongs.append(self.allocator, .{ .selectors = selectors, .value = value });
+            try prongs.append(self.allocator, .{ .selectors = selectors, .payload_name = payload_name, .value = value });
             _ = self.eat(.comma);
         }
         try self.expect(.r_brace);
@@ -2126,6 +2173,7 @@ const Parser = struct {
         if (self.eat(.period)) return .{ .enum_literal = .{ .enum_name = null, .tag = try self.expectIdent() } };
 
         const first = try self.expectIdent();
+        if (std.mem.eql(u8, first, "null")) return .null;
         if (self.eat(.period)) {
             const second = try self.expectIdent();
             if (self.eat(.period)) {

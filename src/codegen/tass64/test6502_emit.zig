@@ -2,6 +2,14 @@ const std = @import("std");
 const ast = @import("../../ast.zig");
 
 pub fn emitCall(self: anytype, function_name: []const u8, call: ast.Test6502Call) !void {
+    switch (call) {
+        .expect_null => |expect| return try self.emitTest6502ExpectNull(function_name, expect),
+        .expect_some_u8 => |expect| return try self.emitTest6502ExpectSome(function_name, expect, .u8),
+        .expect_some_u16 => |expect| return try self.emitTest6502ExpectSome(function_name, expect, .u16),
+        .expect_some_bool => |expect| return try self.emitTest6502ExpectSome(function_name, expect, .bool),
+        .expect_some_ptr => |expect| return try self.emitTest6502ExpectSome(function_name, expect, .usize),
+        else => {},
+    }
     const label = try labelForCall(self, call);
     const stable_label = try ensureHook(self, label);
     switch (call) {
@@ -30,6 +38,11 @@ pub fn labelForCall(self: anytype, call: ast.Test6502Call) ![]const u8 {
         .expect_equal_i8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_i8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
         .expect_equal_bool => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
         .expect_equal_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+        .expect_null => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0000", .{expect.id}),
+        .expect_some_u8 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+        .expect_some_u16 => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+        .expect_some_bool => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+        .expect_some_ptr => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
         .expect_string => |expect| try stringLabel(self, expect),
         .expect_a => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_a_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
         .expect_x => |expect| std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_x_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
