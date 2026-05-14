@@ -1,0 +1,581 @@
+# Zag64 REU, Heap, Stack, And Dynamic Module Roadmap
+
+## Summary
+
+This document records the staged roadmap for Zag64's memory evolution. It is a planning artifact only: this pass does not implement compiler, runtime, emulator, or module-loader changes.
+
+The long-term direction is:
+
+1. colocated static storage,
+2. scalar software stack ABI,
+3. raw REU runtime and host simulation,
+4. near RAM heaps and multiple allocators,
+5. far REU heaps and storage views,
+6. REU-backed dynamic modules / DLL-style loading.
+
+Zig syntax remains the front door wherever possible. REU heaps, far pointers, loadable modules, relocation, registries, and module lifetimes are Zag64-specific semantics layered on top of valid Zig-shaped source.
+
+## Guiding Constraints
+
+- Keep current `c64_static` behavior available for small, fast, non-recursive programs.
+- Treat REU as a fast bulk-transfer memory tier with setup cost, not as directly addressable RAM.
+- Keep hidden allocation forbidden. Memory-owning APIs must make allocator, region, or far-storage policy visible.
+- Use source metadata as the first configuration mechanism. CLI/linker overrides can be added later after precedence rules are worth the complexity.
+- Use compiler-emitted relocation tables for dynamic modules, not C64 OS-style byte scanning.
+- Treat C64 OS as a design reference, not a binary compatibility target.
+
+## Ordering Rationale
+
+The order is deliberate:
+
+1. Colocated static storage comes first because the current global static tail is the main blocker for loadable modules. It can be changed while preserving today's program behavior.
+2. Scalar stack frames come next because module exports, recursion, and reentrant callbacks need call-lifetime storage before a DLL ABI can be honest.
+3. Raw REU support comes before heaps and modules because both far data and module caching depend on reliable chunk transfer.
+4. Near heaps come before far heaps so allocator ownership, failure, and region validation are proven in directly addressable memory.
+5. Far heaps come before DLL modules so the project has a tested REU memory abstraction, staging buffers, and bulk-copy discipline.
+6. Dynamic modules come last because they combine all prior pieces: section ownership, stack ABI, REU transfer, allocation, relocation, registry state, and loader buffers.
+
+This roadmap intentionally avoids starting with dynamic modules. Doing so would force unresolved decisions about storage lifetime, frame ABI, staging buffers, and REU simulation into one large change.
+
+## Zig-Natural Boundaries Versus Zag64 Runtime Boundaries
+
+Normal Zig modules are source/package/namespace boundaries, not runtime loading units. In Zig, this:
+
+```zig
+const ai = @import("enemy_ai.zig");
+```
+
+means compile-time source composition. `pub` declarations form the public API of that namespace, private declarations stay private, and the compiler can analyze/specialize the whole dependency graph.
+
+Zag64 should preserve that natural source shape:
+
+```zig
+const ai = @import("enemy_ai.zag64");
+
+pub fn main() void {
+    ai.updateEnemies();
+}
+```
+
+The runtime-loadable module boundary is custom Zag64 linkage. It should be opt-in metadata layered over valid Zig-shaped source, not a changed `@import` syntax. Most imports remain static. A loadable import becomes a separately compiled relocatable object with concrete exports, dependency metadata, and runtime loader participation.
+
+Good initial split:
+
+- Static Zig-shaped modules: constants, types, small helpers, generic/comptime-like patterns, and code that must always be resident.
+- Loadable Zag64 modules: optional screens, drivers, large subsystems, debug tools, alternate implementations, AI passes, editors, content loaders, and DLL-like services.
+- REU data heaps: large mutable datasets that may be used by static or loadable code but are not themselves code modules.
+
+Loadable modules should initially export only concrete functions and concrete data layouts. Generic/template-like declarations remain statically linked until Zag64 has a deliberate specialization and export model.
+
+## Shared Metadata Model
+
+All later stages should use one source metadata model rather than unrelated feature-specific knobs. Start with valid Zig-shaped declarations:
+
+```zig
+pub const zag64_options = .{
+    .memory = .{
+        .reserved = .{
+            .loader_buffer = .{ .addr = 0xc000, .size = 0x0100 },
+        },
+    },
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{ .default_frame = .static },
+    .heaps = .{},
+    .reu = .{},
+    .modules = .{},
+};
+```
+
+Minimum validation rules:
+
+- Regions must not overlap unless the profile explicitly allows a banked/alternate visibility relationship.
+- Zero-page claims must be explicit and recorded.
+- Runtime buffers, stack, heaps, module windows, screen RAM, color RAM, KERNAL/BASIC-visible areas, and raw/banked areas must be checked in one memory-layout pass.
+- Source metadata is primary in v1. CLI/linker overrides may come later, but must define clear precedence and must be recorded in the map output.
+
+Map output should grow into a durable contract. `out.z64map.json` should eventually record:
+
+- target profile and memory reservations,
+- section ranges by owner and lifetime,
+- stack base/size and zero-page stack pointer locations,
+- heap regions and allocator kinds,
+- REU heap ranges and module cache ranges,
+- module ids, exports, dependencies, relocation counts, and load windows,
+- runtime helpers linked into the final PRG.
+
+## 1. Colocated Static Storage
+
+Move today's global static slots into explicit owner sections while preserving the current ABI behavior.
+
+Goals:
+
+- Group static storage by owner: function, source module, or future loadable module.
+- Preserve current `c64_static` semantics at first: non-reentrant, static params/locals/scratch, no recursion.
+- Require future loadable-module static data to live with the module image rather than in one global tail section.
+- Distinguish storage categories: code, rodata, initialized data, bss, static frame slots, scratch temps, return slots.
+- Extend generated map metadata to record owner, section, address, size, and lifetime.
+
+Important nuance:
+
+Colocation is not the same as stack lifetime. A function-local `var` under `c64_static` may move near its function or module in the generated output, but it still has static lifetime and is still not reentrant.
+
+Static storage categories need separate lifetime rules:
+
+- `rodata`: constants, string tables, jump tables; colocated with code and not written back.
+- `data`: initialized mutable storage; copied into the owner section on load.
+- `bss`: zeroed mutable storage; reserved and initialized by startup or module load.
+- static frame slots: params/locals/scratch for functions that select static frame policy.
+- return slots: aggregate/scalar return storage when not returned purely in registers.
+- persistent state: mutable module state that must survive unload only when explicitly configured.
+
+For future REU-cached modules, distinguish the pristine module image from mutable module instance state. Code and rodata can remain cached immutable in REU. Mutable state can be discarded on unload by default, or snapshotted back into REU when a module opts into persistence.
+
+Initial acceptance shape:
+
+- Existing programs behave the same.
+- Generated labels and maps make section ownership visible.
+- Unsupported recursion/reentrancy remains rejected unless a stack ABI is selected later.
+
+Implementation slices:
+
+1. Introduce internal section ownership metadata without changing emitted assembly order.
+2. Emit map/debug metadata from that ownership model.
+3. Move function-owned static slots next to function-owned emission where safe.
+4. Move source-module-owned constants/data into module groups.
+5. Keep loadable-module section grouping as metadata-only until `.z64mod` emission exists.
+
+## 2. Scalar Software Stack ABI
+
+Add an optional software stack ABI for scalar params, locals, and compiler scratch. This is the bridge toward recursion, callbacks, and dynamic-module exports.
+
+Example metadata:
+
+```zig
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{ .default_frame = .static },
+};
+```
+
+Frame policies:
+
+- `.static`: use compiler static slots.
+- `.stack`: use the software stack for supported scalar frame values.
+- `.auto`: allow the compiler to choose within target/profile constraints.
+
+Function-level metadata should allow method-by-method control without inventing non-Zig annotation syntax:
+
+```zig
+pub const zag64_options = .{
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .draw = .{ .frame = .static },
+            .update = .{ .frame = .stack },
+            .handleIrqCallback = .{ .frame = .stack },
+        },
+    },
+};
+```
+
+This should be treated as ABI/frame policy, not merely "where locals go". The policy controls params, locals, compiler scratch, aggregate return strategy when supported, reentrancy eligibility, and whether static storage may be global, function-local, or module-local.
+
+Scope for v1:
+
+- Stack-supported types: `u8`, `i8`, `bool`, `u16`, `i16`, `usize`, and near pointers.
+- Stack v1 includes scalar params, scalar locals, and scalar compiler scratch temps.
+- Aggregate stack frames are out of scope for v1. Structs, arrays, unions, strings, and aggregate return slots can remain static or module-local until scalar frames are proven.
+- Recursion, reentrant callbacks, and dynamic-module exports should require stack ABI or an explicit documented exception.
+- Mixed calls must be supported through compiler-generated bridges between static-frame callers/callees and stack-frame callers/callees.
+
+Important nuance:
+
+The 6502 hardware stack remains too small and too special-purpose for normal Zag64 frames. The software stack should live in normal RAM and use configured zero-page state for its pointer.
+
+Expected policy choices:
+
+- Tiny leaf functions may stay static or register-only for speed and size.
+- Recursive functions must use stack frames.
+- Reentrant callbacks and interrupt-callable functions should use stack frames or a separately documented interrupt ABI.
+- Loadable module public exports should default to stack frames once dynamic modules exist.
+- Private helpers inside loadable modules may use module-local static slots if they are not reentrant.
+- Hot loops may deliberately choose static absolute slots when the module/lifetime rules allow it.
+
+Rule of thumb:
+
+Stack is for call lifetime. Module-colocated statics are for module lifetime. REU persistence is for explicitly requested longer-than-loaded lifetime.
+
+Implementation slices:
+
+1. Add metadata parsing/validation for stack base, stack size, and per-function frame policy.
+2. Add a frame-layout planner for scalar params/locals/scratch without changing codegen.
+3. Emit prologue/epilogue for a leaf stack-frame function.
+4. Support static caller to stack callee bridges.
+5. Support stack caller to static callee bridges.
+6. Add recursion support only after nested stack calls are proven.
+7. Add debug/check profile stack overflow detection after unchecked stack behavior works.
+
+## 3. Raw REU Runtime
+
+Add low-level REU helpers before heaps or dynamic modules depend on them.
+
+Initial API surface:
+
+```zig
+z64.reu.present() bool
+z64.reu.copyC64ToReu(c64_addr: u16, reu_addr: u24, len: u16) void
+z64.reu.copyReuToC64(reu_addr: u24, c64_addr: u16, len: u16) void
+z64.reu.swap(c64_addr: u16, reu_addr: u24, len: u16) void
+z64.reu.compare(c64_addr: u16, reu_addr: u24, len: u16) bool
+z64.reu.fill(reu_addr: u24, value: u8, len: u16) void
+```
+
+Additional helper families to consider after the raw core:
+
+- Chunking helpers for transfers larger than an available staging buffer.
+- Typed helpers such as `copyValue`, `copySlice`, `readByte`, `writeByte`, `readWord`, and `writeWord` for tests and low-frequency control paths.
+- Checksum/verify helpers for module loading.
+- Debug-only transfer counters to prove bulk paths are being used.
+- Probe helpers to detect REU presence and usable size.
+
+Performance model:
+
+- REU transfers have setup cost for each operation.
+- Tiny field-sized transfers are convenient but expensive per byte.
+- Larger transfers can beat 6502 RAM-copy loops because the REU performs DMA-like movement.
+- APIs should nudge hot paths toward bulk transfers, materialization, and flushes rather than repeated scalar reads/writes.
+
+The source-level API may make REU data feel pleasant, but the type/API should keep far-memory cost visible. A line that looks like a scalar field update may imply an REU setup, transfer, local mutation, and transfer back; that is acceptable for occasional use but not the preferred hot-loop shape.
+
+Runtime and test infrastructure:
+
+- Provide configurable staging buffers for disk/module loading and chunked transfers.
+- Implement real REU register helpers for target C64.
+- Add a non-real-REU fallback profile for development when possible.
+- Extend the Peddle-based host emulator with simulated REU memory and `$DF00-$DF0A` register behavior.
+- Keep VICE REU tests optional and environment-gated.
+
+Implementation slices:
+
+1. Define REU register constants and host-emulator register behavior.
+2. Add host-only fake REU memory and tests for register-driven copy/swap.
+3. Add target runtime routines for present/copy/swap/compare/fill.
+4. Add Zag64 built-in module surface for `z64.reu`.
+5. Add optional VICE smoke test for real REU transfer.
+6. Add transfer counters/checksum helpers only after the core copy path is stable.
+
+## 4. Near RAM Heaps
+
+Add ordinary C64 RAM heaps before far heaps so allocator APIs and ownership rules are proven locally.
+
+Example metadata:
+
+```zig
+pub const zag64_options = .{
+    .heaps = .{
+        .main = .{ .region = .{ .addr = 0x9000, .size = 0x2000 }, .kind = .arena },
+        .sprites = .{ .region = .{ .addr = 0xc000, .size = 0x0800 }, .kind = .fixed, .block = 64 },
+    },
+};
+```
+
+Allocator families:
+
+- Arena/bump allocator first.
+- Fixed-block allocator next.
+- Free-list allocator remains optional and must not be linked unless directly imported or configured.
+
+Rules:
+
+- Multiple named near heaps may exist.
+- Near heap allocations may return ordinary near pointers/slices because the CPU can directly address the memory.
+- Heap regions must be checked against code, static sections, stack regions, zero-page reservations, screen/color RAM, and configured runtime buffers.
+- Allocation failure returns `error.OutOfMemory`.
+- No library or language feature may allocate implicitly.
+
+Implementation slices:
+
+1. Add heap region metadata parsing and overlap validation.
+2. Add arena allocator over a single named near heap.
+3. Add allocation failure tests and reset behavior.
+4. Add multiple named heaps.
+5. Add fixed-block allocator.
+6. Add free-list allocator only when a concrete use case justifies it.
+
+## 5. Far REU Heaps And Storage Views
+
+Add REU-backed allocators for large data, including arrays of structs, without pretending REU pointers are normal near pointers.
+
+Example source shape:
+
+```zig
+var far = try z64.reu.heap("assets").alloc(Enemy, 100);
+var local = try z64.heap("main").alloc(Enemy, 100);
+
+try z64.mem.copy(local, far);
+updateEnemies(local);
+try z64.mem.copy(far, local);
+```
+
+Types and APIs:
+
+- Add `FarPtr(T)` and `FarSlice(T)` handles with `u24` address plus length/capacity metadata.
+- Do not allow `FarPtr(T)` or `FarSlice(T)` to decay into ordinary `*T` or `[]T`.
+- Provide `get`, `set`, `copyTo`, `copyFrom`, `materialize`, and `flush`.
+- Support array-of-struct layout in REU using the same flattened layout rules as near RAM storage.
+- Encourage storage-view APIs so gameplay code can work against RAM or REU-backed collections while still making far-memory cost visible.
+
+Preferred access tiers:
+
+- Occasional scalar/field access: convenient, but setup cost dominates.
+- Record staging: `get` one struct, mutate locally, `set` it back.
+- Bulk materialization: copy a range or entire collection into near RAM, run hot logic there, then flush back.
+
+Example storage-view style:
+
+```zig
+fn updateEnemies(enemies: anytype) void {
+    var i: u8 = 0;
+    while (i < enemies.len) : (i += 1) {
+        var enemy = enemies.get(i);
+        enemy.hp -= 1;
+        enemies.set(i, enemy);
+    }
+}
+```
+
+For near RAM, `get`/`set` can lower to direct memory access. For REU, `get`/`set` stages records through REU transfers. For a materialized near copy, the same gameplay code runs at near-RAM speed.
+
+Implementation slices:
+
+1. Add `u24` internal address support for REU APIs without exposing broad user-level `u24` arithmetic.
+2. Add `FarPtr(T)` and `FarSlice(T)` type metadata and compile-fail near-pointer conversion tests.
+3. Add far arena allocation with explicit REU region metadata.
+4. Add raw `copyTo`/`copyFrom` for byte slices.
+5. Add typed struct-array layout for `get`/`set`.
+6. Add `materialize`/`flush` through a named near heap.
+7. Add storage-view examples only after the generated code paths are proven.
+
+## 6. Dynamic Modules / DLL Pattern
+
+Add DLL-like modules after colocated storage, stack frames, REU transfer, and heap foundations are stable.
+
+File and loading model:
+
+- Add `.z64mod` as a custom SEQ-like module payload, not a PRG wrapper.
+- All dynamic libraries load through REU first, then into page-aligned C64 RAM windows for execution.
+- Use KERNAL disk file loading first.
+- Reserve future UCI/Ultimate direct-load paths behind the same loader API.
+- Support metadata choices for preload-at-start versus on-demand loading.
+- Dynamic libraries always pass through REU as the backing cache. The loader may preload selected modules at app start, load all configured modules at app start, or defer loading until first use.
+- The first disk format is a custom SEQ-like payload so KERNAL file reads can stream into a staging buffer and then proxy chunks into REU. PRG-style wrappers can be explored later for tooling convenience, but modules are not directly executable where KERNAL loads them.
+
+Module object format:
+
+- magic/version,
+- module id and ABI version,
+- flags,
+- code/data/bss sizes,
+- page count,
+- relocation table,
+- export table,
+- dependency list,
+- checksum,
+- optional debug names.
+
+ABI and relocation:
+
+- Keep the jump table first for stable exported calls.
+- Use explicit compiler-emitted relocation tables, not C64 OS-style byte scanning.
+- Dynamic-module exports eventually default to stack ABI.
+- Private helpers may use module-local static storage when safe and documented.
+- Module-local code, rodata, initialized data, bss, static frame slots, and scratch live within the module boundary.
+- A loadable module must not depend on global end-of-PRG compiler scratch. Every scratch slot is frame-local, module-local, or explicitly resident runtime state.
+- Relocation entries should cover absolute operands, label-address literals, jump-table targets, module-local data references, and imported module stubs.
+- Branches should remain within assembled module code and should not require relocation when they are PC-relative.
+
+Runtime registry:
+
+- Track module id, state, ABI version, REU cache address, loaded RAM window, size/page count, refcount, dependency records, flags, and jump-table base.
+- Resolve dependency load order before marking a module callable.
+- Default mutable module state is discarded on unload.
+- Opt-in `persist_in_reu` snapshots mutable state back to REU on unload.
+- Registry lookup should support both numeric ids for target compactness and debug/export names for maps and tooling.
+- Reference counts are required for shared libraries/services so one subsystem cannot unload a dependency still in use by another.
+
+Loader buffers:
+
+- Reserve configurable near-RAM buffers for KERNAL file reads, module header inspection, relocation patching, checksum verification, and proxying chunks into REU.
+- Reuse raw REU chunk-copy helpers wherever possible.
+- Keep buffer sizes explicit in source metadata or later linker configuration.
+
+Suggested source shape:
+
+```zig
+const ai = @import("enemy_ai.zag64");
+
+pub const zag64_options = .{
+    .modules = .{
+        .enemy_ai = .{
+            .linkage = .loadable,
+            .module_id = 3,
+            .storage = .reu,
+            .load = .on_demand,
+            .state = .discard_on_unload,
+        },
+    },
+};
+
+pub fn main() void {
+    try z64.module.load(.enemy_ai);
+    ai.updateEnemies();
+}
+```
+
+The long-term ergonomic target can allow normal dotted calls to lower through generated module stubs once the loader can prove the module is loaded or can lazily load it. The first implementation should require explicit load calls before exported module calls so failure and cost are visible.
+
+Implementation slices:
+
+1. Emit metadata-only module descriptors for statically linked imports.
+2. Add `.z64mod` writer for one module with no relocations and no imports.
+3. Add export jump table and generated export ordinals.
+4. Add relocation record emission for module-local absolute references.
+5. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
+6. Add dependency table and registry refcounts.
+7. Add explicit `z64.module.load` / `unload` / `isLoaded`.
+8. Lower calls to loaded module exports through generated stubs.
+9. Add KERNAL SEQ loading into staging buffers and proxy into REU.
+10. Add preload/on-demand metadata policies.
+11. Add persistent mutable-state snapshotting only after discard-on-unload works.
+
+First `.z64mod` implementation should avoid:
+
+- multiple instances of the same module,
+- self-modifying module code,
+- aggregate stack frames,
+- generic exports,
+- automatic overlay scheduling,
+- direct disk-to-REU Ultimate/UCI paths.
+
+Those are future extensions once the basic loader and relocation ABI are stable.
+
+## Cross-Cutting Runtime Helpers
+
+The runtime should stay separately linkable and emit only helpers that are actually referenced.
+
+Likely helper groups:
+
+- `z64.mem`: near copy/fill/zero, chunked copy, compare, checksum.
+- `z64.reu`: present, copy, swap, compare, fill, probe size, debug counters.
+- `z64.heap`: arena, fixed-block, optional free-list, region validation support.
+- `z64.far`: typed far handles, materialize/flush, staging helpers.
+- `z64.module`: registry, load/unload, resolve, call/export stubs, dependency handling.
+- `z64.disk`: KERNAL file open/read/close wrappers used by module loading.
+- `z64.uci`: future Ultimate direct-load backend behind the same loader abstraction.
+
+Each helper group should have a liveness test proving unused helpers are not linked into PRGs.
+
+## Failure Modes To Design Explicitly
+
+Every stage should decide how failure is surfaced before code lands.
+
+- Metadata overlap or invalid memory regions: compile-time error.
+- Unsupported syntax or invalid near/far conversion: compile-time error.
+- Allocation failure: `error.OutOfMemory` where the caller can handle it.
+- Missing REU when required: runtime error or compile-time profile error depending on configuration.
+- REU transfer out of range: checked profile runtime failure; unchecked profile documented as invalid behavior.
+- Stack overflow: checked profile runtime failure; unchecked profile documented as invalid behavior.
+- Missing dynamic module file: runtime load error.
+- Module ABI mismatch: runtime load error.
+- Missing dependency or export: runtime load error.
+- Relocation record out of range or corrupt checksum: runtime load error.
+- Attempt to call unloaded module: runtime failure in checked profile; generated code may assume explicit load in unchecked profiles.
+
+## C64 OS Reference Notes
+
+C64 OS is a useful design reference for:
+
+- page-aligned relocation,
+- jump-table-first modules,
+- loader-managed registries,
+- shared-library refcounts,
+- module and library lifecycle discipline.
+
+Zag64 should not target C64 OS binary compatibility in this roadmap. Because Zag64 controls compilation and object metadata, explicit relocation records are a better first fit than C64 OS-style unused-byte page substitution.
+
+C64 OS nuance to keep in mind:
+
+- Its relocation approach is beautifully compact for hand-designed page-aligned components, but it depends on page-byte substitution constraints that are fragile for compiler-generated code.
+- Its jump-table-first pattern is still valuable: callers depend on stable entry positions rather than raw internal labels.
+- Its registry/refcount model is the right mental model for shared services, even if Zag64's object format differs.
+
+Reference reading:
+
+- https://c64os.com/post/relocatable_6502
+- https://www.c64os.com/post/sharedlibs
+- https://c64os.com/post/distributedjumptable
+
+## Required Test And Documentation Discipline
+
+Every implementation iteration after this planning document must include tests before or with the feature, in the smallest testable increments.
+
+Required tests:
+
+- Compiler unit tests for parsing, metadata validation, codegen shape, ABI selection, section maps, relocation records, and diagnostics.
+- Host-emulated end-to-end tests through the Peddle runner for generated PRGs and, once added, simulated REU behavior.
+- Compile-fail fixtures for unsupported or unsafe syntax, especially invalid near/far pointer mixing, invalid stack/heap metadata, and unsupported module relocation forms.
+- Runtime-fail or assertion fixtures where behavior must fail cleanly, such as allocation failure, stack overflow in checked profiles, or missing module dependencies.
+- Optional VICE tests gated by environment for real REU behavior, KERNAL file loading, and dynamic module load/call paths.
+- Size and behavior checks when runtime helpers are added, ensuring unused REU, heap, stack, or module helpers are not linked.
+- Regression tests for existing language fixtures whenever ABI/storage layout changes risk perturbing labels, scratch slots, static locals, or helper emission.
+- Map-output tests for every new memory class or module metadata shape.
+- Documentation examples that compile once the corresponding feature is implemented.
+
+Required documentation and notes:
+
+- Update `docs/abi.md` as frame policies, stack ABI, mixed-call bridges, module export ABI, and relocation rules land.
+- Update `docs/memory-model.md` as section ownership, stack regions, heap regions, runtime buffers, and REU/far memory classes land.
+- Update `docs/reu-overlays.md` as raw REU APIs, far heap APIs, module cache behavior, and loader behavior land.
+- Update `docs/language.md` as valid Zig syntax boundaries, Zag64 metadata declarations, far pointer restrictions, and dynamic-module rules land.
+- Update `AgentWorking/LEARNINGS.md` with durable design lessons, tradeoffs, and future-agent guidance after each feature pass.
+- Update `AgentWorking/NEXT_FEATURE_PLAN.md` after each landed iteration so it points to the next step, not the completed one.
+- If a stage changes generated PRG size, record the baseline and explain the tradeoff rather than hiding it.
+- If a stage adds new runtime helpers, document which source constructs cause each helper to be linked.
+- If a stage introduces an intentional departure from normal Zig semantics, name the exception in docs and tests.
+
+Before closing any implementation pass:
+
+1. Run the relevant compiler unit tests.
+2. Run focused host-emulated fixtures for the feature.
+3. Run compile-fail fixtures for rejected forms.
+4. Run runtime-fail fixtures when the feature has checked runtime errors.
+5. Run the broader `zig build emu-test` suite when ABI, storage, codegen, or runtime helpers changed.
+6. Run optional VICE tests only when the local environment supports them.
+7. Update docs and `AgentWorking` notes in the same change.
+8. Confirm unused helpers are not linked unless the feature deliberately changes runtime liveness.
+
+For docs-only roadmap updates, at minimum inspect the changed Markdown and verify no compiler/runtime files were touched unintentionally.
+
+## Assumptions
+
+- This document is the only intended deliverable for the current pass.
+- Source metadata is the first configuration mechanism; CLI/linker overrides can be added later.
+- The current static ABI remains available for small fast programs.
+- Dynamic-module exports eventually default to stack ABI, while private helpers may use module-local static storage when safe.
+- REU is a fast bulk-transfer memory tier with setup cost, not directly addressable RAM.
+- Dynamic modules are concrete ABI objects; generic/comptime-heavy Zig-style modules remain statically linked until explicitly lowered into concrete exports.
+
+## Open Future Decisions
+
+These should not block the roadmap document, but each must be decided before its implementation stage lands:
+
+- Exact source metadata grammar and validation diagnostics.
+- Whether CLI/linker overrides are allowed in v1, and their precedence over source metadata.
+- Exact zero-page locations for software stack pointers and REU/module-loader scratch.
+- Whether far data scalar field access sugar is accepted in v1 or deferred until `get`/`set` and materialization are stable.
+- Exact `.z64mod` checksum algorithm.
+- Exact export id policy: source order, explicit ordinal metadata, or generated stable ids.
+- Whether module ids are numeric-only on target with debug names in maps, or whether target registry stores names.
+- Exact module persistence policy names: `discard_on_unload`, `persist_in_reu`, `resident_only`, or equivalents.
+- How much of `z64.disk` is public API versus private module-loader runtime.
+- When to introduce Ultimate/UCI direct loading, and how to test it without making it mandatory.

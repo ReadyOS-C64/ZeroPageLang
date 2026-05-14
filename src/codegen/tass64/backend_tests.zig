@@ -50,6 +50,40 @@ test "emits parsed text program with calls branch and loop" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr drawFrame") != null);
 }
 
+test "emits section ownership markers for code storage scratch runtime and rodata" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const greeting = "VALUE";
+        \\const table = [_]u8{ 2, 3 };
+        \\fn helper(a: u8) u8 {
+        \\    var local: u8 = a;
+        \\    local *= table[0];
+        \\    return local;
+        \\}
+        \\export fn main() void {
+        \\    c64.console.clear();
+        \\    c64.console.puts(greeting);
+        \\    c64.console.print(" {x}\n", .{helper(3)});
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:main kind=code lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:helper kind=code lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:helper kind=static_frame lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "helper_a:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_mul_lhs:\n    .word 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=runtime kind=data lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_console_x:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_table:") != null);
+}
+
 test "emits fixed array for loops with stable labels" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");

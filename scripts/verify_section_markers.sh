@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
+ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
+TASS64="${ZAG64C_64TASS:-$TOOLING_DIR/bin/64tass}"
+
+if [[ ! -x "$TASS64" ]]; then
+  echo "64tass not found or not executable: $TASS64" >&2
+  exit 1
+fi
+
+cd "$ROOT_DIR"
+if [[ ! -x ./zig-out/bin/zag64c ]]; then
+  "$ZIG" build >/dev/null
+fi
+
+OUT_DIR="build/section-marker-test"
+rm -rf "$OUT_DIR"
+mkdir -p "$OUT_DIR"
+
+SOURCES=(
+  "examples/small/03_functions.zag64"
+  "examples/small/11_strings_petscii.zag64"
+  "examples/small/18_switch_dispatch.zag64"
+  "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zag64"
+)
+
+check_contains() {
+  local file="$1"
+  local needle="$2"
+  if ! grep -Fq "$needle" "$file"; then
+    echo "missing section marker in $file: $needle" >&2
+    exit 1
+  fi
+}
+
+checked=0
+for src in "${SOURCES[@]}"; do
+  name="$(basename "$src" .zag64)"
+  asm="$OUT_DIR/$name.asm"
+  stripped="$OUT_DIR/$name.no-section-comments.asm"
+  prg="$OUT_DIR/$name.prg"
+  stripped_prg="$OUT_DIR/$name.no-section-comments.prg"
+
+  ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
+  check_contains "$asm" "; zag64_section_begin owner=function:main kind=code lifetime=static address=near"
+
+  sed '/^; zag64_section_/d' "$asm" > "$stripped"
+  "$TASS64" --m65xx --cbm-prg -o "$prg" "$asm" >/dev/null
+  "$TASS64" --m65xx --cbm-prg -o "$stripped_prg" "$stripped" >/dev/null
+  cmp -s "$prg" "$stripped_prg"
+  checked=$((checked + 1))
+done
+
+check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=function:add8 kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=function:add8 kind=static_frame lifetime=static address=near"
+check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
+check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
+check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near"
+check_contains "$OUT_DIR/11_strings_petscii.asm" "zag64_str_greeting:"
+check_contains "$OUT_DIR/18_switch_dispatch.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
+check_contains "$OUT_DIR/function_params_locals.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
+
+echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

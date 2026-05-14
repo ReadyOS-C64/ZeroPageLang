@@ -119,11 +119,19 @@ Optimization size workflow:
 - `zig build size-report` writes `build/size-report/prg-sizes.tsv` and `build/size-report/summary.md`. Set `ZAG64C_SIZE_BASELINE=/path/to/prg-sizes.tsv` to compare against a specific baseline; otherwise the round-1 baseline path is used when present.
 - Existing PRG paths should not grow during a de-bloating pass unless the tradeoff is called out before commit. New test/demo PRGs may appear without a baseline delta.
 - If an optimization-adjacent language feature grows an important PRG, keep the measurement rather than hiding it. Document whether the feature still shrinks versus the original baseline and what follow-up optimizer target would make the idiomatic source shape cheaper.
-- Behavior still has to pass through `zig build test`, `zig build e2e`, `zig build emu-test`, the sample-app build checks, and the optional VICE smoke suites used for that pass.
+- Behavior still has to pass through `zig build test`, `zig build e2e`, `zig build emu-test`, the sample-app build checks, and the optional VICE smoke suites used for that pass. For backend output-shape changes, also add a focused assembly/PRG proof when the important behavior is not directly visible in C64 RAM.
+
+Section marker verification:
+
+- `zig build section-marker-test` runs `scripts/verify_section_markers.sh`.
+- The script compiles representative fixtures to assembly, asserts the `zag64_section_begin` / `zag64_section_end` ownership markers are present, strips only those comments, assembles both versions with 64tass, and compares the resulting PRGs byte-for-byte.
+- This is the acceptance gate for comment-only ownership metadata until physical section colocation begins.
 
 Optional VICE integration:
 
-- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 24. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
+- `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
+- The VICE summary should include counts. It currently runs 24 small-demo VICE plan invocations plus 1 sample-app plan, for 25 headless VICE UI plans total.
+- `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
 - The console-scroll VICE smoke asserts scrolled output including `LINE 1C`, `LINE 1D`, and `DONE 1E`.

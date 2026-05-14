@@ -1,3 +1,37 @@
+# Next Feature Plan: Physically Colocate Function Static Slots
+
+## Recommendation
+
+The next roadmap slice is to move function-owned static frame storage from the global tail block into colocated sections near the owning function, using the `zag64_section_*` marker coverage as the safety net.
+
+## Proposed Surface
+
+- Keep the source language and `c64_static` semantics unchanged.
+- Preserve static lifetime and non-reentrancy.
+- Move one storage class at a time, starting with scalar params/locals for simple functions.
+- Keep compiler scratch and runtime state in their current global positions until function-owned storage movement is proven.
+- Preserve stable structural labels (`while_N`, `if_N`, `for_N`) and existing helper label behavior.
+
+## Tests To Add
+
+- Backend shape tests proving function-owned storage appears inside or adjacent to the owning function section.
+- Host-emulated fixtures proving params, locals, nested calls, and static caller isolation still behave exactly as before.
+- PRG byte baseline comparison for representative fixtures, with expected byte changes documented because storage addresses/order will intentionally move.
+- Map/marker tests ensuring moved storage still carries the correct owner and section kind.
+- `zig build vice-test` at the end of the phase, reported with the headless VICE UI plan count, because physical storage movement must be proven in real VICE-visible programs as well as host emulation.
+
+## Boundaries
+
+- Do not introduce software stack frames in this pass.
+- Do not move module rodata, runtime state, or compiler scratch until function static frames are stable.
+- Do not add REU, heap, or dynamic module behavior.
+
+## Docs And Notes
+
+Update `docs/abi.md`, `docs/memory-model.md`, `AgentWorking/LEARNINGS.md`, and this file after the slice lands.
+
+---
+
 # Next Feature Plan: Pointer-Struct Address Optimization
 
 ## Recommendation

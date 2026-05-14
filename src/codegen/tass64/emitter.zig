@@ -6,6 +6,7 @@ const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const runtime = @import("runtime.zig");
+const sections = @import("sections.zig");
 const storage = @import("storage.zig");
 const test6502_emit = @import("test6502_emit.zig");
 const types = @import("types.zig");
@@ -177,10 +178,12 @@ const Emitter = struct {
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
         const w = &self.out.writer;
+        try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
         try w.print("{s}:\n", .{function.name});
         try self.emitStmtList(function.name, function.body);
         if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zag64_test_exit:\n");
         try w.writeAll("    rts\n\n");
+        try sections.emitEnd(w, .{ .function = function.name }, .code);
     }
 
     fn emitStmtList(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) anyerror!void {

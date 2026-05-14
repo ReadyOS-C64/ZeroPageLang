@@ -74,6 +74,19 @@ When broadening expression support, check whether evaluation order can clobber:
 
 The nested-call fix uses depth-indexed `zag64_call_arg_N` scratch bytes before copying into callee param slots. Keep that pattern in mind before accepting richer expression forms in more C64 APIs.
 
+## Ownership Metadata Comes Before Physical Colocation
+
+Section ownership markers are the first REU/module roadmap slice. They make ownership visible in generated assembly without moving bytes: function code, function static frames, compiler scratch, runtime data, and flattened module rodata are wrapped in comment-only `zag64_section_begin` / `zag64_section_end` markers.
+
+Keep this distinction clear:
+
+- marker ownership is observable metadata for tests and future map output;
+- params, locals, returns, hidden payloads, and scratch still have static lifetime under `c64_static`;
+- comments must not change PRG bytes, so representative PRG hashes should stay identical;
+- physical colocation is the next slice and should build on the marker coverage rather than mixing both changes together.
+
+Use `zig build section-marker-test` for the durable marker proof. It checks marker presence, strips only those comments, reassembles with 64tass, and compares PRG bytes. VICE cannot observe comments directly, so pair this with `zig build vice-test` at major phases to prove the full generated programs still run through the headless VICE UI automation harness.
+
 ## Local Const Is Not Comptime
 
 Zag64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.

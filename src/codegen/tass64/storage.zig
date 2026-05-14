@@ -1,6 +1,7 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const runtime = @import("runtime.zig");
+const sections = @import("sections.zig");
 const types = @import("types.zig");
 
 const arrayElemIsWord = types.arrayElemIsWord;
@@ -206,24 +207,27 @@ fn structStorageBytes(self: anytype, type_name: []const u8) anyerror!u16 {
 
 pub fn emitVarSlots(self: anytype) !void {
     try self.out.writer.writeAll("\n; static locals and params\n");
-    if (self.uses_math_tmp) try self.out.writer.writeAll("zag64_math_tmp:\n    .word 0\n");
-    if (self.uses_multiply) try self.out.writer.writeAll("zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
-    if (self.uses_shift) try self.out.writer.writeAll("zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
-    if (self.uses_hex) try self.out.writer.writeAll("zag64_hex_tmp:\n    .byte 0\n");
-    if (self.uses_console) try self.out.writer.writeAll("zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
-    if (self.uses_kernal_string) try self.out.writer.writeAll("zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
-    if (self.uses_keyboard_wait) try self.out.writer.writeAll("zag64_keyboard_key:\n    .byte 0\n");
-    if (self.uses_string_runtime) try self.out.writer.writeAll("zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
-    if (self.uses_sleep or self.uses_sleep_frames) try self.out.writer.writeAll("zag64_sleep_count:\n    .byte 0\n");
-    if (self.uses_screen_tmp) try self.out.writer.writeAll("zag64_screen_tmp:\n    .byte 0\n");
-    if (self.uses_switch) try self.out.writer.writeAll("zag64_switch_value:\n    .word 0\n");
-    if (self.uses_union_switch) try self.out.writer.writeAll("zag64_union_switch_payload:\n    .word 0\n");
-    if (self.uses_pointer) try self.out.writer.writeAll("zag64_ptr_value:\n    .word 0\n");
-    if (self.uses_optional_tmp) try self.out.writer.writeAll("zag64_optional_tmp:\n    .byte 0,0,0\n");
+    if (self.uses_math_tmp) try emitCompilerScratch(self, "zag64_math_tmp:\n    .word 0\n");
+    if (self.uses_multiply) try emitCompilerScratch(self, "zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
+    if (self.uses_shift) try emitCompilerScratch(self, "zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
+    if (self.uses_hex) try emitCompilerScratch(self, "zag64_hex_tmp:\n    .byte 0\n");
+    if (self.uses_console) try emitRuntimeData(self, "zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
+    if (self.uses_kernal_string) try emitRuntimeData(self, "zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
+    if (self.uses_keyboard_wait) try emitRuntimeData(self, "zag64_keyboard_key:\n    .byte 0\n");
+    if (self.uses_string_runtime) try emitRuntimeData(self, "zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
+    if (self.uses_sleep or self.uses_sleep_frames) try emitRuntimeData(self, "zag64_sleep_count:\n    .byte 0\n");
+    if (self.uses_screen_tmp) try emitCompilerScratch(self, "zag64_screen_tmp:\n    .byte 0\n");
+    if (self.uses_switch) try emitCompilerScratch(self, "zag64_switch_value:\n    .word 0\n");
+    if (self.uses_union_switch) try emitCompilerScratch(self, "zag64_union_switch_payload:\n    .word 0\n");
+    if (self.uses_pointer) try emitCompilerScratch(self, "zag64_ptr_value:\n    .word 0\n");
+    if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0\n");
+    if (self.max_call_arg_temps != 0) try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
     for (0..self.max_call_arg_temps) |index| {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
     }
+    if (self.max_call_arg_temps != 0) try sections.emitEnd(&self.out.writer, .compiler, .scratch);
     for (self.program.functions) |function| {
+        try sections.emitBegin(&self.out.writer, .{ .function = function.name }, .static_frame, .static, .near);
         for (function.params) |param| {
             if (self.isStructType(param.ty)) {
                 try emitStructSlots(self, function.name, param.name, param.ty.custom);
@@ -241,12 +245,26 @@ pub fn emitVarSlots(self: anytype) !void {
             try emitSlot(self, function.name, "return", function.return_type);
         }
         try emitVarSlotsFor(self, function.name, function.body);
+        try sections.emitEnd(&self.out.writer, .{ .function = function.name }, .static_frame);
     }
+}
+
+fn emitCompilerScratch(self: anytype, text: []const u8) !void {
+    try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
+    try self.out.writer.writeAll(text);
+    try sections.emitEnd(&self.out.writer, .compiler, .scratch);
+}
+
+fn emitRuntimeData(self: anytype, text: []const u8) !void {
+    try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+    try self.out.writer.writeAll(text);
+    try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
 pub fn emitStringConstants(self: anytype) !void {
     if (self.program.string_constants.len == 0) return;
     try self.out.writer.writeAll("\n; PETSCII string constants\n");
+    try sections.emitBegin(&self.out.writer, .{ .module = "flattened" }, .rodata, .static, .near);
     for (self.program.string_constants) |constant| {
         try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
         if (constant.bytes.len == 0) continue;
@@ -257,16 +275,19 @@ pub fn emitStringConstants(self: anytype) !void {
         }
         try self.out.writer.writeAll("\n");
     }
+    try sections.emitEnd(&self.out.writer, .{ .module = "flattened" }, .rodata);
 }
 
 pub fn emitArrayConstants(self: anytype) !void {
     if (self.program.array_constants.len == 0) return;
     try self.out.writer.writeAll("\n; fixed array constants\n");
+    try sections.emitBegin(&self.out.writer, .{ .module = "flattened" }, .rodata, .static, .near);
     for (self.program.array_constants) |constant| {
         try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
         try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
         try emitArrayData(self, constant.ty, constant.values);
     }
+    try sections.emitEnd(&self.out.writer, .{ .module = "flattened" }, .rodata);
 }
 
 pub fn emitArrayData(self: anytype, ty: ast.ArrayType, values: []const ast.Expr) !void {

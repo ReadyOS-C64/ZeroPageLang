@@ -74,8 +74,17 @@ pub fn build(b: *std.Build) void {
     emu_step.dependOn(&test_run.step);
     emu_step.dependOn(&emu_run.step);
 
+    const section_marker_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_section_markers.sh" });
+    section_marker_cmd.step.dependOn(b.getInstallStep());
+    const section_marker_step = b.step("section-marker-test", "Verify section ownership markers are emitted and byte-neutral");
+    section_marker_step.dependOn(&test_run.step);
+    section_marker_step.dependOn(&section_marker_cmd.step);
+
+    const vice_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_vice_automation.sh" });
+    vice_cmd.step.dependOn(b.getInstallStep());
     const vice_step = b.step("vice-test", "Run optional VICE integration tests");
     vice_step.dependOn(&test_run.step);
+    vice_step.dependOn(&vice_cmd.step);
 
     const sampleapps_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_sampleapps.sh", "--skip-build" });
     sampleapps_cmd.step.dependOn(b.getInstallStep());

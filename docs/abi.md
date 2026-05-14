@@ -51,4 +51,13 @@ Current temporary call ABI:
 
 This is intentionally simple and not re-entrant. It gives the first examples useful functions and modules while leaving the full `c64_static` ABI work for later milestones.
 
+Generated 64tass assembly now includes comment-only section ownership markers such as:
+
+```asm
+; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+; zag64_section_end owner=function:main kind=code
+```
+
+These markers describe the current ownership model for code, compiler scratch, runtime data, function static frames, and flattened module rodata. They are intentionally comments only: they do not change PRG bytes, storage order, lifetime, or reentrancy. Function params, locals, return slots, hidden loop/switch payloads, and aggregate storage still use static storage under the `c64_static` ABI. The markers are a staging point for later physical colocation and map output.
+
 When expanding expression support, keep the ABI pressure visible. More Zig-like expression positions are welcome only when codegen preserves the relevant 6502 state: static parameter slots, `A`/`X`/`Y`, zero-page pointers, helper scratch bytes, and memory-mapped C64 registers. Prefer small compiler-owned scratch slots and focused host-emulated tests over silently relying on accidental register survival.
