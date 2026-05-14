@@ -102,6 +102,16 @@ find build -type f -name '*.prg' \
 - After the refactor, rerun the same suites, create a post-refactor manifest, and `diff -u` the pre/post PRG hash manifests. Existing PRGs must remain byte-for-byte identical; if a suspicious output pattern appears during the refactor, record it for a later bug-fix pass instead of changing behavior.
 - Assembly text, `.labels`, and VICE plans are copied for diagnosis, but PRG byte identity is the acceptance gate.
 
+Optimization size workflow:
+
+- Optimization passes intentionally change PRG bytes, so behavior and size replace byte identity as the acceptance gates.
+- Before editing, run the full PRG-producing suite and copy `.prg`, `.asm`, `.labels`, and `.vice.yaml` outputs into an untracked `build/opt-baseline/roundN/files/` directory.
+- Save a baseline size table as `build/opt-baseline/roundN/prg-sizes.tsv`.
+- After the optimization, rerun the same suites, run `zig build size-report`, and copy the post-optimization outputs into `build/opt-after/roundN/`.
+- `zig build size-report` writes `build/size-report/prg-sizes.tsv` and `build/size-report/summary.md`. Set `ZAG64C_SIZE_BASELINE=/path/to/prg-sizes.tsv` to compare against a specific baseline; otherwise the round-1 baseline path is used when present.
+- Existing PRG paths should not grow during a de-bloating pass unless the tradeoff is called out before commit. New test/demo PRGs may appear without a baseline delta.
+- Behavior still has to pass through `zig build test`, `zig build e2e`, `zig build emu-test`, the sample-app build checks, and the optional VICE smoke suites used for that pass.
+
 Optional VICE integration:
 
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans, and asserts visible screen text for demos 02 through 23. Demos 14 and 19 inject PETSCII key bytes through the VICE task harness.

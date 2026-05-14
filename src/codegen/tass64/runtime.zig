@@ -189,6 +189,20 @@ pub fn emitConsoleRoutines(writer: anytype) !void {
         \\    bne consoleColorLastLine
         \\    rts
         \\
+        \\consoleScreenRowLo:
+        \\    .byte <$0400,<$0428,<$0450,<$0478,<$04a0,<$04c8,<$04f0,<$0518,<$0540,<$0568,<$0590,<$05b8,<$05e0,<$0608,<$0630,<$0658,<$0680,<$06a8,<$06d0,<$06f8,<$0720,<$0748,<$0770,<$0798,<$07c0
+        \\consoleScreenRowHi:
+        \\    .byte >$0400,>$0428,>$0450,>$0478,>$04a0,>$04c8,>$04f0,>$0518,>$0540,>$0568,>$0590,>$05b8,>$05e0,>$0608,>$0630,>$0658,>$0680,>$06a8,>$06d0,>$06f8,>$0720,>$0748,>$0770,>$0798,>$07c0
+        \\consoleColorRowLo:
+        \\    .byte <$d800,<$d828,<$d850,<$d878,<$d8a0,<$d8c8,<$d8f0,<$d918,<$d940,<$d968,<$d990,<$d9b8,<$d9e0,<$da08,<$da30,<$da58,<$da80,<$daa8,<$dad0,<$daf8,<$db20,<$db48,<$db70,<$db98,<$dbc0
+        \\consoleColorRowHi:
+        \\    .byte >$d800,>$d828,>$d850,>$d878,>$d8a0,>$d8c8,>$d8f0,>$d918,>$d940,>$d968,>$d990,>$d9b8,>$d9e0,>$da08,>$da30,>$da58,>$da80,>$daa8,>$dad0,>$daf8,>$db20,>$db48,>$db70,>$db98,>$dbc0
+        \\
+    );
+}
+
+pub fn emitConsoleHexRoutine(writer: anytype) !void {
+    try writer.writeAll(
         \\consolePutHexByte:
         \\    sta zag64_hex_tmp
         \\    lsr
@@ -201,15 +215,6 @@ pub fn emitConsoleRoutines(writer: anytype) !void {
         \\    jsr hexNibbleToScreen
         \\    jsr consolePutChar
         \\    rts
-        \\
-        \\consoleScreenRowLo:
-        \\    .byte <$0400,<$0428,<$0450,<$0478,<$04a0,<$04c8,<$04f0,<$0518,<$0540,<$0568,<$0590,<$05b8,<$05e0,<$0608,<$0630,<$0658,<$0680,<$06a8,<$06d0,<$06f8,<$0720,<$0748,<$0770,<$0798,<$07c0
-        \\consoleScreenRowHi:
-        \\    .byte >$0400,>$0428,>$0450,>$0478,>$04a0,>$04c8,>$04f0,>$0518,>$0540,>$0568,>$0590,>$05b8,>$05e0,>$0608,>$0630,>$0658,>$0680,>$06a8,>$06d0,>$06f8,>$0720,>$0748,>$0770,>$0798,>$07c0
-        \\consoleColorRowLo:
-        \\    .byte <$d800,<$d828,<$d850,<$d878,<$d8a0,<$d8c8,<$d8f0,<$d918,<$d940,<$d968,<$d990,<$d9b8,<$d9e0,<$da08,<$da30,<$da58,<$da80,<$daa8,<$dad0,<$daf8,<$db20,<$db48,<$db70,<$db98,<$dbc0
-        \\consoleColorRowHi:
-        \\    .byte >$d800,>$d828,>$d850,>$d878,>$d8a0,>$d8c8,>$d8f0,>$d918,>$d940,>$d968,>$d990,>$d9b8,>$d9e0,>$da08,>$da30,>$da58,>$da80,>$daa8,>$dad0,>$daf8,>$db20,>$db48,>$db70,>$db98,>$dbc0
         \\
     );
 }

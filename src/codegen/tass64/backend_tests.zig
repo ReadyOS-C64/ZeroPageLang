@@ -260,6 +260,80 @@ test "emits limited struct value copies params and returns" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
 }
 
+test "compacts large struct value copies with generated copy loops" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const test6502 = @import("test6502");
+        \\const Cell = enum(u8) { empty, x, o };
+        \\const Board = struct { cells: [9]Cell };
+        \\const Game = struct { board: Board, history: [9]u8, move_count: u8 };
+        \\fn makeGame() Game {
+        \\    return Game{
+        \\        .board = Board{ .cells = [_]Cell{ .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty, .empty } },
+        \\        .history = [_]u8{ 0, 1, 2, 3, 4, 5, 6, 7, 8 },
+        \\        .move_count = 9,
+        \\    };
+        \\}
+        \\fn score(game: Game) u8 { return game.history[8] + game.move_count; }
+        \\export fn main() void {
+        \\    var game = makeGame();
+        \\    const snap = game;
+        \\    test6502.expectEqualU8(1, 17, score(snap));
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_game:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_copy_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda makeGame_return,x") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta main_game,x") != null);
+}
+
+test "prunes unused clear screen and hex helpers" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.vic.border = 6;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "clearScreen:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "consolePutHexByte:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "hexNibbleToScreen:") == null);
+}
+
+test "emits only needed console and hex helpers" {
+    const console_only = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.console.print("HELLO\n", .{});
+        \\}
+    );
+    defer console_only.deinit(std.testing.allocator);
+    const console_asm = try emitProgram(std.testing.allocator, console_only.program);
+    defer std.testing.allocator.free(console_asm);
+    try std.testing.expect(std.mem.indexOf(u8, console_asm, "consolePutChar:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, console_asm, "consolePutHexByte:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, console_asm, "hexNibbleToScreen:") == null);
+
+    const hex_at = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\export fn main() void {
+        \\    c64.screen.hexAt(0, 0, 15);
+        \\}
+    );
+    defer hex_at.deinit(std.testing.allocator);
+    const hex_asm = try emitProgram(std.testing.allocator, hex_at.program);
+    defer std.testing.allocator.free(hex_asm);
+    try std.testing.expect(std.mem.indexOf(u8, hex_asm, "hexNibbleToScreen:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, hex_asm, "consolePutHexByte:") == null);
+}
+
 test "emits console print newline scroll runtime and CIA sleep" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");

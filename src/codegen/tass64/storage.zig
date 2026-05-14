@@ -9,6 +9,8 @@ const arrayStorageBytes = types.arrayStorageBytes;
 const arrayTypesEqual = types.arrayTypesEqual;
 const screenCode = runtime.screenCode;
 
+const copy_loop_threshold = 8;
+
 fn pointerChildTypesEqual(a: ast.PointerChildType, b: ast.PointerChildType) bool {
     return switch (a) {
         .scalar => |a_scalar| switch (b) {
@@ -47,6 +49,19 @@ fn typesEqual(a: ast.Type, b: ast.Type) bool {
 }
 
 pub fn emitCopyStructStorage(self: anytype, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
+    const byte_count = try structStorageBytes(self, type_name);
+    if (byte_count >= copy_loop_threshold and byte_count <= 255) {
+        const source_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_function, source_prefix });
+        defer self.allocator.free(source_label);
+        const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_prefix });
+        defer self.allocator.free(dest_label);
+        try emitCopyRange(self, dest_label, source_label, byte_count);
+        return;
+    }
+    try emitCopyStructFieldsInline(self, dest_function, dest_prefix, source_function, source_prefix, type_name);
+}
+
+fn emitCopyStructFieldsInline(self: anytype, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
     const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
     for (decl.fields) |field| {
         const dest_field = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_prefix, field.name });
@@ -57,7 +72,7 @@ pub fn emitCopyStructStorage(self: anytype, dest_function: []const u8, dest_pref
             .array => |array_ty| try emitCopyArrayStorage(self, dest_function, dest_field, source_function, source_field, arrayStorageBytes(array_ty)),
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) {
-                    try emitCopyStructStorage(self, dest_function, dest_field, source_function, source_field, custom);
+                    try emitCopyStructFieldsInline(self, dest_function, dest_field, source_function, source_field, custom);
                 } else {
                     try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
                 }
@@ -72,9 +87,56 @@ pub fn emitCopyStructStorage(self: anytype, dest_function: []const u8, dest_pref
 }
 
 pub fn emitCopyArrayStorage(self: anytype, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
-    for (0..byte_count) |offset| {
-        try self.out.writer.print("    lda {s}_{s}+{d}\n    sta {s}_{s}+{d}\n", .{ source_function, source_name, offset, dest_function, dest_name, offset });
+    const source_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ source_function, source_name });
+    defer self.allocator.free(source_label);
+    const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_name });
+    defer self.allocator.free(dest_label);
+    if (byte_count >= copy_loop_threshold and byte_count <= 255) {
+        try emitCopyRange(self, dest_label, source_label, byte_count);
+        return;
     }
+    try emitCopyRangeInline(self, dest_label, source_label, byte_count);
+}
+
+fn emitCopyRangeInline(self: anytype, dest_label: []const u8, source_label: []const u8, byte_count: u16) !void {
+    for (0..byte_count) |offset| {
+        try self.out.writer.print("    lda {s}+{d}\n    sta {s}+{d}\n", .{ source_label, offset, dest_label, offset });
+    }
+}
+
+fn emitCopyRange(self: anytype, dest_label: []const u8, source_label: []const u8, byte_count: u16) !void {
+    if (std.mem.eql(u8, dest_label, source_label) or byte_count == 0) return;
+    if (byte_count < copy_loop_threshold or byte_count > 255) {
+        try emitCopyRangeInline(self, dest_label, source_label, byte_count);
+        return;
+    }
+    const id = self.nextLabel();
+    try self.out.writer.print(
+        "    ldx #0\nzag64_copy_{d}_loop:\n    lda {s},x\n    sta {s},x\n    inx\n    cpx #{d}\n    bne zag64_copy_{d}_loop\n",
+        .{ id, source_label, dest_label, byte_count, id },
+    );
+}
+
+fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
+    return switch (ty) {
+        .void => 0,
+        .u16, .i16, .usize, .pointer => 2,
+        .array => |array_ty| arrayStorageBytes(array_ty),
+        .custom => |custom| if (self.program.findStruct(custom) != null)
+            try structStorageBytes(self, custom)
+        else
+            1,
+        else => 1,
+    };
+}
+
+fn structStorageBytes(self: anytype, type_name: []const u8) anyerror!u16 {
+    const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+    var total: u16 = 0;
+    for (decl.fields) |field| {
+        total += try typeStorageBytes(self, field.ty);
+    }
+    return total;
 }
 
 pub fn emitVarSlots(self: anytype) !void {
@@ -275,6 +337,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
 
 pub fn emitStructSlots(self: anytype, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
     const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+    try self.out.writer.print("{s}_{s}:\n", .{ function_name, prefix });
     for (decl.fields) |field| {
         const name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field.name });
         defer self.allocator.free(name);

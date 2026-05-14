@@ -77,6 +77,14 @@ pub fn build(b: *std.Build) void {
     const vice_step = b.step("vice-test", "Run optional VICE integration tests");
     vice_step.dependOn(&test_run.step);
 
+    const sampleapps_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_sampleapps.sh", "--skip-build" });
+    sampleapps_cmd.step.dependOn(b.getInstallStep());
+
+    const size_cmd = b.addSystemCommand(&.{ "bash", "scripts/size_report.sh" });
+    size_cmd.step.dependOn(&e2e_cmd.step);
+    size_cmd.step.dependOn(&emu_run.step);
+    size_cmd.step.dependOn(&sampleapps_cmd.step);
     const size_step = b.step("size-report", "Generate size report");
     size_step.dependOn(&test_run.step);
+    size_step.dependOn(&size_cmd.step);
 }

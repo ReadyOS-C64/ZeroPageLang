@@ -79,6 +79,8 @@ const Emitter = struct {
     label_id: usize = 0,
     control_label_id: usize = 0,
     uses_hex: bool = false,
+    uses_console_hex: bool = false,
+    uses_clear_screen: bool = false,
     uses_math_tmp: bool = false,
     uses_console: bool = false,
     uses_string_runtime: bool = false,
@@ -116,9 +118,9 @@ const Emitter = struct {
             if (!std.mem.eql(u8, function.name, "main")) try self.emitFunction(function);
         }
 
-        if (self.uses_console) self.uses_hex = true;
-        try self.emitClearScreenRoutine();
+        if (self.uses_clear_screen) try self.emitClearScreenRoutine();
         if (self.uses_console) try self.emitConsoleRoutines();
+        if (self.uses_console_hex) try self.emitConsoleHexRoutine();
         if (self.uses_string_runtime) try self.emitStringRuntimeRoutine();
         if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
@@ -3040,6 +3042,10 @@ const Emitter = struct {
 
     fn emitConsoleRoutines(self: *Emitter) !void {
         try runtime.emitConsoleRoutines(&self.out.writer);
+    }
+
+    fn emitConsoleHexRoutine(self: *Emitter) !void {
+        try runtime.emitConsoleHexRoutine(&self.out.writer);
     }
 
     fn emitKernalStringRoutine(self: *Emitter) !void {

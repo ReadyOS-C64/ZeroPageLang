@@ -219,6 +219,18 @@ Keep parity fixtures categorized by language area once they grow beyond a focuse
 
 Keep doing the same after each language pass against Zig's own behavior tests. The valuable misses are often edge shapes rather than headline features: empty fixed arrays, zero-iteration loops, bool switches without `else`, exact-once operands, immutable element writes, and discarded expressions with side effects. Those are cheap to emulate and good at catching lowering assumptions.
 
+## First Optimizations Need Behavioral Proof
+
+Once optimization is enabled, PRG byte identity is no longer the contract. The contract becomes: the host and VICE behavior stays the same, existing PRGs do not grow without an explicit tradeoff, and the size report explains what changed.
+
+Consequences:
+
+- Take a size baseline before changing output, including sample apps and host-emulated fixtures. Keep the generated PRGs, assembly, labels, and VICE plans untracked for diagnosis.
+- Add emu fixtures around any pattern the optimizer touches. Unit tests can prove a peephole or helper-pruning rule, but generated machine-code behavior still needs pudding.
+- Peepholes must be local and conservative at first. Do not optimize across labels, calls, branches, stack operations, inline asm, volatile pointer accesses, or `test6502` hooks.
+- Helper pruning should be driven by feature-use flags, not by hopeful assumptions about which library calls are "nearby." For example, console output should not drag in hex formatting unless a hex formatter is actually referenced.
+- Aggregate copy compaction is a backend size optimization over the existing static-slot ABI. It is not hidden return-slot aliasing, not in-place mutation, and not a new struct pointer model.
+
 ## Refactors Preserve Bytes First
 
 Before optimization work, backend refactors should treat current PRG bytes as the contract, even when the current assembly looks redundant or suboptimal. Capture a baseline manifest for generated `.prg` files, perform the smallest mechanical moves possible, and compare post-refactor hashes before committing.

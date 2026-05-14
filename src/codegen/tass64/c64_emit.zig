@@ -17,7 +17,10 @@ const screenCode = runtime.screenCode;
 
 pub fn emitBuiltin(self: anytype, function_name: []const u8, builtin: ast.BuiltinCall) !void {
     switch (builtin) {
-        .screen_clear => try self.out.writer.writeAll("    jsr clearScreen\n"),
+        .screen_clear => {
+            self.uses_clear_screen = true;
+            try self.out.writer.writeAll("    jsr clearScreen\n");
+        },
         .puts_at => |puts| try emitPutsAt(self, puts),
         .put_at => |put| try emitPutAt(self, function_name, put),
         .hex_at => |hex| try emitHexAt(self, function_name, hex),
@@ -36,6 +39,7 @@ pub fn emitBuiltin(self: anytype, function_name: []const u8, builtin: ast.Builti
 
 pub fn emitConsoleClear(self: anytype) !void {
     self.uses_console = true;
+    self.uses_clear_screen = true;
     try self.out.writer.writeAll("    jsr consoleClear\n");
 }
 
@@ -222,6 +226,7 @@ fn expectStringBuffer(self: anytype, function_name: []const u8, value: ast.Value
 
 pub fn emitConsoleHexExpr(self: anytype, function_name: []const u8, expr: ast.Expr) !void {
     self.uses_hex = true;
+    self.uses_console_hex = true;
     if (exprNamesStringConstant(self, expr)) return error.UnsupportedFormatArgument;
     try self.emitExprToA(function_name, expr);
     try self.out.writer.writeAll("    jsr consolePutHexByte\n");
@@ -229,6 +234,7 @@ pub fn emitConsoleHexExpr(self: anytype, function_name: []const u8, expr: ast.Ex
 
 pub fn emitConsoleHex16Expr(self: anytype, function_name: []const u8, expr: ast.Expr) !void {
     self.uses_hex = true;
+    self.uses_console_hex = true;
     const value = try exprAsValue(expr);
     if (valueNamesStringConstant(self, value)) return error.UnsupportedFormatArgument;
     switch (value) {
