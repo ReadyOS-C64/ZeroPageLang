@@ -1,44 +1,39 @@
-# Next Feature Plan: Typed Far Storage Views Over Struct Arrays
+# Next Feature Plan: Far View Materialize And Flush
 
 ## Recommendation
 
-The next memory-roadmap slice should build on byte-oriented far REU arenas by adding typed storage views for arrays of supported structs. The current far heap gives Zag64 named 16 MB REU regions, nullable byte allocation, opaque `FarBytes` handles, explicit C64-to-REU and REU-to-C64 copies, host simulation, and VICE proof. The next step is to make complex data usable without pretending REU is ordinary near RAM.
+The next memory-roadmap slice should build on typed far REU struct-array views by adding bulk materialize/flush helpers through named near heaps. `get`/`set` now prove structured record staging, but they still pay REU setup cost per record. The next step should copy a range or whole far view into near RAM, let ordinary code work at C64 RAM speed, then flush the changed bytes back to REU.
 
 ## Proposed Surface
 
-- Add a typed view constructor over an existing far allocation, still using Zig-shaped source:
-
 ```zig
-const far_bytes = z64.reu.heap("assets").allocBytes(@sizeOf(Enemy) * 100);
-if (far_bytes) |bytes| {
-    var enemies = z64.reu.view(Enemy, bytes, 100);
-    const e = enemies.get(0);
-    enemies.set(0, e);
+if (z64.reu.heap("assets").allocBytes(@sizeOf(Enemy) * 100)) |bytes| {
+    var far_enemies = z64.reu.view(Enemy, bytes, 100);
+    if (far_enemies.materialize("main")) |local| {
+        updateEnemies(local);
+        far_enemies.flush(local);
+        z64.heap("main").reset();
+    }
 }
 ```
 
-- Support only fixed-layout structs already supported by Zag64 storage:
-  - scalar fields,
-  - enum fields,
-  - word fields,
-  - nested supported structs,
-  - fixed scalar/enum arrays if layout code can reuse existing flattened field rules.
-- Keep `get(index)` and `set(index, value)` explicit. They may use a small compiler/runtime staging buffer and raw REU transfers.
-- Keep indexes byte/word scalar expressions. Literal out-of-range indexes should fail; runtime indexes are unchecked unless a cheap checked mode falls out naturally.
-- Keep hot-loop guidance visible: `get`/`set` are convenient but transfer-backed, and bulk materialize/flush will be the preferred fast path later.
+- `materialize("heap")` requires a configured near heap name and returns a nullable near storage view or pointer-like handle over `count * @sizeOf(T)` bytes.
+- `flush(local)` copies the materialized byte range back to the original far address.
+- Start with whole-view materialize/flush. Range materialization can follow if the full copy shape is stable.
+- The local view should expose the same `.len`, `get`, and `set` surface where feasible, but backed by direct near RAM rather than REU transfers.
+- Keep allocation explicit and nullable; no hidden heap use.
 
 ## Tests To Add
 
-- Unit tests for typed view parsing/lowering, struct layout byte offsets, generated REU transfer lengths, staging-buffer ownership, and no helper emission when unused.
-- Backend tests for `get` and `set` on byte, bool, enum, word, nested struct, and fixed-array fields.
-- Host-emulated fixtures for arrays of structs in REU: write several records with `set`, read them back with `get`, mutate one field, and assert copied-back bytes through `test6502`.
-- Compile-fail fixtures for unsupported view types, near pointer conversion, direct far indexing, array/union/string payloads if not supported, wrong record type in `set`, unknown view functions, and stack-function use.
-- E2E and VICE demo coverage with an REU-backed enemy table or palette table, visible proof text, and border color.
-- Section-marker and map checks for runtime-owned staging buffers and helper code.
+- Unit/backend tests for parsing/lowering `materialize` and `flush`, helper emission on demand, near heap selection, byte counts, and runtime-owned helper/staging markers.
+- Host-emulated fixtures proving materialize, near mutation, flush, reset/reuse, OOM returning `null`, and behavior with records above `$00ffff`.
+- Compile-fail fixtures for unknown/nonliteral near heap names, missing near heap config, insufficient literal near heap capacity where provable, stack-function use, wrong local view passed to `flush`, and direct pointer/far-handle mixing.
+- E2E and VICE demo `38` with a far enemy table materialized into a near heap, modified, flushed, read back, visible proof text, and border color.
+- Section-marker and map checks for any new runtime-owned materialize/flush helpers.
 
 ## Boundaries
 
 - Do not add `.z64mod`, relocation, module registries, KERNAL file loading, disk-to-REU loading, or dynamic module execution yet.
 - Do not add full `FarPtr(T)` arithmetic or make far memory decay into `*T`/`[]T`.
-- Do not add bulk `materialize`/`flush` until single-record typed views are proven.
 - Keep byte-oriented `FarBytes` APIs available for low-level transfers and tests.
+- Keep fixed-block/freelist near heap integration out of the first materialize slice unless arena behavior makes it trivial.

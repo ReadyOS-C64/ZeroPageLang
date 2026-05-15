@@ -100,6 +100,11 @@ const ArrayFieldRef = struct {
     }
 };
 
+const ReuViewCall = struct {
+    name: []const u8,
+    view: ast.FarViewType,
+};
+
 const PointerStructPath = struct {
     pointer_label: []const u8,
     pointer_label_owned: bool = false,
@@ -152,6 +157,7 @@ const Emitter = struct {
     uses_reu_swap: bool = false,
     uses_reu_compare: bool = false,
     uses_reu_fill: bool = false,
+    uses_reu_view_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -235,7 +241,8 @@ const Emitter = struct {
     fn usesReuRuntime(self: *Emitter) bool {
         return self.uses_reu_present or
             self.usesReuTransferRuntime() or
-            self.usesReuHeapRuntime();
+            self.usesReuHeapRuntime() or
+            self.uses_reu_view_runtime;
     }
 
     pub fn usesReuTransferRuntime(self: *Emitter) bool {
@@ -610,7 +617,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
     }
@@ -1049,7 +1056,7 @@ const Emitter = struct {
     fn validateSoftwareStackBridgeType(self: *Emitter, ty: ast.Type) !void {
         return switch (ty) {
             .void, .u8, .i8, .bool, .u16, .i16, .usize, .pointer => {},
-            .far_bytes => error.UnsupportedStackFrameAggregate,
+            .far_bytes, .far_view => error.UnsupportedStackFrameAggregate,
             .custom => {
                 if (self.isStructType(ty)) return error.UnsupportedStackFrameAggregate;
                 if (self.isUnionType(ty)) return error.UnsupportedStackFrameUnion;
@@ -1300,6 +1307,24 @@ const Emitter = struct {
         const ty = try self.localDeclType(function_name, decl);
         switch (ty) {
             .array => |array_ty| try self.emitArrayVarDecl(function_name, decl, array_ty),
+            .far_view => {
+                const view = switch (decl.init) {
+                    .reu_view => |view| view,
+                    .value => |value| switch (value) {
+                        .ident => |ident| {
+                            const source = try self.expectBinding(function_name, ident);
+                            if (!typesEqual(source.ty, ty)) return error.UnsupportedPointerType;
+                            const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, decl.name });
+                            defer self.allocator.free(dest_label);
+                            try self.emitFarHandleExprToSlot(function_name, decl.init, dest_label);
+                            return;
+                        },
+                        else => return error.UnsupportedPointerType,
+                    },
+                    else => return error.UnsupportedPointerType,
+                };
+                try self.emitReuViewToSlot(function_name, view, decl.name);
+            },
             .custom => |custom| {
                 if (self.program.findStruct(custom) != null) {
                     try self.emitStructExprToStorage(function_name, decl.name, custom, decl.init);
@@ -1528,6 +1553,34 @@ const Emitter = struct {
         try self.emitExprToAX(function_name, alloc.len.*);
         try self.out.writer.writeAll("    sta zag64_reu_heap_len\n    stx zag64_reu_heap_len+1\n");
         try self.out.writer.print("    jsr zag64_reu_heap_{s}_alloc_bytes\n", .{alloc.name});
+    }
+
+    fn emitReuViewToSlot(self: *Emitter, function_name: []const u8, view: ast.ReuView, dest_name: []const u8) !void {
+        const view_ty = try self.validateReuView(function_name, view);
+        const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, dest_name });
+        defer self.allocator.free(dest_label);
+        _ = view_ty;
+        try self.emitFarHandleExprToSlot(function_name, view.far.*, dest_label);
+    }
+
+    fn emitFarHandleExprToSlot(self: *Emitter, function_name: []const u8, expr: ast.Expr, dest_label: []const u8) !void {
+        const ty = try self.exprType(function_name, expr);
+        if (ty != .far_bytes and ty != .far_view) return error.UnsupportedPointerType;
+        switch (expr) {
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const binding = try self.expectBinding(function_name, ident);
+                    if (!typesEqual(binding.ty, ty)) return error.UnsupportedPointerType;
+                    for (0..5) |offset| {
+                        try self.out.writer.print("    lda {s}_{s}+{d}\n    sta {s}+{d}\n", .{ function_name, ident, offset, dest_label, offset });
+                    }
+                    return;
+                },
+                else => {},
+            },
+            else => {},
+        }
+        return error.UnsupportedPointerType;
     }
 
     fn emitHeapReset(self: *Emitter, name: []const u8) !void {
@@ -1849,6 +1902,7 @@ const Emitter = struct {
         return switch (ty) {
             .void => 0,
             .u16, .i16, .usize, .pointer => 2,
+            .far_bytes, .far_view => 5,
             .array => |array_ty| try self.arrayStorageBytesForOffset(array_ty),
             .optional => |optional| if (optional.child == .pointer)
                 2
@@ -2068,6 +2122,7 @@ const Emitter = struct {
             .array_field_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .reu_compare => |transfer| try self.findBindingInReuTransfer(function_name, transfer, name),
             .reu_heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
+            .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -2293,6 +2348,55 @@ const Emitter = struct {
         return child_ty;
     }
 
+    fn validateReuView(self: *Emitter, function_name: []const u8, view: ast.ReuView) !ast.Type {
+        const far_ty = try self.exprType(function_name, view.far.*);
+        if (far_ty != .far_bytes) return error.UnsupportedPointerType;
+        _ = try self.validateFarViewStruct(view.type_name, view.count);
+        return .{ .far_view = .{ .type_name = view.type_name, .count = view.count } };
+    }
+
+    fn validateFarViewStruct(self: *Emitter, type_name: []const u8, count: u16) !u16 {
+        if (count == 0 or count > 255) return error.UnsupportedArraySize;
+        const size = try self.validateFarViewStructFields(type_name);
+        if (size == 0 or size > 255) return error.UnsupportedStruct;
+        const total = @as(u32, size) * @as(u32, count);
+        if (total > 0xffff) return error.Overflow;
+        return size;
+    }
+
+    fn validateFarViewStructFields(self: *Emitter, type_name: []const u8) anyerror!u16 {
+        const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+        var total: u16 = 0;
+        for (decl.fields) |field| {
+            total += try self.validateFarViewFieldType(field.ty);
+        }
+        return total;
+    }
+
+    fn validateFarViewFieldType(self: *Emitter, ty: ast.Type) anyerror!u16 {
+        return switch (ty) {
+            .bool, .u8, .i8 => 1,
+            .u16, .i16, .usize => 2,
+            .custom => |custom| if (self.program.findEnum(custom) != null)
+                1
+            else if (self.program.findStruct(custom) != null)
+                try self.validateFarViewStructFields(custom)
+            else
+                error.UnsupportedStruct,
+            .array => |array_ty| blk: {
+                const elem_size: u16 = switch (array_ty.elem) {
+                    .scalar => |scalar| switch (scalar) {
+                        .u16, .i16, .usize => 2,
+                        else => 1,
+                    },
+                    .custom => |custom| if (self.program.findEnum(custom) != null) 1 else return error.UnsupportedArrayType,
+                };
+                break :blk std.math.cast(u16, @as(u32, elem_size) * @as(u32, array_ty.len)) orelse error.Overflow;
+            },
+            else => error.UnsupportedStruct,
+        };
+    }
+
     fn validateAsTargetType(self: *Emitter, ty: ast.Type) !void {
         switch (ty) {
             .bool, .u8, .i8, .u16, .i16, .usize => {},
@@ -2373,6 +2477,7 @@ const Emitter = struct {
 
     fn maybeManyPointerIndexChildType(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr) !?ast.Type {
         if (try self.findBinding(function_name, name)) |binding| {
+            if (binding.ty == .far_view) return error.UnsupportedPointerType;
             if (binding.ty == .pointer) {
                 if (!binding.ty.pointer.is_many) return error.UnsupportedPointerTarget;
                 const child_ty = try self.validatePointerChildType(binding.ty.pointer.child);
@@ -2655,6 +2760,11 @@ const Emitter = struct {
                 else => return error.UnsupportedStruct,
             },
             .call => |call| {
+                if (try self.reuViewCall(source_function, call, "get")) |view_call| {
+                    if (!std.mem.eql(u8, view_call.view.type_name, type_name)) return error.UnsupportedStruct;
+                    try self.emitReuViewGetToStorage(dest_function, dest_prefix, source_function, view_call, call);
+                    return;
+                }
                 const callee = try self.functionForCall(call);
                 if (!typesEqual(callee.return_type, .{ .custom = type_name })) return error.UnsupportedStruct;
                 try self.emitCall(source_function, call);
@@ -2666,6 +2776,100 @@ const Emitter = struct {
 
     pub fn emitCopyStructStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, source_prefix: []const u8, type_name: []const u8) !void {
         try storage.emitCopyStructStorage(self, dest_function, dest_prefix, source_function, source_prefix, type_name);
+    }
+
+    fn emitReuViewGetToStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, view_call: ReuViewCall, call: ast.CallExpr) !void {
+        if (call.args.len != 1) return error.ArgumentCountMismatch;
+        const record_size = try self.validateFarViewStruct(view_call.view.type_name, view_call.view.count);
+        try self.validateReuViewIndexLiteral(view_call.view, call.args[0]);
+        try self.emitReuViewAddressSetup(source_function, view_call.name, view_call.view, call.args[0], record_size);
+        self.uses_reu_copy_reu_to_c64 = true;
+        try self.emitReuViewRecordTransfer(record_size, false);
+        const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_prefix });
+        defer self.allocator.free(dest_label);
+        try storage.emitCopyRangeInline(self, dest_label, "zag64_reu_view_record", record_size);
+    }
+
+    fn emitReuViewSet(self: *Emitter, function_name: []const u8, view_call: ReuViewCall, call: ast.CallExpr) !void {
+        if (call.args.len != 2) return error.ArgumentCountMismatch;
+        const record_size = try self.validateFarViewStruct(view_call.view.type_name, view_call.view.count);
+        try self.validateReuViewIndexLiteral(view_call.view, call.args[0]);
+        _ = try self.exprTypeAllowContext(function_name, call.args[1], .{ .custom = view_call.view.type_name });
+        try self.emitStructExprToLabel(function_name, "zag64_reu_view_record", view_call.view.type_name, call.args[1]);
+        try self.emitReuViewAddressSetup(function_name, view_call.name, view_call.view, call.args[0], record_size);
+        self.uses_reu_copy_c64_to_reu = true;
+        try self.emitReuViewRecordTransfer(record_size, true);
+    }
+
+    fn emitStructExprToLabel(self: *Emitter, function_name: []const u8, label: []const u8, type_name: []const u8, expr: ast.Expr) !void {
+        switch (expr) {
+            .struct_literal => |literal| {
+                if (!std.mem.eql(u8, literal.type_name, type_name)) return error.UnsupportedStruct;
+                try self.emitStructLiteralToArrayElement(function_name, label, type_name, literal.fields, 0);
+            },
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    const binding = try self.expectBinding(function_name, ident);
+                    if (!typesEqual(binding.ty, .{ .custom = type_name })) return error.UnsupportedStruct;
+                    const source_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, ident });
+                    defer self.allocator.free(source_label);
+                    try storage.emitCopyRangeInline(self, label, source_label, try self.structStorageBytesForOffset(type_name));
+                },
+                else => return error.UnsupportedStruct,
+            },
+            else => return error.UnsupportedStruct,
+        }
+    }
+
+    fn validateReuViewIndexLiteral(self: *Emitter, view: ast.FarViewType, index: ast.Expr) !void {
+        _ = self;
+        if (exprIntLiteral(index)) |literal| {
+            if (literal >= view.count) return error.UnsupportedArrayIndex;
+        }
+    }
+
+    fn emitReuViewAddressSetup(self: *Emitter, function_name: []const u8, view_name: []const u8, view: ast.FarViewType, index: ast.Expr, record_size: u16) !void {
+        self.uses_reu_view_runtime = true;
+        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, view_name });
+        defer self.allocator.free(label);
+        if (exprIntLiteral(index)) |literal| {
+            const offset = literal * record_size;
+            try self.emitReuViewAddressFromOffsetLabel(label, offset);
+            return;
+        }
+        if (record_size == 1) {
+            try self.emitExprToAX(function_name, index);
+        } else if (record_size == 2) {
+            try self.emitExprToAX(function_name, index);
+            try self.out.writer.writeAll("    asl\n    sta zag64_reu_view_offset\n    txa\n    rol\n    tax\n    lda zag64_reu_view_offset\n");
+        } else {
+            self.uses_multiply = true;
+            try self.emitExprToAX(function_name, index);
+            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(record_size))});
+            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+        }
+        try self.out.writer.writeAll("    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n");
+        _ = view;
+        try self.out.writer.print(
+            "    clc\n    lda {s}\n    adc zag64_reu_view_offset\n    sta zag64_reu_addr\n    lda {s}+1\n    adc zag64_reu_view_offset+1\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zag64_reu_addr+2\n",
+            .{ label, label, label },
+        );
+    }
+
+    fn emitReuViewAddressFromOffsetLabel(self: *Emitter, label: []const u8, offset: u32) !void {
+        try self.out.writer.print(
+            "    clc\n    lda {s}\n    adc #${x:0>2}\n    sta zag64_reu_addr\n    lda {s}+1\n    adc #${x:0>2}\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #${x:0>2}\n    sta zag64_reu_addr+2\n",
+            .{ label, @as(u8, @truncate(offset)), label, @as(u8, @truncate(offset >> 8)), label, @as(u8, @truncate(offset >> 16)) },
+        );
+    }
+
+    fn emitReuViewRecordTransfer(self: *Emitter, record_size: u16, to_reu: bool) !void {
+        try self.out.writer.print(
+            "    lda #<zag64_reu_view_record\n    sta zag64_reu_c64_addr\n    lda #>zag64_reu_view_record\n    sta zag64_reu_c64_addr+1\n    lda #{d}\n    sta zag64_reu_len\n    lda #0\n    sta zag64_reu_len+1\n",
+            .{@as(u8, @truncate(record_size))},
+        );
+        try self.out.writer.writeAll(if (to_reu) "    jsr zag64_reu_copy_c64_to_reu\n" else "    jsr zag64_reu_copy_reu_to_c64\n");
     }
 
     pub fn emitCopyArrayStorage(self: *Emitter, dest_function: []const u8, dest_name: []const u8, source_function: []const u8, source_name: []const u8, byte_count: u16) !void {
@@ -3412,6 +3616,11 @@ const Emitter = struct {
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
             } },
+            .reu_view => |view| .{ .reu_view = .{
+                .type_name = view.type_name,
+                .far = try self.cloneExprPtr(view.far.*),
+                .count = view.count,
+            } },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -3529,6 +3738,7 @@ const Emitter = struct {
             .reu_present => try self.emitReuPresent(),
             .reu_compare => |transfer| try self.emitReuCompare(function_name, transfer),
             .reu_heap_alloc => return error.UnsupportedOptional,
+            .reu_view => return error.UnsupportedPointerType,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -4574,6 +4784,7 @@ const Emitter = struct {
                 try w.writeAll("    ldx #0\n");
             },
             .reu_heap_alloc => return error.UnsupportedOptional,
+            .reu_view => return error.UnsupportedPointerType,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -4810,6 +5021,10 @@ const Emitter = struct {
 
     fn emitCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr) anyerror!void {
         const w = &self.out.writer;
+        if (try self.reuViewCall(function_name, call, "set")) |view_call| {
+            try self.emitReuViewSet(function_name, view_call, call);
+            return;
+        }
         const target_label = try self.labelForTarget(call.target);
         defer self.allocator.free(target_label);
 
@@ -4920,6 +5135,7 @@ const Emitter = struct {
             .ident => |ident| {
                 const binding = try self.expectBinding(function_name, ident);
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
+                if (binding.ty == .far_view) return error.UnsupportedPointerType;
                 try w.print("    lda {s}_{s}\n", .{ function_name, ident });
             },
             .field => |field| {
@@ -4943,6 +5159,7 @@ const Emitter = struct {
             .ident => |ident| {
                 const binding = try self.expectBinding(function_name, ident);
                 if (isArrayType(binding.ty)) return error.UnsupportedArrayByValue;
+                if (binding.ty == .far_view) return error.UnsupportedPointerType;
                 if (isWideValueType(binding.ty)) {
                     try w.print("    ldx {s}_{s}+1\n    lda {s}_{s}\n", .{ function_name, ident, function_name, ident });
                 } else {
@@ -4969,6 +5186,15 @@ const Emitter = struct {
             if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
         }
         if (std.mem.eql(u8, field.field, "len")) {
+            if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+                error.UnknownVariable => null,
+                else => return err,
+            }) |binding| {
+                if (binding.ty == .far_view) {
+                    try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(binding.ty.far_view.count))});
+                    return;
+                }
+            }
             if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
                 defer path.deinit(self.allocator);
                 try self.out.writer.print("    lda #{d}\n", .{path.ty.len});
@@ -5003,6 +5229,15 @@ const Emitter = struct {
             if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
         }
         if (std.mem.eql(u8, field.field, "len")) {
+            if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+                error.UnknownVariable => null,
+                else => return err,
+            }) |binding| {
+                if (binding.ty == .far_view) {
+                    try self.out.writer.print("    ldx #0\n    lda #{d}\n", .{@as(u8, @truncate(binding.ty.far_view.count))});
+                    return;
+                }
+            }
             if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
                 defer path.deinit(self.allocator);
                 try self.out.writer.print("    ldx #0\n    lda #{d}\n", .{path.ty.len});
@@ -5088,7 +5323,7 @@ const Emitter = struct {
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
-            .reu_heap_alloc, .heap_alloc => true,
+            .reu_heap_alloc, .reu_view, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
@@ -5303,6 +5538,7 @@ const Emitter = struct {
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare => .bool,
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
+            .reu_view => |view| try self.validateReuView(function_name, view),
             .heap_alloc => .{ .optional = .{ .child = .{ .pointer = .{ .child = .{ .scalar = .u8 }, .is_many = true, .is_volatile = false } } } },
             .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
@@ -5325,7 +5561,10 @@ const Emitter = struct {
             .if_expr => |if_expr| try self.ifExprType(function_name, if_expr),
             .switch_expr => |switch_expr| try self.switchExprType(function_name, switch_expr),
             .block_expr => |block_expr| try self.blockExprType(function_name, block_expr),
-            .call => |call| (try self.functionForCall(call)).return_type,
+            .call => |call| blk: {
+                if (try self.reuViewCall(function_name, call, "get")) |view_call| break :blk .{ .custom = view_call.view.type_name };
+                break :blk (try self.functionForCall(call)).return_type;
+            },
             .array_literal => |literal| blk: {
                 if (literal.ty) |ty| break :blk .{ .array = ty };
                 break :blk error.UnsupportedArrayLiteral;
@@ -5695,6 +5934,10 @@ const Emitter = struct {
             .i16 => b == .i16,
             .usize => b == .usize,
             .far_bytes => b == .far_bytes,
+            .far_view => |a_view| switch (b) {
+                .far_view => |b_view| a_view.count == b_view.count and std.mem.eql(u8, a_view.type_name, b_view.type_name),
+                else => false,
+            },
             .array => |a_array| switch (b) {
                 .array => |b_array| arrayTypesEqual(a_array, b_array),
                 else => false,
@@ -5745,6 +5988,7 @@ const Emitter = struct {
                 };
                 if (maybe_binding) |binding| {
                     if (binding.ty == .pointer and std.mem.eql(u8, field.field, "len")) return error.UnsupportedPointerTarget;
+                    if (binding.ty == .far_view and std.mem.eql(u8, field.field, "len")) break :blk ast.Type.usize;
                     if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
                     if (self.isStructType(binding.ty)) {
                         if (try self.resolveStructPathType(binding.ty.custom, field.field)) |ty| break :blk ty;
@@ -5783,6 +6027,21 @@ const Emitter = struct {
         const target_label = try self.labelForTarget(call.target);
         defer self.allocator.free(target_label);
         return self.findFunction(target_label) orelse error.UnknownFunction;
+    }
+
+    fn reuViewCall(self: *Emitter, function_name: []const u8, call: ast.CallExpr, expected_member: []const u8) !?ReuViewCall {
+        const dot = std.mem.indexOfScalar(u8, call.target, '.') orelse return null;
+        const view_name = call.target[0..dot];
+        const member = call.target[dot + 1 ..];
+        if (!std.mem.eql(u8, member, expected_member)) return null;
+        const binding = self.findBinding(function_name, view_name) catch |err| switch (err) {
+            error.UnknownVariable => return null,
+            else => return err,
+        };
+        const found = binding orelse return null;
+        if (found.ty != .far_view) return null;
+        _ = try self.validateFarViewStruct(found.ty.far_view.type_name, found.ty.far_view.count);
+        return .{ .name = view_name, .view = found.ty.far_view };
     }
 
     fn emitCmp(self: *Emitter, function_name: []const u8, value: ast.Value) !void {

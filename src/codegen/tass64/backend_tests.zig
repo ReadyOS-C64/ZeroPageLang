@@ -1511,6 +1511,77 @@ test "far REU arena heap metadata and helpers are emitted on demand" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$00\n    sta zag64_reu_addr\n    lda #$00\n    sta zag64_reu_addr+1\n    lda #$01\n    sta zag64_reu_addr+2") == null);
 }
 
+test "far REU struct views lower to staged get and set transfers" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const Enemy = struct {
+        \\    hp: u8,
+        \\    score: u16,
+        \\};
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const maybe_far = z64.reu.heap("assets").allocBytes(@sizeOf(Enemy) * 2);
+        \\    if (maybe_far) |far| {
+        \\        var enemies = z64.reu.view(Enemy, far, 2);
+        \\        enemies.set(0, Enemy{ .hp = 1, .score = 0x0203 });
+        \\        var idx: u8 = 1;
+        \\        const loaded = enemies.get(idx);
+        \\        _ = loaded;
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_reu_heap_assets_alloc_bytes",
+        "main_enemies:",
+        "; zag64_section_begin owner=runtime kind=code lifetime=static address=near",
+        "zag64_reu_copy_c64_to_reu:",
+        "zag64_reu_copy_reu_to_c64:",
+        "; zag64_section_begin owner=runtime kind=data lifetime=static address=near",
+        "zag64_reu_view_offset:",
+        "zag64_reu_view_record:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_view_record") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_view_offset") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_mul16") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_reu_copy_c64_to_reu") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_reu_copy_reu_to_c64") != null);
+}
+
+test "far REU struct view metadata-only programs keep assembly identical" {
+    const no_options = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {}
+    );
+    defer no_options.deinit(std.testing.allocator);
+    const with_reu_heap = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer with_reu_heap.deinit(std.testing.allocator);
+
+    const no_options_asm = try emitProgram(std.testing.allocator, no_options.program);
+    defer std.testing.allocator.free(no_options_asm);
+    const with_reu_heap_asm = try emitProgram(std.testing.allocator, with_reu_heap.program);
+    defer std.testing.allocator.free(with_reu_heap_asm);
+
+    try std.testing.expectEqualStrings(no_options_asm, with_reu_heap_asm);
+}
+
 test "near arena heap metadata-only programs keep assembly identical" {
     const no_options = try parser.parseSource(std.testing.allocator,
         \\export fn main() void {}

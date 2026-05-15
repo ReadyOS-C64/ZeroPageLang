@@ -174,10 +174,16 @@ pub const Type = union(enum) {
     i16,
     usize,
     far_bytes,
+    far_view: FarViewType,
     array: ArrayType,
     pointer: PointerType,
     optional: OptionalType,
     custom: []const u8,
+};
+
+pub const FarViewType = struct {
+    type_name: []const u8,
+    count: u16,
 };
 
 pub const OptionalType = struct {
@@ -643,6 +649,7 @@ pub const Expr = union(enum) {
     reu_present,
     reu_compare: ReuTransfer,
     reu_heap_alloc: ReuHeapAlloc,
+    reu_view: ReuView,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -783,6 +790,12 @@ pub const HeapAlloc = struct {
 pub const ReuHeapAlloc = struct {
     name: []const u8,
     len: *Expr,
+};
+
+pub const ReuView = struct {
+    type_name: []const u8,
+    far: *Expr,
+    count: u16,
 };
 
 pub const ReuFarCopy = struct {
@@ -988,6 +1001,10 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
         .reu_heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);
+        },
+        .reu_view => |view| {
+            freeExpr(allocator, view.far.*);
+            allocator.destroy(view.far);
         },
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);

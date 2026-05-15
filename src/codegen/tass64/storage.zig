@@ -95,6 +95,10 @@ fn typesEqual(a: ast.Type, b: ast.Type) bool {
         .i16 => b == .i16,
         .usize => b == .usize,
         .far_bytes => b == .far_bytes,
+        .far_view => |a_view| switch (b) {
+            .far_view => |b_view| a_view.count == b_view.count and std.mem.eql(u8, a_view.type_name, b_view.type_name),
+            else => false,
+        },
         .array => |a_array| switch (b) {
             .array => |b_array| arrayTypesEqual(a_array, b_array),
             else => false,
@@ -229,6 +233,12 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
+    if (self.uses_reu_view_runtime) {
+        try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+        try self.out.writer.writeAll("zag64_reu_view_offset:\n    .word 0\nzag64_reu_view_record:\n");
+        try emitZeroBytes(self, 255);
+        try sections.emitEnd(&self.out.writer, .runtime, .data);
+    }
     if (self.usesReuHeapAllocRuntime() or self.usesReuHeapResetRuntime()) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
         for (self.program.zag64_options.reu.heaps) |heap| {
@@ -593,6 +603,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
         .reu_compare => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
         .reu_heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
+        .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
@@ -693,7 +704,7 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
             _ = try self.validatePointerType(ptr);
             try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
         },
-        .far_bytes => try self.out.writer.print("{s}_{s}:\n    .byte 0,0,0,0,0\n", .{ function_name, name }),
+        .far_bytes, .far_view => try self.out.writer.print("{s}_{s}:\n    .byte 0,0,0,0,0\n", .{ function_name, name }),
         .optional => |optional| {
             _ = try self.validateOptionalType(optional);
             try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });

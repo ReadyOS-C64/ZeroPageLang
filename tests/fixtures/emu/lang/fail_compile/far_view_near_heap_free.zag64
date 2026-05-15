@@ -1,0 +1,23 @@
+// zag64-emu-error: unsupported pointer type
+const z64 = @import("z64");
+
+const Enemy = struct { hp: u8 };
+
+pub const zag64_options = .{
+    .heaps = .{
+        .sprites = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .fixed, .block = 16 },
+    },
+    .reu = .{
+        .heaps = .{
+            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        },
+    },
+};
+
+export fn main() void {
+    const maybe_far = z64.reu.heap("assets").allocBytes(2);
+    if (maybe_far) |far| {
+        const enemies = z64.reu.view(Enemy, far, 2);
+        z64.heap("sprites").free(enemies);
+    }
+}

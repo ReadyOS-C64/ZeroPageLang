@@ -410,3 +410,9 @@ The first far REU heap slice should not make REU memory feel like near RAM. `Far
 There is still no public `u24` or user-namable far-handle type in Zag64. Internally, the compiler can carry a far allocation as a plain storage record: `reu_addr_lo`, `reu_addr_mid`, `reu_addr_hi`, `len_lo`, and `len_hi`. Existing optional machinery is enough for this as long as `?FarBytes` is treated as presence byte plus that non-pointer payload, rather than trying to pretend the handle is a near pointer or a Zig integer type.
 
 Keep the byte arena deliberately boring. Nullable `allocBytes`, explicit transfer helpers, on-demand runtime-owned cursor state, and 16 MB host/VICE coverage establish the memory tier without promising typed far pointers, slices, or direct field access too early. The next typed storage-view slice can add `get`/`set` on top of this handle discipline instead of weakening it.
+
+## Typed Far Views Are Structured Transfers, Not Far Pointers
+
+The first typed REU view layer should make arrays of structs convenient without weakening the far-handle boundary. `z64.reu.view(Enemy, far, count)` is a compiler-known opaque view over a `FarBytes` allocation: it carries the same internal five-byte payload plus compile-time element type/count metadata, but source still cannot name it as `FarPtr`, index it as `view[i]`, dereference it, cast it, or pass it to near APIs.
+
+`get` and `set` are explicit record transfers. They compute a far address, stage exactly one flattened struct record through runtime-owned C64 storage, and reuse the raw REU copy helpers. That keeps the cost visible and sets up the next bulk `materialize`/`flush` slice, where hot loops can work in near RAM and copy back in larger REU-friendly chunks.

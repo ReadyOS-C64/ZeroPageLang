@@ -3134,7 +3134,7 @@ const Parser = struct {
             .void => 0,
             .bool, .u8, .i8 => 1,
             .u16, .i16, .usize, .pointer => 2,
-            .far_bytes => 5,
+            .far_bytes, .far_view => 5,
             .optional => |optional| if (optional.child == .pointer) 2 else 1 + try self.optionalPayloadBytes(optional.child),
             .array => |array_ty| blk: {
                 const bytes = @as(u32, array_ty.len) * try self.arrayElemStorageBytes(array_ty.elem);
@@ -3378,7 +3378,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "reu") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "present") or self.peekAheadText(4, "compare") or self.peekAheadText(4, "heap")) and
+            (self.peekAheadText(4, "present") or self.peekAheadText(4, "compare") or self.peekAheadText(4, "heap") or self.peekAheadText(4, "view")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3402,7 +3402,24 @@ const Parser = struct {
         }
         if (std.mem.eql(u8, member, "compare")) return .{ .reu_compare = try self.parseReuCompareArgs() };
         if (std.mem.eql(u8, member, "heap")) return try self.parseZ64ReuHeapExpr();
+        if (std.mem.eql(u8, member, "view")) return try self.parseZ64ReuViewExpr();
         return error.UnsupportedBuiltin;
+    }
+
+    fn parseZ64ReuViewExpr(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.l_paren);
+        const type_name = try self.expectIdent();
+        try self.expect(.comma);
+        const far = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, far);
+        try self.expect(.comma);
+        const count = try self.parseU16();
+        if (count == 0 or count > 255) return error.UnsupportedArraySize;
+        try self.expect(.r_paren);
+
+        const far_node = try self.allocator.create(ast.Expr);
+        far_node.* = far;
+        return .{ .reu_view = .{ .type_name = type_name, .far = far_node, .count = count } };
     }
 
     fn parseZ64ReuHeapExpr(self: *Parser) ParseError!ast.Expr {

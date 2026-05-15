@@ -37,6 +37,7 @@ SOURCES=(
   "examples/small/34_near_heap_arena.zag64"
   "examples/small/35_fixed_heap_blocks.zag64"
   "examples/small/36_far_reu_arena.zag64"
+  "examples/small/37_far_reu_struct_view.zag64"
 )
 
 check_contains() {
@@ -158,5 +159,14 @@ check_contains "$OUT_DIR/36_far_reu_arena.asm" "zag64_reu_copy_c64_to_reu:"
 check_contains "$OUT_DIR/36_far_reu_arena.asm" "zag64_reu_copy_reu_to_c64:"
 check_contains "$OUT_DIR/36_far_reu_arena.cli.prg.z64map.json" '"owner": "runtime"'
 check_contains "$OUT_DIR/36_far_reu_arena.cli.prg.z64map.json" '"kind": "data"'
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "; zag64_section_begin owner=runtime kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "zag64_reu_heap_assets_alloc_bytes:"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "zag64_reu_view_offset:"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "zag64_reu_view_record:"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "zag64_reu_copy_c64_to_reu:"
+check_contains "$OUT_DIR/37_far_reu_struct_view.asm" "zag64_reu_copy_reu_to_c64:"
+check_contains "$OUT_DIR/37_far_reu_struct_view.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/37_far_reu_struct_view.cli.prg.z64map.json" '"kind": "data"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

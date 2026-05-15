@@ -278,7 +278,7 @@ const Planner = struct {
                 try self.scanExpr(transfer.c64_addr.*);
                 try self.scanExpr(transfer.len.*);
             },
-            .reu_heap_alloc, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_alloc, .reu_view, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .if_expr => |if_expr| {
                 try self.scanExpr(if_expr.condition.*);
                 if (if_expr.payload_name) |name| try self.addOptionalPayloadSlot(name, if_expr.condition.*);
@@ -380,7 +380,7 @@ const Planner = struct {
             .as_cast => |as_cast| as_cast.ty,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare => .bool,
-            .reu_heap_alloc, .heap_alloc => error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_alloc, .reu_view, .heap_alloc => error.UnsupportedStackFrameRuntimeCall,
             .if_expr => |if_expr| try self.inferExprType(if_expr.then_expr.*),
             .switch_expr => |switch_expr| if (switch_expr.prongs.len == 0) error.UnsupportedStackFrameType else try self.inferExprType(switch_expr.prongs[0].value),
             .block_expr => error.UnsupportedStackFrameType,
@@ -436,7 +436,7 @@ fn stackSlotSize(program: ast.Program, ty: ast.Type) !u16 {
         .void => 0,
         .bool, .u8, .i8 => 1,
         .u16, .i16, .usize, .pointer => 2,
-        .far_bytes => error.UnsupportedStackFrameAggregate,
+        .far_bytes, .far_view => error.UnsupportedStackFrameAggregate,
         .optional => error.UnsupportedStackFrameOptional,
         .array => error.UnsupportedStackFrameAggregate,
         .custom => |name| {
@@ -515,7 +515,7 @@ pub fn exprContainsCall(expr: ast.Expr) bool {
             break :blk false;
         },
         .reu_compare => |transfer| exprContainsCall(transfer.c64_addr.*) or exprContainsCall(transfer.len.*),
-        .reu_heap_alloc, .heap_alloc => true,
+        .reu_heap_alloc, .reu_view, .heap_alloc => true,
         else => false,
     };
 }

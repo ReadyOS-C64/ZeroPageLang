@@ -1,6 +1,6 @@
 # REU And Overlays
 
-Raw REU transfers and byte-oriented far arena heaps are now implemented as the first overlay-roadmap runtime layers. This is deliberately low-level: it proves the 17xx register path, host simulation, nullable far allocation, and VICE automation before Zag64 grows typed far pointers, storage views, or dynamic modules.
+Raw REU transfers, byte-oriented far arena heaps, and first typed far struct-array views are now implemented as the first overlay-roadmap runtime layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, and VICE automation before Zag64 grows bulk materialize/flush helpers or dynamic modules.
 
 Import the built-in module with:
 
@@ -21,15 +21,23 @@ z64.reu.heap("name").allocBytes(len: u16) ?FarBytes
 z64.reu.heap("name").reset() void
 z64.reu.copyFromC64(far: FarBytes, c64_addr: u16, len: u16) void
 z64.reu.copyToC64(far: FarBytes, c64_addr: u16, len: u16) void
+z64.reu.view(StructType, far: FarBytes, count: comptime_int) FarView(StructType)
+view.get(index: u8/usize) StructType
+view.set(index: u8/usize, value: StructType) void
+view.len usize
 ```
 
 For this slice, `reu_addr` must be a literal integer in `0..0x00ff_ffff`; Zag64 does not expose general `u24` variables yet. Literal `len = 0` is rejected so the hardware 64K-transfer special case can be designed intentionally later.
 
 The target runtime programs the 17xx REU registers at `$DF00-$DF0A` and starts transfers by writing the command register `$DF01`. The generated helpers cover C64-to-REU copy, REU-to-C64 copy, swap, compare, and fill. `fill` uses one runtime byte of C64 scratch as a fixed source address and asks the REU to copy that byte repeatedly into far memory.
 
-Far arena heaps are configured in main-source `zag64_options.reu.heaps` with non-overlapping 24-bit regions inside the 16 MB REU address space. Only `.kind = .arena` is implemented. `allocBytes` returns `null` for runtime zero length or OOM, and literal zero length remains a compile error. The returned `FarBytes` handle is compiler-known and opaque: source cannot name its type, dereference it, index it, cast it with pointer builtins, assign it to a near pointer, or pass it to near heap APIs. Internally the handle is a storage record containing a three-byte REU address and a two-byte allocation length; this is deliberately not exposed as public `u24` or pointer syntax.
+Far arena heaps are configured in main-source `zag64_options.reu.heaps` with non-overlapping 24-bit regions inside the 16 MB REU address space. Only `.kind = .arena` is implemented. `allocBytes` returns `null` for runtime zero length or OOM, and literal zero length remains a compile error. The returned `FarBytes` handle is compiler-known and opaque: source cannot name its type, dereference it, index it, cast it with pointer builtins, assign it to a near pointer, or pass it to near heap APIs. Internally the handle is a storage record containing `reu_addr_lo`, `reu_addr_mid`, `reu_addr_hi`, `len_lo`, and `len_hi`; this is deliberately not exposed as public `u24` or pointer syntax. `?FarBytes` uses the existing optional machinery as a presence byte plus that non-pointer payload.
 
-REU memory is not near-addressable RAM. Raw helpers and far heap copy helpers move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Typed `FarPtr(T)`, `FarSlice(T)`, storage views, and bulk materialize/flush helpers are future slices.
+Typed far views are created over an existing `FarBytes` allocation with `z64.reu.view(Enemy, far, count)`. The type argument must name a supported fixed-layout struct: scalar, enum, word, nested supported struct, and fixed scalar/enum array fields are allowed. Pointer, optional, union, string, array-of-struct, and unsupported aggregate fields are rejected. `count` must be a compile-time value from `1..255`; literal out-of-range `get`/`set` indexes are compile errors, while runtime indexes are unchecked in this slice.
+
+`FarView` values are also compiler-known and opaque. They are not user-namable types, do not decay to `*T` or `[]T`, cannot be indexed with `view[i]`, and cannot be passed to near heap APIs. A view stores the same five-byte far handle payload plus compile-time element type/count metadata. `get(index)` copies one flattened record from REU into runtime-owned C64 staging storage, then copies that record into the destination struct storage. `set(index, value)` stages the flattened struct record in C64 RAM and transfers it into REU. These are convenient record operations, not cheap scalar dereferences.
+
+REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, and typed far views move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, bulk materialize/flush helpers, and module loading are future slices.
 
 Performance model:
 
