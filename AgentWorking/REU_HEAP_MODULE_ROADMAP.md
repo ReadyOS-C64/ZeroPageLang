@@ -355,11 +355,11 @@ For near RAM, `get`/`set` can lower to direct memory access. For REU, `get`/`set
 
 Implementation slices:
 
-1. Add `u24` internal address support for REU APIs without exposing broad user-level `u24` arithmetic.
-2. Add `FarPtr(T)` and `FarSlice(T)` type metadata and compile-fail near-pointer conversion tests.
-3. Add far arena allocation with explicit REU region metadata.
-4. Add raw `copyTo`/`copyFrom` for byte slices.
-5. Add typed struct-array layout for `get`/`set`.
+1. Done: add internal 24-bit REU heap region support without exposing broad user-level `u24` arithmetic.
+2. Done: add an opaque compiler-known far byte handle and compile-fail near-pointer conversion/index/deref tests.
+3. Done: add far arena allocation with explicit `zag64_options.reu.heaps` metadata.
+4. Done: add raw `copyToC64`/`copyFromC64` for far byte handles.
+5. Next: add typed struct-array layout for `get`/`set`.
 6. Add `materialize`/`flush` through a named near heap.
 7. Add storage-view examples only after the generated code paths are proven.
 

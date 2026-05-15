@@ -1,0 +1,14 @@
+// zag64-emu-error: unsupported heap function
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .reu = .{
+        .heaps = .{
+            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0010 }, .kind = .arena },
+        },
+    },
+};
+
+export fn main() void {
+    z64.reu.heap("assets").free();
+}

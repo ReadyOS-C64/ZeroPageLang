@@ -1462,6 +1462,55 @@ test "fixed near heap metadata and helpers are emitted on demand" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_main_free_head:") == null);
 }
 
+test "far REU arena heap metadata and helpers are emitted on demand" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\            .scratch = .{ .region = .{ .addr = 0x020000, .size = 0x0100 }, .kind = .arena },
+        \\            .unused = .{ .region = .{ .addr = 0x030000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const maybe_far = z64.reu.heap("assets").allocBytes(16);
+        \\    if (maybe_far) |far| {
+        \\        z64.reu.copyFromC64(far, 0x0400, 16);
+        \\        z64.reu.copyToC64(far, 0x0500, 16);
+        \\    }
+        \\    z64.reu.heap("scratch").reset();
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 3), parsed.program.zag64_options.reu.heaps.len);
+    try std.testing.expectEqualStrings("assets", parsed.program.zag64_options.reu.heaps[0].name);
+    try std.testing.expectEqual(@as(u32, 0x010000), parsed.program.zag64_options.reu.heaps[0].addr);
+    try std.testing.expectEqual(@as(u32, 0x0100), parsed.program.zag64_options.reu.heaps[0].size);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_reu_heap_assets_alloc_bytes",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "jsr zag64_reu_heap_scratch_reset",
+        "; zag64_section_begin owner=runtime kind=code lifetime=static address=near",
+        "zag64_reu_copy_c64_to_reu:",
+        "zag64_reu_heap_assets_alloc_bytes:",
+        "zag64_reu_heap_scratch_reset:",
+        "; zag64_section_begin owner=runtime kind=data lifetime=static address=near",
+        "zag64_reu_heap_len:",
+        "zag64_reu_heap_assets_cursor:",
+        "zag64_reu_heap_scratch_cursor:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_heap_unused_alloc_bytes:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_heap_unused_cursor:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$00\n    sta zag64_reu_addr\n    lda #$00\n    sta zag64_reu_addr+1\n    lda #$01\n    sta zag64_reu_addr+2") == null);
+}
+
 test "near arena heap metadata-only programs keep assembly identical" {
     const no_options = try parser.parseSource(std.testing.allocator,
         \\export fn main() void {}
@@ -1483,6 +1532,31 @@ test "near arena heap metadata-only programs keep assembly identical" {
     defer std.testing.allocator.free(with_heap_asm);
 
     try std.testing.expectEqualStrings(no_options_asm, with_heap_asm);
+}
+
+test "far REU arena heap metadata-only programs keep assembly identical" {
+    const no_options = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {}
+    );
+    defer no_options.deinit(std.testing.allocator);
+    const with_reu_heap = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer with_reu_heap.deinit(std.testing.allocator);
+
+    const no_options_asm = try emitProgram(std.testing.allocator, no_options.program);
+    defer std.testing.allocator.free(no_options_asm);
+    const with_reu_heap_asm = try emitProgram(std.testing.allocator, with_reu_heap.program);
+    defer std.testing.allocator.free(with_reu_heap_asm);
+
+    try std.testing.expectEqualStrings(no_options_asm, with_reu_heap_asm);
 }
 
 test "near arena heap invalid metadata and names fail clearly" {
@@ -1581,4 +1655,76 @@ test "fixed near heap invalid metadata and free calls fail clearly" {
     );
     defer non_pointer_free.deinit(std.testing.allocator);
     try std.testing.expectError(error.UnsupportedPointerType, emitProgram(std.testing.allocator, non_pointer_free.program));
+}
+
+test "far REU arena heap invalid metadata and opaque handle misuse fail clearly" {
+    try std.testing.expectError(error.DuplicateZag64HeapOption, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\            .assets = .{ .region = .{ .addr = 0x020000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .fixed },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64ReuHeapRegion, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x00fffff0, .size = 0x0020 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+
+    const unknown_name = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const maybe_far = z64.reu.heap("missing").allocBytes(1);
+        \\    if (maybe_far) |far| {
+        \\        z64.reu.copyToC64(far, 0x0400, 1);
+        \\    }
+        \\}
+    );
+    defer unknown_name.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnknownHeap, emitProgram(std.testing.allocator, unknown_name.program));
+
+    const far_deref = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const maybe_far = z64.reu.heap("assets").allocBytes(1);
+        \\    if (maybe_far) |far| {
+        \\        _ = far.*;
+        \\    }
+        \\}
+    );
+    defer far_deref.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedPointerTarget, emitProgram(std.testing.allocator, far_deref.program));
 }

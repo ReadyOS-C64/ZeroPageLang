@@ -197,6 +197,7 @@ const Planner = struct {
             .test6502 => |call| try self.scanTest6502(call),
             .builtin => |builtin| try self.scanBuiltin(builtin),
             .reu => return error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| try self.scanExpr(field.value),
@@ -277,7 +278,7 @@ const Planner = struct {
                 try self.scanExpr(transfer.c64_addr.*);
                 try self.scanExpr(transfer.len.*);
             },
-            .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_alloc, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .if_expr => |if_expr| {
                 try self.scanExpr(if_expr.condition.*);
                 if (if_expr.payload_name) |name| try self.addOptionalPayloadSlot(name, if_expr.condition.*);
@@ -379,7 +380,7 @@ const Planner = struct {
             .as_cast => |as_cast| as_cast.ty,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare => .bool,
-            .heap_alloc => error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_alloc, .heap_alloc => error.UnsupportedStackFrameRuntimeCall,
             .if_expr => |if_expr| try self.inferExprType(if_expr.then_expr.*),
             .switch_expr => |switch_expr| if (switch_expr.prongs.len == 0) error.UnsupportedStackFrameType else try self.inferExprType(switch_expr.prongs[0].value),
             .block_expr => error.UnsupportedStackFrameType,
@@ -435,6 +436,7 @@ fn stackSlotSize(program: ast.Program, ty: ast.Type) !u16 {
         .void => 0,
         .bool, .u8, .i8 => 1,
         .u16, .i16, .usize, .pointer => 2,
+        .far_bytes => error.UnsupportedStackFrameAggregate,
         .optional => error.UnsupportedStackFrameOptional,
         .array => error.UnsupportedStackFrameAggregate,
         .custom => |name| {
@@ -457,6 +459,7 @@ fn optionalChildToType(child: ast.OptionalChildType) ast.Type {
         .scalar => |scalar| scalarToType(scalar),
         .custom => |name| .{ .custom = name },
         .pointer => |ptr| .{ .pointer = ptr },
+        .far_bytes => .far_bytes,
     };
 }
 
@@ -512,7 +515,7 @@ pub fn exprContainsCall(expr: ast.Expr) bool {
             break :blk false;
         },
         .reu_compare => |transfer| exprContainsCall(transfer.c64_addr.*) or exprContainsCall(transfer.len.*),
-        .heap_alloc => true,
+        .reu_heap_alloc, .heap_alloc => true,
         else => false,
     };
 }
@@ -534,7 +537,9 @@ pub fn stmtContainsCall(stmt: ast.Stmt) bool {
         .reu => |call| switch (call) {
             .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| exprContainsCall(transfer.c64_addr.*) or exprContainsCall(transfer.len.*),
             .fill => |fill| exprContainsCall(fill.value.*) or exprContainsCall(fill.len.*),
+            .copy_from_c64, .copy_to_c64 => |copy| exprContainsCall(copy.far.*) or exprContainsCall(copy.c64_addr.*) or exprContainsCall(copy.len.*),
         },
+        .reu_heap_reset => true,
         .heap_reset => true,
         .heap_free => true,
         else => false,

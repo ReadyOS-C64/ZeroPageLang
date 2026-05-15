@@ -402,3 +402,11 @@ Under the current static ABI, repeated optional payload names in one function st
 Fixed-block near heaps are useful enough to justify explicit `free`, but the first implementation keeps validation out of runtime code. A fixed free writes the old free-list head into the freed block's first two bytes and makes that block the new head. That gives LIFO reuse with tiny helpers, but wrong-heap pointers, unaligned pointers, double frees, null frees, and non-heap pointers remain documented invalid behavior.
 
 Keep tests honest about that boundary. Positive fixtures should prove allocation order, OOM, reset, and free/reallocate reuse. Negative coverage should reject bad metadata and source-level misuse such as `free` on an arena heap or `free` of a non-pointer. Runtime ownership checking can be a later debug-profile feature if the code-size tradeoff is worth it.
+
+## First Far Handles Stay Opaque And Transfer-Only
+
+The first far REU heap slice should not make REU memory feel like near RAM. `FarBytes` is useful only because it is opaque: it can be captured from `?FarBytes`, copied to or from C64 RAM, and reset through its owning heap, but it cannot be dereferenced, indexed, cast with pointer builtins, assigned to `[*]u8`, or freed through near heaps.
+
+There is still no public `u24` or user-namable far-handle type in Zag64. Internally, the compiler can carry a far allocation as a plain storage record: `reu_addr_lo`, `reu_addr_mid`, `reu_addr_hi`, `len_lo`, and `len_hi`. Existing optional machinery is enough for this as long as `?FarBytes` is treated as presence byte plus that non-pointer payload, rather than trying to pretend the handle is a near pointer or a Zig integer type.
+
+Keep the byte arena deliberately boring. Nullable `allocBytes`, explicit transfer helpers, on-demand runtime-owned cursor state, and 16 MB host/VICE coverage establish the memory tier without promising typed far pointers, slices, or direct field access too early. The next typed storage-view slice can add `get`/`set` on top of this handle discipline instead of weakening it.

@@ -1,0 +1,16 @@
+// zag64-emu-error: unsupported stack frame runtime helper
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0100 },
+    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
+    .reu = .{
+        .heaps = .{
+            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0010 }, .kind = .arena },
+        },
+    },
+};
+
+export fn main() void {
+    _ = z64.reu.heap("assets").allocBytes(1);
+}

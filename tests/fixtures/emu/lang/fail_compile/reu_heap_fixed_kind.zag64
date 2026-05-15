@@ -1,0 +1,10 @@
+// zag64-emu-error: unsupported zag64_options metadata
+pub const zag64_options = .{
+    .reu = .{
+        .heaps = .{
+            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0010 }, .kind = .fixed },
+        },
+    },
+};
+
+export fn main() void {}

@@ -48,6 +48,7 @@ const ParseError = error{
     UnsupportedZag64StackAbi,
     UnsupportedReuAddress,
     UnsupportedReuLength,
+    InvalidZag64ReuHeapRegion,
     UnsupportedHeapName,
     UnsupportedHeapFunction,
     UnsupportedHeapLength,
@@ -321,6 +322,10 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported REU transfer length",
             "Raw REU v1 rejects literal length 0; the hardware 64K special case will be added deliberately later",
         },
+        error.InvalidZag64ReuHeapRegion => .{
+            "invalid zag64_options REU heap region",
+            "REU heap metadata requires nonzero size, 24-bit address fit, 16 MB REU fit, and no far-heap overlap",
+        },
         error.UnsupportedStringConcat => .{
             "unsupported string expression: ++",
             "Zag64 string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
@@ -403,7 +408,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedZag64Options => .{
             "unsupported zag64_options metadata",
-            "Zag64 currently accepts .stack.{base,size,zp}, .abi.{default_frame,functions.<name>.frame}, and .heaps.<name>.{region,kind,block}",
+            "Zag64 currently accepts .stack.{base,size,zp}, .abi.{default_frame,functions.<name>.frame}, .heaps.<name>.{region,kind,block}, and .reu.heaps.<name>.{region,kind}",
         },
         error.UnsupportedImportedZag64Options => .{
             "unsupported imported zag64_options metadata",
@@ -641,6 +646,7 @@ const Parser = struct {
         var seen_stack = false;
         var seen_abi = false;
         var seen_heaps = false;
+        var seen_reu = false;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -656,6 +662,10 @@ const Parser = struct {
                 if (seen_heaps) return error.UnsupportedZag64Options;
                 seen_heaps = true;
                 options.heaps = try self.parseZag64HeapOptions();
+            } else if (std.mem.eql(u8, field, "reu")) {
+                if (seen_reu) return error.UnsupportedZag64Options;
+                seen_reu = true;
+                options.reu = try self.parseZag64ReuOptions();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -681,6 +691,104 @@ const Parser = struct {
         }
         try self.expect(.r_brace);
         return try heaps.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64ReuOptions(self: *Parser) ParseError!ast.ReuOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var options: ast.ReuOptions = .{};
+        errdefer options.deinit(self.allocator);
+        var seen_heaps = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "heaps")) {
+                if (seen_heaps) return error.UnsupportedZag64Options;
+                seen_heaps = true;
+                options.heaps = try self.parseZag64ReuHeapOptions();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return options;
+    }
+
+    fn parseZag64ReuHeapOptions(self: *Parser) ParseError![]ast.ReuHeapOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var heaps: std.ArrayList(ast.ReuHeapOptions) = .empty;
+        errdefer heaps.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const heap_name = try self.parseMetadataFieldName();
+            for (heaps.items) |existing| {
+                if (std.mem.eql(u8, existing.name, heap_name)) return error.DuplicateZag64HeapOption;
+            }
+            try heaps.append(self.allocator, try self.parseZag64ReuHeapOption(heap_name));
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try heaps.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64ReuHeapOption(self: *Parser, name: []const u8) ParseError!ast.ReuHeapOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var addr: ?u32 = null;
+        var size: ?u32 = null;
+        var kind: ?ast.HeapKind = null;
+        var seen_region = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "region")) {
+                if (seen_region) return error.UnsupportedZag64Options;
+                seen_region = true;
+                const region = try self.parseZag64ReuHeapRegion();
+                addr = region.addr;
+                size = region.size;
+            } else if (std.mem.eql(u8, field, "kind")) {
+                if (kind != null) return error.UnsupportedZag64Options;
+                kind = try self.parseZag64HeapKind();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        const heap_addr = addr orelse return error.UnsupportedZag64Options;
+        const heap_size = size orelse return error.UnsupportedZag64Options;
+        if (heap_size == 0) return error.InvalidZag64ReuHeapRegion;
+        if (heap_addr > 0x00ff_ffff) return error.InvalidZag64ReuHeapRegion;
+        if (@as(u64, heap_addr) + @as(u64, heap_size) > 0x0100_0000) return error.InvalidZag64ReuHeapRegion;
+        const heap_kind = kind orelse return error.UnsupportedZag64Options;
+        if (heap_kind != .arena) return error.UnsupportedZag64Options;
+        return .{ .name = name, .addr = heap_addr, .size = heap_size, .kind = heap_kind };
+    }
+
+    fn parseZag64ReuHeapRegion(self: *Parser) ParseError!struct { addr: u32, size: u32 } {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var addr: ?u32 = null;
+        var size: ?u32 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "addr")) {
+                if (addr != null) return error.UnsupportedZag64Options;
+                addr = try self.parseU32();
+            } else if (std.mem.eql(u8, field, "size")) {
+                if (size != null) return error.UnsupportedZag64Options;
+                size = try self.parseU32();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options };
     }
 
     fn parseZag64HeapOption(self: *Parser, name: []const u8) ParseError!ast.HeapOptions {
@@ -1912,7 +2020,25 @@ const Parser = struct {
         if (std.mem.eql(u8, member, "copyReuToC64")) return .{ .reu = .{ .copy_reu_to_c64 = try self.parseReuTransferArgs(.reu_first) } };
         if (std.mem.eql(u8, member, "swap")) return .{ .reu = .{ .swap = try self.parseReuTransferArgs(.c64_first) } };
         if (std.mem.eql(u8, member, "fill")) return .{ .reu = .{ .fill = try self.parseReuFillArgs() } };
+        if (std.mem.eql(u8, member, "copyFromC64")) return .{ .reu = .{ .copy_from_c64 = try self.parseReuFarCopyArgs() } };
+        if (std.mem.eql(u8, member, "copyToC64")) return .{ .reu = .{ .copy_to_c64 = try self.parseReuFarCopyArgs() } };
+        if (std.mem.eql(u8, member, "heap")) return try self.parseZ64ReuHeapStmt();
         return error.UnsupportedBuiltin;
+    }
+
+    fn parseZ64ReuHeapStmt(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.l_paren);
+        const heap_name = try self.parseHeapNameLiteral();
+        try self.expect(.r_paren);
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (std.mem.eql(u8, member, "reset")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .reu_heap_reset = heap_name };
+        }
+        return error.UnsupportedHeapFunction;
     }
 
     fn parseZ64HeapStmt(self: *Parser) ParseError!ast.Stmt {
@@ -2020,6 +2146,37 @@ const Parser = struct {
         const len_node = try self.allocator.create(ast.Expr);
         len_node.* = len;
         return .{ .c64_addr = c64_node, .reu_addr = reu_addr, .len = len_node };
+    }
+
+    fn parseReuFarCopyArgs(self: *Parser) ParseError!ast.ReuFarCopy {
+        try self.expect(.l_paren);
+        const far = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, far);
+        try self.expect(.comma);
+        const c64_addr = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, c64_addr);
+        try self.expect(.comma);
+        const len = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, len);
+        try self.validateReuLengthExpr(len);
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+
+        const far_node = try self.allocator.create(ast.Expr);
+        far_node.* = far;
+        errdefer {
+            ast.freeExpr(self.allocator, far_node.*);
+            self.allocator.destroy(far_node);
+        }
+        const c64_node = try self.allocator.create(ast.Expr);
+        c64_node.* = c64_addr;
+        errdefer {
+            ast.freeExpr(self.allocator, c64_node.*);
+            self.allocator.destroy(c64_node);
+        }
+        const len_node = try self.allocator.create(ast.Expr);
+        len_node.* = len;
+        return .{ .far = far_node, .c64_addr = c64_node, .len = len_node };
     }
 
     fn parseReuAddressLiteral(self: *Parser) ParseError!u32 {
@@ -2896,6 +3053,15 @@ const Parser = struct {
         return std.fmt.parseInt(u16, literal, 10);
     }
 
+    fn parseU32(self: *Parser) ParseError!u32 {
+        const token = try self.expectToken(.number);
+        const literal = self.text(token);
+        if (std.mem.startsWith(u8, literal, "0x") or std.mem.startsWith(u8, literal, "0X")) {
+            return std.fmt.parseInt(u32, literal[2..], 16);
+        }
+        return std.fmt.parseInt(u32, literal, 10);
+    }
+
     fn parseComptimeU16(self: *Parser) ParseError!u16 {
         const value = try self.parseComptimeAddSub();
         return std.math.cast(u16, value) orelse error.Overflow;
@@ -2968,6 +3134,7 @@ const Parser = struct {
             .void => 0,
             .bool, .u8, .i8 => 1,
             .u16, .i16, .usize, .pointer => 2,
+            .far_bytes => 5,
             .optional => |optional| if (optional.child == .pointer) 2 else 1 + try self.optionalPayloadBytes(optional.child),
             .array => |array_ty| blk: {
                 const bytes = @as(u32, array_ty.len) * try self.arrayElemStorageBytes(array_ty.elem);
@@ -2989,6 +3156,7 @@ const Parser = struct {
                 else => 1,
             },
             .pointer => 2,
+            .far_bytes => 5,
             .custom => |name| if (try self.findTypeDecl(name)) |decl| switch (decl) {
                 .@"enum" => 1,
                 else => error.UnsupportedOptional,
@@ -3210,7 +3378,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "reu") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "present") or self.peekAheadText(4, "compare")) and
+            (self.peekAheadText(4, "present") or self.peekAheadText(4, "compare") or self.peekAheadText(4, "heap")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3233,7 +3401,25 @@ const Parser = struct {
             return .reu_present;
         }
         if (std.mem.eql(u8, member, "compare")) return .{ .reu_compare = try self.parseReuCompareArgs() };
+        if (std.mem.eql(u8, member, "heap")) return try self.parseZ64ReuHeapExpr();
         return error.UnsupportedBuiltin;
+    }
+
+    fn parseZ64ReuHeapExpr(self: *Parser) ParseError!ast.Expr {
+        try self.expect(.l_paren);
+        const heap_name = try self.parseHeapNameLiteral();
+        try self.expect(.r_paren);
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (!std.mem.eql(u8, member, "allocBytes")) return error.UnsupportedHeapFunction;
+        try self.expect(.l_paren);
+        const len = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, len);
+        try self.validateHeapLengthExpr(len);
+        try self.expect(.r_paren);
+        const len_node = try self.allocator.create(ast.Expr);
+        len_node.* = len;
+        return .{ .reu_heap_alloc = .{ .name = heap_name, .len = len_node } };
     }
 
     fn parseZ64HeapExpr(self: *Parser) ParseError!ast.Expr {

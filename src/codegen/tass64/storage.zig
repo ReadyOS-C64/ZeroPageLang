@@ -34,6 +34,7 @@ fn optionalChildStorageBytes(child: ast.OptionalChildType) u16 {
             else => 1,
         },
         .pointer => 2,
+        .far_bytes => 5,
         .custom => 1,
     };
 }
@@ -80,6 +81,7 @@ fn optionalChildTypesEqual(a: ast.OptionalChildType, b: ast.OptionalChildType) b
             .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
             else => false,
         },
+        .far_bytes => b == .far_bytes,
     };
 }
 
@@ -92,6 +94,7 @@ fn typesEqual(a: ast.Type, b: ast.Type) bool {
         .u16 => b == .u16,
         .i16 => b == .i16,
         .usize => b == .usize,
+        .far_bytes => b == .far_bytes,
         .array => |a_array| switch (b) {
             .array => |b_array| arrayTypesEqual(a_array, b_array),
             else => false,
@@ -184,6 +187,7 @@ fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
     return switch (ty) {
         .void => 0,
         .u16, .i16, .usize, .pointer => 2,
+        .far_bytes => 5,
         .optional => |optional| if (optional.child == .pointer) 2 else 1 + optionalChildStorageBytes(optional.child),
         .array => |array_ty| try arrayStorageBytes(self, array_ty),
         .custom => |custom| if (self.program.findStruct(custom) != null)
@@ -220,10 +224,26 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_switch) try emitCompilerScratch(self, "zag64_switch_value:\n    .word 0\n");
     if (self.uses_union_switch) try emitCompilerScratch(self, "zag64_union_switch_payload:\n    .word 0\n");
     if (self.uses_pointer) try emitCompilerScratch(self, "zag64_ptr_value:\n    .word 0\n");
-    if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0\n");
+    if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0,0,0,0\n");
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
+    if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
+    if (self.usesReuHeapAllocRuntime() or self.usesReuHeapResetRuntime()) {
+        try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+        for (self.program.zag64_options.reu.heaps) |heap| {
+            if (self.reuHeapUsesAllocRuntime(heap.name) or self.reuHeapUsesResetRuntime(heap.name)) {
+                try self.out.writer.print("zag64_reu_heap_{s}_cursor:\n    .byte ${x:0>2},${x:0>2},${x:0>2},${x:0>2}\n", .{
+                    heap.name,
+                    @as(u8, @truncate(heap.addr)),
+                    @as(u8, @truncate(heap.addr >> 8)),
+                    @as(u8, @truncate(heap.addr >> 16)),
+                    @as(u8, @truncate(heap.addr >> 24)),
+                });
+            }
+        }
+        try sections.emitEnd(&self.out.writer, .runtime, .data);
+    }
     if (self.usesHeapAllocRuntime() or self.usesHeapFreeRuntime()) try emitRuntimeData(self, "zag64_heap_len:\n    .word 0\nzag64_heap_new_cursor:\n    .word 0\nzag64_heap_result:\n    .word 0\n");
     if (self.usesHeapAllocRuntime() or self.usesHeapResetRuntime() or self.usesHeapFreeRuntime()) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
@@ -523,6 +543,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .test6502 => |call| try emitVarSlotsForTest6502Call(self, function_name, call),
             .builtin => |builtin| try emitVarSlotsForBuiltin(self, function_name, builtin),
             .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
+            .reu_heap_reset => {},
             .heap_reset => {},
             .heap_free => |free| try emitVarSlotsForExpr(self, function_name, free.ptr.*),
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
@@ -571,6 +592,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .array_field_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
         .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
         .reu_compare => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
+        .reu_heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
@@ -582,6 +604,11 @@ pub fn emitVarSlotsForReuStmt(self: anytype, function_name: []const u8, call: as
         .fill => |fill| {
             try emitVarSlotsForExpr(self, function_name, fill.value.*);
             try emitVarSlotsForExpr(self, function_name, fill.len.*);
+        },
+        .copy_from_c64, .copy_to_c64 => |copy| {
+            try emitVarSlotsForExpr(self, function_name, copy.far.*);
+            try emitVarSlotsForExpr(self, function_name, copy.c64_addr.*);
+            try emitVarSlotsForExpr(self, function_name, copy.len.*);
         },
     }
 }
@@ -666,6 +693,7 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
             _ = try self.validatePointerType(ptr);
             try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
         },
+        .far_bytes => try self.out.writer.print("{s}_{s}:\n    .byte 0,0,0,0,0\n", .{ function_name, name }),
         .optional => |optional| {
             _ = try self.validateOptionalType(optional);
             try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });

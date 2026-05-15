@@ -74,6 +74,13 @@ pub const Program = struct {
         }
         return null;
     }
+
+    pub fn findReuHeap(self: Program, name: []const u8) ?ReuHeapOptions {
+        for (self.zag64_options.reu.heaps) |heap| {
+            if (std.mem.eql(u8, heap.name, name)) return heap;
+        }
+        return null;
+    }
 };
 
 pub const FramePolicy = enum {
@@ -112,10 +119,12 @@ pub const Zag64Options = struct {
     stack: ?StackOptions = null,
     abi: AbiOptions = .{},
     heaps: []HeapOptions = &.{},
+    reu: ReuOptions = .{},
 
     pub fn deinit(self: Zag64Options, allocator: std.mem.Allocator) void {
         self.abi.deinit(allocator);
         if (self.heaps.len != 0) allocator.free(self.heaps);
+        self.reu.deinit(allocator);
     }
 };
 
@@ -127,6 +136,21 @@ pub const HeapOptions = struct {
     size: u16,
     kind: HeapKind,
     block: ?u16 = null,
+};
+
+pub const ReuOptions = struct {
+    heaps: []ReuHeapOptions = &.{},
+
+    pub fn deinit(self: ReuOptions, allocator: std.mem.Allocator) void {
+        if (self.heaps.len != 0) allocator.free(self.heaps);
+    }
+};
+
+pub const ReuHeapOptions = struct {
+    name: []const u8,
+    addr: u32,
+    size: u32,
+    kind: HeapKind,
 };
 
 pub const StringConstant = struct {
@@ -149,6 +173,7 @@ pub const Type = union(enum) {
     u16,
     i16,
     usize,
+    far_bytes,
     array: ArrayType,
     pointer: PointerType,
     optional: OptionalType,
@@ -163,6 +188,7 @@ pub const OptionalChildType = union(enum) {
     scalar: ScalarType,
     custom: []const u8,
     pointer: PointerType,
+    far_bytes,
 };
 
 pub const PointerType = struct {
@@ -332,6 +358,7 @@ pub const Stmt = union(enum) {
     test6502: Test6502Call,
     builtin: BuiltinCall,
     reu: ReuStmt,
+    reu_heap_reset: []const u8,
     heap_reset: []const u8,
     heap_free: HeapFree,
     field_assign: FieldAssign,
@@ -615,6 +642,7 @@ pub const Expr = union(enum) {
     c64_wait_petscii,
     reu_present,
     reu_compare: ReuTransfer,
+    reu_heap_alloc: ReuHeapAlloc,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -731,6 +759,8 @@ pub const ReuStmt = union(enum) {
     copy_reu_to_c64: ReuTransfer,
     swap: ReuTransfer,
     fill: ReuFill,
+    copy_from_c64: ReuFarCopy,
+    copy_to_c64: ReuFarCopy,
 };
 
 pub const ReuTransfer = struct {
@@ -747,6 +777,17 @@ pub const ReuFill = struct {
 
 pub const HeapAlloc = struct {
     name: []const u8,
+    len: *Expr,
+};
+
+pub const ReuHeapAlloc = struct {
+    name: []const u8,
+    len: *Expr,
+};
+
+pub const ReuFarCopy = struct {
+    far: *Expr,
+    c64_addr: *Expr,
     len: *Expr,
 };
 
@@ -874,6 +915,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             else => {},
         },
         .reu => |call| freeReuStmt(allocator, call),
+        .reu_heap_reset => {},
         .heap_reset => {},
         .heap_free => |free| {
             freeExpr(allocator, free.ptr.*);
@@ -943,6 +985,10 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             if (index.field_owned) allocator.free(index.field_path);
         },
         .reu_compare => |transfer| freeReuTransfer(allocator, transfer),
+        .reu_heap_alloc => |alloc| {
+            freeExpr(allocator, alloc.len.*);
+            allocator.destroy(alloc.len);
+        },
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);
@@ -1012,6 +1058,14 @@ fn freeReuStmt(allocator: std.mem.Allocator, call: ReuStmt) void {
             allocator.destroy(fill.value);
             freeExpr(allocator, fill.len.*);
             allocator.destroy(fill.len);
+        },
+        .copy_from_c64, .copy_to_c64 => |copy| {
+            freeExpr(allocator, copy.far.*);
+            allocator.destroy(copy.far);
+            freeExpr(allocator, copy.c64_addr.*);
+            allocator.destroy(copy.c64_addr);
+            freeExpr(allocator, copy.len.*);
+            allocator.destroy(copy.len);
         },
     }
 }

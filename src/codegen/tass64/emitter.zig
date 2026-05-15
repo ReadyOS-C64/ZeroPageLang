@@ -57,6 +57,8 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
         .heap_alloc_names = .init(allocator),
         .heap_reset_names = .init(allocator),
         .heap_free_names = .init(allocator),
+        .reu_heap_alloc_names = .init(allocator),
+        .reu_heap_reset_names = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
@@ -65,6 +67,8 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     defer emitter.heap_alloc_names.deinit();
     defer emitter.heap_reset_names.deinit();
     defer emitter.heap_free_names.deinit();
+    defer emitter.reu_heap_alloc_names.deinit();
+    defer emitter.reu_heap_reset_names.deinit();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -160,6 +164,8 @@ const Emitter = struct {
     heap_alloc_names: std.StringHashMap(void),
     heap_reset_names: std.StringHashMap(void),
     heap_free_names: std.StringHashMap(void),
+    reu_heap_alloc_names: std.StringHashMap(void),
+    reu_heap_reset_names: std.StringHashMap(void),
 
     fn deinitTestHooks(self: *Emitter) void {
         for (self.test_hook_order.items) |label| self.allocator.free(label);
@@ -228,7 +234,8 @@ const Emitter = struct {
 
     fn usesReuRuntime(self: *Emitter) bool {
         return self.uses_reu_present or
-            self.usesReuTransferRuntime();
+            self.usesReuTransferRuntime() or
+            self.usesReuHeapRuntime();
     }
 
     pub fn usesReuTransferRuntime(self: *Emitter) bool {
@@ -241,6 +248,26 @@ const Emitter = struct {
 
     fn usesHeapRuntime(self: *Emitter) bool {
         return self.usesHeapAllocRuntime() or self.usesHeapResetRuntime() or self.usesHeapFreeRuntime();
+    }
+
+    fn usesReuHeapRuntime(self: *Emitter) bool {
+        return self.usesReuHeapAllocRuntime() or self.usesReuHeapResetRuntime();
+    }
+
+    pub fn usesReuHeapAllocRuntime(self: *Emitter) bool {
+        return self.reu_heap_alloc_names.count() != 0;
+    }
+
+    pub fn usesReuHeapResetRuntime(self: *Emitter) bool {
+        return self.reu_heap_reset_names.count() != 0;
+    }
+
+    pub fn reuHeapUsesAllocRuntime(self: *Emitter, name: []const u8) bool {
+        return self.reu_heap_alloc_names.contains(name);
+    }
+
+    pub fn reuHeapUsesResetRuntime(self: *Emitter, name: []const u8) bool {
+        return self.reu_heap_reset_names.contains(name);
     }
 
     pub fn usesHeapAllocRuntime(self: *Emitter) bool {
@@ -376,6 +403,7 @@ const Emitter = struct {
             },
             .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
             .reu => return error.UnsupportedStackFrameRuntimeCall,
+            .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
@@ -582,7 +610,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
     }
@@ -1021,6 +1049,7 @@ const Emitter = struct {
     fn validateSoftwareStackBridgeType(self: *Emitter, ty: ast.Type) !void {
         return switch (ty) {
             .void, .u8, .i8, .bool, .u16, .i16, .usize, .pointer => {},
+            .far_bytes => error.UnsupportedStackFrameAggregate,
             .custom => {
                 if (self.isStructType(ty)) return error.UnsupportedStackFrameAggregate;
                 if (self.isUnionType(ty)) return error.UnsupportedStackFrameUnion;
@@ -1252,6 +1281,7 @@ const Emitter = struct {
             .test6502 => |call| try self.emitTest6502Call(function_name, call),
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
             .reu => |call| try self.emitReuStmt(function_name, call),
+            .reu_heap_reset => |name| try self.emitReuHeapReset(name),
             .heap_reset => |name| try self.emitHeapReset(name),
             .heap_free => |free| try self.emitHeapFree(function_name, free),
             .field_assign => |field| {
@@ -1473,7 +1503,31 @@ const Emitter = struct {
                 try self.emitReuFillSetup(function_name, fill);
                 try self.out.writer.writeAll("    jsr zag64_reu_fill\n");
             },
+            .copy_from_c64 => |copy| {
+                self.uses_reu_copy_c64_to_reu = true;
+                try self.emitReuFarCopySetup(function_name, copy);
+                try self.out.writer.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+            },
+            .copy_to_c64 => |copy| {
+                self.uses_reu_copy_reu_to_c64 = true;
+                try self.emitReuFarCopySetup(function_name, copy);
+                try self.out.writer.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+            },
         }
+    }
+
+    fn emitReuHeapReset(self: *Emitter, name: []const u8) !void {
+        _ = self.program.findReuHeap(name) orelse return error.UnknownHeap;
+        try self.reu_heap_reset_names.put(name, {});
+        try self.out.writer.print("    jsr zag64_reu_heap_{s}_reset\n", .{name});
+    }
+
+    fn emitReuHeapAlloc(self: *Emitter, function_name: []const u8, alloc: ast.ReuHeapAlloc) !void {
+        _ = self.program.findReuHeap(alloc.name) orelse return error.UnknownHeap;
+        try self.reu_heap_alloc_names.put(alloc.name, {});
+        try self.emitExprToAX(function_name, alloc.len.*);
+        try self.out.writer.writeAll("    sta zag64_reu_heap_len\n    stx zag64_reu_heap_len+1\n");
+        try self.out.writer.print("    jsr zag64_reu_heap_{s}_alloc_bytes\n", .{alloc.name});
     }
 
     fn emitHeapReset(self: *Emitter, name: []const u8) !void {
@@ -1524,6 +1578,33 @@ const Emitter = struct {
         try self.out.writer.writeAll("    sta zag64_reu_fill_byte\n");
         try self.emitExprToAXExpected(function_name, fill.len.*, .u16);
         try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+    }
+
+    fn emitReuFarCopySetup(self: *Emitter, function_name: []const u8, copy: ast.ReuFarCopy) !void {
+        try self.emitFarHandleAddrToReuAddr(function_name, copy.far.*);
+        try self.emitExprToAXExpected(function_name, copy.c64_addr.*, .u16);
+        try self.out.writer.writeAll("    sta zag64_reu_c64_addr\n    stx zag64_reu_c64_addr+1\n");
+        try self.emitExprToAXExpected(function_name, copy.len.*, .u16);
+        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+    }
+
+    fn emitFarHandleAddrToReuAddr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
+        const ty = try self.exprType(function_name, expr);
+        if (ty != .far_bytes) return error.UnsupportedPointerType;
+        switch (expr) {
+            .value => |value| switch (value) {
+                .ident => |ident| {
+                    try self.out.writer.print(
+                        "    lda {s}_{s}\n    sta zag64_reu_addr\n    lda {s}_{s}+1\n    sta zag64_reu_addr+1\n    lda {s}_{s}+2\n    sta zag64_reu_addr+2\n",
+                        .{ function_name, ident, function_name, ident, function_name, ident },
+                    );
+                    return;
+                },
+                else => {},
+            },
+            else => {},
+        }
+        return error.UnsupportedPointerType;
     }
 
     fn emitReuAddrImmediate(self: *Emitter, reu_addr: u32) !void {
@@ -1792,6 +1873,7 @@ const Emitter = struct {
                 else => 1,
             },
             .pointer => 2,
+            .far_bytes => 5,
             .custom => |custom| if (self.program.findEnum(custom) != null)
                 1
             else
@@ -1985,6 +2067,7 @@ const Emitter = struct {
             .array_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .array_field_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .reu_compare => |transfer| try self.findBindingInReuTransfer(function_name, transfer, name),
+            .reu_heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -2034,6 +2117,12 @@ const Emitter = struct {
             .fill => |fill| blk: {
                 if (try self.findBindingInExpr(function_name, fill.value.*, name)) |binding| break :blk binding;
                 if (try self.findBindingInExpr(function_name, fill.len.*, name)) |binding| break :blk binding;
+                break :blk null;
+            },
+            .copy_from_c64, .copy_to_c64 => |copy| blk: {
+                if (try self.findBindingInExpr(function_name, copy.far.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, copy.c64_addr.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, copy.len.*, name)) |binding| break :blk binding;
                 break :blk null;
             },
         };
@@ -2135,6 +2224,7 @@ const Emitter = struct {
             .scalar => |scalar| scalarTypeToType(scalar),
             .custom => |name| .{ .custom = name },
             .pointer => |ptr| .{ .pointer = ptr },
+            .far_bytes => .far_bytes,
         };
     }
 
@@ -2165,6 +2255,7 @@ const Emitter = struct {
                 .pointer => |b_ptr| a_ptr.is_volatile == b_ptr.is_volatile and a_ptr.is_many == b_ptr.is_many and pointerChildTypesEqual(a_ptr.child, b_ptr.child),
                 else => false,
             },
+            .far_bytes => b == .far_bytes,
         };
     }
 
@@ -2196,6 +2287,7 @@ const Emitter = struct {
             _ = try self.validatePointerType(child_ty.pointer);
             return child_ty;
         }
+        if (child_ty == .far_bytes) return child_ty;
         if (self.isStructType(child_ty) or isArrayType(child_ty)) return error.UnsupportedStruct;
         if (child_ty == .custom and !self.isEnumType(child_ty)) return error.UnsupportedEnumLiteral;
         return child_ty;
@@ -3316,6 +3408,10 @@ const Emitter = struct {
                 .reu_addr = transfer.reu_addr,
                 .len = try self.cloneExprPtr(transfer.len.*),
             } },
+            .reu_heap_alloc => |alloc| .{ .reu_heap_alloc = .{
+                .name = alloc.name,
+                .len = try self.cloneExprPtr(alloc.len.*),
+            } },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -3432,6 +3528,7 @@ const Emitter = struct {
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
             .reu_present => try self.emitReuPresent(),
             .reu_compare => |transfer| try self.emitReuCompare(function_name, transfer),
+            .reu_heap_alloc => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -3496,9 +3593,9 @@ const Emitter = struct {
 
     fn emitExprToAXExpected(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) anyerror!void {
         if (expected_ty == .pointer) {
-            _ = try self.exprTypeAllowContext(function_name, expr, expected_ty);
             switch (expr) {
                 .ptr_from_int => |child| {
+                    _ = try self.validatePointerChildType(expected_ty.pointer.child);
                     const child_ty = try self.exprType(function_name, child.*);
                     if (!isNumericScalarType(child_ty) or isBoolType(child_ty) or isSignedType(child_ty)) return error.UnsupportedPointerCast;
                     try self.emitExprToAX(function_name, child.*);
@@ -3508,8 +3605,16 @@ const Emitter = struct {
                     try self.emitAddressOfToAX(function_name, address, expected_ty);
                     return;
                 },
+                .heap_alloc => |alloc| {
+                    const payload_ty: ast.Type = .{ .pointer = .{ .child = .{ .scalar = .u8 }, .is_many = true, .is_volatile = false } };
+                    if (!typesEqual(expected_ty, payload_ty)) return error.UnsupportedPointerType;
+                    try self.emitHeapAllocToAX(function_name, alloc);
+                    return;
+                },
                 else => {},
             }
+            const actual_ty = try self.exprTypeAllowContext(function_name, expr, expected_ty);
+            if (actual_ty == .far_bytes) return error.UnsupportedPointerType;
         }
         switch (expr) {
             .as_cast => |as_cast| {
@@ -3865,6 +3970,18 @@ const Emitter = struct {
         return isWideValueType(optionalPayloadType(optional));
     }
 
+    fn optionalPayloadBytes(optional: ast.OptionalType) u8 {
+        return switch (optional.child) {
+            .pointer => 2,
+            .far_bytes => 5,
+            else => if (optionalPayloadIsWide(optional)) 2 else 1,
+        };
+    }
+
+    fn optionalStorageBytes(optional: ast.OptionalType) u8 {
+        return if (optional.child == .pointer) 2 else 1 + optionalPayloadBytes(optional);
+    }
+
     fn expectOptionalExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !ast.OptionalType {
         const ty = try self.exprType(function_name, expr);
         if (ty != .optional) return error.UnsupportedNonBoolCondition;
@@ -3882,14 +3999,14 @@ const Emitter = struct {
         if (optional.child == .pointer) {
             try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ label, label });
         } else {
-            const bytes: u8 = if (optionalPayloadIsWide(optional)) 3 else 2;
+            const bytes = optionalStorageBytes(optional);
             try self.out.writer.print("    lda #0\n", .{});
             for (0..bytes) |offset| try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
         }
     }
 
     fn emitCopyOptionalStorage(self: *Emitter, source_label: []const u8, dest_label: []const u8, optional: ast.OptionalType) !void {
-        const bytes: u8 = if (optional.child == .pointer) 2 else if (optionalPayloadIsWide(optional)) 3 else 2;
+        const bytes = optionalStorageBytes(optional);
         for (0..bytes) |offset| {
             try self.out.writer.print("    lda {s}+{d}\n    sta {s}+{d}\n", .{ source_label, offset, dest_label, offset });
         }
@@ -3910,7 +4027,7 @@ const Emitter = struct {
                     if (optional.child == .pointer) {
                         try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ dest_label, dest_label });
                     } else {
-                        const bytes: u8 = if (optionalPayloadIsWide(optional)) 3 else 2;
+                        const bytes = optionalStorageBytes(optional);
                         try self.out.writer.print("    lda #0\n", .{});
                         for (0..bytes) |offset| try self.out.writer.print("    sta {s}+{d}\n", .{ dest_label, offset });
                     }
@@ -3946,6 +4063,15 @@ const Emitter = struct {
             },
             .if_expr => |if_expr| {
                 try self.emitOptionalIfExprToStorage(function_name, if_expr, dest_label, optional);
+                return;
+            },
+            .reu_heap_alloc => |alloc| {
+                if (optional.child != .far_bytes) return error.UnsupportedOptional;
+                try self.emitReuHeapAlloc(function_name, alloc);
+                try self.out.writer.print("    sta {s}\n", .{dest_label});
+                for (0..5) |offset| {
+                    try self.out.writer.print("    lda zag64_reu_heap_result+{d}\n    sta {s}+{d}\n", .{ offset, dest_label, offset + 1 });
+                }
                 return;
             },
             else => {},
@@ -4031,6 +4157,12 @@ const Emitter = struct {
     fn emitOptionalPayloadFromLabelToSlot(self: *Emitter, label: []const u8, optional: ast.OptionalType, dest_function: []const u8, dest_name: []const u8) anyerror!void {
         const dest_label = try self.optionalSlotLabel(dest_function, dest_name);
         defer self.allocator.free(dest_label);
+        if (optional.child == .far_bytes) {
+            for (0..5) |offset| {
+                try self.out.writer.print("    lda {s}+{d}\n    sta {s}+{d}\n", .{ label, offset + 1, dest_label, offset });
+            }
+            return;
+        }
         try self.emitOptionalPayloadFromLabelToAOrAX(label, optional);
         if (optionalPayloadIsWide(optional)) {
             try self.out.writer.print("    sta {s}\n    stx {s}+1\n", .{ dest_label, dest_label });
@@ -4441,6 +4573,7 @@ const Emitter = struct {
                 try self.emitReuCompare(function_name, transfer);
                 try w.writeAll("    ldx #0\n");
             },
+            .reu_heap_alloc => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -4448,7 +4581,11 @@ const Emitter = struct {
             },
             .address_of => |address| try self.emitAddressOfToAX(function_name, address, try self.exprType(function_name, .{ .address_of = address })),
             .ptr_from_int => return error.UnsupportedPointerCast,
-            .int_from_ptr => |child| try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*)),
+            .int_from_ptr => |child| {
+                const ptr_ty = try self.exprType(function_name, child.*);
+                if (ptr_ty != .pointer) return error.UnsupportedPointerCast;
+                try self.emitExprToAXExpected(function_name, child.*, ptr_ty);
+            },
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
                 if (isWideValueType(as_cast.ty)) {
@@ -4951,7 +5088,7 @@ const Emitter = struct {
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
-            .heap_alloc => true,
+            .reu_heap_alloc, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
@@ -5165,6 +5302,7 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare => .bool,
+            .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .heap_alloc => .{ .optional = .{ .child = .{ .pointer = .{ .child = .{ .scalar = .u8 }, .is_many = true, .is_volatile = false } } } },
             .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
@@ -5199,6 +5337,13 @@ const Emitter = struct {
             .array_index => |index| blk: {
                 const array_ref = self.resolveArray(function_name, index.name) catch |err| switch (err) {
                     error.UnknownVariable => {
+                        const binding = self.findBinding(function_name, index.name) catch |binding_err| switch (binding_err) {
+                            error.UnknownVariable => null,
+                            else => return binding_err,
+                        };
+                        if (binding) |found| {
+                            if (found.ty == .far_bytes) return error.UnsupportedPointerType;
+                        }
                         if (try self.maybeManyPointerIndexChildType(function_name, index.name, index.index.*)) |child_ty| break :blk child_ty;
                         if (try self.resolvePointerStructArrayPath(function_name, index.name)) |path| {
                             defer path.deinit(self.allocator);
@@ -5549,6 +5694,7 @@ const Emitter = struct {
             .u16 => b == .u16,
             .i16 => b == .i16,
             .usize => b == .usize,
+            .far_bytes => b == .far_bytes,
             .array => |a_array| switch (b) {
                 .array => |b_array| arrayTypesEqual(a_array, b_array),
                 else => false,
@@ -5957,7 +6103,145 @@ const Emitter = struct {
                 \\
             );
         }
+        if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
         try sections.emitEnd(w, .runtime, .code);
+    }
+
+    fn emitReuHeapRoutines(self: *Emitter) !void {
+        for (self.program.zag64_options.reu.heaps) |heap| {
+            if (self.reuHeapUsesAllocRuntime(heap.name)) try self.emitReuHeapAllocRoutine(heap);
+            if (self.reuHeapUsesResetRuntime(heap.name)) try self.emitReuHeapResetRoutine(heap);
+        }
+    }
+
+    fn emitReuHeapAllocRoutine(self: *Emitter, heap: ast.ReuHeapOptions) !void {
+        const w = &self.out.writer;
+        const name = heap.name;
+        const heap_end = heap.addr + heap.size;
+        try w.print(
+            \\zag64_reu_heap_{s}_alloc_bytes:
+            \\    lda zag64_reu_heap_len
+            \\    ora zag64_reu_heap_len+1
+            \\    bne zag64_reu_heap_{s}_len_ok
+            \\    jmp zag64_reu_heap_{s}_oom
+            \\zag64_reu_heap_{s}_len_ok:
+            \\    lda zag64_reu_heap_{s}_cursor
+            \\    sta zag64_reu_heap_result
+            \\    lda zag64_reu_heap_{s}_cursor+1
+            \\    sta zag64_reu_heap_result+1
+            \\    lda zag64_reu_heap_{s}_cursor+2
+            \\    sta zag64_reu_heap_result+2
+            \\    lda zag64_reu_heap_len
+            \\    sta zag64_reu_heap_result+3
+            \\    lda zag64_reu_heap_len+1
+            \\    sta zag64_reu_heap_result+4
+            \\    clc
+            \\    lda zag64_reu_heap_{s}_cursor
+            \\    adc zag64_reu_heap_len
+            \\    sta zag64_reu_heap_new_cursor
+            \\    lda zag64_reu_heap_{s}_cursor+1
+            \\    adc zag64_reu_heap_len+1
+            \\    sta zag64_reu_heap_new_cursor+1
+            \\    lda zag64_reu_heap_{s}_cursor+2
+            \\    adc #0
+            \\    sta zag64_reu_heap_new_cursor+2
+            \\    lda zag64_reu_heap_{s}_cursor+3
+            \\    adc #0
+            \\    sta zag64_reu_heap_new_cursor+3
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_reu_heap_{s}_ok
+            \\    bne zag64_reu_heap_{s}_oom
+            \\    lda zag64_reu_heap_new_cursor+2
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_reu_heap_{s}_ok
+            \\    bne zag64_reu_heap_{s}_oom
+            \\    lda zag64_reu_heap_new_cursor+1
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_reu_heap_{s}_ok
+            \\    bne zag64_reu_heap_{s}_oom
+            \\    lda zag64_reu_heap_new_cursor
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_reu_heap_{s}_ok
+            \\    beq zag64_reu_heap_{s}_ok
+            \\    jmp zag64_reu_heap_{s}_oom
+            \\zag64_reu_heap_{s}_ok:
+            \\    lda zag64_reu_heap_new_cursor
+            \\    sta zag64_reu_heap_{s}_cursor
+            \\    lda zag64_reu_heap_new_cursor+1
+            \\    sta zag64_reu_heap_{s}_cursor+1
+            \\    lda zag64_reu_heap_new_cursor+2
+            \\    sta zag64_reu_heap_{s}_cursor+2
+            \\    lda zag64_reu_heap_new_cursor+3
+            \\    sta zag64_reu_heap_{s}_cursor+3
+            \\    lda #1
+            \\    rts
+            \\zag64_reu_heap_{s}_oom:
+            \\    lda #0
+            \\    sta zag64_reu_heap_result
+            \\    sta zag64_reu_heap_result+1
+            \\    sta zag64_reu_heap_result+2
+            \\    sta zag64_reu_heap_result+3
+            \\    sta zag64_reu_heap_result+4
+            \\    rts
+            \\
+        , .{
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            @as(u8, @truncate(heap_end >> 24)),
+            name,
+            name,
+            @as(u8, @truncate(heap_end >> 16)),
+            name,
+            name,
+            @as(u8, @truncate(heap_end >> 8)),
+            name,
+            name,
+            @as(u8, @truncate(heap_end)),
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+        });
+    }
+
+    fn emitReuHeapResetRoutine(self: *Emitter, heap: ast.ReuHeapOptions) !void {
+        try self.out.writer.print(
+            \\zag64_reu_heap_{s}_reset:
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_heap_{s}_cursor
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_heap_{s}_cursor+1
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_heap_{s}_cursor+2
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_heap_{s}_cursor+3
+            \\    rts
+            \\
+        , .{
+            heap.name,
+            @as(u8, @truncate(heap.addr)),
+            heap.name,
+            @as(u8, @truncate(heap.addr >> 8)),
+            heap.name,
+            @as(u8, @truncate(heap.addr >> 16)),
+            heap.name,
+            @as(u8, @truncate(heap.addr >> 24)),
+            heap.name,
+        });
     }
 
     fn emitHeapRoutines(self: *Emitter) !void {

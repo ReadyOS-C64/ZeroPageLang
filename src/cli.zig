@@ -149,6 +149,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
 fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !void {
     if (!program.zag64_options.declared) return;
     try validateHeapOptions(program);
+    try validateReuOptions(program);
     for (program.zag64_options.abi.functions) |policy| {
         if (program.findFunction(policy.name) == null) return error.UnknownZag64OptionsFunction;
     }
@@ -222,6 +223,30 @@ fn rangesOverlap(a_start: u16, a_end: u32, b_start: u16, b_end: u32) bool {
     return @as(u32, a_start) < b_end and @as(u32, b_start) < a_end;
 }
 
+fn validateReuOptions(program: ast.Program) !void {
+    const heaps = program.zag64_options.reu.heaps;
+    for (heaps, 0..) |heap, index| {
+        try validateReuHeapRegion(heap.addr, heap.size);
+        if (heap.kind != .arena) return error.UnsupportedZag64Options;
+        const heap_end = @as(u64, heap.addr) + @as(u64, heap.size);
+        for (heaps[index + 1 ..]) |other| {
+            const other_end = @as(u64, other.addr) + @as(u64, other.size);
+            if (rangesOverlap64(heap.addr, heap_end, other.addr, other_end)) return error.InvalidZag64ReuHeapRegion;
+        }
+    }
+}
+
+fn validateReuHeapRegion(addr: u32, size: u32) !void {
+    if (size == 0) return error.InvalidZag64ReuHeapRegion;
+    if (addr > 0x00ff_ffff) return error.InvalidZag64ReuHeapRegion;
+    const end = @as(u64, addr) + @as(u64, size);
+    if (end > 0x0100_0000) return error.InvalidZag64ReuHeapRegion;
+}
+
+fn rangesOverlap64(a_start: u32, a_end: u64, b_start: u32, b_end: u64) bool {
+    return @as(u64, a_start) < b_end and @as(u64, b_start) < a_end;
+}
+
 fn validateLeafStackFunction(program: ast.Program, function: ast.Function) !void {
     for (function.body) |stmt| try validateLeafStackStmt(program, stmt);
 }
@@ -266,6 +291,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .test6502 => |call| try validateStaticToStackBridgeTest6502(program, call),
         .builtin => |builtin| try validateStaticToStackBridgeBuiltin(program, builtin),
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
+        .reu_heap_reset => {},
         .heap_reset => {},
         .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
@@ -295,6 +321,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateStaticToStackBridgeStmt(program, stmt),
         .call => |call| try validateStaticToStackBridgeCall(program, call),
         .reu_compare => |transfer| try validateStaticToStackBridgeReuTransfer(program, transfer),
+        .reu_heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
         .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
@@ -342,6 +369,11 @@ fn validateStaticToStackBridgeReu(program: ast.Program, call: ast.ReuStmt) !void
             try validateStaticToStackBridgeExpr(program, fill.value.*);
             try validateStaticToStackBridgeExpr(program, fill.len.*);
         },
+        .copy_from_c64, .copy_to_c64 => |copy| {
+            try validateStaticToStackBridgeExpr(program, copy.far.*);
+            try validateStaticToStackBridgeExpr(program, copy.c64_addr.*);
+            try validateStaticToStackBridgeExpr(program, copy.len.*);
+        },
     }
 }
 
@@ -386,7 +418,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .heap_reset, .heap_free => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -416,7 +448,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -471,6 +503,7 @@ fn functionNameMatchesCallTarget(function_name: []const u8, target: []const u8) 
 fn validateStackBridgeBoundaryType(program: ast.Program, ty: ast.Type) !void {
     return switch (ty) {
         .void, .u8, .i8, .bool, .u16, .i16, .usize, .pointer => {},
+        .far_bytes => error.UnsupportedStackFrameAggregate,
         .custom => |name| {
             if (program.findStruct(name) != null) return error.UnsupportedStackFrameAggregate;
             if (program.findUnion(name) != null) return error.UnsupportedStackFrameUnion;
@@ -737,7 +770,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.UnknownHeap => try stderr.print(
-            "{s}: error: unknown heap; z64.heap requires a name declared in main-source zag64_options.heaps\n",
+            "{s}: error: unknown heap; z64.heap and z64.reu.heap require names declared in main-source zag64_options\n",
             .{path},
         ),
         error.InvalidZag64HeapRegion => try stderr.print(
@@ -746,6 +779,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.InvalidZag64HeapBlock => try stderr.print(
             "{s}: error: invalid zag64_options heap block; fixed heap blocks must be >= 2, fit the heap region, and divide it evenly\n",
+            .{path},
+        ),
+        error.InvalidZag64ReuHeapRegion => try stderr.print(
+            "{s}: error: invalid zag64_options REU heap region; far heap regions must be nonzero, fit the 16 MB REU address space, and not overlap\n",
             .{path},
         ),
         error.UnsupportedHeapFunction => try stderr.print(
@@ -1190,6 +1227,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/33_reu_copy_smoke.zag64", .expected = &.{ "jsr zag64_reu_present", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "jsr zag64_reu_compare", "sta $df01", "sta $d020" } },
         .{ .path = "examples/small/34_near_heap_arena.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_heap_main_reset", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/35_fixed_heap_blocks.zag64", .expected = &.{ "jsr zag64_heap_sprites_alloc_bytes", "jsr zag64_heap_sprites_free", "jsr zag64_heap_sprites_reset", "zag64_heap_sprites_free_head", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
+        .{ .path = "examples/small/36_far_reu_arena.zag64", .expected = &.{ "jsr zag64_reu_heap_assets_alloc_bytes", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "zag64_reu_heap_assets_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $df01", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -44,6 +44,7 @@ pub fn optionalChildToType(child: ast.OptionalChildType) ast.Type {
         .scalar => |scalar| scalarTypeToType(scalar),
         .custom => |name| .{ .custom = name },
         .pointer => |ptr| .{ .pointer = ptr },
+        .far_bytes => .far_bytes,
     };
 }
 
