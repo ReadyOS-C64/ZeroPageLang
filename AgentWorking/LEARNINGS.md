@@ -98,6 +98,17 @@ Keep this distinction clear:
 - PRG bytes and symbol addresses are expected to change after colocation, so compare against a saved baseline and document the movement instead of treating byte differences as regressions;
 - this is still not the software stack ABI, heap model, REU far storage, or dynamic module loader.
 
+## Section Maps Are Observability, Not Linker Policy
+
+`.z64map.json` is emitted from assembly section comments plus 64tass labels after the PRG assembles. It is a concrete address map for tooling and future memory validation, but it does not drive layout yet.
+
+Keep this distinction clear:
+
+- map sections should mirror real emitted labels and addresses, including function-colocated static frames;
+- unsectioned helper routines can sit between sections, so map range ends must use the first label after a section end marker, not merely the next section start;
+- empty sections are allowed and should use `null` start/end with size `0`;
+- adding or changing map output must not change PRG bytes.
+
 ## Local Const Is Not Comptime
 
 Zag64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.

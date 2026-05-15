@@ -443,6 +443,16 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     defer prg_file.deinit(allocator);
     if (prg_file.prg.load_address != 0x0801) return error.UnexpectedLoadAddress;
 
+    const asm_text = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, asm_path, allocator, .limited(16 * 1024 * 1024));
+    defer allocator.free(asm_text);
+    const labels_text = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, labels_path, allocator, .limited(16 * 1024 * 1024));
+    defer allocator.free(labels_text);
+    const map_path = try std.fmt.allocPrint(allocator, "{s}.z64map.json", .{parsed.output});
+    defer allocator.free(map_path);
+    const map_json = try tass64.emitMapJson(allocator, asm_text, labels_text, parsed.output, prg_file.prg.load_address, prg_file.bytes.len);
+    defer allocator.free(map_json);
+    try writeFile(map_path, map_json);
+
     try stdout.print("wrote {s} load=${x:0>4} bytes={d}\n", .{ parsed.output, prg_file.prg.load_address, prg_file.bytes.len });
 }
 

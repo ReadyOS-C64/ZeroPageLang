@@ -138,9 +138,9 @@ Initial acceptance shape:
 
 Implementation slices:
 
-1. Introduce internal section ownership metadata without changing emitted assembly order.
-2. Emit map/debug metadata from that ownership model.
-3. Move function-owned static slots next to function-owned emission where safe.
+1. Done: introduce internal section ownership metadata without changing emitted assembly order.
+2. Done: emit `.z64map.json` metadata from that ownership model.
+3. Done: move function-owned static slots next to function-owned emission where safe.
 4. Move source-module-owned constants/data into module groups.
 5. Keep loadable-module section grouping as metadata-only until `.z64mod` emission exists.
 

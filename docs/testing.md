@@ -124,8 +124,8 @@ Optimization size workflow:
 Section marker verification:
 
 - `zig build section-marker-test` runs `scripts/verify_section_markers.sh`.
-- The script compiles representative fixtures to assembly, asserts the `zag64_section_begin` / `zag64_section_end` ownership markers are present, strips only those comments, assembles both versions with 64tass, and compares the resulting PRGs byte-for-byte.
-- This is the acceptance gate for comment-only ownership metadata until physical section colocation begins.
+- The script compiles representative fixtures to assembly and PRG, asserts the `zag64_section_begin` / `zag64_section_end` ownership markers are present, checks the companion `.z64map.json` section map, strips only those comments, assembles both versions with 64tass, and compares the resulting PRGs byte-for-byte.
+- This is the acceptance gate for ownership marker and map metadata. VICE remains the major-phase proof that the generated programs still behave on the C64-facing harness.
 
 Optional VICE integration:
 

@@ -22,6 +22,7 @@ mkdir -p "$OUT_DIR"
 
 SOURCES=(
   "examples/small/03_functions.zag64"
+  "examples/small/06_module_main.zag64"
   "examples/small/11_strings_petscii.zag64"
   "examples/small/18_switch_dispatch.zag64"
   "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zag64"
@@ -42,14 +43,22 @@ for src in "${SOURCES[@]}"; do
   asm="$OUT_DIR/$name.asm"
   stripped="$OUT_DIR/$name.no-section-comments.asm"
   prg="$OUT_DIR/$name.prg"
+  cli_prg="$OUT_DIR/$name.cli.prg"
+  map="$cli_prg.z64map.json"
   stripped_prg="$OUT_DIR/$name.no-section-comments.prg"
 
   ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
+  ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
   check_contains "$asm" "; zag64_section_begin owner=function:main kind=code lifetime=static address=near"
+  check_contains "$map" '"format": "zag64-map"'
+  check_contains "$map" '"owner": "function:main"'
+  check_contains "$map" '"kind": "code"'
+  check_contains "$map" '"kind": "static_frame"'
 
   sed '/^; zag64_section_/d' "$asm" > "$stripped"
   "$TASS64" --m65xx --cbm-prg -o "$prg" "$asm" >/dev/null
   "$TASS64" --m65xx --cbm-prg -o "$stripped_prg" "$stripped" >/dev/null
+  cmp -s "$cli_prg" "$prg"
   cmp -s "$prg" "$stripped_prg"
   checked=$((checked + 1))
 done
@@ -57,6 +66,8 @@ done
 check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=function:add8 kind=code lifetime=static address=near"
 check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=function:add8 kind=static_frame lifetime=static address=near"
 check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
+check_contains "$OUT_DIR/06_module_main.cli.prg.z64map.json" '"owner": "function:math_add8"'
+check_contains "$OUT_DIR/06_module_main.cli.prg.z64map.json" '"owner": "function:math_isEqual8"'
 check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
 check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near"
 check_contains "$OUT_DIR/11_strings_petscii.asm" "zag64_str_greeting:"

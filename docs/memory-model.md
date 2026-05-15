@@ -12,7 +12,9 @@ Function-owned static frame storage is emitted in the PRG immediately after the 
 
 Compiler scratch, call-argument temps, runtime state, module-scope string constants, and module-scope fixed scalar array constants remain in the global tail area after generated code and helpers. Fixed array v1 keeps each array at or below 255 bytes so the generated 6502 indexed addressing can stay simple.
 
-Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers for code, static frame storage, compiler scratch, runtime data, and flattened module rodata. These markers make ownership observable for tests and future map output. Function static-frame markers now correspond to physical placement next to the owning function; other marker classes still describe storage in the global tail.
+Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers for code, static frame storage, compiler scratch, runtime data, and flattened module rodata. These markers make ownership observable for tests and `.z64map.json` output. Function static-frame markers now correspond to physical placement next to the owning function; other marker classes still describe storage in the global tail.
+
+`zag64c compile` emits `out.prg.z64map.json` from the generated assembly markers and 64tass label file. The map is not a linker input yet; it records section ownership and concrete addresses so future stack, REU, heap, and module work can validate memory ownership without reverse-engineering assembly.
 
 64tass reserves double-underscore symbol names, so M0 emits `zag64_test_exit` as the assembly label for the test-exit concept.
 
