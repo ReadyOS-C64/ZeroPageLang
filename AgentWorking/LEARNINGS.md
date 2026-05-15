@@ -344,3 +344,9 @@ When a sample app has meaningful pure logic, mirror that logic in a `tests/fixtu
 For memory-roadmap work, introduce the Zig-shaped source contract before changing generated code. `zag64_options` now accepts stack region and frame-policy metadata, but only `.static` is executable; `.stack` and `.auto` intentionally fail until the scalar stack ABI exists. This keeps future-facing examples honest and gives diagnostics, import/module boundaries, and tests a stable place to grow.
 
 Keep metadata parsing narrow and strict. Unknown fields, duplicate function overrides, invalid stack regions, imported-module options, and unknown function names should fail loudly rather than silently compiling under the current static ABI.
+
+## Stack Layout Should Be Validated Before Stack Codegen
+
+For the memory roadmap, planning and diagnostics can land before executable ABI changes. The scalar stack planner now proves effective frame policies, offset ordering, slot sizes, hidden loop/payload slots, and scratch reservations while `.stack` still fails before 64tass emission. This gives negative fixtures a real compiler path and keeps `.static` programs byte-stable until the prologue/epilogue slice intentionally changes output.
+
+Keep planner metadata internal until there is a runtime stack implementation. Frame offsets are not C64 addresses and should not be documented as a `.z64map.json` contract until the stack pointer, growth direction, and bridge rules exist.

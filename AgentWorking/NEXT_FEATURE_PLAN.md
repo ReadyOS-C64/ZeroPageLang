@@ -1,29 +1,30 @@
-# Next Feature Plan: Scalar Stack Frame Layout Planner
+# Next Feature Plan: Leaf Scalar Stack Frame Codegen
 
 ## Recommendation
 
-The next memory-roadmap slice should add a frame-layout planner for `.stack` functions without changing generated machine code yet.
-
-The compiler now parses and validates `zag64_options` for stack regions and frame policy. The next step is to compute the scalar stack frame shape that future codegen will consume, then keep `.stack`/`.auto` rejected until a later slice emits prologue/epilogue code.
+The next memory-roadmap slice should make the already-planned `.stack` layout executable for the smallest useful case: leaf functions with scalar params, scalar locals, hidden scalar slots, and compiler scratch. Keep `.auto`, recursion, aggregate stack frames, and mixed static/stack bridges out of this slice.
 
 ## Proposed Surface
 
 - Reuse the existing `pub const zag64_options = .{ ... };` metadata.
-- For a function whose effective policy is `.stack`, compute offsets for supported scalar params, scalar locals, near pointer locals, and scalar compiler scratch.
-- Keep aggregates out of stack frames: structs, arrays, unions, optionals, mutable strings, and aggregate return slots remain static or fail under `.stack` during this planner slice.
-- Emit planner details only through tests or debug/internal metadata, not `.z64map.json` yet.
-- Continue to fail selected `.stack`/`.auto` policies before codegen so no source silently claims stack behavior.
+- Require `.stack = .{ .base, .size }` when any function selects `.stack`.
+- Emit a software stack pointer in compiler-owned zero-page or configured runtime state.
+- For a leaf `.stack` function, emit prologue/epilogue that reserves and releases the planner byte size.
+- Address params, locals, hidden scalar slots, and scratch through frame-relative loads/stores.
+- Keep scalar returns in `A` or `A`/`X`.
+- Reject nested calls from stack functions until call-preservation and bridge rules are implemented.
 
 ## Tests To Add
 
-- Unit tests for planner offsets, frame byte size, byte/word alignment policy, params, locals, return convention, and compiler scratch reservation.
-- Negative tests for aggregate locals/params/returns under `.stack`.
-- CLI/lowering tests proving `.static` output remains unchanged and `.stack` still fails with the existing diagnostic after planning succeeds internally.
-- Host compile-fail fixtures for unsupported stack-frame aggregate shapes.
+- Unit tests for emitted prologue/epilogue shape, stack pointer initialization, frame-relative byte/word access, and leaf-only diagnostics.
+- Host-emulated fixtures for scalar params, locals, assignments, math, `for` hidden indexes, scalar switch scratch, pointer scratch, and optional payload materialization in a leaf stack function.
+- Compile-fail fixtures for nested calls from `.stack` functions, stack overflow metadata, missing stack region, `.auto`, and aggregate stack contents that remain unsupported.
+- Assembly/PRG size checks proving `.static` programs do not change and `.stack` programs grow only by the expected runtime/prologue pieces.
 - End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and `zig build vice-test`.
 
 ## Boundaries
 
-- Do not emit stack prologues/epilogues yet.
-- Do not introduce recursion, reentrancy, REU, heaps, `.z64mod`, relocation, or map schema changes.
-- Do not move current static storage again in this slice.
+- Do not add recursion yet.
+- Do not add bridges between static and stack callers/callees yet.
+- Do not move aggregate storage to the stack.
+- Do not introduce REU, heaps, `.z64mod`, relocation, or new map schema fields in this slice.

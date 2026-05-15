@@ -1,0 +1,6 @@
+// zag64-emu-error: unsupported zag64_options metadata
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800 },
+};
+
+export fn main() void {}

@@ -136,7 +136,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
         .functions = try functions.toOwnedSlice(allocator),
     };
     defer program.deinit(allocator);
-    validateZag64Options(program) catch |err| {
+    validateZag64Options(allocator, program) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
@@ -146,13 +146,28 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
     };
 }
 
-fn validateZag64Options(program: ast.Program) !void {
+fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !void {
     if (!program.zag64_options.declared) return;
-    if (program.zag64_options.abi.default_frame != .static) return error.UnsupportedZag64StackAbi;
     for (program.zag64_options.abi.functions) |policy| {
         if (program.findFunction(policy.name) == null) return error.UnknownZag64OptionsFunction;
-        if (policy.frame != .static) return error.UnsupportedZag64StackAbi;
     }
+    var needs_stack = false;
+    for (program.functions) |function| {
+        switch (tass64.effectiveFramePolicy(program, function.name)) {
+            .static => {},
+            .auto => return error.UnsupportedZag64StackAbi,
+            .stack => needs_stack = true,
+        }
+    }
+    if (!needs_stack) return;
+    if (program.zag64_options.stack == null) return error.MissingZag64StackRegion;
+
+    const layouts = try tass64.planStackFrames(allocator, program);
+    defer {
+        for (layouts) |layout| layout.deinit(allocator);
+        if (layouts.len != 0) allocator.free(layouts);
+    }
+    return error.UnsupportedZag64StackAbi;
 }
 
 fn moveTypeDecls(allocator: std.mem.Allocator, type_decls: *std.ArrayList(ast.TypeDecl), parsed_program: *parser.ParseResult) !void {
@@ -413,6 +428,30 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.UnsupportedZag64StackAbi => try stderr.print(
             "{s}: error: unsupported stack frame ABI; .stack and .auto are reserved until scalar stack ABI codegen lands\n",
+            .{path},
+        ),
+        error.MissingZag64StackRegion => try stderr.print(
+            "{s}: error: missing zag64_options stack region; .stack frame policy requires .stack base and size\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameAggregate => try stderr.print(
+            "{s}: error: unsupported stack frame aggregate; stack frames currently support scalar values and near pointers only\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameOptional => try stderr.print(
+            "{s}: error: unsupported stack frame optional; optional stack storage is deferred until scalar stack codegen is proven\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameString => try stderr.print(
+            "{s}: error: unsupported stack frame string buffer; mutable strings remain static until stack ABI supports aggregates\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameUnion => try stderr.print(
+            "{s}: error: unsupported stack frame union; union storage remains static until stack ABI supports aggregates\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameType => try stderr.print(
+            "{s}: error: unsupported stack frame type inference; add an explicit scalar type or keep the function static\n",
             .{path},
         ),
         error.UnknownZag64OptionsFunction => try stderr.print(
@@ -687,6 +726,7 @@ test "Zag64 options validate emitted function labels and reserved frame policies
     defer stack_stderr.deinit();
     try std.testing.expectError(error.UnsupportedZag64StackAbi, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
         \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .default_frame = .stack },
         \\};
         \\export fn main() void {}
@@ -747,6 +787,9 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/21_pointer_mmio.zag64", .expected = &.{ "zag64_ptr_tmp", "sta (zag64_ptr_tmp),y", "main_local_ptr", "consolePutHexByte" } },
         .{ .path = "examples/small/22_pointer_indexing.zag64", .expected = &.{ "zag64_arr_message", "sta (zag64_ptr_tmp),y", "main_value_ptr", "for_0_top" } },
         .{ .path = "examples/small/23_as_casts.zag64", .expected = &.{ "zag64_arr_table", "sta (zag64_ptr_tmp),y", "switch_", "main_values" } },
+        .{ .path = "examples/small/24_optional_union_event.zag64", .expected = &.{ "switch_", "zag64_optional_tmp", "zag64_union_switch_payload", "consolePutHexByte" } },
+        .{ .path = "examples/small/25_struct_array_table.zag64", .expected = &.{ "zag64_arr_table", "main_rows", "tableValue", "consolePutHexByte" } },
+        .{ .path = "examples/small/26_static_abi_metadata.zag64", .expected = &.{ "jsr helper", "consolePutString", "sta $d020" } },
     };
 
     for (cases) |case| {

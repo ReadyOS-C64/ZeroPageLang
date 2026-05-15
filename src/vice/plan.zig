@@ -27,6 +27,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "22_pointer_indexing") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_pointer_indexing_smoke", "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK");
     if (std.mem.indexOf(u8, prg_path, "23_as_casts") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_as_casts_smoke", "AS CASTS", "BYTE 09 WORD 0109", "AO!", "AS OK");
     if (std.mem.indexOf(u8, prg_path, "24_optional_union_event") != null) return emitOptionalUnionEventPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "26_static_abi_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_static_abi_metadata_smoke", "ABI METADATA", "STATIC OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -868,4 +869,12 @@ test "VICE as casts demo plan asserts visible text" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "BYTE 09 WORD 0109") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AO!") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AS OK") != null);
+}
+
+test "VICE static ABI metadata demo plan asserts visible text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/26_static_abi_metadata.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_static_abi_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ABI METADATA") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "STATIC OK") != null);
 }

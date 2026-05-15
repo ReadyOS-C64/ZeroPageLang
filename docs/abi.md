@@ -67,6 +67,10 @@ pub const zag64_options = .{
 
 Only `.static` is executable today. `.stack` and `.auto` are parsed so the source contract is visible, but selecting either policy fails during lowering until scalar stack frame codegen lands. Function overrides name emitted Zag64 labels, including imported prefixes such as `math_add8`. Options in imported modules are rejected until loadable-module descriptors define per-module metadata.
 
+For `.stack` functions, the compiler now validates an internal scalar frame layout before emitting the unsupported-stack diagnostic. This layout is not executable yet and is not part of `.z64map.json`. It uses frame-relative offsets increasing from `0`, no padding, and alignment `1`. Scalar params are planned first in declaration order, followed by scalar locals and hidden scalar slots in source traversal order, then conservative compiler scratch reservations for nested call args, math, switch, pointer, and optional materialization. Byte-sized slots are `u8`, `i8`, `bool`, and `enum(u8)` values. Word-sized slots are `u16`, `i16`, `usize`, and near pointers. Scalar returns remain register values in `A` or `A`/`X`, so the planner does not allocate scalar return slots.
+
+The planned `.stack` subset deliberately rejects aggregates and storage records before codegen: struct params/locals/returns, fixed arrays, unions, optionals, optional returns, mutable string buffers, and aggregate payload captures remain static-only until scalar stack codegen has landed. A `.stack` policy also requires a declared `.stack = .{ .base, .size }` region. `.auto` is still rejected without planning.
+
 Generated 64tass assembly now includes comment-only section ownership markers such as:
 
 ```asm

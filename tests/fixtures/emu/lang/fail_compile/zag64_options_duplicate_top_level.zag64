@@ -1,0 +1,5 @@
+// zag64-emu-error: duplicate zag64_options metadata
+pub const zag64_options = .{ .abi = .{ .default_frame = .static } };
+const zag64_options = .{ .abi = .{ .default_frame = .static } };
+
+export fn main() void {}

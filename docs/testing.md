@@ -35,6 +35,7 @@ Current small-demo coverage:
 - `examples/small/23_as_casts.zag64`: limited scalar `@as`, explicit byte/word shaping, exact pointer annotations, table indexes, switch results, volatile screen/color pointers, and visible output.
 - `examples/small/24_optional_union_event.zag64`: optional payload captures, optional/union event dispatch, PETSCII keyboard input, scalar switch payloads, and visible result output.
 - `examples/small/25_struct_array_table.zag64`: fixed arrays of flattened structs, module table records, runtime indexed field reads/writes, enum and word fields, indexed `for`, and visible table output.
+- `examples/small/26_static_abi_metadata.zag64`: visible C64 output under explicit static `zag64_options`, proving stack-region metadata and per-function `.static` frame policy remain executable through normal demo/e2e/VICE paths.
 
 Current sample-app coverage:
 
@@ -78,6 +79,7 @@ Host 6502/6510 emulation:
 - `tests/fixtures/emu/lang/pass/parity/pointers/` covers local address-of, pointer params, pointer returns through calls, bool/scalar/enum/word dereference loads and stores, literal-index array element addresses, typed `@ptrFromInt`, `@intFromPtr`, many-item pointer loads/stores/compound assignment, volatile C64 MMIO memory observation, and nonvolatile struct-pointer auto-deref field reads/writes through flattened nested storage.
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zag64` covers `*Board`/`*Game`, `&game`, `&game.board`, pointer returns, scalar/enum/word field access, nested array field mutation, `.len` on array fields, and pointer identity observation through `@intFromPtr`.
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zag64` covers in-place game-state helpers, invalid move handling, temporary mutation/restore, and instance isolation without C64 IO.
+- Stack metadata compile-negative fixtures cover duplicate and malformed `zag64_options`, missing stack regions for `.stack` functions, invalid frame policies, and the current stack-planner boundary for aggregate params/locals/returns, arrays, optionals, mutable string buffers, and unions.
 - `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 700 pure `test6502.expect*` assertions, plus lower-level hook checks for hits, snapshots, and pass/fail behavior.
 - The coverage map in `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md` tracks the pinned Zig 0.16 behavior-test checkout and the RepoQL-indexed upstream `github://ziglang/zig/test/behavior/**` inventory.
 
@@ -130,7 +132,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 24 small-demo VICE plan invocations plus 1 sample-app plan, for 25 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 25 small-demo VICE plan invocations plus 1 sample-app plan, for 26 headless VICE UI plans total.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
@@ -147,4 +149,5 @@ Optional VICE integration:
 - The pointer-MMIO VICE smoke asserts `POINTER MMIO`, `LOCAL 21`, direct screen-memory text `MMIO!`, and `POKE OK`.
 - The pointer-indexing VICE smoke asserts `POINTER INDEXING`, `LOCAL 2A 2B`, direct screen-memory text `INDEX! OK`, and `INDEX OK`.
 - The `@as` VICE smoke asserts `AS CASTS`, `BYTE 09 WORD 0109`, direct screen-memory text `AO!`, and `AS OK`.
+- The static ABI metadata VICE smoke asserts `ABI METADATA` and `STATIC OK`, proving `zag64_options` metadata is exercised by a real generated C64-facing demo while the selected frame policies remain `.static`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

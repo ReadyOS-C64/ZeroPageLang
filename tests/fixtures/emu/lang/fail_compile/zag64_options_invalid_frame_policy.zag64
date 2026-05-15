@@ -1,0 +1,6 @@
+// zag64-emu-error: unsupported zag64_options metadata
+pub const zag64_options = .{
+    .abi = .{ .functions = .{ .main = .{ .frame = .fast } } },
+};
+
+export fn main() void {}
