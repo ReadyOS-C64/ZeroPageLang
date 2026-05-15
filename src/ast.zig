@@ -119,13 +119,14 @@ pub const Zag64Options = struct {
     }
 };
 
-pub const HeapKind = enum { arena };
+pub const HeapKind = enum { arena, fixed };
 
 pub const HeapOptions = struct {
     name: []const u8,
     addr: u16,
     size: u16,
     kind: HeapKind,
+    block: ?u16 = null,
 };
 
 pub const StringConstant = struct {
@@ -332,6 +333,7 @@ pub const Stmt = union(enum) {
     builtin: BuiltinCall,
     reu: ReuStmt,
     heap_reset: []const u8,
+    heap_free: HeapFree,
     field_assign: FieldAssign,
 };
 
@@ -748,6 +750,11 @@ pub const HeapAlloc = struct {
     len: *Expr,
 };
 
+pub const HeapFree = struct {
+    name: []const u8,
+    ptr: *Expr,
+};
+
 pub const PutsAt = struct {
     x: Value,
     y: Value,
@@ -868,6 +875,10 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
         },
         .reu => |call| freeReuStmt(allocator, call),
         .heap_reset => {},
+        .heap_free => |free| {
+            freeExpr(allocator, free.ptr.*);
+            allocator.destroy(free.ptr);
+        },
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},

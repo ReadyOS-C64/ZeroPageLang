@@ -1,0 +1,8 @@
+// zag64-emu-error: invalid zag64_options heap block
+pub const zag64_options = .{
+    .heaps = .{
+        .main = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .arena, .block = 16 },
+    },
+};
+
+export fn main() void {}

@@ -304,10 +304,10 @@ Implementation slices:
 2. Done: add arena allocator helpers returning nullable many-item `u8` near pointers through `allocBytes`.
 3. Done: add allocation failure tests, runtime zero-length behavior, and `reset` reuse behavior.
 4. Done: validate heap regions against low memory, I/O and REU register space, software stack regions, other heaps, and final compiled PRG range.
-5. Add fixed-block allocator.
+5. Done: add fixed-block allocator with explicit fixed-heap `free`, free-list reuse, reset, and invalid-free behavior documented as unchecked.
 6. Add free-list allocator only when a concrete use case justifies it.
 
-With arena heaps proven through unit, host-emulated, e2e, section-marker, and VICE coverage, the next heap slice should add fixed-block near heaps. Far REU heaps should wait until fixed-size near pools have established the allocation and reset/free boundary for small object pools.
+With arena and fixed-block near heaps proven through unit, host-emulated, e2e, section-marker, and VICE coverage, the next roadmap slice should move to far REU heaps and storage views. General near-RAM free-list allocation remains optional until a concrete use case justifies the code size and validation cost.
 
 ## 5. Far REU Heaps And Storage Views
 

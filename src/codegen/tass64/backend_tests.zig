@@ -1413,6 +1413,55 @@ test "near arena heap metadata and helpers are emitted on demand" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_main_reset:") == null);
 }
 
+test "fixed near heap metadata and helpers are emitted on demand" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .sprites = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .fixed, .block = 16 },
+        \\        .unused = .{ .region = .{ .addr = 0x9300, .size = 0x0040 }, .kind = .fixed, .block = 16 },
+        \\        .main = .{ .region = .{ .addr = 0x9400, .size = 0x0040 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const block = z64.heap("sprites").allocBytes(8);
+        \\    if (block) |ptr| {
+        \\        z64.heap("sprites").free(ptr);
+        \\    }
+        \\    z64.heap("sprites").reset();
+        \\    _ = z64.heap("main").allocBytes(4);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 3), parsed.program.zag64_options.heaps.len);
+    try std.testing.expectEqual(.fixed, parsed.program.zag64_options.heaps[0].kind);
+    try std.testing.expectEqual(@as(?u16, 16), parsed.program.zag64_options.heaps[0].block);
+    try std.testing.expectEqual(.arena, parsed.program.zag64_options.heaps[2].kind);
+    try std.testing.expectEqual(@as(?u16, null), parsed.program.zag64_options.heaps[2].block);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_heap_sprites_alloc_bytes",
+        "jsr zag64_heap_sprites_free",
+        "jsr zag64_heap_sprites_reset",
+        "jsr zag64_heap_main_alloc_bytes",
+        "; zag64_section_begin owner=runtime kind=code lifetime=static address=near",
+        "zag64_heap_sprites_alloc_bytes:",
+        "zag64_heap_sprites_reset:",
+        "zag64_heap_sprites_free:",
+        "zag64_heap_main_alloc_bytes:",
+        "; zag64_section_begin owner=runtime kind=data lifetime=static address=near",
+        "zag64_heap_sprites_cursor:",
+        "zag64_heap_sprites_free_head:",
+        "zag64_heap_main_cursor:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_unused_alloc_bytes:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_unused_cursor:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_main_free_head:") == null);
+}
+
 test "near arena heap metadata-only programs keep assembly identical" {
     const no_options = try parser.parseSource(std.testing.allocator,
         \\export fn main() void {}
@@ -1446,7 +1495,7 @@ test "near arena heap invalid metadata and names fail clearly" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parser.parseSource(std.testing.allocator,
+    try std.testing.expectError(error.InvalidZag64HeapBlock, parser.parseSource(std.testing.allocator,
         \\pub const zag64_options = .{
         \\    .heaps = .{
         \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .fixed },
@@ -1468,4 +1517,68 @@ test "near arena heap invalid metadata and names fail clearly" {
     );
     defer parsed.deinit(std.testing.allocator);
     try std.testing.expectError(error.UnknownHeap, emitProgram(std.testing.allocator, parsed.program));
+}
+
+test "fixed near heap invalid metadata and free calls fail clearly" {
+    try std.testing.expectError(error.InvalidZag64HeapBlock, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .sprites = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .fixed },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64HeapBlock, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .sprites = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .fixed, .block = 1 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64HeapBlock, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .sprites = .{ .region = .{ .addr = 0x9200, .size = 0x0030 }, .kind = .fixed, .block = 32 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64HeapBlock, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .arena, .block = 16 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+
+    const arena_free = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const ptr: [*]u8 = @ptrFromInt(0x9200);
+        \\    z64.heap("main").free(ptr);
+        \\}
+    );
+    defer arena_free.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedHeapFunction, emitProgram(std.testing.allocator, arena_free.program));
+
+    const non_pointer_free = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .sprites = .{ .region = .{ .addr = 0x9200, .size = 0x0040 }, .kind = .fixed, .block = 16 },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    z64.heap("sprites").free(1);
+        \\}
+    );
+    defer non_pointer_free.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedPointerType, emitProgram(std.testing.allocator, non_pointer_free.program));
 }

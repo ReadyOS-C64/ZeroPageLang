@@ -52,6 +52,7 @@ const ParseError = error{
     UnsupportedHeapFunction,
     UnsupportedHeapLength,
     InvalidZag64HeapRegion,
+    InvalidZag64HeapBlock,
     DuplicateZag64HeapOption,
     InvalidZag64StackRegion,
     InvalidZag64StackZeroPage,
@@ -402,7 +403,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedZag64Options => .{
             "unsupported zag64_options metadata",
-            "Zag64 currently accepts .stack.{base,size,zp}, .abi.{default_frame,functions.<name>.frame}, and .heaps.<name>.{region,kind}",
+            "Zag64 currently accepts .stack.{base,size,zp}, .abi.{default_frame,functions.<name>.frame}, and .heaps.<name>.{region,kind,block}",
         },
         error.UnsupportedImportedZag64Options => .{
             "unsupported imported zag64_options metadata",
@@ -434,7 +435,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedHeapFunction => .{
             "unsupported heap function",
-            "Near heap v1 supports z64.heap(\"name\").allocBytes(len) and z64.heap(\"name\").reset() only",
+            "Near heap v1 supports z64.heap(\"name\").allocBytes(len), reset(), and fixed-heap free(ptr) only",
         },
         error.UnsupportedHeapLength => .{
             "unsupported heap allocation length",
@@ -443,6 +444,10 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.InvalidZag64HeapRegion => .{
             "invalid zag64_options heap region",
             "Heap metadata requires nonzero size, base + size within 64K, and no reserved-region overlap",
+        },
+        error.InvalidZag64HeapBlock => .{
+            "invalid zag64_options heap block",
+            "Fixed heap metadata requires .block >= 2, .block <= region size, and region size divisible by block",
         },
         error.DuplicateZag64HeapOption => .{
             "duplicate zag64_options heap metadata",
@@ -684,6 +689,7 @@ const Parser = struct {
         var addr: ?u16 = null;
         var size: ?u16 = null;
         var kind: ?ast.HeapKind = null;
+        var block: ?u16 = null;
         var seen_region = false;
 
         while (!self.peek(.r_brace)) {
@@ -697,6 +703,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "kind")) {
                 if (kind != null) return error.UnsupportedZag64Options;
                 kind = try self.parseZag64HeapKind();
+            } else if (std.mem.eql(u8, field, "block")) {
+                if (block != null) return error.UnsupportedZag64Options;
+                block = try self.parseU16();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -707,7 +716,19 @@ const Parser = struct {
         const heap_size = size orelse return error.UnsupportedZag64Options;
         if (heap_size == 0) return error.InvalidZag64HeapRegion;
         if (@as(u32, heap_addr) + @as(u32, heap_size) > 0xffff) return error.InvalidZag64HeapRegion;
-        return .{ .name = name, .addr = heap_addr, .size = heap_size, .kind = kind orelse return error.UnsupportedZag64Options };
+        const heap_kind = kind orelse return error.UnsupportedZag64Options;
+        switch (heap_kind) {
+            .arena => {
+                if (block != null) return error.InvalidZag64HeapBlock;
+            },
+            .fixed => {
+                const heap_block = block orelse return error.InvalidZag64HeapBlock;
+                if (heap_block < 2) return error.InvalidZag64HeapBlock;
+                if (heap_block > heap_size) return error.InvalidZag64HeapBlock;
+                if (@mod(heap_size, heap_block) != 0) return error.InvalidZag64HeapBlock;
+            },
+        }
+        return .{ .name = name, .addr = heap_addr, .size = heap_size, .kind = heap_kind, .block = block };
     }
 
     fn parseZag64HeapRegion(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
@@ -737,6 +758,7 @@ const Parser = struct {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "arena")) return .arena;
+        if (std.mem.eql(u8, name, "fixed")) return .fixed;
         return error.UnsupportedZag64Options;
     }
 
@@ -1899,11 +1921,23 @@ const Parser = struct {
         try self.expect(.r_paren);
         try self.expect(.period);
         const member = try self.expectIdent();
-        if (!std.mem.eql(u8, member, "reset")) return error.UnsupportedHeapFunction;
-        try self.expect(.l_paren);
-        try self.expect(.r_paren);
-        try self.expect(.semicolon);
-        return .{ .heap_reset = heap_name };
+        if (std.mem.eql(u8, member, "reset")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .heap_reset = heap_name };
+        }
+        if (std.mem.eql(u8, member, "free")) {
+            try self.expect(.l_paren);
+            const ptr = try self.parseExpr();
+            errdefer ast.freeExpr(self.allocator, ptr);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            const ptr_node = try self.allocator.create(ast.Expr);
+            ptr_node.* = ptr;
+            return .{ .heap_free = .{ .name = heap_name, .ptr = ptr_node } };
+        }
+        return error.UnsupportedHeapFunction;
     }
 
     const ReuTransferArgOrder = enum { c64_first, reu_first };

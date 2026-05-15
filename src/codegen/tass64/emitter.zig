@@ -56,6 +56,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
         .test_hook_labels = .init(allocator),
         .heap_alloc_names = .init(allocator),
         .heap_reset_names = .init(allocator),
+        .heap_free_names = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
@@ -63,6 +64,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     defer emitter.deinitTestHooks();
     defer emitter.heap_alloc_names.deinit();
     defer emitter.heap_reset_names.deinit();
+    defer emitter.heap_free_names.deinit();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -157,6 +159,7 @@ const Emitter = struct {
     test_hook_order: std.ArrayList([]const u8) = .empty,
     heap_alloc_names: std.StringHashMap(void),
     heap_reset_names: std.StringHashMap(void),
+    heap_free_names: std.StringHashMap(void),
 
     fn deinitTestHooks(self: *Emitter) void {
         for (self.test_hook_order.items) |label| self.allocator.free(label);
@@ -237,7 +240,7 @@ const Emitter = struct {
     }
 
     fn usesHeapRuntime(self: *Emitter) bool {
-        return self.usesHeapAllocRuntime() or self.usesHeapResetRuntime();
+        return self.usesHeapAllocRuntime() or self.usesHeapResetRuntime() or self.usesHeapFreeRuntime();
     }
 
     pub fn usesHeapAllocRuntime(self: *Emitter) bool {
@@ -248,12 +251,20 @@ const Emitter = struct {
         return self.heap_reset_names.count() != 0;
     }
 
+    pub fn usesHeapFreeRuntime(self: *Emitter) bool {
+        return self.heap_free_names.count() != 0;
+    }
+
     pub fn heapUsesAllocRuntime(self: *Emitter, name: []const u8) bool {
         return self.heap_alloc_names.contains(name);
     }
 
     pub fn heapUsesResetRuntime(self: *Emitter, name: []const u8) bool {
         return self.heap_reset_names.contains(name);
+    }
+
+    pub fn heapUsesFreeRuntime(self: *Emitter, name: []const u8) bool {
+        return self.heap_free_names.contains(name);
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -366,6 +377,7 @@ const Emitter = struct {
             .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
             .reu => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
+            .heap_free => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -1241,6 +1253,7 @@ const Emitter = struct {
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
             .reu => |call| try self.emitReuStmt(function_name, call),
             .heap_reset => |name| try self.emitHeapReset(name),
+            .heap_free => |free| try self.emitHeapFree(function_name, free),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -1476,6 +1489,16 @@ const Emitter = struct {
         try self.out.writer.print("    jsr zag64_heap_{s}_alloc_bytes\n", .{alloc.name});
     }
 
+    fn emitHeapFree(self: *Emitter, function_name: []const u8, free: ast.HeapFree) !void {
+        const heap = self.program.findHeap(free.name) orelse return error.UnknownHeap;
+        if (heap.kind != .fixed) return error.UnsupportedHeapFunction;
+        const ptr_ty = try self.exprType(function_name, free.ptr.*);
+        if (ptr_ty != .pointer) return error.UnsupportedPointerType;
+        try self.heap_free_names.put(free.name, {});
+        try self.emitExprToAXExpected(function_name, free.ptr.*, ptr_ty);
+        try self.out.writer.print("    jsr zag64_heap_{s}_free\n", .{free.name});
+    }
+
     fn emitReuPresent(self: *Emitter) !void {
         self.uses_reu_present = true;
         try self.out.writer.writeAll("    jsr zag64_reu_present\n");
@@ -1704,6 +1727,7 @@ const Emitter = struct {
                 .test6502 => |call| if (try self.findBindingInTest6502Call(function_name, call, name)) |binding| return binding,
                 .builtin => |builtin| if (try self.findBindingInBuiltin(function_name, builtin, name)) |binding| return binding,
                 .reu => |call| if (try self.findBindingInReuStmt(function_name, call, name)) |binding| return binding,
+                .heap_free => |free| if (try self.findBindingInExpr(function_name, free.ptr.*, name)) |binding| return binding,
                 .field_assign => |field| if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding,
                 .struct_var => |struct_var| {
                     if (std.mem.eql(u8, struct_var.name, name)) return .{ .ty = .{ .custom = struct_var.type_name }, .mutable = struct_var.mutable };
@@ -5942,11 +5966,19 @@ const Emitter = struct {
         for (self.program.zag64_options.heaps) |heap| {
             if (self.heapUsesAllocRuntime(heap.name)) try self.emitHeapAllocRoutine(heap);
             if (self.heapUsesResetRuntime(heap.name)) try self.emitHeapResetRoutine(heap);
+            if (self.heapUsesFreeRuntime(heap.name)) try self.emitHeapFreeRoutine(heap);
         }
         try sections.emitEnd(w, .runtime, .code);
     }
 
     fn emitHeapAllocRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        switch (heap.kind) {
+            .arena => try self.emitArenaHeapAllocRoutine(heap),
+            .fixed => try self.emitFixedHeapAllocRoutine(heap),
+        }
+    }
+
+    fn emitArenaHeapAllocRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
         const w = &self.out.writer;
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         try w.print(
@@ -6012,6 +6044,13 @@ const Emitter = struct {
     }
 
     fn emitHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        switch (heap.kind) {
+            .arena => try self.emitArenaHeapResetRoutine(heap),
+            .fixed => try self.emitFixedHeapResetRoutine(heap),
+        }
+    }
+
+    fn emitArenaHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
         try self.out.writer.print(
             \\zag64_heap_{s}_reset:
             \\    lda #${x:0>2}
@@ -6021,6 +6060,161 @@ const Emitter = struct {
             \\    rts
             \\
         , .{ heap.name, @as(u8, @truncate(heap.addr)), heap.name, @as(u8, @truncate(heap.addr >> 8)), heap.name });
+    }
+
+    fn emitFixedHeapAllocRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        const w = &self.out.writer;
+        const name = heap.name;
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        const block = heap.block.?;
+        try w.print(
+            \\zag64_heap_{s}_alloc_bytes:
+            \\    sta zag64_heap_len
+            \\    stx zag64_heap_len+1
+            \\    lda zag64_heap_len
+            \\    ora zag64_heap_len+1
+            \\    beq zag64_heap_{s}_oom
+            \\    lda zag64_heap_len+1
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_heap_{s}_len_ok
+            \\    bne zag64_heap_{s}_oom
+            \\    lda zag64_heap_len
+            \\    cmp #${x:0>2}
+            \\    beq zag64_heap_{s}_len_ok
+            \\    bcc zag64_heap_{s}_len_ok
+            \\    jmp zag64_heap_{s}_oom
+            \\zag64_heap_{s}_len_ok:
+            \\
+        , .{
+            name,
+            name,
+            @as(u8, @truncate(block >> 8)),
+            name,
+            name,
+            @as(u8, @truncate(block)),
+            name,
+            name,
+            name,
+            name,
+        });
+        try w.print(
+            \\    lda zag64_heap_{s}_free_head
+            \\    ora zag64_heap_{s}_free_head+1
+            \\    beq zag64_heap_{s}_fresh
+            \\    lda zag64_heap_{s}_free_head
+            \\    sta zag64_heap_result
+            \\    sta zag64_ptr_tmp
+            \\    lda zag64_heap_{s}_free_head+1
+            \\    sta zag64_heap_result+1
+            \\    sta zag64_ptr_tmp+1
+            \\    ldy #0
+            \\    lda (zag64_ptr_tmp),y
+            \\    sta zag64_heap_{s}_free_head
+            \\    iny
+            \\    lda (zag64_ptr_tmp),y
+            \\    sta zag64_heap_{s}_free_head+1
+            \\    ldx zag64_heap_result+1
+            \\    lda zag64_heap_result
+            \\    rts
+            \\
+        , .{
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+        });
+        try w.print(
+            \\zag64_heap_{s}_fresh:
+            \\    lda zag64_heap_{s}_cursor+1
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_heap_{s}_fresh_ok
+            \\    bne zag64_heap_{s}_oom
+            \\    lda zag64_heap_{s}_cursor
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_heap_{s}_fresh_ok
+            \\    jmp zag64_heap_{s}_oom
+            \\zag64_heap_{s}_fresh_ok:
+            \\    lda zag64_heap_{s}_cursor
+            \\    sta zag64_heap_result
+            \\    lda zag64_heap_{s}_cursor+1
+            \\    sta zag64_heap_result+1
+            \\    clc
+            \\    lda zag64_heap_{s}_cursor
+            \\    adc #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor
+            \\    lda zag64_heap_{s}_cursor+1
+            \\    adc #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor+1
+            \\    ldx zag64_heap_result+1
+            \\    lda zag64_heap_result
+            \\    rts
+            \\zag64_heap_{s}_oom:
+            \\    lda #0
+            \\    tax
+            \\    rts
+            \\
+        , .{
+            name,
+            name,
+            @as(u8, @truncate(heap_end >> 8)),
+            name,
+            name,
+            name,
+            @as(u8, @truncate(heap_end)),
+            name,
+            name,
+            name,
+            name,
+            name,
+            name,
+            @as(u8, @truncate(block)),
+            name,
+            name,
+            @as(u8, @truncate(block >> 8)),
+            name,
+            name,
+        });
+    }
+
+    fn emitFixedHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        try self.out.writer.print(
+            \\zag64_heap_{s}_reset:
+            \\    lda #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor
+            \\    lda #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor+1
+            \\    lda #0
+            \\    sta zag64_heap_{s}_free_head
+            \\    sta zag64_heap_{s}_free_head+1
+            \\    rts
+            \\
+        , .{ heap.name, @as(u8, @truncate(heap.addr)), heap.name, @as(u8, @truncate(heap.addr >> 8)), heap.name, heap.name, heap.name });
+    }
+
+    fn emitHeapFreeRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        if (heap.kind != .fixed) return;
+        try self.out.writer.print(
+            \\zag64_heap_{s}_free:
+            \\    sta zag64_heap_result
+            \\    sta zag64_ptr_tmp
+            \\    stx zag64_heap_result+1
+            \\    stx zag64_ptr_tmp+1
+            \\    ldy #0
+            \\    lda zag64_heap_{s}_free_head
+            \\    sta (zag64_ptr_tmp),y
+            \\    iny
+            \\    lda zag64_heap_{s}_free_head+1
+            \\    sta (zag64_ptr_tmp),y
+            \\    lda zag64_heap_result
+            \\    sta zag64_heap_{s}_free_head
+            \\    lda zag64_heap_result+1
+            \\    sta zag64_heap_{s}_free_head+1
+            \\    rts
+            \\
+        , .{ heap.name, heap.name, heap.name, heap.name, heap.name });
     }
 
     pub fn emitVarSlots(self: *Emitter) !void {

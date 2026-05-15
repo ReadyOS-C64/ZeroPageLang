@@ -198,6 +198,7 @@ const Planner = struct {
             .builtin => |builtin| try self.scanBuiltin(builtin),
             .reu => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
+            .heap_free => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| try self.scanExpr(field.value),
         }
     }
@@ -535,6 +536,7 @@ pub fn stmtContainsCall(stmt: ast.Stmt) bool {
             .fill => |fill| exprContainsCall(fill.value.*) or exprContainsCall(fill.len.*),
         },
         .heap_reset => true,
+        .heap_free => true,
         else => false,
     };
 }

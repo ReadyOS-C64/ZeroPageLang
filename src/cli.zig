@@ -185,6 +185,7 @@ fn validateHeapOptions(program: ast.Program) !void {
     const heaps = program.zag64_options.heaps;
     for (heaps, 0..) |heap, index| {
         try validateHeapRegion(heap.addr, heap.size);
+        try validateHeapBlock(heap);
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         if (program.zag64_options.stack) |stack| {
             const stack_end = @as(u32, stack.base) + @as(u32, stack.size);
@@ -194,6 +195,18 @@ fn validateHeapOptions(program: ast.Program) !void {
             const other_end = @as(u32, other.addr) + @as(u32, other.size);
             if (rangesOverlap(heap.addr, heap_end, other.addr, other_end)) return error.InvalidZag64HeapRegion;
         }
+    }
+}
+
+fn validateHeapBlock(heap: ast.HeapOptions) !void {
+    switch (heap.kind) {
+        .arena => if (heap.block != null) return error.InvalidZag64HeapBlock,
+        .fixed => {
+            const block = heap.block orelse return error.InvalidZag64HeapBlock;
+            if (block < 2) return error.InvalidZag64HeapBlock;
+            if (block > heap.size) return error.InvalidZag64HeapBlock;
+            if (@mod(heap.size, block) != 0) return error.InvalidZag64HeapBlock;
+        },
     }
 }
 
@@ -254,6 +267,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .builtin => |builtin| try validateStaticToStackBridgeBuiltin(program, builtin),
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .heap_reset => {},
+        .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
         .string_var, .struct_var, .break_stmt, .continue_stmt, .inline_asm => {},
@@ -372,7 +386,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .heap_reset, .heap_free => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -728,6 +742,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.InvalidZag64HeapRegion => try stderr.print(
             "{s}: error: invalid zag64_options heap region; heap regions must be nonzero, fit in C64 RAM, and avoid reserved/generated memory\n",
+            .{path},
+        ),
+        error.InvalidZag64HeapBlock => try stderr.print(
+            "{s}: error: invalid zag64_options heap block; fixed heap blocks must be >= 2, fit the heap region, and divide it evenly\n",
+            .{path},
+        ),
+        error.UnsupportedHeapFunction => try stderr.print(
+            "{s}: error: unsupported heap function; near heaps support allocBytes/reset, plus free on fixed heaps only\n",
             .{path},
         ),
         error.UnsupportedZag64StackAbi => try stderr.print(
@@ -1167,6 +1189,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/32_stack_recursive_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "zag64_stack_guard_", "jsr borderFrom", "zag64_stack_overflow_trap", "sta $d020" } },
         .{ .path = "examples/small/33_reu_copy_smoke.zag64", .expected = &.{ "jsr zag64_reu_present", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "jsr zag64_reu_compare", "sta $df01", "sta $d020" } },
         .{ .path = "examples/small/34_near_heap_arena.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_heap_main_reset", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
+        .{ .path = "examples/small/35_fixed_heap_blocks.zag64", .expected = &.{ "jsr zag64_heap_sprites_alloc_bytes", "jsr zag64_heap_sprites_free", "jsr zag64_heap_sprites_reset", "zag64_heap_sprites_free_head", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
     };
 
     for (cases) |case| {

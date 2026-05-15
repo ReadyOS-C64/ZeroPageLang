@@ -44,6 +44,7 @@ Current small-demo coverage:
 - `examples/small/32_stack_recursive_border.zag64`: recursive scalar stack helper with checked software-stack overflow guards, producing a visible border-color write.
 - `examples/small/33_reu_copy_smoke.zag64`: raw `z64.reu` copy/compare path using a far REU address, visible console output, and border-color proof through host/e2e/VICE.
 - `examples/small/34_near_heap_arena.zag64`: named near arena heap allocation, byte writes through returned pointers, reset reuse, visible console proof, and border-color proof through host/e2e/VICE.
+- `examples/small/35_fixed_heap_blocks.zag64`: named near fixed-block heap allocation, explicit free/reuse, reset reuse, visible console proof, and border-color proof through host/e2e/VICE.
 
 Current sample-app coverage:
 
@@ -89,7 +90,7 @@ Host 6502/6510 emulation:
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zag64` covers in-place game-state helpers, invalid move handling, temporary mutation/restore, and instance isolation without C64 IO.
 - Stack metadata and codegen fixtures cover duplicate and malformed `zag64_options`, invalid software-stack zero-page pointer pairs, missing stack regions for `.stack` functions, invalid frame policies, stack frame size over 255 bytes, first executable leaf stack `main`, static callers invoking stack helpers with byte/word/bool returns, stack callers invoking static helpers with byte/bool/word/usize-shaped returns, stack callers invoking stack helpers with byte/bool/word/usize-shaped returns, recursive and mutually recursive stack helpers, imported/prefixed bridge labels, checked software-stack overflow runtime failures, rejected nested bridge arguments, rejected runtime calls from stack code, and the current stack boundary for aggregate params/locals/returns, arrays, optionals, mutable string buffers, and unions.
 - Raw REU fixtures cover `z64.reu.present`, C64-to-REU copy, REU-to-C64 copy, swap, compare true/false, fill, far addresses above `$00ffff`, literal address validation, zero-length rejection, malformed API calls, and the rule that REU memory cannot be treated as an ordinary near pointer.
-- Near heap fixtures cover named arena metadata, two independent heap regions, cursor advancement, reset reuse, out-of-memory returning `null`, runtime zero length returning `null`, pointer writes through returned near memory, helper emission on demand, section ownership, heap APIs rejected from `.stack` functions, malformed metadata, unknown heap lookups, unsupported heap kinds, reserved-region overlap, and final PRG overlap diagnostics.
+- Near heap fixtures cover named arena and fixed-block metadata, mixed arena/fixed heaps, two independent heap regions, cursor advancement, fixed free-list reuse, reset reuse, out-of-memory returning `null`, runtime zero length returning `null`, fixed runtime length greater than block returning `null`, pointer writes through returned near memory, helper emission on demand, section ownership, heap APIs rejected from `.stack` functions, malformed metadata, unknown heap lookups, unsupported heap functions, reserved-region overlap, final PRG overlap diagnostics, and rejected typed/slice/far allocation attempts.
 - `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 700 pure `test6502.expect*` assertions, plus lower-level hook checks for hits, snapshots, and pass/fail behavior.
 - The coverage map in `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md` tracks the pinned Zig 0.16 behavior-test checkout and the RepoQL-indexed upstream `github://ziglang/zig/test/behavior/**` inventory.
 
@@ -142,7 +143,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 33 small-demo VICE plan invocations plus 1 sample-app plan, for 34 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 34 small-demo VICE plan invocations plus 1 sample-app plan, for 35 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -169,4 +170,5 @@ Optional VICE integration:
 - The recursive stack VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving checked recursive stack code reaches a C64-visible side effect through the full UI automation harness.
 - The REU copy smoke asserts `REU COPY SMOKE` and `REU OK`, asserts the `$d020` low nibble is border color `5`, and includes a REU-specific VICE plan action while relying on the 16 MB REU launch configuration.
 - The near heap arena smoke asserts `NEAR HEAP ARENA`, `ALLOC OK`, `RESET OK`, and the `$d020` low nibble as border color `5`, proving named heap allocation and reset through the full UI automation harness.
+- The fixed heap blocks smoke asserts `FIXED HEAP BLOCKS`, `FREE REUSE OK`, `RESET OK`, and the `$d020` low nibble as border color `5`, proving fixed-pool allocation, explicit free/reuse, and reset through the full UI automation harness.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

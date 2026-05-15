@@ -224,12 +224,13 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
-    if (self.usesHeapAllocRuntime()) try emitRuntimeData(self, "zag64_heap_len:\n    .word 0\nzag64_heap_new_cursor:\n    .word 0\nzag64_heap_result:\n    .word 0\n");
-    if (self.usesHeapAllocRuntime() or self.usesHeapResetRuntime()) {
+    if (self.usesHeapAllocRuntime() or self.usesHeapFreeRuntime()) try emitRuntimeData(self, "zag64_heap_len:\n    .word 0\nzag64_heap_new_cursor:\n    .word 0\nzag64_heap_result:\n    .word 0\n");
+    if (self.usesHeapAllocRuntime() or self.usesHeapResetRuntime() or self.usesHeapFreeRuntime()) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
         for (self.program.zag64_options.heaps) |heap| {
-            if (self.heapUsesAllocRuntime(heap.name) or self.heapUsesResetRuntime(heap.name)) {
+            if (self.heapUsesAllocRuntime(heap.name) or self.heapUsesResetRuntime(heap.name) or self.heapUsesFreeRuntime(heap.name)) {
                 try self.out.writer.print("zag64_heap_{s}_cursor:\n    .word ${x:0>4}\n", .{ heap.name, heap.addr });
+                if (heap.kind == .fixed) try self.out.writer.print("zag64_heap_{s}_free_head:\n    .word 0\n", .{heap.name});
             }
         }
         try sections.emitEnd(&self.out.writer, .runtime, .data);
@@ -523,6 +524,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .builtin => |builtin| try emitVarSlotsForBuiltin(self, function_name, builtin),
             .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
             .heap_reset => {},
+            .heap_free => |free| try emitVarSlotsForExpr(self, function_name, free.ptr.*),
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
             else => {},
         }
