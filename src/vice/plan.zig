@@ -29,6 +29,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "24_optional_union_event") != null) return emitOptionalUnionEventPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "26_static_abi_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_static_abi_metadata_smoke", "ABI METADATA", "STATIC OK");
     if (std.mem.indexOf(u8, prg_path, "27_stack_main_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_main_border_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "28_static_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_static_to_stack_bridge_smoke", 5);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -930,6 +931,15 @@ test "VICE stack main demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/27_stack_main_border.prg");
     defer std.testing.allocator.free(yaml);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_stack_main_border_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE static-to-stack bridge demo plan asserts border register" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/28_static_calls_stack_helper.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_static_to_stack_bridge_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);

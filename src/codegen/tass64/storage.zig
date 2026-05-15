@@ -221,6 +221,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_union_switch) try emitCompilerScratch(self, "zag64_union_switch_payload:\n    .word 0\n");
     if (self.uses_pointer) try emitCompilerScratch(self, "zag64_ptr_value:\n    .word 0\n");
     if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0\n");
+    if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.max_call_arg_temps != 0) try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
     for (0..self.max_call_arg_temps) |index| {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});

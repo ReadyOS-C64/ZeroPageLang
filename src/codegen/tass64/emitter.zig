@@ -134,6 +134,7 @@ const Emitter = struct {
     uses_union_switch: bool = false,
     uses_pointer: bool = false,
     uses_optional_tmp: bool = false,
+    uses_stack_bridge_return: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -151,17 +152,17 @@ const Emitter = struct {
 
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
-        const main_uses_stack = self.mainUsesSoftwareStack();
+        const program_uses_stack = self.programUsesSoftwareStack();
         try emitBasicStub(w);
         try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n");
-        if (main_uses_stack) {
+        if (program_uses_stack) {
             const stack = self.program.zag64_options.stack.?;
             try w.print("zag64_stack_sp = ${x:0>2}\nzag64_stack_fp = ${x:0>2}\n", .{ stack.zp.sp, stack.zp.fp });
         }
         try w.writeAll("* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
-        if (main_uses_stack) {
+        if (self.functionUsesSoftwareStack(main.name)) {
             try self.emitSoftwareStackMain(main);
         } else {
             try self.emitFunction(main);
@@ -169,8 +170,12 @@ const Emitter = struct {
         }
         for (self.program.functions) |function| {
             if (!std.mem.eql(u8, function.name, "main")) {
-                try self.emitFunction(function);
-                try self.emitFunctionStaticFrame(function);
+                if (self.functionUsesSoftwareStack(function.name)) {
+                    try self.emitSoftwareStackHelper(function);
+                } else {
+                    try self.emitFunction(function);
+                    try self.emitFunctionStaticFrame(function);
+                }
             }
         }
 
@@ -190,14 +195,24 @@ const Emitter = struct {
         try self.emitRoDataConstants();
     }
 
-    fn mainUsesSoftwareStack(self: *Emitter) bool {
-        return frame_layout.effectivePolicy(self.program, "main") == .stack;
+    fn programUsesSoftwareStack(self: *Emitter) bool {
+        for (self.program.functions) |function| {
+            if (self.functionUsesSoftwareStack(function.name)) return true;
+        }
+        return false;
+    }
+
+    fn functionUsesSoftwareStack(self: *Emitter, function_name: []const u8) bool {
+        return frame_layout.effectivePolicy(self.program, function_name) == .stack;
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
         const w = &self.out.writer;
         try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
         try w.print("{s}:\n", .{function.name});
+        if (std.mem.eql(u8, function.name, "main") and self.programUsesSoftwareStack()) {
+            try self.emitSoftwareStackInit();
+        }
         try self.emitStmtList(function.name, function.body);
         if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zag64_test_exit:\n");
         try w.writeAll("    rts\n\n");
@@ -210,9 +225,32 @@ const Emitter = struct {
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
 
         const w = &self.out.writer;
-        const stack = self.program.zag64_options.stack.?;
         try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
         try w.print("{s}:\n", .{function.name});
+        try self.emitSoftwareStackInit();
+        try self.emitSoftwareStackPrologue(layout);
+        try self.emitSoftwareStackStmtList(function.name, layout, function.body, true);
+        try self.emitSoftwareStackEpilogue();
+        try w.writeAll("zag64_test_exit:\n    rts\n\n");
+        try sections.emitEnd(w, .{ .function = function.name }, .code);
+    }
+
+    fn emitSoftwareStackHelper(self: *Emitter, function: ast.Function) !void {
+        var layout = try frame_layout.planFunction(self.allocator, self.program, function, .stack);
+        defer layout.deinit(self.allocator);
+        if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+
+        const w = &self.out.writer;
+        try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
+        try w.print("{s}:\n", .{function.name});
+        try self.emitSoftwareStackStmtList(function.name, layout, function.body, false);
+        try w.writeAll("    rts\n\n");
+        try sections.emitEnd(w, .{ .function = function.name }, .code);
+    }
+
+    fn emitSoftwareStackInit(self: *Emitter) !void {
+        const w = &self.out.writer;
+        const stack = self.program.zag64_options.stack.?;
         try w.print(
             \\    lda #${x:0>2}
             \\    sta zag64_stack_sp
@@ -222,11 +260,6 @@ const Emitter = struct {
             \\    sta zag64_stack_fp+1
             \\
         , .{ @as(u8, @truncate(stack.base)), @as(u8, @truncate(stack.base >> 8)) });
-        try self.emitSoftwareStackPrologue(layout);
-        try self.emitSoftwareStackStmtList(function.name, layout, function.body);
-        try self.emitSoftwareStackEpilogue();
-        try w.writeAll("zag64_test_exit:\n    rts\n\n");
-        try sections.emitEnd(w, .{ .function = function.name }, .code);
     }
 
     fn emitSoftwareStackPrologue(self: *Emitter, layout: frame_layout.FrameLayout) !void {
@@ -260,11 +293,11 @@ const Emitter = struct {
         );
     }
 
-    fn emitSoftwareStackStmtList(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, statements: []const ast.Stmt) anyerror!void {
-        for (statements) |stmt| try self.emitSoftwareStackStmt(function_name, layout, stmt);
+    fn emitSoftwareStackStmtList(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, statements: []const ast.Stmt, release_stack_on_return: bool) anyerror!void {
+        for (statements) |stmt| try self.emitSoftwareStackStmt(function_name, layout, stmt, release_stack_on_return);
     }
 
-    fn emitSoftwareStackStmt(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, stmt: ast.Stmt) anyerror!void {
+    fn emitSoftwareStackStmt(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, stmt: ast.Stmt, release_stack_on_return: bool) anyerror!void {
         switch (stmt) {
             .var_decl => |decl| {
                 const ty = decl.ty orelse try self.exprType(function_name, decl.init);
@@ -278,15 +311,15 @@ const Emitter = struct {
             },
             .add_assign => |assign| try self.emitSoftwareStackAddSubAssign(function_name, layout, assign, .add),
             .sub_assign => |assign| try self.emitSoftwareStackAddSubAssign(function_name, layout, assign, .sub),
-            .while_stmt => |while_stmt| try self.emitSoftwareStackWhile(function_name, layout, while_stmt),
-            .for_stmt => |for_stmt| try self.emitSoftwareStackFor(function_name, layout, for_stmt),
-            .if_stmt => |if_stmt| try self.emitSoftwareStackIf(function_name, layout, if_stmt),
-            .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt),
+            .while_stmt => |while_stmt| try self.emitSoftwareStackWhile(function_name, layout, while_stmt, release_stack_on_return),
+            .for_stmt => |for_stmt| try self.emitSoftwareStackFor(function_name, layout, for_stmt, release_stack_on_return),
+            .if_stmt => |if_stmt| try self.emitSoftwareStackIf(function_name, layout, if_stmt, release_stack_on_return),
+            .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt, release_stack_on_return),
             .discard => |expr| try self.emitSoftwareStackExpr(function_name, layout, expr),
             .return_expr => |expr| {
                 const return_ty = try self.exprType(function_name, expr);
                 try self.emitSoftwareStackExprExpected(function_name, layout, expr, return_ty);
-                try self.emitSoftwareStackEpilogue();
+                if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
                 try self.out.writer.writeAll("    rts\n");
             },
             .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
@@ -337,29 +370,29 @@ const Emitter = struct {
         try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
     }
 
-    fn emitSoftwareStackWhile(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, while_stmt: ast.WhileStmt) !void {
+    fn emitSoftwareStackWhile(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, while_stmt: ast.WhileStmt, release_stack_on_return: bool) !void {
         const id = self.nextLabel();
         try self.out.writer.print("while_{d}_start:\n", .{id});
         try self.emitSoftwareStackExpr(function_name, layout, while_stmt.condition);
         try self.out.writer.print("    cmp #0\n    beq while_{d}_end\n", .{id});
         try self.loop_stack.append(self.allocator, .{ .kind = .while_loop, .id = id });
         defer _ = self.loop_stack.pop();
-        try self.emitSoftwareStackStmtList(function_name, layout, while_stmt.body);
+        try self.emitSoftwareStackStmtList(function_name, layout, while_stmt.body, release_stack_on_return);
         try self.out.writer.print("    jmp while_{d}_start\nwhile_{d}_end:\n", .{ id, id });
     }
 
-    fn emitSoftwareStackIf(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, if_stmt: ast.IfStmt) !void {
+    fn emitSoftwareStackIf(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, if_stmt: ast.IfStmt, release_stack_on_return: bool) !void {
         if (if_stmt.payload_name != null) return error.UnsupportedStackFrameOptional;
         const id = self.nextLabel();
         try self.emitSoftwareStackExpr(function_name, layout, if_stmt.condition);
         try self.out.writer.print("    cmp #0\n    beq if_{d}_else\n", .{id});
-        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.then_body);
+        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.then_body, release_stack_on_return);
         try self.out.writer.print("    jmp if_{d}_end\nif_{d}_else:\n", .{ id, id });
-        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.else_body);
+        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.else_body, release_stack_on_return);
         try self.out.writer.print("if_{d}_end:\n", .{id});
     }
 
-    fn emitSoftwareStackFor(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, for_stmt: ast.ForStmt) !void {
+    fn emitSoftwareStackFor(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, for_stmt: ast.ForStmt, release_stack_on_return: bool) !void {
         const range_end = switch (for_stmt.source) {
             .range => |range| switch (range) {
                 .int => |n| n,
@@ -385,14 +418,14 @@ const Emitter = struct {
         }
         try self.loop_stack.append(self.allocator, .{ .kind = .for_loop, .id = for_stmt.id });
         defer _ = self.loop_stack.pop();
-        try self.emitSoftwareStackStmtList(function_name, layout, for_stmt.body);
+        try self.emitSoftwareStackStmtList(function_name, layout, for_stmt.body, release_stack_on_return);
         try self.loadSoftwareStackSlotAX(layout, index_name);
         try self.out.writer.writeAll("    clc\n    adc #1\n    bcc *+3\n    inx\n");
         try self.storeSoftwareStackSlot(layout, index_name, .usize);
         try self.out.writer.print("    jmp for_{d}_start\nfor_{d}_end:\n", .{ for_stmt.id, for_stmt.id });
     }
 
-    fn emitSoftwareStackSwitch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, switch_stmt: ast.SwitchStmt) !void {
+    fn emitSoftwareStackSwitch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, switch_stmt: ast.SwitchStmt, release_stack_on_return: bool) !void {
         const id = self.nextLabel();
         try self.emitSoftwareStackExpr(function_name, layout, switch_stmt.operand);
         try self.storeSoftwareStackScratchA(layout, "zag64_switch_value");
@@ -415,7 +448,7 @@ const Emitter = struct {
         }
         for (switch_stmt.prongs, 0..) |prong, prong_index| {
             try self.out.writer.print("stack_switch_{d}_prong_{d}:\n", .{ id, prong_index });
-            try self.emitSoftwareStackStmtList(function_name, layout, prong.body);
+            try self.emitSoftwareStackStmtList(function_name, layout, prong.body, release_stack_on_return);
             try self.out.writer.print("    jmp stack_switch_{d}_end\n", .{id});
         }
         try self.out.writer.print("stack_switch_{d}_end:\n", .{id});
@@ -4176,6 +4209,7 @@ const Emitter = struct {
 
         const callee = self.findFunction(target_label) orelse return error.UnknownFunction;
         if (callee.params.len != call.args.len) return error.ArgumentCountMismatch;
+        if (self.functionUsesSoftwareStack(callee.name)) return try self.emitStaticToStackCall(function_name, callee, call);
 
         const base = self.call_arg_depth;
         self.call_arg_depth += call.args.len;
@@ -4212,6 +4246,70 @@ const Emitter = struct {
             }
         }
         try w.print("    jsr {s}\n", .{target_label});
+    }
+
+    fn emitStaticToStackCall(self: *Emitter, function_name: []const u8, callee: ast.Function, call: ast.CallExpr) anyerror!void {
+        var layout = try frame_layout.planFunction(self.allocator, self.program, callee, .stack);
+        defer layout.deinit(self.allocator);
+        if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+
+        const w = &self.out.writer;
+        try w.writeAll(
+            \\    lda zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\
+        );
+
+        for (callee.params, 0..) |param, index| {
+            const arg = call.args[index];
+            if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+            const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
+            if (isWideValueType(param.ty)) {
+                try self.emitExprToAXExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
+                    @as(u8, @truncate(slot.offset)),
+                    @as(u8, @truncate(slot.offset + 1)),
+                });
+            } else {
+                try self.emitExprToAExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+            }
+        }
+
+        try w.writeAll("    clc\n    lda zag64_stack_sp\n");
+        try w.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(layout.byte_size))});
+        try w.writeAll(
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_sp+1
+            \\    adc #0
+            \\    sta zag64_stack_sp+1
+            \\
+        );
+        try w.print("    jsr {s}\n", .{callee.name});
+
+        if (callee.return_type == .void) {
+            try self.emitSoftwareStackEpilogue();
+        } else if (isWideValueType(callee.return_type)) {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll(
+                \\    sta zag64_stack_ret_lo
+                \\    stx zag64_stack_ret_hi
+                \\
+            );
+            try self.emitSoftwareStackEpilogue();
+            try w.writeAll(
+                \\    lda zag64_stack_ret_lo
+                \\    ldx zag64_stack_ret_hi
+                \\
+            );
+        } else {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitSoftwareStackEpilogue();
+            try w.writeAll("    lda zag64_stack_ret_lo\n");
+        }
     }
 
     pub fn emitValueToA(self: *Emitter, function_name: []const u8, value: ast.Value) !void {

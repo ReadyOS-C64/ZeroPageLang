@@ -210,7 +210,7 @@ Implementation slices:
 1. Done: add metadata parsing/validation for stack base, stack size, and per-function frame policy, while keeping `.static` as the only executable policy.
 2. Done: add a frame-layout planner for scalar params/locals/scratch without changing codegen.
 3. Done: emit prologue/epilogue for leaf `export fn main`, with explicit Zag64 software stack `sp`/`fp` zero-page reservations, upward growth, frame-relative scalar loads/stores, and leaf-only diagnostics.
-4. Support static caller to stack callee bridges.
+4. Done: support static caller to non-exported leaf stack helper bridges, including scalar argument copy, caller-owned frame release, and return-register preservation through compiler scratch.
 5. Support stack caller to static callee bridges.
 6. Add recursion support only after nested stack calls are proven.
 7. Add debug/check profile stack overflow detection after unchecked stack behavior works.

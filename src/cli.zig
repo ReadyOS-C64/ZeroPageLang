@@ -172,14 +172,125 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
     }
     for (program.functions) |function| {
         if (tass64.effectiveFramePolicy(program, function.name) == .stack) {
-            if (!std.mem.eql(u8, function.name, "main") or !function.exported) return error.UnsupportedStackFrameBridge;
-            try validateLeafStackMain(function);
+            if (function.exported and !std.mem.eql(u8, function.name, "main")) return error.UnsupportedStackFrameBridge;
+            try validateLeafStackFunction(function);
+        } else {
+            try validateStaticToStackBridgeCalls(program, function);
         }
     }
 }
 
-fn validateLeafStackMain(function: ast.Function) !void {
+fn validateLeafStackFunction(function: ast.Function) !void {
     for (function.body) |stmt| try validateLeafStackStmt(stmt);
+}
+
+fn validateStaticToStackBridgeCalls(program: ast.Program, function: ast.Function) !void {
+    for (function.body) |stmt| try validateStaticToStackBridgeStmt(program, stmt);
+}
+
+fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
+    switch (stmt) {
+        .var_decl => |decl| try validateStaticToStackBridgeExpr(program, decl.init),
+        inline .assign, .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try validateStaticToStackBridgeExpr(program, assign.value),
+        .deref_assign => |assign| {
+            try validateStaticToStackBridgeExpr(program, assign.target);
+            try validateStaticToStackBridgeExpr(program, assign.value);
+        },
+        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| {
+            try validateStaticToStackBridgeExpr(program, assign.index);
+            try validateStaticToStackBridgeExpr(program, assign.value);
+        },
+        .array_field_assign => |assign| {
+            try validateStaticToStackBridgeExpr(program, assign.index);
+            try validateStaticToStackBridgeExpr(program, assign.value);
+        },
+        .while_stmt => |while_stmt| {
+            try validateStaticToStackBridgeExpr(program, while_stmt.condition);
+            for (while_stmt.body) |child| try validateStaticToStackBridgeStmt(program, child);
+        },
+        .for_stmt => |for_stmt| for (for_stmt.body) |child| try validateStaticToStackBridgeStmt(program, child),
+        .switch_stmt => |switch_stmt| {
+            try validateStaticToStackBridgeExpr(program, switch_stmt.operand);
+            for (switch_stmt.prongs) |prong| for (prong.body) |child| try validateStaticToStackBridgeStmt(program, child);
+        },
+        .if_stmt => |if_stmt| {
+            try validateStaticToStackBridgeExpr(program, if_stmt.condition);
+            for (if_stmt.then_body) |child| try validateStaticToStackBridgeStmt(program, child);
+            for (if_stmt.else_body) |child| try validateStaticToStackBridgeStmt(program, child);
+        },
+        .call => |call| try validateStaticToStackBridgeCall(program, call),
+        .discard, .return_expr => |expr| try validateStaticToStackBridgeExpr(program, expr),
+        .break_expr => |break_expr| try validateStaticToStackBridgeExpr(program, break_expr.value),
+        .test6502 => |call| try validateStaticToStackBridgeTest6502(program, call),
+        .builtin => |builtin| try validateStaticToStackBridgeBuiltin(program, builtin),
+        .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
+        .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
+        .string_var, .struct_var, .break_stmt, .continue_stmt, .inline_asm => {},
+    }
+}
+
+fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
+    switch (expr) {
+        .value, .size_of, .align_of, .offset_of => {},
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            try validateStaticToStackBridgeExpr(program, binary.lhs.*);
+            try validateStaticToStackBridgeExpr(program, binary.rhs.*);
+        },
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try validateStaticToStackBridgeExpr(program, child.*),
+        .as_cast => |as_cast| try validateStaticToStackBridgeExpr(program, as_cast.expr.*),
+        .if_expr => |if_expr| {
+            try validateStaticToStackBridgeExpr(program, if_expr.condition.*);
+            try validateStaticToStackBridgeExpr(program, if_expr.then_expr.*);
+            try validateStaticToStackBridgeExpr(program, if_expr.else_expr.*);
+        },
+        .switch_expr => |switch_expr| {
+            try validateStaticToStackBridgeExpr(program, switch_expr.operand.*);
+            for (switch_expr.prongs) |prong| try validateStaticToStackBridgeExpr(program, prong.value);
+        },
+        .block_expr => |block_expr| for (block_expr.body) |stmt| try validateStaticToStackBridgeStmt(program, stmt),
+        .call => |call| try validateStaticToStackBridgeCall(program, call),
+        .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
+        .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
+        .array_field_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
+        .struct_literal => |literal| for (literal.fields) |field| try validateStaticToStackBridgeExpr(program, field.value),
+        .c64_read_petscii, .c64_wait_petscii, .address_of => {},
+    }
+}
+
+fn validateStaticToStackBridgeCall(program: ast.Program, call: ast.CallExpr) !void {
+    const target = program.findFunction(call.target) orelse return;
+    if (tass64.effectiveFramePolicy(program, target.name) != .stack) {
+        for (call.args) |arg| try validateStaticToStackBridgeExpr(program, arg);
+        return;
+    }
+    for (call.args) |arg| {
+        if (tass64.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+        try validateStaticToStackBridgeExpr(program, arg);
+    }
+}
+
+fn validateStaticToStackBridgeTest6502(program: ast.Program, call: ast.Test6502Call) !void {
+    switch (call) {
+        .expect_null => |expect| try validateStaticToStackBridgeExpr(program, expect.actual),
+        .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_equal_u8, .expect_equal_i8, .expect_equal_bool, .expect_equal_u16 => |expect| try validateStaticToStackBridgeExpr(program, expect.actual),
+        else => {},
+    }
+}
+
+fn validateStaticToStackBridgeBuiltin(program: ast.Program, builtin: ast.BuiltinCall) !void {
+    switch (builtin) {
+        .put_at => |put| try validateStaticToStackBridgeExpr(program, put.ch),
+        .hex_at, .hex16_at => |hex| try validateStaticToStackBridgeExpr(program, hex.value),
+        .console_print => |print| for (print.args) |arg| if (arg == .value) try validateStaticToStackBridgeExpr(program, arg.value),
+        .string_append => |append| try validateStaticToStackBridgeStringExpr(program, append.expr),
+        .sleep_ticks, .sleep_frames => |sleep| try validateStaticToStackBridgeExpr(program, sleep.ticks),
+        else => {},
+    }
+}
+
+fn validateStaticToStackBridgeStringExpr(program: ast.Program, expr: ast.StringExpr) !void {
+    _ = program;
+    _ = expr;
 }
 
 fn validateLeafStackStmt(stmt: ast.Stmt) anyerror!void {
@@ -523,7 +634,11 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.UnsupportedStackFrameBridge => try stderr.print(
-            "{s}: error: unsupported stack frame bridge; only leaf export main may use the Zag64 software stack until static/stack call bridges land\n",
+            "{s}: error: unsupported stack frame bridge; Zag64 software stack functions are limited to leaf export main or non-exported leaf helpers called from static code in this slice\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameBridgeArgument => try stderr.print(
+            "{s}: error: unsupported stack frame bridge argument; static-to-stack helper calls cannot contain nested user calls in their arguments yet\n",
             .{path},
         ),
         error.UnsupportedStackFrameCall => try stderr.print(
@@ -828,7 +943,7 @@ test "Zag64 options validate emitted function labels and reserved frame policies
 
     var stack_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stack_stderr.deinit();
-    try std.testing.expectError(error.UnsupportedStackFrameBridge, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
+    try std.testing.expectError(error.UnsupportedStackFrameCall, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .default_frame = .stack },
@@ -836,7 +951,7 @@ test "Zag64 options validate emitted function labels and reserved frame policies
         \\fn helper() u8 { return 1; }
         \\export fn main() void { _ = helper(); }
     , &stack_stderr.writer));
-    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame bridge") != null);
+    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame call") != null);
 }
 
 test "Zag64 options can target imported prefixed function labels" {
@@ -849,6 +964,22 @@ test "Zag64 options can target imported prefixed function labels" {
     const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
     defer std.testing.allocator.free(asm_text);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+    try std.testing.expectEqual(@as(usize, 0), stderr.written().len);
+}
+
+test "Zag64 options can make imported prefixed helpers stack callees" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/zag64_options_prefixed_import_stack_main.zag64");
+    defer src.deinit(std.testing.allocator);
+
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_sp = $f7") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=code lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame") == null);
     try std.testing.expectEqual(@as(usize, 0), stderr.written().len);
 }
 
@@ -896,6 +1027,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/25_struct_array_table.zag64", .expected = &.{ "zag64_arr_table", "main_rows", "tableValue", "consolePutHexByte" } },
         .{ .path = "examples/small/26_static_abi_metadata.zag64", .expected = &.{ "jsr helper", "consolePutString", "sta $d020" } },
         .{ .path = "examples/small/27_stack_main_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta (zag64_stack_fp),y", "sta $d020" } },
+        .{ .path = "examples/small/28_static_calls_stack_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "jsr borderFrom", "zag64_stack_ret_lo", "sta $d020" } },
     };
 
     for (cases) |case| {

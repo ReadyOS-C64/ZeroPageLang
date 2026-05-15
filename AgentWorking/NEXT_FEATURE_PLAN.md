@@ -1,35 +1,32 @@
-# Next Feature Plan: Static Caller To Stack Callee Bridge
+# Next Feature Plan: Stack Caller Bridge Support
 
 ## Recommendation
 
-The next memory-roadmap slice should keep expanding the Zag64 software stack, but only one boundary wider: allow a `.static` caller to call a leaf `.stack` helper with scalar params and scalar returns. This is the natural follow-up to executable stack `main` because dynamic-module exports will eventually need stable call boundaries, while recursion, stack-to-stack calls, aggregates, REU, heaps, and modules can still wait.
+The next memory-roadmap slice should let stack functions call outward through one narrow boundary. Start with stack caller to static callee, because existing runtime helpers and many current user helpers still use the static ABI. Keep stack-to-stack calls, recursion, aggregates, REU, heaps, and modules out of this slice.
 
 ## Proposed Surface
 
 - Continue using `pub const zag64_options = .{ ... };`.
-- Allow `.functions = .{ .helper = .{ .frame = .stack } }` for non-exported leaf helpers called from static code.
-- Generate a static-to-stack bridge at each call site or as a reusable stub:
-  - copy scalar args into the callee frame in declaration order,
-  - set `fp = sp`,
-  - reserve the callee frame size,
-  - `jsr helper`,
-  - release the callee frame,
-  - preserve scalar return values in `A` or `A`/`X`.
-- Keep stack callees leaf-only: no user calls, no C64 runtime/helper calls, no recursion, no aggregate storage.
-- Preserve the existing static ABI for callers and for helpers that still select `.static`.
+- Allow a leaf `.stack` function to call a `.static` helper when all arguments and returns are scalar.
+- Generate a stack-to-static bridge at the call site:
+  - evaluate stack-frame scalar arguments,
+  - copy them into the static callee's existing parameter slots,
+  - preserve any live stack scratch required by the caller,
+  - `jsr` the static helper,
+  - keep scalar returns in `A` or `A`/`X` for normal stack expression use.
+- Keep stack-to-stack calls and recursion rejected until nested frame preservation is designed.
 
 ## Tests To Add
 
-- Unit tests for bridge emission, scalar arg layout, byte/word return preservation, custom zero-page stack pointers, and unchanged static-only assembly.
-- Host-emulated fixtures for static callers invoking stack helpers with byte, bool, word, and pointer-shaped scalar arguments and returns.
-- Compile-fail fixtures for stack callees that call another function, stack helpers with aggregate params/returns/locals, calls that would need stack-to-stack bridges, and oversized callee frames.
-- Small-demo/e2e coverage with visible output or border state from a static `main` calling a stack helper.
+- Unit tests for stack caller bridge emission, byte/word arg copy, return use in stack expressions, and unchanged static-only assembly.
+- Host-emulated fixtures where stack `main` calls static helpers returning byte, bool, and word values.
+- Compile-fail fixtures for stack-to-stack calls, call-containing arguments that would need nested bridge state, aggregate params/returns, and runtime helper calls that are still unsupported.
+- Small-demo/e2e coverage with stack `main` calling a static helper to produce a visible border state.
 - End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and full `zig build vice-test`.
 
 ## Boundaries
 
 - Do not add recursion yet.
-- Do not add stack caller to static callee bridges yet.
-- Do not add stack caller to stack callee calls yet.
+- Do not add general stack-to-stack calls yet.
 - Do not move aggregate storage to the stack.
 - Do not introduce REU, heaps, `.z64mod`, relocation, or new map schema fields in this slice.

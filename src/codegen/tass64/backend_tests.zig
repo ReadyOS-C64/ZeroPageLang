@@ -246,6 +246,55 @@ test "emits leaf main on Zag64 software stack" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:main kind=static_frame") == null);
 }
 
+test "emits static caller to Zag64 software stack helper bridge" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
+        \\    .abi = .{ .functions = .{ .add8 = .{ .frame = .stack }, .add16 = .{ .frame = .stack } } },
+        \\};
+        \\fn add8(a: u8, b: u8) u8 {
+        \\    var total: u8 = a + b;
+        \\    return total;
+        \\}
+        \\fn add16(a: u16, b: u16) u16 {
+        \\    var total: u16 = a + b;
+        \\    return total;
+        \\}
+        \\export fn main() void {
+        \\    var byte: u8 = add8(2, 3);
+        \\    var word: u16 = add16(0x0100, 5);
+        \\    _ = byte;
+        \\    _ = word;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_sp = $f3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_fp = $f5") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_ret_lo:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_ret_hi:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:add8 kind=code lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:add8 kind=static_frame") == null);
+    try expectContainsInOrder(asm_text, &.{
+        "main:",
+        "sta zag64_stack_fp",
+        "sta (zag64_stack_fp),y",
+        "adc #$05",
+        "jsr add8",
+        "sta zag64_stack_ret_lo",
+        "sta zag64_stack_sp",
+        "lda zag64_stack_ret_lo",
+        "jsr add16",
+        "stx zag64_stack_ret_hi",
+    });
+}
+
 test "emits fixed array for loops with stable labels" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");

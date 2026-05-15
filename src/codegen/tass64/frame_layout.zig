@@ -450,7 +450,7 @@ fn isWordType(ty: ast.Type) bool {
     };
 }
 
-fn exprContainsCall(expr: ast.Expr) bool {
+pub fn exprContainsCall(expr: ast.Expr) bool {
     return switch (expr) {
         .call => true,
         .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsCall(binary.lhs.*) or exprContainsCall(binary.rhs.*),
@@ -480,7 +480,7 @@ fn exprContainsCall(expr: ast.Expr) bool {
     };
 }
 
-fn stmtContainsCall(stmt: ast.Stmt) bool {
+pub fn stmtContainsCall(stmt: ast.Stmt) bool {
     return switch (stmt) {
         .var_decl => |decl| exprContainsCall(decl.init),
         inline .assign, .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| exprContainsCall(assign.value),
