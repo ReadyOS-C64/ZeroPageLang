@@ -350,3 +350,9 @@ Keep metadata parsing narrow and strict. Unknown fields, duplicate function over
 For the memory roadmap, planning and diagnostics can land before executable ABI changes. The scalar stack planner now proves effective frame policies, offset ordering, slot sizes, hidden loop/payload slots, and scratch reservations while `.stack` still fails before 64tass emission. This gives negative fixtures a real compiler path and keeps `.static` programs byte-stable until the prologue/epilogue slice intentionally changes output.
 
 Keep planner metadata internal until there is a runtime stack implementation. Frame offsets are not C64 addresses and should not be documented as a `.z64map.json` contract until the stack pointer, growth direction, and bridge rules exist.
+
+## Software Stack Vocabulary Matters
+
+When implementing stack ABI work, say "Zag64 software stack" for compiler-managed frames in normal C64 RAM, and reserve "6502 hardware stack" for `$0100-$01ff` return addresses and KERNAL compatibility. The first executable stack slice deliberately initializes `sp`/`fp` zero-page pairs, grows upward from the configured base, and supports only leaf `export fn main`; that wording keeps future bridge, recursion, interrupt, and module ABI discussions from blending two very different stacks.
+
+Keep stack slices behavior-first. Unit tests should prove emitted prologue/epilogue and frame-relative load/store shape, but every executable stack feature also needs host-emulated fixtures and at least one C64-visible small demo through VICE. Negative fixtures are just as important: calls, runtime helpers, bad zero-page reservations, oversized frames, and aggregate stack storage must fail before codegen can accidentally produce half-valid assembly.

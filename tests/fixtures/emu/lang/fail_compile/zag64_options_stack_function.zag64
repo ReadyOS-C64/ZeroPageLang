@@ -1,4 +1,4 @@
-// zag64-emu-error: unsupported stack frame ABI
+// zag64-emu-error: unsupported stack frame bridge
 pub const zag64_options = .{
     .stack = .{ .base = 0xc800, .size = 0x0400 },
     .abi = .{ .functions = .{ .worker = .{ .frame = .stack } } },

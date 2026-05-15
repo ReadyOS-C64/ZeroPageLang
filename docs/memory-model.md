@@ -6,6 +6,8 @@ M0 reserves the default `prg_kernal` layout from the spec:
 - `$080D+`: generated code.
 - `$FB/$FC`: compiler-owned zero-page pointer for console screen/color RAM writes.
 - `$FD/$FE`: compiler-owned zero-page pointer for length-counted PETSCII string reads.
+- `$F7/$F8`: default Zag64 software stack `sp` pointer pair.
+- `$F9/$FA`: default Zag64 software stack `fp` pointer pair.
 - `$D020`: VIC-II border color register used by `examples/border.zag64`.
 
 Function-owned static frame storage is emitted in the PRG immediately after the owning function's generated code section. This includes scalar locals/params, struct fields, mutable string buffers, fixed-size local arrays, hidden loop/payload slots, and storage-backed return records. The storage still has static lifetime and is still non-reentrant; the placement is now colocated so future loadable modules can keep function code and its private frame storage together.
@@ -16,9 +18,9 @@ Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers 
 
 `zag64c compile` emits `out.prg.z64map.json` from the generated assembly markers and 64tass label file. The map is not a linker input yet; it records section ownership and concrete addresses so future stack, REU, heap, and module work can validate memory ownership without reverse-engineering assembly.
 
-Main-source `zag64_options` may now declare a future software stack region with `.stack = .{ .base = ..., .size = ... }`. The region is validated for nonzero size and 64K address-space fit, but no storage is allocated there yet. The current ABI remains static-only; `.stack` and `.auto` frame policies are deliberately rejected until scalar stack codegen exists.
+Main-source `zag64_options` may now declare a Zag64 software stack region with `.stack = .{ .base = ..., .size = ... }`. The region is validated for nonzero size and 64K address-space fit. Optional `.stack.zp` metadata can override the default `sp` and `fp` zero-page pointer pairs; the pairs must be two bytes wide, non-overlapping, and outside the existing `$fb-$fe` compiler/runtime pointer reservation.
 
-When a function selects `.stack`, the compiler computes an internal scalar frame layout as a validation step before rejecting codegen. Frame-relative offsets increase from zero and describe only future stack storage for scalar params, locals, hidden scalar captures, and compiler scratch. These offsets are not concrete C64 addresses, are not emitted to `.z64map.json`, and do not change generated PRG bytes for `.static` programs.
+When leaf `export fn main` selects `.stack`, the compiler initializes the Zag64 software stack in normal C64 RAM and emits frame-relative scalar loads/stores through `(zag64_stack_fp),y`. The stack grows upward from `.stack.base`; `sp` points to the next free byte and `fp` points to the current frame base. Frame-relative offsets increase from zero and cover scalar locals, hidden scalar captures, and compiler scratch. These offsets are internal compiler metadata, not `.z64map.json` section records. Other functions still use the static ABI until mixed-call bridges land.
 
 64tass reserves double-underscore symbol names, so M0 emits `zag64_test_exit` as the assembly label for the test-exit concept.
 

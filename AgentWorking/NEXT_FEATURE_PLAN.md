@@ -1,30 +1,35 @@
-# Next Feature Plan: Leaf Scalar Stack Frame Codegen
+# Next Feature Plan: Static Caller To Stack Callee Bridge
 
 ## Recommendation
 
-The next memory-roadmap slice should make the already-planned `.stack` layout executable for the smallest useful case: leaf functions with scalar params, scalar locals, hidden scalar slots, and compiler scratch. Keep `.auto`, recursion, aggregate stack frames, and mixed static/stack bridges out of this slice.
+The next memory-roadmap slice should keep expanding the Zag64 software stack, but only one boundary wider: allow a `.static` caller to call a leaf `.stack` helper with scalar params and scalar returns. This is the natural follow-up to executable stack `main` because dynamic-module exports will eventually need stable call boundaries, while recursion, stack-to-stack calls, aggregates, REU, heaps, and modules can still wait.
 
 ## Proposed Surface
 
-- Reuse the existing `pub const zag64_options = .{ ... };` metadata.
-- Require `.stack = .{ .base, .size }` when any function selects `.stack`.
-- Emit a software stack pointer in compiler-owned zero-page or configured runtime state.
-- For a leaf `.stack` function, emit prologue/epilogue that reserves and releases the planner byte size.
-- Address params, locals, hidden scalar slots, and scratch through frame-relative loads/stores.
-- Keep scalar returns in `A` or `A`/`X`.
-- Reject nested calls from stack functions until call-preservation and bridge rules are implemented.
+- Continue using `pub const zag64_options = .{ ... };`.
+- Allow `.functions = .{ .helper = .{ .frame = .stack } }` for non-exported leaf helpers called from static code.
+- Generate a static-to-stack bridge at each call site or as a reusable stub:
+  - copy scalar args into the callee frame in declaration order,
+  - set `fp = sp`,
+  - reserve the callee frame size,
+  - `jsr helper`,
+  - release the callee frame,
+  - preserve scalar return values in `A` or `A`/`X`.
+- Keep stack callees leaf-only: no user calls, no C64 runtime/helper calls, no recursion, no aggregate storage.
+- Preserve the existing static ABI for callers and for helpers that still select `.static`.
 
 ## Tests To Add
 
-- Unit tests for emitted prologue/epilogue shape, stack pointer initialization, frame-relative byte/word access, and leaf-only diagnostics.
-- Host-emulated fixtures for scalar params, locals, assignments, math, `for` hidden indexes, scalar switch scratch, pointer scratch, and optional payload materialization in a leaf stack function.
-- Compile-fail fixtures for nested calls from `.stack` functions, stack overflow metadata, missing stack region, `.auto`, and aggregate stack contents that remain unsupported.
-- Assembly/PRG size checks proving `.static` programs do not change and `.stack` programs grow only by the expected runtime/prologue pieces.
-- End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and `zig build vice-test`.
+- Unit tests for bridge emission, scalar arg layout, byte/word return preservation, custom zero-page stack pointers, and unchanged static-only assembly.
+- Host-emulated fixtures for static callers invoking stack helpers with byte, bool, word, and pointer-shaped scalar arguments and returns.
+- Compile-fail fixtures for stack callees that call another function, stack helpers with aggregate params/returns/locals, calls that would need stack-to-stack bridges, and oversized callee frames.
+- Small-demo/e2e coverage with visible output or border state from a static `main` calling a stack helper.
+- End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and full `zig build vice-test`.
 
 ## Boundaries
 
 - Do not add recursion yet.
-- Do not add bridges between static and stack callers/callees yet.
+- Do not add stack caller to static callee bridges yet.
+- Do not add stack caller to stack callee calls yet.
 - Do not move aggregate storage to the stack.
 - Do not introduce REU, heaps, `.z64mod`, relocation, or new map schema fields in this slice.

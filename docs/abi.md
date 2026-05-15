@@ -55,7 +55,7 @@ The compiler now accepts Zig-shaped main-source metadata for future frame policy
 
 ```zig
 pub const zag64_options = .{
-    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf7, .fp = 0xf9 } },
     .abi = .{
         .default_frame = .static,
         .functions = .{
@@ -65,11 +65,13 @@ pub const zag64_options = .{
 };
 ```
 
-Only `.static` is executable today. `.stack` and `.auto` are parsed so the source contract is visible, but selecting either policy fails during lowering until scalar stack frame codegen lands. Function overrides name emitted Zag64 labels, including imported prefixes such as `math_add8`. Options in imported modules are rejected until loadable-module descriptors define per-module metadata.
+`.static` remains the default executable ABI. `.stack` is now executable only for leaf `export fn main`; `.auto` is still rejected. Function overrides name emitted Zag64 labels, including imported prefixes such as `math_add8`. Options in imported modules are rejected until loadable-module descriptors define per-module metadata.
 
-For `.stack` functions, the compiler now validates an internal scalar frame layout before emitting the unsupported-stack diagnostic. This layout is not executable yet and is not part of `.z64map.json`. It uses frame-relative offsets increasing from `0`, no padding, and alignment `1`. Scalar params are planned first in declaration order, followed by scalar locals and hidden scalar slots in source traversal order, then conservative compiler scratch reservations for nested call args, math, switch, pointer, and optional materialization. Byte-sized slots are `u8`, `i8`, `bool`, and `enum(u8)` values. Word-sized slots are `u16`, `i16`, `usize`, and near pointers. Scalar returns remain register values in `A` or `A`/`X`, so the planner does not allocate scalar return slots.
+The 6502 hardware stack remains reserved for return addresses and KERNAL compatibility. Zag64 `.stack` uses a separate Zag64 software stack in normal C64 RAM. The stack region is declared with `.stack = .{ .base, .size }` and may optionally reserve zero-page pointer pairs with `.zp = .{ .sp = 0xf7, .fp = 0xf9 }`; those defaults are used when `.zp` is omitted. The pointer pairs must fit in zero page, must not overlap each other, and must not overlap Zag64's existing `$fb/$fc` and `$fd/$fe` pointer reservations.
 
-The planned `.stack` subset deliberately rejects aggregates and storage records before codegen: struct params/locals/returns, fixed arrays, unions, optionals, optional returns, mutable string buffers, and aggregate payload captures remain static-only until scalar stack codegen has landed. A `.stack` policy also requires a declared `.stack = .{ .base, .size }` region. `.auto` is still rejected without planning.
+For executable stack `main`, the compiler initializes `sp` and `fp` to `.stack.base`, grows the Zag64 software stack upward, emits `fp = sp`, then reserves the planned frame byte size with `sp += frame_size`. The epilogue releases the frame with `sp = fp` before `rts`. First executable stack codegen requires `frame_size <= 255` so frame-relative loads/stores can use `(zag64_stack_fp),y`. Byte slots use one frame byte; word and near-pointer slots store low byte at `offset` and high byte at `offset + 1`. Scalar returns stay in `A` or `A`/`X`.
+
+The stack subset still rejects bridges and non-leaf behavior: only `export fn main` may select `.stack`, user calls from stack code are rejected, C64 helper/runtime calls from stack code are rejected except test-only `test6502` hooks, recursion is not supported, and no static-to-stack or stack-to-static call bridge exists yet. Aggregates and storage records are still rejected before codegen: struct params/locals/returns, fixed arrays, unions, optionals, optional returns, mutable string buffers, and aggregate payload captures remain static-only until later stack slices.
 
 Generated 64tass assembly now includes comment-only section ownership markers such as:
 
@@ -82,6 +84,6 @@ These markers describe the current ownership model for code, compiler scratch, r
 
 The lifetime is still static and non-reentrant: colocation changes placement and future module ownership, not call lifetime. Compiler scratch, call-argument temps, runtime state, module string constants, and module array constants still live in the existing global tail area.
 
-`zag64c compile` writes a companion `.z64map.json` file next to the PRG. The map records PRG load/byte size plus section owner, kind, lifetime, address space, start, end, size, and labels as derived from section comments and 64tass labels. It is observability only for now: there is still no software stack ABI, heap, REU far storage, relocation, or map-driven linker behavior.
+`zag64c compile` writes a companion `.z64map.json` file next to the PRG. The map records PRG load/byte size plus section owner, kind, lifetime, address space, start, end, size, and labels as derived from section comments and 64tass labels. It is observability only for now: there is still no mixed-call stack ABI, heap, REU far storage, relocation, or map-driven linker behavior.
 
 When expanding expression support, keep the ABI pressure visible. More Zig-like expression positions are welcome only when codegen preserves the relevant 6502 state: static parameter slots, `A`/`X`/`Y`, zero-page pointers, helper scratch bytes, and memory-mapped C64 registers. Prefer small compiler-owned scratch slots and focused host-emulated tests over silently relying on accidental register survival.

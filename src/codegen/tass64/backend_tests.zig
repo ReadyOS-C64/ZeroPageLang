@@ -213,6 +213,39 @@ test "colocates function static frames after each function code section" {
     });
 }
 
+test "emits leaf main on Zag64 software stack" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
+        \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
+        \\};
+        \\export fn main() void {
+        \\    var border: u8 = 2;
+        \\    var total: u16 = 0x0100;
+        \\    total += 5;
+        \\    if (total > 0) {
+        \\        border = 5;
+        \\    }
+        \\    c64.vic.border = border;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_sp = $f3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_fp = $f5") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$00\n    sta zag64_stack_sp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zag64_stack_sp+1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zag64_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:main kind=static_frame") == null);
+}
+
 test "emits fixed array for loops with stable labels" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");

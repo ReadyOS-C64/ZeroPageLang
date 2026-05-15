@@ -5,6 +5,7 @@ const bindings = @import("bindings.zig");
 const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
+const frame_layout = @import("frame_layout.zig");
 const runtime = @import("runtime.zig");
 const sections = @import("sections.zig");
 const storage = @import("storage.zig");
@@ -150,12 +151,22 @@ const Emitter = struct {
 
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
+        const main_uses_stack = self.mainUsesSoftwareStack();
         try emitBasicStub(w);
-        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n* = $080d\n");
+        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n");
+        if (main_uses_stack) {
+            const stack = self.program.zag64_options.stack.?;
+            try w.print("zag64_stack_sp = ${x:0>2}\nzag64_stack_fp = ${x:0>2}\n", .{ stack.zp.sp, stack.zp.fp });
+        }
+        try w.writeAll("* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
-        try self.emitFunction(main);
-        try self.emitFunctionStaticFrame(main);
+        if (main_uses_stack) {
+            try self.emitSoftwareStackMain(main);
+        } else {
+            try self.emitFunction(main);
+            try self.emitFunctionStaticFrame(main);
+        }
         for (self.program.functions) |function| {
             if (!std.mem.eql(u8, function.name, "main")) {
                 try self.emitFunction(function);
@@ -179,6 +190,10 @@ const Emitter = struct {
         try self.emitRoDataConstants();
     }
 
+    fn mainUsesSoftwareStack(self: *Emitter) bool {
+        return frame_layout.effectivePolicy(self.program, "main") == .stack;
+    }
+
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
         const w = &self.out.writer;
         try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
@@ -187,6 +202,479 @@ const Emitter = struct {
         if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zag64_test_exit:\n");
         try w.writeAll("    rts\n\n");
         try sections.emitEnd(w, .{ .function = function.name }, .code);
+    }
+
+    fn emitSoftwareStackMain(self: *Emitter, function: ast.Function) !void {
+        var layout = try frame_layout.planFunction(self.allocator, self.program, function, .stack);
+        defer layout.deinit(self.allocator);
+        if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+
+        const w = &self.out.writer;
+        const stack = self.program.zag64_options.stack.?;
+        try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
+        try w.print("{s}:\n", .{function.name});
+        try w.print(
+            \\    lda #${x:0>2}
+            \\    sta zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda #${x:0>2}
+            \\    sta zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\
+        , .{ @as(u8, @truncate(stack.base)), @as(u8, @truncate(stack.base >> 8)) });
+        try self.emitSoftwareStackPrologue(layout);
+        try self.emitSoftwareStackStmtList(function.name, layout, function.body);
+        try self.emitSoftwareStackEpilogue();
+        try w.writeAll("zag64_test_exit:\n    rts\n\n");
+        try sections.emitEnd(w, .{ .function = function.name }, .code);
+    }
+
+    fn emitSoftwareStackPrologue(self: *Emitter, layout: frame_layout.FrameLayout) !void {
+        const w = &self.out.writer;
+        try w.writeAll(
+            \\    lda zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\    clc
+            \\    lda zag64_stack_sp
+            \\
+        );
+        try w.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(layout.byte_size))});
+        try w.writeAll(
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_sp+1
+            \\    adc #0
+            \\    sta zag64_stack_sp+1
+            \\
+        );
+    }
+
+    fn emitSoftwareStackEpilogue(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\    lda zag64_stack_fp
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_fp+1
+            \\    sta zag64_stack_sp+1
+            \\
+        );
+    }
+
+    fn emitSoftwareStackStmtList(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, statements: []const ast.Stmt) anyerror!void {
+        for (statements) |stmt| try self.emitSoftwareStackStmt(function_name, layout, stmt);
+    }
+
+    fn emitSoftwareStackStmt(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, stmt: ast.Stmt) anyerror!void {
+        switch (stmt) {
+            .var_decl => |decl| {
+                const ty = decl.ty orelse try self.exprType(function_name, decl.init);
+                try self.emitSoftwareStackExprExpected(function_name, layout, decl.init, ty);
+                try self.storeSoftwareStackSlot(layout, decl.name, ty);
+            },
+            .assign => |assign| {
+                const slot = layout.findSlot(assign.name) orelse return error.UnknownVariable;
+                try self.emitSoftwareStackExprExpected(function_name, layout, assign.value, slot.ty);
+                try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
+            },
+            .add_assign => |assign| try self.emitSoftwareStackAddSubAssign(function_name, layout, assign, .add),
+            .sub_assign => |assign| try self.emitSoftwareStackAddSubAssign(function_name, layout, assign, .sub),
+            .while_stmt => |while_stmt| try self.emitSoftwareStackWhile(function_name, layout, while_stmt),
+            .for_stmt => |for_stmt| try self.emitSoftwareStackFor(function_name, layout, for_stmt),
+            .if_stmt => |if_stmt| try self.emitSoftwareStackIf(function_name, layout, if_stmt),
+            .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt),
+            .discard => |expr| try self.emitSoftwareStackExpr(function_name, layout, expr),
+            .return_expr => |expr| {
+                const return_ty = try self.exprType(function_name, expr);
+                try self.emitSoftwareStackExprExpected(function_name, layout, expr, return_ty);
+                try self.emitSoftwareStackEpilogue();
+                try self.out.writer.writeAll("    rts\n");
+            },
+            .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
+            .field_assign => |field| switch (field.path) {
+                .c64_vic_border => {
+                    try self.emitSoftwareStackExpr(function_name, layout, field.value);
+                    try self.out.writer.writeAll("    sta $d020\n");
+                },
+            },
+            .break_stmt => {
+                const loop = self.currentLoop() orelse return error.BreakOutsideLoop;
+                try self.emitLoopBreak(loop);
+            },
+            .continue_stmt => {
+                const loop = self.currentLoop() orelse return error.ContinueOutsideLoop;
+                try self.emitLoopContinue(loop);
+            },
+            .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => return error.UnsupportedStackFrameType,
+            .string_var, .string_assign => return error.UnsupportedStackFrameString,
+            .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
+            .deref_assign, .call, .builtin => return error.UnsupportedStackFrameCall,
+            .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
+        }
+    }
+
+    const StackMathOp = enum { add, sub };
+
+    fn emitSoftwareStackAddSubAssign(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, assign: ast.AddAssign, op: StackMathOp) !void {
+        const slot = layout.findSlot(assign.name) orelse return error.UnknownVariable;
+        try self.emitSoftwareStackExprExpected(function_name, layout, assign.value, slot.ty);
+        if (self.stackTyIsWide(slot.ty)) {
+            try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
+            try self.loadSoftwareStackSlotAX(layout, assign.name);
+            switch (op) {
+                .add => try self.emitSoftwareStackAddScratchWord(layout),
+                .sub => try self.emitSoftwareStackSubScratchWord(layout),
+            }
+        } else {
+            try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
+            try self.loadSoftwareStackSlotA(layout, assign.name);
+            const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+            try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
+            switch (op) {
+                .add => try self.out.writer.writeAll("    clc\n    adc (zag64_stack_fp),y\n"),
+                .sub => try self.out.writer.writeAll("    sec\n    sbc (zag64_stack_fp),y\n"),
+            }
+        }
+        try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
+    }
+
+    fn emitSoftwareStackWhile(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, while_stmt: ast.WhileStmt) !void {
+        const id = self.nextLabel();
+        try self.out.writer.print("while_{d}_start:\n", .{id});
+        try self.emitSoftwareStackExpr(function_name, layout, while_stmt.condition);
+        try self.out.writer.print("    cmp #0\n    beq while_{d}_end\n", .{id});
+        try self.loop_stack.append(self.allocator, .{ .kind = .while_loop, .id = id });
+        defer _ = self.loop_stack.pop();
+        try self.emitSoftwareStackStmtList(function_name, layout, while_stmt.body);
+        try self.out.writer.print("    jmp while_{d}_start\nwhile_{d}_end:\n", .{ id, id });
+    }
+
+    fn emitSoftwareStackIf(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, if_stmt: ast.IfStmt) !void {
+        if (if_stmt.payload_name != null) return error.UnsupportedStackFrameOptional;
+        const id = self.nextLabel();
+        try self.emitSoftwareStackExpr(function_name, layout, if_stmt.condition);
+        try self.out.writer.print("    cmp #0\n    beq if_{d}_else\n", .{id});
+        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.then_body);
+        try self.out.writer.print("    jmp if_{d}_end\nif_{d}_else:\n", .{ id, id });
+        try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.else_body);
+        try self.out.writer.print("if_{d}_end:\n", .{id});
+    }
+
+    fn emitSoftwareStackFor(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, for_stmt: ast.ForStmt) !void {
+        const range_end = switch (for_stmt.source) {
+            .range => |range| switch (range) {
+                .int => |n| n,
+                .array_len => return error.UnsupportedStackFrameAggregate,
+            },
+            .array, .array_indexed => return error.UnsupportedStackFrameAggregate,
+        };
+        if (range_end > 255) return error.UnsupportedStackFrameType;
+        const index_name = try std.fmt.allocPrint(self.allocator, "{s}_for_{d}_index", .{ function_name, for_stmt.id });
+        defer self.allocator.free(index_name);
+        try self.out.writer.writeAll("    lda #0\n    ldx #0\n");
+        try self.storeSoftwareStackSlot(layout, index_name, .usize);
+        try self.out.writer.print("for_{d}_start:\n", .{for_stmt.id});
+        try self.loadSoftwareStackSlotA(layout, index_name);
+        try self.out.writer.print("    cmp #${x:0>2}\n    bcs for_{d}_end\n", .{ @as(u8, @truncate(range_end)), for_stmt.id });
+        if (for_stmt.item_name) |name| {
+            try self.loadSoftwareStackSlotAX(layout, index_name);
+            try self.storeSoftwareStackSlot(layout, name, .usize);
+        }
+        if (for_stmt.index_name) |name| {
+            try self.loadSoftwareStackSlotAX(layout, index_name);
+            try self.storeSoftwareStackSlot(layout, name, .usize);
+        }
+        try self.loop_stack.append(self.allocator, .{ .kind = .for_loop, .id = for_stmt.id });
+        defer _ = self.loop_stack.pop();
+        try self.emitSoftwareStackStmtList(function_name, layout, for_stmt.body);
+        try self.loadSoftwareStackSlotAX(layout, index_name);
+        try self.out.writer.writeAll("    clc\n    adc #1\n    bcc *+3\n    inx\n");
+        try self.storeSoftwareStackSlot(layout, index_name, .usize);
+        try self.out.writer.print("    jmp for_{d}_start\nfor_{d}_end:\n", .{ for_stmt.id, for_stmt.id });
+    }
+
+    fn emitSoftwareStackSwitch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, switch_stmt: ast.SwitchStmt) !void {
+        const id = self.nextLabel();
+        try self.emitSoftwareStackExpr(function_name, layout, switch_stmt.operand);
+        try self.storeSoftwareStackScratchA(layout, "zag64_switch_value");
+        var else_index: ?usize = null;
+        for (switch_stmt.prongs, 0..) |prong, prong_index| {
+            for (prong.selectors) |selector| switch (selector) {
+                .scalar => |value| {
+                    if (prong.payload_name != null) return error.UnsupportedStackFrameType;
+                    try self.loadSoftwareStackScratchA(layout, "zag64_switch_value");
+                    try self.out.writer.print("    cmp #${x:0>2}\n    beq stack_switch_{d}_prong_{d}\n", .{ try self.stackSelectorByte(value), id, prong_index });
+                },
+                .else_prong => else_index = prong_index,
+                .range => return error.UnsupportedStackFrameType,
+            };
+        }
+        if (else_index) |else_i| {
+            try self.out.writer.print("    jmp stack_switch_{d}_prong_{d}\n", .{ id, else_i });
+        } else {
+            try self.out.writer.print("    jmp stack_switch_{d}_end\n", .{id});
+        }
+        for (switch_stmt.prongs, 0..) |prong, prong_index| {
+            try self.out.writer.print("stack_switch_{d}_prong_{d}:\n", .{ id, prong_index });
+            try self.emitSoftwareStackStmtList(function_name, layout, prong.body);
+            try self.out.writer.print("    jmp stack_switch_{d}_end\n", .{id});
+        }
+        try self.out.writer.print("stack_switch_{d}_end:\n", .{id});
+    }
+
+    fn stackSelectorByte(self: *Emitter, value: ast.Value) !u8 {
+        return switch (value) {
+            .int => |n| std.math.cast(u8, n) orelse return error.UnsupportedStackFrameType,
+            .bool => |b| @intFromBool(b),
+            .char => |c| c,
+            .enum_literal => |literal| blk: {
+                if (literal.enum_name) |enum_name| {
+                    const decl = self.program.findEnum(enum_name) orelse return error.UnsupportedEnumLiteral;
+                    for (decl.tags) |tag| if (std.mem.eql(u8, tag.name, literal.tag)) break :blk tag.value;
+                }
+                return error.UnsupportedEnumLiteral;
+            },
+            else => error.UnsupportedStackFrameType,
+        };
+    }
+
+    fn emitSoftwareStackExprExpected(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, expected_ty: ast.Type) anyerror!void {
+        switch (expr) {
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                return try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+            },
+            else => {},
+        }
+        if (self.stackTyIsWide(expected_ty)) {
+            try self.emitSoftwareStackExprAX(function_name, layout, expr);
+        } else {
+            try self.emitSoftwareStackExpr(function_name, layout, expr);
+        }
+    }
+
+    fn emitSoftwareStackExpr(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr) anyerror!void {
+        const w = &self.out.writer;
+        switch (expr) {
+            .value => |value| try self.emitSoftwareStackValueA(layout, value),
+            .add => |binary| try self.emitSoftwareStackBinaryMathA(function_name, layout, binary, .add),
+            .sub => |binary| try self.emitSoftwareStackBinaryMathA(function_name, layout, binary, .sub),
+            .eq => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .eq),
+            .ne => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .ne),
+            .lt => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .lt),
+            .lte => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .lte),
+            .gt => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .gt),
+            .gte => |binary| try self.emitSoftwareStackCompare(function_name, layout, binary, .gte),
+            .bool_and => |binary| {
+                const id = self.nextLabel();
+                try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+                try w.print("    cmp #0\n    beq stack_bool_{d}_false\n", .{id});
+                try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+                try w.print("    cmp #0\n    beq stack_bool_{d}_false\n    lda #1\n    jmp stack_bool_{d}_done\nstack_bool_{d}_false:\n    lda #0\nstack_bool_{d}_done:\n", .{ id, id, id, id });
+            },
+            .bool_or => |binary| {
+                const id = self.nextLabel();
+                try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+                try w.print("    cmp #0\n    bne stack_bool_{d}_true\n", .{id});
+                try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+                try w.print("    cmp #0\n    bne stack_bool_{d}_true\n    lda #0\n    jmp stack_bool_{d}_done\nstack_bool_{d}_true:\n    lda #1\nstack_bool_{d}_done:\n", .{ id, id, id, id });
+            },
+            .not => |child| {
+                const id = self.nextLabel();
+                try self.emitSoftwareStackExpr(function_name, layout, child.*);
+                try w.print("    cmp #0\n    beq stack_not_{d}_true\n    lda #0\n    jmp stack_not_{d}_done\nstack_not_{d}_true:\n    lda #1\nstack_not_{d}_done:\n", .{ id, id, id, id });
+            },
+            .size_of, .align_of, .offset_of => {
+                const value = try self.layoutComptimeValue(expr);
+                try w.print("    lda #${x:0>2}\n", .{@as(u8, @truncate(value))});
+            },
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+            },
+            .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
+            .call => return error.UnsupportedStackFrameCall,
+            .c64_read_petscii, .c64_wait_petscii => return error.UnsupportedStackFrameRuntimeCall,
+            .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
+        }
+    }
+
+    fn emitSoftwareStackExprAX(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr) anyerror!void {
+        const w = &self.out.writer;
+        switch (expr) {
+            .value => |value| try self.emitSoftwareStackValueAX(layout, value),
+            .add => |binary| {
+                try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*);
+                try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
+                try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
+                try self.emitSoftwareStackAddScratchWord(layout);
+            },
+            .sub => |binary| {
+                try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*);
+                try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
+                try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
+                try self.emitSoftwareStackSubScratchWord(layout);
+            },
+            .size_of, .align_of, .offset_of => {
+                const value = try self.layoutComptimeValue(expr);
+                try w.print("    ldx #${x:0>2}\n    lda #${x:0>2}\n", .{ @as(u8, @truncate(value >> 8)), @as(u8, @truncate(value)) });
+            },
+            .as_cast => |as_cast| {
+                _ = try self.validateAsCast(function_name, as_cast);
+                try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+            },
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => {
+                try self.emitSoftwareStackExpr(function_name, layout, expr);
+                try w.writeAll("    ldx #0\n");
+            },
+            .call => return error.UnsupportedStackFrameCall,
+            else => return error.UnsupportedStackFrameType,
+        }
+    }
+
+    fn emitSoftwareStackValueA(self: *Emitter, layout: frame_layout.FrameLayout, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    lda #${x:0>2}\n", .{@as(u8, @truncate(n))}),
+            .bool => |b| try w.print("    lda #{d}\n", .{@intFromBool(b)}),
+            .char => |c| try w.print("    lda #${x:0>2}\n", .{c}),
+            .ident => |name| try self.loadSoftwareStackSlotA(layout, name),
+            .enum_literal => |literal| {
+                const n = try self.stackSelectorByte(.{ .enum_literal = literal });
+                try w.print("    lda #${x:0>2}\n", .{n});
+            },
+            .null, .field => return error.UnsupportedStackFrameType,
+        }
+    }
+
+    fn emitSoftwareStackValueAX(self: *Emitter, layout: frame_layout.FrameLayout, value: ast.Value) !void {
+        const w = &self.out.writer;
+        switch (value) {
+            .int => |n| try w.print("    ldx #${x:0>2}\n    lda #${x:0>2}\n", .{ @as(u8, @truncate(n >> 8)), @as(u8, @truncate(n)) }),
+            .ident => |name| try self.loadSoftwareStackSlotAX(layout, name),
+            .bool, .char, .enum_literal => {
+                try self.emitSoftwareStackValueA(layout, value);
+                try w.writeAll("    ldx #0\n");
+            },
+            .null, .field => return error.UnsupportedStackFrameType,
+        }
+    }
+
+    fn emitSoftwareStackBinaryMathA(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !void {
+        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+        try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
+        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+        try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
+        switch (op) {
+            .add => try self.out.writer.writeAll("    clc\n    adc (zag64_stack_fp),y\n"),
+            .sub => try self.out.writer.writeAll("    sec\n    sbc (zag64_stack_fp),y\n"),
+        }
+    }
+
+    fn emitSoftwareStackCompare(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: CompareOp) !void {
+        const id = self.nextLabel();
+        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+        try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
+        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+        try self.out.writer.print("    ldy #${x:0>2}\n    cmp (zag64_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+        switch (op) {
+            .eq => try self.out.writer.print("    beq stack_cmp_{d}_true\n", .{id}),
+            .ne => try self.out.writer.print("    bne stack_cmp_{d}_true\n", .{id}),
+            .lt => try self.out.writer.print("    bcc stack_cmp_{d}_true\n", .{id}),
+            .lte => try self.out.writer.print("    beq stack_cmp_{d}_true\n    bcc stack_cmp_{d}_true\n", .{ id, id }),
+            .gt => try self.out.writer.print("    bne stack_cmp_{d}_maybe\n    jmp stack_cmp_{d}_false\nstack_cmp_{d}_maybe:\n    bcs stack_cmp_{d}_true\n", .{ id, id, id, id }),
+            .gte => try self.out.writer.print("    bcs stack_cmp_{d}_true\n", .{id}),
+        }
+        try self.out.writer.print("stack_cmp_{d}_false:\n    lda #0\n    jmp stack_cmp_{d}_done\nstack_cmp_{d}_true:\n    lda #1\nstack_cmp_{d}_done:\n", .{ id, id, id, id });
+    }
+
+    fn loadSoftwareStackSlotA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+        const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        try self.out.writer.print("    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+    }
+
+    fn loadSoftwareStackSlotAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+        const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        try self.out.writer.print("    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n    tax\n    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n    pha\n    txa\n    tax\n    pla\n", .{ @as(u8, @truncate(slot.offset + 1)), @as(u8, @truncate(slot.offset)) });
+    }
+
+    fn storeSoftwareStackSlot(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8, ty: ast.Type) !void {
+        if (self.stackTyIsWide(ty)) {
+            try self.storeSoftwareStackScratchAX(layout, name);
+        } else {
+            try self.storeSoftwareStackScratchA(layout, name);
+        }
+    }
+
+    fn storeSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+        const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        try self.out.writer.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+    }
+
+    fn storeSoftwareStackScratchAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+        const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        try self.out.writer.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{ @as(u8, @truncate(slot.offset)), @as(u8, @truncate(slot.offset + 1)) });
+    }
+
+    fn loadSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+        try self.loadSoftwareStackSlotA(layout, name);
+    }
+
+    fn emitSoftwareStackAddScratchWord(self: *Emitter, layout: frame_layout.FrameLayout) !void {
+        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+        try self.out.writer.print(
+            \\    ldy #${x:0>2}
+            \\    clc
+            \\    adc (zag64_stack_fp),y
+            \\    sta (zag64_stack_fp),y
+            \\    txa
+            \\    ldy #${x:0>2}
+            \\    adc (zag64_stack_fp),y
+            \\    tax
+            \\    ldy #${x:0>2}
+            \\    lda (zag64_stack_fp),y
+            \\
+        , .{ @as(u8, @truncate(scratch.offset)), @as(u8, @truncate(scratch.offset + 1)), @as(u8, @truncate(scratch.offset)) });
+    }
+
+    fn emitSoftwareStackSubScratchWord(self: *Emitter, layout: frame_layout.FrameLayout) !void {
+        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+        try self.out.writer.print(
+            \\    ldy #${x:0>2}
+            \\    sec
+            \\    sbc (zag64_stack_fp),y
+            \\    sta (zag64_stack_fp),y
+            \\    txa
+            \\    ldy #${x:0>2}
+            \\    sbc (zag64_stack_fp),y
+            \\    tax
+            \\    ldy #${x:0>2}
+            \\    lda (zag64_stack_fp),y
+            \\
+        , .{ @as(u8, @truncate(scratch.offset)), @as(u8, @truncate(scratch.offset + 1)), @as(u8, @truncate(scratch.offset)) });
+    }
+
+    fn stackTyIsWide(self: *Emitter, ty: ast.Type) bool {
+        _ = self;
+        return switch (ty) {
+            .u16, .i16, .usize, .pointer => true,
+            else => false,
+        };
+    }
+
+    fn emitSoftwareStackTest6502Call(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, call: ast.Test6502Call) !void {
+        const label = try self.test6502Label(call);
+        const stable_label = try self.ensureTest6502Hook(label);
+        switch (call) {
+            .expect_equal_u8 => |expect| try self.emitSoftwareStackExpr(function_name, layout, expect.actual),
+            .expect_equal_i8 => |expect| try self.emitSoftwareStackExpr(function_name, layout, expect.actual),
+            .expect_equal_bool => |expect| try self.emitSoftwareStackExpr(function_name, layout, expect.actual),
+            .expect_equal_u16 => |expect| try self.emitSoftwareStackExprAX(function_name, layout, expect.actual),
+            .expect_a, .expect_x, .expect_y, .expect_sp, .expect_p, .expect_mem_u8, .expect_mem_u16, .expect_stack_u8, .mark, .prime_regs, .hit, .expect_hit_count, .snapshot, .pass, .fail => {},
+            .expect_null, .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_string => return error.UnsupportedStackFrameType,
+        }
+        try self.out.writer.print("    jsr {s}\n", .{stable_label});
     }
 
     fn emitStmtList(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) anyerror!void {

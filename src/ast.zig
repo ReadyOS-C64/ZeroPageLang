@@ -78,6 +78,12 @@ pub const FramePolicy = enum {
 pub const StackOptions = struct {
     base: u16,
     size: u16,
+    zp: StackZeroPageOptions = .{},
+};
+
+pub const StackZeroPageOptions = struct {
+    sp: u8 = 0xf7,
+    fp: u8 = 0xf9,
 };
 
 pub const FunctionFramePolicy = struct {

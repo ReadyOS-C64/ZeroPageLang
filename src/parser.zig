@@ -47,6 +47,7 @@ const ParseError = error{
     UnsupportedImportedZag64Options,
     UnsupportedZag64StackAbi,
     InvalidZag64StackRegion,
+    InvalidZag64StackZeroPage,
     DuplicateZag64Options,
     DuplicateZag64FunctionOption,
     InvalidCharacter,
@@ -386,7 +387,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedZag64Options => .{
             "unsupported zag64_options metadata",
-            "Zag64 currently accepts only .stack.{base,size} and .abi.{default_frame,functions.<name>.frame}",
+            "Zag64 currently accepts only .stack.{base,size,zp} and .abi.{default_frame,functions.<name>.frame}",
         },
         error.UnsupportedImportedZag64Options => .{
             "unsupported imported zag64_options metadata",
@@ -399,6 +400,10 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.InvalidZag64StackRegion => .{
             "invalid zag64_options stack region",
             "Stack metadata requires nonzero size and base + size within 64K C64 address space",
+        },
+        error.InvalidZag64StackZeroPage => .{
+            "invalid zag64_options stack zero-page",
+            "Zag64 software stack .zp.sp and .zp.fp are two-byte zero-page pointers and must not overlap reserved zero-page storage",
         },
         error.DuplicateZag64Options => .{
             "duplicate zag64_options metadata",
@@ -620,6 +625,8 @@ const Parser = struct {
         try self.expect(.l_brace);
         var base: ?u16 = null;
         var size: ?u16 = null;
+        var zp: ast.StackZeroPageOptions = .{};
+        var seen_zp = false;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -629,6 +636,10 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "size")) {
                 if (size != null) return error.UnsupportedZag64Options;
                 size = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "zp")) {
+                if (seen_zp) return error.UnsupportedZag64Options;
+                seen_zp = true;
+                zp = try self.parseZag64StackZeroPageOptions();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -639,7 +650,38 @@ const Parser = struct {
         const stack_size = size orelse return error.UnsupportedZag64Options;
         if (stack_size == 0) return error.InvalidZag64StackRegion;
         if (@as(u32, stack_base) + @as(u32, stack_size) > 0x10000) return error.InvalidZag64StackRegion;
-        return .{ .base = stack_base, .size = stack_size };
+        validateZag64StackZeroPage(zp) catch return error.InvalidZag64StackZeroPage;
+        return .{ .base = stack_base, .size = stack_size, .zp = zp };
+    }
+
+    fn parseZag64StackZeroPageOptions(self: *Parser) ParseError!ast.StackZeroPageOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var sp: ?u8 = null;
+        var fp: ?u8 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "sp")) {
+                if (sp != null) return error.UnsupportedZag64Options;
+                sp = try self.parseU8();
+            } else if (std.mem.eql(u8, field, "fp")) {
+                if (fp != null) return error.UnsupportedZag64Options;
+                fp = try self.parseU8();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{
+            .sp = sp orelse return error.UnsupportedZag64Options,
+            .fp = fp orelse return error.UnsupportedZag64Options,
+        };
+    }
+
+    fn parseU8(self: *Parser) ParseError!u8 {
+        return std.math.cast(u8, try self.parseU16()) orelse return error.Overflow;
     }
 
     fn parseZag64AbiOptions(self: *Parser) ParseError!ast.AbiOptions {
@@ -2877,6 +2919,24 @@ const Parser = struct {
     }
 };
 
+fn validateZag64StackZeroPage(zp: ast.StackZeroPageOptions) !void {
+    if (zp.sp > 0xfe or zp.fp > 0xfe) return error.InvalidZag64StackZeroPage;
+    if (zpPairsOverlap(zp.sp, zp.fp)) return error.InvalidZag64StackZeroPage;
+    if (zpPairOverlapsReserved(zp.sp) or zpPairOverlapsReserved(zp.fp)) return error.InvalidZag64StackZeroPage;
+}
+
+fn zpPairsOverlap(a: u8, b: u8) bool {
+    return zpRangesOverlap(a, @as(u16, a) + 1, b, @as(u16, b) + 1);
+}
+
+fn zpPairOverlapsReserved(start: u8) bool {
+    return zpRangesOverlap(start, @as(u16, start) + 1, 0xfb, 0xfe);
+}
+
+fn zpRangesOverlap(a_start: u8, a_end: u16, b_start: u8, b_end: u16) bool {
+    return @as(u16, a_start) <= b_end and @as(u16, b_start) <= a_end;
+}
+
 fn valueAsU8(value: ast.Value) ParseError!u8 {
     return switch (value) {
         .int => |n| std.math.cast(u8, n) orelse error.Overflow,
@@ -3427,10 +3487,26 @@ test "parser accepts Zag64 static frame metadata" {
     try std.testing.expect(parsed.program.zag64_options.declared);
     try std.testing.expectEqual(@as(u16, 0xc800), parsed.program.zag64_options.stack.?.base);
     try std.testing.expectEqual(@as(u16, 0x0400), parsed.program.zag64_options.stack.?.size);
+    try std.testing.expectEqual(@as(u8, 0xf7), parsed.program.zag64_options.stack.?.zp.sp);
+    try std.testing.expectEqual(@as(u8, 0xf9), parsed.program.zag64_options.stack.?.zp.fp);
     try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.default_frame);
     try std.testing.expectEqual(@as(usize, 2), parsed.program.zag64_options.abi.functions.len);
     try std.testing.expectEqualStrings("main", parsed.program.zag64_options.abi.functions[0].name);
     try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.functions[0].frame);
+}
+
+test "parser accepts Zag64 software stack zero-page metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
+        \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(u8, 0xf3), parsed.program.zag64_options.stack.?.zp.sp);
+    try std.testing.expectEqual(@as(u8, 0xf5), parsed.program.zag64_options.stack.?.zp.fp);
 }
 
 test "parser accepts reserved stack and auto frame policy syntax" {
@@ -3457,6 +3533,10 @@ test "parser rejects malformed Zag64 metadata" {
     ));
     try std.testing.expectError(error.InvalidZag64StackRegion, parseSource(std.testing.allocator,
         \\pub const zag64_options = .{ .stack = .{ .base = 0xfff0, .size = 0x20 } };
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64StackZeroPage, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{ .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xfa, .fp = 0xf7 } } };
         \\export fn main() void {}
     ));
     try std.testing.expectError(error.DuplicateZag64FunctionOption, parseSource(std.testing.allocator,

@@ -167,7 +167,95 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
         for (layouts) |layout| layout.deinit(allocator);
         if (layouts.len != 0) allocator.free(layouts);
     }
-    return error.UnsupportedZag64StackAbi;
+    for (layouts) |layout| {
+        if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+    }
+    for (program.functions) |function| {
+        if (tass64.effectiveFramePolicy(program, function.name) == .stack) {
+            if (!std.mem.eql(u8, function.name, "main") or !function.exported) return error.UnsupportedStackFrameBridge;
+            try validateLeafStackMain(function);
+        }
+    }
+}
+
+fn validateLeafStackMain(function: ast.Function) !void {
+    for (function.body) |stmt| try validateLeafStackStmt(stmt);
+}
+
+fn validateLeafStackStmt(stmt: ast.Stmt) anyerror!void {
+    switch (stmt) {
+        .var_decl => |decl| try validateLeafStackExpr(decl.init),
+        .assign => |assign| try validateLeafStackExpr(assign.value),
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try validateLeafStackExpr(assign.value),
+        .while_stmt => |while_stmt| {
+            try validateLeafStackExpr(while_stmt.condition);
+            for (while_stmt.body) |child| try validateLeafStackStmt(child);
+        },
+        .for_stmt => |for_stmt| {
+            switch (for_stmt.source) {
+                .range => {},
+                .array, .array_indexed => return error.UnsupportedStackFrameAggregate,
+            }
+            for (for_stmt.body) |child| try validateLeafStackStmt(child);
+        },
+        .switch_stmt => |switch_stmt| {
+            try validateLeafStackExpr(switch_stmt.operand);
+            for (switch_stmt.prongs) |prong| {
+                for (prong.body) |child| try validateLeafStackStmt(child);
+            }
+        },
+        .if_stmt => |if_stmt| {
+            try validateLeafStackExpr(if_stmt.condition);
+            for (if_stmt.then_body) |child| try validateLeafStackStmt(child);
+            for (if_stmt.else_body) |child| try validateLeafStackStmt(child);
+        },
+        .discard, .return_expr => |expr| try validateLeafStackExpr(expr),
+        .field_assign => |field| try validateLeafStackExpr(field.value),
+        .test6502 => |call| try validateLeafStackTest6502(call),
+        .call => return error.UnsupportedStackFrameCall,
+        .builtin => return error.UnsupportedStackFrameRuntimeCall,
+        .string_var, .string_assign => return error.UnsupportedStackFrameString,
+        .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
+        .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
+        .break_stmt, .continue_stmt => {},
+    }
+}
+
+fn validateLeafStackExpr(expr: ast.Expr) anyerror!void {
+    switch (expr) {
+        .value, .size_of, .align_of, .offset_of => {},
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            try validateLeafStackExpr(binary.lhs.*);
+            try validateLeafStackExpr(binary.rhs.*);
+        },
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try validateLeafStackExpr(child.*),
+        .as_cast => |as_cast| try validateLeafStackExpr(as_cast.expr.*),
+        .if_expr => |if_expr| {
+            try validateLeafStackExpr(if_expr.condition.*);
+            try validateLeafStackExpr(if_expr.then_expr.*);
+            try validateLeafStackExpr(if_expr.else_expr.*);
+        },
+        .switch_expr => |switch_expr| {
+            try validateLeafStackExpr(switch_expr.operand.*);
+            for (switch_expr.prongs) |prong| try validateLeafStackExpr(prong.value);
+        },
+        .block_expr => |block_expr| {
+            for (block_expr.body) |stmt| try validateLeafStackStmt(stmt);
+        },
+        .call => return error.UnsupportedStackFrameCall,
+        .c64_read_petscii, .c64_wait_petscii => return error.UnsupportedStackFrameRuntimeCall,
+        .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
+        .address_of => {},
+    }
+}
+
+fn validateLeafStackTest6502(call: ast.Test6502Call) !void {
+    switch (call) {
+        .expect_null => |expect| try validateLeafStackExpr(expect.actual),
+        .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_equal_u8, .expect_equal_i8, .expect_equal_bool, .expect_equal_u16 => |expect| try validateLeafStackExpr(expect.actual),
+        .expect_string => return error.UnsupportedStackFrameRuntimeCall,
+        else => {},
+    }
 }
 
 fn moveTypeDecls(allocator: std.mem.Allocator, type_decls: *std.ArrayList(ast.TypeDecl), parsed_program: *parser.ParseResult) !void {
@@ -432,6 +520,22 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.MissingZag64StackRegion => try stderr.print(
             "{s}: error: missing zag64_options stack region; .stack frame policy requires .stack base and size\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameBridge => try stderr.print(
+            "{s}: error: unsupported stack frame bridge; only leaf export main may use the Zag64 software stack until static/stack call bridges land\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameCall => try stderr.print(
+            "{s}: error: unsupported stack frame call; Zag64 software stack functions cannot call user functions until call preservation and bridges land\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameRuntimeCall => try stderr.print(
+            "{s}: error: unsupported stack frame runtime helper; Zag64 software stack functions cannot call C64 helper/runtime APIs in this slice\n",
+            .{path},
+        ),
+        error.UnsupportedStackFrameTooLarge => try stderr.print(
+            "{s}: error: unsupported stack frame size; first Zag64 software stack codegen requires frames of 255 bytes or less\n",
             .{path},
         ),
         error.UnsupportedStackFrameAggregate => try stderr.print(
@@ -724,14 +828,15 @@ test "Zag64 options validate emitted function labels and reserved frame policies
 
     var stack_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stack_stderr.deinit();
-    try std.testing.expectError(error.UnsupportedZag64StackAbi, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
+    try std.testing.expectError(error.UnsupportedStackFrameBridge, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .default_frame = .stack },
         \\};
-        \\export fn main() void {}
+        \\fn helper() u8 { return 1; }
+        \\export fn main() void { _ = helper(); }
     , &stack_stderr.writer));
-    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame ABI") != null);
+    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame bridge") != null);
 }
 
 test "Zag64 options can target imported prefixed function labels" {
@@ -790,6 +895,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/24_optional_union_event.zag64", .expected = &.{ "switch_", "zag64_optional_tmp", "zag64_union_switch_payload", "consolePutHexByte" } },
         .{ .path = "examples/small/25_struct_array_table.zag64", .expected = &.{ "zag64_arr_table", "main_rows", "tableValue", "consolePutHexByte" } },
         .{ .path = "examples/small/26_static_abi_metadata.zag64", .expected = &.{ "jsr helper", "consolePutString", "sta $d020" } },
+        .{ .path = "examples/small/27_stack_main_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta (zag64_stack_fp),y", "sta $d020" } },
     };
 
     for (cases) |case| {
