@@ -31,6 +31,7 @@ SOURCES=(
   "examples/small/28_static_calls_stack_helper.zag64"
   "examples/small/29_module_rodata_assets.zag64"
   "examples/small/30_stack_main_calls_static_helper.zag64"
+  "examples/small/31_stack_calls_stack_helper.zag64"
 )
 
 check_contains() {
@@ -58,7 +59,9 @@ for src in "${SOURCES[@]}"; do
   check_contains "$map" '"format": "zag64-map"'
   check_contains "$map" '"owner": "function:main"'
   check_contains "$map" '"kind": "code"'
-  check_contains "$map" '"kind": "static_frame"'
+  if [[ "$name" != "31_stack_calls_stack_helper" ]]; then
+    check_contains "$map" '"kind": "static_frame"'
+  fi
 
   sed '/^; zag64_section_/d' "$asm" > "$stripped"
   "$TASS64" --m65xx --cbm-prg -o "$prg" "$asm" >/dev/null
@@ -94,6 +97,19 @@ fi
 check_contains "$OUT_DIR/30_stack_main_calls_static_helper.asm" "; zag64_section_begin owner=function:borderFrom kind=static_frame lifetime=static address=near"
 if grep -Fq "; zag64_section_begin owner=function:main kind=static_frame" "$OUT_DIR/30_stack_main_calls_static_helper.asm"; then
   echo "stack main unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/31_stack_calls_stack_helper.asm" "; zag64_section_begin owner=function:borderFrom kind=code lifetime=static address=near"
+if grep -Fq "; zag64_section_begin owner=function:borderFrom kind=static_frame" "$OUT_DIR/31_stack_calls_stack_helper.asm"; then
+  echo "stack-to-stack helper unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+if grep -Fq "; zag64_section_begin owner=function:main kind=static_frame" "$OUT_DIR/31_stack_calls_stack_helper.asm"; then
+  echo "stack-to-stack main unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+if grep -Fq '"kind": "static_frame"' "$OUT_DIR/31_stack_calls_stack_helper.cli.prg.z64map.json"; then
+  echo "stack-to-stack demo unexpectedly emitted a static_frame map section" >&2
   exit 1
 fi
 

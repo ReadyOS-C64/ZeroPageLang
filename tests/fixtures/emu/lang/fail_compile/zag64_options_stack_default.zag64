@@ -1,11 +1,11 @@
-// zag64-emu-error: unsupported stack frame call
+// zag64-emu-error: unsupported stack frame recursion
 pub const zag64_options = .{
     .stack = .{ .base = 0xc800, .size = 0x0400 },
     .abi = .{ .default_frame = .stack },
 };
 
 fn helper() u8 {
-    return 1;
+    return helper();
 }
 
 export fn main() void {

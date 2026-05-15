@@ -651,6 +651,19 @@ const Emitter = struct {
         try self.out.writer.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{ @as(u8, @truncate(slot.offset)), @as(u8, @truncate(slot.offset + 1)) });
     }
 
+    fn storeSoftwareStackPointerA(self: *Emitter, pointer_label: []const u8, offset: u16) !void {
+        try self.out.writer.print("    ldy #${x:0>2}\n    sta ({s}),y\n", .{ @as(u8, @truncate(offset)), pointer_label });
+    }
+
+    fn storeSoftwareStackPointerAX(self: *Emitter, pointer_label: []const u8, offset: u16) !void {
+        try self.out.writer.print("    ldy #${x:0>2}\n    sta ({s}),y\n    txa\n    ldy #${x:0>2}\n    sta ({s}),y\n", .{
+            @as(u8, @truncate(offset)),
+            pointer_label,
+            @as(u8, @truncate(offset + 1)),
+            pointer_label,
+        });
+    }
+
     fn loadSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         try self.loadSoftwareStackSlotA(layout, name);
     }
@@ -714,7 +727,7 @@ const Emitter = struct {
     fn emitSoftwareStackCall(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, call: ast.CallExpr) anyerror!void {
         const callee = try self.functionForCall(call);
         if (callee.params.len != call.args.len) return error.ArgumentCountMismatch;
-        if (self.functionUsesSoftwareStack(callee.name)) return error.UnsupportedStackFrameCall;
+        if (self.functionUsesSoftwareStack(callee.name)) return try self.emitSoftwareStackToStackCall(function_name, layout, callee, call);
         try self.validateSoftwareStackBridgeType(callee.return_type);
 
         const w = &self.out.writer;
@@ -757,6 +770,66 @@ const Emitter = struct {
         }
     }
 
+    fn emitSoftwareStackToStackCall(self: *Emitter, function_name: []const u8, caller_layout: frame_layout.FrameLayout, callee: ast.Function, call: ast.CallExpr) anyerror!void {
+        var callee_layout = try frame_layout.planFunction(self.allocator, self.program, callee, .stack);
+        defer callee_layout.deinit(self.allocator);
+        if (callee_layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+        if (callee.exported) return error.UnsupportedStackFrameBridge;
+        try self.validateSoftwareStackBridgeType(callee.return_type);
+
+        const w = &self.out.writer;
+        for (callee.params, 0..) |param, index| {
+            try self.validateSoftwareStackBridgeType(param.ty);
+            const arg = call.args[index];
+            if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+            const scratch_name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
+            defer self.allocator.free(scratch_name);
+            try self.emitSoftwareStackExprExpected(function_name, caller_layout, arg, param.ty);
+            try self.storeSoftwareStackSlot(caller_layout, scratch_name, param.ty);
+        }
+
+        try self.emitSoftwareStackPushFramePointer();
+
+        for (callee.params, 0..) |param, index| {
+            const scratch_name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
+            defer self.allocator.free(scratch_name);
+            const slot = callee_layout.findSlot(param.name) orelse return error.UnknownVariable;
+            if (isWideValueType(param.ty)) {
+                try self.loadSoftwareStackSlotAX(caller_layout, scratch_name);
+                try self.storeSoftwareStackPointerAX("zag64_stack_sp", slot.offset);
+            } else {
+                try self.loadSoftwareStackSlotA(caller_layout, scratch_name);
+                try self.storeSoftwareStackPointerA("zag64_stack_sp", slot.offset);
+            }
+        }
+
+        try self.emitSoftwareStackSetFramePointerToStackPointer();
+        try self.emitSoftwareStackAdvanceStackPointer(callee_layout.byte_size);
+        try w.print("    jsr {s}\n", .{callee.name});
+
+        if (callee.return_type == .void) {
+            try self.emitSoftwareStackReleaseNestedFrame();
+        } else if (isWideValueType(callee.return_type)) {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll(
+                \\    sta zag64_stack_ret_lo
+                \\    stx zag64_stack_ret_hi
+                \\
+            );
+            try self.emitSoftwareStackReleaseNestedFrame();
+            try w.writeAll(
+                \\    lda zag64_stack_ret_lo
+                \\    ldx zag64_stack_ret_hi
+                \\
+            );
+        } else {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitSoftwareStackReleaseNestedFrame();
+            try w.writeAll("    lda zag64_stack_ret_lo\n");
+        }
+    }
+
     fn emitSoftwareStackPushFramePointer(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\    ldy #$00
@@ -774,6 +847,33 @@ const Emitter = struct {
             \\    sta zag64_stack_sp+1
             \\
         );
+    }
+
+    fn emitSoftwareStackSetFramePointerToStackPointer(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\    lda zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\
+        );
+    }
+
+    fn emitSoftwareStackAdvanceStackPointer(self: *Emitter, amount: u16) !void {
+        try self.out.writer.writeAll("    clc\n    lda zag64_stack_sp\n");
+        try self.out.writer.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(amount))});
+        try self.out.writer.writeAll(
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_sp+1
+            \\    adc #0
+            \\    sta zag64_stack_sp+1
+            \\
+        );
+    }
+
+    fn emitSoftwareStackReleaseNestedFrame(self: *Emitter) !void {
+        try self.emitSoftwareStackEpilogue();
+        try self.emitSoftwareStackPopFramePointer();
     }
 
     fn emitSoftwareStackPopFramePointer(self: *Emitter) !void {

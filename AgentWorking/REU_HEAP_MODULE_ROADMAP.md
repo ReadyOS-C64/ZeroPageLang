@@ -212,7 +212,7 @@ Implementation slices:
 3. Done: emit prologue/epilogue for leaf `export fn main`, with explicit Zag64 software stack `sp`/`fp` zero-page reservations, upward growth, frame-relative scalar loads/stores, and leaf-only diagnostics.
 4. Done: support static caller to non-exported leaf stack helper bridges, including scalar argument copy, caller-owned frame release, and return-register preservation through compiler scratch.
 5. Done: support stack caller to static callee bridges, including scalar argument copy into static param slots, software-stack `fp` save/restore, and nested static-to-stack preservation.
-6. Add direct stack-to-stack calls with nested frame ownership and caller `fp` preservation rules.
+6. Done: support direct stack-to-stack calls with nested frame ownership, caller-frame argument scratch, caller `fp` preservation, and recursion/cycle rejection.
 7. Add recursion support only after direct stack-to-stack calls are proven.
 8. Add debug/check profile stack overflow detection after unchecked stack behavior works.
 

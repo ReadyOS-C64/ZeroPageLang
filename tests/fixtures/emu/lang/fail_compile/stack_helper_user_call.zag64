@@ -1,4 +1,4 @@
-// zag64-emu-error: unsupported stack frame call
+// zag64-emu-error: unsupported stack frame recursion
 pub const zag64_options = .{
     .stack = .{ .base = 0xc800, .size = 0x0400 },
     .abi = .{ .functions = .{
@@ -8,7 +8,7 @@ pub const zag64_options = .{
 };
 
 fn other() u8 {
-    return 1;
+    return worker();
 }
 
 fn worker() u8 {

@@ -1,0 +1,19 @@
+const c64 = @import("c64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{ .functions = .{ .main = .{ .frame = .stack }, .borderFrom = .{ .frame = .stack } } },
+};
+
+fn borderFrom(a: u8, b: u8) u8 {
+    var total: u8 = a + b;
+    if (total == 5) {
+        return total;
+    }
+    return 2;
+}
+
+export fn main() void {
+    var border: u8 = borderFrom(2, 3);
+    c64.vic.border = border;
+}

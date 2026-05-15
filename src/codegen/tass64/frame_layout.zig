@@ -89,7 +89,7 @@ const Planner = struct {
     function: ast.Function,
     slots: std.ArrayList(FrameSlot) = .empty,
     next_offset: u16 = 0,
-    uses_call_arg_temp: bool = false,
+    max_call_arg_temps: usize = 0,
     uses_math_tmp: bool = false,
     uses_switch_tmp: bool = false,
     uses_pointer_tmp: bool = false,
@@ -126,7 +126,11 @@ const Planner = struct {
     }
 
     fn addScratchSlots(self: *Planner) !void {
-        if (self.uses_call_arg_temp) try self.addSizedSlot("zag64_call_arg_0", .u16, .compiler_scratch, 2, false);
+        for (0..self.max_call_arg_temps) |index| {
+            const name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
+            errdefer self.allocator.free(name);
+            try self.addSizedSlot(name, .u16, .compiler_scratch, 2, true);
+        }
         if (self.uses_math_tmp) try self.addSizedSlot("zag64_math_tmp", .u16, .compiler_scratch, 2, false);
         if (self.uses_switch_tmp) try self.addSizedSlot("zag64_switch_value", .u16, .compiler_scratch, 2, false);
         if (self.uses_pointer_tmp) try self.addSizedSlot("zag64_ptr_tmp", .usize, .compiler_scratch, 2, false);
@@ -297,10 +301,22 @@ const Planner = struct {
     }
 
     fn scanCall(self: *Planner, call: ast.CallExpr) !void {
+        if (self.findFunctionForCall(call.target)) |callee| {
+            if (effectivePolicy(self.program, callee.name) == .stack) {
+                self.max_call_arg_temps = @max(self.max_call_arg_temps, call.args.len);
+            }
+        }
         for (call.args) |arg| {
-            if (exprContainsCall(arg)) self.uses_call_arg_temp = true;
+            if (exprContainsCall(arg)) self.max_call_arg_temps = @max(self.max_call_arg_temps, @as(usize, 1));
             try self.scanExpr(arg);
         }
+    }
+
+    fn findFunctionForCall(self: *Planner, target: []const u8) ?ast.Function {
+        for (self.program.functions) |function| {
+            if (functionNameMatchesCallTarget(function.name, target)) return function;
+        }
+        return null;
     }
 
     fn scanStringExpr(self: *Planner, expr: ast.StringExpr) !void {
@@ -358,7 +374,7 @@ const Planner = struct {
             .switch_expr => |switch_expr| if (switch_expr.prongs.len == 0) error.UnsupportedStackFrameType else try self.inferExprType(switch_expr.prongs[0].value),
             .block_expr => error.UnsupportedStackFrameType,
             .call => |call| blk: {
-                const target = self.program.findFunction(call.target) orelse return error.UnsupportedStackFrameType;
+                const target = self.findFunctionForCall(call.target) orelse return error.UnsupportedStackFrameType;
                 break :blk target.return_type;
             },
             .array_literal => error.UnsupportedStackFrameAggregate,
@@ -390,6 +406,15 @@ const Planner = struct {
         return null;
     }
 };
+
+fn functionNameMatchesCallTarget(function_name: []const u8, target: []const u8) bool {
+    if (function_name.len != target.len) return false;
+    for (target, 0..) |ch, index| {
+        const expected = if (ch == '.') '_' else ch;
+        if (function_name[index] != expected) return false;
+    }
+    return true;
+}
 
 fn validateReturnType(program: ast.Program, ty: ast.Type) !void {
     _ = try stackSlotSize(program, ty);
@@ -574,8 +599,9 @@ test "stack frame planner captures hidden for slots and nested call scratch" {
     try expectSlot(layout, "worker_for_0_index", .hidden, 2, 2);
     try expectSlot(layout, "i", .hidden, 4, 2);
     try expectSlot(layout, "zag64_call_arg_0", .compiler_scratch, 6, 2);
-    try expectSlot(layout, "zag64_math_tmp", .compiler_scratch, 8, 2);
-    try std.testing.expectEqual(@as(u16, 10), layout.byte_size);
+    try expectSlot(layout, "zag64_call_arg_1", .compiler_scratch, 8, 2);
+    try expectSlot(layout, "zag64_math_tmp", .compiler_scratch, 10, 2);
+    try std.testing.expectEqual(@as(u16, 12), layout.byte_size);
 }
 
 test "stack frame planner reserves switch pointer and optional scratch categories" {

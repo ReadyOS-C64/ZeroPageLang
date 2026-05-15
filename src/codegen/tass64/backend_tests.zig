@@ -386,6 +386,94 @@ test "emits stack caller to imported static helper label" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame") != null);
 }
 
+test "emits Zag64 software stack caller to stack helper bridge" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
+        \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack }, .add8 = .{ .frame = .stack }, .add16 = .{ .frame = .stack } } },
+        \\};
+        \\fn add8(a: u8, b: u8) u8 {
+        \\    return a + b;
+        \\}
+        \\fn add16(a: u16, b: u16) u16 {
+        \\    return a + b;
+        \\}
+        \\export fn main() void {
+        \\    var byte: u8 = add8(2, 3);
+        \\    var word: u16 = add16(0x0100, 5);
+        \\    _ = byte;
+        \\    _ = word;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_sp = $f3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_fp = $f5") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_stack_sp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_ret_lo:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_ret_hi:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:add8 kind=static_frame") == null);
+    try expectContainsInOrder(asm_text, &.{
+        "main:",
+        "sta (zag64_stack_fp),y",
+        "lda (zag64_stack_fp),y",
+        "sta (zag64_stack_sp),y",
+        "sta zag64_stack_fp",
+        "adc #$04",
+        "jsr add8",
+        "sta zag64_stack_ret_lo",
+        "sta zag64_stack_sp",
+        "sbc #$02",
+        "lda (zag64_stack_sp),y",
+        "sta zag64_stack_fp",
+        "lda zag64_stack_ret_lo",
+        "jsr add16",
+        "stx zag64_stack_ret_hi",
+    });
+}
+
+test "emits stack caller to imported stack helper label" {
+    var parsed_import = try parser.parseSourceWithPrefix(std.testing.allocator,
+        \\fn add8(a: u8, b: u8) u8 {
+        \\    return a + b;
+        \\}
+    , "math");
+    defer parsed_import.deinit(std.testing.allocator);
+    var parsed_main = try parser.parseSource(std.testing.allocator,
+        \\const math = @import("math.zag64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack }, .math_add8 = .{ .frame = .stack } } },
+        \\};
+        \\export fn main() void {
+        \\    var value: u8 = math.add8(2, 3);
+        \\    _ = value;
+        \\}
+    );
+    defer parsed_main.deinit(std.testing.allocator);
+
+    var functions = [_]ast.Function{
+        parsed_import.program.functions[0],
+        parsed_main.program.functions[0],
+    };
+    const program = ast.Program{
+        .zag64_options = parsed_main.program.zag64_options,
+        .functions = &functions,
+    };
+
+    const asm_text = try emitProgram(std.testing.allocator, program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zag64_stack_sp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame") == null);
+}
+
 test "emits fixed array for loops with stable labels" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");
