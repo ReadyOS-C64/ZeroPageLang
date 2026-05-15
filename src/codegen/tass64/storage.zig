@@ -262,33 +262,47 @@ fn emitRuntimeData(self: anytype, text: []const u8) !void {
     try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
-pub fn emitStringConstants(self: anytype) !void {
-    if (self.program.string_constants.len == 0) return;
-    try self.out.writer.writeAll("\n; PETSCII string constants\n");
-    try sections.emitBegin(&self.out.writer, .{ .module = "flattened" }, .rodata, .static, .near);
-    for (self.program.string_constants) |constant| {
-        try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
-        if (constant.bytes.len == 0) continue;
-        try self.out.writer.writeAll("    .byte ");
-        for (constant.bytes, 0..) |byte, i| {
-            if (i != 0) try self.out.writer.writeAll(",");
-            try self.out.writer.print("${x:0>2}", .{byte});
+pub fn emitRoDataConstants(self: anytype) !void {
+    if (self.program.string_constants.len == 0 and self.program.array_constants.len == 0) return;
+
+    var owners: std.ArrayList([]const u8) = .empty;
+    defer owners.deinit(self.allocator);
+    for (self.program.string_constants) |constant| try appendUniqueOwner(self.allocator, &owners, constant.module_owner);
+    for (self.program.array_constants) |constant| try appendUniqueOwner(self.allocator, &owners, constant.module_owner);
+
+    try self.out.writer.writeAll("\n; module rodata constants\n");
+    for (owners.items) |owner| {
+        try sections.emitBegin(&self.out.writer, .{ .module = owner }, .rodata, .static, .near);
+        for (self.program.string_constants) |constant| {
+            if (!std.mem.eql(u8, constant.module_owner, owner)) continue;
+            try emitStringConstant(self, constant);
         }
-        try self.out.writer.writeAll("\n");
+        for (self.program.array_constants) |constant| {
+            if (!std.mem.eql(u8, constant.module_owner, owner)) continue;
+            try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
+            try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
+            try emitArrayData(self, constant.ty, constant.values);
+        }
+        try sections.emitEnd(&self.out.writer, .{ .module = owner }, .rodata);
     }
-    try sections.emitEnd(&self.out.writer, .{ .module = "flattened" }, .rodata);
 }
 
-pub fn emitArrayConstants(self: anytype) !void {
-    if (self.program.array_constants.len == 0) return;
-    try self.out.writer.writeAll("\n; fixed array constants\n");
-    try sections.emitBegin(&self.out.writer, .{ .module = "flattened" }, .rodata, .static, .near);
-    for (self.program.array_constants) |constant| {
-        try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
-        try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
-        try emitArrayData(self, constant.ty, constant.values);
+fn appendUniqueOwner(allocator: std.mem.Allocator, owners: *std.ArrayList([]const u8), owner: []const u8) !void {
+    for (owners.items) |existing| {
+        if (std.mem.eql(u8, existing, owner)) return;
     }
-    try sections.emitEnd(&self.out.writer, .{ .module = "flattened" }, .rodata);
+    try owners.append(allocator, owner);
+}
+
+fn emitStringConstant(self: anytype, constant: ast.StringConstant) !void {
+    try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
+    if (constant.bytes.len == 0) return;
+    try self.out.writer.writeAll("    .byte ");
+    for (constant.bytes, 0..) |byte, i| {
+        if (i != 0) try self.out.writer.writeAll(",");
+        try self.out.writer.print("${x:0>2}", .{byte});
+    }
+    try self.out.writer.writeAll("\n");
 }
 
 pub fn emitArrayData(self: anytype, ty: ast.ArrayType, values: []const ast.Expr) !void {

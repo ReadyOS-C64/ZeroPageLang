@@ -503,6 +503,7 @@ const Parser = struct {
             return .{ .string = .{
                 .name = constant_name,
                 .name_owned = self.function_prefix.len != 0,
+                .module_owner = self.moduleOwner(),
                 .bytes = bytes,
             } };
         }
@@ -524,6 +525,7 @@ const Parser = struct {
             return .{ .array = .{
                 .name = constant_name,
                 .name_owned = self.function_prefix.len != 0,
+                .module_owner = self.moduleOwner(),
                 .ty = array_ty,
                 .values = literal.values,
             } };
@@ -532,6 +534,10 @@ const Parser = struct {
         while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
         try self.expect(.semicolon);
         return null;
+    }
+
+    fn moduleOwner(self: *Parser) []const u8 {
+        return if (self.function_prefix.len == 0) "main" else self.function_prefix;
     }
 
     fn parseEnumDecl(self: *Parser, name: []const u8) ParseError!ast.EnumDecl {
@@ -2773,20 +2779,27 @@ test "parses top-level string constants as PETSCII without null terminator" {
     defer parsed.deinit(std.testing.allocator);
 
     try std.testing.expectEqual(@as(usize, 2), parsed.program.string_constants.len);
+    try std.testing.expectEqualStrings("main", parsed.program.string_constants[0].module_owner);
     try std.testing.expectEqualStrings("greeting", parsed.program.string_constants[1].name);
+    try std.testing.expectEqualStrings("main", parsed.program.string_constants[1].module_owner);
     try std.testing.expectEqualSlices(u8, &.{ 'H', 'E', 'L', 'L', 'O', ',', ' ', 'W', 'O', 'R', 'L', 'D', 0x0d }, parsed.program.string_constants[1].bytes);
 }
 
-test "prefixes imported module string constants" {
+test "prefixes imported module rodata and records module owner" {
     const parsed = try parseSourceWithPrefix(std.testing.allocator,
         \\const msg = "module";
+        \\const table = [_]u8{ 1, 2, 3 };
         \\export fn show() void {}
     , "mod");
     defer parsed.deinit(std.testing.allocator);
 
     try std.testing.expectEqual(@as(usize, 1), parsed.program.string_constants.len);
     try std.testing.expectEqualStrings("mod_msg", parsed.program.string_constants[0].name);
+    try std.testing.expectEqualStrings("mod", parsed.program.string_constants[0].module_owner);
     try std.testing.expectEqualSlices(u8, &.{ 'M', 'O', 'D', 'U', 'L', 'E' }, parsed.program.string_constants[0].bytes);
+    try std.testing.expectEqual(@as(usize, 1), parsed.program.array_constants.len);
+    try std.testing.expectEqualStrings("mod_table", parsed.program.array_constants[0].name);
+    try std.testing.expectEqualStrings("mod", parsed.program.array_constants[0].module_owner);
 }
 
 test "parses explicit string contexts and PETSCII controls as bytes" {

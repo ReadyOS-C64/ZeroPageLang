@@ -65,12 +65,12 @@ pub const Program = struct {
         }
         return null;
     }
-
 };
 
 pub const StringConstant = struct {
     name: []const u8,
     name_owned: bool = false,
+    module_owner: []const u8 = "main",
     bytes: []const u8,
 
     pub fn deinit(self: StringConstant, allocator: std.mem.Allocator) void {
@@ -200,6 +200,7 @@ pub const ArrayElemType = union(enum) {
 pub const ArrayConstant = struct {
     name: []const u8,
     name_owned: bool = false,
+    module_owner: []const u8 = "main",
     ty: ArrayType,
     values: []Expr,
 

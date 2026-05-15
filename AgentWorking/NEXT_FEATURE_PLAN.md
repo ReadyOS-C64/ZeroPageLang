@@ -1,34 +1,28 @@
-# Next Feature Plan: Source Module RoData Groups
+# Next Feature Plan: Scalar Stack ABI Metadata
 
 ## Recommendation
 
-The next memory-roadmap slice should move flattened module-owned rodata from a single `owner=module:flattened` bucket toward source-module ownership groups.
+The next memory-roadmap slice should introduce Zig-shaped stack/frame configuration metadata and diagnostics without moving parameters or locals onto a software stack yet.
 
-This keeps the work inside colocated/static storage before moving on to stack ABI or REU runtime support.
+This creates the source-level contract for method-by-method frame policy before changing the ABI.
 
 ## Proposed Surface
 
-- Keep source semantics and PRG behavior unchanged.
-- Preserve current function code/static-frame colocation.
-- Preserve compiler scratch, runtime state, and call-arg temps in the global tail.
-- Change module-scope strings and fixed array constants from `owner=module:flattened` toward stable module owners when import provenance is available.
-- Keep static imports statically linked; this is not dynamic module loading yet.
-- Update `.z64map.json` so rodata sections expose the same module owner names as assembly markers.
+- Accept top-level `pub const zag64_options = .{ ... };` as compiler metadata.
+- Recognize `.abi.default_frame` with `.static`, `.stack`, or `.auto`.
+- Recognize per-function `.abi.functions.<name>.frame` overrides.
+- Keep all codegen behavior static-frame-only in this slice.
+- Diagnose unsupported stack selection clearly: `.static` is accepted, `.stack` and `.auto` parse but fail during lowering until scalar stack codegen lands.
 
 ## Tests To Add
 
-- Backend/CLI tests proving main-source and imported module rodata get distinct owners.
-- Map tests for module string constants and fixed array constants.
-- Existing section-marker tests updated to assert rodata map ownership.
-- PRG comparison proving the owner metadata change does not alter bytes unless physical rodata grouping is intentionally moved.
+- Parser/lowering tests for valid `zag64_options` frame metadata.
+- Compile-fail fixtures for invalid frame names, unknown functions, malformed option shapes, and `.stack`/`.auto` selection before stack ABI support exists.
+- Backend tests proving accepted `.static` metadata does not change assembly or `.z64map.json` ownership.
 - End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and `zig build vice-test`.
 
 ## Boundaries
 
-- Do not add stack ABI, REU, heaps, far pointers, `.z64mod`, relocation, or runtime module registry behavior.
-- Do not change `@import` syntax.
-- Do not make `.z64map.json` a linker input.
-
-## Docs And Notes
-
-Update `docs/abi.md`, `docs/memory-model.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`.
+- Do not implement software stack storage, stack pointer runtime helpers, recursion, reentrancy, heaps, REU, `.z64mod`, or relocation.
+- Do not invent non-Zig annotation syntax.
+- Do not let metadata silently fall back when it names unknown functions or unsupported policies.

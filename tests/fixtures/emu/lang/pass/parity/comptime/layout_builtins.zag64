@@ -32,29 +32,34 @@ export fn main() void {
 
     test6502.expectEqualU16(13, 1, @alignOf(Header));
     test6502.expectEqualU16(14, 1, @alignOf(Event));
-    test6502.expectEqualU16(15, 0, @offsetOf(Header, "tag"));
-    test6502.expectEqualU16(16, 1, @offsetOf(Header, "word"));
-    test6502.expectEqualU16(17, 3, @offsetOf(Header, "cell"));
-    test6502.expectEqualU16(18, 4, @offsetOf(Header, "ok"));
-    test6502.expectEqualU16(19, 0, @offsetOf(Board, "cells"));
-    test6502.expectEqualU16(20, 3, @offsetOf(Board, "checksum"));
-    test6502.expectEqualU16(21, 2, @offsetOf(Nested, "header.word"));
-    test6502.expectEqualU16(22, 5, @offsetOf(Nested, "header.ok"));
-    test6502.expectEqualU16(23, 6, @offsetOf(Nested, "tail"));
+    test6502.expectEqualU16(15, 2, @sizeOf(*Header));
+    test6502.expectEqualU16(16, 3, @sizeOf([3]u8));
+    test6502.expectEqualU16(17, 10, @sizeOf([2]Header));
+    test6502.expectEqualU16(18, 1, @alignOf(*Header));
+
+    test6502.expectEqualU16(19, 0, @offsetOf(Header, "tag"));
+    test6502.expectEqualU16(20, 1, @offsetOf(Header, "word"));
+    test6502.expectEqualU16(21, 3, @offsetOf(Header, "cell"));
+    test6502.expectEqualU16(22, 4, @offsetOf(Header, "ok"));
+    test6502.expectEqualU16(23, 0, @offsetOf(Board, "cells"));
+    test6502.expectEqualU16(24, 3, @offsetOf(Board, "checksum"));
+    test6502.expectEqualU16(25, 2, @offsetOf(Nested, "header.word"));
+    test6502.expectEqualU16(26, 5, @offsetOf(Nested, "header.ok"));
+    test6502.expectEqualU16(27, 6, @offsetOf(Nested, "tail"));
 
     var bytes: [@sizeOf(Header) + @alignOf(Header)]u8 = .{ 0, 1, 2, 3, 4, 5 };
-    test6502.expectEqualU16(24, 6, bytes.len);
-    test6502.expectEqualU8(25, 4, bytes[@offsetOf(Header, "ok")]);
+    test6502.expectEqualU16(28, 6, bytes.len);
+    test6502.expectEqualU8(29, 4, bytes[@offsetOf(Header, "ok")]);
 
     var table: [(@offsetOf(Board, "checksum") + 1) * 2]u8 = .{ 9, 8, 7, 6, 5, 4, 3, 2 };
-    test6502.expectEqualU16(26, 8, table.len);
-    test6502.expectEqualU8(27, 6, table[@offsetOf(Board, "checksum")]);
+    test6502.expectEqualU16(30, 8, table.len);
+    test6502.expectEqualU8(31, 6, table[@offsetOf(Board, "checksum")]);
 
     const size = headerSize();
     const off = wordOffset();
-    test6502.expectEqualU16(28, 5, size);
-    test6502.expectEqualU16(29, 1, off);
-    test6502.expectEqualBool(30, true, @sizeOf(Header) == 5 and @offsetOf(Nested, "tail") == 6);
+    test6502.expectEqualU16(32, 5, size);
+    test6502.expectEqualU16(33, 1, off);
+    test6502.expectEqualBool(34, true, @sizeOf(Header) == 5 and @offsetOf(Nested, "tail") == 6);
 
     test6502.pass();
 }

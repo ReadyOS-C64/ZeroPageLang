@@ -25,6 +25,7 @@ SOURCES=(
   "examples/small/06_module_main.zag64"
   "examples/small/11_strings_petscii.zag64"
   "examples/small/18_switch_dispatch.zag64"
+  "tests/fixtures/pass/module_rodata_main.zag64"
   "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zag64"
 )
 
@@ -69,9 +70,13 @@ check_contains "$OUT_DIR/03_functions.asm" "; zag64_section_begin owner=compiler
 check_contains "$OUT_DIR/06_module_main.cli.prg.z64map.json" '"owner": "function:math_add8"'
 check_contains "$OUT_DIR/06_module_main.cli.prg.z64map.json" '"owner": "function:math_isEqual8"'
 check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
-check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near"
+check_contains "$OUT_DIR/11_strings_petscii.asm" "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near"
 check_contains "$OUT_DIR/11_strings_petscii.asm" "zag64_str_greeting:"
 check_contains "$OUT_DIR/18_switch_dispatch.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
+check_contains "$OUT_DIR/module_rodata_main.asm" "; zag64_section_begin owner=module:assets kind=rodata lifetime=static address=near"
+check_contains "$OUT_DIR/module_rodata_main.asm" "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near"
+check_contains "$OUT_DIR/module_rodata_main.cli.prg.z64map.json" '"owner": "module:assets"'
+check_contains "$OUT_DIR/module_rodata_main.cli.prg.z64map.json" '"owner": "module:main"'
 check_contains "$OUT_DIR/function_params_locals.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

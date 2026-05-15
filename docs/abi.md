@@ -58,7 +58,7 @@ Generated 64tass assembly now includes comment-only section ownership markers su
 ; zag64_section_end owner=function:main kind=code
 ```
 
-These markers describe the current ownership model for code, compiler scratch, runtime data, function static frames, and flattened module rodata. Function-owned static frames are now physically emitted immediately after the owning function's code section. That includes params, locals, mutable string buffers, fixed local arrays, flattened aggregate slots, hidden loop/payload slots, and storage-backed return records such as optionals or aggregates. Scalar returns still use `A` or `A`/`X` and do not get a synthetic static return slot.
+These markers describe the current ownership model for code, compiler scratch, runtime data, function static frames, and source-module rodata. Function-owned static frames are now physically emitted immediately after the owning function's code section. Module-scope string constants and fixed array constants are emitted in source-module-owned rodata groups such as `module:main` or `module:math`. Function static frames include params, locals, mutable string buffers, fixed local arrays, flattened aggregate slots, hidden loop/payload slots, and storage-backed return records such as optionals or aggregates. Scalar returns still use `A` or `A`/`X` and do not get a synthetic static return slot.
 
 The lifetime is still static and non-reentrant: colocation changes placement and future module ownership, not call lifetime. Compiler scratch, call-argument temps, runtime state, module string constants, and module array constants still live in the existing global tail area.
 

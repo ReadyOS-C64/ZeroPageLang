@@ -76,7 +76,7 @@ The nested-call fix uses depth-indexed `zag64_call_arg_N` scratch bytes before c
 
 ## Ownership Metadata Comes Before Physical Colocation
 
-Section ownership markers are the first REU/module roadmap slice. They make ownership visible in generated assembly without moving bytes: function code, function static frames, compiler scratch, runtime data, and flattened module rodata are wrapped in comment-only `zag64_section_begin` / `zag64_section_end` markers.
+Section ownership markers are the first REU/module roadmap slice. They make ownership visible in generated assembly without moving bytes: function code, function static frames, compiler scratch, runtime data, and module rodata are wrapped in comment-only `zag64_section_begin` / `zag64_section_end` markers.
 
 Keep this distinction clear:
 
@@ -108,6 +108,17 @@ Keep this distinction clear:
 - unsectioned helper routines can sit between sections, so map range ends must use the first label after a section end marker, not merely the next section start;
 - empty sections are allowed and should use `null` start/end with size `0`;
 - adding or changing map output must not change PRG bytes.
+
+## Source Module RoData Uses Real Owners
+
+Module-scope string constants and fixed array constants now carry source-module ownership in the AST. Imported constants use the import alias as their owner, while main-source constants use `main`.
+
+Keep this distinction clear:
+
+- labels stay prefixed exactly as before, such as `zag64_str_assets_title`, so existing references remain stable;
+- rodata is physically grouped by source owner, which is intentional preparation for future module images;
+- this is still static linking, not `.z64mod`, relocation, REU caching, or dynamic module loading;
+- PRG size should not grow just because ownership becomes more precise, even when label addresses move.
 
 ## Local Const Is Not Comptime
 

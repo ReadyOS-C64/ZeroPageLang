@@ -1,4 +1,5 @@
 const std = @import("std");
+const ast = @import("../../ast.zig");
 const parser = @import("../../parser.zig");
 const pipeline = @import("pipeline.zig");
 const runtime = @import("runtime.zig");
@@ -90,7 +91,8 @@ test "emits section ownership markers for code storage scratch runtime and rodat
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_mul_lhs:\n    .word 0") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=runtime kind=data lifetime=static address=near") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_console_x:\n    .byte 0") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "owner=module:flattened") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_table:") != null);
     try expectContainsInOrder(asm_text, &.{
@@ -106,6 +108,49 @@ test "emits section ownership markers for code storage scratch runtime and rodat
         "; zag64_section_end owner=function:helper kind=static_frame",
         "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near",
     });
+}
+
+test "groups module rodata by source owner" {
+    var parsed_import = try parser.parseSourceWithPrefix(std.testing.allocator,
+        \\const title = "IMPORTED";
+        \\const table = [_]u8{ 4, 5 };
+    , "assets");
+    defer parsed_import.deinit(std.testing.allocator);
+    var parsed_main = try parser.parseSource(std.testing.allocator,
+        \\const title = "MAIN";
+        \\const table = [_]u8{ 1, 2 };
+        \\export fn main() void {}
+    );
+    defer parsed_main.deinit(std.testing.allocator);
+
+    var string_constants = [_]ast.StringConstant{
+        parsed_import.program.string_constants[0],
+        parsed_main.program.string_constants[0],
+    };
+    var array_constants = [_]ast.ArrayConstant{
+        parsed_import.program.array_constants[0],
+        parsed_main.program.array_constants[0],
+    };
+    const program = ast.Program{
+        .string_constants = &string_constants,
+        .array_constants = &array_constants,
+        .functions = parsed_main.program.functions,
+    };
+
+    const asm_text = try emitProgram(std.testing.allocator, program);
+    defer std.testing.allocator.free(asm_text);
+
+    try expectContainsInOrder(asm_text, &.{
+        "; zag64_section_begin owner=module:assets kind=rodata lifetime=static address=near",
+        "zag64_str_assets_title:",
+        "zag64_arr_assets_table:",
+        "; zag64_section_end owner=module:assets kind=rodata",
+        "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near",
+        "zag64_str_title:",
+        "zag64_arr_table:",
+        "; zag64_section_end owner=module:main kind=rodata",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "owner=module:flattened") == null);
 }
 
 test "colocates function static frames after each function code section" {

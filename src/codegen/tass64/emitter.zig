@@ -176,8 +176,7 @@ const Emitter = struct {
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
         try self.emitVarSlots();
-        try self.emitStringConstants();
-        try self.emitArrayConstants();
+        try self.emitRoDataConstants();
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -4807,12 +4806,8 @@ const Emitter = struct {
         try storage.emitFunctionStaticFrame(self, function);
     }
 
-    pub fn emitStringConstants(self: *Emitter) !void {
-        try storage.emitStringConstants(self);
-    }
-
-    pub fn emitArrayConstants(self: *Emitter) !void {
-        try storage.emitArrayConstants(self);
+    pub fn emitRoDataConstants(self: *Emitter) !void {
+        try storage.emitRoDataConstants(self);
     }
 
     pub fn emitArrayData(self: *Emitter, ty: ast.ArrayType, values: []const ast.Expr) !void {

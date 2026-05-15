@@ -588,6 +588,24 @@ test "local z64 imports lower as prefixed module functions" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
 }
 
+test "local imports preserve source module rodata owners" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/module_rodata_main.zag64");
+    defer src.deinit(std.testing.allocator);
+
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:assets kind=rodata lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_assets_title:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_assets_table:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_title:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_table:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "owner=module:flattened") == null);
+}
+
 test "small demos lower to expected assembly features" {
     const Case = struct {
         path: []const u8,
