@@ -1,0 +1,6 @@
+// zag64-emu-error: unknown zag64_options function override
+pub const zag64_options = .{
+    .abi = .{ .functions = .{ .missing = .{ .frame = .static } } },
+};
+
+export fn main() void {}

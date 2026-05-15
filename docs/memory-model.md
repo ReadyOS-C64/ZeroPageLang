@@ -16,6 +16,8 @@ Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers 
 
 `zag64c compile` emits `out.prg.z64map.json` from the generated assembly markers and 64tass label file. The map is not a linker input yet; it records section ownership and concrete addresses so future stack, REU, heap, and module work can validate memory ownership without reverse-engineering assembly.
 
+Main-source `zag64_options` may now declare a future software stack region with `.stack = .{ .base = ..., .size = ... }`. The region is validated for nonzero size and 64K address-space fit, but no storage is allocated there yet. The current ABI remains static-only; `.stack` and `.auto` frame policies are deliberately rejected until scalar stack codegen exists.
+
 64tass reserves double-underscore symbol names, so M0 emits `zag64_test_exit` as the assembly label for the test-exit concept.
 
 Inline asm memory writes are explicit programmer side effects. Zag64 preserves CPU registers and flags around inline asm, but it does not try to sandbox writes to RAM, I/O, zero page, or ROM-visible addresses.

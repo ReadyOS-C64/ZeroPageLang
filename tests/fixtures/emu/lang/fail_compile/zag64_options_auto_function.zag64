@@ -1,0 +1,9 @@
+// zag64-emu-error: unsupported stack frame ABI
+pub const zag64_options = .{
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{ .main = .{ .frame = .auto } },
+    },
+};
+
+export fn main() void {}

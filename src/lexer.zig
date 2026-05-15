@@ -13,6 +13,7 @@ pub const Token = struct {
         string_literal,
         char_literal,
         keyword_const,
+        keyword_pub,
         keyword_export,
         keyword_fn,
         keyword_void,
@@ -316,6 +317,7 @@ fn isIdentContinue(ch: u8) bool {
 
 fn keywordTag(text: []const u8) Token.Tag {
     if (std.mem.eql(u8, text, "const")) return .keyword_const;
+    if (std.mem.eql(u8, text, "pub")) return .keyword_pub;
     if (std.mem.eql(u8, text, "export")) return .keyword_export;
     if (std.mem.eql(u8, text, "fn")) return .keyword_fn;
     if (std.mem.eql(u8, text, "void")) return .keyword_void;

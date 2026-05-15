@@ -124,19 +124,35 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
     try moveStringConstants(allocator, &string_constants, &parsed_main);
     try moveArrayConstants(allocator, &array_constants, &parsed_main);
     try moveFunctions(allocator, &functions, &parsed_main);
+    const zag64_options = parsed_main.program.zag64_options;
+    parsed_main.program.zag64_options = .{};
     try parsed_sources.append(allocator, parsed_main);
 
     const program = ast.Program{
+        .zag64_options = zag64_options,
         .type_decls = try type_decls.toOwnedSlice(allocator),
         .string_constants = try string_constants.toOwnedSlice(allocator),
         .array_constants = try array_constants.toOwnedSlice(allocator),
         .functions = try functions.toOwnedSlice(allocator),
     };
     defer program.deinit(allocator);
+    validateZag64Options(program) catch |err| {
+        try renderLowerError(path, err, stderr);
+        return err;
+    };
     return tass64.emitProgram(allocator, program) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
+}
+
+fn validateZag64Options(program: ast.Program) !void {
+    if (!program.zag64_options.declared) return;
+    if (program.zag64_options.abi.default_frame != .static) return error.UnsupportedZag64StackAbi;
+    for (program.zag64_options.abi.functions) |policy| {
+        if (program.findFunction(policy.name) == null) return error.UnknownZag64OptionsFunction;
+        if (policy.frame != .static) return error.UnsupportedZag64StackAbi;
+    }
 }
 
 fn moveTypeDecls(allocator: std.mem.Allocator, type_decls: *std.ArrayList(ast.TypeDecl), parsed_program: *parser.ParseResult) !void {
@@ -395,6 +411,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported pointer builtin; use @ptrFromInt in a typed pointer context or @intFromPtr on a scalar pointer\n",
             .{path},
         ),
+        error.UnsupportedZag64StackAbi => try stderr.print(
+            "{s}: error: unsupported stack frame ABI; .stack and .auto are reserved until scalar stack ABI codegen lands\n",
+            .{path},
+        ),
+        error.UnknownZag64OptionsFunction => try stderr.print(
+            "{s}: error: unknown zag64_options function override; names must match emitted function labels\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -604,6 +628,94 @@ test "local imports preserve source module rodata owners" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_title:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_table:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "owner=module:flattened") == null);
+}
+
+test "static Zag64 options are assembly-neutral" {
+    const without_options =
+        \\fn helper(value: u8) u8 {
+        \\    return value + 1;
+        \\}
+        \\export fn main() void {
+        \\    var x: u8 = helper(6);
+        \\    _ = x;
+        \\}
+    ;
+    const with_options =
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{
+        \\        .default_frame = .static,
+        \\        .functions = .{
+        \\            .helper = .{ .frame = .static },
+        \\            .main = .{ .frame = .static },
+        \\        },
+        \\    },
+        \\};
+        \\fn helper(value: u8) u8 {
+        \\    return value + 1;
+        \\}
+        \\export fn main() void {
+        \\    var x: u8 = helper(6);
+        \\    _ = x;
+        \\}
+    ;
+    var stderr_without: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr_without.deinit();
+    var stderr_with: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr_with.deinit();
+
+    const asm_without = try lowerSourceToAsm(std.testing.allocator, "tests/fixtures/pass/no_options.zag64", without_options, &stderr_without.writer);
+    defer std.testing.allocator.free(asm_without);
+    const asm_with = try lowerSourceToAsm(std.testing.allocator, "tests/fixtures/pass/static_options.zag64", with_options, &stderr_with.writer);
+    defer std.testing.allocator.free(asm_with);
+
+    try std.testing.expectEqualStrings(asm_without, asm_with);
+}
+
+test "Zag64 options validate emitted function labels and reserved frame policies" {
+    var unknown_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer unknown_stderr.deinit();
+    try std.testing.expectError(error.UnknownZag64OptionsFunction, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_unknown.zag64",
+        \\pub const zag64_options = .{
+        \\    .abi = .{ .functions = .{ .missing = .{ .frame = .static } } },
+        \\};
+        \\export fn main() void {}
+    , &unknown_stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, unknown_stderr.written(), "unknown zag64_options function override") != null);
+
+    var stack_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stack_stderr.deinit();
+    try std.testing.expectError(error.UnsupportedZag64StackAbi, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
+        \\pub const zag64_options = .{
+        \\    .abi = .{ .default_frame = .stack },
+        \\};
+        \\export fn main() void {}
+    , &stack_stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame ABI") != null);
+}
+
+test "Zag64 options can target imported prefixed function labels" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/zag64_options_prefixed_import_main.zag64");
+    defer src.deinit(std.testing.allocator);
+
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    const asm_text = try lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer);
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+    try std.testing.expectEqual(@as(usize, 0), stderr.written().len);
+}
+
+test "imported Zag64 options are rejected until module descriptors land" {
+    const src = try source.load(std.testing.allocator, "tests/fixtures/pass/zag64_options_import_main.zag64");
+    defer src.deinit(std.testing.allocator);
+
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    try std.testing.expectError(error.UnsupportedImportedZag64Options, lowerSourceToAsm(std.testing.allocator, src.path, src.bytes, &stderr.writer));
+    try std.testing.expect(std.mem.indexOf(u8, stderr.written(), "unsupported imported zag64_options metadata") != null);
 }
 
 test "small demos lower to expected assembly features" {

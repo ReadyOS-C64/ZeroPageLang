@@ -1,0 +1,11 @@
+// zag64-emu-error: duplicate zag64_options function frame metadata
+pub const zag64_options = .{
+    .abi = .{
+        .functions = .{
+            .main = .{ .frame = .static },
+            .main = .{ .frame = .static },
+        },
+    },
+};
+
+export fn main() void {}

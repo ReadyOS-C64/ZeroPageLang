@@ -1,12 +1,14 @@
 const std = @import("std");
 
 pub const Program = struct {
+    zag64_options: Zag64Options = .{},
     type_decls: []TypeDecl = &.{},
     string_constants: []StringConstant = &.{},
     array_constants: []ArrayConstant = &.{},
     functions: []Function,
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
+        self.zag64_options.deinit(allocator);
         for (self.type_decls) |decl| decl.deinit(allocator);
         if (self.type_decls.len != 0) allocator.free(self.type_decls);
         for (self.string_constants) |constant| constant.deinit(allocator);
@@ -64,6 +66,41 @@ pub const Program = struct {
             if (decl == .@"union") return decl.@"union";
         }
         return null;
+    }
+};
+
+pub const FramePolicy = enum {
+    static,
+    stack,
+    auto,
+};
+
+pub const StackOptions = struct {
+    base: u16,
+    size: u16,
+};
+
+pub const FunctionFramePolicy = struct {
+    name: []const u8,
+    frame: FramePolicy,
+};
+
+pub const AbiOptions = struct {
+    default_frame: FramePolicy = .static,
+    functions: []FunctionFramePolicy = &.{},
+
+    pub fn deinit(self: AbiOptions, allocator: std.mem.Allocator) void {
+        if (self.functions.len != 0) allocator.free(self.functions);
+    }
+};
+
+pub const Zag64Options = struct {
+    declared: bool = false,
+    stack: ?StackOptions = null,
+    abi: AbiOptions = .{},
+
+    pub fn deinit(self: Zag64Options, allocator: std.mem.Allocator) void {
+        self.abi.deinit(allocator);
     }
 };
 

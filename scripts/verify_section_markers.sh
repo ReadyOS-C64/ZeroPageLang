@@ -27,6 +27,7 @@ SOURCES=(
   "examples/small/18_switch_dispatch.zag64"
   "tests/fixtures/pass/module_rodata_main.zag64"
   "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zag64"
+  "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zag64"
 )
 
 check_contains() {

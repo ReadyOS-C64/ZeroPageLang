@@ -43,6 +43,12 @@ const ParseError = error{
     UnsupportedEnumLiteral,
     UnsupportedStruct,
     UnsupportedCompositeField,
+    UnsupportedZag64Options,
+    UnsupportedImportedZag64Options,
+    UnsupportedZag64StackAbi,
+    InvalidZag64StackRegion,
+    DuplicateZag64Options,
+    DuplicateZag64FunctionOption,
     InvalidCharacter,
     Overflow,
     UnterminatedInlineAsm,
@@ -378,6 +384,30 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported composite field",
             "Zag64 composite fields must resolve to a known flattened scalar or fixed-array field",
         },
+        error.UnsupportedZag64Options => .{
+            "unsupported zag64_options metadata",
+            "Zag64 currently accepts only .stack.{base,size} and .abi.{default_frame,functions.<name>.frame}",
+        },
+        error.UnsupportedImportedZag64Options => .{
+            "unsupported imported zag64_options metadata",
+            "Zag64 options are main-source metadata until module descriptors land",
+        },
+        error.UnsupportedZag64StackAbi => .{
+            "unsupported stack frame ABI",
+            "Zag64 parses .stack and .auto frame policies now, but scalar stack codegen is not implemented yet",
+        },
+        error.InvalidZag64StackRegion => .{
+            "invalid zag64_options stack region",
+            "Stack metadata requires nonzero size and base + size within 64K C64 address space",
+        },
+        error.DuplicateZag64Options => .{
+            "duplicate zag64_options metadata",
+            "Declare zag64_options at most once in the main source file",
+        },
+        error.DuplicateZag64FunctionOption => .{
+            "duplicate zag64_options function frame metadata",
+            "Each function may have at most one frame policy override",
+        },
         else => null,
     };
 }
@@ -421,6 +451,7 @@ const Parser = struct {
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         defer self.known_unions.deinit(self.allocator);
+        var zag64_options: ast.Zag64Options = .{};
         var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
         self.parsed_type_decls = &type_decls;
         defer self.parsed_type_decls = null;
@@ -436,12 +467,21 @@ const Parser = struct {
             array_constants.deinit(self.allocator);
             for (functions.items) |function| function.deinit(self.allocator);
             functions.deinit(self.allocator);
+            zag64_options.deinit(self.allocator);
         }
 
         while (!self.peek(.eof)) {
+            const is_pub = self.eat(.keyword_pub);
             if (self.eat(.keyword_const)) {
                 if (try self.parseTopLevelConst(string_constants.items)) |constant| {
                     switch (constant) {
+                        .options => |options| {
+                            if (zag64_options.declared) {
+                                options.deinit(self.allocator);
+                                return error.DuplicateZag64Options;
+                            }
+                            zag64_options = options;
+                        },
                         .type_decl => |decl| {
                             if (decl == .@"union") try self.known_unions.append(self.allocator, decl.@"union".name);
                             try type_decls.append(self.allocator, decl);
@@ -450,12 +490,15 @@ const Parser = struct {
                         .array => |array| try array_constants.append(self.allocator, array),
                     }
                 }
+            } else if (is_pub) {
+                return error.UnsupportedStatement;
             } else {
                 try functions.append(self.allocator, try self.parseFunction());
             }
         }
 
         return .{
+            .zag64_options = zag64_options,
             .type_decls = try type_decls.toOwnedSlice(self.allocator),
             .string_constants = try string_constants.toOwnedSlice(self.allocator),
             .array_constants = try array_constants.toOwnedSlice(self.allocator),
@@ -464,6 +507,7 @@ const Parser = struct {
     }
 
     const TopLevelConst = union(enum) {
+        options: ast.Zag64Options,
         type_decl: ast.TypeDecl,
         string: ast.StringConstant,
         array: ast.ArrayConstant,
@@ -471,6 +515,14 @@ const Parser = struct {
 
     fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?TopLevelConst {
         const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "zag64_options")) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Options;
+            try self.expect(.equal);
+            const options = try self.parseZag64Options();
+            errdefer options.deinit(self.allocator);
+            try self.expect(.semicolon);
+            return .{ .options = options };
+        }
         if (self.peek(.equal) and self.peekAheadText(1, "enum")) {
             try self.expect(.equal);
             return .{ .type_decl = .{ .@"enum" = try self.parseEnumDecl(name) } };
@@ -534,6 +586,143 @@ const Parser = struct {
         while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
         try self.expect(.semicolon);
         return null;
+    }
+
+    fn parseZag64Options(self: *Parser) ParseError!ast.Zag64Options {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var options: ast.Zag64Options = .{ .declared = true };
+        errdefer options.deinit(self.allocator);
+        var seen_stack = false;
+        var seen_abi = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "stack")) {
+                if (seen_stack) return error.UnsupportedZag64Options;
+                seen_stack = true;
+                options.stack = try self.parseZag64StackOptions();
+            } else if (std.mem.eql(u8, field, "abi")) {
+                if (seen_abi) return error.UnsupportedZag64Options;
+                seen_abi = true;
+                options.abi = try self.parseZag64AbiOptions();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return options;
+    }
+
+    fn parseZag64StackOptions(self: *Parser) ParseError!ast.StackOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var base: ?u16 = null;
+        var size: ?u16 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "base")) {
+                if (base != null) return error.UnsupportedZag64Options;
+                base = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "size")) {
+                if (size != null) return error.UnsupportedZag64Options;
+                size = try self.parseU16();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        const stack_base = base orelse return error.UnsupportedZag64Options;
+        const stack_size = size orelse return error.UnsupportedZag64Options;
+        if (stack_size == 0) return error.InvalidZag64StackRegion;
+        if (@as(u32, stack_base) + @as(u32, stack_size) > 0x10000) return error.InvalidZag64StackRegion;
+        return .{ .base = stack_base, .size = stack_size };
+    }
+
+    fn parseZag64AbiOptions(self: *Parser) ParseError!ast.AbiOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var abi: ast.AbiOptions = .{};
+        errdefer abi.deinit(self.allocator);
+        var seen_default = false;
+        var seen_functions = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "default_frame")) {
+                if (seen_default) return error.UnsupportedZag64Options;
+                seen_default = true;
+                abi.default_frame = try self.parseZag64FramePolicy();
+            } else if (std.mem.eql(u8, field, "functions")) {
+                if (seen_functions) return error.UnsupportedZag64Options;
+                seen_functions = true;
+                abi.functions = try self.parseZag64FunctionFramePolicies();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return abi;
+    }
+
+    fn parseZag64FunctionFramePolicies(self: *Parser) ParseError![]ast.FunctionFramePolicy {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var policies: std.ArrayList(ast.FunctionFramePolicy) = .empty;
+        errdefer policies.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const function_name = try self.parseMetadataFieldName();
+            for (policies.items) |existing| {
+                if (std.mem.eql(u8, existing.name, function_name)) return error.DuplicateZag64FunctionOption;
+            }
+            try policies.append(self.allocator, .{ .name = function_name, .frame = try self.parseZag64FunctionFramePolicy() });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try policies.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64FunctionFramePolicy(self: *Parser) ParseError!ast.FramePolicy {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var frame: ?ast.FramePolicy = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (!std.mem.eql(u8, field, "frame")) return error.UnsupportedZag64Options;
+            if (frame != null) return error.UnsupportedZag64Options;
+            frame = try self.parseZag64FramePolicy();
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return frame orelse error.UnsupportedZag64Options;
+    }
+
+    fn parseZag64FramePolicy(self: *Parser) ParseError!ast.FramePolicy {
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "static")) return .static;
+        if (std.mem.eql(u8, name, "stack")) return .stack;
+        if (std.mem.eql(u8, name, "auto")) return .auto;
+        return error.UnsupportedZag64Options;
+    }
+
+    fn parseMetadataFieldName(self: *Parser) ParseError![]const u8 {
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        try self.expect(.equal);
+        return name;
+    }
+
+    fn consumeMetadataCommaOrEnd(self: *Parser) ParseError!void {
+        if (self.eat(.comma)) return;
+        if (self.peek(.r_brace)) return;
+        return error.UnexpectedToken;
     }
 
     fn moduleOwner(self: *Parser) []const u8 {
@@ -3214,4 +3403,74 @@ test "parser lowers layout comptime builtins and arithmetic array lengths" {
         },
         else => return error.TestExpectedTest6502,
     }
+}
+
+test "parser accepts Zag64 static frame metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{
+        \\        .default_frame = .static,
+        \\        .functions = .{
+        \\            .main = .{ .frame = .static },
+        \\            .helper = .{ .frame = .static },
+        \\        },
+        \\    },
+        \\};
+        \\fn helper() u8 { return 7; }
+        \\export fn main() void {
+        \\    _ = helper();
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expect(parsed.program.zag64_options.declared);
+    try std.testing.expectEqual(@as(u16, 0xc800), parsed.program.zag64_options.stack.?.base);
+    try std.testing.expectEqual(@as(u16, 0x0400), parsed.program.zag64_options.stack.?.size);
+    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.default_frame);
+    try std.testing.expectEqual(@as(usize, 2), parsed.program.zag64_options.abi.functions.len);
+    try std.testing.expectEqualStrings("main", parsed.program.zag64_options.abi.functions[0].name);
+    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.functions[0].frame);
+}
+
+test "parser accepts reserved stack and auto frame policy syntax" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const zag64_options = .{
+        \\    .abi = .{
+        \\        .default_frame = .stack,
+        \\        .functions = .{ .callback = .{ .frame = .auto } },
+        \\    },
+        \\};
+        \\fn callback() void {}
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(ast.FramePolicy.stack, parsed.program.zag64_options.abi.default_frame);
+    try std.testing.expectEqual(ast.FramePolicy.auto, parsed.program.zag64_options.abi.functions[0].frame);
+}
+
+test "parser rejects malformed Zag64 metadata" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{ .heap = .{} };
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZag64StackRegion, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{ .stack = .{ .base = 0xfff0, .size = 0x20 } };
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.DuplicateZag64FunctionOption, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .abi = .{ .functions = .{
+        \\        .main = .{ .frame = .static },
+        \\        .main = .{ .frame = .static },
+        \\    } },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.DuplicateZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{ .abi = .{ .default_frame = .static } };
+        \\const zag64_options = .{ .abi = .{ .default_frame = .static } };
+        \\export fn main() void {}
+    ));
 }

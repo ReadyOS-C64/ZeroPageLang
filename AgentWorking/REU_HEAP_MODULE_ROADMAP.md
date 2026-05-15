@@ -207,7 +207,7 @@ Stack is for call lifetime. Module-colocated statics are for module lifetime. RE
 
 Implementation slices:
 
-1. Add metadata parsing/validation for stack base, stack size, and per-function frame policy.
+1. Done: add metadata parsing/validation for stack base, stack size, and per-function frame policy, while keeping `.static` as the only executable policy.
 2. Add a frame-layout planner for scalar params/locals/scratch without changing codegen.
 3. Emit prologue/epilogue for a leaf stack-frame function.
 4. Support static caller to stack callee bridges.

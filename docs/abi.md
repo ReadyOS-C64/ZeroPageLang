@@ -51,6 +51,22 @@ Current temporary call ABI:
 
 This is intentionally simple and not re-entrant. It gives the first examples useful functions and modules while leaving the full `c64_static` ABI work for later milestones.
 
+The compiler now accepts Zig-shaped main-source metadata for future frame policy decisions:
+
+```zig
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .main = .{ .frame = .static },
+        },
+    },
+};
+```
+
+Only `.static` is executable today. `.stack` and `.auto` are parsed so the source contract is visible, but selecting either policy fails during lowering until scalar stack frame codegen lands. Function overrides name emitted Zag64 labels, including imported prefixes such as `math_add8`. Options in imported modules are rejected until loadable-module descriptors define per-module metadata.
+
 Generated 64tass assembly now includes comment-only section ownership markers such as:
 
 ```asm

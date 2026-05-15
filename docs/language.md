@@ -8,6 +8,7 @@ Current accepted subset:
 
 - `const c64 = @import("c64");`
 - local modules with `const name = @import("file.zag64");` or `const name = @import("file.z64");`
+- main-source compiler metadata with `pub const zag64_options = .{ ... };` or `const zag64_options = .{ ... };`
 - module-scope string constants with `const name = "text";`
 - module-scope fixed scalar array constants with `const name = [_]u8{ ... };` or `const name: [N]u16 = .{ ... };`
 - top-level byte enum declarations with `const Name = enum(u8) { tag = 0, next };`

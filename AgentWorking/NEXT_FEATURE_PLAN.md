@@ -1,28 +1,29 @@
-# Next Feature Plan: Scalar Stack ABI Metadata
+# Next Feature Plan: Scalar Stack Frame Layout Planner
 
 ## Recommendation
 
-The next memory-roadmap slice should introduce Zig-shaped stack/frame configuration metadata and diagnostics without moving parameters or locals onto a software stack yet.
+The next memory-roadmap slice should add a frame-layout planner for `.stack` functions without changing generated machine code yet.
 
-This creates the source-level contract for method-by-method frame policy before changing the ABI.
+The compiler now parses and validates `zag64_options` for stack regions and frame policy. The next step is to compute the scalar stack frame shape that future codegen will consume, then keep `.stack`/`.auto` rejected until a later slice emits prologue/epilogue code.
 
 ## Proposed Surface
 
-- Accept top-level `pub const zag64_options = .{ ... };` as compiler metadata.
-- Recognize `.abi.default_frame` with `.static`, `.stack`, or `.auto`.
-- Recognize per-function `.abi.functions.<name>.frame` overrides.
-- Keep all codegen behavior static-frame-only in this slice.
-- Diagnose unsupported stack selection clearly: `.static` is accepted, `.stack` and `.auto` parse but fail during lowering until scalar stack codegen lands.
+- Reuse the existing `pub const zag64_options = .{ ... };` metadata.
+- For a function whose effective policy is `.stack`, compute offsets for supported scalar params, scalar locals, near pointer locals, and scalar compiler scratch.
+- Keep aggregates out of stack frames: structs, arrays, unions, optionals, mutable strings, and aggregate return slots remain static or fail under `.stack` during this planner slice.
+- Emit planner details only through tests or debug/internal metadata, not `.z64map.json` yet.
+- Continue to fail selected `.stack`/`.auto` policies before codegen so no source silently claims stack behavior.
 
 ## Tests To Add
 
-- Parser/lowering tests for valid `zag64_options` frame metadata.
-- Compile-fail fixtures for invalid frame names, unknown functions, malformed option shapes, and `.stack`/`.auto` selection before stack ABI support exists.
-- Backend tests proving accepted `.static` metadata does not change assembly or `.z64map.json` ownership.
+- Unit tests for planner offsets, frame byte size, byte/word alignment policy, params, locals, return convention, and compiler scratch reservation.
+- Negative tests for aggregate locals/params/returns under `.stack`.
+- CLI/lowering tests proving `.static` output remains unchanged and `.stack` still fails with the existing diagnostic after planning succeeds internally.
+- Host compile-fail fixtures for unsupported stack-frame aggregate shapes.
 - End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and `zig build vice-test`.
 
 ## Boundaries
 
-- Do not implement software stack storage, stack pointer runtime helpers, recursion, reentrancy, heaps, REU, `.z64mod`, or relocation.
-- Do not invent non-Zig annotation syntax.
-- Do not let metadata silently fall back when it names unknown functions or unsupported policies.
+- Do not emit stack prologues/epilogues yet.
+- Do not introduce recursion, reentrancy, REU, heaps, `.z64mod`, relocation, or map schema changes.
+- Do not move current static storage again in this slice.
