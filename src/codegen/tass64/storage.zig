@@ -206,7 +206,7 @@ fn structStorageBytes(self: anytype, type_name: []const u8) anyerror!u16 {
 }
 
 pub fn emitVarSlots(self: anytype) !void {
-    try self.out.writer.writeAll("\n; static locals and params\n");
+    try self.out.writer.writeAll("\n; global static compiler/runtime slots\n");
     if (self.uses_math_tmp) try emitCompilerScratch(self, "zag64_math_tmp:\n    .word 0\n");
     if (self.uses_multiply) try emitCompilerScratch(self, "zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
     if (self.uses_shift) try emitCompilerScratch(self, "zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
@@ -226,27 +226,28 @@ pub fn emitVarSlots(self: anytype) !void {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
     }
     if (self.max_call_arg_temps != 0) try sections.emitEnd(&self.out.writer, .compiler, .scratch);
-    for (self.program.functions) |function| {
-        try sections.emitBegin(&self.out.writer, .{ .function = function.name }, .static_frame, .static, .near);
-        for (function.params) |param| {
-            if (self.isStructType(param.ty)) {
-                try emitStructSlots(self, function.name, param.name, param.ty.custom);
-            } else if (self.isUnionType(param.ty)) {
-                try emitSlot(self, function.name, param.name, param.ty);
-            } else {
-                try emitSlot(self, function.name, param.name, param.ty);
-            }
+}
+
+pub fn emitFunctionStaticFrame(self: anytype, function: ast.Function) !void {
+    try sections.emitBegin(&self.out.writer, .{ .function = function.name }, .static_frame, .static, .near);
+    for (function.params) |param| {
+        if (self.isStructType(param.ty)) {
+            try emitStructSlots(self, function.name, param.name, param.ty.custom);
+        } else if (self.isUnionType(param.ty)) {
+            try emitSlot(self, function.name, param.name, param.ty);
+        } else {
+            try emitSlot(self, function.name, param.name, param.ty);
         }
-        if (self.isStructType(function.return_type)) {
-            try emitStructSlots(self, function.name, "return", function.return_type.custom);
-        } else if (self.isUnionType(function.return_type)) {
-            try emitSlot(self, function.name, "return", function.return_type);
-        } else if (function.return_type == .optional) {
-            try emitSlot(self, function.name, "return", function.return_type);
-        }
-        try emitVarSlotsFor(self, function.name, function.body);
-        try sections.emitEnd(&self.out.writer, .{ .function = function.name }, .static_frame);
     }
+    if (self.isStructType(function.return_type)) {
+        try emitStructSlots(self, function.name, "return", function.return_type.custom);
+    } else if (self.isUnionType(function.return_type)) {
+        try emitSlot(self, function.name, "return", function.return_type);
+    } else if (function.return_type == .optional) {
+        try emitSlot(self, function.name, "return", function.return_type);
+    }
+    try emitVarSlotsFor(self, function.name, function.body);
+    try sections.emitEnd(&self.out.writer, .{ .function = function.name }, .static_frame);
 }
 
 fn emitCompilerScratch(self: anytype, text: []const u8) !void {

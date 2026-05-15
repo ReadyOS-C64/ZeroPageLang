@@ -87,6 +87,17 @@ Keep this distinction clear:
 
 Use `zig build section-marker-test` for the durable marker proof. It checks marker presence, strips only those comments, reassembles with 64tass, and compares PRG bytes. VICE cannot observe comments directly, so pair this with `zig build vice-test` at major phases to prove the full generated programs still run through the headless VICE UI automation harness.
 
+## Function Static Frames Are Colocated, Not Stack Frames
+
+The second memory-roadmap slice moves function-owned static frame storage to live immediately after each function's emitted code. This is physical placement only. Params, locals, mutable string buffers, fixed local arrays, hidden loop/payload slots, and storage-backed return records still have static lifetime and are still non-reentrant.
+
+Keep this distinction clear:
+
+- scalar returns stay in `A` or `A`/`X`; do not invent static return slots just to satisfy section shape;
+- compiler scratch, call-arg temps, runtime data, module strings, and module arrays remain global tail storage;
+- PRG bytes and symbol addresses are expected to change after colocation, so compare against a saved baseline and document the movement instead of treating byte differences as regressions;
+- this is still not the software stack ABI, heap model, REU far storage, or dynamic module loader.
+
 ## Local Const Is Not Comptime
 
 Zag64 local `const` should feel like Zig source syntax, but under the current ABI it is immutable scalar storage in the same static-slot model as `var`. It is not a promise of full Zig comptime evaluation, value propagation, or address-free constants.

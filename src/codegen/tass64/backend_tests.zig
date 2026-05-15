@@ -6,6 +6,17 @@ const runtime = @import("runtime.zig");
 const emitProgram = pipeline.emitProgram;
 const screenCode = runtime.screenCode;
 
+fn expectContainsInOrder(haystack: []const u8, needles: []const []const u8) !void {
+    var cursor: usize = 0;
+    for (needles) |needle| {
+        const found = std.mem.indexOfPos(u8, haystack, cursor, needle) orelse {
+            std.debug.print("missing ordered assembly text: {s}\n", .{needle});
+            return error.TestExpectedEqual;
+        };
+        cursor = found + needle.len;
+    }
+}
+
 test "emits parsed border program" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");
@@ -82,6 +93,79 @@ test "emits section ownership markers for code storage scratch runtime and rodat
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=module:flattened kind=rodata lifetime=static address=near") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_str_greeting:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_arr_table:") != null);
+    try expectContainsInOrder(asm_text, &.{
+        "; zag64_section_begin owner=function:main kind=code lifetime=static address=near",
+        "; zag64_section_end owner=function:main kind=code",
+        "; zag64_section_begin owner=function:main kind=static_frame lifetime=static address=near",
+        "; zag64_section_end owner=function:main kind=static_frame",
+        "; zag64_section_begin owner=function:helper kind=code lifetime=static address=near",
+        "; zag64_section_end owner=function:helper kind=code",
+        "; zag64_section_begin owner=function:helper kind=static_frame lifetime=static address=near",
+        "helper_a:\n    .byte 0",
+        "helper_local:\n    .byte 0",
+        "; zag64_section_end owner=function:helper kind=static_frame",
+        "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near",
+    });
+}
+
+test "colocates function static frames after each function code section" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const c64 = @import("c64");
+        \\const test6502 = @import("test6502");
+        \\const Pair = struct { left: u8, right: u16 };
+        \\fn pairValue(seed: u8) u16 {
+        \\    var pair = Pair{ .left = seed, .right = 0x1234 };
+        \\    var bytes = [_]u8{ 1, 2, 3 };
+        \\    var name = c64.string.buffer(6);
+        \\    for (bytes) |item| {
+        \\        _ = item;
+        \\    }
+        \\    bytes[1] = 4;
+        \\    return pair.right + bytes[1];
+        \\}
+        \\fn optionalValue(flag: bool) ?u8 {
+        \\    if (flag) { return 7; }
+        \\    return null;
+        \\}
+        \\export fn main() void {
+        \\    const value = pairValue(2);
+        \\    const maybe = optionalValue(true);
+        \\    test6502.expectEqualU16(1, 0x1238, value);
+        \\    test6502.expectSomeU8(2, 7, maybe);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try expectContainsInOrder(asm_text, &.{
+        "; zag64_section_begin owner=function:main kind=code lifetime=static address=near",
+        "; zag64_section_end owner=function:main kind=code",
+        "; zag64_section_begin owner=function:main kind=static_frame lifetime=static address=near",
+        "main_value:\n    .word 0",
+        "main_maybe:\n    .byte 0\n    .byte 0",
+        "; zag64_section_end owner=function:main kind=static_frame",
+        "; zag64_section_begin owner=function:pairValue kind=code lifetime=static address=near",
+        "; zag64_section_end owner=function:pairValue kind=code",
+        "; zag64_section_begin owner=function:pairValue kind=static_frame lifetime=static address=near",
+        "pairValue_seed:\n    .byte 0",
+        "pairValue_pair:\n",
+        "pairValue_pair_left:\n    .byte 0",
+        "pairValue_pair_right:\n    .word 0",
+        "pairValue_bytes:\n    .byte 0,0,0",
+        "pairValue_name_len:\n    .byte 0",
+        "pairValue_name_data:\n    .byte 0,0,0,0,0,0",
+        "pairValue_for_0_index:\n    .word 0",
+        "pairValue_item:\n    .byte 0",
+        "; zag64_section_end owner=function:pairValue kind=static_frame",
+        "; zag64_section_begin owner=function:optionalValue kind=code lifetime=static address=near",
+        "; zag64_section_end owner=function:optionalValue kind=code",
+        "; zag64_section_begin owner=function:optionalValue kind=static_frame lifetime=static address=near",
+        "optionalValue_flag:\n    .byte 0",
+        "optionalValue_return:\n    .byte 0\n    .byte 0",
+        "; zag64_section_end owner=function:optionalValue kind=static_frame",
+    });
 }
 
 test "emits fixed array for loops with stable labels" {

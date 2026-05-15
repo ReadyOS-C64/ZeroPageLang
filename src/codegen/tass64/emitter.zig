@@ -155,8 +155,12 @@ const Emitter = struct {
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         try self.emitFunction(main);
+        try self.emitFunctionStaticFrame(main);
         for (self.program.functions) |function| {
-            if (!std.mem.eql(u8, function.name, "main")) try self.emitFunction(function);
+            if (!std.mem.eql(u8, function.name, "main")) {
+                try self.emitFunction(function);
+                try self.emitFunctionStaticFrame(function);
+            }
         }
 
         if (self.uses_clear_screen) try self.emitClearScreenRoutine();
@@ -4797,6 +4801,10 @@ const Emitter = struct {
 
     pub fn emitVarSlots(self: *Emitter) !void {
         try storage.emitVarSlots(self);
+    }
+
+    pub fn emitFunctionStaticFrame(self: *Emitter, function: ast.Function) !void {
+        try storage.emitFunctionStaticFrame(self, function);
     }
 
     pub fn emitStringConstants(self: *Emitter) !void {

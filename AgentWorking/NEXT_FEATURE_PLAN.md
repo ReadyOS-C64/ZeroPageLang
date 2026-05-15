@@ -1,86 +1,37 @@
-# Next Feature Plan: Physically Colocate Function Static Slots
+# Next Feature Plan: Emit Section Map Metadata
 
 ## Recommendation
 
-The next roadmap slice is to move function-owned static frame storage from the global tail block into colocated sections near the owning function, using the `zag64_section_*` marker coverage as the safety net.
+The next memory-roadmap slice should emit a machine-readable section map from the ownership model that now exists in assembly comments and physical function-frame placement.
+
+This should produce a `.z64map.json`-style artifact for compiled programs without changing generated PRG behavior.
 
 ## Proposed Surface
 
 - Keep the source language and `c64_static` semantics unchanged.
-- Preserve static lifetime and non-reentrancy.
-- Move one storage class at a time, starting with scalar params/locals for simple functions.
-- Keep compiler scratch and runtime state in their current global positions until function-owned storage movement is proven.
-- Preserve stable structural labels (`while_N`, `if_N`, `for_N`) and existing helper label behavior.
+- Preserve current physical placement:
+  - function code followed by that function's static frame;
+  - compiler scratch, call-arg temps, runtime state, module rodata, and module array constants in the global tail.
+- Record section owner, kind, address space, lifetime, label, address, and size where 64tass label output makes that observable.
+- Include function-owned static frame labels such as params, locals, arrays, string buffers, aggregate fields, loop slots, payload slots, and storage-backed return records.
+- Treat scalar returns as register ABI values, not static frame labels.
 
 ## Tests To Add
 
-- Backend shape tests proving function-owned storage appears inside or adjacent to the owning function section.
-- Host-emulated fixtures proving params, locals, nested calls, and static caller isolation still behave exactly as before.
-- PRG byte baseline comparison for representative fixtures, with expected byte changes documented because storage addresses/order will intentionally move.
-- Map/marker tests ensuring moved storage still carries the correct owner and section kind.
-- `zig build vice-test` at the end of the phase, reported with the headless VICE UI plan count, because physical storage movement must be proven in real VICE-visible programs as well as host emulation.
+- Compiler/backend tests for map record shape and stable owner/kind naming.
+- CLI tests that compile a small program and write the map artifact next to PRG/ASM/labels output.
+- Fixtures covering main, helper functions, imported/prefixed functions, compiler scratch, runtime state, module strings, module arrays, local arrays, string buffers, aggregates, optionals, and hidden loop/payload slots.
+- Compile-fail or diagnostic tests for malformed map/output options once CLI flags are added.
+- A representative PRG comparison proving map emission does not change PRG bytes.
+- `zig build section-marker-test`, `zig build emu-test`, and end-of-slice `zig build vice-test` with the headless VICE UI plan count.
 
 ## Boundaries
 
-- Do not introduce software stack frames in this pass.
-- Do not move module rodata, runtime state, or compiler scratch until function static frames are stable.
-- Do not add REU, heap, or dynamic module behavior.
+- Do not add a software stack ABI in this pass.
+- Do not move module rodata, runtime state, or compiler scratch.
+- Do not add REU, heap, far pointer, or dynamic module runtime behavior.
+- Do not make the map a linker input yet; it is observability for the next storage and module-loader slices.
 
 ## Docs And Notes
 
-Update `docs/abi.md`, `docs/memory-model.md`, `AgentWorking/LEARNINGS.md`, and this file after the slice lands.
-
----
-
-# Next Feature Plan: Pointer-Struct Address Optimization
-
-## Recommendation
-
-The next best step is not another language feature. It is a focused optimization pass for pointer-to-struct field address materialization.
-
-Today Zag64 supports the source shape we wanted for in-place helpers:
-
-```zig
-fn applyMove(game: *Game, index: u8) void {
-    game.board.cells[index] = game.turn;
-}
-```
-
-That is the right API direction, but the first implementation repeats a lot of address setup for each `game.board...` field access. TicZagToe proves the tradeoff: pointer-to-struct made the source more idiomatic, but the sample grew from the first optimization result until the sample was manually reshaped into a hybrid value/pointer style.
-
-## Proposed v1 Optimization Surface
-
-- Keep the source language unchanged.
-- Keep `*Struct` semantics unchanged: flattened static storage, auto-deref field paths, no raw integer struct pointers, no volatile struct pointers, no many-item struct pointers.
-- Optimize repeated pointer-struct field address calculation inside a local safe region.
-- Prefer simple, behavior-preserving patterns first:
-  - cache `base + constant flattened field offset` when multiple nearby field accesses share the same struct pointer;
-  - avoid recomputing a nested struct base such as `&game.board` when the helper already has it available;
-  - generate tighter lowering for array fields whose base offset is constant and whose runtime index is already materialized.
-- Preserve conservative optimizer boundaries around labels, branches, calls, inline asm, volatile accesses, stack operations, and `test6502` hooks unless a test proves the narrower transformation safe.
-
-## Tests To Add
-
-- Unit tests for optimized pointer-struct field lowering shape:
-  - repeated scalar field reads;
-  - repeated nested array element reads/writes;
-  - mixed word and byte fields;
-  - runtime index preservation when the index expression itself reads through a struct pointer.
-- Pure emu tests that keep the current `struct_pointers.zag64` and `struct_pointer_in_place_game.zag64` behavior intact while stressing optimized patterns.
-- A TicZagToe size regression check in the size-report workflow, comparing:
-  - original pre-optimization baseline;
-  - after round 1 de-bloat;
-  - after pointer-to-struct;
-  - after pointer-field optimization.
-
-## Boundaries
-
-- Do not introduce a full IR or global optimizer in this pass.
-- Do not add pointer arithmetic, pointer comparison, pointer casts, struct slices, arrays of structs, or heap allocation.
-- Do not hide output changes behind weak tests. Any address materialization optimization needs host-emulated proof and the TicZagToe VICE plan should continue to pass.
-
-## Docs And Notes
-
-Update `docs/abi.md`, `docs/testing.md`, `AgentWorking/OPTIMIZATION_FINDINGS.md`, `AgentWorking/LEARNINGS.md`, and `AgentWorking/SESSION_NOTES.md`.
-
-The durable nuance: in-place source shape is an API/semantics win, but it only becomes a size win when pointer field address calculation is made cheap.
+Update `docs/abi.md`, `docs/memory-model.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md` if the staged ordering changes, and `AgentWorking/LEARNINGS.md`.

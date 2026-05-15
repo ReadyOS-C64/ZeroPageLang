@@ -8,9 +8,11 @@ M0 reserves the default `prg_kernal` layout from the spec:
 - `$FD/$FE`: compiler-owned zero-page pointer for length-counted PETSCII string reads.
 - `$D020`: VIC-II border color register used by `examples/border.zag64`.
 
-Compiler-owned static storage is emitted in the PRG after generated code and helpers. This includes scalar locals/params, struct fields, mutable string buffers, fixed-size local arrays, module-scope string constants, and module-scope fixed scalar array constants. Fixed array v1 keeps each array at or below 255 bytes so the generated 6502 indexed addressing can stay simple.
+Function-owned static frame storage is emitted in the PRG immediately after the owning function's generated code section. This includes scalar locals/params, struct fields, mutable string buffers, fixed-size local arrays, hidden loop/payload slots, and storage-backed return records. The storage still has static lifetime and is still non-reentrant; the placement is now colocated so future loadable modules can keep function code and its private frame storage together.
 
-Generated assembly includes comment-only `zag64_section_begin` / `zag64_section_end` markers for code, static frame storage, compiler scratch, runtime data, and flattened module rodata. These markers make ownership observable for tests and future map output, but they do not move storage yet. Static locals, params, helper scratch, and module constants remain in the current emitted order.
+Compiler scratch, call-argument temps, runtime state, module-scope string constants, and module-scope fixed scalar array constants remain in the global tail area after generated code and helpers. Fixed array v1 keeps each array at or below 255 bytes so the generated 6502 indexed addressing can stay simple.
+
+Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers for code, static frame storage, compiler scratch, runtime data, and flattened module rodata. These markers make ownership observable for tests and future map output. Function static-frame markers now correspond to physical placement next to the owning function; other marker classes still describe storage in the global tail.
 
 64tass reserves double-underscore symbol names, so M0 emits `zag64_test_exit` as the assembly label for the test-exit concept.
 

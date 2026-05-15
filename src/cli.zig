@@ -558,6 +558,10 @@ test "local zag64 imports lower as prefixed module functions" {
     defer std.testing.allocator.free(asm_text);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=code lifetime=static address=near") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame lifetime=static address=near") != null);
+    const code_end = std.mem.indexOf(u8, asm_text, "; zag64_section_end owner=function:math_add8 kind=code") orelse return error.TestExpectedEqual;
+    const frame_begin = std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame lifetime=static address=near") orelse return error.TestExpectedEqual;
+    try std.testing.expect(code_end < frame_begin);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "math_isEqual8") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "MODULE OK") == null);
 }
