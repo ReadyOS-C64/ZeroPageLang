@@ -61,6 +61,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .border = 5 },
     .{ .path = "examples/small/32_stack_recursive_border.zag64", .border = 5 },
     .{ .path = "examples/small/33_reu_copy_smoke.zag64", .contains = &.{ "REU COPY SMOKE", "REU OK" }, .border = 5 },
+    .{ .path = "examples/small/34_near_heap_arena.zag64", .contains = &.{ "NEAR HEAP ARENA", "ALLOC OK", "RESET OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

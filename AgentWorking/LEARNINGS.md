@@ -386,3 +386,13 @@ The first REU surface should stay bulk-transfer-shaped and register-driven. `z64
 VICE REU tests should use the existing full automation harness, not a one-off runner. The sibling harness already launches with `-reu -reusize 16384`; keep future REU demos on that path so host, e2e, and VICE all exercise the same generated PRG.
 
 Do not let raw REU convenience blur the memory model. REU addresses are far storage and not ordinary near pointers; v1 intentionally accepts literal addresses only and rejects zero-length transfers until the 64K hardware special case has a designed source contract.
+
+## Near Heap Allocation Starts Explicit And Nullable
+
+The first near heap slice deliberately exposes only named arena heaps, `allocBytes`, `reset`, and `?[*]u8`. That keeps allocation visible in source, gives out-of-memory a normal `null` result before Zag64 has error unions and `try`, and avoids promising typed allocation or slices before the ABI can represent them cleanly.
+
+Metadata-only heap declarations should not perturb assembly. Emit heap state and helper code only when a heap API is referenced, and validate final PRG overlap from parsed metadata after assembly instead of relying on emitted heap labels.
+
+Optional pointer test hooks need normalized presence values. A successful pointer like `$9000` is truthy for source `if`, but `test6502.expectSomePtr` should pass `1` for present rather than the pointer high byte; otherwise host tests can fail even when the generated optional pointer value is correct.
+
+Under the current static ABI, repeated optional payload names in one function still collide in generated storage labels. Use distinct payload names in demos and fixtures until lexical static-slot scoping improves.

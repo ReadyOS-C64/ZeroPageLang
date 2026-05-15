@@ -35,6 +35,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "31_stack_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_to_stack_bridge_smoke", 5);
     if (std.mem.indexOf(u8, prg_path, "32_stack_recursive_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_recursion_smoke", 5);
     if (std.mem.indexOf(u8, prg_path, "33_reu_copy_smoke") != null) return emitReuCopySmokePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "34_near_heap_arena") != null) return emitNearHeapArenaPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -123,6 +124,60 @@ fn emitReuCopySmokePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\    params:
         \\      mode: sampled
         \\      deep_reu: false
+        \\
+    , .{prg_path});
+}
+
+fn emitNearHeapArenaPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_near_heap_arena_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "NEAR HEAP ARENA"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_alloc
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "ALLOC OK"
+        \\  - id: assert_reset
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "RESET OK"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
         \\
     , .{prg_path});
 }

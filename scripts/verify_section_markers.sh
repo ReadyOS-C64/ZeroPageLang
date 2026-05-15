@@ -34,6 +34,7 @@ SOURCES=(
   "examples/small/31_stack_calls_stack_helper.zag64"
   "examples/small/32_stack_recursive_border.zag64"
   "examples/small/33_reu_copy_smoke.zag64"
+  "examples/small/34_near_heap_arena.zag64"
 )
 
 check_contains() {
@@ -134,5 +135,11 @@ check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "zag64_reu_copy_reu_to_c64:"
 check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "zag64_reu_compare:"
 check_contains "$OUT_DIR/33_reu_copy_smoke.cli.prg.z64map.json" '"owner": "runtime"'
 check_contains "$OUT_DIR/33_reu_copy_smoke.cli.prg.z64map.json" '"kind": "code"'
+check_contains "$OUT_DIR/34_near_heap_arena.asm" "; zag64_section_begin owner=runtime kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/34_near_heap_arena.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
+check_contains "$OUT_DIR/34_near_heap_arena.asm" "zag64_heap_main_alloc_bytes:"
+check_contains "$OUT_DIR/34_near_heap_arena.asm" "zag64_heap_main_cursor:"
+check_contains "$OUT_DIR/34_near_heap_arena.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/34_near_heap_arena.cli.prg.z64map.json" '"kind": "data"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

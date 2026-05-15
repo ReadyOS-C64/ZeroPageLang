@@ -267,7 +267,7 @@ Implementation slices:
 5. Done: add a VICE smoke test for real REU transfer through the existing 16 MB REU harness path.
 6. Add transfer counters/checksum helpers only after the core copy path is stable.
 
-With raw REU transfers proven, the next roadmap slice should move to near RAM heaps and named allocators. Near heaps give the project allocator configuration, region validation, allocation-failure behavior, and API shape before far REU heaps add the extra cost of staging and far handles.
+With raw REU transfers proven, the next roadmap slice moved to near RAM heaps and named allocators. Near heaps give the project allocator configuration, region validation, allocation-failure behavior, and API shape before far REU heaps add the extra cost of staging and far handles.
 
 ## 4. Near RAM Heaps
 
@@ -295,17 +295,19 @@ Rules:
 - Multiple named near heaps may exist.
 - Near heap allocations may return ordinary near pointers/slices because the CPU can directly address the memory.
 - Heap regions must be checked against code, static sections, stack regions, zero-page reservations, screen/color RAM, and configured runtime buffers.
-- Allocation failure returns `error.OutOfMemory`.
+- Allocation failure currently returns `null` through `?[*]u8`; `error.OutOfMemory` should wait until Zag64 has error unions and `try`.
 - No library or language feature may allocate implicitly.
 
 Implementation slices:
 
-1. Add heap region metadata parsing and overlap validation.
-2. Add arena allocator over a single named near heap.
-3. Add allocation failure tests and reset behavior.
-4. Add multiple named heaps.
+1. Done: add heap region metadata parsing and overlap validation for multiple named near heaps.
+2. Done: add arena allocator helpers returning nullable many-item `u8` near pointers through `allocBytes`.
+3. Done: add allocation failure tests, runtime zero-length behavior, and `reset` reuse behavior.
+4. Done: validate heap regions against low memory, I/O and REU register space, software stack regions, other heaps, and final compiled PRG range.
 5. Add fixed-block allocator.
 6. Add free-list allocator only when a concrete use case justifies it.
+
+With arena heaps proven through unit, host-emulated, e2e, section-marker, and VICE coverage, the next heap slice should add fixed-block near heaps. Far REU heaps should wait until fixed-size near pools have established the allocation and reset/free boundary for small object pools.
 
 ## 5. Far REU Heaps And Storage Views
 

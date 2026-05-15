@@ -54,11 +54,15 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
         .program = program,
         .out = .init(allocator),
         .test_hook_labels = .init(allocator),
+        .heap_alloc_names = .init(allocator),
+        .heap_reset_names = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
     defer emitter.block_stack.deinit(allocator);
     defer emitter.deinitTestHooks();
+    defer emitter.heap_alloc_names.deinit();
+    defer emitter.heap_reset_names.deinit();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -151,6 +155,8 @@ const Emitter = struct {
     block_stack: std.ArrayList(BlockExprLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
     test_hook_order: std.ArrayList([]const u8) = .empty,
+    heap_alloc_names: std.StringHashMap(void),
+    heap_reset_names: std.StringHashMap(void),
 
     fn deinitTestHooks(self: *Emitter) void {
         for (self.test_hook_order.items) |label| self.allocator.free(label);
@@ -201,6 +207,7 @@ const Emitter = struct {
         try self.emitTest6502Stubs();
         if (self.uses_stack_overflow_trap) try self.emitSoftwareStackOverflowTrap();
         if (self.usesReuRuntime()) try self.emitReuRoutines();
+        if (self.usesHeapRuntime()) try self.emitHeapRoutines();
         try self.emitVarSlots();
         try self.emitRoDataConstants();
     }
@@ -227,6 +234,26 @@ const Emitter = struct {
             self.uses_reu_swap or
             self.uses_reu_compare or
             self.uses_reu_fill;
+    }
+
+    fn usesHeapRuntime(self: *Emitter) bool {
+        return self.usesHeapAllocRuntime() or self.usesHeapResetRuntime();
+    }
+
+    pub fn usesHeapAllocRuntime(self: *Emitter) bool {
+        return self.heap_alloc_names.count() != 0;
+    }
+
+    pub fn usesHeapResetRuntime(self: *Emitter) bool {
+        return self.heap_reset_names.count() != 0;
+    }
+
+    pub fn heapUsesAllocRuntime(self: *Emitter, name: []const u8) bool {
+        return self.heap_alloc_names.contains(name);
+    }
+
+    pub fn heapUsesResetRuntime(self: *Emitter, name: []const u8) bool {
+        return self.heap_reset_names.contains(name);
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -338,6 +365,7 @@ const Emitter = struct {
             },
             .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
             .reu => return error.UnsupportedStackFrameRuntimeCall,
+            .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -542,7 +570,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
     }
@@ -1212,6 +1240,7 @@ const Emitter = struct {
             .test6502 => |call| try self.emitTest6502Call(function_name, call),
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
             .reu => |call| try self.emitReuStmt(function_name, call),
+            .heap_reset => |name| try self.emitHeapReset(name),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -1434,6 +1463,19 @@ const Emitter = struct {
         }
     }
 
+    fn emitHeapReset(self: *Emitter, name: []const u8) !void {
+        _ = self.program.findHeap(name) orelse return error.UnknownHeap;
+        try self.heap_reset_names.put(name, {});
+        try self.out.writer.print("    jsr zag64_heap_{s}_reset\n", .{name});
+    }
+
+    fn emitHeapAllocToAX(self: *Emitter, function_name: []const u8, alloc: ast.HeapAlloc) !void {
+        _ = self.program.findHeap(alloc.name) orelse return error.UnknownHeap;
+        try self.heap_alloc_names.put(alloc.name, {});
+        try self.emitExprToAX(function_name, alloc.len.*);
+        try self.out.writer.print("    jsr zag64_heap_{s}_alloc_bytes\n", .{alloc.name});
+    }
+
     fn emitReuPresent(self: *Emitter) !void {
         self.uses_reu_present = true;
         try self.out.writer.writeAll("    jsr zag64_reu_present\n");
@@ -1521,6 +1563,19 @@ const Emitter = struct {
 
         try self.emitOptionalExprToTemp(function_name, expect.actual, optional);
         try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional);
+        if (optional.child == .pointer) {
+            const id = self.nextLabel();
+            try self.out.writer.print(
+                \\    cmp #0
+                \\    beq optional_some_{d}_missing
+                \\    lda #1
+                \\    jmp optional_some_{d}_present_done
+                \\optional_some_{d}_missing:
+                \\    lda #0
+                \\optional_some_{d}_present_done:
+                \\
+            , .{ id, id, id, id });
+        }
         const present_label = try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0001", .{expect.id});
         const stable_present_label = try self.ensureTest6502Hook(present_label);
         try self.out.writer.print("    jsr {s}\n", .{stable_present_label});
@@ -1906,6 +1961,7 @@ const Emitter = struct {
             .array_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .array_field_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .reu_compare => |transfer| try self.findBindingInReuTransfer(function_name, transfer, name),
+            .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
     }
@@ -3236,6 +3292,10 @@ const Emitter = struct {
                 .reu_addr = transfer.reu_addr,
                 .len = try self.cloneExprPtr(transfer.len.*),
             } },
+            .heap_alloc => |alloc| .{ .heap_alloc = .{
+                .name = alloc.name,
+                .len = try self.cloneExprPtr(alloc.len.*),
+            } },
             .not => |child| .{ .not = try self.cloneExprPtr(child.*) },
             .bit_not => |child| .{ .bit_not = try self.cloneExprPtr(child.*) },
             .deref => |child| .{ .deref = try self.cloneExprPtr(child.*) },
@@ -3348,6 +3408,7 @@ const Emitter = struct {
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
             .reu_present => try self.emitReuPresent(),
             .reu_compare => |transfer| try self.emitReuCompare(function_name, transfer),
+            .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
                 try w.print("    lda #${x:0>2}\n", .{@as(u8, @truncate(value))});
@@ -4356,6 +4417,7 @@ const Emitter = struct {
                 try self.emitReuCompare(function_name, transfer);
                 try w.writeAll("    ldx #0\n");
             },
+            .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
                 try w.print("    ldx #${x:0>2}\n    lda #${x:0>2}\n", .{ @as(u8, @truncate(value >> 8)), @as(u8, @truncate(value)) });
@@ -4865,6 +4927,7 @@ const Emitter = struct {
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
+            .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
@@ -5078,6 +5141,7 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare => .bool,
+            .heap_alloc => .{ .optional = .{ .child = .{ .pointer = .{ .child = .{ .scalar = .u8 }, .is_many = true, .is_volatile = false } } } },
             .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
                 const target = try self.resolveAddressTarget(function_name, address);
@@ -5870,6 +5934,93 @@ const Emitter = struct {
             );
         }
         try sections.emitEnd(w, .runtime, .code);
+    }
+
+    fn emitHeapRoutines(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try sections.emitBegin(w, .runtime, .code, .static, .near);
+        for (self.program.zag64_options.heaps) |heap| {
+            if (self.heapUsesAllocRuntime(heap.name)) try self.emitHeapAllocRoutine(heap);
+            if (self.heapUsesResetRuntime(heap.name)) try self.emitHeapResetRoutine(heap);
+        }
+        try sections.emitEnd(w, .runtime, .code);
+    }
+
+    fn emitHeapAllocRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        const w = &self.out.writer;
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        try w.print(
+            \\zag64_heap_{s}_alloc_bytes:
+            \\    sta zag64_heap_len
+            \\    stx zag64_heap_len+1
+            \\    lda zag64_heap_len
+            \\    ora zag64_heap_len+1
+            \\    beq zag64_heap_{s}_oom
+            \\    lda zag64_heap_{s}_cursor
+            \\    sta zag64_heap_result
+            \\    lda zag64_heap_{s}_cursor+1
+            \\    sta zag64_heap_result+1
+            \\    clc
+            \\    lda zag64_heap_{s}_cursor
+            \\    adc zag64_heap_len
+            \\    sta zag64_heap_new_cursor
+            \\    lda zag64_heap_{s}_cursor+1
+            \\    adc zag64_heap_len+1
+            \\    bcs zag64_heap_{s}_oom
+            \\    sta zag64_heap_new_cursor+1
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_heap_{s}_ok
+            \\    bne zag64_heap_{s}_oom
+            \\    lda zag64_heap_new_cursor
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_heap_{s}_ok
+            \\    beq zag64_heap_{s}_ok
+            \\    jmp zag64_heap_{s}_oom
+            \\zag64_heap_{s}_ok:
+            \\    lda zag64_heap_new_cursor
+            \\    sta zag64_heap_{s}_cursor
+            \\    lda zag64_heap_new_cursor+1
+            \\    sta zag64_heap_{s}_cursor+1
+            \\    ldx zag64_heap_result+1
+            \\    lda zag64_heap_result
+            \\    rts
+            \\zag64_heap_{s}_oom:
+            \\    lda #0
+            \\    tax
+            \\    rts
+            \\
+        , .{
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            @as(u8, @truncate(heap_end >> 8)),
+            heap.name,
+            heap.name,
+            @as(u8, @truncate(heap_end)),
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+            heap.name,
+        });
+    }
+
+    fn emitHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
+        try self.out.writer.print(
+            \\zag64_heap_{s}_reset:
+            \\    lda #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor
+            \\    lda #${x:0>2}
+            \\    sta zag64_heap_{s}_cursor+1
+            \\    rts
+            \\
+        , .{ heap.name, @as(u8, @truncate(heap.addr)), heap.name, @as(u8, @truncate(heap.addr >> 8)), heap.name });
     }
 
     pub fn emitVarSlots(self: *Emitter) !void {

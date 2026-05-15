@@ -148,6 +148,7 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
 
 fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !void {
     if (!program.zag64_options.declared) return;
+    try validateHeapOptions(program);
     for (program.zag64_options.abi.functions) |policy| {
         if (program.findFunction(policy.name) == null) return error.UnknownZag64OptionsFunction;
     }
@@ -178,6 +179,34 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
             try validateStaticToStackBridgeCalls(program, function);
         }
     }
+}
+
+fn validateHeapOptions(program: ast.Program) !void {
+    const heaps = program.zag64_options.heaps;
+    for (heaps, 0..) |heap, index| {
+        try validateHeapRegion(heap.addr, heap.size);
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        if (program.zag64_options.stack) |stack| {
+            const stack_end = @as(u32, stack.base) + @as(u32, stack.size);
+            if (rangesOverlap(heap.addr, heap_end, stack.base, stack_end)) return error.InvalidZag64HeapRegion;
+        }
+        for (heaps[index + 1 ..]) |other| {
+            const other_end = @as(u32, other.addr) + @as(u32, other.size);
+            if (rangesOverlap(heap.addr, heap_end, other.addr, other_end)) return error.InvalidZag64HeapRegion;
+        }
+    }
+}
+
+fn validateHeapRegion(addr: u16, size: u16) !void {
+    if (size == 0) return error.InvalidZag64HeapRegion;
+    const end = @as(u32, addr) + @as(u32, size);
+    if (end > 0xffff) return error.InvalidZag64HeapRegion;
+    if (rangesOverlap(addr, end, 0x0000, 0x0800)) return error.InvalidZag64HeapRegion;
+    if (rangesOverlap(addr, end, 0xd000, 0xe000)) return error.InvalidZag64HeapRegion;
+}
+
+fn rangesOverlap(a_start: u16, a_end: u32, b_start: u16, b_end: u32) bool {
+    return @as(u32, a_start) < b_end and @as(u32, b_start) < a_end;
 }
 
 fn validateLeafStackFunction(program: ast.Program, function: ast.Function) !void {
@@ -224,6 +253,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .test6502 => |call| try validateStaticToStackBridgeTest6502(program, call),
         .builtin => |builtin| try validateStaticToStackBridgeBuiltin(program, builtin),
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
+        .heap_reset => {},
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
         .string_var, .struct_var, .break_stmt, .continue_stmt, .inline_asm => {},
@@ -251,6 +281,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateStaticToStackBridgeStmt(program, stmt),
         .call => |call| try validateStaticToStackBridgeCall(program, call),
         .reu_compare => |transfer| try validateStaticToStackBridgeReuTransfer(program, transfer),
+        .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
         .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
         .array_field_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
@@ -341,7 +372,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -371,7 +402,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -691,6 +722,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported pointer builtin; use @ptrFromInt in a typed pointer context or @intFromPtr on a scalar pointer\n",
             .{path},
         ),
+        error.UnknownHeap => try stderr.print(
+            "{s}: error: unknown heap; z64.heap requires a name declared in main-source zag64_options.heaps\n",
+            .{path},
+        ),
+        error.InvalidZag64HeapRegion => try stderr.print(
+            "{s}: error: invalid zag64_options heap region; heap regions must be nonzero, fit in C64 RAM, and avoid reserved/generated memory\n",
+            .{path},
+        ),
         error.UnsupportedZag64StackAbi => try stderr.print(
             "{s}: error: unsupported stack frame ABI; .stack and .auto are reserved until scalar stack ABI codegen lands\n",
             .{path},
@@ -793,6 +832,17 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
 
     const asm_text = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, asm_path, allocator, .limited(16 * 1024 * 1024));
     defer allocator.free(asm_text);
+    const src = try source.load(allocator, parsed.input);
+    defer src.deinit(allocator);
+    var parsed_main = parser.parseSource(allocator, src.bytes) catch |err| {
+        try renderParseError(src.path, err, stderr);
+        return err;
+    };
+    defer parsed_main.deinit(allocator);
+    validateHeapRegionsAgainstPrg(parsed_main.program, prg_file.prg.load_address, prg_file.prg.payload.len) catch |err| {
+        try renderLowerError(parsed.input, err, stderr);
+        return err;
+    };
     const labels_text = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, labels_path, allocator, .limited(16 * 1024 * 1024));
     defer allocator.free(labels_text);
     const map_path = try std.fmt.allocPrint(allocator, "{s}.z64map.json", .{parsed.output});
@@ -810,6 +860,15 @@ fn commandRunVicePlan(allocator: std.mem.Allocator, args: []const []const u8, st
     defer allocator.free(yaml);
     try writeFile(parsed.output, yaml);
     try stdout.print("wrote VICE harness plan {s}\n", .{parsed.output});
+}
+
+fn validateHeapRegionsAgainstPrg(program: ast.Program, load_address: u16, payload_len: usize) !void {
+    const prg_start = load_address;
+    const prg_end = @as(u32, load_address) + @as(u32, @intCast(payload_len));
+    for (program.zag64_options.heaps) |heap| {
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        if (rangesOverlap(heap.addr, heap_end, prg_start, prg_end)) return error.InvalidZag64HeapRegion;
+    }
 }
 
 fn commandExplain(args: []const []const u8, stdout: anytype) !void {
@@ -1107,6 +1166,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta (zag64_stack_sp),y", "jsr borderFrom", "sta zag64_stack_ret_lo", "lda (zag64_stack_sp),y", "sta $d020" } },
         .{ .path = "examples/small/32_stack_recursive_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "zag64_stack_guard_", "jsr borderFrom", "zag64_stack_overflow_trap", "sta $d020" } },
         .{ .path = "examples/small/33_reu_copy_smoke.zag64", .expected = &.{ "jsr zag64_reu_present", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "jsr zag64_reu_compare", "sta $df01", "sta $d020" } },
+        .{ .path = "examples/small/34_near_heap_arena.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_heap_main_reset", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -1,6 +1,6 @@
 // zag64-emu-error: unsupported zag64_options metadata
 pub const zag64_options = .{
-    .heaps = .{},
+    .bogus = .{},
 };
 
 export fn main() void {}

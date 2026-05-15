@@ -83,6 +83,8 @@ The stack subset still rejects C64 helper/runtime calls from stack code except t
 
 The raw REU runtime helpers are ordinary generated 6502 subroutines emitted only when referenced through `z64.reu`. `present` and `compare` return `bool` in `A` as `0` or `1`; copy, swap, and fill return no value. Call sites stage scalar arguments in compiler-owned runtime data and call helper labels such as `zag64_reu_copy_c64_to_reu`. The helpers may clobber `A`, `X`, `Y`, status flags, and `$DF00-$DF0A`; code that needs values across a helper call must materialize them through the normal expression/call paths. REU fill also uses runtime-owned `zag64_reu_fill_byte` as the one-byte repeated source.
 
+Named near-heap arena helpers are emitted only when referenced through `z64.heap("name")`. `allocBytes(len)` passes the requested byte count in `A`/`X` and returns an optional many-item `u8` pointer in `A`/`X`: `$0000` means `null`, otherwise the word is the allocated near C64 address. A runtime length of zero returns `null`; a literal length of zero is rejected before codegen. `reset()` returns no value and rewinds the named heap cursor to the configured region base. Heap helpers may clobber `A`, `X`, `Y`, status flags, and runtime-owned scratch bytes. They do not allocate implicitly for any language feature.
+
 Generated 64tass assembly now includes comment-only section ownership markers such as:
 
 ```asm
@@ -94,6 +96,6 @@ These markers describe the current ownership model for code, compiler scratch, r
 
 The lifetime is still static and non-reentrant: colocation changes placement and future module ownership, not call lifetime. Compiler scratch, call-argument temps, runtime state, module string constants, and module array constants still live in the existing global tail area.
 
-`zag64c compile` writes a companion `.z64map.json` file next to the PRG. The map records PRG load/byte size plus section owner, kind, lifetime, address space, start, end, size, and labels as derived from section comments and 64tass labels. It is observability only for now: there is still no stack-caller ABI, heap, REU far storage, relocation, or map-driven linker behavior.
+`zag64c compile` writes a companion `.z64map.json` file next to the PRG. The map records PRG load/byte size plus section owner, kind, lifetime, address space, start, end, size, and labels as derived from section comments and 64tass labels. It is observability only for now: there is still no REU far storage, relocation, or map-driven linker behavior.
 
 When expanding expression support, keep the ABI pressure visible. More Zig-like expression positions are welcome only when codegen preserves the relevant 6502 state: static parameter slots, `A`/`X`/`Y`, zero-page pointers, helper scratch bytes, and memory-mapped C64 registers. Prefer small compiler-owned scratch slots and focused host-emulated tests over silently relying on accidental register survival.

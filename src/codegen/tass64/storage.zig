@@ -224,6 +224,16 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
+    if (self.usesHeapAllocRuntime()) try emitRuntimeData(self, "zag64_heap_len:\n    .word 0\nzag64_heap_new_cursor:\n    .word 0\nzag64_heap_result:\n    .word 0\n");
+    if (self.usesHeapAllocRuntime() or self.usesHeapResetRuntime()) {
+        try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+        for (self.program.zag64_options.heaps) |heap| {
+            if (self.heapUsesAllocRuntime(heap.name) or self.heapUsesResetRuntime(heap.name)) {
+                try self.out.writer.print("zag64_heap_{s}_cursor:\n    .word ${x:0>4}\n", .{ heap.name, heap.addr });
+            }
+        }
+        try sections.emitEnd(&self.out.writer, .runtime, .data);
+    }
     if (self.max_call_arg_temps != 0) try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
     for (0..self.max_call_arg_temps) |index| {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
@@ -512,6 +522,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .test6502 => |call| try emitVarSlotsForTest6502Call(self, function_name, call),
             .builtin => |builtin| try emitVarSlotsForBuiltin(self, function_name, builtin),
             .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
+            .heap_reset => {},
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
             else => {},
         }
@@ -558,6 +569,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .array_field_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
         .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
         .reu_compare => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
+        .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
 }

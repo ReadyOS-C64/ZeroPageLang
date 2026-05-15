@@ -67,6 +67,13 @@ pub const Program = struct {
         }
         return null;
     }
+
+    pub fn findHeap(self: Program, name: []const u8) ?HeapOptions {
+        for (self.zag64_options.heaps) |heap| {
+            if (std.mem.eql(u8, heap.name, name)) return heap;
+        }
+        return null;
+    }
 };
 
 pub const FramePolicy = enum {
@@ -104,10 +111,21 @@ pub const Zag64Options = struct {
     declared: bool = false,
     stack: ?StackOptions = null,
     abi: AbiOptions = .{},
+    heaps: []HeapOptions = &.{},
 
     pub fn deinit(self: Zag64Options, allocator: std.mem.Allocator) void {
         self.abi.deinit(allocator);
+        if (self.heaps.len != 0) allocator.free(self.heaps);
     }
+};
+
+pub const HeapKind = enum { arena };
+
+pub const HeapOptions = struct {
+    name: []const u8,
+    addr: u16,
+    size: u16,
+    kind: HeapKind,
 };
 
 pub const StringConstant = struct {
@@ -313,6 +331,7 @@ pub const Stmt = union(enum) {
     test6502: Test6502Call,
     builtin: BuiltinCall,
     reu: ReuStmt,
+    heap_reset: []const u8,
     field_assign: FieldAssign,
 };
 
@@ -594,6 +613,7 @@ pub const Expr = union(enum) {
     c64_wait_petscii,
     reu_present,
     reu_compare: ReuTransfer,
+    heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
     block_expr: BlockExpr,
@@ -723,6 +743,11 @@ pub const ReuFill = struct {
     len: *Expr,
 };
 
+pub const HeapAlloc = struct {
+    name: []const u8,
+    len: *Expr,
+};
+
 pub const PutsAt = struct {
     x: Value,
     y: Value,
@@ -842,6 +867,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             else => {},
         },
         .reu => |call| freeReuStmt(allocator, call),
+        .heap_reset => {},
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},
@@ -906,6 +932,10 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             if (index.field_owned) allocator.free(index.field_path);
         },
         .reu_compare => |transfer| freeReuTransfer(allocator, transfer),
+        .heap_alloc => |alloc| {
+            freeExpr(allocator, alloc.len.*);
+            allocator.destroy(alloc.len);
+        },
         .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
 }

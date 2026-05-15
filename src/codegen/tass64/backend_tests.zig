@@ -1375,3 +1375,97 @@ test "screen code conversion handles uppercase text" {
     try std.testing.expectEqual(@as(u8, 9), screenCode('I'));
     try std.testing.expectEqual(@as(u8, 32), screenCode(' '));
 }
+
+test "near arena heap metadata and helpers are emitted on demand" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .arena },
+        \\        .scratch = .{ .region = .{ .addr = 0x9100, .size = 0x0100 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    _ = z64.heap("main").allocBytes(16);
+        \\    z64.heap("scratch").reset();
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 2), parsed.program.zag64_options.heaps.len);
+    try std.testing.expectEqualStrings("main", parsed.program.zag64_options.heaps[0].name);
+    try std.testing.expectEqual(@as(u16, 0x9000), parsed.program.zag64_options.heaps[0].addr);
+    try std.testing.expectEqual(@as(u16, 0x0100), parsed.program.zag64_options.heaps[0].size);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_heap_main_alloc_bytes",
+        "jsr zag64_heap_scratch_reset",
+        "; zag64_section_begin owner=runtime kind=code lifetime=static address=near",
+        "zag64_heap_main_alloc_bytes:",
+        "zag64_heap_scratch_reset:",
+        "; zag64_section_begin owner=runtime kind=data lifetime=static address=near",
+        "zag64_heap_main_cursor:",
+        "zag64_heap_scratch_cursor:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_scratch_alloc_bytes:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_main_reset:") == null);
+}
+
+test "near arena heap metadata-only programs keep assembly identical" {
+    const no_options = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {}
+    );
+    defer no_options.deinit(std.testing.allocator);
+    const with_heap = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer with_heap.deinit(std.testing.allocator);
+
+    const no_options_asm = try emitProgram(std.testing.allocator, no_options.program);
+    defer std.testing.allocator.free(no_options_asm);
+    const with_heap_asm = try emitProgram(std.testing.allocator, with_heap.program);
+    defer std.testing.allocator.free(with_heap_asm);
+
+    try std.testing.expectEqualStrings(no_options_asm, with_heap_asm);
+}
+
+test "near arena heap invalid metadata and names fail clearly" {
+    try std.testing.expectError(error.DuplicateZag64HeapOption, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .arena },
+        \\        .main = .{ .region = .{ .addr = 0x9100, .size = 0x0100 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .fixed },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .arena },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    _ = z64.heap("missing").allocBytes(1);
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnknownHeap, emitProgram(std.testing.allocator, parsed.program));
+}
