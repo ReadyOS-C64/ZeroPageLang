@@ -32,6 +32,7 @@ SOURCES=(
   "examples/small/29_module_rodata_assets.zag64"
   "examples/small/30_stack_main_calls_static_helper.zag64"
   "examples/small/31_stack_calls_stack_helper.zag64"
+  "examples/small/32_stack_recursive_border.zag64"
 )
 
 check_contains() {
@@ -59,7 +60,7 @@ for src in "${SOURCES[@]}"; do
   check_contains "$map" '"format": "zag64-map"'
   check_contains "$map" '"owner": "function:main"'
   check_contains "$map" '"kind": "code"'
-  if [[ "$name" != "31_stack_calls_stack_helper" ]]; then
+  if [[ "$name" != "31_stack_calls_stack_helper" && "$name" != "32_stack_recursive_border" ]]; then
     check_contains "$map" '"kind": "static_frame"'
   fi
 
@@ -110,6 +111,20 @@ if grep -Fq "; zag64_section_begin owner=function:main kind=static_frame" "$OUT_
 fi
 if grep -Fq '"kind": "static_frame"' "$OUT_DIR/31_stack_calls_stack_helper.cli.prg.z64map.json"; then
   echo "stack-to-stack demo unexpectedly emitted a static_frame map section" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/32_stack_recursive_border.asm" "; zag64_section_begin owner=function:borderFrom kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/32_stack_recursive_border.asm" "zag64_stack_overflow_trap:"
+if grep -Fq "; zag64_section_begin owner=function:borderFrom kind=static_frame" "$OUT_DIR/32_stack_recursive_border.asm"; then
+  echo "recursive stack helper unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+if grep -Fq "; zag64_section_begin owner=function:main kind=static_frame" "$OUT_DIR/32_stack_recursive_border.asm"; then
+  echo "recursive stack main unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+if grep -Fq '"kind": "static_frame"' "$OUT_DIR/32_stack_recursive_border.cli.prg.z64map.json"; then
+  echo "recursive stack demo unexpectedly emitted a static_frame map section" >&2
   exit 1
 fi
 

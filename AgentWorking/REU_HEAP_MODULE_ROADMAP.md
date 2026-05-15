@@ -212,9 +212,11 @@ Implementation slices:
 3. Done: emit prologue/epilogue for leaf `export fn main`, with explicit Zag64 software stack `sp`/`fp` zero-page reservations, upward growth, frame-relative scalar loads/stores, and leaf-only diagnostics.
 4. Done: support static caller to non-exported leaf stack helper bridges, including scalar argument copy, caller-owned frame release, and return-register preservation through compiler scratch.
 5. Done: support stack caller to static callee bridges, including scalar argument copy into static param slots, software-stack `fp` save/restore, and nested static-to-stack preservation.
-6. Done: support direct stack-to-stack calls with nested frame ownership, caller-frame argument scratch, caller `fp` preservation, and recursion/cycle rejection.
-7. Add recursion support only after direct stack-to-stack calls are proven.
-8. Add debug/check profile stack overflow detection after unchecked stack behavior works.
+6. Done: support direct stack-to-stack calls with nested frame ownership, caller-frame argument scratch, and caller `fp` preservation.
+7. Done: support self-recursive and mutually recursive scalar `.stack` calls.
+8. Done: add checked software-stack overflow guards and a generated `BRK` trap before executable stack reservations.
+
+With the scalar software-stack foundation now supporting nested calls, recursion, and checked overflow, the next roadmap slice should move to raw REU runtime support.
 
 ## 3. Raw REU Runtime
 

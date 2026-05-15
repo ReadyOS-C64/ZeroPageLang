@@ -367,10 +367,14 @@ Do not use the 6502 hardware stack as the easy answer here. Keeping return prese
 
 When stack code calls a static helper, one global `fp` scratch slot is not enough. A static callee may itself use the existing static-to-stack bridge, which rewrites `zag64_stack_fp`; the original stack caller frame must survive that nested path. Save the caller `fp` pair at the current Zag64 software-stack `sp`, advance `sp` by two bytes before `jsr`, then pop/restore `fp` after the static call. Scalar returns still need compiler scratch while the bridge pops/restores `fp`, because those pointer operations clobber `A`.
 
-Keep the v1 boundary narrow: scalar params and scalar/void returns only, no nested call expressions in bridge arguments, and no recursive stack calls until stack overflow checks and recursive frame ownership exist.
+Keep the v1 boundary narrow: scalar params and scalar/void returns only, and no nested call expressions in bridge arguments until nested argument evaluation has a stronger temporary model.
 
 ## Stack-To-Stack Bridges Must Evaluate Before Switching FP
 
 Direct stack-to-stack calls need a different ordering from stack-to-static calls. Evaluate bridge arguments while `zag64_stack_fp` still points at the caller frame, store them in caller-frame compiler scratch slots planned by `frame_layout`, then save the caller `fp` pair on the Zag64 software stack. Only after those values are secure should the bridge copy args into the callee frame through `zag64_stack_sp`, set `fp = sp`, reserve the callee frame, and `jsr`.
 
 As with the earlier bridges, return registers cannot be trusted across frame cleanup. Save scalar returns in `zag64_stack_ret_lo` / `zag64_stack_ret_hi`, release the callee frame, pop/restore the caller `fp`, then reload `A` or `A`/`X`. This keeps nested stack frames explicit and still avoids the 6502 hardware stack.
+
+## Recursive Stack Calls Need Checked Growth
+
+Recursive Zag64 software-stack calls should land with overflow guards, not as an unchecked curiosity. Every stack reservation must verify the next-free `sp` against `.stack.base + .stack.size` before writing frame bytes or saved `fp` state. Use a nearby guard-local branch target followed by an absolute `jmp` to the shared trap; direct conditional branches to the trap can exceed the 6502 branch range in larger generated programs.

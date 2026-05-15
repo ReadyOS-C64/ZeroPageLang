@@ -59,6 +59,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/29_module_rodata_assets.zag64", .contains = &.{ "RODATA MODULE", "ASSET OK" }, .border = 5 },
     .{ .path = "examples/small/30_stack_main_calls_static_helper.zag64", .border = 5 },
     .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .border = 5 },
+    .{ .path = "examples/small/32_stack_recursive_border.zag64", .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -207,7 +208,7 @@ fn runRuntimeFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     defer labels.deinit(allocator);
 
     var result = runPrg(allocator, prg_file.bytes, &labels, &.{}) catch |err| switch (err) {
-        error.Test6502Failure => {
+        error.Test6502Failure, error.BrkEncountered => {
             try stdout.print("expected language runtime failure: {s}\n", .{path});
             return;
         },

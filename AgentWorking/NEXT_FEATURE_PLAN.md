@@ -1,28 +1,26 @@
-# Next Feature Plan: Recursive Zag64 Software Stack Calls
+# Next Feature Plan: Raw REU Runtime And Host Simulation
 
 ## Recommendation
 
-The next memory-roadmap slice should add bounded recursion for scalar `.stack` functions now that direct stack-to-stack calls have explicit nested frame ownership. This should come before REU or heap work because recursion needs stack-depth and overflow policy to be honest.
+The next memory-roadmap slice should add the raw REU runtime layer now that scalar Zag64 software-stack calls support nested frames, recursion, and checked overflow. Keep this slice low-level: prove transfers and host simulation before adding heaps, far pointers, or dynamic modules.
 
 ## Proposed Surface
 
-- Continue using `pub const zag64_options = .{ ... };`.
-- Allow self-recursive and mutually recursive `.stack` functions when params/returns remain scalar.
-- Add a conservative overflow check before each recursive or nested stack frame reservation.
-- Keep stack frame size `<= 255` for indexed frame-relative access.
-- Keep bridge arguments with nested user calls rejected until nested argument evaluation has a stronger temporary model.
-- Keep exported non-main stack functions rejected until dynamic-module ABI defines export call rules.
+- Add a `z64.reu` API for presence, C64-to-REU copy, REU-to-C64 copy, swap, compare, and fill.
+- Model REU addresses as 24-bit values in the compiler/runtime boundary, while keeping source syntax Zig-shaped.
+- Add a Peddle-host REU simulation path for `$DF00-$DF0A` behavior sufficient to test generated programs.
+- Keep real REU/VICE behavior optional and environment-gated, but wire a dedicated VICE plan when the local harness supports it.
 
 ## Tests To Add
 
-- Unit tests for recursion validation, overflow-check emission, custom `.stack.zp`, and unchanged static-only assembly.
-- Host-emulated fixtures for factorial/countdown-style recursion, mutual recursion with bounded depth, scalar byte/word returns, and clean overflow failure behavior.
-- Compile-fail fixtures for aggregate recursive boundaries, missing stack regions, exported recursive stack functions, and recursion that cannot be overflow-checked.
-- Small-demo/e2e/VICE coverage with recursive stack code producing visible border state.
-- End-of-slice `zig build test`, `zig build section-marker-test`, `zig build emu-test`, `zig build e2e`, and full `zig build vice-test`.
+- Unit tests for API parsing/lowering, invalid argument shapes, address/length diagnostics, and helper emission only when referenced.
+- Host-emulated pass fixtures for copy, swap, compare, fill, chunk boundaries, and C64-visible verification after REU transfers.
+- Compile-fail fixtures for invalid REU addresses, unsupported pointer/far-memory mixing, non-scalar lengths, and unsupported typed convenience calls.
+- Runtime-fail fixtures for checked out-of-range transfers if the first slice includes checked runtime behavior.
+- Small-demo/e2e/VICE coverage with an REU transfer producing visible screen or border state, plus count updates in the normal test docs.
 
 ## Boundaries
 
-- Do not add REU, heaps, `.z64mod`, relocation, or new map schema fields in this slice.
-- Do not use the 6502 hardware stack for frame preservation.
-- Do not support aggregate stack frames yet.
+- Do not add near heaps, far heaps, `FarPtr`, `FarSlice`, `.z64mod`, relocation, module registries, or disk loading in this slice.
+- Do not make REU memory look like ordinary near pointers.
+- Prefer bulk-transfer APIs over scalar field-style convenience until the performance model is tested.

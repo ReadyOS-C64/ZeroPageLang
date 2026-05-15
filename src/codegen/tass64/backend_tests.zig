@@ -474,6 +474,74 @@ test "emits stack caller to imported stack helper label" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=function:math_add8 kind=static_frame") == null);
 }
 
+test "emits recursive Zag64 software stack calls with overflow guards" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0010, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
+        \\    .abi = .{ .functions = .{
+        \\        .main = .{ .frame = .stack },
+        \\        .countdown = .{ .frame = .stack },
+        \\        .isEven = .{ .frame = .stack },
+        \\        .isOdd = .{ .frame = .stack },
+        \\    } },
+        \\};
+        \\fn countdown(value: u8) u8 {
+        \\    if (value == 0) {
+        \\        return 5;
+        \\    }
+        \\    return countdown(value - 1);
+        \\}
+        \\fn isEven(value: u8) bool {
+        \\    if (value == 0) {
+        \\        return true;
+        \\    }
+        \\    return isOdd(value - 1);
+        \\}
+        \\fn isOdd(value: u8) bool {
+        \\    if (value == 0) {
+        \\        return false;
+        \\    }
+        \\    return isEven(value - 1);
+        \\}
+        \\export fn main() void {
+        \\    var value: u8 = countdown(3);
+        \\    var ok: bool = isEven(4);
+        \\    _ = value;
+        \\    _ = ok;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_sp = $f3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cmp #$c8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "cpx #$10") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "bcs zag64_stack_guard_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_overflow_trap:\n    brk") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr countdown") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr isOdd") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr isEven") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "unsupported stack frame recursion") == null);
+}
+
+test "static-only output does not emit Zag64 software stack overflow trap" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    var value: u8 = 5;
+        \\    _ = value;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_overflow_trap") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_stack_guard_") == null);
+}
+
 test "emits fixed array for loops with stable labels" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const test6502 = @import("test6502");

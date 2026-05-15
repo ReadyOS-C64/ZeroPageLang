@@ -1,0 +1,56 @@
+const test6502 = @import("test6502");
+
+pub const zag64_options = .{
+    .stack = .{
+        .base = 0xc800,
+        .size = 0x0400,
+        .zp = .{ .sp = 0xf3, .fp = 0xf5 },
+    },
+    .abi = .{ .functions = .{
+        .main = .{ .frame = .stack },
+        .countdown = .{ .frame = .stack },
+        .wordCountdown = .{ .frame = .stack },
+        .isEven = .{ .frame = .stack },
+        .isOdd = .{ .frame = .stack },
+    } },
+};
+
+fn countdown(value: u8) u8 {
+    if (value == 0) {
+        return 5;
+    }
+    return countdown(value - 1);
+}
+
+fn wordCountdown(value: u8) u16 {
+    if (value == 0) {
+        return 0x0105;
+    }
+    return wordCountdown(value - 1);
+}
+
+fn isEven(value: u8) bool {
+    if (value == 0) {
+        return true;
+    }
+    return isOdd(value - 1);
+}
+
+fn isOdd(value: u8) bool {
+    if (value == 0) {
+        return false;
+    }
+    return isEven(value - 1);
+}
+
+export fn main() void {
+    var down: u8 = countdown(3);
+    var word: u16 = wordCountdown(4);
+    var even: bool = isEven(6);
+    var odd: bool = isOdd(5);
+
+    test6502.expectEqualU8(1, 5, down);
+    test6502.expectEqualU16(2, 0x0105, word);
+    test6502.expectEqualBool(3, true, even);
+    test6502.expectEqualBool(4, true, odd);
+}

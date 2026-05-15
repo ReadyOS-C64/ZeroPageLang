@@ -135,10 +135,12 @@ const Emitter = struct {
     uses_pointer: bool = false,
     uses_optional_tmp: bool = false,
     uses_stack_bridge_return: bool = false,
+    uses_stack_overflow_trap: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
+    stack_guard_id: usize = 0,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
     block_stack: std.ArrayList(BlockExprLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
@@ -191,6 +193,7 @@ const Emitter = struct {
         if (self.uses_sleep) try self.emitSleepRoutine();
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
+        if (self.uses_stack_overflow_trap) try self.emitSoftwareStackOverflowTrap();
         try self.emitVarSlots();
         try self.emitRoDataConstants();
     }
@@ -269,18 +272,9 @@ const Emitter = struct {
             \\    sta zag64_stack_fp
             \\    lda zag64_stack_sp+1
             \\    sta zag64_stack_fp+1
-            \\    clc
-            \\    lda zag64_stack_sp
             \\
         );
-        try w.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(layout.byte_size))});
-        try w.writeAll(
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_sp+1
-            \\    adc #0
-            \\    sta zag64_stack_sp+1
-            \\
-        );
+        try self.emitSoftwareStackAdvanceStackPointer(layout.byte_size);
     }
 
     fn emitSoftwareStackEpilogue(self: *Emitter) !void {
@@ -789,6 +783,7 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackPushFramePointer();
+        try self.emitSoftwareStackEnsureAvailable(callee_layout.byte_size);
 
         for (callee.params, 0..) |param, index| {
             const scratch_name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
@@ -804,7 +799,7 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackSetFramePointerToStackPointer();
-        try self.emitSoftwareStackAdvanceStackPointer(callee_layout.byte_size);
+        try self.emitSoftwareStackAdvanceStackPointerUnchecked(callee_layout.byte_size);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {
@@ -831,6 +826,7 @@ const Emitter = struct {
     }
 
     fn emitSoftwareStackPushFramePointer(self: *Emitter) !void {
+        try self.emitSoftwareStackEnsureAvailable(2);
         try self.out.writer.writeAll(
             \\    ldy #$00
             \\    lda zag64_stack_fp
@@ -860,6 +856,12 @@ const Emitter = struct {
     }
 
     fn emitSoftwareStackAdvanceStackPointer(self: *Emitter, amount: u16) !void {
+        try self.emitSoftwareStackEnsureAvailable(amount);
+        try self.emitSoftwareStackAdvanceStackPointerUnchecked(amount);
+    }
+
+    fn emitSoftwareStackAdvanceStackPointerUnchecked(self: *Emitter, amount: u16) !void {
+        if (amount == 0) return;
         try self.out.writer.writeAll("    clc\n    lda zag64_stack_sp\n");
         try self.out.writer.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(amount))});
         try self.out.writer.writeAll(
@@ -869,6 +871,66 @@ const Emitter = struct {
             \\    sta zag64_stack_sp+1
             \\
         );
+    }
+
+    fn emitSoftwareStackEnsureAvailable(self: *Emitter, amount: u16) !void {
+        if (amount == 0) return;
+        if (amount > 255) return error.UnsupportedStackFrameTooLarge;
+
+        const stack = self.program.zag64_options.stack.?;
+        const stack_end_u32 = @as(u32, stack.base) + @as(u32, stack.size);
+        const stack_end: u16 = if (stack_end_u32 > 0xffff) 0xffff else @intCast(stack_end_u32);
+        const ok_id = self.nextStackGuardLabel();
+        self.uses_stack_overflow_trap = true;
+
+        try self.out.writer.print(
+            \\    lda zag64_stack_sp
+            \\    clc
+            \\    adc #${x:0>2}
+            \\    tax
+            \\    lda zag64_stack_sp+1
+            \\    adc #0
+            \\    bcs zag64_stack_guard_{d}_overflow
+            \\    cmp #${x:0>2}
+            \\    bcc zag64_stack_guard_{d}_ok
+            \\    bne zag64_stack_guard_{d}_overflow
+            \\    cpx #${x:0>2}
+            \\    beq zag64_stack_guard_{d}_ok
+            \\    bcc zag64_stack_guard_{d}_ok
+            \\zag64_stack_guard_{d}_overflow:
+            \\    jmp zag64_stack_overflow_trap
+            \\zag64_stack_guard_{d}_ok:
+            \\
+        , .{
+            @as(u8, @truncate(amount)),
+            ok_id,
+            @as(u8, @truncate(stack_end >> 8)),
+            ok_id,
+            ok_id,
+            @as(u8, @truncate(stack_end)),
+            ok_id,
+            ok_id,
+            ok_id,
+            ok_id,
+        });
+    }
+
+    fn nextStackGuardLabel(self: *Emitter) usize {
+        const id = self.stack_guard_id;
+        self.stack_guard_id += 1;
+        return id;
+    }
+
+    fn emitSoftwareStackOverflowTrap(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try sections.emitBegin(w, .runtime, .code, .static, .near);
+        try w.writeAll(
+            \\zag64_stack_overflow_trap:
+            \\    brk
+            \\    jmp zag64_stack_overflow_trap
+            \\
+        );
+        try sections.emitEnd(w, .runtime, .code);
     }
 
     fn emitSoftwareStackReleaseNestedFrame(self: *Emitter) !void {
@@ -4458,6 +4520,7 @@ const Emitter = struct {
             \\    sta zag64_stack_fp+1
             \\
         );
+        try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
 
         for (callee.params, 0..) |param, index| {
             const arg = call.args[index];
@@ -4475,15 +4538,7 @@ const Emitter = struct {
             }
         }
 
-        try w.writeAll("    clc\n    lda zag64_stack_sp\n");
-        try w.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(layout.byte_size))});
-        try w.writeAll(
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_sp+1
-            \\    adc #0
-            \\    sta zag64_stack_sp+1
-            \\
-        );
+        try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {

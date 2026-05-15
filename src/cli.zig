@@ -178,7 +178,6 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
             try validateStaticToStackBridgeCalls(program, function);
         }
     }
-    try validateStackCallGraphAcyclic(allocator, program);
 }
 
 fn validateLeafStackFunction(program: ast.Program, function: ast.Function) !void {
@@ -417,90 +416,6 @@ fn validateStackBridgeBoundaryType(program: ast.Program, ty: ast.Type) !void {
         .array => error.UnsupportedStackFrameAggregate,
         .optional => error.UnsupportedStackFrameOptional,
     };
-}
-
-fn validateStackCallGraphAcyclic(allocator: std.mem.Allocator, program: ast.Program) !void {
-    for (program.functions) |function| {
-        if (tass64.effectiveFramePolicy(program, function.name) != .stack) continue;
-        var path: std.ArrayList([]const u8) = .empty;
-        defer path.deinit(allocator);
-        try path.append(allocator, function.name);
-        try validateStackCallGraphStmts(allocator, program, &path, function.body);
-    }
-}
-
-fn validateStackCallGraphStmts(allocator: std.mem.Allocator, program: ast.Program, path: *std.ArrayList([]const u8), stmts: []const ast.Stmt) anyerror!void {
-    for (stmts) |stmt| try validateStackCallGraphStmt(allocator, program, path, stmt);
-}
-
-fn validateStackCallGraphStmt(allocator: std.mem.Allocator, program: ast.Program, path: *std.ArrayList([]const u8), stmt: ast.Stmt) anyerror!void {
-    switch (stmt) {
-        .var_decl => |decl| try validateStackCallGraphExpr(allocator, program, path, decl.init),
-        inline .assign, .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try validateStackCallGraphExpr(allocator, program, path, assign.value),
-        .while_stmt => |while_stmt| {
-            try validateStackCallGraphExpr(allocator, program, path, while_stmt.condition);
-            try validateStackCallGraphStmts(allocator, program, path, while_stmt.body);
-        },
-        .for_stmt => |for_stmt| try validateStackCallGraphStmts(allocator, program, path, for_stmt.body),
-        .switch_stmt => |switch_stmt| {
-            try validateStackCallGraphExpr(allocator, program, path, switch_stmt.operand);
-            for (switch_stmt.prongs) |prong| try validateStackCallGraphStmts(allocator, program, path, prong.body);
-        },
-        .if_stmt => |if_stmt| {
-            try validateStackCallGraphExpr(allocator, program, path, if_stmt.condition);
-            try validateStackCallGraphStmts(allocator, program, path, if_stmt.then_body);
-            try validateStackCallGraphStmts(allocator, program, path, if_stmt.else_body);
-        },
-        .call => |call| try validateStackCallGraphCall(allocator, program, path, call),
-        .discard, .return_expr => |expr| try validateStackCallGraphExpr(allocator, program, path, expr),
-        .break_expr => |break_expr| try validateStackCallGraphExpr(allocator, program, path, break_expr.value),
-        .test6502 => |call| switch (call) {
-            .expect_null => |expect| try validateStackCallGraphExpr(allocator, program, path, expect.actual),
-            .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_equal_u8, .expect_equal_i8, .expect_equal_bool, .expect_equal_u16 => |expect| try validateStackCallGraphExpr(allocator, program, path, expect.actual),
-            else => {},
-        },
-        .field_assign => |field| try validateStackCallGraphExpr(allocator, program, path, field.value),
-        else => {},
-    }
-}
-
-fn validateStackCallGraphExpr(allocator: std.mem.Allocator, program: ast.Program, path: *std.ArrayList([]const u8), expr: ast.Expr) anyerror!void {
-    switch (expr) {
-        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
-            try validateStackCallGraphExpr(allocator, program, path, binary.lhs.*);
-            try validateStackCallGraphExpr(allocator, program, path, binary.rhs.*);
-        },
-        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try validateStackCallGraphExpr(allocator, program, path, child.*),
-        .as_cast => |as_cast| try validateStackCallGraphExpr(allocator, program, path, as_cast.expr.*),
-        .if_expr => |if_expr| {
-            try validateStackCallGraphExpr(allocator, program, path, if_expr.condition.*);
-            try validateStackCallGraphExpr(allocator, program, path, if_expr.then_expr.*);
-            try validateStackCallGraphExpr(allocator, program, path, if_expr.else_expr.*);
-        },
-        .switch_expr => |switch_expr| {
-            try validateStackCallGraphExpr(allocator, program, path, switch_expr.operand.*);
-            for (switch_expr.prongs) |prong| try validateStackCallGraphExpr(allocator, program, path, prong.value);
-        },
-        .block_expr => |block_expr| try validateStackCallGraphStmts(allocator, program, path, block_expr.body),
-        .call => |call| try validateStackCallGraphCall(allocator, program, path, call),
-        .array_literal => |array| for (array.values) |value| try validateStackCallGraphExpr(allocator, program, path, value),
-        .array_index => |index| try validateStackCallGraphExpr(allocator, program, path, index.index.*),
-        .array_field_index => |index| try validateStackCallGraphExpr(allocator, program, path, index.index.*),
-        .struct_literal => |literal| for (literal.fields) |field| try validateStackCallGraphExpr(allocator, program, path, field.value),
-        else => {},
-    }
-}
-
-fn validateStackCallGraphCall(allocator: std.mem.Allocator, program: ast.Program, path: *std.ArrayList([]const u8), call: ast.CallExpr) anyerror!void {
-    const target = findFunctionForCall(program, call.target) orelse return;
-    for (call.args) |arg| try validateStackCallGraphExpr(allocator, program, path, arg);
-    if (tass64.effectiveFramePolicy(program, target.name) != .stack) return;
-    for (path.items) |name| {
-        if (std.mem.eql(u8, name, target.name)) return error.UnsupportedStackFrameRecursion;
-    }
-    try path.append(allocator, target.name);
-    defer _ = path.pop();
-    try validateStackCallGraphStmts(allocator, program, path, target.body);
 }
 
 fn moveTypeDecls(allocator: std.mem.Allocator, type_decls: *std.ArrayList(ast.TypeDecl), parsed_program: *parser.ParseResult) !void {
@@ -777,10 +692,6 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
         ),
         error.UnsupportedStackFrameCall => try stderr.print(
             "{s}: error: unsupported stack frame call; this Zag64 software stack call shape is not supported by the current scalar bridge ABI\n",
-            .{path},
-        ),
-        error.UnsupportedStackFrameRecursion => try stderr.print(
-            "{s}: error: unsupported stack frame recursion; direct Zag64 software stack calls are non-recursive until stack overflow checks and recursive frame ownership land\n",
             .{path},
         ),
         error.UnsupportedStackFrameRuntimeCall => try stderr.print(
@@ -1081,15 +992,23 @@ test "Zag64 options validate emitted function labels and reserved frame policies
 
     var stack_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer stack_stderr.deinit();
-    try std.testing.expectError(error.UnsupportedStackFrameRecursion, lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
+    const recursive_asm = try lowerSourceToAsm(std.testing.allocator, "tests/fixtures/fail/options_stack.zag64",
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .default_frame = .stack },
         \\};
-        \\fn helper() u8 { return helper(); }
-        \\export fn main() void { _ = helper(); }
-    , &stack_stderr.writer));
-    try std.testing.expect(std.mem.indexOf(u8, stack_stderr.written(), "unsupported stack frame recursion") != null);
+        \\fn helper(value: u8) u8 {
+        \\    if (value == 0) {
+        \\        return 5;
+        \\    }
+        \\    return helper(value - 1);
+        \\}
+        \\export fn main() void { _ = helper(3); }
+    , &stack_stderr.writer);
+    defer std.testing.allocator.free(recursive_asm);
+    try std.testing.expect(std.mem.indexOf(u8, recursive_asm, "jsr helper") != null);
+    try std.testing.expect(std.mem.indexOf(u8, recursive_asm, "zag64_stack_overflow_trap") != null);
+    try std.testing.expectEqual(@as(usize, 0), stack_stderr.written().len);
 }
 
 test "Zag64 options can target imported prefixed function labels" {
@@ -1169,6 +1088,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/29_module_rodata_assets.zag64", .expected = &.{ "owner=module:assets", "zag64_str_assets_title", "zag64_arr_assets_values", "consolePutString", "sta $d020" } },
         .{ .path = "examples/small/30_stack_main_calls_static_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta borderFrom_a", "sta (zag64_stack_sp),y", "jsr borderFrom", "sta zag64_stack_ret_lo", "lda (zag64_stack_sp),y", "sta $d020" } },
         .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta (zag64_stack_sp),y", "jsr borderFrom", "sta zag64_stack_ret_lo", "lda (zag64_stack_sp),y", "sta $d020" } },
+        .{ .path = "examples/small/32_stack_recursive_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "zag64_stack_guard_", "jsr borderFrom", "zag64_stack_overflow_trap", "sta $d020" } },
     };
 
     for (cases) |case| {
