@@ -196,6 +196,7 @@ const Planner = struct {
             .break_stmt, .continue_stmt, .inline_asm => {},
             .test6502 => |call| try self.scanTest6502(call),
             .builtin => |builtin| try self.scanBuiltin(builtin),
+            .reu => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| try self.scanExpr(field.value),
         }
     }
@@ -269,7 +270,11 @@ const Planner = struct {
             },
             .size_of, .align_of, .offset_of => {},
             .as_cast => |as_cast| try self.scanExpr(as_cast.expr.*),
-            .c64_read_petscii, .c64_wait_petscii => {},
+            .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
+            .reu_compare => |transfer| {
+                try self.scanExpr(transfer.c64_addr.*);
+                try self.scanExpr(transfer.len.*);
+            },
             .if_expr => |if_expr| {
                 try self.scanExpr(if_expr.condition.*);
                 if (if_expr.payload_name) |name| try self.addOptionalPayloadSlot(name, if_expr.condition.*);
@@ -370,6 +375,7 @@ const Planner = struct {
             .size_of, .align_of, .offset_of => .usize,
             .as_cast => |as_cast| as_cast.ty,
             .c64_read_petscii, .c64_wait_petscii => .u8,
+            .reu_present, .reu_compare => .bool,
             .if_expr => |if_expr| try self.inferExprType(if_expr.then_expr.*),
             .switch_expr => |switch_expr| if (switch_expr.prongs.len == 0) error.UnsupportedStackFrameType else try self.inferExprType(switch_expr.prongs[0].value),
             .block_expr => error.UnsupportedStackFrameType,
@@ -501,6 +507,7 @@ pub fn exprContainsCall(expr: ast.Expr) bool {
             for (literal.fields) |field| if (exprContainsCall(field.value)) break :blk true;
             break :blk false;
         },
+        .reu_compare => |transfer| exprContainsCall(transfer.c64_addr.*) or exprContainsCall(transfer.len.*),
         else => false,
     };
 }
@@ -519,6 +526,10 @@ pub fn stmtContainsCall(stmt: ast.Stmt) bool {
         .discard, .return_expr => |expr| exprContainsCall(expr),
         .break_expr => |break_expr| exprContainsCall(break_expr.value),
         .field_assign => |field| exprContainsCall(field.value),
+        .reu => |call| switch (call) {
+            .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| exprContainsCall(transfer.c64_addr.*) or exprContainsCall(transfer.len.*),
+            .fill => |fill| exprContainsCall(fill.value.*) or exprContainsCall(fill.len.*),
+        },
         else => false,
     };
 }

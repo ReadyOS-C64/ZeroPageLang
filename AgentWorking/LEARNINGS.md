@@ -378,3 +378,11 @@ As with the earlier bridges, return registers cannot be trusted across frame cle
 ## Recursive Stack Calls Need Checked Growth
 
 Recursive Zag64 software-stack calls should land with overflow guards, not as an unchecked curiosity. Every stack reservation must verify the next-free `sp` against `.stack.base + .stack.size` before writing frame bytes or saved `fp` state. Use a nearby guard-local branch target followed by an absolute `jmp` to the shared trap; direct conditional branches to the trap can exceed the 6502 branch range in larger generated programs.
+
+## Raw REU Must Be Tested Through The Real Register Path
+
+The first REU surface should stay bulk-transfer-shaped and register-driven. `z64.reu` calls now lower through `$DF00-$DF0A` helper code, and the Peddle host runner models command execution on `$DF01` writes against a 16 MB buffer. That catches the same setup-order mistakes as real code better than a host-only shortcut API would.
+
+VICE REU tests should use the existing full automation harness, not a one-off runner. The sibling harness already launches with `-reu -reusize 16384`; keep future REU demos on that path so host, e2e, and VICE all exercise the same generated PRG.
+
+Do not let raw REU convenience blur the memory model. REU addresses are far storage and not ordinary near pointers; v1 intentionally accepts literal addresses only and rejects zero-length transfers until the 64K hardware special case has a designed source contract.

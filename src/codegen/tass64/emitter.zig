@@ -136,6 +136,12 @@ const Emitter = struct {
     uses_optional_tmp: bool = false,
     uses_stack_bridge_return: bool = false,
     uses_stack_overflow_trap: bool = false,
+    uses_reu_present: bool = false,
+    uses_reu_copy_c64_to_reu: bool = false,
+    uses_reu_copy_reu_to_c64: bool = false,
+    uses_reu_swap: bool = false,
+    uses_reu_compare: bool = false,
+    uses_reu_fill: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -194,6 +200,7 @@ const Emitter = struct {
         if (self.uses_sleep_frames) try self.emitSleepFramesRoutine();
         try self.emitTest6502Stubs();
         if (self.uses_stack_overflow_trap) try self.emitSoftwareStackOverflowTrap();
+        if (self.usesReuRuntime()) try self.emitReuRoutines();
         try self.emitVarSlots();
         try self.emitRoDataConstants();
     }
@@ -207,6 +214,19 @@ const Emitter = struct {
 
     fn functionUsesSoftwareStack(self: *Emitter, function_name: []const u8) bool {
         return frame_layout.effectivePolicy(self.program, function_name) == .stack;
+    }
+
+    fn usesReuRuntime(self: *Emitter) bool {
+        return self.uses_reu_present or
+            self.usesReuTransferRuntime();
+    }
+
+    pub fn usesReuTransferRuntime(self: *Emitter) bool {
+        return self.uses_reu_copy_c64_to_reu or
+            self.uses_reu_copy_reu_to_c64 or
+            self.uses_reu_swap or
+            self.uses_reu_compare or
+            self.uses_reu_fill;
     }
 
     fn emitFunction(self: *Emitter, function: ast.Function) !void {
@@ -317,6 +337,7 @@ const Emitter = struct {
                 try self.out.writer.writeAll("    rts\n");
             },
             .test6502 => |call| try self.emitSoftwareStackTest6502Call(function_name, layout, call),
+            .reu => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -521,7 +542,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
     }
@@ -1190,6 +1211,7 @@ const Emitter = struct {
             .inline_asm => |block| try self.emitInlineAsm(function_name, block),
             .test6502 => |call| try self.emitTest6502Call(function_name, call),
             .builtin => |builtin| try self.emitBuiltin(function_name, builtin),
+            .reu => |call| try self.emitReuStmt(function_name, call),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -1387,6 +1409,74 @@ const Emitter = struct {
         try test6502_emit.emitCall(self, function_name, call);
     }
 
+    fn emitReuStmt(self: *Emitter, function_name: []const u8, call: ast.ReuStmt) !void {
+        switch (call) {
+            .copy_c64_to_reu => |transfer| {
+                self.uses_reu_copy_c64_to_reu = true;
+                try self.emitReuTransferSetup(function_name, transfer);
+                try self.out.writer.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+            },
+            .copy_reu_to_c64 => |transfer| {
+                self.uses_reu_copy_reu_to_c64 = true;
+                try self.emitReuTransferSetup(function_name, transfer);
+                try self.out.writer.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+            },
+            .swap => |transfer| {
+                self.uses_reu_swap = true;
+                try self.emitReuTransferSetup(function_name, transfer);
+                try self.out.writer.writeAll("    jsr zag64_reu_swap\n");
+            },
+            .fill => |fill| {
+                self.uses_reu_fill = true;
+                try self.emitReuFillSetup(function_name, fill);
+                try self.out.writer.writeAll("    jsr zag64_reu_fill\n");
+            },
+        }
+    }
+
+    fn emitReuPresent(self: *Emitter) !void {
+        self.uses_reu_present = true;
+        try self.out.writer.writeAll("    jsr zag64_reu_present\n");
+    }
+
+    fn emitReuCompare(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
+        self.uses_reu_compare = true;
+        try self.emitReuTransferSetup(function_name, transfer);
+        try self.out.writer.writeAll("    jsr zag64_reu_compare\n");
+    }
+
+    fn emitReuTransferSetup(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
+        try self.emitExprToAXExpected(function_name, transfer.c64_addr.*, .u16);
+        try self.out.writer.writeAll("    sta zag64_reu_c64_addr\n    stx zag64_reu_c64_addr+1\n");
+        try self.emitReuAddrImmediate(transfer.reu_addr);
+        try self.emitExprToAXExpected(function_name, transfer.len.*, .u16);
+        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+    }
+
+    fn emitReuFillSetup(self: *Emitter, function_name: []const u8, fill: ast.ReuFill) !void {
+        try self.emitReuAddrImmediate(fill.reu_addr);
+        try self.emitExprToAExpected(function_name, fill.value.*, .u8);
+        try self.out.writer.writeAll("    sta zag64_reu_fill_byte\n");
+        try self.emitExprToAXExpected(function_name, fill.len.*, .u16);
+        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+    }
+
+    fn emitReuAddrImmediate(self: *Emitter, reu_addr: u32) !void {
+        try self.out.writer.print(
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_addr
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_addr+1
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_addr+2
+            \\
+        , .{
+            @as(u8, @truncate(reu_addr)),
+            @as(u8, @truncate(reu_addr >> 8)),
+            @as(u8, @truncate(reu_addr >> 16)),
+        });
+    }
+
     fn test6502Label(self: *Emitter, call: ast.Test6502Call) ![]const u8 {
         return test6502_emit.labelForCall(self, call);
     }
@@ -1558,6 +1648,7 @@ const Emitter = struct {
                 .break_expr => |break_expr| if (try self.findBindingInExpr(function_name, break_expr.value, name)) |binding| return binding,
                 .test6502 => |call| if (try self.findBindingInTest6502Call(function_name, call, name)) |binding| return binding,
                 .builtin => |builtin| if (try self.findBindingInBuiltin(function_name, builtin, name)) |binding| return binding,
+                .reu => |call| if (try self.findBindingInReuStmt(function_name, call, name)) |binding| return binding,
                 .field_assign => |field| if (try self.findBindingInExpr(function_name, field.value, name)) |binding| return binding,
                 .struct_var => |struct_var| {
                     if (std.mem.eql(u8, struct_var.name, name)) return .{ .ty = .{ .custom = struct_var.type_name }, .mutable = struct_var.mutable };
@@ -1814,7 +1905,8 @@ const Emitter = struct {
             },
             .array_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
             .array_field_index => |index| try self.findBindingInExpr(function_name, index.index.*, name),
-            .value, .c64_read_petscii, .c64_wait_petscii => null,
+            .reu_compare => |transfer| try self.findBindingInReuTransfer(function_name, transfer, name),
+            .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
     }
 
@@ -1854,6 +1946,22 @@ const Emitter = struct {
             .sleep_frames => |sleep| try self.findBindingInExpr(function_name, sleep.ticks, name),
             else => null,
         };
+    }
+
+    fn findBindingInReuStmt(self: *Emitter, function_name: []const u8, call: ast.ReuStmt, name: []const u8) anyerror!?Binding {
+        return switch (call) {
+            .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| try self.findBindingInReuTransfer(function_name, transfer, name),
+            .fill => |fill| blk: {
+                if (try self.findBindingInExpr(function_name, fill.value.*, name)) |binding| break :blk binding;
+                if (try self.findBindingInExpr(function_name, fill.len.*, name)) |binding| break :blk binding;
+                break :blk null;
+            },
+        };
+    }
+
+    fn findBindingInReuTransfer(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer, name: []const u8) anyerror!?Binding {
+        if (try self.findBindingInExpr(function_name, transfer.c64_addr.*, name)) |binding| return binding;
+        return try self.findBindingInExpr(function_name, transfer.len.*, name);
     }
 
     pub fn localDeclType(self: *Emitter, function_name: []const u8, decl: ast.VarDecl) anyerror!ast.Type {
@@ -3122,6 +3230,12 @@ const Emitter = struct {
             .value => |value| .{ .value = value },
             .c64_read_petscii => .c64_read_petscii,
             .c64_wait_petscii => .c64_wait_petscii,
+            .reu_present => .reu_present,
+            .reu_compare => |transfer| .{ .reu_compare = .{
+                .c64_addr = try self.cloneExprPtr(transfer.c64_addr.*),
+                .reu_addr = transfer.reu_addr,
+                .len = try self.cloneExprPtr(transfer.len.*),
+            } },
             .not => |child| .{ .not = try self.cloneExprPtr(child.*) },
             .bit_not => |child| .{ .bit_not = try self.cloneExprPtr(child.*) },
             .deref => |child| .{ .deref = try self.cloneExprPtr(child.*) },
@@ -3232,6 +3346,8 @@ const Emitter = struct {
             .bit_not => |child| try self.emitBitNotToAX(function_name, child),
             .c64_read_petscii => try self.emitKeyboardReadPetscii(),
             .c64_wait_petscii => try self.emitKeyboardWaitPetscii(),
+            .reu_present => try self.emitReuPresent(),
+            .reu_compare => |transfer| try self.emitReuCompare(function_name, transfer),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
                 try w.print("    lda #${x:0>2}\n", .{@as(u8, @truncate(value))});
@@ -4232,6 +4348,14 @@ const Emitter = struct {
                 try self.emitKeyboardWaitPetscii();
                 try w.writeAll("    ldx #0\n");
             },
+            .reu_present => {
+                try self.emitReuPresent();
+                try w.writeAll("    ldx #0\n");
+            },
+            .reu_compare => |transfer| {
+                try self.emitReuCompare(function_name, transfer);
+                try w.writeAll("    ldx #0\n");
+            },
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
                 try w.print("    ldx #${x:0>2}\n    lda #${x:0>2}\n", .{ @as(u8, @truncate(value >> 8)), @as(u8, @truncate(value)) });
@@ -4740,7 +4864,7 @@ const Emitter = struct {
             .shr => |shr| isWordType(try self.exprType(function_name, .{ .shr = shr })),
             .bit_not => |child| isWordType(try self.exprType(function_name, .{ .bit_not = child })),
             .call => |call| isWideValueType((try self.functionForCall(call)).return_type),
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
@@ -4953,6 +5077,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
+            .reu_present, .reu_compare => .bool,
             .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
                 const target = try self.resolveAddressTarget(function_name, address);
@@ -5634,6 +5759,117 @@ const Emitter = struct {
 
     fn emitSleepFramesRoutine(self: *Emitter) !void {
         try runtime.emitSleepFramesRoutine(&self.out.writer);
+    }
+
+    fn emitReuRoutines(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try sections.emitBegin(w, .runtime, .code, .static, .near);
+        if (self.uses_reu_present) {
+            try w.writeAll(
+                \\zag64_reu_present:
+                \\    lda $df00
+                \\    cmp #$ff
+                \\    beq zag64_reu_present_no
+                \\    lda #1
+                \\    rts
+                \\zag64_reu_present_no:
+                \\    lda #0
+                \\    rts
+                \\
+            );
+        }
+        if (self.uses_reu_copy_c64_to_reu) {
+            try w.writeAll(
+                \\zag64_reu_copy_c64_to_reu:
+                \\    jsr zag64_reu_setup_increment
+                \\    lda #$90
+                \\    sta $df01
+                \\    rts
+                \\
+            );
+        }
+        if (self.uses_reu_copy_reu_to_c64) {
+            try w.writeAll(
+                \\zag64_reu_copy_reu_to_c64:
+                \\    jsr zag64_reu_setup_increment
+                \\    lda #$91
+                \\    sta $df01
+                \\    rts
+                \\
+            );
+        }
+        if (self.uses_reu_swap) {
+            try w.writeAll(
+                \\zag64_reu_swap:
+                \\    jsr zag64_reu_setup_increment
+                \\    lda #$92
+                \\    sta $df01
+                \\    rts
+                \\
+            );
+        }
+        if (self.uses_reu_compare) {
+            try w.writeAll(
+                \\zag64_reu_compare:
+                \\    jsr zag64_reu_setup_increment
+                \\    lda #$93
+                \\    sta $df01
+                \\    lda $df00
+                \\    and #$20
+                \\    beq zag64_reu_compare_equal
+                \\    lda #0
+                \\    rts
+                \\zag64_reu_compare_equal:
+                \\    lda #1
+                \\    rts
+                \\
+            );
+        }
+        if (self.uses_reu_fill) {
+            try w.writeAll(
+                \\zag64_reu_fill:
+                \\    lda #<zag64_reu_fill_byte
+                \\    sta zag64_reu_c64_addr
+                \\    lda #>zag64_reu_fill_byte
+                \\    sta zag64_reu_c64_addr+1
+                \\    jsr zag64_reu_setup_fixed_c64
+                \\    lda #$90
+                \\    sta $df01
+                \\    rts
+                \\
+            );
+        }
+        if (self.usesReuTransferRuntime()) {
+            try w.writeAll(
+                \\zag64_reu_setup_increment:
+                \\    lda #$00
+                \\    sta $df0a
+                \\    jmp zag64_reu_setup_common
+                \\zag64_reu_setup_fixed_c64:
+                \\    lda #$80
+                \\    sta $df0a
+                \\zag64_reu_setup_common:
+                \\    lda zag64_reu_c64_addr
+                \\    sta $df02
+                \\    lda zag64_reu_c64_addr+1
+                \\    sta $df03
+                \\    lda zag64_reu_addr
+                \\    sta $df04
+                \\    lda zag64_reu_addr+1
+                \\    sta $df05
+                \\    lda zag64_reu_addr+2
+                \\    sta $df06
+                \\    lda zag64_reu_len
+                \\    sta $df07
+                \\    lda zag64_reu_len+1
+                \\    sta $df08
+                \\    lda #$00
+                \\    sta $df09
+                \\    rts
+                \\
+            );
+        }
+        try sections.emitEnd(w, .runtime, .code);
     }
 
     pub fn emitVarSlots(self: *Emitter) !void {

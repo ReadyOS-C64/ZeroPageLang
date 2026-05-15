@@ -8,11 +8,14 @@ M0 reserves the default `prg_kernal` layout from the spec:
 - `$FD/$FE`: compiler-owned zero-page pointer for length-counted PETSCII string reads.
 - `$F7/$F8`: default Zag64 software stack `sp` pointer pair.
 - `$F9/$FA`: default Zag64 software stack `fp` pointer pair.
+- `$DF00-$DF0A`: 17xx REU register window used by `z64.reu` raw transfer helpers when an REU is present.
 - `$D020`: VIC-II border color register used by `examples/border.zag64`.
 
 Function-owned static frame storage is emitted in the PRG immediately after the owning function's generated code section. This includes scalar locals/params, struct fields, mutable string buffers, fixed-size local arrays, hidden loop/payload slots, and storage-backed return records. The storage still has static lifetime and is still non-reentrant; the placement is now colocated so future loadable modules can keep function code and its private frame storage together.
 
 Compiler scratch, global static-call argument temps, stack-bridge return scratch, and runtime state remain in the global tail area after generated code and helpers. Stack-to-stack bridge argument temps live inside the caller's Zag64 software-stack frame as planner-owned compiler scratch slots so arguments can be evaluated before `fp` switches to the callee frame. The current stack bridge return scratch is `zag64_stack_ret_lo` plus `zag64_stack_ret_hi` when a byte or word return must survive bridge cleanup. Module-scope string constants and module-scope fixed scalar array constants are emitted in source-module-owned rodata groups in the same tail region. Fixed array v1 keeps each array at or below 255 bytes so the generated 6502 indexed addressing can stay simple.
+
+Raw REU helpers reserve runtime tail storage only when referenced. Transfer helpers use `zag64_reu_c64_addr`, `zag64_reu_addr`, and `zag64_reu_len` to stage register values before writing `$DF02-$DF0A`; `z64.reu.fill` also reserves `zag64_reu_fill_byte` as the repeated one-byte C64 source. These slots are emitted as runtime-owned data. REU addresses are far storage and cannot be converted into ordinary near pointers.
 
 Generated assembly includes `zag64_section_begin` / `zag64_section_end` markers for code, static frame storage, compiler scratch, runtime data, and module rodata. These markers make ownership observable for tests and `.z64map.json` output. Function static-frame markers now correspond to physical placement next to the owning function. RoData markers now use source-module owners such as `module:main` and imported aliases instead of one flattened owner.
 

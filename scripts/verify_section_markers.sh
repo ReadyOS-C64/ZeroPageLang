@@ -33,6 +33,7 @@ SOURCES=(
   "examples/small/30_stack_main_calls_static_helper.zag64"
   "examples/small/31_stack_calls_stack_helper.zag64"
   "examples/small/32_stack_recursive_border.zag64"
+  "examples/small/33_reu_copy_smoke.zag64"
 )
 
 check_contains() {
@@ -127,5 +128,11 @@ if grep -Fq '"kind": "static_frame"' "$OUT_DIR/32_stack_recursive_border.cli.prg
   echo "recursive stack demo unexpectedly emitted a static_frame map section" >&2
   exit 1
 fi
+check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "; zag64_section_begin owner=runtime kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "zag64_reu_copy_c64_to_reu:"
+check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "zag64_reu_copy_reu_to_c64:"
+check_contains "$OUT_DIR/33_reu_copy_smoke.asm" "zag64_reu_compare:"
+check_contains "$OUT_DIR/33_reu_copy_smoke.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/33_reu_copy_smoke.cli.prg.z64map.json" '"kind": "code"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

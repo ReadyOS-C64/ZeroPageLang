@@ -223,6 +223,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .break_expr => |break_expr| try validateStaticToStackBridgeExpr(program, break_expr.value),
         .test6502 => |call| try validateStaticToStackBridgeTest6502(program, call),
         .builtin => |builtin| try validateStaticToStackBridgeBuiltin(program, builtin),
+        .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
         .string_var, .struct_var, .break_stmt, .continue_stmt, .inline_asm => {},
@@ -249,11 +250,12 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         },
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateStaticToStackBridgeStmt(program, stmt),
         .call => |call| try validateStaticToStackBridgeCall(program, call),
+        .reu_compare => |transfer| try validateStaticToStackBridgeReuTransfer(program, transfer),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
         .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
         .array_field_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
         .struct_literal => |literal| for (literal.fields) |field| try validateStaticToStackBridgeExpr(program, field.value),
-        .c64_read_petscii, .c64_wait_petscii, .address_of => {},
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .address_of => {},
     }
 }
 
@@ -286,6 +288,21 @@ fn validateStaticToStackBridgeBuiltin(program: ast.Program, builtin: ast.Builtin
         .sleep_ticks, .sleep_frames => |sleep| try validateStaticToStackBridgeExpr(program, sleep.ticks),
         else => {},
     }
+}
+
+fn validateStaticToStackBridgeReu(program: ast.Program, call: ast.ReuStmt) !void {
+    switch (call) {
+        .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| try validateStaticToStackBridgeReuTransfer(program, transfer),
+        .fill => |fill| {
+            try validateStaticToStackBridgeExpr(program, fill.value.*);
+            try validateStaticToStackBridgeExpr(program, fill.len.*);
+        },
+    }
+}
+
+fn validateStaticToStackBridgeReuTransfer(program: ast.Program, transfer: ast.ReuTransfer) !void {
+    try validateStaticToStackBridgeExpr(program, transfer.c64_addr.*);
+    try validateStaticToStackBridgeExpr(program, transfer.len.*);
 }
 
 fn validateStaticToStackBridgeStringExpr(program: ast.Program, expr: ast.StringExpr) !void {
@@ -324,7 +341,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -354,7 +371,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -1089,6 +1106,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/30_stack_main_calls_static_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta borderFrom_a", "sta (zag64_stack_sp),y", "jsr borderFrom", "sta zag64_stack_ret_lo", "lda (zag64_stack_sp),y", "sta $d020" } },
         .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "sta (zag64_stack_sp),y", "jsr borderFrom", "sta zag64_stack_ret_lo", "lda (zag64_stack_sp),y", "sta $d020" } },
         .{ .path = "examples/small/32_stack_recursive_border.zag64", .expected = &.{ "zag64_stack_sp = $f7", "zag64_stack_fp = $f9", "zag64_stack_guard_", "jsr borderFrom", "zag64_stack_overflow_trap", "sta $d020" } },
+        .{ .path = "examples/small/33_reu_copy_smoke.zag64", .expected = &.{ "jsr zag64_reu_present", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "jsr zag64_reu_compare", "sta $df01", "sta $d020" } },
     };
 
     for (cases) |case| {

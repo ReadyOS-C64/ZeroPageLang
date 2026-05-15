@@ -312,6 +312,7 @@ pub const Stmt = union(enum) {
     inline_asm: InlineAsm,
     test6502: Test6502Call,
     builtin: BuiltinCall,
+    reu: ReuStmt,
     field_assign: FieldAssign,
 };
 
@@ -591,6 +592,8 @@ pub const Expr = union(enum) {
     as_cast: AsCast,
     c64_read_petscii,
     c64_wait_petscii,
+    reu_present,
+    reu_compare: ReuTransfer,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
     block_expr: BlockExpr,
@@ -699,6 +702,25 @@ pub const BuiltinCall = union(enum) {
     kernal_set_name: Value,
     sleep_ticks: SleepTicks,
     sleep_frames: SleepTicks,
+};
+
+pub const ReuStmt = union(enum) {
+    copy_c64_to_reu: ReuTransfer,
+    copy_reu_to_c64: ReuTransfer,
+    swap: ReuTransfer,
+    fill: ReuFill,
+};
+
+pub const ReuTransfer = struct {
+    c64_addr: *Expr,
+    reu_addr: u32,
+    len: *Expr,
+};
+
+pub const ReuFill = struct {
+    reu_addr: u32,
+    value: *Expr,
+    len: *Expr,
 };
 
 pub const PutsAt = struct {
@@ -819,6 +841,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             .sleep_frames => |sleep| freeExpr(allocator, sleep.ticks),
             else => {},
         },
+        .reu => |call| freeReuStmt(allocator, call),
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},
@@ -882,7 +905,8 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             if (index.name_owned) allocator.free(index.name);
             if (index.field_owned) allocator.free(index.field_path);
         },
-        .c64_read_petscii, .c64_wait_petscii => {},
+        .reu_compare => |transfer| freeReuTransfer(allocator, transfer),
+        .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
 }
 
@@ -937,4 +961,23 @@ fn freeTest6502Call(allocator: std.mem.Allocator, call: Test6502Call) void {
         .expect_string => |expect| if (expect.expected.len != 0) allocator.free(expect.expected),
         else => {},
     }
+}
+
+fn freeReuStmt(allocator: std.mem.Allocator, call: ReuStmt) void {
+    switch (call) {
+        .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| freeReuTransfer(allocator, transfer),
+        .fill => |fill| {
+            freeExpr(allocator, fill.value.*);
+            allocator.destroy(fill.value);
+            freeExpr(allocator, fill.len.*);
+            allocator.destroy(fill.len);
+        },
+    }
+}
+
+fn freeReuTransfer(allocator: std.mem.Allocator, transfer: ReuTransfer) void {
+    freeExpr(allocator, transfer.c64_addr.*);
+    allocator.destroy(transfer.c64_addr);
+    freeExpr(allocator, transfer.len.*);
+    allocator.destroy(transfer.len);
 }

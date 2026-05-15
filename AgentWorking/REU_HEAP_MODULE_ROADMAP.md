@@ -260,12 +260,14 @@ Runtime and test infrastructure:
 
 Implementation slices:
 
-1. Define REU register constants and host-emulator register behavior.
-2. Add host-only fake REU memory and tests for register-driven copy/swap.
-3. Add target runtime routines for present/copy/swap/compare/fill.
-4. Add Zag64 built-in module surface for `z64.reu`.
-5. Add optional VICE smoke test for real REU transfer.
+1. Done: define REU register constants and host-emulator register behavior.
+2. Done: add a 16 MB host REU memory simulation and tests for register-driven copy/swap/compare/fill.
+3. Done: add target runtime routines for present/copy/swap/compare/fill using `$DF00-$DF0A`.
+4. Done: add Zag64 built-in module surface for `z64.reu`, with literal-only 24-bit REU addresses for v1.
+5. Done: add a VICE smoke test for real REU transfer through the existing 16 MB REU harness path.
 6. Add transfer counters/checksum helpers only after the core copy path is stable.
+
+With raw REU transfers proven, the next roadmap slice should move to near RAM heaps and named allocators. Near heaps give the project allocator configuration, region validation, allocation-failure behavior, and API shape before far REU heaps add the extra cost of staging and far handles.
 
 ## 4. Near RAM Heaps
 

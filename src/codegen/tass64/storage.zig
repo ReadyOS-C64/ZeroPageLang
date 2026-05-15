@@ -222,6 +222,8 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_pointer) try emitCompilerScratch(self, "zag64_ptr_value:\n    .word 0\n");
     if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0\n");
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
+    if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
+    if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.max_call_arg_temps != 0) try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
     for (0..self.max_call_arg_temps) |index| {
         try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
@@ -509,6 +511,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .break_expr => |break_expr| try emitVarSlotsForExpr(self, function_name, break_expr.value),
             .test6502 => |call| try emitVarSlotsForTest6502Call(self, function_name, call),
             .builtin => |builtin| try emitVarSlotsForBuiltin(self, function_name, builtin),
+            .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
             else => {},
         }
@@ -554,8 +557,24 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .array_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
         .array_field_index => |index| try emitVarSlotsForExpr(self, function_name, index.index.*),
         .struct_literal => |literal| for (literal.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value),
-        .value, .c64_read_petscii, .c64_wait_petscii => {},
+        .reu_compare => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
+        .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
+}
+
+pub fn emitVarSlotsForReuStmt(self: anytype, function_name: []const u8, call: ast.ReuStmt) anyerror!void {
+    switch (call) {
+        .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
+        .fill => |fill| {
+            try emitVarSlotsForExpr(self, function_name, fill.value.*);
+            try emitVarSlotsForExpr(self, function_name, fill.len.*);
+        },
+    }
+}
+
+fn emitVarSlotsForReuTransfer(self: anytype, function_name: []const u8, transfer: ast.ReuTransfer) anyerror!void {
+    try emitVarSlotsForExpr(self, function_name, transfer.c64_addr.*);
+    try emitVarSlotsForExpr(self, function_name, transfer.len.*);
 }
 
 pub fn emitStructSlots(self: anytype, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {

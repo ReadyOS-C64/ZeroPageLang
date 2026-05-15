@@ -42,6 +42,7 @@ Current small-demo coverage:
 - `examples/small/30_stack_main_calls_static_helper.zag64`: stack `main` calling a scalar static helper through the stack-to-static bridge, with a visible border-color write.
 - `examples/small/31_stack_calls_stack_helper.zag64`: stack `main` calling a non-exported scalar stack helper through the direct stack-to-stack bridge, with a visible border-color write.
 - `examples/small/32_stack_recursive_border.zag64`: recursive scalar stack helper with checked software-stack overflow guards, producing a visible border-color write.
+- `examples/small/33_reu_copy_smoke.zag64`: raw `z64.reu` copy/compare path using a far REU address, visible console output, and border-color proof through host/e2e/VICE.
 
 Current sample-app coverage:
 
@@ -86,6 +87,7 @@ Host 6502/6510 emulation:
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zag64` covers `*Board`/`*Game`, `&game`, `&game.board`, pointer returns, scalar/enum/word field access, nested array field mutation, `.len` on array fields, and pointer identity observation through `@intFromPtr`.
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zag64` covers in-place game-state helpers, invalid move handling, temporary mutation/restore, and instance isolation without C64 IO.
 - Stack metadata and codegen fixtures cover duplicate and malformed `zag64_options`, invalid software-stack zero-page pointer pairs, missing stack regions for `.stack` functions, invalid frame policies, stack frame size over 255 bytes, first executable leaf stack `main`, static callers invoking stack helpers with byte/word/bool returns, stack callers invoking static helpers with byte/bool/word/usize-shaped returns, stack callers invoking stack helpers with byte/bool/word/usize-shaped returns, recursive and mutually recursive stack helpers, imported/prefixed bridge labels, checked software-stack overflow runtime failures, rejected nested bridge arguments, rejected runtime calls from stack code, and the current stack boundary for aggregate params/locals/returns, arrays, optionals, mutable string buffers, and unions.
+- Raw REU fixtures cover `z64.reu.present`, C64-to-REU copy, REU-to-C64 copy, swap, compare true/false, fill, far addresses above `$00ffff`, literal address validation, zero-length rejection, malformed API calls, and the rule that REU memory cannot be treated as an ordinary near pointer.
 - `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 700 pure `test6502.expect*` assertions, plus lower-level hook checks for hits, snapshots, and pass/fail behavior.
 - The coverage map in `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md` tracks the pinned Zig 0.16 behavior-test checkout and the RepoQL-indexed upstream `github://ziglang/zig/test/behavior/**` inventory.
 
@@ -138,7 +140,8 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 31 small-demo VICE plan invocations plus 1 sample-app plan, for 32 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 32 small-demo VICE plan invocations plus 1 sample-app plan, for 33 headless VICE UI plans total.
+- REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
@@ -162,4 +165,5 @@ Optional VICE integration:
 - The stack-to-static bridge VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving a stack caller can invoke a scalar static helper through the full UI automation harness.
 - The stack-to-stack bridge VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving a stack caller can invoke a non-exported scalar stack helper through the full UI automation harness.
 - The recursive stack VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving checked recursive stack code reaches a C64-visible side effect through the full UI automation harness.
+- The REU copy smoke asserts `REU COPY SMOKE` and `REU OK`, asserts the `$d020` low nibble is border color `5`, and includes a REU-specific VICE plan action while relying on the 16 MB REU launch configuration.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

@@ -81,6 +81,8 @@ Recursive and mutually recursive calls are supported only inside the same scalar
 
 The stack subset still rejects C64 helper/runtime calls from stack code except test-only `test6502` hooks and direct supported MMIO field assignment, and bridge arguments containing nested user calls. Stack bridges are limited to scalar params and scalar/void returns. Aggregates and storage records are still rejected before codegen: struct params/locals/returns, fixed arrays, unions, optionals, optional returns, mutable string buffers, and aggregate payload captures remain static-only until later stack slices.
 
+The raw REU runtime helpers are ordinary generated 6502 subroutines emitted only when referenced through `z64.reu`. `present` and `compare` return `bool` in `A` as `0` or `1`; copy, swap, and fill return no value. Call sites stage scalar arguments in compiler-owned runtime data and call helper labels such as `zag64_reu_copy_c64_to_reu`. The helpers may clobber `A`, `X`, `Y`, status flags, and `$DF00-$DF0A`; code that needs values across a helper call must materialize them through the normal expression/call paths. REU fill also uses runtime-owned `zag64_reu_fill_byte` as the one-byte repeated source.
+
 Generated 64tass assembly now includes comment-only section ownership markers such as:
 
 ```asm

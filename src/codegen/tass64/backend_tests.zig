@@ -110,6 +110,62 @@ test "emits section ownership markers for code storage scratch runtime and rodat
     });
 }
 
+test "emits raw REU runtime helpers and ownership markers" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const test6502 = @import("test6502");
+        \\export fn main() void {
+        \\    z64.reu.copyC64ToReu(0x0400, 0x010000, 3);
+        \\    z64.reu.copyReuToC64(0x010000, 0x0420, 3);
+        \\    z64.reu.swap(0x0420, 0x010010, 2);
+        \\    z64.reu.fill(0x010020, 0xaa, 4);
+        \\    test6502.expectEqualBool(1, true, z64.reu.present());
+        \\    test6502.expectEqualBool(2, true, z64.reu.compare(0x0420, 0x010010, 2));
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+
+    try expectContainsInOrder(asm_text, &.{
+        "lda #$00\n    sta zag64_reu_addr\n    lda #$00\n    sta zag64_reu_addr+1\n    lda #$01\n    sta zag64_reu_addr+2",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "jsr zag64_reu_swap",
+        "jsr zag64_reu_fill",
+        "jsr zag64_reu_present",
+        "jsr zag64_reu_compare",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zag64_section_begin owner=runtime kind=code lifetime=static address=near\nzag64_reu_present:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $df02") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $df06") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $df01") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_fill_byte:\n    .byte 0") != null);
+}
+
+test "unused raw REU runtime does not change static assembly" {
+    const src =
+        \\const c64 = @import("c64");
+        \\export fn main() void { c64.vic.border = 6; }
+    ;
+    const parsed_a = try parser.parseSource(std.testing.allocator, src);
+    defer parsed_a.deinit(std.testing.allocator);
+    const parsed_b = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const c64 = @import("c64");
+        \\export fn main() void { c64.vic.border = 6; }
+    );
+    defer parsed_b.deinit(std.testing.allocator);
+
+    const asm_a = try emitProgram(std.testing.allocator, parsed_a.program);
+    defer std.testing.allocator.free(asm_a);
+    const asm_b = try emitProgram(std.testing.allocator, parsed_b.program);
+    defer std.testing.allocator.free(asm_b);
+
+    try std.testing.expectEqualStrings(asm_a, asm_b);
+}
+
 test "groups module rodata by source owner" {
     var parsed_import = try parser.parseSourceWithPrefix(std.testing.allocator,
         \\const title = "IMPORTED";

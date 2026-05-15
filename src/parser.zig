@@ -46,6 +46,8 @@ const ParseError = error{
     UnsupportedZag64Options,
     UnsupportedImportedZag64Options,
     UnsupportedZag64StackAbi,
+    UnsupportedReuAddress,
+    UnsupportedReuLength,
     InvalidZag64StackRegion,
     InvalidZag64StackZeroPage,
     DuplicateZag64Options,
@@ -304,6 +306,14 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.UnsupportedU32 => .{
             "unsupported type: u32",
             "Zag64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
+        },
+        error.UnsupportedReuAddress => .{
+            "unsupported REU address",
+            "Raw REU v1 requires the REU address argument to be a comptime integer literal in 0..0x00ff_ffff",
+        },
+        error.UnsupportedReuLength => .{
+            "unsupported REU transfer length",
+            "Raw REU v1 rejects literal length 0; the hardware 64K special case will be added deliberately later",
         },
         error.UnsupportedStringConcat => .{
             "unsupported string expression: ++",
@@ -1018,7 +1028,7 @@ const Parser = struct {
         const first = self.text(first_token);
         if (self.peek(.period) and self.peekNext(.star)) return try self.parseDerefAssign(first);
         if (self.peek(.l_bracket)) return try self.parseArrayAssign(first, false);
-        if (self.peek(.period) and self.dottedPathAssignOrIndexStart() and !std.mem.eql(u8, first, "c64") and !std.mem.eql(u8, first, "test6502")) {
+        if (self.peek(.period) and self.dottedPathAssignOrIndexStart() and !std.mem.eql(u8, first, "c64") and !std.mem.eql(u8, first, "test6502") and !std.mem.eql(u8, first, "z64")) {
             const path = try self.parseDottedPathName(first);
             defer if (path.owned) self.allocator.free(path.name);
             if (self.peek(.l_bracket)) {
@@ -1114,6 +1124,7 @@ const Parser = struct {
         if (self.peek(.period)) {
             if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
             if (std.mem.eql(u8, first, "test6502")) return try self.parseTest6502Stmt();
+            if (std.mem.eql(u8, first, "z64")) return try self.parseZ64Stmt();
             const target = try self.parseDottedTarget(first_token);
             const call = try self.parseCallAfterTarget(target);
             try self.expect(.semicolon);
@@ -1757,6 +1768,125 @@ const Parser = struct {
         return .{ .builtin = .{ .sleep_ticks = .{ .ticks = ticks } } };
     }
 
+    fn parseZ64Stmt(self: *Parser) ParseError!ast.Stmt {
+        try self.expect(.period);
+        const module = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (!std.mem.eql(u8, module, "reu")) return error.UnsupportedBuiltin;
+
+        if (std.mem.eql(u8, member, "copyC64ToReu")) return .{ .reu = .{ .copy_c64_to_reu = try self.parseReuTransferArgs(.c64_first) } };
+        if (std.mem.eql(u8, member, "copyReuToC64")) return .{ .reu = .{ .copy_reu_to_c64 = try self.parseReuTransferArgs(.reu_first) } };
+        if (std.mem.eql(u8, member, "swap")) return .{ .reu = .{ .swap = try self.parseReuTransferArgs(.c64_first) } };
+        if (std.mem.eql(u8, member, "fill")) return .{ .reu = .{ .fill = try self.parseReuFillArgs() } };
+        return error.UnsupportedBuiltin;
+    }
+
+    const ReuTransferArgOrder = enum { c64_first, reu_first };
+
+    fn parseReuTransferArgs(self: *Parser, order: ReuTransferArgOrder) ParseError!ast.ReuTransfer {
+        try self.expect(.l_paren);
+        var c64_addr: ast.Expr = undefined;
+        var reu_addr: u32 = 0;
+        switch (order) {
+            .c64_first => {
+                c64_addr = try self.parseExpr();
+                errdefer ast.freeExpr(self.allocator, c64_addr);
+                try self.expect(.comma);
+                reu_addr = try self.parseReuAddressLiteral();
+            },
+            .reu_first => {
+                reu_addr = try self.parseReuAddressLiteral();
+                try self.expect(.comma);
+                c64_addr = try self.parseExpr();
+                errdefer ast.freeExpr(self.allocator, c64_addr);
+            },
+        }
+        try self.expect(.comma);
+        const len = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, len);
+        try self.validateReuLengthExpr(len);
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        const c64_node = try self.allocator.create(ast.Expr);
+        c64_node.* = c64_addr;
+        errdefer {
+            ast.freeExpr(self.allocator, c64_node.*);
+            self.allocator.destroy(c64_node);
+        }
+        const len_node = try self.allocator.create(ast.Expr);
+        len_node.* = len;
+        return .{ .c64_addr = c64_node, .reu_addr = reu_addr, .len = len_node };
+    }
+
+    fn parseReuFillArgs(self: *Parser) ParseError!ast.ReuFill {
+        try self.expect(.l_paren);
+        const reu_addr = try self.parseReuAddressLiteral();
+        try self.expect(.comma);
+        const value = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, value);
+        try self.expect(.comma);
+        const len = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, len);
+        try self.validateReuLengthExpr(len);
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        const value_node = try self.allocator.create(ast.Expr);
+        value_node.* = value;
+        errdefer {
+            ast.freeExpr(self.allocator, value_node.*);
+            self.allocator.destroy(value_node);
+        }
+        const len_node = try self.allocator.create(ast.Expr);
+        len_node.* = len;
+        return .{ .reu_addr = reu_addr, .value = value_node, .len = len_node };
+    }
+
+    fn parseReuCompareArgs(self: *Parser) ParseError!ast.ReuTransfer {
+        try self.expect(.l_paren);
+        const c64_addr = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, c64_addr);
+        try self.expect(.comma);
+        const reu_addr = try self.parseReuAddressLiteral();
+        try self.expect(.comma);
+        const len = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, len);
+        try self.validateReuLengthExpr(len);
+        try self.expect(.r_paren);
+        const c64_node = try self.allocator.create(ast.Expr);
+        c64_node.* = c64_addr;
+        errdefer {
+            ast.freeExpr(self.allocator, c64_node.*);
+            self.allocator.destroy(c64_node);
+        }
+        const len_node = try self.allocator.create(ast.Expr);
+        len_node.* = len;
+        return .{ .c64_addr = c64_node, .reu_addr = reu_addr, .len = len_node };
+    }
+
+    fn parseReuAddressLiteral(self: *Parser) ParseError!u32 {
+        if (!self.peek(.number)) return error.UnsupportedReuAddress;
+        const token = try self.expectToken(.number);
+        const literal = self.text(token);
+        const value = if (std.mem.startsWith(u8, literal, "0x") or std.mem.startsWith(u8, literal, "0X"))
+            std.fmt.parseInt(u32, literal[2..], 16) catch return error.UnsupportedReuAddress
+        else
+            std.fmt.parseInt(u32, literal, 10) catch return error.UnsupportedReuAddress;
+        if (value > 0x00ff_ffff) return error.UnsupportedReuAddress;
+        return value;
+    }
+
+    fn validateReuLengthExpr(self: *Parser, expr: ast.Expr) ParseError!void {
+        _ = self;
+        switch (expr) {
+            .value => |value| switch (value) {
+                .int => |n| if (n == 0) return error.UnsupportedReuLength,
+                else => {},
+            },
+            else => {},
+        }
+    }
+
     fn parsePrintArgTuple(self: *Parser) ParseError!std.ArrayList(ast.PrintArg) {
         try self.expect(.period);
         try self.expect(.l_brace);
@@ -2018,6 +2148,9 @@ const Parser = struct {
         }
         if (self.isC64KeyboardCall()) {
             return try self.parseC64KeyboardExpr();
+        }
+        if (self.isZ64ReuExpr()) {
+            return try self.parseZ64ReuExpr();
         }
         if (self.peek(.at)) {
             return try self.parseBuiltinExpr();
@@ -2897,6 +3030,30 @@ const Parser = struct {
         try self.expect(.r_paren);
         if (std.mem.eql(u8, member, "readPetscii")) return .c64_read_petscii;
         if (std.mem.eql(u8, member, "waitPetscii")) return .c64_wait_petscii;
+        return error.UnsupportedBuiltin;
+    }
+
+    fn isZ64ReuExpr(self: *Parser) bool {
+        return self.peekAheadText(0, "z64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "reu") and
+            self.peekAhead(3, .period) and
+            (self.peekAheadText(4, "present") or self.peekAheadText(4, "compare")) and
+            self.peekAhead(5, .l_paren);
+    }
+
+    fn parseZ64ReuExpr(self: *Parser) ParseError!ast.Expr {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (std.mem.eql(u8, member, "present")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            return .reu_present;
+        }
+        if (std.mem.eql(u8, member, "compare")) return .{ .reu_compare = try self.parseReuCompareArgs() };
         return error.UnsupportedBuiltin;
     }
 
