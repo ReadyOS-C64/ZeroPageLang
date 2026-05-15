@@ -175,6 +175,7 @@ pub const Type = union(enum) {
     usize,
     far_bytes,
     far_view: FarViewType,
+    near_view: FarViewType,
     array: ArrayType,
     pointer: PointerType,
     optional: OptionalType,
@@ -195,6 +196,7 @@ pub const OptionalChildType = union(enum) {
     custom: []const u8,
     pointer: PointerType,
     far_bytes,
+    near_view: FarViewType,
 };
 
 pub const PointerType = struct {
@@ -650,6 +652,7 @@ pub const Expr = union(enum) {
     reu_compare: ReuTransfer,
     reu_heap_alloc: ReuHeapAlloc,
     reu_view: ReuView,
+    far_view_materialize: FarViewMaterialize,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -796,6 +799,11 @@ pub const ReuView = struct {
     type_name: []const u8,
     far: *Expr,
     count: u16,
+};
+
+pub const FarViewMaterialize = struct {
+    view_name: []const u8,
+    heap_name: []const u8,
 };
 
 pub const ReuFarCopy = struct {
@@ -1006,6 +1014,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, view.far.*);
             allocator.destroy(view.far);
         },
+        .far_view_materialize => {},
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);

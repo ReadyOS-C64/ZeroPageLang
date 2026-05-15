@@ -360,8 +360,9 @@ Implementation slices:
 3. Done: add far arena allocation with explicit `zag64_options.reu.heaps` metadata.
 4. Done: add raw `copyToC64`/`copyFromC64` for far byte handles.
 5. Done: add typed struct-array layout for `get`/`set` using opaque far views and runtime-owned staging storage.
-6. Next: add `materialize`/`flush` through a named near heap.
-7. Add storage-view examples only after the generated code paths are proven.
+6. Done: add whole-view `materialize`/`flush` through a named near arena heap using opaque `NearView(T)` handles.
+7. Next: add typed range materialization or far-view iteration helpers before dynamic-module loading.
+8. Add storage-view examples only after the generated code paths are proven.
 
 ## 6. Dynamic Modules / DLL Pattern
 

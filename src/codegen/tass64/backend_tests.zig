@@ -1557,6 +1557,55 @@ test "far REU struct views lower to staged get and set transfers" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_reu_copy_reu_to_c64") != null);
 }
 
+test "far REU struct views materialize and flush through near arena heaps" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const Enemy = struct {
+        \\    hp: u8,
+        \\    score: u16,
+        \\};
+        \\pub const zag64_options = .{
+        \\    .heaps = .{
+        \\        .main = .{ .region = .{ .addr = 0x9000, .size = 0x0100 }, .kind = .arena },
+        \\        .fixed = .{ .region = .{ .addr = 0x9100, .size = 0x0100 }, .kind = .fixed, .block = 16 },
+        \\    },
+        \\    .reu = .{
+        \\        .heaps = .{
+        \\            .assets = .{ .region = .{ .addr = 0x010000, .size = 0x0100 }, .kind = .arena },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {
+        \\    const maybe_far = z64.reu.heap("assets").allocBytes(@sizeOf(Enemy) * 2);
+        \\    if (maybe_far) |far| {
+        \\        var enemies = z64.reu.view(Enemy, far, 2);
+        \\        enemies.set(0, Enemy{ .hp = 1, .score = 0x0203 });
+        \\        if (enemies.materialize("main")) |local| {
+        \\            const loaded = local.get(0);
+        \\            local.set(1, loaded);
+        \\            enemies.flush(local);
+        \\        }
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_reu_heap_assets_alloc_bytes",
+        "jsr zag64_heap_main_alloc_bytes",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "sta (zag64_ptr_tmp),y",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "; zag64_section_begin owner=runtime kind=data lifetime=static address=near",
+        "zag64_heap_main_cursor:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_view_record:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_fixed_alloc_bytes:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_heap_fixed_cursor:") == null);
+}
+
 test "far REU struct view metadata-only programs keep assembly identical" {
     const no_options = try parser.parseSource(std.testing.allocator,
         \\export fn main() void {}

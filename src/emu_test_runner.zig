@@ -65,6 +65,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/35_fixed_heap_blocks.zag64", .contains = &.{ "FIXED HEAP BLOCKS", "FREE REUSE OK", "RESET OK" }, .border = 5 },
     .{ .path = "examples/small/36_far_reu_arena.zag64", .contains = &.{ "FAR REU ARENA", "FAR COPY OK" }, .border = 5 },
     .{ .path = "examples/small/37_far_reu_struct_view.zag64", .contains = &.{ "FAR STRUCT VIEW", "ENEMY OK" }, .border = 5 },
+    .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .contains = &.{ "FAR MATERIALIZE", "FLUSH OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

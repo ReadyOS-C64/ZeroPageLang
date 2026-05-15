@@ -35,6 +35,7 @@ fn optionalChildStorageBytes(child: ast.OptionalChildType) u16 {
         },
         .pointer => 2,
         .far_bytes => 5,
+        .near_view => 2,
         .custom => 1,
     };
 }
@@ -82,6 +83,10 @@ fn optionalChildTypesEqual(a: ast.OptionalChildType, b: ast.OptionalChildType) b
             else => false,
         },
         .far_bytes => b == .far_bytes,
+        .near_view => |a_view| switch (b) {
+            .near_view => |b_view| a_view.count == b_view.count and std.mem.eql(u8, a_view.type_name, b_view.type_name),
+            else => false,
+        },
     };
 }
 
@@ -97,6 +102,10 @@ fn typesEqual(a: ast.Type, b: ast.Type) bool {
         .far_bytes => b == .far_bytes,
         .far_view => |a_view| switch (b) {
             .far_view => |b_view| a_view.count == b_view.count and std.mem.eql(u8, a_view.type_name, b_view.type_name),
+            else => false,
+        },
+        .near_view => |a_view| switch (b) {
+            .near_view => |b_view| a_view.count == b_view.count and std.mem.eql(u8, a_view.type_name, b_view.type_name),
             else => false,
         },
         .array => |a_array| switch (b) {
@@ -191,7 +200,8 @@ fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
     return switch (ty) {
         .void => 0,
         .u16, .i16, .usize, .pointer => 2,
-        .far_bytes => 5,
+        .far_bytes, .far_view => 5,
+        .near_view => 2,
         .optional => |optional| if (optional.child == .pointer) 2 else 1 + optionalChildStorageBytes(optional.child),
         .array => |array_ty| try arrayStorageBytes(self, array_ty),
         .custom => |custom| if (self.program.findStruct(custom) != null)
@@ -604,6 +614,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_compare => |transfer| try emitVarSlotsForReuTransfer(self, function_name, transfer),
         .reu_heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
+        .far_view_materialize => {},
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }
@@ -705,6 +716,7 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
             try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name });
         },
         .far_bytes, .far_view => try self.out.writer.print("{s}_{s}:\n    .byte 0,0,0,0,0\n", .{ function_name, name }),
+        .near_view => try self.out.writer.print("{s}_{s}:\n    .word 0\n", .{ function_name, name }),
         .optional => |optional| {
             _ = try self.validateOptionalType(optional);
             try self.out.writer.print("{s}_{s}:\n", .{ function_name, name });

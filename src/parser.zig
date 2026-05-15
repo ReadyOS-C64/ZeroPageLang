@@ -2501,6 +2501,9 @@ const Parser = struct {
         if (self.peek(.identifier) and self.peekNext(.l_brace)) {
             return .{ .struct_literal = try self.parseStructLiteral() };
         }
+        if (self.isFarViewMaterializeExpr()) {
+            return try self.parseFarViewMaterializeExpr();
+        }
         if (self.dottedPathIndexExprStart()) {
             const first = try self.expectIdent();
             const path = try self.parseDottedPathName(first);
@@ -3135,6 +3138,7 @@ const Parser = struct {
             .bool, .u8, .i8 => 1,
             .u16, .i16, .usize, .pointer => 2,
             .far_bytes, .far_view => 5,
+            .near_view => 2,
             .optional => |optional| if (optional.child == .pointer) 2 else 1 + try self.optionalPayloadBytes(optional.child),
             .array => |array_ty| blk: {
                 const bytes = @as(u32, array_ty.len) * try self.arrayElemStorageBytes(array_ty.elem);
@@ -3157,6 +3161,7 @@ const Parser = struct {
             },
             .pointer => 2,
             .far_bytes => 5,
+            .near_view => 2,
             .custom => |name| if (try self.findTypeDecl(name)) |decl| switch (decl) {
                 .@"enum" => 1,
                 else => error.UnsupportedOptional,
@@ -3387,6 +3392,24 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "heap") and
             self.peekAhead(3, .l_paren);
+    }
+
+    fn isFarViewMaterializeExpr(self: *Parser) bool {
+        return self.peek(.identifier) and
+            self.peekNext(.period) and
+            self.peekAheadText(2, "materialize") and
+            self.peekAhead(3, .l_paren);
+    }
+
+    fn parseFarViewMaterializeExpr(self: *Parser) ParseError!ast.Expr {
+        const view_name = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (!std.mem.eql(u8, member, "materialize")) return error.UnsupportedHeapFunction;
+        try self.expect(.l_paren);
+        const heap_name = try self.parseHeapNameLiteral();
+        try self.expect(.r_paren);
+        return .{ .far_view_materialize = .{ .view_name = view_name, .heap_name = heap_name } };
     }
 
     fn parseZ64ReuExpr(self: *Parser) ParseError!ast.Expr {

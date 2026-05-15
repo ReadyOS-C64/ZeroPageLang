@@ -45,6 +45,7 @@ pub fn optionalChildToType(child: ast.OptionalChildType) ast.Type {
         .custom => |name| .{ .custom = name },
         .pointer => |ptr| .{ .pointer = ptr },
         .far_bytes => .far_bytes,
+        .near_view => |view| .{ .near_view = view },
     };
 }
 
