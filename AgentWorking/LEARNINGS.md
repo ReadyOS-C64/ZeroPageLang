@@ -362,3 +362,9 @@ Keep stack slices behavior-first. Unit tests should prove emitted prologue/epilo
 The first static-to-stack bridge keeps stack helpers leaf-only and lets the static caller own frame setup/release. That means scalar return registers are live exactly when the caller still needs to restore `sp = fp`; releasing the Zag64 software stack clobbers `A`, so byte and word returns must be saved in compiler-owned scratch before the release and reloaded afterward.
 
 Do not use the 6502 hardware stack as the easy answer here. Keeping return preservation in explicit compiler scratch matches the current static ABI, keeps KERNAL/hardware-stack assumptions narrow, and makes the memory reservation visible in section markers, docs, and tests.
+
+## Stack-To-Static Bridges Must Save FP On The Software Stack
+
+When stack code calls a static helper, one global `fp` scratch slot is not enough. A static callee may itself use the existing static-to-stack bridge, which rewrites `zag64_stack_fp`; the original stack caller frame must survive that nested path. Save the caller `fp` pair at the current Zag64 software-stack `sp`, advance `sp` by two bytes before `jsr`, then pop/restore `fp` after the static call. Scalar returns still need compiler scratch while the bridge pops/restores `fp`, because those pointer operations clobber `A`.
+
+Keep the v1 boundary narrow: scalar params and scalar/void returns only, no nested call expressions in bridge arguments, and no direct stack-to-stack calls until nested frame ownership is explicit.

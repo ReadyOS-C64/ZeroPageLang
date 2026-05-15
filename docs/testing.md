@@ -38,6 +38,8 @@ Current small-demo coverage:
 - `examples/small/26_static_abi_metadata.zag64`: visible C64 output under explicit static `zag64_options`, proving stack-region metadata and per-function `.static` frame policy remain executable through normal demo/e2e/VICE paths.
 - `examples/small/27_stack_main_border.zag64`: first executable leaf `export fn main` using the Zag64 software stack, scalar locals/control flow, and a visible border-color write.
 - `examples/small/28_static_calls_stack_helper.zag64`: static `main` calling a non-exported leaf stack helper through the static-to-stack bridge, with a visible border-color write.
+- `examples/small/29_module_rodata_assets.zag64`: imported source-module string and array rodata grouped under the imported owner, with visible output and border-color proof through normal demo/e2e/VICE paths.
+- `examples/small/30_stack_main_calls_static_helper.zag64`: stack `main` calling a scalar static helper through the stack-to-static bridge, with a visible border-color write.
 
 Current sample-app coverage:
 
@@ -81,7 +83,7 @@ Host 6502/6510 emulation:
 - `tests/fixtures/emu/lang/pass/parity/pointers/` covers local address-of, pointer params, pointer returns through calls, bool/scalar/enum/word dereference loads and stores, literal-index array element addresses, typed `@ptrFromInt`, `@intFromPtr`, many-item pointer loads/stores/compound assignment, volatile C64 MMIO memory observation, and nonvolatile struct-pointer auto-deref field reads/writes through flattened nested storage.
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zag64` covers `*Board`/`*Game`, `&game`, `&game.board`, pointer returns, scalar/enum/word field access, nested array field mutation, `.len` on array fields, and pointer identity observation through `@intFromPtr`.
 - `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zag64` covers in-place game-state helpers, invalid move handling, temporary mutation/restore, and instance isolation without C64 IO.
-- Stack metadata and codegen fixtures cover duplicate and malformed `zag64_options`, invalid software-stack zero-page pointer pairs, missing stack regions for `.stack` functions, invalid frame policies, stack frame size over 255 bytes, first executable leaf stack `main`, static callers invoking stack helpers with byte/word/bool returns, rejected nested bridge arguments, rejected user/runtime calls from stack code, and the current stack boundary for aggregate params/locals/returns, arrays, optionals, mutable string buffers, and unions.
+- Stack metadata and codegen fixtures cover duplicate and malformed `zag64_options`, invalid software-stack zero-page pointer pairs, missing stack regions for `.stack` functions, invalid frame policies, stack frame size over 255 bytes, first executable leaf stack `main`, static callers invoking stack helpers with byte/word/bool returns, stack callers invoking static helpers with byte/bool/word/usize-shaped returns, imported/prefixed bridge labels, rejected nested bridge arguments, rejected direct stack-to-stack calls, rejected runtime calls from stack code, and the current stack boundary for aggregate params/locals/returns, arrays, optionals, mutable string buffers, and unions.
 - `zig build emu-test` reports separate counts for language pass, language compile-fail, language runtime-fail, and smoke cases. Current language pass fixtures contain more than 700 pure `test6502.expect*` assertions, plus lower-level hook checks for hits, snapshots, and pass/fail behavior.
 - The coverage map in `AgentWorking/ZIG_BEHAVIOR_EMU_COVERAGE.md` tracks the pinned Zig 0.16 behavior-test checkout and the RepoQL-indexed upstream `github://ziglang/zig/test/behavior/**` inventory.
 
@@ -134,7 +136,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 27 small-demo VICE plan invocations plus 1 sample-app plan, for 28 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 29 small-demo VICE plan invocations plus 1 sample-app plan, for 30 headless VICE UI plans total.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
 - Current value checks also assert visible hex output such as `TOTAL=06`, `U16=0400`, `X=05`, and `TOTAL=07`.
@@ -154,4 +156,6 @@ Optional VICE integration:
 - The static ABI metadata VICE smoke asserts `ABI METADATA` and `STATIC OK`, proving `zag64_options` metadata is exercised by a real generated C64-facing demo while the selected frame policies remain `.static`.
 - The stack-main border VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving the first executable Zag64 software stack slice reaches a C64-visible side effect through the full UI automation harness.
 - The static-to-stack bridge VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving a static caller can invoke a leaf stack helper through the full UI automation harness.
+- The module-rodata assets VICE smoke asserts `RODATA MODULE` and `ASSET OK`, while section-marker and map tests remain the owner proof for imported `module:assets` rodata.
+- The stack-to-static bridge VICE smoke asserts the `$d020` low nibble is border color `5` through VICE's memory-read shape (`$f5`), proving a stack caller can invoke a scalar static helper through the full UI automation harness.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

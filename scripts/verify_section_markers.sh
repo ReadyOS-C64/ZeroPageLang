@@ -29,6 +29,8 @@ SOURCES=(
   "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zag64"
   "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zag64"
   "examples/small/28_static_calls_stack_helper.zag64"
+  "examples/small/29_module_rodata_assets.zag64"
+  "examples/small/30_stack_main_calls_static_helper.zag64"
 )
 
 check_contains() {
@@ -79,10 +81,19 @@ check_contains "$OUT_DIR/module_rodata_main.asm" "; zag64_section_begin owner=mo
 check_contains "$OUT_DIR/module_rodata_main.asm" "; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near"
 check_contains "$OUT_DIR/module_rodata_main.cli.prg.z64map.json" '"owner": "module:assets"'
 check_contains "$OUT_DIR/module_rodata_main.cli.prg.z64map.json" '"owner": "module:main"'
+check_contains "$OUT_DIR/29_module_rodata_assets.asm" "; zag64_section_begin owner=module:assets kind=rodata lifetime=static address=near"
+check_contains "$OUT_DIR/29_module_rodata_assets.asm" "zag64_str_assets_title:"
+check_contains "$OUT_DIR/29_module_rodata_assets.asm" "zag64_arr_assets_values:"
+check_contains "$OUT_DIR/29_module_rodata_assets.cli.prg.z64map.json" '"owner": "module:assets"'
 check_contains "$OUT_DIR/function_params_locals.asm" "; zag64_section_begin owner=compiler kind=scratch lifetime=static address=near"
 check_contains "$OUT_DIR/28_static_calls_stack_helper.asm" "; zag64_section_begin owner=function:borderFrom kind=code lifetime=static address=near"
 if grep -Fq "; zag64_section_begin owner=function:borderFrom kind=static_frame" "$OUT_DIR/28_static_calls_stack_helper.asm"; then
   echo "stack helper unexpectedly emitted a static_frame marker" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/30_stack_main_calls_static_helper.asm" "; zag64_section_begin owner=function:borderFrom kind=static_frame lifetime=static address=near"
+if grep -Fq "; zag64_section_begin owner=function:main kind=static_frame" "$OUT_DIR/30_stack_main_calls_static_helper.asm"; then
+  echo "stack main unexpectedly emitted a static_frame marker" >&2
   exit 1
 fi
 

@@ -340,7 +340,8 @@ const Emitter = struct {
             .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => return error.UnsupportedStackFrameType,
             .string_var, .string_assign => return error.UnsupportedStackFrameString,
             .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
-            .deref_assign, .call, .builtin => return error.UnsupportedStackFrameCall,
+            .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
+            .deref_assign, .builtin => return error.UnsupportedStackFrameCall,
             .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
         }
     }
@@ -525,7 +526,7 @@ const Emitter = struct {
                 try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
-            .call => return error.UnsupportedStackFrameCall,
+            .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
             .c64_read_petscii, .c64_wait_petscii => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
@@ -559,7 +560,7 @@ const Emitter = struct {
                 try self.emitSoftwareStackExpr(function_name, layout, expr);
                 try w.writeAll("    ldx #0\n");
             },
-            .call => return error.UnsupportedStackFrameCall,
+            .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
             else => return error.UnsupportedStackFrameType,
         }
     }
@@ -708,6 +709,102 @@ const Emitter = struct {
             .expect_null, .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_string => return error.UnsupportedStackFrameType,
         }
         try self.out.writer.print("    jsr {s}\n", .{stable_label});
+    }
+
+    fn emitSoftwareStackCall(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, call: ast.CallExpr) anyerror!void {
+        const callee = try self.functionForCall(call);
+        if (callee.params.len != call.args.len) return error.ArgumentCountMismatch;
+        if (self.functionUsesSoftwareStack(callee.name)) return error.UnsupportedStackFrameCall;
+        try self.validateSoftwareStackBridgeType(callee.return_type);
+
+        const w = &self.out.writer;
+        for (callee.params, 0..) |param, index| {
+            try self.validateSoftwareStackBridgeType(param.ty);
+            const arg = call.args[index];
+            if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+            if (isWideValueType(param.ty)) {
+                try self.emitSoftwareStackExprExpected(function_name, layout, arg, param.ty);
+                try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ callee.name, param.name, callee.name, param.name });
+            } else {
+                try self.emitSoftwareStackExprExpected(function_name, layout, arg, param.ty);
+                try w.print("    sta {s}_{s}\n", .{ callee.name, param.name });
+            }
+        }
+
+        try self.emitSoftwareStackPushFramePointer();
+        try w.print("    jsr {s}\n", .{callee.name});
+
+        if (callee.return_type == .void) {
+            try self.emitSoftwareStackPopFramePointer();
+        } else if (isWideValueType(callee.return_type)) {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll(
+                \\    sta zag64_stack_ret_lo
+                \\    stx zag64_stack_ret_hi
+                \\
+            );
+            try self.emitSoftwareStackPopFramePointer();
+            try w.writeAll(
+                \\    lda zag64_stack_ret_lo
+                \\    ldx zag64_stack_ret_hi
+                \\
+            );
+        } else {
+            self.uses_stack_bridge_return = true;
+            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitSoftwareStackPopFramePointer();
+            try w.writeAll("    lda zag64_stack_ret_lo\n");
+        }
+    }
+
+    fn emitSoftwareStackPushFramePointer(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\    ldy #$00
+            \\    lda zag64_stack_fp
+            \\    sta (zag64_stack_sp),y
+            \\    iny
+            \\    lda zag64_stack_fp+1
+            \\    sta (zag64_stack_sp),y
+            \\    clc
+            \\    lda zag64_stack_sp
+            \\    adc #$02
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_sp+1
+            \\    adc #0
+            \\    sta zag64_stack_sp+1
+            \\
+        );
+    }
+
+    fn emitSoftwareStackPopFramePointer(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\    sec
+            \\    lda zag64_stack_sp
+            \\    sbc #$02
+            \\    sta zag64_stack_sp
+            \\    lda zag64_stack_sp+1
+            \\    sbc #0
+            \\    sta zag64_stack_sp+1
+            \\    ldy #$00
+            \\    lda (zag64_stack_sp),y
+            \\    sta zag64_stack_fp
+            \\    iny
+            \\    lda (zag64_stack_sp),y
+            \\    sta zag64_stack_fp+1
+            \\
+        );
+    }
+
+    fn validateSoftwareStackBridgeType(self: *Emitter, ty: ast.Type) !void {
+        return switch (ty) {
+            .void, .u8, .i8, .bool, .u16, .i16, .usize, .pointer => {},
+            .custom => {
+                if (self.isStructType(ty)) return error.UnsupportedStackFrameAggregate;
+                if (self.isUnionType(ty)) return error.UnsupportedStackFrameUnion;
+            },
+            .array => error.UnsupportedStackFrameAggregate,
+            .optional => error.UnsupportedStackFrameOptional,
+        };
     }
 
     fn emitStmtList(self: *Emitter, function_name: []const u8, statements: []const ast.Stmt) anyerror!void {
