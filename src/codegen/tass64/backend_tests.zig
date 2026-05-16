@@ -1897,3 +1897,104 @@ test "far REU arena heap invalid metadata and opaque handle misuse fail clearly"
     defer far_deref.deinit(std.testing.allocator);
     try std.testing.expectError(error.UnsupportedPointerTarget, emitProgram(std.testing.allocator, far_deref.program));
 }
+
+test "emits runtime module load window helper on demand" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const table = [_]u8{ 1, 2, 3 };
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{
+        \\        .tick = .{ .frame = .stack },
+        \\        .ptr = .{ .frame = .stack },
+        \\        .bump = .{ .frame = .stack },
+        \\    } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick, .ptr = ptr },
+        \\    .deps = .{},
+        \\};
+        \\fn bump(v: u8) u8 { return v + 1; }
+        \\fn tick(v: u8) u8 { return bump(v); }
+        \\fn ptr() usize { return @intFromPtr(&table[1]); }
+        \\export fn main() void { _ = z64.module.load("enemy_runtime"); }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_current",
+        "zag64_module_payload_range_start:",
+        "; zag64_relocation kind=abs16",
+        "; zag64_relocation kind=hi8",
+        "; zag64_relocation kind=lo8",
+        "zag64_module_load_current:",
+        "jsr zag64_reu_present",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "sta $c000+6+(zag64_module_reloc_0+1-zag64_module_payload_range_start)",
+        "zag64_module_payload_jump_table:",
+        "    jmp tick",
+        "    jmp ptr",
+        "zag64_module_payload_range_end:",
+    });
+}
+
+test "module load rejects missing metadata and dependency graphs" {
+    const missing_module = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\export fn main() void { _ = z64.module.load("missing"); }
+    );
+    defer missing_module.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnknownZag64Module, emitProgram(std.testing.allocator, missing_module.program));
+
+    const missing_loader = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void { _ = z64.module.load("enemy_runtime"); }
+    );
+    defer missing_loader.deinit(std.testing.allocator);
+    try std.testing.expectError(error.MissingZag64ModuleLoader, emitProgram(std.testing.allocator, missing_loader.program));
+
+    const deps = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math" },
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void { _ = z64.module.load("enemy_runtime"); }
+    );
+    defer deps.deinit(std.testing.allocator);
+    try std.testing.expectError(error.UnsupportedZag64ModuleDependencyLoad, emitProgram(std.testing.allocator, deps.program));
+}

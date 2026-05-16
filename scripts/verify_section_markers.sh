@@ -46,6 +46,7 @@ SOURCES=(
   "examples/small/43_module_rodata_relocs.zag64"
   "examples/small/44_module_loader_window.zag64"
   "examples/small/45_module_relocation_sim.zag64"
+  "examples/small/46_module_runtime_load_window.zag64"
 )
 
 check_contains() {
@@ -255,5 +256,14 @@ check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" 
 check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"kind": "lo8"'
 check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"target": "bump"'
 check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"target": "zag64_arr_reloc_table"'
+check_contains "$OUT_DIR/46_module_runtime_load_window.asm" "jsr zag64_module_load_current"
+check_contains "$OUT_DIR/46_module_runtime_load_window.asm" "zag64_module_payload_jump_table:"
+check_contains "$OUT_DIR/46_module_runtime_load_window.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/46_module_runtime_load_window.asm" "; zag64_section_begin owner=runtime kind=data"
+check_contains "$OUT_DIR/46_module_runtime_load_window.cli.prg.z64mod.relocsim.json" '"module_id": "enemy_runtime"'
+check_contains "$OUT_DIR/46_module_runtime_load_window.cli.prg.z64mod.relocsim.json" '"load_window": { "addr": 49152, "size": 2048 }'
+check_contains "$OUT_DIR/46_module_runtime_load_window.cli.prg.z64mod.relocsim.json" '"kind": "abs16"'
+check_contains "$OUT_DIR/46_module_runtime_load_window.cli.prg.z64mod.relocsim.json" '"kind": "hi8"'
+check_contains "$OUT_DIR/46_module_runtime_load_window.cli.prg.z64mod.relocsim.json" '"kind": "lo8"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

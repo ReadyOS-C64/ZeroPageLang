@@ -241,6 +241,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0,0,0,0\n");
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
+    if (self.uses_module_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
     if (self.uses_reu_view_runtime) {
@@ -302,6 +303,17 @@ pub fn emitFunctionStaticFrame(self: anytype, function: ast.Function) !void {
     }
     try emitVarSlotsFor(self, function.name, function.body);
     try sections.emitEnd(&self.out.writer, .{ .function = function.name }, .static_frame);
+}
+
+fn emitModuleLoaderSeed(self: anytype) !void {
+    const module = self.program.zag64_module orelse return error.UnsupportedZag64Module;
+    try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+    try self.out.writer.writeAll("zag64_module_payload_jump_table:\n");
+    for (module.exports) |export_decl| {
+        try self.out.writer.print("    jmp {s}\n", .{export_decl.function_name});
+    }
+    try self.out.writer.writeAll("zag64_module_payload_jump_table_end:\n");
+    try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
 fn emitCompilerScratch(self: anytype, text: []const u8) !void {
@@ -616,6 +628,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
+        .module_load => {},
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }

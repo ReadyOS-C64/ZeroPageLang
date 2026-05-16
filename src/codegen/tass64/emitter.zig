@@ -63,6 +63,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
     defer emitter.block_stack.deinit(allocator);
+    defer emitter.deinitModuleRelocations();
     defer emitter.deinitTestHooks();
     defer emitter.heap_alloc_names.deinit();
     defer emitter.heap_reset_names.deinit();
@@ -158,12 +159,14 @@ const Emitter = struct {
     uses_reu_compare: bool = false,
     uses_reu_fill: bool = false,
     uses_reu_view_runtime: bool = false,
+    uses_module_load_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
     stack_guard_id: usize = 0,
     module_relocation_id: usize = 0,
+    module_relocations: std.ArrayList(EmittedModuleRelocation) = .empty,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
     block_stack: std.ArrayList(BlockExprLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
@@ -180,9 +183,29 @@ const Emitter = struct {
         self.test_hook_labels.deinit();
     }
 
+    const EmittedModuleRelocation = struct {
+        id: usize,
+        kind: ModuleRelocationKind,
+        target: []const u8,
+        addend: i16,
+    };
+
+    fn deinitModuleRelocations(self: *Emitter) void {
+        for (self.module_relocations.items) |relocation| self.allocator.free(relocation.target);
+        self.module_relocations.deinit(self.allocator);
+    }
+
     fn emit(self: *Emitter) !void {
         const w = &self.out.writer;
         const program_uses_stack = self.programUsesSoftwareStack();
+        self.uses_module_load_runtime = self.programUsesModuleLoader();
+        if (self.uses_module_load_runtime) {
+            self.uses_reu_present = true;
+            self.uses_reu_copy_c64_to_reu = true;
+            self.uses_reu_copy_reu_to_c64 = true;
+        }
+        const module_payload_start = if (self.uses_module_load_runtime) try self.modulePayloadStartFunctionName() else null;
+        const module_payload_end_after_function = if (self.uses_module_load_runtime and !self.modulePayloadHasRodata()) try self.modulePayloadEndFunctionName() else null;
         try emitBasicStub(w);
         try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n");
         if (program_uses_stack) {
@@ -192,20 +215,24 @@ const Emitter = struct {
         try w.writeAll("* = $080d\n");
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
+        if (module_payload_start) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zag64_module_payload_range_start:\n");
         if (self.functionUsesSoftwareStack(main.name)) {
             try self.emitSoftwareStackMain(main);
         } else {
             try self.emitFunction(main);
             try self.emitFunctionStaticFrame(main);
         }
+        if (module_payload_end_after_function) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zag64_module_payload_range_end:\n");
         for (self.program.functions) |function| {
             if (!std.mem.eql(u8, function.name, "main")) {
+                if (module_payload_start) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zag64_module_payload_range_start:\n");
                 if (self.functionUsesSoftwareStack(function.name)) {
                     try self.emitSoftwareStackHelper(function);
                 } else {
                     try self.emitFunction(function);
                     try self.emitFunctionStaticFrame(function);
                 }
+                if (module_payload_end_after_function) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zag64_module_payload_range_end:\n");
             }
         }
 
@@ -226,6 +253,7 @@ const Emitter = struct {
         if (self.usesHeapRuntime()) try self.emitHeapRoutines();
         try self.emitVarSlots();
         try self.emitRoDataConstants();
+        if (self.uses_module_load_runtime and self.modulePayloadHasRodata()) try w.writeAll("zag64_module_payload_range_end:\n");
     }
 
     fn programUsesSoftwareStack(self: *Emitter) bool {
@@ -233,6 +261,204 @@ const Emitter = struct {
             if (self.functionUsesSoftwareStack(function.name)) return true;
         }
         return false;
+    }
+
+    fn programUsesModuleLoader(self: *Emitter) bool {
+        for (self.program.functions) |function| {
+            if (stmtsContainModuleLoad(function.body)) return true;
+        }
+        return false;
+    }
+
+    fn modulePayloadHasRodata(self: *Emitter) bool {
+        return self.program.string_constants.len != 0 or self.program.array_constants.len != 0;
+    }
+
+    fn modulePayloadStartFunctionName(self: *Emitter) !?[]const u8 {
+        var reachable = try self.collectReachableModuleFunctions();
+        defer reachable.deinit();
+        const main = self.program.findFunction("main") orelse return error.MissingMain;
+        if (reachable.contains(main.name)) return main.name;
+        for (self.program.functions) |function| {
+            if (!std.mem.eql(u8, function.name, "main") and reachable.contains(function.name)) return function.name;
+        }
+        return null;
+    }
+
+    fn modulePayloadEndFunctionName(self: *Emitter) !?[]const u8 {
+        var reachable = try self.collectReachableModuleFunctions();
+        defer reachable.deinit();
+        var last: ?[]const u8 = null;
+        const main = self.program.findFunction("main") orelse return error.MissingMain;
+        if (reachable.contains(main.name)) last = main.name;
+        for (self.program.functions) |function| {
+            if (!std.mem.eql(u8, function.name, "main") and reachable.contains(function.name)) last = function.name;
+        }
+        return last;
+    }
+
+    fn collectReachableModuleFunctions(self: *Emitter) !std.StringHashMap(void) {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        var reachable = std.StringHashMap(void).init(self.allocator);
+        errdefer reachable.deinit();
+        var queue: std.ArrayList([]const u8) = .empty;
+        defer queue.deinit(self.allocator);
+
+        for (module.exports) |export_decl| {
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+            if (!reachable.contains(function.name)) {
+                try reachable.put(function.name, {});
+                try queue.append(self.allocator, function.name);
+            }
+        }
+
+        var index: usize = 0;
+        while (index < queue.items.len) : (index += 1) {
+            const function = self.program.findFunction(queue.items[index]) orelse continue;
+            try self.collectReachableCallsFromStmts(function.body, &reachable, &queue);
+        }
+        return reachable;
+    }
+
+    fn collectReachableCallsFromStmts(self: *Emitter, statements: []const ast.Stmt, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) anyerror!void {
+        for (statements) |stmt| switch (stmt) {
+            .var_decl => |decl| try self.collectReachableCallsFromExpr(decl.init, reachable, queue),
+            .assign => |assign| try self.collectReachableCallsFromExpr(assign.value, reachable, queue),
+            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try self.collectReachableCallsFromExpr(assign.value, reachable, queue),
+            .if_stmt => |if_stmt| {
+                try self.collectReachableCallsFromExpr(if_stmt.condition, reachable, queue);
+                try self.collectReachableCallsFromStmts(if_stmt.then_body, reachable, queue);
+                try self.collectReachableCallsFromStmts(if_stmt.else_body, reachable, queue);
+            },
+            .while_stmt => |while_stmt| {
+                try self.collectReachableCallsFromExpr(while_stmt.condition, reachable, queue);
+                try self.collectReachableCallsFromStmts(while_stmt.body, reachable, queue);
+            },
+            .for_stmt => |for_stmt| try self.collectReachableCallsFromStmts(for_stmt.body, reachable, queue),
+            .switch_stmt => |switch_stmt| {
+                try self.collectReachableCallsFromExpr(switch_stmt.operand, reachable, queue);
+                for (switch_stmt.prongs) |prong| try self.collectReachableCallsFromStmts(prong.body, reachable, queue);
+            },
+            .call => |call| try self.collectReachableCall(call, reachable, queue),
+            .discard, .return_expr => |expr| try self.collectReachableCallsFromExpr(expr, reachable, queue),
+            .break_expr => |break_expr| try self.collectReachableCallsFromExpr(break_expr.value, reachable, queue),
+            .field_assign => |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
+            .builtin, .test6502, .reu, .heap_free, .struct_var => {},
+            else => {},
+        };
+    }
+
+    fn collectReachableCallsFromExpr(self: *Emitter, expr: ast.Expr, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) anyerror!void {
+        switch (expr) {
+            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+                try self.collectReachableCallsFromExpr(binary.lhs.*, reachable, queue);
+                try self.collectReachableCallsFromExpr(binary.rhs.*, reachable, queue);
+            },
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.collectReachableCallsFromExpr(child.*, reachable, queue),
+            .as_cast => |cast| try self.collectReachableCallsFromExpr(cast.expr.*, reachable, queue),
+            .if_expr => |if_expr| {
+                try self.collectReachableCallsFromExpr(if_expr.condition.*, reachable, queue);
+                try self.collectReachableCallsFromExpr(if_expr.then_expr.*, reachable, queue);
+                try self.collectReachableCallsFromExpr(if_expr.else_expr.*, reachable, queue);
+            },
+            .switch_expr => |switch_expr| {
+                try self.collectReachableCallsFromExpr(switch_expr.operand.*, reachable, queue);
+                for (switch_expr.prongs) |prong| try self.collectReachableCallsFromExpr(prong.value, reachable, queue);
+            },
+            .block_expr => |block_expr| try self.collectReachableCallsFromStmts(block_expr.body, reachable, queue),
+            .call => |call| try self.collectReachableCall(call, reachable, queue),
+            .array_literal => |literal| for (literal.values) |value| try self.collectReachableCallsFromExpr(value, reachable, queue),
+            .struct_literal => |literal| for (literal.fields) |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
+            .array_index => |index| try self.collectReachableCallsFromExpr(index.index.*, reachable, queue),
+            .array_field_index => |index| try self.collectReachableCallsFromExpr(index.index.*, reachable, queue),
+            .reu_compare => |transfer| {
+                try self.collectReachableCallsFromExpr(transfer.c64_addr.*, reachable, queue);
+                try self.collectReachableCallsFromExpr(transfer.len.*, reachable, queue);
+            },
+            .reu_heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
+            .reu_view => |view| try self.collectReachableCallsFromExpr(view.far.*, reachable, queue),
+            .far_view_materialize_range => |range| try self.collectReachableCallsFromExpr(range.start.*, reachable, queue),
+            .heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
+            else => {},
+        }
+    }
+
+    fn collectReachableCall(self: *Emitter, call: ast.CallExpr, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) !void {
+        const target = self.functionForCall(call) catch return;
+        if (reachable.contains(target.name)) return;
+        try reachable.put(target.name, {});
+        try queue.append(self.allocator, target.name);
+    }
+
+    fn stmtsContainModuleLoad(statements: []const ast.Stmt) bool {
+        for (statements) |stmt| {
+            if (stmtContainsModuleLoad(stmt)) return true;
+        }
+        return false;
+    }
+
+    fn stmtContainsModuleLoad(stmt: ast.Stmt) bool {
+        return switch (stmt) {
+            .var_decl => |decl| exprContainsModuleLoad(decl.init),
+            .assign => |assign| exprContainsModuleLoad(assign.value),
+            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| exprContainsModuleLoad(assign.value),
+            .deref_assign => |assign| exprContainsModuleLoad(assign.target) or exprContainsModuleLoad(assign.value),
+            .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| exprContainsModuleLoad(assign.index) or exprContainsModuleLoad(assign.value),
+            .array_field_assign => |assign| exprContainsModuleLoad(assign.index) or exprContainsModuleLoad(assign.value),
+            .while_stmt => |while_stmt| exprContainsModuleLoad(while_stmt.condition) or stmtsContainModuleLoad(while_stmt.body),
+            .for_stmt => |for_stmt| stmtsContainModuleLoad(for_stmt.body),
+            .switch_stmt => |switch_stmt| blk: {
+                if (exprContainsModuleLoad(switch_stmt.operand)) break :blk true;
+                for (switch_stmt.prongs) |prong| if (stmtsContainModuleLoad(prong.body)) break :blk true;
+                break :blk false;
+            },
+            .if_stmt => |if_stmt| exprContainsModuleLoad(if_stmt.condition) or stmtsContainModuleLoad(if_stmt.then_body) or stmtsContainModuleLoad(if_stmt.else_body),
+            .discard, .return_expr => |expr| exprContainsModuleLoad(expr),
+            .break_expr => |break_expr| exprContainsModuleLoad(break_expr.value),
+            .field_assign => |field| exprContainsModuleLoad(field.value),
+            .heap_free => |free| exprContainsModuleLoad(free.ptr.*),
+            .struct_var => |struct_var| blk: {
+                for (struct_var.fields) |field| if (exprContainsModuleLoad(field.value)) break :blk true;
+                break :blk false;
+            },
+            .call, .builtin, .test6502, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt => false,
+        };
+    }
+
+    fn exprContainsModuleLoad(expr: ast.Expr) bool {
+        return switch (expr) {
+            .module_load => true,
+            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsModuleLoad(binary.lhs.*) or exprContainsModuleLoad(binary.rhs.*),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| exprContainsModuleLoad(child.*),
+            .as_cast => |cast| exprContainsModuleLoad(cast.expr.*),
+            .if_expr => |if_expr| exprContainsModuleLoad(if_expr.condition.*) or exprContainsModuleLoad(if_expr.then_expr.*) or exprContainsModuleLoad(if_expr.else_expr.*),
+            .switch_expr => |switch_expr| blk: {
+                if (exprContainsModuleLoad(switch_expr.operand.*)) break :blk true;
+                for (switch_expr.prongs) |prong| if (exprContainsModuleLoad(prong.value)) break :blk true;
+                break :blk false;
+            },
+            .block_expr => |block_expr| stmtsContainModuleLoad(block_expr.body),
+            .call => |call| blk: {
+                for (call.args) |arg| if (exprContainsModuleLoad(arg)) break :blk true;
+                break :blk false;
+            },
+            .array_literal => |literal| blk: {
+                for (literal.values) |value| if (exprContainsModuleLoad(value)) break :blk true;
+                break :blk false;
+            },
+            .struct_literal => |literal| blk: {
+                for (literal.fields) |field| if (exprContainsModuleLoad(field.value)) break :blk true;
+                break :blk false;
+            },
+            .array_index => |index| exprContainsModuleLoad(index.index.*),
+            .array_field_index => |index| exprContainsModuleLoad(index.index.*),
+            .reu_compare => |transfer| exprContainsModuleLoad(transfer.c64_addr.*) or exprContainsModuleLoad(transfer.len.*),
+            .reu_heap_alloc => |alloc| exprContainsModuleLoad(alloc.len.*),
+            .reu_view => |view| exprContainsModuleLoad(view.far.*),
+            .far_view_materialize_range => |range| exprContainsModuleLoad(range.start.*),
+            .heap_alloc => |alloc| exprContainsModuleLoad(alloc.len.*),
+            else => false,
+        };
     }
 
     fn functionUsesSoftwareStack(self: *Emitter, function_name: []const u8) bool {
@@ -618,7 +844,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
             .address_of => return error.UnsupportedStackFrameType,
         }
@@ -973,6 +1199,12 @@ const Emitter = struct {
         if (self.program.zag64_module == null) return;
         const id = self.module_relocation_id;
         self.module_relocation_id += 1;
+        try self.module_relocations.append(self.allocator, .{
+            .id = id,
+            .kind = kind,
+            .target = try self.allocator.dupe(u8, target),
+            .addend = addend,
+        });
         try self.out.writer.print(
             "zag64_module_reloc_{d}:\n; zag64_relocation kind={s} anchor=zag64_module_reloc_{d} target={s} addend={d}\n",
             .{ id, @tagName(kind), id, target, addend },
@@ -1654,6 +1886,18 @@ const Emitter = struct {
         try self.out.writer.writeAll("    jsr zag64_reu_present\n");
     }
 
+    fn emitModuleLoad(self: *Emitter, load: ast.ModuleLoad) !void {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
+        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
+        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+        self.uses_module_load_runtime = true;
+        self.uses_reu_present = true;
+        self.uses_reu_copy_c64_to_reu = true;
+        self.uses_reu_copy_reu_to_c64 = true;
+        try self.out.writer.writeAll("    jsr zag64_module_load_current\n");
+    }
+
     fn emitReuCompare(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
         self.uses_reu_compare = true;
         try self.emitReuTransferSetup(function_name, transfer);
@@ -2170,6 +2414,7 @@ const Emitter = struct {
             .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .far_view_materialize => null,
             .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
+            .module_load => null,
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -3890,6 +4135,7 @@ const Emitter = struct {
                 .start = try self.cloneExprPtr(range.start.*),
                 .count = range.count,
             } },
+            .module_load => |load| .{ .module_load = load },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -4010,6 +4256,7 @@ const Emitter = struct {
             .reu_view => return error.UnsupportedPointerType,
             .far_view_materialize => return error.UnsupportedOptional,
             .far_view_materialize_range => return error.UnsupportedOptional,
+            .module_load => |load| try self.emitModuleLoad(load),
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -5083,6 +5330,10 @@ const Emitter = struct {
             .reu_view => return error.UnsupportedPointerType,
             .far_view_materialize => return error.UnsupportedOptional,
             .far_view_materialize_range => return error.UnsupportedOptional,
+            .module_load => |load| {
+                try self.emitModuleLoad(load);
+                try w.writeAll("    ldx #0\n");
+            },
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -5645,7 +5896,7 @@ const Emitter = struct {
                 if (try self.nearViewCall(function_name, call, "get")) |_| break :blk false;
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load => false,
             .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
@@ -5859,7 +6110,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
-            .reu_present, .reu_compare => .bool,
+            .reu_present, .reu_compare, .module_load => .bool,
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
             .far_view_materialize => |mat| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterialize(function_name, mat) } } },
@@ -6708,8 +6959,100 @@ const Emitter = struct {
                 \\
             );
         }
+        if (self.uses_module_load_runtime) try self.emitModuleLoaderRoutine();
         if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
         try sections.emitEnd(w, .runtime, .code);
+    }
+
+    fn emitModuleLoaderRoutine(self: *Emitter) !void {
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const jump_table_len: u16 = @intCast(module.exports.len * 3);
+        const cache_body_addr = loader.reu_cache.addr + jump_table_len;
+        const w = &self.out.writer;
+        try w.writeAll(
+            \\zag64_module_load_current:
+            \\    jsr zag64_reu_present
+            \\    cmp #0
+            \\    bne zag64_module_load_current_present
+            \\    lda #0
+            \\    rts
+            \\zag64_module_load_current_present:
+            \\
+        );
+        try self.emitModuleLoaderCopySetup("zag64_module_payload_jump_table", loader.reu_cache.addr, "zag64_module_payload_jump_table_end-zag64_module_payload_jump_table");
+        try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        try self.emitModuleLoaderCopySetup("zag64_module_payload_range_start", cache_body_addr, "zag64_module_payload_range_end-zag64_module_payload_range_start");
+        try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
+        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
+        try w.writeAll("    lda #1\n    rts\n");
+    }
+
+    fn emitModuleLoaderCopySetup(self: *Emitter, c64_label: []const u8, reu_addr: u32, len_expr: []const u8) !void {
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda #<{s}
+            \\    sta zag64_reu_c64_addr
+            \\    lda #>{s}
+            \\    sta zag64_reu_c64_addr+1
+            \\
+        , .{ c64_label, c64_label });
+        try self.emitReuAddrImmediate(reu_addr);
+        try w.print(
+            \\    lda #<({s})
+            \\    sta zag64_reu_len
+            \\    lda #>({s})
+            \\    sta zag64_reu_len+1
+            \\
+        , .{ len_expr, len_expr });
+    }
+
+    fn emitModuleLoaderFetchSetup(self: *Emitter, load_window: u16, reu_addr: u32, jump_table_len: u16) !void {
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_c64_addr
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_c64_addr+1
+            \\
+        , .{ @as(u8, @truncate(load_window)), @as(u8, @truncate(load_window >> 8)) });
+        try self.emitReuAddrImmediate(reu_addr);
+        try w.print(
+            \\    lda #<({d}+(zag64_module_payload_range_end-zag64_module_payload_range_start))
+            \\    sta zag64_reu_len
+            \\    lda #>({d}+(zag64_module_payload_range_end-zag64_module_payload_range_start))
+            \\    sta zag64_reu_len+1
+            \\
+        , .{ jump_table_len, jump_table_len });
+    }
+
+    fn emitModuleLoaderRelocationPatch(self: *Emitter, load_window: u16, jump_table_len: u16, relocation: EmittedModuleRelocation) !void {
+        const w = &self.out.writer;
+        const operand_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+(zag64_module_reloc_{d}+1-zag64_module_payload_range_start)", .{ load_window, jump_table_len, relocation.id });
+        defer self.allocator.free(operand_expr);
+        const target_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+({s}-zag64_module_payload_range_start)+{d}", .{ load_window, jump_table_len, relocation.target, relocation.addend });
+        defer self.allocator.free(target_expr);
+        switch (relocation.kind) {
+            .abs16 => try w.print(
+                \\    lda #<({s})
+                \\    sta {s}
+                \\    lda #>({s})
+                \\    sta {s}+1
+                \\
+            , .{ target_expr, operand_expr, target_expr, operand_expr }),
+            .lo8 => try w.print(
+                \\    lda #<({s})
+                \\    sta {s}
+                \\
+            , .{ target_expr, operand_expr }),
+            .hi8 => try w.print(
+                \\    lda #>({s})
+                \\    sta {s}
+                \\
+            , .{ target_expr, operand_expr }),
+        }
     }
 
     fn emitReuHeapRoutines(self: *Emitter) !void {

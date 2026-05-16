@@ -73,6 +73,7 @@ DEMOS=(
   "examples/small/43_module_rodata_relocs.zag64"
   "examples/small/44_module_loader_window.zag64"
   "examples/small/45_module_relocation_sim.zag64"
+  "examples/small/46_module_runtime_load_window.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -328,13 +329,25 @@ grep -Fq '"target": "zag64_arr_reloc_table"' "$module_sim_json" || { echo "modul
 grep -Fq '"before": [' "$module_sim_json" || { echo "module relocation simulator missing before bytes" >&2; exit 1; }
 grep -Fq '"after": [' "$module_sim_json" || { echo "module relocation simulator missing after bytes" >&2; exit 1; }
 
+module_runtime_json="build/small/46_module_runtime_load_window.prg.z64mod.relocsim.json"
+if [[ ! -f "$module_runtime_json" ]]; then
+  echo "missing module runtime loader relocation simulator sidecar: $module_runtime_json" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_runtime"' "$module_runtime_json" || { echo "module runtime loader simulator missing module id" >&2; exit 1; }
+grep -Fq '"load_window": { "addr": 49152, "size": 2048 }' "$module_runtime_json" || { echo "module runtime loader simulator missing load window" >&2; exit 1; }
+grep -Fq '"kind": "abs16"' "$module_runtime_json" || { echo "module runtime loader simulator missing abs16 relocation" >&2; exit 1; }
+grep -Fq '"kind": "hi8"' "$module_runtime_json" || { echo "module runtime loader simulator missing hi8 relocation" >&2; exit 1; }
+grep -Fq '"kind": "lo8"' "$module_runtime_json" || { echo "module runtime loader simulator missing lo8 relocation" >&2; exit 1; }
+grep -Fq '"after": [6, 192]' "$module_runtime_json" || { echo "module runtime loader simulator missing relocated abs16 bytes for window" >&2; exit 1; }
+
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
     echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

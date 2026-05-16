@@ -451,10 +451,10 @@ Implementation slices:
 4. Done: refine relocation records for split label-address immediates targeting module rodata, with distinct `lo8`/`hi8` records and diagnostics for unsupported address targets.
 5. Done: add loader-window and REU-cache metadata validation, plus JSON/binary sidecar loader requirement records, before runtime loading.
 6. Done: add a non-executing relocation-application simulator that copies selected payload bytes into a configured window image and applies records off-target, emitting `.z64mod.relocsim.json`.
-7. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by loader-window design.
-8. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
-9. Add dependency table and registry refcounts.
-10. Add explicit `z64.module.load` / `unload` / `isLoaded`.
+7. Done: add first runtime `z64.module.load("id")` for the current module, copying a jump-table-first payload through the configured REU cache into one C64 load window and applying `abs16`/`lo8`/`hi8` relocation patches.
+8. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by runtime load-window tests.
+9. Add a minimal loaded-module registry record with id, state, REU cache address, RAM window, refcount, dependency list, and jump-table base.
+10. Add explicit `z64.module.unload` / `isLoaded`.
 11. Lower calls to loaded module exports through generated stubs.
 12. Add KERNAL SEQ loading into staging buffers and proxy into REU.
 13. Add preload/on-demand metadata policies.

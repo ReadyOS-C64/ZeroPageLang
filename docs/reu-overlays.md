@@ -50,7 +50,9 @@ REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, type
 
 The first dynamic-module artifacts are still loader-free: `zag64_module` writes a JSON sidecar with exports, stable export ordinals, dependencies, sections, and metadata-only relocation records, plus a binary `.z64mod` sidecar with a deterministic header, export/dependency/section/relocation tables, checksum, and jump-table-first payload. Relocation discovery uses explicit compiler-emitted anchors for supported module-local absolute operands and split rodata address immediates; it is not C64 OS-style byte scanning. `zag64_options.modules` can now declare a future page-aligned C64 load window plus a page-aligned REU module cache, and sidecars record those loader requirements when module metadata is present.
 
-When loader metadata is present, `zag64c compile` also writes `out.prg.z64mod.relocsim.json`. That report applies `abs16`, `lo8`, and `hi8` relocation records to an in-memory copy of the jump-table-first payload at the configured load window and records before/after operand bytes plus a checksum. It is an off-target proof only. Zag64 still does not allocate or populate the REU module cache, load code from disk, copy executable module bytes between REU and the C64 RAM window, bank ROM out, patch relocation on the C64, or call dynamic exports.
+When loader metadata is present, `zag64c compile` also writes `out.prg.z64mod.relocsim.json`. That report applies `abs16`, `lo8`, and `hi8` relocation records to an in-memory copy of the jump-table-first payload at the configured load window and records before/after operand bytes plus a checksum.
+
+`z64.module.load("id")` is the first runtime use of the module REU cache. It stages the current module payload into the configured REU cache, copies it back into the configured C64 load window, and applies the same relocation math as the simulator. It is still intentionally small: no disk or UCI loading, no dependency resolution, no registry lifetime, no unload, no banking, and no dynamic export calls.
 
 Performance model:
 

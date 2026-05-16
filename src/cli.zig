@@ -312,7 +312,7 @@ fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.S
         },
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
         .call => |call| try validateZag64ModuleCall(program, call, visited),
-        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .heap_alloc => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -540,6 +540,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .reu_view => |view| try validateStaticToStackBridgeExpr(program, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try validateStaticToStackBridgeExpr(program, range.start.*),
+        .module_load => {},
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
         .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
@@ -666,7 +667,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -1111,6 +1112,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: zag64 module payload too large; selected module payload must fit the configured load window and REU cache\n",
             .{path},
         ),
+        error.UnknownZag64Module => try stderr.print(
+            "{s}: error: unknown z64.module id; z64.module.load currently supports only the current main-source zag64_module id\n",
+            .{path},
+        ),
+        error.MissingZag64ModuleLoader => try stderr.print(
+            "{s}: error: missing zag64_options module loader metadata; z64.module.load requires .modules.load_window and .modules.reu_cache\n",
+            .{path},
+        ),
+        error.UnsupportedZag64ModuleDependencyLoad => try stderr.print(
+            "{s}: error: unsupported z64.module.load dependency graph; first runtime loading supports only the current module with an empty .deps set\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1544,6 +1557,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/43_module_rodata_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "target=zag64_arr_reloc_table", "ldx #>zag64_arr_reloc_table+1", "lda #<zag64_arr_reloc_table+1", "sta $d020" } },
         .{ .path = "examples/small/44_module_loader_window.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/45_module_relocation_sim.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_section_begin owner=function:bump kind=code", "; zag64_relocation kind=abs16", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "sta $d020" } },
+        .{ .path = "examples/small/46_module_runtime_load_window.zag64", .expected = &.{ "jsr zag64_module_load_current", "zag64_module_payload_range_start", "zag64_module_load_current:", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "zag64_module_payload_jump_table", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -2727,6 +2727,9 @@ const Parser = struct {
         if (self.isZ64HeapExpr()) {
             return try self.parseZ64HeapExpr();
         }
+        if (self.isZ64ModuleExpr()) {
+            return try self.parseZ64ModuleExpr();
+        }
         if (self.peek(.at)) {
             return try self.parseBuiltinExpr();
         }
@@ -3640,6 +3643,15 @@ const Parser = struct {
             self.peekAhead(3, .l_paren);
     }
 
+    fn isZ64ModuleExpr(self: *Parser) bool {
+        return self.peekAheadText(0, "z64") and
+            self.peekAhead(1, .period) and
+            self.peekAheadText(2, "module") and
+            self.peekAhead(3, .period) and
+            self.peekAheadText(4, "load") and
+            self.peekAhead(5, .l_paren);
+    }
+
     fn isFarViewMaterializeExpr(self: *Parser) bool {
         return self.peek(.identifier) and
             self.peekNext(.period) and
@@ -3738,6 +3750,20 @@ const Parser = struct {
         const len_node = try self.allocator.create(ast.Expr);
         len_node.* = len;
         return .{ .heap_alloc = .{ .name = heap_name, .len = len_node } };
+    }
+
+    fn parseZ64ModuleExpr(self: *Parser) ParseError!ast.Expr {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (!std.mem.eql(u8, member, "load")) return error.UnsupportedZag64Module;
+        try self.expect(.l_paren);
+        if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+        const id = try self.parseString();
+        try self.expect(.r_paren);
+        return .{ .module_load = .{ .id = id } };
     }
 
     fn parseHeapNameLiteral(self: *Parser) ParseError![]const u8 {

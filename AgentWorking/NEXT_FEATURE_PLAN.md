@@ -1,37 +1,38 @@
-# Next Feature Plan: First Runtime Module Loader Window
+# Next Feature Plan: Minimal Module Registry State
 
 ## Recommendation
 
-The module lane now has metadata and binary sidecars, stable export ordinals, `abs16`/`lo8`/`hi8` relocation records, loader-window/REU-cache validation, and a non-executing relocation simulator that proves patch math against an in-memory window image. The next slice should begin the runtime loader carefully: copy a module payload from REU to one fixed C64 RAM window and apply the already-proven relocation records.
+The runtime loader now has its first executable proof: `z64.module.load("id")` stages the current module payload through REU, copies it into one configured C64 load window, and applies `abs16`, `lo8`, and `hi8` relocations using the same math as `.z64mod.relocsim.json`.
 
-Keep this first runtime slice narrow. Do not add KERNAL disk loading, UCI direct loading, dependency resolution, unload, multiple modules, registry lookup by name, dynamic calls from normal source, or banking beyond a documented fixed-window assumption.
+The next slice should add tiny registry state around that loaded window before adding disk loading or dynamic export calls. Keep it one-module and current-module-only, but make load state observable and prepare the ABI shape for refcounts/unload.
 
 ## Proposed Surface
-
-Start with an internal runtime helper and compiler-known test/demo hook rather than a full public module API:
 
 ```zig
 const z64 = @import("z64");
 
-// Future public shape, not necessarily the first implementation surface.
-z64.module.load("enemy_reloc_sim") bool
+if (z64.module.load("enemy_runtime")) {
+    if (z64.module.isLoaded("enemy_runtime")) {
+        // window is populated
+    }
+}
 ```
 
-For the first executable proof, the compiler can embed or stage the generated `.z64mod` payload through a controlled test path, copy it into the configured `.modules.load_window`, apply relocation records, and expose a visible success result. Real disk-to-REU loading can come after the memory copy and relocation path is proven.
+`unload` can either remain metadata/planning-only for this slice or clear the one loaded flag without reclaiming anything. Do not add dynamic export calls yet.
 
 ## Tests To Add
 
-- Unit tests that the runtime loader helper uses the same target calculation as `.z64mod.relocsim.json`.
-- Backend tests for copying the jump-table-first payload to the configured load window and applying `abs16`, `lo8`, and `hi8` patches.
-- Host-emulated tests that inspect the load window bytes after simulated load and compare them to the relocation-sim report.
-- Compile-fail fixtures for missing loader metadata, payload too large, unsupported relocation kinds, and attempts to load unknown module ids.
-- E2E and VICE demo coverage with a visible proof and sidecar/script assertions that simulator output still matches the loaded window bytes.
-- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, and `vice-test` remain the gate.
+- Unit/backend tests for runtime-owned registry data, on-demand helper emission, and no output change for programs that do not use `z64.module`.
+- Host-emulated tests that `load` sets `isLoaded`, repeated `load` is idempotent for the one current module, and missing REU keeps the flag clear if that path can be modeled.
+- Compile-fail fixtures for unknown/nonliteral ids, dependency-bearing modules, `isLoaded` without module metadata, and registry APIs inside `.stack` functions.
+- E2E and VICE demo coverage with visible `LOAD/LOADED OK` proof and a memory assertion that the window still contains the loaded jump table.
+- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, `vice-test`, and `git diff --check` remain the gate.
 
 ## Boundaries
 
-- No KERNAL or UCI disk streaming yet.
-- No dependency resolver or module registry lifetime model yet.
-- No generated dynamic export calls from source yet.
-- No multiple load windows or module eviction.
-- No mutable module-state persistence.
+- No KERNAL or UCI disk streaming.
+- No dependency resolver.
+- No multiple module records or eviction.
+- No generated dynamic export calls.
+- No banking or ROM-under-RAM execution.
+- No persistent mutable module state.

@@ -456,3 +456,9 @@ Export ordinals are now generated from `zag64_module.exports` declaration order.
 Keep loader records as contracts until relocation application is proven. JSON sidecars expose readable load-window/cache requirements; binary `.z64mod` files set a loader flag and append a fixed loader record before the payload. The next useful proof is an off-target relocation-application simulator that can patch a window image from sidecar records before any KERNAL disk IO, REU cache population, banking, registry, or dynamic calls land.
 
 Relocation patching should be proven off-target before loader code exists. The non-executing simulator now builds the same jump-table-first payload image as the binary writer, applies `abs16`, `lo8`, and `hi8` records against the configured load-window base, and reports target math plus before/after operand bytes in `.z64mod.relocsim.json`. Keep this as the debug oracle when the runtime loader starts copying bytes into RAM; if simulator and loader disagree, the loader is suspect first.
+
+## Runtime Loader Must Stay Matched To The Simulator
+
+The first `z64.module.load("id")` implementation should use the relocation simulator as its contract, not as adjacent documentation. The runtime helper now stages the current module's jump-table-first payload through the configured REU cache, copies it into one C64 load window, and applies `abs16`, `lo8`, and `hi8` patches with the same target formula as `.z64mod.relocsim.json`.
+
+Keep this loader intentionally single-module and current-module-only until registry state exists. It returns `false` for missing REU and `true` after copy/patch, but it does not resolve dependencies, unload, expose `isLoaded`, dispatch dynamic export calls, stream from disk, use UCI, or bank ROM out. Host tests should compare loaded window bytes against simulator-predicted patches before trusting broader VICE smoke results.

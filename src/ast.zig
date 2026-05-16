@@ -689,6 +689,7 @@ pub const Expr = union(enum) {
     reu_view: ReuView,
     far_view_materialize: FarViewMaterialize,
     far_view_materialize_range: FarViewMaterializeRange,
+    module_load: ModuleLoad,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -847,6 +848,10 @@ pub const FarViewMaterializeRange = struct {
     heap_name: []const u8,
     start: *Expr,
     count: u16,
+};
+
+pub const ModuleLoad = struct {
+    id: []const u8,
 };
 
 pub const ReuFarCopy = struct {
@@ -1062,6 +1067,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, range.start.*);
             allocator.destroy(range.start);
         },
+        .module_load => {},
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);
