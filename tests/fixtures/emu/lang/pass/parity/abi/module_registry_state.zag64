@@ -49,6 +49,6 @@ export fn main() void {
     test6502.expectMemU8(8, 0xc08b, 0x06);
     test6502.expectMemU8(9, 0xc08c, 0xc0);
     test6502.expectMemU8(10, 0xc0b6, 0xc1);
-    test6502.expectMemU8(11, 0xc0b8, 0xde);
+    test6502.expectMemU8(11, 0xc0b8, 0xf2);
     test6502.pass();
 }

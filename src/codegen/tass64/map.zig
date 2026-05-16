@@ -423,6 +423,7 @@ pub fn emitModuleRelocationSimulationJson(
     const selected_payload = try selectedPayloadSlice(prg_bytes, load_address, payload_range);
     var payload_image = try buildModulePayloadImage(allocator, program, module, &label_map, selected_payload);
     defer payload_image.deinit(allocator);
+    try applySimulatedJumpTableRelocations(&payload_image, program, module, &label_map, payload_range, loader.load_window.addr, jump_table_bytes);
 
     var applied: std.ArrayList(AppliedRelocation) = .empty;
     defer applied.deinit(allocator);
@@ -464,6 +465,30 @@ pub fn emitModuleRelocationSimulationJson(
     if (applied.items.len != 0) try w.writeAll("\n  ");
     try w.writeAll("]\n}\n");
     return try out.toOwnedSlice();
+}
+
+fn applySimulatedJumpTableRelocations(
+    payload_image: *std.ArrayList(u8),
+    program: ast.Program,
+    module: ast.Zag64Module,
+    label_map: *const LabelMap,
+    payload_range: ?PayloadRange,
+    load_window_addr: u16,
+    jump_table_bytes: u32,
+) !void {
+    const range = payload_range orelse return error.InvalidZag64ModulePayloadRange;
+    for (module.exports, 0..) |export_decl, ordinal| {
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        const target_original = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        const target_relative = @as(i64, target_original) - @as(i64, range.start);
+        const target_runtime_i64 = @as(i64, load_window_addr) + @as(i64, jump_table_bytes) + target_relative;
+        if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+        const target_runtime: u16 = @intCast(target_runtime_i64);
+        const offset = ordinal * 3 + 1;
+        if (offset + 1 >= payload_image.items.len) return error.InvalidZag64ModulePayloadRange;
+        payload_image.items[offset] = @intCast(target_runtime & 0x00ff);
+        payload_image.items[offset + 1] = @intCast(target_runtime >> 8);
+    }
 }
 
 pub fn validateModuleLoaderRequirements(
@@ -720,6 +745,7 @@ fn collectReachableCallsFromExpr(
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try collectReachableCallsFromExpr(allocator, program, range.start.*, reachable, queue),
         .module_load, .module_is_loaded => {},
+        .module_call => |call| for (call.args) |arg| try collectReachableCallsFromExpr(allocator, program, arg, reachable, queue),
         .heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
         .if_expr => |if_expr| {
             try collectReachableCallsFromExpr(allocator, program, if_expr.condition.*, reachable, queue);

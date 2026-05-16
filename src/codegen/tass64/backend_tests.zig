@@ -1942,6 +1942,8 @@ test "emits runtime module load window helper on demand" {
         "jsr zag64_reu_present",
         "jsr zag64_reu_copy_c64_to_reu",
         "jsr zag64_reu_copy_reu_to_c64",
+        "sta $c001",
+        "sta $c002",
         "sta $c000+6+(zag64_module_reloc_0+1-zag64_module_payload_range_start)",
         "sta zag64_module_registry_loaded",
         "sta zag64_module_registry_refcount",
@@ -2140,4 +2142,93 @@ test "module load rejects missing metadata and dependency graphs" {
     );
     defer deps.deinit(std.testing.allocator);
     try std.testing.expectError(error.UnsupportedZag64ModuleDependencyLoad, emitProgram(std.testing.allocator, deps.program));
+}
+
+test "module dynamic call emits loaded guard and jump-table dispatch" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .wide = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick, .wide = wide },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\fn wide(v: u16) u16 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.load("enemy_runtime");
+        \\    const maybe = z64.module.call("enemy_runtime", "wide", .{0x1234});
+        \\    _ = maybe;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_current",
+        "lda zag64_module_registry_loaded",
+        "beq module_call_",
+        "sta zag64_stack_fp",
+        "sta (zag64_stack_fp),y",
+        "jsr zag64_module_registry_jump_table+3",
+        "sta zag64_stack_ret_lo",
+        "stx zag64_stack_ret_hi",
+        "sta main_maybe",
+        "lda zag64_stack_ret_lo",
+        "sta main_maybe+1",
+        "lda zag64_stack_ret_hi",
+        "sta main_maybe+2",
+        "module_call_",
+        "zag64_module_payload_jump_table:",
+    });
+}
+
+test "module dynamic call only emits registry state without loader payload seed" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void {
+        \\    const maybe = z64.module.call("enemy_runtime", "tick", .{5});
+        \\    _ = maybe;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "lda zag64_module_registry_loaded",
+        "jsr zag64_module_registry_jump_table+0",
+        "zag64_module_is_loaded_current:",
+        "zag64_module_registry_payload_size = 0",
+        "zag64_module_registry_loaded:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
 }

@@ -1,0 +1,7 @@
+// zag64-emu-error: unsupported zag64_module metadata
+const z64 = @import("z64");
+
+export fn main() void {
+    const maybe = z64.module.call(123, "tick", .{5});
+    _ = maybe;
+}

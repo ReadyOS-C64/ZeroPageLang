@@ -102,6 +102,12 @@ pub const ModuleExport = struct {
     function_name: []const u8,
 };
 
+pub const ModuleCall = struct {
+    id: []const u8,
+    export_name: []const u8,
+    args: []Expr = &.{},
+};
+
 pub const FramePolicy = enum {
     static,
     stack,
@@ -692,6 +698,7 @@ pub const Expr = union(enum) {
     far_view_materialize_range: FarViewMaterializeRange,
     module_load: ModuleLoad,
     module_is_loaded: ModuleLoad,
+    module_call: ModuleCall,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -1071,6 +1078,10 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             allocator.destroy(range.start);
         },
         .module_load, .module_is_loaded => {},
+        .module_call => |call| {
+            for (call.args) |arg| freeExpr(allocator, arg);
+            if (call.args.len != 0) allocator.free(call.args);
+        },
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);

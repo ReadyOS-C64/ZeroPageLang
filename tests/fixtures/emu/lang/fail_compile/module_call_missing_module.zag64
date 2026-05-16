@@ -1,0 +1,7 @@
+// zag64-emu-error: unknown z64.module id
+const z64 = @import("z64");
+
+export fn main() void {
+    const maybe = z64.module.call("enemy_runtime", "tick", .{5});
+    _ = maybe;
+}

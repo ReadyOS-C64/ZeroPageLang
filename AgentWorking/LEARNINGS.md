@@ -470,3 +470,7 @@ Make the loaded window observable before generating export-call stubs. The first
 ## Unload Clears Lifecycle State, Not Memory
 
 The first `z64.module.unload("id")` should be honest about what it owns. It clears the one loaded byte and reserved refcount byte so `isLoaded` becomes false and a later `load` takes the full copy/relocation path again, but it does not erase the load window, reclaim the REU cache, snapshot mutable state, or imply dependency ownership. Tests should prove reload repairs stale or corrupted window bytes so the registry flag, not leftover memory contents, remains the callability contract.
+
+## Dynamic Calls Must Use The Relocated Window
+
+The first `z64.module.call` path must not accidentally call the original statically linked export label. Runtime `load` now patches the copied jump-table operands in the load window, and dynamic call sites `JSR` through that window entry only after checking the registry loaded byte. Unloaded calls return `null`, so stale bytes left behind by `unload` remain non-callable. Keep host tests proving `$c000` jump-table operands point at relocated payload addresses, not original PRG labels.

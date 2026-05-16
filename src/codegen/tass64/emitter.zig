@@ -388,6 +388,7 @@ const Emitter = struct {
             .reu_heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
             .reu_view => |view| try self.collectReachableCallsFromExpr(view.far.*, reachable, queue),
             .far_view_materialize_range => |range| try self.collectReachableCallsFromExpr(range.start.*, reachable, queue),
+            .module_call => |call| for (call.args) |arg| try self.collectReachableCallsFromExpr(arg, reachable, queue),
             .heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
             else => {},
         }
@@ -467,6 +468,10 @@ const Emitter = struct {
             .reu_heap_alloc => |alloc| exprContainsModuleLoad(alloc.len.*),
             .reu_view => |view| exprContainsModuleLoad(view.far.*),
             .far_view_materialize_range => |range| exprContainsModuleLoad(range.start.*),
+            .module_call => |call| blk: {
+                for (call.args) |arg| if (exprContainsModuleLoad(arg)) break :blk true;
+                break :blk false;
+            },
             .heap_alloc => |alloc| exprContainsModuleLoad(alloc.len.*),
             else => false,
         };
@@ -540,6 +545,10 @@ const Emitter = struct {
             .reu_heap_alloc => |alloc| exprContainsModuleRegistry(alloc.len.*),
             .reu_view => |view| exprContainsModuleRegistry(view.far.*),
             .far_view_materialize_range => |range| exprContainsModuleRegistry(range.start.*),
+            .module_call => |call| blk: {
+                for (call.args) |arg| if (exprContainsModuleRegistry(arg)) break :blk true;
+                break :blk false;
+            },
             .heap_alloc => |alloc| exprContainsModuleRegistry(alloc.len.*),
             else => false,
         };
@@ -960,7 +969,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_is_loaded, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
             .address_of => return error.UnsupportedStackFrameType,
         }
@@ -2026,11 +2035,117 @@ const Emitter = struct {
         try self.out.writer.writeAll("    jsr zag64_module_unload_current\n");
     }
 
+    fn emitModuleCallToOptional(self: *Emitter, function_name: []const u8, call: ast.ModuleCall, dest_label: []const u8, optional: ast.OptionalType) !void {
+        const target = try self.validateModuleCall(call);
+        if (!optionalChildTypesEqual(optional.child, target.optional.child)) return error.UnsupportedZag64ModuleExport;
+
+        var layout = try frame_layout.planFunction(self.allocator, self.program, target.function, .stack);
+        defer layout.deinit(self.allocator);
+        if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+
+        self.uses_module_registry_runtime = true;
+        const id = self.nextLabel();
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda zag64_module_registry_loaded
+            \\    cmp #0
+            \\    beq module_call_{d}_unloaded
+            \\    lda zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\
+        , .{id});
+        try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
+
+        for (target.function.params, 0..) |param, index| {
+            const arg = call.args[index];
+            if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+            const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
+            if (isWideValueType(param.ty)) {
+                try self.emitExprToAXExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
+                    @as(u8, @truncate(slot.offset)),
+                    @as(u8, @truncate(slot.offset + 1)),
+                });
+            } else {
+                try self.emitExprToAExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+            }
+        }
+
+        try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.ordinal * 3});
+        self.uses_stack_bridge_return = true;
+        if (isWideValueType(target.function.return_type)) {
+            try w.writeAll("    sta zag64_stack_ret_lo\n    stx zag64_stack_ret_hi\n");
+            try self.emitSoftwareStackEpilogue();
+            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{ dest_label, dest_label, dest_label });
+        } else {
+            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitSoftwareStackEpilogue();
+            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n", .{ dest_label, dest_label });
+        }
+        try w.print(
+            \\    jmp module_call_{d}_done
+            \\module_call_{d}_unloaded:
+            \\    lda #0
+            \\
+        , .{ id, id });
+        for (0..optionalStorageBytes(optional)) |offset| try w.print("    sta {s}+{d}\n", .{ dest_label, offset });
+        try w.print("module_call_{d}_done:\n", .{id});
+    }
+
     fn validateModuleRegistryAccess(self: *Emitter, load: ast.ModuleLoad) !void {
         const module = self.program.zag64_module orelse return error.UnknownZag64Module;
         if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
         if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
         if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+    }
+
+    const ModuleCallTarget = struct {
+        function: ast.Function,
+        ordinal: usize,
+        optional: ast.OptionalType,
+    };
+
+    fn validateModuleCall(self: *Emitter, call: ast.ModuleCall) !ModuleCallTarget {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (!std.mem.eql(u8, module.id, call.id)) return error.UnknownZag64Module;
+        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
+        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+
+        for (module.exports, 0..) |export_decl, ordinal| {
+            if (!std.mem.eql(u8, export_decl.name, call.export_name)) continue;
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+            if (function.return_type == .void) return error.UnsupportedZag64ModuleExport;
+            try self.validateModuleDynamicCallType(function.return_type);
+            for (function.params) |param| try self.validateModuleDynamicCallType(param.ty);
+            if (function.params.len != call.args.len) return error.ArgumentCountMismatch;
+            var optional: ast.OptionalType = undefined;
+            optional.child = switch (function.return_type) {
+                .bool => .{ .scalar = .bool },
+                .u8 => .{ .scalar = .u8 },
+                .i8 => .{ .scalar = .i8 },
+                .u16 => .{ .scalar = .u16 },
+                .i16 => .{ .scalar = .i16 },
+                .usize => .{ .scalar = .usize },
+                .custom => |name| .{ .custom = name },
+                else => return error.UnsupportedZag64ModuleExport,
+            };
+            return .{ .function = function, .ordinal = ordinal, .optional = optional };
+        }
+        return error.UnknownZag64ModuleExport;
+    }
+
+    fn validateModuleDynamicCallType(self: *Emitter, ty: ast.Type) !void {
+        return switch (ty) {
+            .bool, .u8, .i8, .u16, .i16, .usize => {},
+            .custom => |name| {
+                if (self.program.findEnum(name) == null) return error.UnsupportedZag64ModuleExport;
+            },
+            else => error.UnsupportedZag64ModuleExport,
+        };
     }
 
     fn emitReuCompare(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
@@ -2550,6 +2665,10 @@ const Emitter = struct {
             .far_view_materialize => null,
             .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
             .module_load, .module_is_loaded => null,
+            .module_call => |call| blk: {
+                for (call.args) |arg| if (try self.findBindingInExpr(function_name, arg, name)) |binding| break :blk binding;
+                break :blk null;
+            },
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -4272,6 +4391,15 @@ const Emitter = struct {
             } },
             .module_load => |load| .{ .module_load = load },
             .module_is_loaded => |load| .{ .module_is_loaded = load },
+            .module_call => |call| blk: {
+                var args: std.ArrayList(ast.Expr) = .empty;
+                errdefer {
+                    for (args.items) |arg| ast.freeExpr(self.allocator, arg);
+                    args.deinit(self.allocator);
+                }
+                for (call.args) |arg| try args.append(self.allocator, try self.cloneExpr(arg));
+                break :blk .{ .module_call = .{ .id = call.id, .export_name = call.export_name, .args = try args.toOwnedSlice(self.allocator) } };
+            },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -4394,6 +4522,7 @@ const Emitter = struct {
             .far_view_materialize_range => return error.UnsupportedOptional,
             .module_load => |load| try self.emitModuleLoad(load),
             .module_is_loaded => |load| try self.emitModuleIsLoaded(load),
+            .module_call => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -4963,6 +5092,10 @@ const Emitter = struct {
                 try self.emitFarViewMaterializeRangeToOptional(function_name, range, dest_label);
                 return;
             },
+            .module_call => |module_call| {
+                try self.emitModuleCallToOptional(function_name, module_call, dest_label, optional);
+                return;
+            },
             else => {},
         }
         if (optional.child == .pointer) {
@@ -5023,6 +5156,11 @@ const Emitter = struct {
                 const label = try self.optionalSlotLabel(callee.name, "return");
                 defer self.allocator.free(label);
                 try self.emitOptionalPresentFromLabelToA(label, optional);
+                return;
+            },
+            .module_call => {
+                try self.emitOptionalExprToTemp(function_name, expr, optional);
+                try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional);
                 return;
             },
             else => {},
@@ -5475,6 +5613,7 @@ const Emitter = struct {
                 try self.emitModuleIsLoaded(load);
                 try w.writeAll("    ldx #0\n");
             },
+            .module_call => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -6038,6 +6177,7 @@ const Emitter = struct {
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_is_loaded => false,
+            .module_call => true,
             .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
@@ -6252,6 +6392,7 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare, .module_load, .module_is_loaded => .bool,
+            .module_call => |call| .{ .optional = (try self.validateModuleCall(call)).optional },
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
             .far_view_materialize => |mat| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterialize(function_name, mat) } } },
@@ -7134,6 +7275,7 @@ const Emitter = struct {
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         try w.writeAll(
             \\    lda #1
@@ -7142,6 +7284,28 @@ const Emitter = struct {
             \\    rts
             \\
         );
+    }
+
+    fn emitModuleLoaderJumpTablePatches(self: *Emitter, load_window_addr: u16, jump_table_len: u16) !void {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const w = &self.out.writer;
+        for (module.exports, 0..) |export_decl, ordinal| {
+            const operand_addr = @as(u16, @intCast(load_window_addr + @as(u16, @intCast(ordinal * 3)) + 1));
+            try w.print(
+                \\    lda #<(zag64_module_registry_jump_table+{d}+{s}-zag64_module_payload_range_start)
+                \\    sta ${x:0>4}
+                \\    lda #>(zag64_module_registry_jump_table+{d}+{s}-zag64_module_payload_range_start)
+                \\    sta ${x:0>4}
+                \\
+            , .{
+                jump_table_len,
+                export_decl.function_name,
+                operand_addr,
+                jump_table_len,
+                export_decl.function_name,
+                @as(u16, @intCast(operand_addr + 1)),
+            });
+        }
     }
 
     fn emitModuleIsLoadedRoutine(self: *Emitter) !void {

@@ -3649,7 +3649,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "load") or self.peekAheadText(4, "isLoaded")) and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3759,20 +3759,52 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        const kind: enum { load, is_loaded } = if (std.mem.eql(u8, member, "load"))
+        const kind: enum { load, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
             .load
         else if (std.mem.eql(u8, member, "isLoaded"))
             .is_loaded
+        else if (std.mem.eql(u8, member, "call"))
+            .call
         else
             return error.UnsupportedZag64Module;
         try self.expect(.l_paren);
         if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
         const id = try self.parseString();
+        if (kind == .call) {
+            try self.expect(.comma);
+            if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+            const export_name = try self.parseString();
+            try self.expect(.comma);
+            const args = try self.parseAnonymousTupleExprs();
+            try self.expect(.r_paren);
+            return .{ .module_call = .{ .id = id, .export_name = export_name, .args = args } };
+        }
         try self.expect(.r_paren);
         return switch (kind) {
             .load => .{ .module_load = .{ .id = id } },
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
+            .call => unreachable,
         };
+    }
+
+    fn parseAnonymousTupleExprs(self: *Parser) ParseError![]ast.Expr {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var args: std.ArrayList(ast.Expr) = .empty;
+        errdefer {
+            for (args.items) |arg| ast.freeExpr(self.allocator, arg);
+            args.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const arg = try self.parseExpr();
+            args.append(self.allocator, arg) catch |err| {
+                ast.freeExpr(self.allocator, arg);
+                return err;
+            };
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_brace);
+        return try args.toOwnedSlice(self.allocator);
     }
 
     fn parseZ64ModuleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
