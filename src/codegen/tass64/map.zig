@@ -14,6 +14,29 @@ const Label = struct {
     address: u16,
 };
 
+const RelocationKind = enum(u8) {
+    abs16 = 1,
+};
+
+const RelocationMarker = struct {
+    anchor: []const u8,
+    target: []const u8,
+    kind: RelocationKind,
+    addend: i16,
+};
+
+const Relocation = struct {
+    payload_offset: u32,
+    kind: RelocationKind,
+    target: []const u8,
+    target_section: ?u16,
+    addend: i16,
+
+    fn deinit(self: Relocation, allocator: std.mem.Allocator) void {
+        allocator.free(self.target);
+    }
+};
+
 const Section = struct {
     owner: []const u8,
     kind: []const u8,
@@ -80,7 +103,6 @@ pub fn emitJson(
         for (sections.items) |*section| section.deinit(allocator);
         sections.deinit(allocator);
     }
-
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
     const w = &out.writer;
@@ -141,6 +163,12 @@ pub fn emitModuleMetadataJson(
         for (sections.items) |*section| section.deinit(allocator);
         sections.deinit(allocator);
     }
+    const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes);
+    var relocations = try collectRelocations(allocator, asm_text, &label_map, sections.items, payload_range, @intCast(module.exports.len * 3));
+    defer {
+        for (relocations.items) |relocation| relocation.deinit(allocator);
+        relocations.deinit(allocator);
+    }
 
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
@@ -157,6 +185,7 @@ pub fn emitModuleMetadataJson(
         const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
         try w.writeAll("    { \"name\": ");
         try writeJsonString(w, export_decl.name);
+        try w.print(", \"ordinal\": {d}", .{index});
         try w.writeAll(", \"label\": ");
         try writeJsonString(w, function.name);
         try w.writeAll(", \"frame\": ");
@@ -205,7 +234,28 @@ pub fn emitModuleMetadataJson(
         try w.writeAll(" }");
     }
 
-    try w.writeAll("\n  ],\n  \"relocations\": []\n}\n");
+    if (relocations.items.len == 0) {
+        try w.writeAll("\n  ],\n  \"relocations\": []\n}\n");
+    } else {
+        try w.writeAll("\n  ],\n  \"relocations\": [");
+        for (relocations.items, 0..) |relocation, index| {
+            if (index != 0) try w.writeAll(",");
+            try w.writeAll("\n    { \"payload_offset\": ");
+            try w.print("{d}", .{relocation.payload_offset});
+            try w.writeAll(", \"kind\": ");
+            try writeJsonString(w, relocationKindName(relocation.kind));
+            try w.writeAll(", \"target\": ");
+            try writeJsonString(w, relocation.target);
+            try w.writeAll(", \"target_section\": ");
+            if (relocation.target_section) |section_index| {
+                try w.print("{d}", .{section_index});
+            } else {
+                try w.writeAll("null");
+            }
+            try w.print(", \"addend\": {d} }}", .{relocation.addend});
+        }
+        try w.writeAll("\n  ]\n}\n");
+    }
     return try out.toOwnedSlice();
 }
 
@@ -236,7 +286,13 @@ pub fn emitModuleBinary(
         sections.deinit(allocator);
     }
 
-    const payload_range = selectModulePayloadRange(program, module, sections.items, load_address, prg_bytes.len);
+    const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes.len);
+    const jump_table_bytes: u32 = @intCast(module.exports.len * 3);
+    var relocations = try collectRelocations(allocator, asm_text, &label_map, sections.items, payload_range, jump_table_bytes);
+    defer {
+        for (relocations.items) |relocation| relocation.deinit(allocator);
+        relocations.deinit(allocator);
+    }
     const prg_payload = if (prg_bytes.len >= 2) prg_bytes[2..] else prg_bytes[0..0];
     const selected_payload = if (payload_range) |range| blk: {
         const start_index = @as(usize, range.start - load_address);
@@ -258,15 +314,16 @@ pub fn emitModuleBinary(
     try appendLe16(allocator, &out, @intCast(module.exports.len));
     try appendLe16(allocator, &out, @intCast(module.deps.len));
     try appendLe16(allocator, &out, @intCast(sections.items.len));
-    try appendLe16(allocator, &out, 0);
+    try appendLe16(allocator, &out, @intCast(relocations.items.len));
     try appendLe16(allocator, &out, @intCast(module.exports.len));
     try appendLe32(allocator, &out, 0);
     try appendLe32(allocator, &out, 0);
     try appendLe32(allocator, &out, 0);
     try appendString(allocator, &out, module.id);
 
-    for (module.exports) |export_decl| {
+    for (module.exports, 0..) |export_decl, ordinal| {
         const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        try appendLe16(allocator, &out, @intCast(ordinal));
         try appendString(allocator, &out, export_decl.name);
         try appendString(allocator, &out, function.name);
         try out.append(allocator, framePolicyByte(frame_layout.effectivePolicy(program, function.name)));
@@ -295,6 +352,14 @@ pub fn emitModuleBinary(
         try appendLe16(allocator, &out, size);
     }
 
+    for (relocations.items) |relocation| {
+        try appendLe32(allocator, &out, relocation.payload_offset);
+        try out.append(allocator, @intFromEnum(relocation.kind));
+        try appendLe16(allocator, &out, relocation.target_section orelse 0xffff);
+        try appendLe16(allocator, &out, @bitCast(relocation.addend));
+        try appendString(allocator, &out, relocation.target);
+    }
+
     const payload_offset: u32 = @intCast(out.items.len);
     for (module.exports) |export_decl| {
         const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
@@ -319,11 +384,14 @@ const PayloadRange = struct {
     end: u16,
 };
 
-fn selectModulePayloadRange(program: ast.Program, module: ast.Zag64Module, sections: []const Section, load_address: u16, prg_bytes: usize) ?PayloadRange {
+fn selectModulePayloadRange(allocator: std.mem.Allocator, program: ast.Program, module: ast.Zag64Module, sections: []const Section, load_address: u16, prg_bytes: usize) !?PayloadRange {
+    var reachable = try collectReachableModuleFunctions(allocator, program, module);
+    defer reachable.deinit();
+
     var selected: ?PayloadRange = null;
     const final_end = prgEnd(load_address, prg_bytes);
     for (sections) |section| {
-        if (!sectionContributesToModulePayload(program, module, section)) continue;
+        if (!sectionContributesToModulePayload(section, &reachable)) continue;
         const start = sectionStart(section) orelse continue;
         const end = sectionEnd(section, final_end) orelse continue;
         if (end < start) continue;
@@ -337,16 +405,311 @@ fn selectModulePayloadRange(program: ast.Program, module: ast.Zag64Module, secti
     return selected;
 }
 
-fn sectionContributesToModulePayload(program: ast.Program, module: ast.Zag64Module, section: Section) bool {
+fn sectionContributesToModulePayload(section: Section, reachable: *const std.StringHashMap(void)) bool {
     if (std.mem.eql(u8, section.kind, "rodata")) return true;
     if (!std.mem.eql(u8, section.kind, "code")) return false;
     if (!std.mem.startsWith(u8, section.owner, "function:")) return false;
     const owner_function = section.owner["function:".len..];
+    return reachable.contains(owner_function);
+}
+
+fn collectReachableModuleFunctions(allocator: std.mem.Allocator, program: ast.Program, module: ast.Zag64Module) !std.StringHashMap(void) {
+    var reachable = std.StringHashMap(void).init(allocator);
+    errdefer reachable.deinit();
+
+    var queue: std.ArrayList([]const u8) = .empty;
+    defer queue.deinit(allocator);
+
     for (module.exports) |export_decl| {
-        const function = program.findFunction(export_decl.function_name) orelse continue;
-        if (std.mem.eql(u8, owner_function, function.name)) return true;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        if (!reachable.contains(function.name)) {
+            try reachable.put(function.name, {});
+            try queue.append(allocator, function.name);
+        }
     }
-    return false;
+
+    var index: usize = 0;
+    while (index < queue.items.len) : (index += 1) {
+        const function = program.findFunction(queue.items[index]) orelse continue;
+        try collectReachableCallsFromStmts(allocator, program, function.body, &reachable, &queue);
+    }
+    return reachable;
+}
+
+fn collectReachableCallsFromStmts(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    statements: []const ast.Stmt,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    for (statements) |stmt| switch (stmt) {
+        .var_decl => |decl| try collectReachableCallsFromExpr(allocator, program, decl.init, reachable, queue),
+        .assign => |assign| try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue),
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue),
+        .deref_assign => |assign| {
+            try collectReachableCallsFromExpr(allocator, program, assign.target, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
+        },
+        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| {
+            try collectReachableCallsFromExpr(allocator, program, assign.index, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
+        },
+        .array_field_assign => |assign| {
+            try collectReachableCallsFromExpr(allocator, program, assign.index, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
+        },
+        .while_stmt => |while_stmt| {
+            try collectReachableCallsFromExpr(allocator, program, while_stmt.condition, reachable, queue);
+            try collectReachableCallsFromStmts(allocator, program, while_stmt.body, reachable, queue);
+        },
+        .for_stmt => |for_stmt| try collectReachableCallsFromStmts(allocator, program, for_stmt.body, reachable, queue),
+        .switch_stmt => |switch_stmt| {
+            try collectReachableCallsFromExpr(allocator, program, switch_stmt.operand, reachable, queue);
+            for (switch_stmt.prongs) |prong| try collectReachableCallsFromStmts(allocator, program, prong.body, reachable, queue);
+        },
+        .if_stmt => |if_stmt| {
+            try collectReachableCallsFromExpr(allocator, program, if_stmt.condition, reachable, queue);
+            try collectReachableCallsFromStmts(allocator, program, if_stmt.then_body, reachable, queue);
+            try collectReachableCallsFromStmts(allocator, program, if_stmt.else_body, reachable, queue);
+        },
+        .call => |call| try collectReachableCall(allocator, program, call, reachable, queue),
+        .discard, .return_expr => |expr| try collectReachableCallsFromExpr(allocator, program, expr, reachable, queue),
+        .break_expr => |break_expr| try collectReachableCallsFromExpr(allocator, program, break_expr.value, reachable, queue),
+        .field_assign => |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
+        .heap_free => |free| try collectReachableCallsFromExpr(allocator, program, free.ptr.*, reachable, queue),
+        .builtin => |builtin| try collectReachableCallsFromBuiltin(allocator, program, builtin, reachable, queue),
+        .reu => |call| try collectReachableCallsFromReuStmt(allocator, program, call, reachable, queue),
+        .test6502 => |call| try collectReachableCallsFromTest6502(allocator, program, call, reachable, queue),
+        .struct_var => |struct_var| for (struct_var.fields) |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
+        .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt, .inline_asm => {},
+    };
+}
+
+fn collectReachableCallsFromExpr(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    expr: ast.Expr,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) anyerror!void {
+    switch (expr) {
+        .value, .size_of, .align_of, .offset_of, .c64_read_petscii, .c64_wait_petscii, .reu_present, .address_of => {},
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            try collectReachableCallsFromExpr(allocator, program, binary.lhs.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, binary.rhs.*, reachable, queue);
+        },
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try collectReachableCallsFromExpr(allocator, program, child.*, reachable, queue),
+        .as_cast => |as_cast| try collectReachableCallsFromExpr(allocator, program, as_cast.expr.*, reachable, queue),
+        .reu_compare => |transfer| try collectReachableCallsFromReuTransfer(allocator, program, transfer, reachable, queue),
+        .reu_heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
+        .reu_view => |view| try collectReachableCallsFromExpr(allocator, program, view.far.*, reachable, queue),
+        .far_view_materialize => {},
+        .far_view_materialize_range => |range| try collectReachableCallsFromExpr(allocator, program, range.start.*, reachable, queue),
+        .heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
+        .if_expr => |if_expr| {
+            try collectReachableCallsFromExpr(allocator, program, if_expr.condition.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, if_expr.then_expr.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, if_expr.else_expr.*, reachable, queue);
+        },
+        .switch_expr => |switch_expr| {
+            try collectReachableCallsFromExpr(allocator, program, switch_expr.operand.*, reachable, queue);
+            for (switch_expr.prongs) |prong| try collectReachableCallsFromExpr(allocator, program, prong.value, reachable, queue);
+        },
+        .block_expr => |block_expr| try collectReachableCallsFromStmts(allocator, program, block_expr.body, reachable, queue),
+        .call => |call| try collectReachableCall(allocator, program, call, reachable, queue),
+        .array_literal => |literal| for (literal.values) |value| try collectReachableCallsFromExpr(allocator, program, value, reachable, queue),
+        .array_index => |index| try collectReachableCallsFromExpr(allocator, program, index.index.*, reachable, queue),
+        .array_field_index => |index| try collectReachableCallsFromExpr(allocator, program, index.index.*, reachable, queue),
+        .struct_literal => |literal| for (literal.fields) |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
+    }
+}
+
+fn collectReachableCall(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    call: ast.CallExpr,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    if (findFunctionForCall(program, call.target)) |function| {
+        if (!reachable.contains(function.name)) {
+            try reachable.put(function.name, {});
+            try queue.append(allocator, function.name);
+        }
+    }
+    for (call.args) |arg| try collectReachableCallsFromExpr(allocator, program, arg, reachable, queue);
+}
+
+fn collectReachableCallsFromBuiltin(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    builtin: ast.BuiltinCall,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    switch (builtin) {
+        .put_at => |put| try collectReachableCallsFromExpr(allocator, program, put.ch, reachable, queue),
+        .hex_at, .hex16_at => |hex| try collectReachableCallsFromExpr(allocator, program, hex.value, reachable, queue),
+        .console_print => |print| for (print.args) |arg| if (arg == .value) try collectReachableCallsFromExpr(allocator, program, arg.value, reachable, queue),
+        .string_append => |append| {
+            for (append.expr.parts) |_| {}
+        },
+        .sleep_ticks, .sleep_frames => |sleep| try collectReachableCallsFromExpr(allocator, program, sleep.ticks, reachable, queue),
+        .screen_clear, .puts_at, .console_clear, .console_puts, .string_clear, .kernal_puts, .kernal_set_name => {},
+    }
+}
+
+fn collectReachableCallsFromReuStmt(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    call: ast.ReuStmt,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    switch (call) {
+        .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| try collectReachableCallsFromReuTransfer(allocator, program, transfer, reachable, queue),
+        .fill => |fill| {
+            try collectReachableCallsFromExpr(allocator, program, fill.value.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, fill.len.*, reachable, queue);
+        },
+        .copy_from_c64, .copy_to_c64 => |copy| {
+            try collectReachableCallsFromExpr(allocator, program, copy.far.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, copy.c64_addr.*, reachable, queue);
+            try collectReachableCallsFromExpr(allocator, program, copy.len.*, reachable, queue);
+        },
+    }
+}
+
+fn collectReachableCallsFromReuTransfer(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    transfer: ast.ReuTransfer,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    try collectReachableCallsFromExpr(allocator, program, transfer.c64_addr.*, reachable, queue);
+    try collectReachableCallsFromExpr(allocator, program, transfer.len.*, reachable, queue);
+}
+
+fn collectReachableCallsFromTest6502(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    call: ast.Test6502Call,
+    reachable: *std.StringHashMap(void),
+    queue: *std.ArrayList([]const u8),
+) !void {
+    switch (call) {
+        .expect_null => |expect| try collectReachableCallsFromExpr(allocator, program, expect.actual, reachable, queue),
+        .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_equal_u8, .expect_equal_i8, .expect_equal_bool, .expect_equal_u16 => |expect| try collectReachableCallsFromExpr(allocator, program, expect.actual, reachable, queue),
+        else => {},
+    }
+}
+
+fn findFunctionForCall(program: ast.Program, target: []const u8) ?ast.Function {
+    for (program.functions) |function| {
+        if (functionNameMatchesCallTarget(function.name, target)) return function;
+    }
+    return null;
+}
+
+fn functionNameMatchesCallTarget(function_name: []const u8, target: []const u8) bool {
+    if (function_name.len != target.len) return false;
+    for (target, 0..) |ch, index| {
+        const expected = if (ch == '.') '_' else ch;
+        if (function_name[index] != expected) return false;
+    }
+    return true;
+}
+
+fn collectRelocations(
+    allocator: std.mem.Allocator,
+    asm_text: []const u8,
+    label_map: *const LabelMap,
+    sections: []const Section,
+    payload_range: ?PayloadRange,
+    jump_table_bytes: u32,
+) !std.ArrayList(Relocation) {
+    var relocations: std.ArrayList(Relocation) = .empty;
+    errdefer {
+        for (relocations.items) |relocation| relocation.deinit(allocator);
+        relocations.deinit(allocator);
+    }
+    const range = payload_range orelse return relocations;
+
+    var lines = std.mem.splitScalar(u8, asm_text, '\n');
+    while (lines.next()) |raw_line| {
+        const line = std.mem.trim(u8, raw_line, "\r");
+        const marker = try parseRelocationMarker(line) orelse continue;
+        const anchor_addr = label_map.map.get(marker.anchor) orelse return error.InvalidZag64ModuleRelocation;
+        const operand_addr = anchor_addr +% 1;
+        if (operand_addr < range.start or operand_addr +% 1 >= range.end) continue;
+        const target_section = try relocationTargetSection(sections, label_map, marker.target);
+        if (label_map.map.get(marker.target)) |target_addr| {
+            if (target_addr < range.start or target_addr >= range.end) return error.InvalidZag64ModuleRelocation;
+        }
+        try relocations.append(allocator, .{
+            .payload_offset = jump_table_bytes + @as(u32, operand_addr - range.start),
+            .kind = marker.kind,
+            .target = try allocator.dupe(u8, marker.target),
+            .target_section = target_section,
+            .addend = marker.addend,
+        });
+    }
+
+    return relocations;
+}
+
+fn relocationTargetSection(sections: []const Section, label_map: *const LabelMap, target: []const u8) !?u16 {
+    const target_addr = label_map.map.get(target) orelse return null;
+    for (sections, 0..) |section, index| {
+        const start = sectionStart(section) orelse continue;
+        const end = section.end_address orelse 0xffff;
+        if (target_addr >= start and target_addr < end) return @intCast(index);
+    }
+    return null;
+}
+
+fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
+    const prefix = "; zag64_relocation ";
+    if (!std.mem.startsWith(u8, line, prefix)) return null;
+    var kind: ?RelocationKind = null;
+    var anchor: ?[]const u8 = null;
+    var target: ?[]const u8 = null;
+    var addend: i16 = 0;
+
+    var parts = std.mem.tokenizeScalar(u8, line[prefix.len..], ' ');
+    while (parts.next()) |part| {
+        const eq = std.mem.indexOfScalar(u8, part, '=') orelse continue;
+        const key = part[0..eq];
+        const value = part[eq + 1 ..];
+        if (std.mem.eql(u8, key, "kind")) {
+            if (std.mem.eql(u8, value, "abs16")) {
+                kind = .abs16;
+            } else {
+                return error.UnsupportedZag64ModuleRelocation;
+            }
+        } else if (std.mem.eql(u8, key, "anchor")) {
+            anchor = value;
+        } else if (std.mem.eql(u8, key, "target")) {
+            target = value;
+        } else if (std.mem.eql(u8, key, "addend")) {
+            addend = try std.fmt.parseInt(i16, value, 10);
+        }
+    }
+
+    return .{
+        .kind = kind orelse return error.InvalidZag64ModuleRelocation,
+        .anchor = anchor orelse return error.InvalidZag64ModuleRelocation,
+        .target = target orelse return error.InvalidZag64ModuleRelocation,
+        .addend = addend,
+    };
+}
+
+fn relocationKindName(kind: RelocationKind) []const u8 {
+    return switch (kind) {
+        .abs16 => "abs16",
+    };
 }
 
 fn appendString(allocator: std.mem.Allocator, out: *std.ArrayList(u8), text: []const u8) !void {
@@ -400,6 +763,14 @@ fn readLe32(bytes: []const u8, offset: usize) u32 {
         (@as(u32, bytes[offset + 1]) << 8) |
         (@as(u32, bytes[offset + 2]) << 16) |
         (@as(u32, bytes[offset + 3]) << 24);
+}
+
+fn readBinaryString(bytes: []const u8, cursor: *usize) []const u8 {
+    const len = readLe16(bytes, cursor.*);
+    cursor.* += 2;
+    const text = bytes[cursor.* .. cursor.* + len];
+    cursor.* += len;
+    return text;
 }
 
 fn framePolicyByte(policy: ast.FramePolicy) u8 {
@@ -654,15 +1025,21 @@ test "emits module metadata json from assembly sections and export declarations"
     var parsed = try parser.parseSource(std.testing.allocator,
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
-        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\    .abi = .{ .functions = .{
+        \\        .tick = .{ .frame = .stack },
+        \\        .score = .{ .frame = .stack },
+        \\        .bump = .{ .frame = .stack },
+        \\    } },
         \\};
         \\pub const zag64_module = .{
         \\    .id = "enemy_ai",
         \\    .abi = 1,
-        \\    .exports = .{ .tick = tick },
+        \\    .exports = .{ .tick = tick, .score = score },
         \\    .deps = .{ "math" },
         \\};
-        \\fn tick(value: u8) u8 { return value + 1; }
+        \\fn bump(value: u8) u8 { return value + 1; }
+        \\fn tick(value: u8) u8 { return bump(value); }
+        \\fn score(value: u8) u8 { return value + 2; }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
@@ -671,8 +1048,19 @@ test "emits module metadata json from assembly sections and export declarations"
         \\; generated
         \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\    jsr bump
         \\    rts
         \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:score kind=code lifetime=static address=near
+        \\score:
+        \\    rts
+        \\; zag64_section_end owner=function:score kind=code
+        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\bump:
+        \\    rts
+        \\; zag64_section_end owner=function:bump kind=code
         \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
         \\main:
         \\    rts
@@ -681,7 +1069,10 @@ test "emits module metadata json from assembly sections and export declarations"
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 0810 .main
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .score
+        \\al 0812 .bump
+        \\al 0813 .main
         \\
     ;
     const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, 32);
@@ -690,13 +1081,19 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-module-metadata\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"module_id\": \"enemy_ai\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"tick\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"score\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"label\": \"tick\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"frame\": \"stack\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\" }]") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"return\": \"u8\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"owner\": \"function:tick\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"relocations\": []") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_offset\": 7") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"abs16\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"bump\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target_section\": 2") != null);
 }
 
 test "emits binary z64mod sidecar with jump-table-first payload" {
@@ -704,15 +1101,21 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     var parsed = try parser.parseSource(std.testing.allocator,
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
-        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\    .abi = .{ .functions = .{
+        \\        .tick = .{ .frame = .stack },
+        \\        .score = .{ .frame = .stack },
+        \\        .bump = .{ .frame = .stack },
+        \\    } },
         \\};
         \\pub const zag64_module = .{
         \\    .id = "enemy_ai",
         \\    .abi = 1,
-        \\    .exports = .{ .tick = tick },
+        \\    .exports = .{ .tick = tick, .score = score },
         \\    .deps = .{ "math" },
         \\};
-        \\fn tick(value: u8) u8 { return value + 1; }
+        \\fn bump(value: u8) u8 { return value + 1; }
+        \\fn tick(value: u8) u8 { return bump(value); }
+        \\fn score(value: u8) u8 { return value + 2; }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
@@ -721,8 +1124,19 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
         \\; generated
         \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\    jsr bump
         \\    rts
         \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:score kind=code lifetime=static address=near
+        \\score:
+        \\    rts
+        \\; zag64_section_end owner=function:score kind=code
+        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\bump:
+        \\    rts
+        \\; zag64_section_end owner=function:bump kind=code
         \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
         \\zag64_str_title:
         \\    .byte 1
@@ -733,16 +1147,24 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080e .zag64_str_title
-        \\al 080f .main
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .score
+        \\al 0812 .bump
+        \\al 0813 .zag64_str_title
+        \\al 0814 .main
         \\
     ;
     var prg_bytes = [_]u8{0} ** 32;
     prg_bytes[0] = 0x01;
     prg_bytes[1] = 0x08;
-    prg_bytes[12] = 0x60;
-    prg_bytes[13] = 0x42;
-    prg_bytes[14] = 0xea;
+    prg_bytes[14] = 0x20;
+    prg_bytes[15] = 0x12;
+    prg_bytes[16] = 0x08;
+    prg_bytes[17] = 0x60;
+    prg_bytes[18] = 0x60;
+    prg_bytes[19] = 0x60;
+    prg_bytes[20] = 0x42;
+    prg_bytes[21] = 0xea;
     const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
     defer std.testing.allocator.free(binary);
 
@@ -752,18 +1174,61 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     try std.testing.expectEqual(@as(u16, module_binary_header_size), readLe16(binary, 8));
     try std.testing.expectEqual(@as(u32, @intCast(binary.len)), readLe32(binary, module_binary_total_size_offset));
     try std.testing.expectEqual(moduleBinaryChecksum(binary), readLe16(binary, module_binary_checksum_offset));
-    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 16));
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 16));
     try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 18));
-    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 20));
-    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, 22));
-    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 24));
+    try std.testing.expectEqual(@as(u16, 4), readLe16(binary, 20));
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 22));
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 24));
     try std.testing.expectEqualStrings("enemy_ai", binary[40..48]);
+
+    var cursor: usize = 38;
+    try std.testing.expectEqualStrings("enemy_ai", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    cursor += 1;
+    const first_param_count = binary[cursor];
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 1), first_param_count);
+    try std.testing.expectEqualStrings("value", readBinaryString(binary, &cursor));
+    cursor += 1;
+    cursor += 1;
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("score", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("score", readBinaryString(binary, &cursor));
+    cursor += 1;
+    const second_param_count = binary[cursor];
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 1), second_param_count);
+    try std.testing.expectEqualStrings("value", readBinaryString(binary, &cursor));
+    cursor += 1;
+    cursor += 1;
+    try std.testing.expectEqualStrings("math", readBinaryString(binary, &cursor));
+    for (0..4) |_| {
+        _ = readBinaryString(binary, &cursor);
+        _ = readBinaryString(binary, &cursor);
+        cursor += 6;
+    }
+    try std.testing.expectEqual(@as(u32, 7), readLe32(binary, cursor));
+    cursor += 4;
+    try std.testing.expectEqual(@as(u8, @intFromEnum(RelocationKind.abs16)), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("bump", readBinaryString(binary, &cursor));
 
     const payload_offset: usize = @intCast(readLe32(binary, module_binary_payload_offset_offset));
     try std.testing.expectEqual(readLe32(binary, module_binary_jump_table_offset_offset), readLe32(binary, module_binary_payload_offset_offset));
-    try std.testing.expect(readLe32(binary, module_binary_payload_len_offset) > 3);
+    try std.testing.expect(readLe32(binary, module_binary_payload_len_offset) > 6);
     try std.testing.expectEqual(@as(u8, 0x4c), binary[payload_offset]);
     try std.testing.expectEqual(@as(u16, 0x080d), readLe16(binary, payload_offset + 1));
+    try std.testing.expectEqual(@as(u8, 0x4c), binary[payload_offset + 3]);
+    try std.testing.expectEqual(@as(u16, 0x0811), readLe16(binary, payload_offset + 4));
+    try std.testing.expect(std.mem.indexOf(u8, binary, "bump") != null);
 }
 
 test "escapes json strings" {

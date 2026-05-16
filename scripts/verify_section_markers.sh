@@ -42,6 +42,7 @@ SOURCES=(
   "examples/small/39_far_reu_materialize_range.zag64"
   "examples/small/40_module_metadata.zag64"
   "examples/small/41_module_binary.zag64"
+  "examples/small/42_module_ordinals_relocs.zag64"
 )
 
 check_contains() {
@@ -205,6 +206,17 @@ if [[ ! -f "$OUT_DIR/41_module_binary.cli.prg.z64mod" ]]; then
 fi
 if [[ "$(LC_ALL=C head -c 4 "$OUT_DIR/41_module_binary.cli.prg.z64mod")" != "Z64M" ]]; then
   echo "module binary sidecar missing Z64M magic" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/42_module_ordinals_relocs.asm" "zag64_module_reloc_"
+check_contains "$OUT_DIR/42_module_ordinals_relocs.asm" "; zag64_relocation kind=abs16"
+check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"module_id": "enemy_relocs"'
+check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"name": "tick", "ordinal": 0'
+check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"name": "score", "ordinal": 1'
+check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"kind": "abs16"'
+check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"target": "bump"'
+if [[ ! -f "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod" ]]; then
+  echo "missing module ordinal/relocation binary sidecar" >&2
   exit 1
 fi
 

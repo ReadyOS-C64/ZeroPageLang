@@ -447,8 +447,8 @@ Implementation slices:
 
 1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency ids, section ranges, and an empty relocation table.
 2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
-3. Next: add export ordinals and relocation-record discovery for module-local absolute references.
-4. Add relocation record emission for module-local absolute references.
+3. Done: add stable source-order export ordinals and metadata-only relocation-record discovery for module-local `abs16` references.
+4. Refine relocation records for label-address literals, module rodata, imported module stubs, and diagnostics for targets outside the selected payload.
 5. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
 6. Add dependency table and registry refcounts.
 7. Add explicit `z64.module.load` / `unload` / `isLoaded`.
@@ -583,7 +583,7 @@ These should not block the roadmap document, but each must be decided before its
 - Exact zero-page locations for software stack pointers and REU/module-loader scratch.
 - Whether far data scalar field access sugar is accepted in v1 or deferred until `get`/`set` and materialization are stable.
 - Production-grade `.z64mod` checksum algorithm beyond the current simple additive `u16` format-contract checksum.
-- Exact export id policy: source order, explicit ordinal metadata, or generated stable ids.
+- Exact export id policy beyond v1 generated source-order ordinals, such as explicit source ordinals or separately versioned ABI ids.
 - Whether module ids are numeric-only on target with debug names in maps, or whether target registry stores names.
 - Exact module persistence policy names: `discard_on_unload`, `persist_in_reu`, `resident_only`, or equivalents.
 - How much of `z64.disk` is public API versus private module-loader runtime.

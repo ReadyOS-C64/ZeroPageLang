@@ -163,6 +163,7 @@ const Emitter = struct {
     call_arg_depth: usize = 0,
     max_call_arg_temps: usize = 0,
     stack_guard_id: usize = 0,
+    module_relocation_id: usize = 0,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
     block_stack: std.ArrayList(BlockExprLabels) = .empty,
     test_hook_labels: std.StringHashMap(void),
@@ -835,6 +836,7 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackPushFramePointer();
+        try self.emitModuleRelocationAnchor(callee.name);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {
@@ -896,6 +898,7 @@ const Emitter = struct {
 
         try self.emitSoftwareStackSetFramePointerToStackPointer();
         try self.emitSoftwareStackAdvanceStackPointerUnchecked(callee_layout.byte_size);
+        try self.emitModuleRelocationAnchor(callee.name);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {
@@ -948,6 +951,16 @@ const Emitter = struct {
             \\    lda zag64_stack_sp+1
             \\    sta zag64_stack_fp+1
             \\
+        );
+    }
+
+    fn emitModuleRelocationAnchor(self: *Emitter, target: []const u8) !void {
+        if (self.program.zag64_module == null) return;
+        const id = self.module_relocation_id;
+        self.module_relocation_id += 1;
+        try self.out.writer.print(
+            "zag64_module_reloc_{d}:\n; zag64_relocation kind=abs16 anchor=zag64_module_reloc_{d} target={s} addend=0\n",
+            .{ id, id, target },
         );
     }
 
@@ -5333,6 +5346,7 @@ const Emitter = struct {
                 try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
             }
         }
+        try self.emitModuleRelocationAnchor(target_label);
         try w.print("    jsr {s}\n", .{target_label});
     }
 
@@ -5368,6 +5382,7 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        try self.emitModuleRelocationAnchor(callee.name);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {

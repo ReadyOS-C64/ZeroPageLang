@@ -1,40 +1,43 @@
-# Next Feature Plan: Module Export Ordinals And Relocation Discovery
+# Next Feature Plan: Module Relocation Refinement Before Loader Windows
 
 ## Recommendation
 
-The binary `.z64mod` writer now proves an inspectable module file-format contract: deterministic header/tables, additive checksum, JSON-parity metadata, declared export order, and a jump-table-first payload. The next memory/REU/heap/DLL roadmap slice should make export ordinals and relocation-record discovery explicit, while still avoiding runtime loading.
+The module lane now has metadata sidecars, a binary `.z64mod` skeleton, stable export ordinals, jump-table order, and first `abs16` relocation discovery for compiler-emitted module-local `JSR` operands. The next slice should refine relocation coverage and validation before any runtime loader applies patches.
 
-Keep this slice analysis/file-format oriented. Do not add KERNAL disk IO, REU module cache allocation, RAM-window loading, relocation patching, registry state, or dynamic call stubs yet.
+Keep this slice file-format and diagnostics oriented. Do not add KERNAL disk IO, UCI paths, REU module cache allocation, RAM-window loading, relocation application, registry state, or dynamic export calls yet.
 
 ## Proposed Surface
 
-Reuse the existing source contract:
+Reuse the current source metadata:
 
 ```zig
 pub const zag64_module = .{
     .id = "enemy_ai",
     .abi = 1,
     .flags = .{},
-    .exports = .{ .tick = tick },
+    .exports = .{ .tick = tick, .score = score },
     .deps = .{ "math" },
 };
 ```
 
-Compilation should continue to emit `out.prg.z64mod.json` and `out.prg.z64mod` when `zag64_module` is present. Export records should grow a stable ordinal in declaration order. The binary jump table should remain in ordinal order, and JSON should include the same ordinal so tests and future loaders have one source of truth.
+The compiler should continue to emit JSON and binary sidecars. Relocation records should grow from the first code-to-code `abs16` path into a more complete observable contract:
 
-Relocation discovery should inspect emitted assembly/labels for module-local absolute references that would need patching once the module payload is loaded at a different RAM page. The first pass may emit relocation records into JSON and binary with metadata only; it should not apply them.
+- label-address immediates emitted by Zag64 codegen, such as `#<label` and `#>label`,
+- module rodata references selected into the payload,
+- clear diagnostics when a module-export call graph reaches an address form that cannot be represented,
+- stable tests for payload offsets across the jump-table prefix and selected code/rodata ranges.
 
 ## Tests To Add
 
-- Unit tests for ordinal assignment, JSON/binary ordinal parity, jump-table ordinal order, and stable export-table encoding.
-- Backend tests for relocation-record discovery from module-local absolute references, including code-to-code and code-to-rodata references.
-- Negative tests for relocation shapes that are not yet representable, with clear diagnostics rather than silently omitting records.
-- CLI/script checks proving existing demo `41` still emits valid JSON and binary sidecars and that no-module demos still emit neither sidecar.
-- Add a new small demo only if it exercises a concrete relocation/ordinal shape not covered by demo `41`; otherwise keep runtime behavior static and prove the new artifact fields in scripts.
-- Full VICE should remain a major-slice gate to prove ordinary generated PRGs still run, even though module loading is not executable yet.
+- Unit tests for code-to-rodata relocation markers and binary records.
+- Unit tests for unsupported relocation shapes producing diagnostics instead of missing records.
+- Compile-fail fixtures for exported module call graphs that reference inline asm, runtime helpers, or static-frame-only storage in ways the relocation model cannot describe.
+- Script checks that demo `42` still has ordinals and nonempty relocations, and add a new artifact-only fixture if rodata relocation needs a visible compiled proof.
+- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, and `vice-test` should remain the gate.
 
 ## Boundaries
 
-- No loader, REU cache, RAM window, relocation patching, KERNAL file loading, UCI path, runtime registry, or dynamic export calls.
-- No aggregate exports, generic exports, module-local mutable persistence, or imported module metadata acceptance.
-- No binary compatibility target with C64 OS; use it only as a design reference for page alignment, jump-table-first modules, and registry discipline.
+- No runtime loader or relocation patch application.
+- No dynamic calls or generated import stubs.
+- No REU module cache or disk streaming.
+- No C64 OS byte-scanning strategy; relocation metadata stays compiler-emitted and label-driven.

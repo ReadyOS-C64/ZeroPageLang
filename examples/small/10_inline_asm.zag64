@@ -21,9 +21,9 @@ fn copyWithAsm(unsigned_param: u8, signed_param: i8, glyph_param: u8, flag_param
         sta @flag_local
     }
 
-    c64.screen.putsAt(2, 8, "ASM VARS OK");
-    c64.screen.hexAt(14, 8, unsigned_local);
-    c64.screen.putAt(18, 8, glyph_local);
+    c64.screen.putsAt(2, 12, "ASM VARS OK");
+    c64.screen.hexAt(14, 12, unsigned_local);
+    c64.screen.putAt(18, 12, glyph_local);
     if (flag_local == true) {
         c64.screen.putsAt(2, 10, "ASM PARAMS OK");
     }

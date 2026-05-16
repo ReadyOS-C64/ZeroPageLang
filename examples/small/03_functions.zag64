@@ -23,8 +23,8 @@ export fn main() void {
     var total: u8 = add8(4, 2);
     var ok: bool = isEqual8(total, 6);
     paintStatus(ok);
-    c64.screen.putsAt(2, 8, "TOTAL=");
-    c64.screen.hexAt(8, 8, total);
-    c64.screen.putsAt(12, 8, "OK=");
-    c64.screen.hexAt(15, 8, ok);
+    c64.screen.putsAt(2, 10, "TOTAL=");
+    c64.screen.hexAt(8, 10, total);
+    c64.screen.putsAt(12, 10, "OK=");
+    c64.screen.hexAt(15, 10, ok);
 }

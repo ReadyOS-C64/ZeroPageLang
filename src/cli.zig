@@ -179,7 +179,7 @@ fn validateProgramMetadata(allocator: std.mem.Allocator, program: ast.Program, p
         try renderLowerError(path, err, stderr);
         return err;
     };
-    validateZag64Module(program) catch |err| {
+    validateZag64Module(allocator, program) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
@@ -221,8 +221,10 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
     }
 }
 
-fn validateZag64Module(program: ast.Program) !void {
+fn validateZag64Module(allocator: std.mem.Allocator, program: ast.Program) !void {
     const module = program.zag64_module orelse return;
+    var visited = std.StringHashMap(void).init(allocator);
+    defer visited.deinit();
     for (module.deps) |dep| {
         if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
     }
@@ -234,7 +236,92 @@ fn validateZag64Module(program: ast.Program) !void {
             if (!isModuleExportType(program, param.ty)) return error.UnsupportedZag64ModuleExport;
         }
         if (!isModuleExportType(program, function.return_type)) return error.UnsupportedZag64ModuleExport;
+        try validateZag64ModuleReachableFunction(program, function, &visited);
     }
+}
+
+fn validateZag64ModuleReachableFunction(program: ast.Program, function: ast.Function, visited: *std.StringHashMap(void)) anyerror!void {
+    if (visited.contains(function.name)) return;
+    try visited.put(function.name, {});
+    if (tass64.effectiveFramePolicy(program, function.name) != .stack) return error.UnsupportedZag64ModuleExport;
+    for (function.params) |param| {
+        if (!isModuleExportType(program, param.ty)) return error.UnsupportedZag64ModuleExport;
+    }
+    if (!isModuleExportType(program, function.return_type)) return error.UnsupportedZag64ModuleExport;
+    for (function.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited);
+}
+
+fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.StringHashMap(void)) anyerror!void {
+    switch (stmt) {
+        .var_decl => |decl| try validateZag64ModuleExpr(program, decl.init, visited),
+        .assign => |assign| try validateZag64ModuleExpr(program, assign.value, visited),
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try validateZag64ModuleExpr(program, assign.value, visited),
+        .deref_assign => |assign| {
+            try validateZag64ModuleExpr(program, assign.target, visited);
+            try validateZag64ModuleExpr(program, assign.value, visited);
+        },
+        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| {
+            try validateZag64ModuleExpr(program, assign.index, visited);
+            try validateZag64ModuleExpr(program, assign.value, visited);
+        },
+        .array_field_assign => |assign| {
+            try validateZag64ModuleExpr(program, assign.index, visited);
+            try validateZag64ModuleExpr(program, assign.value, visited);
+        },
+        .while_stmt => |while_stmt| {
+            try validateZag64ModuleExpr(program, while_stmt.condition, visited);
+            for (while_stmt.body) |child| try validateZag64ModuleStmt(program, child, visited);
+        },
+        .for_stmt => |for_stmt| for (for_stmt.body) |child| try validateZag64ModuleStmt(program, child, visited),
+        .switch_stmt => |switch_stmt| {
+            try validateZag64ModuleExpr(program, switch_stmt.operand, visited);
+            for (switch_stmt.prongs) |prong| for (prong.body) |child| try validateZag64ModuleStmt(program, child, visited);
+        },
+        .if_stmt => |if_stmt| {
+            try validateZag64ModuleExpr(program, if_stmt.condition, visited);
+            for (if_stmt.then_body) |child| try validateZag64ModuleStmt(program, child, visited);
+            for (if_stmt.else_body) |child| try validateZag64ModuleStmt(program, child, visited);
+        },
+        .call => |call| try validateZag64ModuleCall(program, call, visited),
+        .discard, .return_expr => |expr| try validateZag64ModuleExpr(program, expr, visited),
+        .break_expr => |break_expr| try validateZag64ModuleExpr(program, break_expr.value, visited),
+        .break_stmt, .continue_stmt => {},
+        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
+    }
+}
+
+fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.StringHashMap(void)) anyerror!void {
+    switch (expr) {
+        .value, .size_of, .align_of, .offset_of, .address_of => {},
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+            try validateZag64ModuleExpr(program, binary.lhs.*, visited);
+            try validateZag64ModuleExpr(program, binary.rhs.*, visited);
+        },
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try validateZag64ModuleExpr(program, child.*, visited),
+        .as_cast => |as_cast| try validateZag64ModuleExpr(program, as_cast.expr.*, visited),
+        .if_expr => |if_expr| {
+            try validateZag64ModuleExpr(program, if_expr.condition.*, visited);
+            try validateZag64ModuleExpr(program, if_expr.then_expr.*, visited);
+            try validateZag64ModuleExpr(program, if_expr.else_expr.*, visited);
+        },
+        .switch_expr => |switch_expr| {
+            try validateZag64ModuleExpr(program, switch_expr.operand.*, visited);
+            for (switch_expr.prongs) |prong| try validateZag64ModuleExpr(program, prong.value, visited);
+        },
+        .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
+        .call => |call| try validateZag64ModuleCall(program, call, visited),
+        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+    }
+}
+
+fn validateZag64ModuleCall(program: ast.Program, call: ast.CallExpr, visited: *std.StringHashMap(void)) anyerror!void {
+    const target = findFunctionForCall(program, call.target) orelse return error.UnsupportedZag64ModuleExport;
+    if (target.params.len != call.args.len) return error.ArgumentCountMismatch;
+    for (call.args) |arg| {
+        if (tass64.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+        try validateZag64ModuleExpr(program, arg, visited);
+    }
+    try validateZag64ModuleReachableFunction(program, target, visited);
 }
 
 fn isModuleExportType(program: ast.Program, ty: ast.Type) bool {
@@ -1355,6 +1442,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "zag64_reu_view_offset", "jsr zag64_mul16", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/40_module_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/41_module_binary.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:bump kind=code", "zag64_module_reloc_", "; zag64_relocation kind=abs16", "jsr bump", "sta $d020" } },
     };
 
     for (cases) |case| {

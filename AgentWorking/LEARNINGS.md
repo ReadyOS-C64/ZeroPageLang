@@ -440,3 +440,9 @@ Keep the export boundary narrow until executable module objects exist. Stack-fra
 The first `.z64mod` binary writer should be treated as an observable file-format contract. It now records deterministic little-endian metadata, a simple additive checksum, exported jump-table entries, and selected code/rodata bytes, but it does not relocate, reserve a RAM window, allocate REU cache, or make exports dynamically callable.
 
 Keep tests focused on inspectability: magic/version, counts, offsets, checksum, export order, jump-table `JMP absolute` bytes, dependency/section parity with JSON, and no sidecars for non-module programs. Loader work can then evolve from a locked binary shape instead of trying to debug format and runtime behavior at the same time.
+
+## Relocation Discovery Should Be Explicit Compiler Metadata
+
+Do not discover module relocations by scanning payload bytes. Zag64 controls codegen, so the compiler can emit zero-byte labels plus `; zag64_relocation ...` comments immediately before supported absolute operands such as module-local `JSR helper`. 64tass preserves the labels for address calculation, ignores the comments for PRG bytes, and the sidecar writer can compute `payload_offset` from labels instead of guessing from opcode patterns.
+
+Export ordinals are now generated from `zag64_module.exports` declaration order. Keep that order stable and visible in JSON, binary export records, and the jump table until there is a deliberate explicit-ordinal source syntax. Module-export call graphs should stay narrow: reachable helpers must be scalar stack functions, and static-frame helpers, runtime/C64 helper calls, inline asm, and opaque storage boundaries should fail before the sidecar silently omits a relocation.

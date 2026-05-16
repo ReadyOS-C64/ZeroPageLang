@@ -69,6 +69,7 @@ DEMOS=(
   "examples/small/39_far_reu_materialize_range.zag64"
   "examples/small/40_module_metadata.zag64"
   "examples/small/41_module_binary.zag64"
+  "examples/small/42_module_ordinals_relocs.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -133,13 +134,53 @@ my $payload_len = unpack('V', substr($bytes, 34, 4));
 die "module binary empty payload\n" if $payload_len == 0;
 PERL
 
+module_reloc_json="build/small/42_module_ordinals_relocs.prg.z64mod.json"
+module_reloc_binary="build/small/42_module_ordinals_relocs.prg.z64mod"
+if [[ ! -f "$module_reloc_json" ]]; then
+  echo "missing module relocation metadata sidecar: $module_reloc_json" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_relocs"' "$module_reloc_json" || { echo "module relocation sidecar missing module id" >&2; exit 1; }
+grep -Fq '"name": "tick", "ordinal": 0' "$module_reloc_json" || { echo "module relocation sidecar missing tick ordinal" >&2; exit 1; }
+grep -Fq '"name": "score", "ordinal": 1' "$module_reloc_json" || { echo "module relocation sidecar missing score ordinal" >&2; exit 1; }
+grep -Fq '"kind": "abs16"' "$module_reloc_json" || { echo "module relocation sidecar missing abs16 relocation" >&2; exit 1; }
+grep -Fq '"target": "bump"' "$module_reloc_json" || { echo "module relocation sidecar missing bump target" >&2; exit 1; }
+if [[ ! -f "$module_reloc_binary" ]]; then
+  echo "missing module relocation binary sidecar: $module_reloc_binary" >&2
+  exit 1
+fi
+perl - "$module_reloc_binary" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+local $/;
+my $bytes = <$fh>;
+die "module relocation binary bad magic\n" if substr($bytes, 0, 4) ne "Z64M";
+my $total = unpack('V', substr($bytes, 10, 4));
+die "module relocation binary total size mismatch\n" if $total != length($bytes);
+my $stored = unpack('v', substr($bytes, 14, 2));
+my $sum = 0;
+for my $i (0 .. length($bytes) - 1) {
+  next if $i == 14 || $i == 15;
+  $sum = ($sum + ord(substr($bytes, $i, 1))) & 0xffff;
+}
+die "module relocation binary checksum mismatch\n" if $sum != $stored;
+my $exports = unpack('v', substr($bytes, 16, 2));
+my $relocs = unpack('v', substr($bytes, 22, 2));
+my $payload_len = unpack('V', substr($bytes, 34, 4));
+die "module relocation binary expected two exports\n" if $exports != 2;
+die "module relocation binary expected relocations\n" if $relocs == 0;
+die "module relocation binary empty payload\n" if $payload_len == 0;
+PERL
+
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
     echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"
