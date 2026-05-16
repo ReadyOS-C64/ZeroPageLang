@@ -746,6 +746,7 @@ const Parser = struct {
         try self.expect(.l_brace);
         var load_window: ?ast.ModuleLoadWindowOptions = null;
         var reu_cache: ?ast.ModuleReuCacheOptions = null;
+        var disk_staging: ?ast.ModuleLoadWindowOptions = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -755,6 +756,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "reu_cache")) {
                 if (reu_cache != null) return error.UnsupportedZag64Options;
                 reu_cache = try self.parseZag64ModuleReuCache();
+            } else if (std.mem.eql(u8, field, "disk_staging")) {
+                if (disk_staging != null) return error.UnsupportedZag64Options;
+                disk_staging = try self.parseZag64ModuleLoadWindow();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -764,6 +768,7 @@ const Parser = struct {
         return .{
             .load_window = load_window orelse return error.UnsupportedZag64Options,
             .reu_cache = reu_cache orelse return error.UnsupportedZag64Options,
+            .disk_staging = disk_staging,
         };
     }
 
@@ -3649,7 +3654,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "load") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3759,8 +3764,10 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        const kind: enum { load, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
+        const kind: enum { load, load_from_disk, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
             .load
+        else if (std.mem.eql(u8, member, "loadFromDisk"))
+            .load_from_disk
         else if (std.mem.eql(u8, member, "isLoaded"))
             .is_loaded
         else if (std.mem.eql(u8, member, "call"))
@@ -3779,9 +3786,17 @@ const Parser = struct {
             try self.expect(.r_paren);
             return .{ .module_call = .{ .id = id, .export_name = export_name, .args = args } };
         }
+        if (kind == .load_from_disk) {
+            try self.expect(.comma);
+            if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+            const filename = try self.parseString();
+            try self.expect(.r_paren);
+            return .{ .module_disk_load = .{ .id = id, .filename = filename } };
+        }
         try self.expect(.r_paren);
         return switch (kind) {
             .load => .{ .module_load = .{ .id = id } },
+            .load_from_disk => unreachable,
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
             .call => unreachable,
         };

@@ -312,7 +312,7 @@ fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.S
         },
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
         .call => |call| try validateZag64ModuleCall(program, call, visited),
-        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -425,6 +425,7 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     const modules = program.zag64_options.modules orelse return;
     try validateModuleLoadWindow(program, modules.load_window);
     try validateModuleReuCache(program, modules.reu_cache);
+    if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
 }
 
 fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOptions) !void {
@@ -440,6 +441,24 @@ fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOp
     for (program.zag64_options.heaps) |heap| {
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         if (rangesOverlap(window.addr, window_end, heap.addr, heap_end)) return error.InvalidZag64ModuleLoadWindow;
+    }
+}
+
+fn validateModuleDiskStaging(program: ast.Program, load_window: ast.ModuleLoadWindowOptions, staging: ast.ModuleLoadWindowOptions) !void {
+    if (!isPageAligned16(staging.addr) or !isPageAligned16(staging.size) or staging.size == 0) return error.InvalidZag64ModuleLoadWindow;
+    const staging_end = @as(u32, staging.addr) + @as(u32, staging.size);
+    if (staging_end > 0x10000) return error.InvalidZag64ModuleLoadWindow;
+    if (rangesOverlap(staging.addr, staging_end, 0x0000, 0x0800)) return error.InvalidZag64ModuleLoadWindow;
+    if (rangesOverlap(staging.addr, staging_end, 0xd000, 0xe000)) return error.InvalidZag64ModuleLoadWindow;
+    const load_end = @as(u32, load_window.addr) + @as(u32, load_window.size);
+    if (rangesOverlap(staging.addr, staging_end, load_window.addr, load_end)) return error.InvalidZag64ModuleLoadWindow;
+    if (program.zag64_options.stack) |stack| {
+        const stack_end = @as(u32, stack.base) + @as(u32, stack.size);
+        if (rangesOverlap(staging.addr, staging_end, stack.base, stack_end)) return error.InvalidZag64ModuleLoadWindow;
+    }
+    for (program.zag64_options.heaps) |heap| {
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        if (rangesOverlap(staging.addr, staging_end, heap.addr, heap_end)) return error.InvalidZag64ModuleLoadWindow;
     }
 }
 
@@ -541,7 +560,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .reu_view => |view| try validateStaticToStackBridgeExpr(program, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try validateStaticToStackBridgeExpr(program, range.start.*),
-        .module_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try validateStaticToStackBridgeExpr(program, arg),
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
@@ -669,7 +688,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -1215,6 +1234,14 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
         defer allocator.free(module_binary);
         try writeFile(module_binary_path, module_binary);
 
+        if (loaded.program.zag64_options.modules) |modules| if (modules.disk_staging) |staging| {
+            const disk_payload_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.disk.prg", .{parsed.output});
+            defer allocator.free(disk_payload_path);
+            const disk_payload = try moduleDiskPayloadPrg(allocator, module_binary, staging.addr);
+            defer allocator.free(disk_payload);
+            try writeFile(disk_payload_path, disk_payload);
+        };
+
         if (loaded.program.zag64_options.modules != null) {
             const relocation_sim_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.relocsim.json", .{parsed.output});
             defer allocator.free(relocation_sim_path);
@@ -1225,6 +1252,26 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     }
 
     try stdout.print("wrote {s} load=${x:0>4} bytes={d}\n", .{ parsed.output, prg_file.prg.load_address, prg_file.bytes.len });
+}
+
+fn moduleDiskPayloadPrg(allocator: std.mem.Allocator, module_binary: []const u8, load_addr: u16) ![]u8 {
+    if (module_binary.len < 38) return error.InvalidZag64ModuleBinary;
+    const payload_offset: usize = @intCast(readLe32(module_binary, 30));
+    const payload_len: usize = @intCast(readLe32(module_binary, 34));
+    if (payload_offset > module_binary.len or payload_len > module_binary.len - payload_offset) return error.InvalidZag64ModuleBinary;
+    var out = try std.ArrayList(u8).initCapacity(allocator, payload_len + 2);
+    errdefer out.deinit(allocator);
+    try out.append(allocator, @as(u8, @truncate(load_addr)));
+    try out.append(allocator, @as(u8, @truncate(load_addr >> 8)));
+    try out.appendSlice(allocator, module_binary[payload_offset .. payload_offset + payload_len]);
+    return try out.toOwnedSlice(allocator);
+}
+
+fn readLe32(bytes: []const u8, offset: usize) u32 {
+    return @as(u32, bytes[offset]) |
+        (@as(u32, bytes[offset + 1]) << 8) |
+        (@as(u32, bytes[offset + 2]) << 16) |
+        (@as(u32, bytes[offset + 3]) << 24);
 }
 
 fn commandRunVicePlan(allocator: std.mem.Allocator, args: []const []const u8, stdout: anytype) !void {
@@ -1250,6 +1297,10 @@ fn validateModuleLoadWindowAgainstPrg(program: ast.Program, load_address: u16, p
     const prg_end = @as(u32, load_address) + @as(u32, @intCast(payload_len));
     const window_end = @as(u32, modules.load_window.addr) + @as(u32, modules.load_window.size);
     if (rangesOverlap(modules.load_window.addr, window_end, prg_start, prg_end)) return error.InvalidZag64ModuleLoadWindow;
+    if (modules.disk_staging) |staging| {
+        const staging_end = @as(u32, staging.addr) + @as(u32, staging.size);
+        if (rangesOverlap(staging.addr, staging_end, prg_start, prg_end)) return error.InvalidZag64ModuleLoadWindow;
+    }
 }
 
 fn commandExplain(args: []const []const u8, stdout: anytype) !void {
@@ -1563,6 +1614,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/47_module_registry_state.zag64", .expected = &.{ "jsr zag64_module_is_loaded_current", "jsr zag64_module_load_current", "zag64_module_registry_loaded", "zag64_module_registry_refcount", "zag64_module_load_current_not_loaded", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/48_module_unload_state.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "zag64_module_unload_current:", "sta zag64_module_registry_loaded", "sta zag64_module_registry_refcount", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/49_module_dynamic_call.zag64", .expected = &.{ "jsr zag64_module_load_current", "lda zag64_module_registry_loaded", "jsr zag64_module_registry_jump_table+0", "module_call_", "zag64_module_payload_jump_table", "sta $d020" } },
+        .{ .path = "examples/small/50_module_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
     };
 
     for (cases) |case| {

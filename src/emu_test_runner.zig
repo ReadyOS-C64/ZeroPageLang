@@ -11,6 +11,8 @@ const BorderColor = 0xd020;
 const KernalChrout = 0xffd2;
 const KernalGetin = 0xffe4;
 const KernalSetnam = 0xffbd;
+const KernalSetlfs = 0xffba;
+const KernalLoad = 0xffd5;
 const TestStringPtr = 0x00fd;
 
 const LangPassDir = "tests/fixtures/emu/lang/pass";
@@ -77,6 +79,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/47_module_registry_state.zag64", .contains = &.{ "MODULE REGISTRY", "LOADED OK" }, .border = 5 },
     .{ .path = "examples/small/48_module_unload_state.zag64", .contains = &.{ "MODULE UNLOAD", "UNLOAD OK" }, .border = 5 },
     .{ .path = "examples/small/49_module_dynamic_call.zag64", .contains = &.{ "MODULE CALL", "CALL OK" }, .border = 5 },
+    .{ .path = "examples/small/50_module_disk_load.zag64", .contains = &.{ "MODULE DISK LOAD", "DISK LOAD OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -440,6 +443,15 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
                 continue;
             }
             if (target == KernalSetnam) {
+                c.zag64_peddle_set_pc(machine, pc + 3);
+                continue;
+            }
+            if (target == KernalSetlfs) {
+                c.zag64_peddle_set_pc(machine, pc + 3);
+                continue;
+            }
+            if (target == KernalLoad) {
+                c.zag64_peddle_set_p(machine, @intCast(regs.p | 0x01));
                 c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }

@@ -157,6 +157,7 @@ pub const Zag64Options = struct {
 pub const ModuleLoaderOptions = struct {
     load_window: ModuleLoadWindowOptions,
     reu_cache: ModuleReuCacheOptions,
+    disk_staging: ?ModuleLoadWindowOptions = null,
 };
 
 pub const ModuleLoadWindowOptions = struct {
@@ -697,6 +698,7 @@ pub const Expr = union(enum) {
     far_view_materialize: FarViewMaterialize,
     far_view_materialize_range: FarViewMaterializeRange,
     module_load: ModuleLoad,
+    module_disk_load: ModuleDiskLoad,
     module_is_loaded: ModuleLoad,
     module_call: ModuleCall,
     heap_alloc: HeapAlloc,
@@ -861,6 +863,11 @@ pub const FarViewMaterializeRange = struct {
 
 pub const ModuleLoad = struct {
     id: []const u8,
+};
+
+pub const ModuleDiskLoad = struct {
+    id: []const u8,
+    filename: []const u8,
 };
 
 pub const ReuFarCopy = struct {
@@ -1077,7 +1084,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, range.start.*);
             allocator.destroy(range.start);
         },
-        .module_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_is_loaded => {},
         .module_call => |call| {
             for (call.args) |arg| freeExpr(allocator, arg);
             if (call.args.len != 0) allocator.free(call.args);

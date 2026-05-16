@@ -2232,3 +2232,47 @@ test "module dynamic call only emits registry state without loader payload seed"
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
 }
+
+test "module disk load emits KERNAL staging path and reuses module loader patching" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.loadFromDisk("enemy_runtime", "enemyrt");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    try std.testing.expect(parsed.program.zag64_options.modules.?.disk_staging != null);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_from_disk_current",
+        "zag64_module_load_from_disk_current:",
+        "jsr $ffbd",
+        "jsr $ffba",
+        "jsr $ffd5",
+        "bcc zag64_module_load_from_disk_loaded",
+        "zag64_module_load_from_disk_loaded:",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "sta zag64_module_registry_loaded",
+        "zag64_module_disk_filename:",
+    });
+}

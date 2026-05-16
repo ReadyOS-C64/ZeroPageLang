@@ -744,7 +744,7 @@ fn collectReachableCallsFromExpr(
         .reu_view => |view| try collectReachableCallsFromExpr(allocator, program, view.far.*, reachable, queue),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try collectReachableCallsFromExpr(allocator, program, range.start.*, reachable, queue),
-        .module_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try collectReachableCallsFromExpr(allocator, program, arg, reachable, queue),
         .heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
         .if_expr => |if_expr| {

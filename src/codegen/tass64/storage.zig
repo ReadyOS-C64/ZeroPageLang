@@ -242,7 +242,8 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
-    if (self.uses_module_load_runtime) try emitModuleLoaderSeed(self);
+    if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
+    if (self.uses_module_disk_load_runtime) try emitModuleDiskFilename(self);
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
     if (self.uses_reu_view_runtime) {
@@ -326,7 +327,7 @@ fn emitModuleRegistryState(self: anytype) !void {
         \\zag64_module_registry_jump_table = ${x:0>4}
         \\
     , .{ loader.load_window.addr, loader.reu_cache.addr, loader.load_window.addr });
-    if (self.uses_module_load_runtime) {
+    if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = zag64_module_payload_jump_table_end-zag64_module_payload_jump_table+zag64_module_payload_range_end-zag64_module_payload_range_start\n");
     } else {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = 0\n");
@@ -340,6 +341,69 @@ fn emitModuleRegistryState(self: anytype) !void {
         \\
     );
     try sections.emitEnd(&self.out.writer, .runtime, .data);
+}
+
+fn emitModuleDiskFilename(self: anytype) !void {
+    const filename = findModuleDiskFilename(self.program) orelse return error.UnsupportedZag64Module;
+    try sections.emitBegin(&self.out.writer, .runtime, .rodata, .static, .near);
+    try self.out.writer.writeAll("zag64_module_disk_filename:\n");
+    for (filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{byte});
+    try self.out.writer.writeAll("zag64_module_disk_filename_end:\n");
+    try sections.emitEnd(&self.out.writer, .runtime, .rodata);
+}
+
+fn findModuleDiskFilename(program: ast.Program) ?[]const u8 {
+    for (program.functions) |function| {
+        if (findModuleDiskFilenameInStmts(function.body)) |filename| return filename;
+    }
+    return null;
+}
+
+fn findModuleDiskFilenameInStmts(statements: []const ast.Stmt) ?[]const u8 {
+    for (statements) |stmt| switch (stmt) {
+        .var_decl => |decl| if (findModuleDiskFilenameInExpr(decl.init)) |filename| return filename,
+        .assign => |assign| if (findModuleDiskFilenameInExpr(assign.value)) |filename| return filename,
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| if (findModuleDiskFilenameInExpr(assign.value)) |filename| return filename,
+        .if_stmt => |if_stmt| {
+            if (findModuleDiskFilenameInExpr(if_stmt.condition)) |filename| return filename;
+            if (findModuleDiskFilenameInStmts(if_stmt.then_body)) |filename| return filename;
+            if (findModuleDiskFilenameInStmts(if_stmt.else_body)) |filename| return filename;
+        },
+        .while_stmt => |while_stmt| {
+            if (findModuleDiskFilenameInExpr(while_stmt.condition)) |filename| return filename;
+            if (findModuleDiskFilenameInStmts(while_stmt.body)) |filename| return filename;
+        },
+        .for_stmt => |for_stmt| if (findModuleDiskFilenameInStmts(for_stmt.body)) |filename| return filename,
+        .switch_stmt => |switch_stmt| {
+            if (findModuleDiskFilenameInExpr(switch_stmt.operand)) |filename| return filename;
+            for (switch_stmt.prongs) |prong| if (findModuleDiskFilenameInStmts(prong.body)) |filename| return filename;
+        },
+        .discard, .return_expr => |expr| if (findModuleDiskFilenameInExpr(expr)) |filename| return filename,
+        .break_expr => |break_expr| if (findModuleDiskFilenameInExpr(break_expr.value)) |filename| return filename,
+        .field_assign => |field| if (findModuleDiskFilenameInExpr(field.value)) |filename| return filename,
+        else => {},
+    };
+    return null;
+}
+
+fn findModuleDiskFilenameInExpr(expr: ast.Expr) ?[]const u8 {
+    return switch (expr) {
+        .module_disk_load => |load| load.filename,
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| findModuleDiskFilenameInExpr(binary.lhs.*) orelse findModuleDiskFilenameInExpr(binary.rhs.*),
+        .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| findModuleDiskFilenameInExpr(child.*),
+        .as_cast => |cast| findModuleDiskFilenameInExpr(cast.expr.*),
+        .if_expr => |if_expr| findModuleDiskFilenameInExpr(if_expr.condition.*) orelse findModuleDiskFilenameInExpr(if_expr.then_expr.*) orelse findModuleDiskFilenameInExpr(if_expr.else_expr.*),
+        .block_expr => |block_expr| findModuleDiskFilenameInStmts(block_expr.body),
+        .call => |call| blk: {
+            for (call.args) |arg| if (findModuleDiskFilenameInExpr(arg)) |filename| break :blk filename;
+            break :blk null;
+        },
+        .module_call => |call| blk: {
+            for (call.args) |arg| if (findModuleDiskFilenameInExpr(arg)) |filename| break :blk filename;
+            break :blk null;
+        },
+        else => null,
+    };
 }
 
 fn emitCompilerScratch(self: anytype, text: []const u8) !void {
@@ -655,7 +719,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},

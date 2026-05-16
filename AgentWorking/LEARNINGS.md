@@ -474,3 +474,9 @@ The first `z64.module.unload("id")` should be honest about what it owns. It clea
 ## Dynamic Calls Must Use The Relocated Window
 
 The first `z64.module.call` path must not accidentally call the original statically linked export label. Runtime `load` now patches the copied jump-table operands in the load window, and dynamic call sites `JSR` through that window entry only after checking the registry loaded byte. Unloaded calls return `null`, so stale bytes left behind by `unload` remain non-callable. Keep host tests proving `$c000` jump-table operands point at relocated payload addresses, not original PRG labels.
+
+## Disk Loading Starts With Explicit Staging
+
+The first `z64.module.loadFromDisk("id", "filename")` path uses an explicit C64 staging buffer, not direct disk-to-REU magic. The compiler emits a `.z64mod.disk.prg` whose load address is the configured `.modules.disk_staging.addr`; runtime KERNAL `LOAD` places bytes there, then the existing REU-cache-to-load-window relocation path takes over. This keeps file IO, REU transfer, and relocation patching as separate observable contracts.
+
+Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. That makes the failure/fallback path deterministic and prevents host tests from pretending a real disk is mounted. VICE and tooling can prove the generated sidecar and runtime helper shape, but a later slice should add a mounted-disk/D64 harness proof before removing embedded-load fallback from demos.
