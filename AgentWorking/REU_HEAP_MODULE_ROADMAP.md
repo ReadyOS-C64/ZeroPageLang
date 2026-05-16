@@ -142,7 +142,7 @@ Implementation slices:
 2. Done: emit `.z64map.json` metadata from that ownership model.
 3. Done: move function-owned static slots next to function-owned emission where safe.
 4. Done: move source-module-owned rodata constants into module groups.
-5. Keep loadable-module section grouping as metadata-only until `.z64mod` emission exists.
+5. Keep loadable-module section grouping and binary sidecars loader-free until relocation records and a runtime loader exist.
 
 ## 2. Scalar Software Stack ABI
 
@@ -446,8 +446,8 @@ The long-term ergonomic target can allow normal dotted calls to lower through ge
 Implementation slices:
 
 1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency ids, section ranges, and an empty relocation table.
-2. Next: add a binary `.z64mod` writer for one module with jump-table-first layout, no runtime loading, and no relocations/imports beyond the metadata table.
-3. Add export jump table and generated export ordinals.
+2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
+3. Next: add export ordinals and relocation-record discovery for module-local absolute references.
 4. Add relocation record emission for module-local absolute references.
 5. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
 6. Add dependency table and registry refcounts.
@@ -582,7 +582,7 @@ These should not block the roadmap document, but each must be decided before its
 - Whether CLI/linker overrides are allowed in v1, and their precedence over source metadata.
 - Exact zero-page locations for software stack pointers and REU/module-loader scratch.
 - Whether far data scalar field access sugar is accepted in v1 or deferred until `get`/`set` and materialization are stable.
-- Exact `.z64mod` checksum algorithm.
+- Production-grade `.z64mod` checksum algorithm beyond the current simple additive `u16` format-contract checksum.
 - Exact export id policy: source order, explicit ordinal metadata, or generated stable ids.
 - Whether module ids are numeric-only on target with debug names in maps, or whether target registry stores names.
 - Exact module persistence policy names: `discard_on_unload`, `persist_in_reu`, `resident_only`, or equivalents.

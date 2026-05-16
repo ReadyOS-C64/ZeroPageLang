@@ -6,6 +6,7 @@ const sections = @import("tass64/sections.zig");
 
 pub const emitProgram = pipeline.emitProgram;
 pub const emitMapJson = map.emitJson;
+pub const emitModuleBinary = map.emitModuleBinary;
 pub const emitModuleMetadataJson = map.emitModuleMetadataJson;
 pub const effectiveFramePolicy = frame_layout.effectivePolicy;
 pub const exprContainsCall = frame_layout.exprContainsCall;

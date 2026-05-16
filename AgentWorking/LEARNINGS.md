@@ -434,3 +434,9 @@ Keep `NearView(T)` opaque even for ranges. Its payload remains a two-byte C64 ad
 Dynamic-module work should start with validated, inspectable metadata before binary `.z64mod` loading. `zag64_module` now proves the source contract, scalar stack-export boundary, dependency ids, section references, and empty relocation-table shape through `out.prg.z64mod.json`, while deliberately avoiding loader/runtime behavior. That keeps errors compiler-side while the ABI is still cheap to adjust.
 
 Keep the export boundary narrow until executable module objects exist. Stack-frame scalar functions are allowed because their call lifetime is explicit; static-frame-only helpers, aggregate storage, far handles, far views, near views, and heap-owned opaque values stay rejected so a future jump-table/export ABI does not inherit hidden global-storage assumptions.
+
+## Binary Modules Start As Format Contracts, Not Loaders
+
+The first `.z64mod` binary writer should be treated as an observable file-format contract. It now records deterministic little-endian metadata, a simple additive checksum, exported jump-table entries, and selected code/rodata bytes, but it does not relocate, reserve a RAM window, allocate REU cache, or make exports dynamically callable.
+
+Keep tests focused on inspectability: magic/version, counts, offsets, checksum, export order, jump-table `JMP absolute` bytes, dependency/section parity with JSON, and no sidecars for non-module programs. Loader work can then evolve from a locked binary shape instead of trying to debug format and runtime behavior at the same time.

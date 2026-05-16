@@ -68,6 +68,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .contains = &.{ "FAR MATERIALIZE", "FLUSH OK" }, .border = 5 },
     .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .contains = &.{ "FAR RANGE", "RANGE OK" }, .border = 5 },
     .{ .path = "examples/small/40_module_metadata.zag64", .contains = &.{ "MODULE METADATA", "METADATA OK" }, .border = 5 },
+    .{ .path = "examples/small/41_module_binary.zag64", .contains = &.{ "MODULE BINARY", "BINARY OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

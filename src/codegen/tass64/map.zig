@@ -209,6 +209,222 @@ pub fn emitModuleMetadataJson(
     return try out.toOwnedSlice();
 }
 
+const module_binary_magic = "Z64M";
+const module_binary_version: u8 = 1;
+const module_binary_header_size: u16 = 40;
+const module_binary_checksum_offset: usize = 14;
+const module_binary_total_size_offset: usize = 10;
+const module_binary_jump_table_offset_offset: usize = 26;
+const module_binary_payload_offset_offset: usize = 30;
+const module_binary_payload_len_offset: usize = 34;
+
+pub fn emitModuleBinary(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    load_address: u16,
+    prg_bytes: []const u8,
+) ![]u8 {
+    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    var label_map = try LabelMap.load(allocator, labels_text);
+    defer label_map.deinit(allocator);
+
+    var sections = try parseSections(allocator, asm_text, &label_map);
+    defer {
+        for (sections.items) |*section| section.deinit(allocator);
+        sections.deinit(allocator);
+    }
+
+    const payload_range = selectModulePayloadRange(program, module, sections.items, load_address, prg_bytes.len);
+    const prg_payload = if (prg_bytes.len >= 2) prg_bytes[2..] else prg_bytes[0..0];
+    const selected_payload = if (payload_range) |range| blk: {
+        const start_index = @as(usize, range.start - load_address);
+        const len = @as(usize, range.end - range.start);
+        if (start_index > prg_payload.len or start_index + len > prg_payload.len) return error.InvalidZag64ModulePayloadRange;
+        break :blk prg_payload[start_index .. start_index + len];
+    } else prg_payload[0..0];
+
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(allocator);
+
+    try out.appendSlice(allocator, module_binary_magic);
+    try out.append(allocator, module_binary_version);
+    try out.append(allocator, @intCast(module.abi));
+    try appendLe16(allocator, &out, 0);
+    try appendLe16(allocator, &out, module_binary_header_size);
+    try appendLe32(allocator, &out, 0);
+    try appendLe16(allocator, &out, 0);
+    try appendLe16(allocator, &out, @intCast(module.exports.len));
+    try appendLe16(allocator, &out, @intCast(module.deps.len));
+    try appendLe16(allocator, &out, @intCast(sections.items.len));
+    try appendLe16(allocator, &out, 0);
+    try appendLe16(allocator, &out, @intCast(module.exports.len));
+    try appendLe32(allocator, &out, 0);
+    try appendLe32(allocator, &out, 0);
+    try appendLe32(allocator, &out, 0);
+    try appendString(allocator, &out, module.id);
+
+    for (module.exports) |export_decl| {
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        try appendString(allocator, &out, export_decl.name);
+        try appendString(allocator, &out, function.name);
+        try out.append(allocator, framePolicyByte(frame_layout.effectivePolicy(program, function.name)));
+        if (function.params.len > 255) return error.UnsupportedZag64ModuleExport;
+        try out.append(allocator, @intCast(function.params.len));
+        for (function.params) |param| {
+            try appendString(allocator, &out, param.name);
+            try out.append(allocator, try typeByte(program, param.ty));
+        }
+        try out.append(allocator, try typeByte(program, function.return_type));
+    }
+
+    for (module.deps) |dep| {
+        try appendString(allocator, &out, dep);
+    }
+
+    const final_end = prgEnd(load_address, prg_bytes.len);
+    for (sections.items) |section| {
+        const start = sectionStart(section);
+        const end = sectionEnd(section, final_end);
+        const size: u16 = if (start != null and end != null and end.? >= start.?) end.? - start.? else 0;
+        try appendString(allocator, &out, section.owner);
+        try appendString(allocator, &out, section.kind);
+        try appendNullableU16(allocator, &out, start);
+        try appendNullableU16(allocator, &out, end);
+        try appendLe16(allocator, &out, size);
+    }
+
+    const payload_offset: u32 = @intCast(out.items.len);
+    for (module.exports) |export_decl| {
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        const addr = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        try out.append(allocator, 0x4c);
+        try appendLe16(allocator, &out, addr);
+    }
+    try out.appendSlice(allocator, selected_payload);
+
+    const payload_len: u32 = @intCast(out.items.len - payload_offset);
+    patchLe32(out.items, module_binary_total_size_offset, @intCast(out.items.len));
+    patchLe32(out.items, module_binary_jump_table_offset_offset, payload_offset);
+    patchLe32(out.items, module_binary_payload_offset_offset, payload_offset);
+    patchLe32(out.items, module_binary_payload_len_offset, payload_len);
+    patchLe16(out.items, module_binary_checksum_offset, moduleBinaryChecksum(out.items));
+
+    return try out.toOwnedSlice(allocator);
+}
+
+const PayloadRange = struct {
+    start: u16,
+    end: u16,
+};
+
+fn selectModulePayloadRange(program: ast.Program, module: ast.Zag64Module, sections: []const Section, load_address: u16, prg_bytes: usize) ?PayloadRange {
+    var selected: ?PayloadRange = null;
+    const final_end = prgEnd(load_address, prg_bytes);
+    for (sections) |section| {
+        if (!sectionContributesToModulePayload(program, module, section)) continue;
+        const start = sectionStart(section) orelse continue;
+        const end = sectionEnd(section, final_end) orelse continue;
+        if (end < start) continue;
+        if (selected) |*range| {
+            range.start = @min(range.start, start);
+            range.end = @max(range.end, end);
+        } else {
+            selected = .{ .start = start, .end = end };
+        }
+    }
+    return selected;
+}
+
+fn sectionContributesToModulePayload(program: ast.Program, module: ast.Zag64Module, section: Section) bool {
+    if (std.mem.eql(u8, section.kind, "rodata")) return true;
+    if (!std.mem.eql(u8, section.kind, "code")) return false;
+    if (!std.mem.startsWith(u8, section.owner, "function:")) return false;
+    const owner_function = section.owner["function:".len..];
+    for (module.exports) |export_decl| {
+        const function = program.findFunction(export_decl.function_name) orelse continue;
+        if (std.mem.eql(u8, owner_function, function.name)) return true;
+    }
+    return false;
+}
+
+fn appendString(allocator: std.mem.Allocator, out: *std.ArrayList(u8), text: []const u8) !void {
+    try appendLe16(allocator, out, @intCast(text.len));
+    try out.appendSlice(allocator, text);
+}
+
+fn appendNullableU16(allocator: std.mem.Allocator, out: *std.ArrayList(u8), value: ?u16) !void {
+    try appendLe16(allocator, out, value orelse 0xffff);
+}
+
+fn appendLe16(allocator: std.mem.Allocator, out: *std.ArrayList(u8), value: u16) !void {
+    try out.append(allocator, @intCast(value & 0x00ff));
+    try out.append(allocator, @intCast(value >> 8));
+}
+
+fn appendLe32(allocator: std.mem.Allocator, out: *std.ArrayList(u8), value: u32) !void {
+    try out.append(allocator, @intCast(value & 0x000000ff));
+    try out.append(allocator, @intCast((value >> 8) & 0x000000ff));
+    try out.append(allocator, @intCast((value >> 16) & 0x000000ff));
+    try out.append(allocator, @intCast((value >> 24) & 0x000000ff));
+}
+
+fn patchLe16(bytes: []u8, offset: usize, value: u16) void {
+    bytes[offset] = @intCast(value & 0x00ff);
+    bytes[offset + 1] = @intCast(value >> 8);
+}
+
+fn patchLe32(bytes: []u8, offset: usize, value: u32) void {
+    bytes[offset] = @intCast(value & 0x000000ff);
+    bytes[offset + 1] = @intCast((value >> 8) & 0x000000ff);
+    bytes[offset + 2] = @intCast((value >> 16) & 0x000000ff);
+    bytes[offset + 3] = @intCast((value >> 24) & 0x000000ff);
+}
+
+fn moduleBinaryChecksum(bytes: []const u8) u16 {
+    var sum: u32 = 0;
+    for (bytes, 0..) |byte, index| {
+        if (index == module_binary_checksum_offset or index == module_binary_checksum_offset + 1) continue;
+        sum = (sum + byte) & 0xffff;
+    }
+    return @intCast(sum);
+}
+
+fn readLe16(bytes: []const u8, offset: usize) u16 {
+    return @as(u16, bytes[offset]) | (@as(u16, bytes[offset + 1]) << 8);
+}
+
+fn readLe32(bytes: []const u8, offset: usize) u32 {
+    return @as(u32, bytes[offset]) |
+        (@as(u32, bytes[offset + 1]) << 8) |
+        (@as(u32, bytes[offset + 2]) << 16) |
+        (@as(u32, bytes[offset + 3]) << 24);
+}
+
+fn framePolicyByte(policy: ast.FramePolicy) u8 {
+    return switch (policy) {
+        .static => 0,
+        .stack => 1,
+        .auto => 2,
+    };
+}
+
+fn typeByte(program: ast.Program, ty: ast.Type) !u8 {
+    return switch (ty) {
+        .void => 0,
+        .bool => 1,
+        .u8 => 2,
+        .i8 => 3,
+        .u16 => 4,
+        .i16 => 5,
+        .usize => 6,
+        .pointer => 7,
+        .custom => |name| if (program.findEnum(name) != null) 8 else error.UnsupportedZag64ModuleExport,
+        else => error.UnsupportedZag64ModuleExport,
+    };
+}
+
 fn parseSections(allocator: std.mem.Allocator, asm_text: []const u8, label_map: *const LabelMap) !std.ArrayList(Section) {
     var sections: std.ArrayList(Section) = .empty;
     var pending_end: std.ArrayList(usize) = .empty;
@@ -481,6 +697,73 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"owner\": \"function:tick\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"relocations\": []") != null);
+}
+
+test "emits binary z64mod sidecar with jump-table-first payload" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_ai",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zag64_str_title:
+        \\    .byte 1
+        \\; zag64_section_end owner=module:main kind=rodata
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .zag64_str_title
+        \\al 080f .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    prg_bytes[12] = 0x60;
+    prg_bytes[13] = 0x42;
+    prg_bytes[14] = 0xea;
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+
+    try std.testing.expectEqualStrings("Z64M", binary[0..4]);
+    try std.testing.expectEqual(module_binary_version, binary[4]);
+    try std.testing.expectEqual(@as(u8, 1), binary[5]);
+    try std.testing.expectEqual(@as(u16, module_binary_header_size), readLe16(binary, 8));
+    try std.testing.expectEqual(@as(u32, @intCast(binary.len)), readLe32(binary, module_binary_total_size_offset));
+    try std.testing.expectEqual(moduleBinaryChecksum(binary), readLe16(binary, module_binary_checksum_offset));
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 16));
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 18));
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 20));
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, 22));
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 24));
+    try std.testing.expectEqualStrings("enemy_ai", binary[40..48]);
+
+    const payload_offset: usize = @intCast(readLe32(binary, module_binary_payload_offset_offset));
+    try std.testing.expectEqual(readLe32(binary, module_binary_jump_table_offset_offset), readLe32(binary, module_binary_payload_offset_offset));
+    try std.testing.expect(readLe32(binary, module_binary_payload_len_offset) > 3);
+    try std.testing.expectEqual(@as(u8, 0x4c), binary[payload_offset]);
+    try std.testing.expectEqual(@as(u16, 0x080d), readLe16(binary, payload_offset + 1));
 }
 
 test "escapes json strings" {

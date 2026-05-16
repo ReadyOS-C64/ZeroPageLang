@@ -454,7 +454,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.InvalidZag64ModuleAbi => .{
             "invalid zag64_module ABI",
-            "The metadata-only module skeleton supports ABI version 1 only",
+            "Zag64 module sidecars support ABI version 1 only",
         },
         error.DuplicateZag64ModuleExport => .{
             "duplicate zag64_module export",

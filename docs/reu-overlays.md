@@ -1,6 +1,6 @@
 # REU And Overlays
 
-Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, whole/range materialize/flush, and metadata-only module sidecars are now implemented as the first overlay-roadmap layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, metadata validation, and VICE automation before Zag64 grows executable dynamic modules.
+Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, whole/range materialize/flush, and metadata/binary module sidecars are now implemented as the first overlay-roadmap layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, metadata validation, file-format sidecars, and VICE automation before Zag64 grows executable dynamic modules.
 
 Import the built-in module with:
 
@@ -48,7 +48,7 @@ Typed far views are created over an existing `FarBytes` allocation with `z64.reu
 
 REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, typed far views, and materialization APIs move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, dirty tracking, and module loading are future slices.
 
-The first dynamic-module artifact is metadata-only: `zag64_module` writes a JSON sidecar with exports, dependencies, sections, and an empty relocation table. It does not allocate or populate an REU module cache, does not load code from disk, and does not copy executable module bytes between REU and a C64 RAM window yet.
+The first dynamic-module artifacts are still loader-free: `zag64_module` writes a JSON sidecar with exports, dependencies, sections, and an empty relocation table, plus a binary `.z64mod` sidecar with a deterministic header, export/dependency/section tables, checksum, and jump-table-first payload. It does not allocate or populate an REU module cache, does not load code from disk, and does not copy executable module bytes between REU and a C64 RAM window yet.
 
 Performance model:
 

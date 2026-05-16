@@ -41,6 +41,7 @@ SOURCES=(
   "examples/small/38_far_reu_materialize_flush.zag64"
   "examples/small/39_far_reu_materialize_range.zag64"
   "examples/small/40_module_metadata.zag64"
+  "examples/small/41_module_binary.zag64"
 )
 
 check_contains() {
@@ -196,5 +197,15 @@ check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"label": "tick
 check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"id": "math"'
 check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"sections": ['
 check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"relocations": []'
+check_contains "$OUT_DIR/41_module_binary.cli.prg.z64mod.json" '"module_id": "enemy_bin"'
+check_contains "$OUT_DIR/41_module_binary.cli.prg.z64mod.json" '"label": "tick"'
+if [[ ! -f "$OUT_DIR/41_module_binary.cli.prg.z64mod" ]]; then
+  echo "missing module binary sidecar for section marker fixture" >&2
+  exit 1
+fi
+if [[ "$(LC_ALL=C head -c 4 "$OUT_DIR/41_module_binary.cli.prg.z64mod")" != "Z64M" ]]; then
+  echo "module binary sidecar missing Z64M magic" >&2
+  exit 1
+fi
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

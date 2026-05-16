@@ -936,7 +936,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.InvalidZag64ModuleAbi => try stderr.print(
-            "{s}: error: invalid zag64_module ABI; metadata-only module descriptors support ABI version 1 only\n",
+            "{s}: error: invalid zag64_module ABI; module sidecars support ABI version 1 only\n",
             .{path},
         ),
         error.DuplicateZag64ModuleExport => try stderr.print(
@@ -948,7 +948,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.UnsupportedZag64ModuleExport => try stderr.print(
-            "{s}: error: unsupported zag64_module export; metadata-only exports must be scalar .stack ABI functions\n",
+            "{s}: error: unsupported zag64_module export; module exports must be scalar .stack ABI functions\n",
             .{path},
         ),
         error.UnsupportedCast => try stderr.print(
@@ -1024,6 +1024,12 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
         const module_json = try tass64.emitModuleMetadataJson(allocator, loaded.program, asm_text, labels_text, parsed.output, prg_file.prg.load_address, prg_file.bytes.len);
         defer allocator.free(module_json);
         try writeFile(module_path, module_json);
+
+        const module_binary_path = try std.fmt.allocPrint(allocator, "{s}.z64mod", .{parsed.output});
+        defer allocator.free(module_binary_path);
+        const module_binary = try tass64.emitModuleBinary(allocator, loaded.program, asm_text, labels_text, prg_file.prg.load_address, prg_file.bytes);
+        defer allocator.free(module_binary);
+        try writeFile(module_binary_path, module_binary);
     }
 
     try stdout.print("wrote {s} load=${x:0>4} bytes={d}\n", .{ parsed.output, prg_file.prg.load_address, prg_file.bytes.len });
@@ -1348,6 +1354,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "zag64_reu_view_offset", "jsr zag64_mul16", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/40_module_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/41_module_binary.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

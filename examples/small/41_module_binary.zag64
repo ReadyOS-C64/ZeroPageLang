@@ -1,0 +1,30 @@
+const c64 = @import("c64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_bin",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE BINARY\n", .{});
+    c64.console.print("BINARY OK\n", .{});
+    c64.vic.border = 5;
+}
