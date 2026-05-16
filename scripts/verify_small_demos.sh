@@ -71,6 +71,7 @@ DEMOS=(
   "examples/small/41_module_binary.zag64"
   "examples/small/42_module_ordinals_relocs.zag64"
   "examples/small/43_module_rodata_relocs.zag64"
+  "examples/small/44_module_loader_window.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -264,13 +265,47 @@ die "module rodata relocation binary missing lo8 record\n" unless $saw_lo;
 die "module rodata relocation binary missing hi8 record\n" unless $saw_hi;
 PERL
 
+module_loader_json="build/small/44_module_loader_window.prg.z64mod.json"
+module_loader_binary="build/small/44_module_loader_window.prg.z64mod"
+if [[ ! -f "$module_loader_json" ]]; then
+  echo "missing module loader metadata sidecar: $module_loader_json" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_window"' "$module_loader_json" || { echo "module loader sidecar missing module id" >&2; exit 1; }
+grep -Fq '"loader": {' "$module_loader_json" || { echo "module loader sidecar missing loader object" >&2; exit 1; }
+grep -Fq '"load_window": { "addr": 40960, "size": 4096, "alignment": 256 }' "$module_loader_json" || { echo "module loader sidecar missing load window" >&2; exit 1; }
+grep -Fq '"reu_cache": { "addr": 131072, "size": 65536, "alignment": 256 }' "$module_loader_json" || { echo "module loader sidecar missing REU cache" >&2; exit 1; }
+if [[ ! -f "$module_loader_binary" ]]; then
+  echo "missing module loader binary sidecar: $module_loader_binary" >&2
+  exit 1
+fi
+perl - "$module_loader_binary" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+local $/;
+my $bytes = <$fh>;
+die "module loader binary bad magic\n" if substr($bytes, 0, 4) ne "Z64M";
+my $flags = unpack('v', substr($bytes, 6, 2));
+die "module loader binary missing loader flag\n" if ($flags & 0x0001) == 0;
+my $payload_offset = unpack('V', substr($bytes, 30, 4));
+die "module loader binary payload offset too small\n" if $payload_offset < 14;
+my $record = substr($bytes, $payload_offset - 14, 14);
+die "module loader binary wrong load window addr\n" if unpack('v', substr($record, 0, 2)) != 0xa000;
+die "module loader binary wrong load window size\n" if unpack('v', substr($record, 2, 2)) != 0x1000;
+die "module loader binary wrong REU cache addr\n" if unpack('V', substr($record, 4, 4)) != 0x020000;
+die "module loader binary wrong REU cache size\n" if unpack('V', substr($record, 8, 4)) != 0x010000;
+die "module loader binary wrong alignment\n" if unpack('v', substr($record, 12, 2)) != 0x0100;
+PERL
+
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
     echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

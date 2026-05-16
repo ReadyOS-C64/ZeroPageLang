@@ -189,6 +189,7 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
     if (!program.zag64_options.declared) return;
     try validateHeapOptions(program);
     try validateReuOptions(program);
+    try validateModuleLoaderOptions(program);
     for (program.zag64_options.abi.functions) |policy| {
         if (program.findFunction(policy.name) == null) return error.UnknownZag64OptionsFunction;
     }
@@ -418,6 +419,47 @@ fn validateReuHeapRegion(addr: u32, size: u32) !void {
 
 fn rangesOverlap64(a_start: u32, a_end: u64, b_start: u32, b_end: u64) bool {
     return @as(u64, a_start) < b_end and @as(u64, b_start) < a_end;
+}
+
+fn validateModuleLoaderOptions(program: ast.Program) !void {
+    const modules = program.zag64_options.modules orelse return;
+    try validateModuleLoadWindow(program, modules.load_window);
+    try validateModuleReuCache(program, modules.reu_cache);
+}
+
+fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOptions) !void {
+    if (!isPageAligned16(window.addr) or !isPageAligned16(window.size) or window.size == 0) return error.InvalidZag64ModuleLoadWindow;
+    const window_end = @as(u32, window.addr) + @as(u32, window.size);
+    if (window_end > 0x10000) return error.InvalidZag64ModuleLoadWindow;
+    if (rangesOverlap(window.addr, window_end, 0x0000, 0x0800)) return error.InvalidZag64ModuleLoadWindow;
+    if (rangesOverlap(window.addr, window_end, 0xd000, 0xe000)) return error.InvalidZag64ModuleLoadWindow;
+    if (program.zag64_options.stack) |stack| {
+        const stack_end = @as(u32, stack.base) + @as(u32, stack.size);
+        if (rangesOverlap(window.addr, window_end, stack.base, stack_end)) return error.InvalidZag64ModuleLoadWindow;
+    }
+    for (program.zag64_options.heaps) |heap| {
+        const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
+        if (rangesOverlap(window.addr, window_end, heap.addr, heap_end)) return error.InvalidZag64ModuleLoadWindow;
+    }
+}
+
+fn validateModuleReuCache(program: ast.Program, cache: ast.ModuleReuCacheOptions) !void {
+    if (!isPageAligned32(cache.addr) or !isPageAligned32(cache.size) or cache.size == 0) return error.InvalidZag64ModuleReuCache;
+    if (cache.addr > 0x00ff_ffff) return error.InvalidZag64ModuleReuCache;
+    const cache_end = @as(u64, cache.addr) + @as(u64, cache.size);
+    if (cache_end > 0x0100_0000) return error.InvalidZag64ModuleReuCache;
+    for (program.zag64_options.reu.heaps) |heap| {
+        const heap_end = @as(u64, heap.addr) + @as(u64, heap.size);
+        if (rangesOverlap64(cache.addr, cache_end, heap.addr, heap_end)) return error.InvalidZag64ModuleReuCache;
+    }
+}
+
+fn isPageAligned16(value: u16) bool {
+    return (value & 0x00ff) == 0;
+}
+
+fn isPageAligned32(value: u32) bool {
+    return (value & 0x000000ff) == 0;
 }
 
 fn validateLeafStackFunction(program: ast.Program, function: ast.Function) !void {
@@ -1057,6 +1099,18 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: invalid zag64_module relocation; relocation anchors and targets must resolve inside the selected module payload\n",
             .{path},
         ),
+        error.InvalidZag64ModuleLoadWindow => try stderr.print(
+            "{s}: error: invalid zag64_options module load window; load windows must be page-aligned, nonzero, fit C64 RAM, and avoid reserved/generated memory\n",
+            .{path},
+        ),
+        error.InvalidZag64ModuleReuCache => try stderr.print(
+            "{s}: error: invalid zag64_options module REU cache; module caches must be page-aligned, nonzero, fit the 16 MB REU address space, and avoid REU heaps\n",
+            .{path},
+        ),
+        error.Zag64ModulePayloadTooLarge => try stderr.print(
+            "{s}: error: zag64 module payload too large; selected module payload must fit the configured load window and REU cache\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1116,6 +1170,10 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
         try renderLowerError(parsed.input, err, stderr);
         return err;
     };
+    validateModuleLoadWindowAgainstPrg(loaded.program, prg_file.prg.load_address, prg_file.prg.payload.len) catch |err| {
+        try renderLowerError(parsed.input, err, stderr);
+        return err;
+    };
     const labels_text = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, labels_path, allocator, .limited(16 * 1024 * 1024));
     defer allocator.free(labels_text);
     const map_path = try std.fmt.allocPrint(allocator, "{s}.z64map.json", .{parsed.output});
@@ -1125,6 +1183,11 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     try writeFile(map_path, map_json);
 
     if (loaded.program.zag64_module != null) {
+        tass64.validateModuleLoaderRequirements(allocator, loaded.program, asm_text, labels_text, prg_file.prg.load_address, prg_file.bytes.len) catch |err| {
+            try renderLowerError(parsed.input, err, stderr);
+            return err;
+        };
+
         const module_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.json", .{parsed.output});
         defer allocator.free(module_path);
         const module_json = try tass64.emitModuleMetadataJson(allocator, loaded.program, asm_text, labels_text, parsed.output, prg_file.prg.load_address, prg_file.bytes.len);
@@ -1156,6 +1219,14 @@ fn validateHeapRegionsAgainstPrg(program: ast.Program, load_address: u16, payloa
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         if (rangesOverlap(heap.addr, heap_end, prg_start, prg_end)) return error.InvalidZag64HeapRegion;
     }
+}
+
+fn validateModuleLoadWindowAgainstPrg(program: ast.Program, load_address: u16, payload_len: usize) !void {
+    const modules = program.zag64_options.modules orelse return;
+    const prg_start = load_address;
+    const prg_end = @as(u32, load_address) + @as(u32, @intCast(payload_len));
+    const window_end = @as(u32, modules.load_window.addr) + @as(u32, modules.load_window.size);
+    if (rangesOverlap(modules.load_window.addr, window_end, prg_start, prg_end)) return error.InvalidZag64ModuleLoadWindow;
 }
 
 fn commandExplain(args: []const []const u8, stdout: anytype) !void {
@@ -1463,6 +1534,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/41_module_binary.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:bump kind=code", "zag64_module_reloc_", "; zag64_relocation kind=abs16", "jsr bump", "sta $d020" } },
         .{ .path = "examples/small/43_module_rodata_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "target=zag64_arr_reloc_table", "ldx #>zag64_arr_reloc_table+1", "lda #<zag64_arr_reloc_table+1", "sta $d020" } },
+        .{ .path = "examples/small/44_module_loader_window.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -190,6 +190,19 @@ The `.id`, dependency ids, and export names must be lowercase ASCII identifiers 
 
 Module-export call graphs may take addresses only in narrow compiler-described forms. The currently supported address-taking case is `@intFromPtr(&module_rodata_array[index])` for immutable module-scope scalar or enum array elements, where `index` is a literal in range. Zag64 emits separate `lo8` and `hi8` relocation records for the generated `#<label+addend` and `#>label+addend` operands. Addresses of locals, function static-frame slots, mutable string buffers, compiler/runtime scratch, heap state, far/near opaque handles, and labels outside the selected module payload are rejected instead of silently omitted from the sidecar. Sidecar relocation records are compiler metadata only: there is still no relocation patching, REU module cache, loader registry, disk IO, or callable dynamic export path yet.
 
+Future module loader regions are declared with `zag64_options.modules`:
+
+```zig
+pub const zag64_options = .{
+    .modules = .{
+        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+    },
+};
+```
+
+This is a checked metadata contract only. `.load_window` must be page-aligned, page-sized, nonzero, fit C64 RAM, and avoid low memory, IO, the generated PRG, the configured Zag64 software stack, and near heaps. BASIC/KERNAL-ROM-under-RAM ranges are allowed as future banking contracts, but this slice emits no banking code. `.reu_cache` must be page-aligned, nonzero, fit the 16 MB REU address space, and avoid configured REU heaps. When `zag64_module` is present, the selected `.z64mod` payload length must fit both the load window and REU cache; the JSON and binary sidecars record those requirements, but no loader copies or relocates code yet.
+
 `test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zag64 lowering but is meant for fixtures, not production C64 programs. Prefer expression-first assertions for language behavior: `expectEqualU8`, `expectEqualI8`, `expectEqualBool`, `expectEqualU16`, and `expectString`. These evaluate the supported Zag64 expression in generated code, then trap into the host runner through a generated `JSR zag64_test6502_*` label. Lower-level hooks remain available for CPU/memory observability: `mark`, `hit`, `expectHitCount`, `snapshot`, `primeRegs`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`.
 
 `primeRegs(id, a, x, y, p)` is intentionally host-runner-only. It seeds CPU state before the next instruction so pure fixtures can verify inline-asm register and status restoration without relying on incidental startup state.

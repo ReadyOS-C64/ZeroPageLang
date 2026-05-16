@@ -44,6 +44,7 @@ SOURCES=(
   "examples/small/41_module_binary.zag64"
   "examples/small/42_module_ordinals_relocs.zag64"
   "examples/small/43_module_rodata_relocs.zag64"
+  "examples/small/44_module_loader_window.zag64"
 )
 
 check_contains() {
@@ -232,6 +233,14 @@ check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"kind": "
 check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"target": "zag64_arr_reloc_table"'
 if [[ ! -f "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod" ]]; then
   echo "missing module rodata relocation binary sidecar" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.json" '"module_id": "enemy_window"'
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.json" '"loader": {'
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.json" '"load_window": { "addr": 40960, "size": 4096, "alignment": 256 }'
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.json" '"reu_cache": { "addr": 131072, "size": 65536, "alignment": 256 }'
+if [[ ! -f "$OUT_DIR/44_module_loader_window.cli.prg.z64mod" ]]; then
+  echo "missing module loader binary sidecar" >&2
   exit 1
 fi
 

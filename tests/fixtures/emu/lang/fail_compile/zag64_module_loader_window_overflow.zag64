@@ -1,0 +1,9 @@
+// zag64-emu-error: invalid zag64_options module load window
+pub const zag64_options = .{
+    .modules = .{
+        .load_window = .{ .addr = 0xff00, .size = 0x0200 },
+        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+    },
+};
+
+export fn main() void {}

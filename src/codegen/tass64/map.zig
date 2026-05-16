@@ -166,6 +166,8 @@ pub fn emitModuleMetadataJson(
         sections.deinit(allocator);
     }
     const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes);
+    const payload_len = modulePayloadLength(payload_range, @intCast(module.exports.len * 3));
+    try validateModuleLoaderPayload(program, payload_len);
     var relocations = try collectRelocations(allocator, asm_text, &label_map, sections.items, payload_range, @intCast(module.exports.len * 3));
     defer {
         for (relocations.items) |relocation| relocation.deinit(allocator);
@@ -236,10 +238,22 @@ pub fn emitModuleMetadataJson(
         try w.writeAll(" }");
     }
 
+    try w.writeAll("\n  ]");
+    if (program.zag64_options.modules) |loader| {
+        try w.writeAll(",\n  \"loader\": {\n    \"load_window\": { \"addr\": ");
+        try w.print("{d}", .{loader.load_window.addr});
+        try w.writeAll(", \"size\": ");
+        try w.print("{d}", .{loader.load_window.size});
+        try w.writeAll(", \"alignment\": 256 },\n    \"reu_cache\": { \"addr\": ");
+        try w.print("{d}", .{loader.reu_cache.addr});
+        try w.writeAll(", \"size\": ");
+        try w.print("{d}", .{loader.reu_cache.size});
+        try w.writeAll(", \"alignment\": 256 }\n  }");
+    }
     if (relocations.items.len == 0) {
-        try w.writeAll("\n  ],\n  \"relocations\": []\n}\n");
+        try w.writeAll(",\n  \"relocations\": []\n}\n");
     } else {
-        try w.writeAll("\n  ],\n  \"relocations\": [");
+        try w.writeAll(",\n  \"relocations\": [");
         for (relocations.items, 0..) |relocation, index| {
             if (index != 0) try w.writeAll(",");
             try w.writeAll("\n    { \"payload_offset\": ");
@@ -264,6 +278,7 @@ pub fn emitModuleMetadataJson(
 const module_binary_magic = "Z64M";
 const module_binary_version: u8 = 1;
 const module_binary_header_size: u16 = 40;
+const module_binary_flag_loader_requirements: u16 = 0x0001;
 const module_binary_checksum_offset: usize = 14;
 const module_binary_total_size_offset: usize = 10;
 const module_binary_jump_table_offset_offset: usize = 26;
@@ -290,6 +305,7 @@ pub fn emitModuleBinary(
 
     const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes.len);
     const jump_table_bytes: u32 = @intCast(module.exports.len * 3);
+    try validateModuleLoaderPayload(program, modulePayloadLength(payload_range, jump_table_bytes));
     var relocations = try collectRelocations(allocator, asm_text, &label_map, sections.items, payload_range, jump_table_bytes);
     defer {
         for (relocations.items) |relocation| relocation.deinit(allocator);
@@ -309,7 +325,8 @@ pub fn emitModuleBinary(
     try out.appendSlice(allocator, module_binary_magic);
     try out.append(allocator, module_binary_version);
     try out.append(allocator, @intCast(module.abi));
-    try appendLe16(allocator, &out, 0);
+    const flags: u16 = if (program.zag64_options.modules != null) module_binary_flag_loader_requirements else 0;
+    try appendLe16(allocator, &out, flags);
     try appendLe16(allocator, &out, module_binary_header_size);
     try appendLe32(allocator, &out, 0);
     try appendLe16(allocator, &out, 0);
@@ -361,6 +378,9 @@ pub fn emitModuleBinary(
         try appendLe16(allocator, &out, @bitCast(relocation.addend));
         try appendString(allocator, &out, relocation.target);
     }
+    if (program.zag64_options.modules) |loader| {
+        try appendModuleLoaderRecord(allocator, &out, loader);
+    }
 
     const payload_offset: u32 = @intCast(out.items.len);
     for (module.exports) |export_decl| {
@@ -379,6 +399,47 @@ pub fn emitModuleBinary(
     patchLe16(out.items, module_binary_checksum_offset, moduleBinaryChecksum(out.items));
 
     return try out.toOwnedSlice(allocator);
+}
+
+pub fn validateModuleLoaderRequirements(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    load_address: u16,
+    prg_bytes: usize,
+) !void {
+    const module = program.zag64_module orelse return;
+    if (program.zag64_options.modules == null) return;
+    var label_map = try LabelMap.load(allocator, labels_text);
+    defer label_map.deinit(allocator);
+
+    var sections = try parseSections(allocator, asm_text, &label_map);
+    defer {
+        for (sections.items) |*section| section.deinit(allocator);
+        sections.deinit(allocator);
+    }
+    const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes);
+    try validateModuleLoaderPayload(program, modulePayloadLength(payload_range, @intCast(module.exports.len * 3)));
+}
+
+fn validateModuleLoaderPayload(program: ast.Program, payload_len: u32) !void {
+    const loader = program.zag64_options.modules orelse return;
+    if (payload_len > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+    if (payload_len > loader.reu_cache.size) return error.Zag64ModulePayloadTooLarge;
+}
+
+fn modulePayloadLength(payload_range: ?PayloadRange, jump_table_bytes: u32) u32 {
+    const selected_bytes: u32 = if (payload_range) |range| @intCast(range.end - range.start) else 0;
+    return jump_table_bytes + selected_bytes;
+}
+
+fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), loader: ast.ModuleLoaderOptions) !void {
+    try appendLe16(allocator, out, loader.load_window.addr);
+    try appendLe16(allocator, out, loader.load_window.size);
+    try appendLe32(allocator, out, loader.reu_cache.addr);
+    try appendLe32(allocator, out, loader.reu_cache.size);
+    try appendLe16(allocator, out, 0x0100);
 }
 
 const PayloadRange = struct {
@@ -1241,6 +1302,105 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     try std.testing.expectEqual(@as(u8, 0x4c), binary[payload_offset + 3]);
     try std.testing.expectEqual(@as(u16, 0x0811), readLe16(binary, payload_offset + 4));
     try std.testing.expect(std.mem.indexOf(u8, binary, "bump") != null);
+}
+
+test "emits module loader requirements in json and binary sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_window",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"loader\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"load_window\": { \"addr\": 40960, \"size\": 4096, \"alignment\": 256 }") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"reu_cache\": { \"addr\": 131072, \"size\": 65536, \"alignment\": 256 }") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(module_binary_flag_loader_requirements, readLe16(binary, 6));
+    const payload_offset: usize = @intCast(readLe32(binary, module_binary_payload_offset_offset));
+    try std.testing.expect(payload_offset >= 14);
+    const record = binary[payload_offset - 14 .. payload_offset];
+    try std.testing.expectEqual(@as(u16, 0xa000), readLe16(record, 0));
+    try std.testing.expectEqual(@as(u16, 0x1000), readLe16(record, 2));
+    try std.testing.expectEqual(@as(u32, 0x020000), readLe32(record, 4));
+    try std.testing.expectEqual(@as(u32, 0x010000), readLe32(record, 8));
+    try std.testing.expectEqual(@as(u16, 0x0100), readLe16(record, 12));
+    try validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, prg_bytes.len);
+}
+
+test "rejects module payload larger than configured loader regions" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xa000, .size = 1 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 1 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_window",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\
+    ;
+    try std.testing.expectError(
+        error.Zag64ModulePayloadTooLarge,
+        validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, 32),
+    );
 }
 
 test "emits split address immediate relocations for module rodata" {

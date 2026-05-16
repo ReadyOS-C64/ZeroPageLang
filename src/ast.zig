@@ -139,12 +139,28 @@ pub const Zag64Options = struct {
     abi: AbiOptions = .{},
     heaps: []HeapOptions = &.{},
     reu: ReuOptions = .{},
+    modules: ?ModuleLoaderOptions = null,
 
     pub fn deinit(self: Zag64Options, allocator: std.mem.Allocator) void {
         self.abi.deinit(allocator);
         if (self.heaps.len != 0) allocator.free(self.heaps);
         self.reu.deinit(allocator);
     }
+};
+
+pub const ModuleLoaderOptions = struct {
+    load_window: ModuleLoadWindowOptions,
+    reu_cache: ModuleReuCacheOptions,
+};
+
+pub const ModuleLoadWindowOptions = struct {
+    addr: u16,
+    size: u16,
+};
+
+pub const ModuleReuCacheOptions = struct {
+    addr: u32,
+    size: u32,
 };
 
 pub const HeapKind = enum { arena, fixed };

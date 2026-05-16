@@ -449,13 +449,15 @@ Implementation slices:
 2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
 3. Done: add stable source-order export ordinals and metadata-only relocation-record discovery for module-local `abs16` references.
 4. Done: refine relocation records for split label-address immediates targeting module rodata, with distinct `lo8`/`hi8` records and diagnostics for unsupported address targets.
-5. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by loader-window design.
-6. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
-7. Add dependency table and registry refcounts.
-8. Add explicit `z64.module.load` / `unload` / `isLoaded`.
-9. Lower calls to loaded module exports through generated stubs.
-10. Add KERNAL SEQ loading into staging buffers and proxy into REU.
-10. Add preload/on-demand metadata policies.
+5. Done: add loader-window and REU-cache metadata validation, plus JSON/binary sidecar loader requirement records, before runtime loading.
+6. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by loader-window design.
+7. Add a non-executing relocation-application simulator that copies selected payload bytes into a configured window image and applies records off-target.
+8. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
+9. Add dependency table and registry refcounts.
+10. Add explicit `z64.module.load` / `unload` / `isLoaded`.
+11. Lower calls to loaded module exports through generated stubs.
+12. Add KERNAL SEQ loading into staging buffers and proxy into REU.
+13. Add preload/on-demand metadata policies.
 11. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
