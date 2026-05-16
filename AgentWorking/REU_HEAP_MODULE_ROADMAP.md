@@ -448,12 +448,13 @@ Implementation slices:
 1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency ids, section ranges, and an empty relocation table.
 2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
 3. Done: add stable source-order export ordinals and metadata-only relocation-record discovery for module-local `abs16` references.
-4. Refine relocation records for label-address literals, module rodata, imported module stubs, and diagnostics for targets outside the selected payload.
-5. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
-6. Add dependency table and registry refcounts.
-7. Add explicit `z64.module.load` / `unload` / `isLoaded`.
-8. Lower calls to loaded module exports through generated stubs.
-9. Add KERNAL SEQ loading into staging buffers and proxy into REU.
+4. Done: refine relocation records for split label-address immediates targeting module rodata, with distinct `lo8`/`hi8` records and diagnostics for unsupported address targets.
+5. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by loader-window design.
+6. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
+7. Add dependency table and registry refcounts.
+8. Add explicit `z64.module.load` / `unload` / `isLoaded`.
+9. Lower calls to loaded module exports through generated stubs.
+10. Add KERNAL SEQ loading into staging buffers and proxy into REU.
 10. Add preload/on-demand metadata policies.
 11. Add persistent mutable-state snapshotting only after discard-on-unload works.
 

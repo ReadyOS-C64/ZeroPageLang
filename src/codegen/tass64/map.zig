@@ -16,6 +16,8 @@ const Label = struct {
 
 const RelocationKind = enum(u8) {
     abs16 = 1,
+    lo8 = 2,
+    hi8 = 3,
 };
 
 const RelocationMarker = struct {
@@ -643,7 +645,11 @@ fn collectRelocations(
         const marker = try parseRelocationMarker(line) orelse continue;
         const anchor_addr = label_map.map.get(marker.anchor) orelse return error.InvalidZag64ModuleRelocation;
         const operand_addr = anchor_addr +% 1;
-        if (operand_addr < range.start or operand_addr +% 1 >= range.end) continue;
+        const operand_size: u16 = switch (marker.kind) {
+            .abs16 => 2,
+            .lo8, .hi8 => 1,
+        };
+        if (operand_addr < range.start or operand_addr + operand_size > range.end) continue;
         const target_section = try relocationTargetSection(sections, label_map, marker.target);
         if (label_map.map.get(marker.target)) |target_addr| {
             if (target_addr < range.start or target_addr >= range.end) return error.InvalidZag64ModuleRelocation;
@@ -686,6 +692,10 @@ fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
         if (std.mem.eql(u8, key, "kind")) {
             if (std.mem.eql(u8, value, "abs16")) {
                 kind = .abs16;
+            } else if (std.mem.eql(u8, value, "lo8")) {
+                kind = .lo8;
+            } else if (std.mem.eql(u8, value, "hi8")) {
+                kind = .hi8;
             } else {
                 return error.UnsupportedZag64ModuleRelocation;
             }
@@ -709,6 +719,8 @@ fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
 fn relocationKindName(kind: RelocationKind) []const u8 {
     return switch (kind) {
         .abs16 => "abs16",
+        .lo8 => "lo8",
+        .hi8 => "hi8",
     };
 }
 
@@ -1229,6 +1241,122 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     try std.testing.expectEqual(@as(u8, 0x4c), binary[payload_offset + 3]);
     try std.testing.expectEqual(@as(u16, 0x0811), readLe16(binary, payload_offset + 4));
     try std.testing.expect(std.mem.indexOf(u8, binary, "bump") != null);
+}
+
+test "emits split address immediate relocations for module rodata" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\const reloc_table = [_]u8{ 3, 5, 8, 13 };
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{
+        \\        .tablePtr = .{ .frame = .stack },
+        \\        .bias = .{ .frame = .stack },
+        \\    } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_rodata_relocs",
+        \\    .abi = 1,
+        \\    .exports = .{ .table_ptr = tablePtr, .bias = bias },
+        \\};
+        \\fn tablePtr() usize { return @intFromPtr(&reloc_table[1]); }
+        \\fn bias(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tablePtr kind=code lifetime=static address=near
+        \\tablePtr:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=hi8 anchor=zag64_module_reloc_0 target=zag64_arr_reloc_table addend=1
+        \\    ldx #>zag64_arr_reloc_table+1
+        \\zag64_module_reloc_1:
+        \\; zag64_relocation kind=lo8 anchor=zag64_module_reloc_1 target=zag64_arr_reloc_table addend=1
+        \\    lda #<zag64_arr_reloc_table+1
+        \\    rts
+        \\; zag64_section_end owner=function:tablePtr kind=code
+        \\; zag64_section_begin owner=function:bias kind=code lifetime=static address=near
+        \\bias:
+        \\    rts
+        \\; zag64_section_end owner=function:bias kind=code
+        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zag64_arr_reloc_table:
+        \\    .byte 3,5,8,13
+        \\; zag64_section_end owner=module:main kind=rodata
+        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\main:
+        \\    rts
+        \\; zag64_section_end owner=function:main kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tablePtr
+        \\al 080d .zag64_module_reloc_0
+        \\al 080f .zag64_module_reloc_1
+        \\al 0812 .bias
+        \\al 0813 .zag64_arr_reloc_table
+        \\al 0817 .main
+        \\
+    ;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, 32);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"table_ptr\", \"ordinal\": 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"bias\", \"ordinal\": 1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_offset\": 7") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"hi8\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_offset\": 9") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"lo8\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zag64_arr_reloc_table\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"addend\": 1") != null);
+
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 16));
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 22));
+    var cursor: usize = 38;
+    try std.testing.expectEqualStrings("enemy_rodata_relocs", readBinaryString(binary, &cursor));
+    for (0..2) |_| {
+        cursor += 2;
+        _ = readBinaryString(binary, &cursor);
+        _ = readBinaryString(binary, &cursor);
+        cursor += 1;
+        const param_count = binary[cursor];
+        cursor += 1;
+        for (0..param_count) |_| {
+            _ = readBinaryString(binary, &cursor);
+            cursor += 1;
+        }
+        cursor += 1;
+    }
+    const section_count = readLe16(binary, 20);
+    for (0..section_count) |_| {
+        _ = readBinaryString(binary, &cursor);
+        _ = readBinaryString(binary, &cursor);
+        cursor += 6;
+    }
+    try std.testing.expectEqual(@as(u32, 7), readLe32(binary, cursor));
+    cursor += 4;
+    try std.testing.expectEqual(@as(u8, @intFromEnum(RelocationKind.hi8)), binary[cursor]);
+    cursor += 1;
+    cursor += 2;
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("zag64_arr_reloc_table", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u32, 9), readLe32(binary, cursor));
+    cursor += 4;
+    try std.testing.expectEqual(@as(u8, @intFromEnum(RelocationKind.lo8)), binary[cursor]);
+    cursor += 1;
+    cursor += 2;
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("zag64_arr_reloc_table", readBinaryString(binary, &cursor));
 }
 
 test "escapes json strings" {

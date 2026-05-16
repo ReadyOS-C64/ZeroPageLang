@@ -619,7 +619,8 @@ const Emitter = struct {
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
             .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
-            .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
+            .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
+            .address_of => return error.UnsupportedStackFrameType,
         }
     }
 
@@ -650,6 +651,14 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => {
                 try self.emitSoftwareStackExpr(function_name, layout, expr);
                 try w.writeAll("    ldx #0\n");
+            },
+            .address_of => |address| {
+                if (!self.addressOfTargetsModuleRoData(address)) return error.UnsupportedStackFrameType;
+                try self.emitAddressOfToAX(function_name, address, try self.exprType(function_name, .{ .address_of = address }));
+            },
+            .int_from_ptr => |child| {
+                if (child.* != .address_of or !self.addressOfTargetsModuleRoData(child.*.address_of)) return error.UnsupportedStackFrameType;
+                try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*));
             },
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
             else => return error.UnsupportedStackFrameType,
@@ -955,12 +964,18 @@ const Emitter = struct {
     }
 
     fn emitModuleRelocationAnchor(self: *Emitter, target: []const u8) !void {
+        try self.emitModuleRelocationAnchorKind(.abs16, target, 0);
+    }
+
+    const ModuleRelocationKind = enum { abs16, lo8, hi8 };
+
+    fn emitModuleRelocationAnchorKind(self: *Emitter, kind: ModuleRelocationKind, target: []const u8, addend: i16) !void {
         if (self.program.zag64_module == null) return;
         const id = self.module_relocation_id;
         self.module_relocation_id += 1;
         try self.out.writer.print(
-            "zag64_module_reloc_{d}:\n; zag64_relocation kind=abs16 anchor=zag64_module_reloc_{d} target={s} addend=0\n",
-            .{ id, id, target },
+            "zag64_module_reloc_{d}:\n; zag64_relocation kind={s} anchor=zag64_module_reloc_{d} target={s} addend={d}\n",
+            .{ id, @tagName(kind), id, target, addend },
         );
     }
 
@@ -3577,9 +3592,13 @@ const Emitter = struct {
             try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
         }
         try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        try self.emitModuleRelocationAnchorKind(.lo8, field_ref.array_ref.label, 0);
+        try self.out.writer.print("    lda #<{s}\n", .{field_ref.array_ref.label});
+        try self.out.writer.writeAll("    clc\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n");
+        try self.emitModuleRelocationAnchorKind(.hi8, field_ref.array_ref.label, 0);
         try self.out.writer.print(
-            "    lda #<{s}\n    clc\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n    lda #>{s}\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
-            .{ field_ref.array_ref.label, field_ref.array_ref.label },
+            "    lda #>{s}\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+            .{field_ref.array_ref.label},
         );
         try self.emitAddConstantToPtrTmp(field_ref.field_offset);
     }
@@ -3771,7 +3790,7 @@ const Emitter = struct {
                 },
                 else => return err,
             };
-            if (!array_ref.mutable) {
+            if (!array_ref.mutable and !std.mem.startsWith(u8, array_ref.label, "zag64_arr_")) {
                 array_ref.deinit(self.allocator);
                 return error.UnsupportedPointerTarget;
             }
@@ -4416,8 +4435,19 @@ const Emitter = struct {
             try self.emitAddConstantToPtrTmp(offset);
             try self.out.writer.writeAll("    ldx zag64_ptr_tmp+1\n    lda zag64_ptr_tmp\n");
         } else {
-            try self.out.writer.print("    ldx #>{s}+{d}\n    lda #<{s}+{d}\n", .{ target.label, offset, target.label, offset });
+            try self.emitModuleRelocationAnchorKind(.hi8, target.label, @intCast(offset));
+            try self.out.writer.print("    ldx #>{s}+{d}\n", .{ target.label, offset });
+            try self.emitModuleRelocationAnchorKind(.lo8, target.label, @intCast(offset));
+            try self.out.writer.print("    lda #<{s}+{d}\n", .{ target.label, offset });
         }
+    }
+
+    fn addressOfTargetsModuleRoData(self: *Emitter, address: ast.AddressOf) bool {
+        const literal_index = address.index orelse return false;
+        const constant = self.program.findArray(address.name) orelse return false;
+        if (literal_index >= constant.ty.len) return false;
+        const child_ty = arrayElemToType(constant.ty.elem);
+        return !isArrayType(child_ty) and !self.isStructType(child_ty);
     }
 
     fn emitAddConstantToPtrTmp(self: *Emitter, offset: u16) !void {

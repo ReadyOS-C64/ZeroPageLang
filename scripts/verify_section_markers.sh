@@ -43,6 +43,7 @@ SOURCES=(
   "examples/small/40_module_metadata.zag64"
   "examples/small/41_module_binary.zag64"
   "examples/small/42_module_ordinals_relocs.zag64"
+  "examples/small/43_module_rodata_relocs.zag64"
 )
 
 check_contains() {
@@ -217,6 +218,20 @@ check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"kind":
 check_contains "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod.json" '"target": "bump"'
 if [[ ! -f "$OUT_DIR/42_module_ordinals_relocs.cli.prg.z64mod" ]]; then
   echo "missing module ordinal/relocation binary sidecar" >&2
+  exit 1
+fi
+check_contains "$OUT_DIR/43_module_rodata_relocs.asm" "zag64_module_reloc_"
+check_contains "$OUT_DIR/43_module_rodata_relocs.asm" "; zag64_relocation kind=hi8"
+check_contains "$OUT_DIR/43_module_rodata_relocs.asm" "; zag64_relocation kind=lo8"
+check_contains "$OUT_DIR/43_module_rodata_relocs.asm" "target=zag64_arr_reloc_table addend=1"
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"module_id": "enemy_rodata_relocs"'
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"name": "table_ptr", "ordinal": 0'
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"name": "bias", "ordinal": 1'
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"kind": "hi8"'
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"kind": "lo8"'
+check_contains "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod.json" '"target": "zag64_arr_reloc_table"'
+if [[ ! -f "$OUT_DIR/43_module_rodata_relocs.cli.prg.z64mod" ]]; then
+  echo "missing module rodata relocation binary sidecar" >&2
   exit 1
 fi
 

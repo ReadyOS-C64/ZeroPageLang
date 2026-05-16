@@ -44,6 +44,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "40_module_metadata") != null) return emitModuleMetadataPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "41_module_binary") != null) return emitModuleBinaryPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "42_module_ordinals_relocs") != null) return emitModuleOrdinalsRelocsPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "43_module_rodata_relocs") != null) return emitModuleRodataRelocsPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -650,6 +651,56 @@ fn emitModuleOrdinalsRelocsPlan(allocator: std.mem.Allocator, prg_path: []const 
         \\    type: assert.screen
         \\    params:
         \\      contains: "ORDINALS OK"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
+}
+
+fn emitModuleRodataRelocsPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_rodata_relocs_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE RODATA RELOCS"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_relocs
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "RODATA RELOCS OK"
         \\  - id: assert_border
         \\    type: assert.memory
         \\    params:
@@ -1551,6 +1602,17 @@ test "VICE module ordinals relocation demo plan asserts visible text and border 
     try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_ordinals_relocs_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE RELOCS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ORDINALS OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE module rodata relocation demo plan asserts visible text and border register" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/43_module_rodata_relocs.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_rodata_relocs_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE RODATA RELOCS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "RODATA RELOCS OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);

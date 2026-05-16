@@ -1,0 +1,37 @@
+const c64 = @import("c64");
+
+const reloc_table = [_]u8{ 3, 5, 8, 13 };
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tablePtr = .{ .frame = .stack },
+            .bias = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_rodata_relocs",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .table_ptr = tablePtr, .bias = bias },
+    .deps = .{},
+};
+
+fn tablePtr() usize {
+    return @intFromPtr(&reloc_table[1]);
+}
+
+fn bias(value: u8) u8 {
+    return value + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE RODATA RELOCS\n", .{});
+    c64.console.print("RODATA RELOCS OK\n", .{});
+    c64.vic.border = 5;
+}

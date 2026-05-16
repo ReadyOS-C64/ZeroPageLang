@@ -1,10 +1,10 @@
-# Next Feature Plan: Module Relocation Refinement Before Loader Windows
+# Next Feature Plan: Loader Window Design Before Runtime Loading
 
 ## Recommendation
 
-The module lane now has metadata sidecars, a binary `.z64mod` skeleton, stable export ordinals, jump-table order, and first `abs16` relocation discovery for compiler-emitted module-local `JSR` operands. The next slice should refine relocation coverage and validation before any runtime loader applies patches.
+The module lane now has metadata sidecars, a binary `.z64mod` skeleton, stable export ordinals, jump-table order, `abs16` relocation discovery, and split `lo8`/`hi8` relocation records for immutable module rodata address immediates. The next slice should design and validate the first loader window contract before any code copies modules into RAM.
 
-Keep this slice file-format and diagnostics oriented. Do not add KERNAL disk IO, UCI paths, REU module cache allocation, RAM-window loading, relocation application, registry state, or dynamic export calls yet.
+Keep the next slice mostly file-format and diagnostics oriented. Do not add KERNAL disk IO, UCI paths, REU module cache allocation, relocation application, registry state, or dynamic export calls until the RAM window, relocation bounds, and dependency surface are locked down.
 
 ## Proposed Surface
 
@@ -20,24 +20,30 @@ pub const zag64_module = .{
 };
 ```
 
-The compiler should continue to emit JSON and binary sidecars. Relocation records should grow from the first code-to-code `abs16` path into a more complete observable contract:
+Add compiler/linker metadata for a future load window, likely under `zag64_options.modules`, without changing runtime behavior yet:
 
-- label-address immediates emitted by Zag64 codegen, such as `#<label` and `#>label`,
-- module rodata references selected into the payload,
-- clear diagnostics when a module-export call graph reaches an address form that cannot be represented,
-- stable tests for payload offsets across the jump-table prefix and selected code/rodata ranges.
+```zig
+pub const zag64_options = .{
+    .modules = .{
+        .load_window = .{ .addr = 0xa000, .size = 0x1000, .page_aligned = true },
+        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+    },
+};
+```
+
+This should validate page alignment, nonzero sizes, C64 address fit, REU 16 MB fit, reserved-region overlap, stack/heap overlap, and payload size fit for generated `.z64mod` payloads. If source metadata feels premature, first implement the same checks as CLI/linker options and record the source shape as planned.
 
 ## Tests To Add
 
-- Unit tests for code-to-rodata relocation markers and binary records.
-- Unit tests for unsupported relocation shapes producing diagnostics instead of missing records.
-- Compile-fail fixtures for exported module call graphs that reference inline asm, runtime helpers, or static-frame-only storage in ways the relocation model cannot describe.
-- Script checks that demo `42` still has ordinals and nonempty relocations, and add a new artifact-only fixture if rodata relocation needs a visible compiled proof.
-- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, and `vice-test` should remain the gate.
+- Unit tests for load-window metadata parsing and validation.
+- Unit tests that selected `.z64mod` payload length, jump table length, section ranges, and relocation payload offsets all fit inside the configured window.
+- Compile-fail fixtures for non-page-aligned windows, reserved memory overlap, payload too large, REU cache overflow, and unsupported module dependency shapes.
+- Script checks that demos `42` and `43` still emit ordinal and relocation records while a module with an undersized window fails clearly.
+- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, and `vice-test` remain the gate.
 
 ## Boundaries
 
 - No runtime loader or relocation patch application.
 - No dynamic calls or generated import stubs.
-- No REU module cache or disk streaming.
-- No C64 OS byte-scanning strategy; relocation metadata stays compiler-emitted and label-driven.
+- No KERNAL or UCI disk streaming.
+- No REU cache population yet; this is a checked contract for the later loader.

@@ -292,7 +292,8 @@ fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.S
 
 fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.StringHashMap(void)) anyerror!void {
     switch (expr) {
-        .value, .size_of, .align_of, .offset_of, .address_of => {},
+        .value, .size_of, .align_of, .offset_of => {},
+        .address_of => |address| try validateZag64ModuleAddressOf(program, address),
         inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
             try validateZag64ModuleExpr(program, binary.lhs.*, visited);
             try validateZag64ModuleExpr(program, binary.rhs.*, visited);
@@ -311,6 +312,16 @@ fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.S
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
         .call => |call| try validateZag64ModuleCall(program, call, visited),
         .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+    }
+}
+
+fn validateZag64ModuleAddressOf(program: ast.Program, address: ast.AddressOf) !void {
+    const literal_index = address.index orelse return error.UnsupportedZag64ModuleRelocation;
+    const constant = program.findArray(address.name) orelse return error.UnsupportedZag64ModuleRelocation;
+    if (literal_index >= constant.ty.len) return error.UnsupportedArrayIndex;
+    switch (constant.ty.elem) {
+        .scalar => {},
+        .custom => |name| if (program.findEnum(name) == null) return error.UnsupportedZag64ModuleRelocation,
     }
 }
 
@@ -1038,6 +1049,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported zag64_module export; module exports must be scalar .stack ABI functions\n",
             .{path},
         ),
+        error.UnsupportedZag64ModuleRelocation => try stderr.print(
+            "{s}: error: unsupported zag64_module relocation; module export call graphs may only take addresses of immutable module rodata selected into the module payload\n",
+            .{path},
+        ),
+        error.InvalidZag64ModuleRelocation => try stderr.print(
+            "{s}: error: invalid zag64_module relocation; relocation anchors and targets must resolve inside the selected module payload\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1443,6 +1462,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/40_module_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/41_module_binary.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:bump kind=code", "zag64_module_reloc_", "; zag64_relocation kind=abs16", "jsr bump", "sta $d020" } },
+        .{ .path = "examples/small/43_module_rodata_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "target=zag64_arr_reloc_table", "ldx #>zag64_arr_reloc_table+1", "lda #<zag64_arr_reloc_table+1", "sta $d020" } },
     };
 
     for (cases) |case| {

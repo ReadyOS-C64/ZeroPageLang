@@ -70,6 +70,7 @@ DEMOS=(
   "examples/small/40_module_metadata.zag64"
   "examples/small/41_module_binary.zag64"
   "examples/small/42_module_ordinals_relocs.zag64"
+  "examples/small/43_module_rodata_relocs.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -174,13 +175,102 @@ die "module relocation binary expected relocations\n" if $relocs == 0;
 die "module relocation binary empty payload\n" if $payload_len == 0;
 PERL
 
+module_rodata_reloc_json="build/small/43_module_rodata_relocs.prg.z64mod.json"
+module_rodata_reloc_binary="build/small/43_module_rodata_relocs.prg.z64mod"
+if [[ ! -f "$module_rodata_reloc_json" ]]; then
+  echo "missing module rodata relocation metadata sidecar: $module_rodata_reloc_json" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_rodata_relocs"' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing module id" >&2; exit 1; }
+grep -Fq '"name": "table_ptr", "ordinal": 0' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing table_ptr ordinal" >&2; exit 1; }
+grep -Fq '"name": "bias", "ordinal": 1' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing bias ordinal" >&2; exit 1; }
+grep -Fq '"kind": "hi8"' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing hi8 relocation" >&2; exit 1; }
+grep -Fq '"kind": "lo8"' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing lo8 relocation" >&2; exit 1; }
+grep -Fq '"target": "zag64_arr_reloc_table"' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing rodata target" >&2; exit 1; }
+grep -Fq '"addend": 1' "$module_rodata_reloc_json" || { echo "module rodata relocation sidecar missing addend" >&2; exit 1; }
+if [[ ! -f "$module_rodata_reloc_binary" ]]; then
+  echo "missing module rodata relocation binary sidecar: $module_rodata_reloc_binary" >&2
+  exit 1
+fi
+perl - "$module_rodata_reloc_binary" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+local $/;
+my $bytes = <$fh>;
+die "module rodata relocation binary bad magic\n" if substr($bytes, 0, 4) ne "Z64M";
+my $total = unpack('V', substr($bytes, 10, 4));
+die "module rodata relocation binary total size mismatch\n" if $total != length($bytes);
+my $stored = unpack('v', substr($bytes, 14, 2));
+my $sum = 0;
+for my $i (0 .. length($bytes) - 1) {
+  next if $i == 14 || $i == 15;
+  $sum = ($sum + ord(substr($bytes, $i, 1))) & 0xffff;
+}
+die "module rodata relocation binary checksum mismatch\n" if $sum != $stored;
+sub read_str {
+  my ($bytes_ref, $cursor_ref) = @_;
+  my $len = unpack('v', substr($$bytes_ref, $$cursor_ref, 2));
+  $$cursor_ref += 2;
+  my $s = substr($$bytes_ref, $$cursor_ref, $len);
+  $$cursor_ref += $len;
+  return $s;
+}
+my $exports = unpack('v', substr($bytes, 16, 2));
+my $deps = unpack('v', substr($bytes, 18, 2));
+my $sections = unpack('v', substr($bytes, 20, 2));
+my $relocs = unpack('v', substr($bytes, 22, 2));
+my $payload_len = unpack('V', substr($bytes, 34, 4));
+die "module rodata relocation binary expected two exports\n" if $exports != 2;
+die "module rodata relocation binary expected relocations\n" if $relocs < 2;
+die "module rodata relocation binary empty payload\n" if $payload_len == 0;
+my $cursor = 38;
+read_str(\$bytes, \$cursor);
+for my $i (0 .. $exports - 1) {
+  $cursor += 2;
+  read_str(\$bytes, \$cursor);
+  read_str(\$bytes, \$cursor);
+  $cursor += 1;
+  my $params = ord(substr($bytes, $cursor, 1));
+  $cursor += 1;
+  for my $p (0 .. $params - 1) {
+    read_str(\$bytes, \$cursor);
+    $cursor += 1;
+  }
+  $cursor += 1;
+}
+for my $i (0 .. $deps - 1) {
+  read_str(\$bytes, \$cursor);
+}
+for my $i (0 .. $sections - 1) {
+  read_str(\$bytes, \$cursor);
+  read_str(\$bytes, \$cursor);
+  $cursor += 6;
+}
+my ($saw_lo, $saw_hi) = (0, 0);
+for my $i (0 .. $relocs - 1) {
+  $cursor += 4;
+  my $kind = ord(substr($bytes, $cursor, 1));
+  $cursor += 1;
+  $cursor += 2;
+  my $addend = unpack('v', substr($bytes, $cursor, 2));
+  $cursor += 2;
+  my $target = read_str(\$bytes, \$cursor);
+  if ($target eq "zag64_arr_reloc_table" && $addend == 1 && $kind == 2) { $saw_lo = 1; }
+  if ($target eq "zag64_arr_reloc_table" && $addend == 1 && $kind == 3) { $saw_hi = 1; }
+}
+die "module rodata relocation binary missing lo8 record\n" unless $saw_lo;
+die "module rodata relocation binary missing hi8 record\n" unless $saw_hi;
+PERL
+
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
     echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"
