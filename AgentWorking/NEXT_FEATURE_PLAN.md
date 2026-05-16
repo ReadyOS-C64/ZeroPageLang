@@ -1,37 +1,37 @@
-# Next Feature Plan: Non-Executing Module Relocation Simulator
+# Next Feature Plan: First Runtime Module Loader Window
 
 ## Recommendation
 
-The module lane now has JSON and binary sidecars, export ordinals, `abs16`/`lo8`/`hi8` relocation records, and validated loader-window/REU-cache requirements. The next slice should prove relocation application off-target before adding any C64 runtime loader.
+The module lane now has metadata and binary sidecars, stable export ordinals, `abs16`/`lo8`/`hi8` relocation records, loader-window/REU-cache validation, and a non-executing relocation simulator that proves patch math against an in-memory window image. The next slice should begin the runtime loader carefully: copy a module payload from REU to one fixed C64 RAM window and apply the already-proven relocation records.
 
-Keep this as analysis/file-format work. Do not add KERNAL disk IO, UCI paths, REU module cache population, banking, runtime registry state, `z64.module.load`, or dynamic export calls yet.
+Keep this first runtime slice narrow. Do not add KERNAL disk loading, UCI direct loading, dependency resolution, unload, multiple modules, registry lookup by name, dynamic calls from normal source, or banking beyond a documented fixed-window assumption.
 
 ## Proposed Surface
 
-No new source syntax should be needed. Reuse:
+Start with an internal runtime helper and compiler-known test/demo hook rather than a full public module API:
 
 ```zig
-pub const zag64_options = .{
-    .modules = .{
-        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
-        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
-    },
-};
+const z64 = @import("z64");
+
+// Future public shape, not necessarily the first implementation surface.
+z64.module.load("enemy_reloc_sim") bool
 ```
 
-Add a compiler-side or script-side simulator that reads the generated `.z64mod` metadata, copies the jump-table-first payload into an in-memory image at `.load_window.addr`, applies relocation records against that image, and writes a deterministic report or sidecar for tests.
+For the first executable proof, the compiler can embed or stage the generated `.z64mod` payload through a controlled test path, copy it into the configured `.modules.load_window`, apply relocation records, and expose a visible success result. Real disk-to-REU loading can come after the memory copy and relocation path is proven.
 
 ## Tests To Add
 
-- Unit tests for applying `abs16`, `lo8`, and `hi8` relocations to a window image at different page-aligned bases.
-- Sidecar tests proving relocation application changes only the expected operand bytes and leaves payload bytes otherwise unchanged.
-- Compile-fail or simulator-fail fixtures for relocation targets outside the selected payload, payloads larger than the configured window/cache, missing loader metadata when simulation is requested, and unsupported relocation kinds.
-- E2E/script checks for demos `42`, `43`, and `44`, including a relocated window image/report.
+- Unit tests that the runtime loader helper uses the same target calculation as `.z64mod.relocsim.json`.
+- Backend tests for copying the jump-table-first payload to the configured load window and applying `abs16`, `lo8`, and `hi8` patches.
+- Host-emulated tests that inspect the load window bytes after simulated load and compare them to the relocation-sim report.
+- Compile-fail fixtures for missing loader metadata, payload too large, unsupported relocation kinds, and attempts to load unknown module ids.
+- E2E and VICE demo coverage with a visible proof and sidecar/script assertions that simulator output still matches the loaded window bytes.
 - Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, and `vice-test` remain the gate.
 
 ## Boundaries
 
-- No runtime loader or C64 relocation patching.
-- No dynamic calls or generated import stubs.
-- No KERNAL/UCI disk streaming.
-- No REU cache population yet; the simulator proves the metadata math first.
+- No KERNAL or UCI disk streaming yet.
+- No dependency resolver or module registry lifetime model yet.
+- No generated dynamic export calls from source yet.
+- No multiple load windows or module eviction.
+- No mutable module-state persistence.

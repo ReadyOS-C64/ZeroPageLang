@@ -45,6 +45,7 @@ SOURCES=(
   "examples/small/42_module_ordinals_relocs.zag64"
   "examples/small/43_module_rodata_relocs.zag64"
   "examples/small/44_module_loader_window.zag64"
+  "examples/small/45_module_relocation_sim.zag64"
 )
 
 check_contains() {
@@ -243,5 +244,16 @@ if [[ ! -f "$OUT_DIR/44_module_loader_window.cli.prg.z64mod" ]]; then
   echo "missing module loader binary sidecar" >&2
   exit 1
 fi
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.relocsim.json" '"format": "zag64-module-relocation-sim"'
+check_contains "$OUT_DIR/44_module_loader_window.cli.prg.z64mod.relocsim.json" '"applied_relocations": []'
+check_contains "$OUT_DIR/45_module_relocation_sim.asm" "; zag64_relocation kind=abs16"
+check_contains "$OUT_DIR/45_module_relocation_sim.asm" "; zag64_relocation kind=hi8"
+check_contains "$OUT_DIR/45_module_relocation_sim.asm" "; zag64_relocation kind=lo8"
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"module_id": "enemy_reloc_sim"'
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"kind": "abs16"'
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"kind": "hi8"'
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"kind": "lo8"'
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"target": "bump"'
+check_contains "$OUT_DIR/45_module_relocation_sim.cli.prg.z64mod.relocsim.json" '"target": "zag64_arr_reloc_table"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

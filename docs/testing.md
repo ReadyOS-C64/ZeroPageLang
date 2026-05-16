@@ -54,6 +54,7 @@ Current small-demo coverage:
 - `examples/small/42_module_ordinals_relocs.zag64`: multi-export `zag64_module` ordinals plus metadata-only relocation discovery for a module-local stack helper call, sidecar assertions outside VICE, visible console proof, and border-color proof through host/e2e/VICE.
 - `examples/small/43_module_rodata_relocs.zag64`: multi-export `zag64_module` ordinals plus `lo8`/`hi8` metadata-only relocations for a module rodata array address, sidecar assertions outside VICE, visible console proof, and border-color proof through host/e2e/VICE.
 - `examples/small/44_module_loader_window.zag64`: `zag64_options.modules` load-window/REU-cache metadata recorded in JSON and binary `.z64mod` sidecars, visible console proof, and border-color proof through host/e2e/VICE.
+- `examples/small/45_module_relocation_sim.zag64`: non-executing relocation simulator sidecar over a configured module load window, covering `abs16`, `lo8`, and `hi8` before/after operand bytes, visible console proof, and border-color proof through host/e2e/VICE.
 
 Current sample-app coverage:
 
@@ -152,7 +153,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 43 small-demo VICE plan invocations plus 1 sample-app plan, for 44 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 44 small-demo VICE plan invocations plus 1 sample-app plan, for 45 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -187,4 +188,6 @@ Optional VICE integration:
 - The module-binary smoke asserts `MODULE BINARY`, `BINARY OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts the generated `.z64mod` starts with `Z64M`, uses version `1`, has a matching additive checksum, has a nonzero payload, and that demo `01` still emits no module sidecars.
 - The module-ordinals/relocations smoke asserts `MODULE RELOCS`, `ORDINALS OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts JSON ordinals, a nonempty `abs16` relocation targeting `bump`, a binary relocation count, a matching additive checksum, and no sidecars for demo `01`.
 - The module-rodata-relocations smoke asserts `MODULE RODATA RELOCS`, `RODATA RELOCS OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts JSON and binary `lo8`/`hi8` records targeting `zag64_arr_reloc_table` with addend `1`, matching checksums, and no sidecars for demo `01`.
+- The module-loader-window smoke asserts `MODULE WINDOW`, `WINDOW OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts loader JSON/binary records and an empty relocation-simulator sidecar for loader metadata without relocation records.
+- The module-relocation-simulator smoke asserts `MODULE RELOC SIM`, `SIM OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts the `.z64mod.relocsim.json` report includes `abs16`, `hi8`, and `lo8` applied records with target labels, before/after bytes, and a relocated-payload checksum.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

@@ -72,6 +72,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .contains = &.{ "MODULE RELOCS", "ORDINALS OK" }, .border = 5 },
     .{ .path = "examples/small/43_module_rodata_relocs.zag64", .contains = &.{ "MODULE RODATA RELOCS", "RODATA RELOCS OK" }, .border = 5 },
     .{ .path = "examples/small/44_module_loader_window.zag64", .contains = &.{ "MODULE WINDOW", "WINDOW OK" }, .border = 5 },
+    .{ .path = "examples/small/45_module_relocation_sim.zag64", .contains = &.{ "MODULE RELOC SIM", "SIM OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

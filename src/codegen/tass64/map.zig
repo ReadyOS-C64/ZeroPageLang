@@ -311,13 +311,7 @@ pub fn emitModuleBinary(
         for (relocations.items) |relocation| relocation.deinit(allocator);
         relocations.deinit(allocator);
     }
-    const prg_payload = if (prg_bytes.len >= 2) prg_bytes[2..] else prg_bytes[0..0];
-    const selected_payload = if (payload_range) |range| blk: {
-        const start_index = @as(usize, range.start - load_address);
-        const len = @as(usize, range.end - range.start);
-        if (start_index > prg_payload.len or start_index + len > prg_payload.len) return error.InvalidZag64ModulePayloadRange;
-        break :blk prg_payload[start_index .. start_index + len];
-    } else prg_payload[0..0];
+    const selected_payload = try selectedPayloadSlice(prg_bytes, load_address, payload_range);
 
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
@@ -383,13 +377,9 @@ pub fn emitModuleBinary(
     }
 
     const payload_offset: u32 = @intCast(out.items.len);
-    for (module.exports) |export_decl| {
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-        const addr = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
-        try out.append(allocator, 0x4c);
-        try appendLe16(allocator, &out, addr);
-    }
-    try out.appendSlice(allocator, selected_payload);
+    var payload_image = try buildModulePayloadImage(allocator, program, module, &label_map, selected_payload);
+    defer payload_image.deinit(allocator);
+    try out.appendSlice(allocator, payload_image.items);
 
     const payload_len: u32 = @intCast(out.items.len - payload_offset);
     patchLe32(out.items, module_binary_total_size_offset, @intCast(out.items.len));
@@ -399,6 +389,81 @@ pub fn emitModuleBinary(
     patchLe16(out.items, module_binary_checksum_offset, moduleBinaryChecksum(out.items));
 
     return try out.toOwnedSlice(allocator);
+}
+
+pub fn emitModuleRelocationSimulationJson(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    load_address: u16,
+    prg_bytes: []const u8,
+) ![]u8 {
+    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    const loader = program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    var label_map = try LabelMap.load(allocator, labels_text);
+    defer label_map.deinit(allocator);
+
+    var sections = try parseSections(allocator, asm_text, &label_map);
+    defer {
+        for (sections.items) |*section| section.deinit(allocator);
+        sections.deinit(allocator);
+    }
+
+    const payload_range = try selectModulePayloadRange(allocator, program, module, sections.items, load_address, prg_bytes.len);
+    const jump_table_bytes: u32 = @intCast(module.exports.len * 3);
+    const payload_len = modulePayloadLength(payload_range, jump_table_bytes);
+    try validateModuleLoaderPayload(program, payload_len);
+    var relocations = try collectRelocations(allocator, asm_text, &label_map, sections.items, payload_range, jump_table_bytes);
+    defer {
+        for (relocations.items) |relocation| relocation.deinit(allocator);
+        relocations.deinit(allocator);
+    }
+
+    const selected_payload = try selectedPayloadSlice(prg_bytes, load_address, payload_range);
+    var payload_image = try buildModulePayloadImage(allocator, program, module, &label_map, selected_payload);
+    defer payload_image.deinit(allocator);
+
+    var applied: std.ArrayList(AppliedRelocation) = .empty;
+    defer applied.deinit(allocator);
+    for (relocations.items, 0..) |relocation, index| {
+        const applied_record = try applySimulatedRelocation(&payload_image, relocation, index, &label_map, payload_range, loader.load_window.addr, jump_table_bytes);
+        try applied.append(allocator, applied_record);
+    }
+
+    var out: std.Io.Writer.Allocating = .init(allocator);
+    errdefer out.deinit();
+    const w = &out.writer;
+
+    try w.writeAll("{\n  \"format\": \"zag64-module-relocation-sim\",\n  \"version\": 1,\n  \"module_id\": ");
+    try writeJsonString(w, module.id);
+    try w.print(",\n  \"load_window\": {{ \"addr\": {d}, \"size\": {d} }},\n", .{ loader.load_window.addr, loader.load_window.size });
+    try w.print("  \"payload_length\": {d},\n  \"relocated_payload_checksum\": {d},\n  \"applied_relocations\": [", .{
+        payload_image.items.len,
+        moduleBinaryChecksum(payload_image.items),
+    });
+    for (applied.items, 0..) |record, record_index| {
+        const relocation = relocations.items[record.relocation_index];
+        if (record_index != 0) try w.writeAll(",");
+        try w.writeAll("\n    { \"payload_offset\": ");
+        try w.print("{d}", .{relocation.payload_offset});
+        try w.writeAll(", \"kind\": ");
+        try writeJsonString(w, relocationKindName(relocation.kind));
+        try w.writeAll(", \"target\": ");
+        try writeJsonString(w, relocation.target);
+        try w.print(", \"target_original\": {d}, \"target_runtime\": {d}, \"addend\": {d}, \"before\": ", .{
+            record.target_original,
+            record.target_runtime,
+            relocation.addend,
+        });
+        try writeJsonByteArray(w, record.before, record.size);
+        try w.writeAll(", \"after\": ");
+        try writeJsonByteArray(w, record.after, record.size);
+        try w.writeAll(" }");
+    }
+    if (applied.items.len != 0) try w.writeAll("\n  ");
+    try w.writeAll("]\n}\n");
+    return try out.toOwnedSlice();
 }
 
 pub fn validateModuleLoaderRequirements(
@@ -432,6 +497,91 @@ fn validateModuleLoaderPayload(program: ast.Program, payload_len: u32) !void {
 fn modulePayloadLength(payload_range: ?PayloadRange, jump_table_bytes: u32) u32 {
     const selected_bytes: u32 = if (payload_range) |range| @intCast(range.end - range.start) else 0;
     return jump_table_bytes + selected_bytes;
+}
+
+fn selectedPayloadSlice(prg_bytes: []const u8, load_address: u16, payload_range: ?PayloadRange) ![]const u8 {
+    const prg_payload = if (prg_bytes.len >= 2) prg_bytes[2..] else prg_bytes[0..0];
+    return if (payload_range) |range| blk: {
+        if (range.start < load_address or range.end < range.start) return error.InvalidZag64ModulePayloadRange;
+        const start_index = @as(usize, range.start - load_address);
+        const len = @as(usize, range.end - range.start);
+        if (start_index > prg_payload.len or start_index + len > prg_payload.len) return error.InvalidZag64ModulePayloadRange;
+        break :blk prg_payload[start_index .. start_index + len];
+    } else prg_payload[0..0];
+}
+
+fn buildModulePayloadImage(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    module: ast.Zag64Module,
+    label_map: *const LabelMap,
+    selected_payload: []const u8,
+) !std.ArrayList(u8) {
+    var payload: std.ArrayList(u8) = .empty;
+    errdefer payload.deinit(allocator);
+    for (module.exports) |export_decl| {
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        const addr = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        try payload.append(allocator, 0x4c);
+        try appendLe16(allocator, &payload, addr);
+    }
+    try payload.appendSlice(allocator, selected_payload);
+    return payload;
+}
+
+const AppliedRelocation = struct {
+    relocation_index: usize,
+    target_original: u16,
+    target_runtime: u16,
+    before: [2]u8,
+    after: [2]u8,
+    size: u8,
+};
+
+fn applySimulatedRelocation(
+    payload_image: *std.ArrayList(u8),
+    relocation: Relocation,
+    relocation_index: usize,
+    label_map: *const LabelMap,
+    payload_range: ?PayloadRange,
+    load_window_addr: u16,
+    jump_table_bytes: u32,
+) !AppliedRelocation {
+    const range = payload_range orelse return error.InvalidZag64ModuleRelocation;
+    const target_original = label_map.map.get(relocation.target) orelse return error.InvalidZag64ModuleRelocation;
+    const target_relative = @as(i64, target_original) - @as(i64, range.start) + @as(i64, relocation.addend);
+    const target_runtime_i64 = @as(i64, load_window_addr) + @as(i64, jump_table_bytes) + target_relative;
+    if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+    const target_runtime: u16 = @intCast(target_runtime_i64);
+
+    const offset: usize = @intCast(relocation.payload_offset);
+    const size: u8 = switch (relocation.kind) {
+        .abs16 => 2,
+        .lo8, .hi8 => 1,
+    };
+    if (offset + size > payload_image.items.len) return error.InvalidZag64ModuleRelocation;
+
+    var before = [_]u8{ 0, 0 };
+    var after = [_]u8{ 0, 0 };
+    for (0..size) |index| before[index] = payload_image.items[offset + index];
+    switch (relocation.kind) {
+        .abs16 => {
+            payload_image.items[offset] = @intCast(target_runtime & 0x00ff);
+            payload_image.items[offset + 1] = @intCast(target_runtime >> 8);
+        },
+        .lo8 => payload_image.items[offset] = @intCast(target_runtime & 0x00ff),
+        .hi8 => payload_image.items[offset] = @intCast(target_runtime >> 8),
+    }
+    for (0..size) |index| after[index] = payload_image.items[offset + index];
+
+    return .{
+        .relocation_index = relocation_index,
+        .target_original = target_original,
+        .target_runtime = target_runtime,
+        .before = before,
+        .after = after,
+        .size = size,
+    };
 }
 
 fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), loader: ast.ModuleLoaderOptions) !void {
@@ -1021,6 +1171,15 @@ fn writeJsonString(writer: anytype, text: []const u8) !void {
     try writer.writeByte('"');
 }
 
+fn writeJsonByteArray(writer: anytype, bytes: [2]u8, size: u8) !void {
+    try writer.writeByte('[');
+    for (0..size) |index| {
+        if (index != 0) try writer.writeAll(", ");
+        try writer.print("{d}", .{bytes[index]});
+    }
+    try writer.writeByte(']');
+}
+
 fn writeJsonType(writer: anytype, program: ast.Program, ty: ast.Type) !void {
     switch (ty) {
         .void => try writeJsonString(writer, "void"),
@@ -1362,6 +1521,283 @@ test "emits module loader requirements in json and binary sidecars" {
     try std.testing.expectEqual(@as(u32, 0x010000), readLe32(record, 8));
     try std.testing.expectEqual(@as(u16, 0x0100), readLe16(record, 12));
     try validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, prg_bytes.len);
+}
+
+test "emits relocation simulation report for loader modules" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\const reloc_table = [_]u8{ 3, 5, 8, 13 };
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{
+        \\        .tick = .{ .frame = .stack },
+        \\        .tablePtr = .{ .frame = .stack },
+        \\        .bump = .{ .frame = .stack },
+        \\    } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_reloc_sim",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick, .table_ptr = tablePtr },
+        \\};
+        \\fn bump(value: u8) u8 { return value + 1; }
+        \\fn tick(value: u8) u8 { return bump(value); }
+        \\fn tablePtr() usize { return @intFromPtr(&reloc_table[1]); }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\    jsr bump
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:tablePtr kind=code lifetime=static address=near
+        \\tablePtr:
+        \\zag64_module_reloc_1:
+        \\; zag64_relocation kind=hi8 anchor=zag64_module_reloc_1 target=zag64_arr_reloc_table addend=1
+        \\    ldx #>zag64_arr_reloc_table+1
+        \\zag64_module_reloc_2:
+        \\; zag64_relocation kind=lo8 anchor=zag64_module_reloc_2 target=zag64_arr_reloc_table addend=1
+        \\    lda #<zag64_arr_reloc_table+1
+        \\    rts
+        \\; zag64_section_end owner=function:tablePtr kind=code
+        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\bump:
+        \\    rts
+        \\; zag64_section_end owner=function:bump kind=code
+        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zag64_arr_reloc_table:
+        \\    .byte 3,5,8,13
+        \\; zag64_section_end owner=module:main kind=rodata
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .tablePtr
+        \\al 0811 .zag64_module_reloc_1
+        \\al 0813 .zag64_module_reloc_2
+        \\al 0816 .bump
+        \\al 0817 .zag64_arr_reloc_table
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    prg_bytes[14] = 0x20;
+    prg_bytes[15] = 0x16;
+    prg_bytes[16] = 0x08;
+    prg_bytes[17] = 0x60;
+    prg_bytes[18] = 0xa2;
+    prg_bytes[19] = 0x18;
+    prg_bytes[20] = 0xa9;
+    prg_bytes[21] = 0x18;
+    prg_bytes[22] = 0x60;
+    prg_bytes[23] = 0x60;
+    prg_bytes[24] = 3;
+    prg_bytes[25] = 5;
+    prg_bytes[26] = 8;
+    prg_bytes[27] = 13;
+
+    const json = try emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(json);
+
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-module-relocation-sim\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"module_id\": \"enemy_reloc_sim\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_length\": ") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"abs16\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"hi8\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"lo8\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target_original\": 2070, \"target_runtime\": 40975") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [22, 8], \"after\": [15, 160]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zag64_arr_reloc_table\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target_runtime\": 40977") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [24], \"after\": [160]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [24], \"after\": [17]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"relocated_payload_checksum\"") != null);
+}
+
+test "relocation simulation uses configured load window base" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xb000, .size = 0x1000 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .bump = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_reloc_sim", .abi = 1, .exports = .{ .tick = tick } };
+        \\fn bump(value: u8) u8 { return value + 1; }
+        \\fn tick(value: u8) u8 { return bump(value); }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const asm_text =
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\    jsr bump
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\bump:
+        \\    rts
+        \\; zag64_section_end owner=function:bump kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .bump
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 24;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    prg_bytes[14] = 0x20;
+    prg_bytes[15] = 0x11;
+    prg_bytes[16] = 0x08;
+    prg_bytes[17] = 0x60;
+    prg_bytes[18] = 0x60;
+    const json = try emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target_runtime\": 45063") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"after\": [7, 176]") != null);
+}
+
+test "relocation simulation emits empty report without relocations" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_empty_sim", .abi = 1, .exports = .{ .tick = tick } };
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const asm_text =
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 16;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    prg_bytes[14] = 0x60;
+    const json = try emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"applied_relocations\": []") != null);
+}
+
+test "relocation simulation rejects missing loader metadata and unsupported marker kinds" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .bump = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_no_loader", .abi = 1, .exports = .{ .tick = tick } };
+        \\fn bump(value: u8) u8 { return value + 1; }
+        \\fn tick(value: u8) u8 { return bump(value); }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const asm_text =
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=bank8 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\    jsr bump
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\bump:
+        \\    rts
+        \\; zag64_section_end owner=function:bump kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .bump
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 24;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    try std.testing.expectError(error.MissingZag64ModuleLoader, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
+
+    parsed.program.zag64_options.modules = .{
+        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+    };
+    try std.testing.expectError(error.UnsupportedZag64ModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
+}
+
+test "relocation simulation rejects targets outside selected payload" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_bad_reloc", .abi = 1, .exports = .{ .tick = tick } };
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const asm_text =
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\zag64_module_reloc_0:
+        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=main addend=0
+        \\    jsr main
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\main:
+        \\    rts
+        \\; zag64_section_end owner=function:main kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080d .zag64_module_reloc_0
+        \\al 0811 .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 24;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+    try std.testing.expectError(error.InvalidZag64ModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
 }
 
 test "rejects module payload larger than configured loader regions" {

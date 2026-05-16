@@ -72,6 +72,7 @@ DEMOS=(
   "examples/small/42_module_ordinals_relocs.zag64"
   "examples/small/43_module_rodata_relocs.zag64"
   "examples/small/44_module_loader_window.zag64"
+  "examples/small/45_module_relocation_sim.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -80,7 +81,7 @@ if [[ "$SKIP_BUILD" == "0" ]]; then
 fi
 
 mkdir -p build/small
-rm -f build/small/*.z64mod build/small/*.z64mod.json
+rm -f build/small/*.z64mod build/small/*.z64mod.json build/small/*.z64mod.relocsim.json
 for demo in "${DEMOS[@]}"; do
   name="$(basename "$demo" .zag64)"
   prg="build/small/$name.prg"
@@ -105,6 +106,10 @@ if [[ -f "build/small/01_border.prg.z64mod.json" ]]; then
 fi
 if [[ -f "build/small/01_border.prg.z64mod" ]]; then
   echo "unexpected module binary sidecar for non-module demo" >&2
+  exit 1
+fi
+if [[ -f "build/small/01_border.prg.z64mod.relocsim.json" ]]; then
+  echo "unexpected module relocation simulator sidecar for non-module demo" >&2
   exit 1
 fi
 
@@ -267,6 +272,7 @@ PERL
 
 module_loader_json="build/small/44_module_loader_window.prg.z64mod.json"
 module_loader_binary="build/small/44_module_loader_window.prg.z64mod"
+module_loader_sim_json="build/small/44_module_loader_window.prg.z64mod.relocsim.json"
 if [[ ! -f "$module_loader_json" ]]; then
   echo "missing module loader metadata sidecar: $module_loader_json" >&2
   exit 1
@@ -279,6 +285,13 @@ if [[ ! -f "$module_loader_binary" ]]; then
   echo "missing module loader binary sidecar: $module_loader_binary" >&2
   exit 1
 fi
+if [[ ! -f "$module_loader_sim_json" ]]; then
+  echo "missing module loader relocation simulator sidecar: $module_loader_sim_json" >&2
+  exit 1
+fi
+grep -Fq '"format": "zag64-module-relocation-sim"' "$module_loader_sim_json" || { echo "module loader relocation simulator missing format" >&2; exit 1; }
+grep -Fq '"module_id": "enemy_window"' "$module_loader_sim_json" || { echo "module loader relocation simulator missing module id" >&2; exit 1; }
+grep -Fq '"applied_relocations": []' "$module_loader_sim_json" || { echo "module loader relocation simulator should have empty relocation list" >&2; exit 1; }
 perl - "$module_loader_binary" <<'PERL'
 use strict;
 use warnings;
@@ -299,13 +312,29 @@ die "module loader binary wrong REU cache size\n" if unpack('V', substr($record,
 die "module loader binary wrong alignment\n" if unpack('v', substr($record, 12, 2)) != 0x0100;
 PERL
 
+module_sim_json="build/small/45_module_relocation_sim.prg.z64mod.relocsim.json"
+if [[ ! -f "$module_sim_json" ]]; then
+  echo "missing module relocation simulator sidecar: $module_sim_json" >&2
+  exit 1
+fi
+grep -Fq '"format": "zag64-module-relocation-sim"' "$module_sim_json" || { echo "module relocation simulator missing format" >&2; exit 1; }
+grep -Fq '"module_id": "enemy_reloc_sim"' "$module_sim_json" || { echo "module relocation simulator missing module id" >&2; exit 1; }
+grep -Fq '"relocated_payload_checksum"' "$module_sim_json" || { echo "module relocation simulator missing checksum" >&2; exit 1; }
+grep -Fq '"kind": "abs16"' "$module_sim_json" || { echo "module relocation simulator missing abs16 relocation" >&2; exit 1; }
+grep -Fq '"kind": "hi8"' "$module_sim_json" || { echo "module relocation simulator missing hi8 relocation" >&2; exit 1; }
+grep -Fq '"kind": "lo8"' "$module_sim_json" || { echo "module relocation simulator missing lo8 relocation" >&2; exit 1; }
+grep -Fq '"target": "bump"' "$module_sim_json" || { echo "module relocation simulator missing code target" >&2; exit 1; }
+grep -Fq '"target": "zag64_arr_reloc_table"' "$module_sim_json" || { echo "module relocation simulator missing rodata target" >&2; exit 1; }
+grep -Fq '"before": [' "$module_sim_json" || { echo "module relocation simulator missing before bytes" >&2; exit 1; }
+grep -Fq '"after": [' "$module_sim_json" || { echo "module relocation simulator missing after bytes" >&2; exit 1; }
+
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
     echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

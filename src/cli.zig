@@ -1199,6 +1199,14 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
         const module_binary = try tass64.emitModuleBinary(allocator, loaded.program, asm_text, labels_text, prg_file.prg.load_address, prg_file.bytes);
         defer allocator.free(module_binary);
         try writeFile(module_binary_path, module_binary);
+
+        if (loaded.program.zag64_options.modules != null) {
+            const relocation_sim_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.relocsim.json", .{parsed.output});
+            defer allocator.free(relocation_sim_path);
+            const relocation_sim_json = try tass64.emitModuleRelocationSimulationJson(allocator, loaded.program, asm_text, labels_text, prg_file.prg.load_address, prg_file.bytes);
+            defer allocator.free(relocation_sim_json);
+            try writeFile(relocation_sim_path, relocation_sim_json);
+        }
     }
 
     try stdout.print("wrote {s} load=${x:0>4} bytes={d}\n", .{ parsed.output, prg_file.prg.load_address, prg_file.bytes.len });
@@ -1535,6 +1543,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:bump kind=code", "zag64_module_reloc_", "; zag64_relocation kind=abs16", "jsr bump", "sta $d020" } },
         .{ .path = "examples/small/43_module_rodata_relocs.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "target=zag64_arr_reloc_table", "ldx #>zag64_arr_reloc_table+1", "lda #<zag64_arr_reloc_table+1", "sta $d020" } },
         .{ .path = "examples/small/44_module_loader_window.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/45_module_relocation_sim.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_section_begin owner=function:bump kind=code", "; zag64_relocation kind=abs16", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -1,0 +1,45 @@
+const c64 = @import("c64");
+
+const reloc_table = [_]u8{ 3, 5, 8, 13 };
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+    },
+    .abi = .{
+        .functions = .{
+            .tick = .{ .frame = .stack },
+            .tablePtr = .{ .frame = .stack },
+            .bump = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_reloc_sim",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick, .table_ptr = tablePtr },
+    .deps = .{},
+};
+
+fn bump(value: u8) u8 {
+    return value + 1;
+}
+
+fn tick(value: u8) u8 {
+    return bump(value);
+}
+
+fn tablePtr() usize {
+    return @intFromPtr(&reloc_table[1]);
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE RELOC SIM\n", .{});
+    c64.console.print("SIM OK\n", .{});
+    c64.vic.border = 5;
+}
