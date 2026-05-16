@@ -200,6 +200,7 @@ const Planner = struct {
             .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
+            .module_unload => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| try self.scanExpr(field.value),
         }
     }
@@ -543,6 +544,7 @@ pub fn stmtContainsCall(stmt: ast.Stmt) bool {
         .reu_heap_reset => true,
         .heap_reset => true,
         .heap_free => true,
+        .module_unload => true,
         else => false,
     };
 }

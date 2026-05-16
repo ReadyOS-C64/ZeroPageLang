@@ -161,6 +161,7 @@ const Emitter = struct {
     uses_reu_view_runtime: bool = false,
     uses_module_load_runtime: bool = false,
     uses_module_registry_runtime: bool = false,
+    uses_module_unload_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -352,7 +353,7 @@ const Emitter = struct {
             .discard, .return_expr => |expr| try self.collectReachableCallsFromExpr(expr, reachable, queue),
             .break_expr => |break_expr| try self.collectReachableCallsFromExpr(break_expr.value, reachable, queue),
             .field_assign => |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
-            .builtin, .test6502, .reu, .heap_free, .struct_var => {},
+            .builtin, .test6502, .reu, .heap_free, .module_unload, .struct_var => {},
             else => {},
         };
     }
@@ -431,7 +432,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleLoad(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -498,6 +499,7 @@ const Emitter = struct {
             .break_expr => |break_expr| exprContainsModuleRegistry(break_expr.value),
             .field_assign => |field| exprContainsModuleRegistry(field.value),
             .heap_free => |free| exprContainsModuleRegistry(free.ptr.*),
+            .module_unload => true,
             .struct_var => |struct_var| blk: {
                 for (struct_var.fields) |field| if (exprContainsModuleRegistry(field.value)) break :blk true;
                 break :blk false;
@@ -753,6 +755,7 @@ const Emitter = struct {
             .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
+            .module_unload => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -1664,6 +1667,7 @@ const Emitter = struct {
             .reu_heap_reset => |name| try self.emitReuHeapReset(name),
             .heap_reset => |name| try self.emitHeapReset(name),
             .heap_free => |free| try self.emitHeapFree(function_name, free),
+            .module_unload => |unload| try self.emitModuleUnload(unload),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -2013,6 +2017,13 @@ const Emitter = struct {
         try self.validateModuleRegistryAccess(load);
         self.uses_module_registry_runtime = true;
         try self.out.writer.writeAll("    jsr zag64_module_is_loaded_current\n");
+    }
+
+    fn emitModuleUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
+        try self.validateModuleRegistryAccess(unload);
+        self.uses_module_registry_runtime = true;
+        self.uses_module_unload_runtime = true;
+        try self.out.writer.writeAll("    jsr zag64_module_unload_current\n");
     }
 
     fn validateModuleRegistryAccess(self: *Emitter, load: ast.ModuleLoad) !void {
@@ -7091,6 +7102,7 @@ const Emitter = struct {
         }
         if (self.uses_module_load_runtime) try self.emitModuleLoaderRoutine();
         if (self.uses_module_registry_runtime) try self.emitModuleIsLoadedRoutine();
+        if (self.uses_module_unload_runtime) try self.emitModuleUnloadRoutine();
         if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
         try sections.emitEnd(w, .runtime, .code);
     }
@@ -7136,6 +7148,17 @@ const Emitter = struct {
         try self.out.writer.writeAll(
             \\zag64_module_is_loaded_current:
             \\    lda zag64_module_registry_loaded
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitModuleUnloadRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zag64_module_unload_current:
+            \\    lda #0
+            \\    sta zag64_module_registry_loaded
+            \\    sta zag64_module_registry_refcount
             \\    rts
             \\
         );

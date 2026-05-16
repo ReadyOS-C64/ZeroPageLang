@@ -1,0 +1,57 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+const reloc_table = [_]u8{ 3, 5, 8, 13 };
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+    },
+    .abi = .{
+        .functions = .{
+            .tick = .{ .frame = .stack },
+            .tablePtr = .{ .frame = .stack },
+            .bump = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_runtime",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick, .table_ptr = tablePtr },
+    .deps = .{},
+};
+
+fn bump(value: u8) u8 {
+    return value + 1;
+}
+
+fn tick(value: u8) u8 {
+    return bump(value);
+}
+
+fn tablePtr() usize {
+    return @intFromPtr(&reloc_table[1]);
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE UNLOAD\n", .{});
+    if (z64.module.load("enemy_runtime") and z64.module.isLoaded("enemy_runtime")) {
+        z64.module.unload("enemy_runtime");
+        if (!z64.module.isLoaded("enemy_runtime") and z64.module.load("enemy_runtime") and z64.module.isLoaded("enemy_runtime")) {
+            c64.console.print("UNLOAD OK\n", .{});
+            c64.vic.border = 5;
+        } else {
+            c64.console.print("RELOAD FAIL\n", .{});
+            c64.vic.border = 2;
+        }
+    } else {
+        c64.console.print("LOAD FAIL\n", .{});
+        c64.vic.border = 2;
+    }
+}

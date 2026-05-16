@@ -2260,6 +2260,7 @@ const Parser = struct {
         if (std.mem.eql(u8, module, "heap")) return try self.parseZ64HeapStmt();
         try self.expect(.period);
         const member = try self.expectIdent();
+        if (std.mem.eql(u8, module, "module")) return try self.parseZ64ModuleStmt(member);
         if (!std.mem.eql(u8, module, "reu")) return error.UnsupportedBuiltin;
 
         if (std.mem.eql(u8, member, "copyC64ToReu")) return .{ .reu = .{ .copy_c64_to_reu = try self.parseReuTransferArgs(.c64_first) } };
@@ -3772,6 +3773,16 @@ const Parser = struct {
             .load => .{ .module_load = .{ .id = id } },
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
         };
+    }
+
+    fn parseZ64ModuleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+        if (!std.mem.eql(u8, member, "unload")) return error.UnsupportedZag64Module;
+        try self.expect(.l_paren);
+        if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+        const id = try self.parseString();
+        try self.expect(.r_paren);
+        try self.expect(.semicolon);
+        return .{ .module_unload = .{ .id = id } };
     }
 
     fn parseHeapNameLiteral(self: *Parser) ParseError![]const u8 {

@@ -1,0 +1,10 @@
+// zag64-emu-error: unsupported zag64_module metadata
+const z64 = @import("z64");
+
+fn clear(id: u8) void {
+    z64.module.unload(id);
+}
+
+export fn main() void {
+    clear(1);
+}

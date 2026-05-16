@@ -1995,6 +1995,102 @@ test "module isLoaded emits registry state without loader payload seed" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
 }
 
+test "module unload emits registry clear helper without loader payload seed" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void { z64.module.unload("enemy_runtime"); }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_unload_current",
+        "; zag64_section_begin owner=runtime kind=code",
+        "zag64_module_is_loaded_current:",
+        "zag64_module_unload_current:",
+        "lda #0",
+        "sta zag64_module_registry_loaded",
+        "sta zag64_module_registry_refcount",
+        "; zag64_section_begin owner=runtime kind=data",
+        "zag64_module_registry_payload_size = 0",
+        "zag64_module_registry_loaded:",
+        "zag64_module_registry_refcount:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
+}
+
+test "module load after unload emits full loader and clear helper" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const table = [_]u8{ 1, 2, 3 };
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{
+        \\        .tick = .{ .frame = .stack },
+        \\        .ptr = .{ .frame = .stack },
+        \\        .bump = .{ .frame = .stack },
+        \\    } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick, .ptr = ptr },
+        \\    .deps = .{},
+        \\};
+        \\fn bump(v: u8) u8 { return v + 1; }
+        \\fn tick(v: u8) u8 { return bump(v); }
+        \\fn ptr() usize { return @intFromPtr(&table[1]); }
+        \\export fn main() void {
+        \\    _ = z64.module.load("enemy_runtime");
+        \\    z64.module.unload("enemy_runtime");
+        \\    _ = z64.module.load("enemy_runtime");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_current",
+        "jsr zag64_module_unload_current",
+        "jsr zag64_module_load_current",
+        "zag64_module_load_current:",
+        "zag64_module_load_current_not_loaded:",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "sta zag64_module_registry_loaded",
+        "sta zag64_module_registry_refcount",
+        "zag64_module_unload_current:",
+        "sta zag64_module_registry_loaded",
+        "sta zag64_module_registry_refcount",
+        "zag64_module_payload_jump_table:",
+    });
+}
+
 test "module load rejects missing metadata and dependency graphs" {
     const missing_module = try parser.parseSource(std.testing.allocator,
         \\const z64 = @import("z64");

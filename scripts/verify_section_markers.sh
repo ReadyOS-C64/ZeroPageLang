@@ -48,6 +48,7 @@ SOURCES=(
   "examples/small/45_module_relocation_sim.zag64"
   "examples/small/46_module_runtime_load_window.zag64"
   "examples/small/47_module_registry_state.zag64"
+  "examples/small/48_module_unload_state.zag64"
 )
 
 check_contains() {
@@ -275,5 +276,15 @@ check_contains "$OUT_DIR/47_module_registry_state.cli.prg.z64mod.relocsim.json" 
 check_contains "$OUT_DIR/47_module_registry_state.cli.prg.z64mod.relocsim.json" '"kind": "abs16"'
 check_contains "$OUT_DIR/47_module_registry_state.cli.prg.z64mod.relocsim.json" '"kind": "hi8"'
 check_contains "$OUT_DIR/47_module_registry_state.cli.prg.z64mod.relocsim.json" '"kind": "lo8"'
+check_contains "$OUT_DIR/48_module_unload_state.asm" "jsr zag64_module_unload_current"
+check_contains "$OUT_DIR/48_module_unload_state.asm" "zag64_module_unload_current:"
+check_contains "$OUT_DIR/48_module_unload_state.asm" "sta zag64_module_registry_loaded"
+check_contains "$OUT_DIR/48_module_unload_state.asm" "sta zag64_module_registry_refcount"
+check_contains "$OUT_DIR/48_module_unload_state.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/48_module_unload_state.asm" "; zag64_section_begin owner=runtime kind=data"
+check_contains "$OUT_DIR/48_module_unload_state.cli.prg.z64mod.relocsim.json" '"module_id": "enemy_runtime"'
+check_contains "$OUT_DIR/48_module_unload_state.cli.prg.z64mod.relocsim.json" '"kind": "abs16"'
+check_contains "$OUT_DIR/48_module_unload_state.cli.prg.z64mod.relocsim.json" '"kind": "hi8"'
+check_contains "$OUT_DIR/48_module_unload_state.cli.prg.z64mod.relocsim.json" '"kind": "lo8"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

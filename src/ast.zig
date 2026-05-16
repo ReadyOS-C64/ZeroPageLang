@@ -404,6 +404,7 @@ pub const Stmt = union(enum) {
     reu_heap_reset: []const u8,
     heap_reset: []const u8,
     heap_free: HeapFree,
+    module_unload: ModuleLoad,
     field_assign: FieldAssign,
 };
 
@@ -991,6 +992,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeExpr(allocator, free.ptr.*);
             allocator.destroy(free.ptr);
         },
+        .module_unload => {},
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},

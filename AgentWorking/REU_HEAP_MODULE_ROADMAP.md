@@ -453,8 +453,8 @@ Implementation slices:
 6. Done: add a non-executing relocation-application simulator that copies selected payload bytes into a configured window image and applies records off-target, emitting `.z64mod.relocsim.json`.
 7. Done: add first runtime `z64.module.load("id")` for the current module, copying a jump-table-first payload through the configured REU cache into one C64 load window and applying `abs16`/`lo8`/`hi8` relocation patches.
 8. Done: add a minimal current-module registry record with loaded state, reserved refcount, REU cache/window constants, idempotent `load`, and `z64.module.isLoaded("id")`.
-9. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by runtime load-window tests.
-10. Add explicit `z64.module.unload` for the one current-module record.
+9. Done: add explicit `z64.module.unload` for the one current-module record, clearing loaded/refcount state without erasing the load window or REU cache.
+10. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by runtime load-window tests.
 11. Lower calls to loaded module exports through generated stubs.
 12. Add KERNAL SEQ loading into staging buffers and proxy into REU.
 13. Add preload/on-demand metadata policies.

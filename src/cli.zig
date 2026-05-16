@@ -287,7 +287,7 @@ fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.S
         .discard, .return_expr => |expr| try validateZag64ModuleExpr(program, expr, visited),
         .break_expr => |break_expr| try validateZag64ModuleExpr(program, break_expr.value, visited),
         .break_stmt, .continue_stmt => {},
-        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
+        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -508,6 +508,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .reu_heap_reset => {},
         .heap_reset => {},
+        .module_unload => {},
         .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
@@ -637,7 +638,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -1559,6 +1560,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/45_module_relocation_sim.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "; zag64_section_begin owner=function:tablePtr kind=code", "; zag64_section_begin owner=function:bump kind=code", "; zag64_relocation kind=abs16", "; zag64_relocation kind=hi8", "; zag64_relocation kind=lo8", "sta $d020" } },
         .{ .path = "examples/small/46_module_runtime_load_window.zag64", .expected = &.{ "jsr zag64_module_load_current", "zag64_module_payload_range_start", "zag64_module_load_current:", "zag64_module_registry_loaded", "zag64_module_load_current_not_loaded", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/47_module_registry_state.zag64", .expected = &.{ "jsr zag64_module_is_loaded_current", "jsr zag64_module_load_current", "zag64_module_registry_loaded", "zag64_module_registry_refcount", "zag64_module_load_current_not_loaded", "zag64_module_payload_jump_table", "sta $d020" } },
+        .{ .path = "examples/small/48_module_unload_state.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "zag64_module_unload_current:", "sta zag64_module_registry_loaded", "sta zag64_module_registry_refcount", "zag64_module_payload_jump_table", "sta $d020" } },
     };
 
     for (cases) |case| {

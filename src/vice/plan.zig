@@ -49,6 +49,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "45_module_relocation_sim") != null) return emitModuleRelocationSimPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "46_module_runtime_load_window") != null) return emitModuleRuntimeLoadWindowPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "47_module_registry_state") != null) return emitModuleRegistryStatePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "48_module_unload_state") != null) return emitModuleUnloadStatePlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -911,6 +912,62 @@ fn emitModuleRegistryStatePlan(allocator: std.mem.Allocator, prg_path: []const u
         \\    type: assert.screen
         \\    params:
         \\      contains: "LOADED OK"
+        \\  - id: assert_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
+}
+
+fn emitModuleUnloadStatePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_unload_state_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE UNLOAD"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_unloaded
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "UNLOAD OK"
         \\  - id: assert_jump_table
         \\    type: assert.memory
         \\    params:
@@ -1873,6 +1930,17 @@ test "VICE module registry state demo plan asserts visible text, window, and bor
     try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_registry_state_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE REGISTRY") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOADED OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE module unload state demo plan asserts visible text, window, and border register" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/48_module_unload_state.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_unload_state_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE UNLOAD") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "UNLOAD OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
