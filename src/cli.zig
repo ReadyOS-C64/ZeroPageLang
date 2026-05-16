@@ -426,6 +426,19 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     try validateModuleLoadWindow(program, modules.load_window);
     try validateModuleReuCache(program, modules.reu_cache);
     if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
+    if (modules.policy) |policy| try validateModuleLoadPolicy(program, modules, policy);
+}
+
+fn validateModuleLoadPolicy(program: ast.Program, modules: ast.ModuleLoaderOptions, policy: ast.ModulePolicyOptions) !void {
+    switch (policy.current.mode) {
+        .manual => {},
+        .preload => {
+            _ = policy.current.filename orelse return error.UnsupportedZag64Options;
+            if (program.zag64_module == null) return error.UnknownZag64Module;
+            if (program.zag64_module.?.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
+            if (modules.disk_staging == null) return error.MissingZag64ModuleLoader;
+        },
+    }
 }
 
 fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOptions) !void {
@@ -1616,6 +1629,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/49_module_dynamic_call.zag64", .expected = &.{ "jsr zag64_module_load_current", "lda zag64_module_registry_loaded", "jsr zag64_module_registry_jump_table+0", "module_call_", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/50_module_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/51_module_disk_load_real.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
+        .{ .path = "examples/small/52_module_preload_policy.zag64", .expected = &.{ "zag64_module_preload_start:", "jsr zag64_module_load_from_disk_current", "main:", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
     };
 
     for (cases) |case| {

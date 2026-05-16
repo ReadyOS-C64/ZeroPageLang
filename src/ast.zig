@@ -158,6 +158,18 @@ pub const ModuleLoaderOptions = struct {
     load_window: ModuleLoadWindowOptions,
     reu_cache: ModuleReuCacheOptions,
     disk_staging: ?ModuleLoadWindowOptions = null,
+    policy: ?ModulePolicyOptions = null,
+};
+
+pub const ModuleLoadMode = enum { manual, preload };
+
+pub const ModulePolicyOptions = struct {
+    current: CurrentModulePolicy,
+};
+
+pub const CurrentModulePolicy = struct {
+    mode: ModuleLoadMode,
+    filename: ?[]const u8 = null,
 };
 
 pub const ModuleLoadWindowOptions = struct {

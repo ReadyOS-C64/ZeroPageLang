@@ -1,14 +1,12 @@
-# Next Feature Plan: Module Load Policy Metadata
+# Next Feature Plan: Module On-Demand Policy
 
 ## Recommendation
 
-The mounted-D64 proof closes the main gap in the KERNAL disk-loading slice: VICE now loads a generated `.z64mod.disk.prg` from a real D64 image under the requested filename and then calls a relocated export through the normal module call path.
+Current-module module loading now has explicit manual calls, mounted-D64 disk loading, and a startup `.preload` policy. The next DLL-roadmap slice should add the next policy mode, `.on_demand`, while keeping the same current-module-only registry and disk filename contract.
 
-The next DLL-roadmap slice should add source-level module load policy metadata. Keep it current-module-only and metadata/runtime-policy focused; do not add dependencies, multi-module registries, UCI, banking, or automatic dynamic calls yet.
+The important distinction is that `.on_demand` should be a checked call-site behavior, not general dynamic linking. It may call the existing disk loader immediately before a guarded `z64.module.call` when the current module is not loaded. It should not add dependencies, multi-module lookup, UCI, banking, or arbitrary dotted-call lowering.
 
 ## Proposed Surface
-
-Extend `zag64_options.modules` with explicit policy:
 
 ```zig
 pub const zag64_options = .{
@@ -18,7 +16,7 @@ pub const zag64_options = .{
         .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
         .policy = .{
             .current = .{
-                .mode = .manual, // .manual, .preload, or .on_demand later
+                .mode = .on_demand,
                 .filename = "enemyrt",
             },
         },
@@ -26,15 +24,16 @@ pub const zag64_options = .{
 };
 ```
 
-Start with `.manual` and `.preload` only. `.manual` preserves today’s explicit `load` / `loadFromDisk` calls. `.preload` runs the existing disk-load path during startup before `main`, returns a visible/observable failure state, and keeps `z64.module.call` checked by the registry loaded flag.
+Initial `.on_demand` behavior should affect only explicit `z64.module.call("id", "export", .{...})` sites. If the registry loaded byte is false, the call site invokes the existing disk loader, then retries the normal checked dispatch. If loading still fails, the call returns `null`.
 
 ## Tests To Add
 
-- Unit tests for parsing/validating `.modules.policy.current`, accepted modes, missing filename for disk preload, unknown fields, and sidecar policy recording.
-- Assembly-shape tests that `.manual` emits no startup preload code while `.preload` emits one startup call to the existing disk loader.
-- Host smoke should continue to show deterministic disk-load failure for preload because the Peddle runner does not mount disk files.
-- Add a VICE demo with `.preload` and no explicit source-level load call; it should use the mounted D64 path, call a relocated export, print visible success text, and set border `5`.
-- Keep section-marker, e2e, VICE, and `git diff --check` gates.
+- Parser/validation tests accepting `.on_demand` only with `.filename` and configured disk staging.
+- Unit/codegen tests proving `.manual` and `.preload` behavior remains unchanged.
+- Assembly-shape tests proving on-demand call sites emit a loaded check, disk-load call, second loaded check, and then normal jump-table dispatch.
+- Host smoke where on-demand load fails deterministically and the call returns `null`.
+- VICE demo with no explicit `load` and no startup preload; first `z64.module.call` loads from mounted D64 and then succeeds.
+- Compile-fail fixtures for `.on_demand` with deps, missing filename, missing disk staging, stack-function call sites, and unsupported export signatures.
 
 ## Boundaries
 
@@ -42,5 +41,5 @@ Start with `.manual` and `.preload` only. `.manual` preserves today’s explicit
 - No multi-module registry.
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
+- No ordinary dotted-call autoload.
 - No persistent mutable module state.
-- No dynamic-call autoload yet; even preload should leave `call` explicitly checked.

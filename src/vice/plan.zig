@@ -53,6 +53,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "49_module_dynamic_call") != null) return emitModuleDynamicCallPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "50_module_disk_load") != null) return emitModuleDiskLoadPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "51_module_disk_load_real") != null) return emitModuleDiskLoadRealPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "52_module_preload_policy") != null) return emitModulePreloadPolicyPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -1157,6 +1158,64 @@ fn emitModuleDiskLoadRealPlan(allocator: std.mem.Allocator, prg_path: []const u8
     , .{ prg_path, prg_path });
 }
 
+fn emitModulePreloadPolicyPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_preload_policy_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE PRELOAD"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_preload
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "PRELOAD OK"
+        \\  - id: assert_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{ prg_path, prg_path });
+}
+
 fn emitOptionalUnionEventPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
@@ -2138,6 +2197,19 @@ test "VICE module real disk load demo plan attaches disk and asserts success" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DISK LOAD REAL") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "REAL LOAD OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE module preload policy demo plan attaches disk and asserts success" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/52_module_preload_policy.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_preload_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/52_module_preload_policy.prg.disk.d64\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE PRELOAD") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "PRELOAD OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);

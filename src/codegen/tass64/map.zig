@@ -248,7 +248,17 @@ pub fn emitModuleMetadataJson(
         try w.print("{d}", .{loader.reu_cache.addr});
         try w.writeAll(", \"size\": ");
         try w.print("{d}", .{loader.reu_cache.size});
-        try w.writeAll(", \"alignment\": 256 }\n  }");
+        try w.writeAll(", \"alignment\": 256 }");
+        if (loader.policy) |policy| {
+            try w.writeAll(",\n    \"policy\": { \"current\": { \"mode\": ");
+            try writeJsonString(w, moduleLoadModeName(policy.current.mode));
+            if (policy.current.filename) |filename| {
+                try w.writeAll(", \"filename\": ");
+                try writeJsonString(w, filename);
+            }
+            try w.writeAll(" } }");
+        }
+        try w.writeAll("\n  }");
     }
     if (relocations.items.len == 0) {
         try w.writeAll(",\n  \"relocations\": []\n}\n");
@@ -615,6 +625,13 @@ fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8
     try appendLe32(allocator, out, loader.reu_cache.addr);
     try appendLe32(allocator, out, loader.reu_cache.size);
     try appendLe16(allocator, out, 0x0100);
+}
+
+fn moduleLoadModeName(mode: ast.ModuleLoadMode) []const u8 {
+    return switch (mode) {
+        .manual => "manual",
+        .preload => "preload",
+    };
 }
 
 const PayloadRange = struct {
@@ -1498,6 +1515,8 @@ test "emits module loader requirements in json and binary sidecars" {
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
         \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .policy = .{ .current = .{ .mode = .preload, .filename = "enemyrt" } },
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
@@ -1535,6 +1554,7 @@ test "emits module loader requirements in json and binary sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"loader\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"load_window\": { \"addr\": 40960, \"size\": 4096, \"alignment\": 256 }") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"reu_cache\": { \"addr\": 131072, \"size\": 65536, \"alignment\": 256 }") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"policy\": { \"current\": { \"mode\": \"preload\", \"filename\": \"enemyrt\" } }") != null);
 
     const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
     defer std.testing.allocator.free(binary);

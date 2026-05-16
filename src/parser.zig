@@ -414,7 +414,7 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedZag64Options => .{
             "unsupported zag64_options metadata",
-            "Zag64 currently accepts .stack.{base,size,zp}, .abi.{default_frame,functions.<name>.frame}, .heaps.<name>.{region,kind,block}, and .reu.heaps.<name>.{region,kind}",
+            "Zag64 currently accepts .stack, .abi, .heaps, .reu.heaps, and .modules loader metadata including .policy.current",
         },
         error.UnsupportedImportedZag64Options => .{
             "unsupported imported zag64_options metadata",
@@ -747,6 +747,7 @@ const Parser = struct {
         var load_window: ?ast.ModuleLoadWindowOptions = null;
         var reu_cache: ?ast.ModuleReuCacheOptions = null;
         var disk_staging: ?ast.ModuleLoadWindowOptions = null;
+        var policy: ?ast.ModulePolicyOptions = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -759,6 +760,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "disk_staging")) {
                 if (disk_staging != null) return error.UnsupportedZag64Options;
                 disk_staging = try self.parseZag64ModuleLoadWindow();
+            } else if (std.mem.eql(u8, field, "policy")) {
+                if (policy != null) return error.UnsupportedZag64Options;
+                policy = try self.parseZag64ModulePolicy();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -769,7 +773,60 @@ const Parser = struct {
             .load_window = load_window orelse return error.UnsupportedZag64Options,
             .reu_cache = reu_cache orelse return error.UnsupportedZag64Options,
             .disk_staging = disk_staging,
+            .policy = policy,
         };
+    }
+
+    fn parseZag64ModulePolicy(self: *Parser) ParseError!ast.ModulePolicyOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var current: ?ast.CurrentModulePolicy = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "current")) {
+                if (current != null) return error.UnsupportedZag64Options;
+                current = try self.parseZag64CurrentModulePolicy();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .current = current orelse return error.UnsupportedZag64Options };
+    }
+
+    fn parseZag64CurrentModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var mode: ?ast.ModuleLoadMode = null;
+        var filename: ?[]const u8 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "mode")) {
+                if (mode != null) return error.UnsupportedZag64Options;
+                mode = try self.parseZag64ModuleLoadMode();
+            } else if (std.mem.eql(u8, field, "filename")) {
+                if (filename != null) return error.UnsupportedZag64Options;
+                filename = try self.parseString();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        const resolved_mode = mode orelse return error.UnsupportedZag64Options;
+        if (resolved_mode == .preload and filename == null) return error.UnsupportedZag64Options;
+        return .{ .mode = resolved_mode, .filename = filename };
+    }
+
+    fn parseZag64ModuleLoadMode(self: *Parser) ParseError!ast.ModuleLoadMode {
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "manual")) return .manual;
+        if (std.mem.eql(u8, name, "preload")) return .preload;
+        return error.UnsupportedZag64Options;
     }
 
     fn parseZag64ModuleLoadWindow(self: *Parser) ParseError!ast.ModuleLoadWindowOptions {
@@ -4463,6 +4520,50 @@ test "parser accepts Zag64 module loader window metadata" {
     try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
     try std.testing.expectEqual(@as(u32, 0x020000), modules.reu_cache.addr);
     try std.testing.expectEqual(@as(u32, 0x010000), modules.reu_cache.size);
+}
+
+test "parser accepts current module load policy metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .policy = .{
+        \\            .current = .{ .mode = .preload, .filename = "enemyrt" },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const policy = parsed.program.zag64_options.modules.?.policy.?.current;
+    try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.mode);
+    try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
+}
+
+test "parser rejects preload policy without filename and unknown policy mode" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .policy = .{ .current = .{ .mode = .preload } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .policy = .{ .current = .{ .mode = .on_demand, .filename = "enemyrt" } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
 }
 
 test "parser accepts reserved stack and auto frame policy syntax" {

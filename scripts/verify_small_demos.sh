@@ -79,6 +79,7 @@ DEMOS=(
   "examples/small/49_module_dynamic_call.zag64"
   "examples/small/50_module_disk_load.zag64"
   "examples/small/51_module_disk_load_real.zag64"
+  "examples/small/52_module_preload_policy.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -393,10 +394,18 @@ PERL
 
 module_disk_real_payload="build/small/51_module_disk_load_real.prg.z64mod.disk.prg"
 module_disk_real_d64="build/small/51_module_disk_load_real.prg.disk.d64"
+module_preload_payload="build/small/52_module_preload_policy.prg.z64mod.disk.prg"
+module_preload_d64="build/small/52_module_preload_policy.prg.disk.d64"
+module_preload_json="build/small/52_module_preload_policy.prg.z64mod.json"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
 fi
+if [[ ! -f "$module_preload_payload" ]]; then
+  echo "missing preload module disk payload PRG: $module_preload_payload" >&2
+  exit 1
+fi
+grep -Fq '"policy": { "current": { "mode": "preload", "filename": "enemyrt" } }' "$module_preload_json" || { echo "module preload JSON missing policy" >&2; exit 1; }
 perl - "$module_disk_real_payload" <<'PERL'
 use strict;
 use warnings;
@@ -405,6 +414,15 @@ open my $fh, '<:raw', $path or die "open $path: $!";
 read($fh, my $hdr, 2) == 2 or die "short real disk payload\n";
 my $addr = unpack('v', $hdr);
 die "real disk payload load address mismatch\n" if $addr != 0x9000;
+PERL
+perl - "$module_preload_payload" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+read($fh, my $hdr, 2) == 2 or die "short preload disk payload\n";
+my $addr = unpack('v', $hdr);
+die "preload disk payload load address mismatch\n" if $addr != 0x9000;
 PERL
 
 C1541="${ZAG64C_C1541:-/opt/homebrew/bin/c1541}"
@@ -422,6 +440,13 @@ if [[ "$module_disk_real_dir" != *'"enemyrt"'* ]]; then
   echo "module disk D64 missing enemyrt entry" >&2
   exit 1
 fi
+rm -f "$module_preload_d64"
+"$C1541" -format "zag64,52" d64 "$module_preload_d64" -write "$module_preload_payload" enemyrt >/dev/null
+module_preload_dir="$("$C1541" "$module_preload_d64" -list)"
+if [[ "$module_preload_dir" != *'"enemyrt"'* ]]; then
+  echo "module preload D64 missing enemyrt entry" >&2
+  exit 1
+fi
 
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
@@ -429,7 +454,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

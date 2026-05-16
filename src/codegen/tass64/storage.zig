@@ -357,6 +357,11 @@ fn moduleDiskFilenameByte(byte: u8) u8 {
 }
 
 fn findModuleDiskFilename(program: ast.Program) ?[]const u8 {
+    if (program.zag64_options.modules) |modules| {
+        if (modules.policy) |policy| {
+            if (policy.current.mode == .preload) return policy.current.filename;
+        }
+    }
     for (program.functions) |function| {
         if (findModuleDiskFilenameInStmts(function.body)) |filename| return filename;
     }

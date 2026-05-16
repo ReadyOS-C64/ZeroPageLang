@@ -218,6 +218,15 @@ const Emitter = struct {
             try w.print("zag64_stack_sp = ${x:0>2}\nzag64_stack_fp = ${x:0>2}\n", .{ stack.zp.sp, stack.zp.fp });
         }
         try w.writeAll("* = $080d\n");
+        if (self.programUsesModuleDiskPreload()) {
+            try sections.emitBegin(w, .runtime, .code, .static, .near);
+            try w.writeAll(
+                \\zag64_module_preload_start:
+                \\    jsr zag64_module_load_from_disk_current
+                \\
+            );
+            try sections.emitEnd(w, .runtime, .code);
+        }
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
         if (module_payload_start) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zag64_module_payload_range_start:\n");
@@ -276,10 +285,17 @@ const Emitter = struct {
     }
 
     fn programUsesModuleDiskLoader(self: *Emitter) bool {
+        if (self.programUsesModuleDiskPreload()) return true;
         for (self.program.functions) |function| {
             if (stmtsContainModuleDiskLoad(function.body)) return true;
         }
         return false;
+    }
+
+    fn programUsesModuleDiskPreload(self: *Emitter) bool {
+        const modules = self.program.zag64_options.modules orelse return false;
+        const policy = modules.policy orelse return false;
+        return policy.current.mode == .preload;
     }
 
     fn usesModulePayloadRuntime(self: *Emitter) bool {
