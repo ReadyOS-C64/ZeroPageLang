@@ -1,33 +1,40 @@
-# Next Feature Plan: Mounted Disk Module Load Proof
+# Next Feature Plan: Module Load Policy Metadata
 
 ## Recommendation
 
-The first `z64.module.loadFromDisk("id", "filename")` implementation now has parser/lowering support, staging-buffer validation, generated disk-payload PRG output, KERNAL `SETNAM`/`SETLFS`/`LOAD` codegen, REU proxying, relocation patching, host failure-path coverage, and VICE-visible fallback behavior.
+The mounted-D64 proof closes the main gap in the KERNAL disk-loading slice: VICE now loads a generated `.z64mod.disk.prg` from a real D64 image under the requested filename and then calls a relocated export through the normal module call path.
 
-The next DLL-roadmap slice should remove the remaining testing weakness: prove a successful KERNAL disk load under VICE using a mounted generated module file, without relying on embedded `z64.module.load` fallback.
+The next DLL-roadmap slice should add source-level module load policy metadata. Keep it current-module-only and metadata/runtime-policy focused; do not add dependencies, multi-module registries, UCI, banking, or automatic dynamic calls yet.
 
 ## Proposed Surface
 
-No new source syntax is required. Reuse the current API:
+Extend `zag64_options.modules` with explicit policy:
 
 ```zig
-const z64 = @import("z64");
-
-if (z64.module.loadFromDisk("enemy_runtime", "enemyrt")) {
-    const maybe = z64.module.call("enemy_runtime", "tick", .{5});
-}
+pub const zag64_options = .{
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .policy = .{
+            .current = .{
+                .mode = .manual, // .manual, .preload, or .on_demand later
+                .filename = "enemyrt",
+            },
+        },
+    },
+};
 ```
 
-The difference is in tooling and tests: the generated `.z64mod.disk.prg` should be made visible to VICE as the requested KERNAL filename, and the demo should fail visibly if `loadFromDisk` returns `false`.
+Start with `.manual` and `.preload` only. `.manual` preserves today’s explicit `load` / `loadFromDisk` calls. `.preload` runs the existing disk-load path during startup before `main`, returns a visible/observable failure state, and keeps `z64.module.call` checked by the registry loaded flag.
 
 ## Tests To Add
 
-- Unit or script tests that the generated disk payload can be copied or packaged under the exact filename used by `loadFromDisk`.
-- VICE harness support for either attaching the build directory as a disk device or creating/attaching a D64 containing the generated payload file.
-- A dedicated small demo that calls `loadFromDisk` with no embedded fallback, then calls a relocated dynamic export and sets border `5`.
-- VICE assertions for visible `DISK LOAD OK`, border `5`, loaded-window jump-table byte, and a dynamic-call result that can only happen after successful disk loading.
-- Host tests should continue to cover deterministic KERNAL-load failure unless a host disk provider is added deliberately.
-- Full `zig build test`, `section-marker-test`, `emu-test`, `e2e`, `vice-test`, and `git diff --check` remain the gate.
+- Unit tests for parsing/validating `.modules.policy.current`, accepted modes, missing filename for disk preload, unknown fields, and sidecar policy recording.
+- Assembly-shape tests that `.manual` emits no startup preload code while `.preload` emits one startup call to the existing disk loader.
+- Host smoke should continue to show deterministic disk-load failure for preload because the Peddle runner does not mount disk files.
+- Add a VICE demo with `.preload` and no explicit source-level load call; it should use the mounted D64 path, call a relocated export, print visible success text, and set border `5`.
+- Keep section-marker, e2e, VICE, and `git diff --check` gates.
 
 ## Boundaries
 
@@ -36,5 +43,4 @@ The difference is in tooling and tests: the generated `.z64mod.disk.prg` should 
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
 - No persistent mutable module state.
-- No lazy loading; disk load remains explicit.
-- Do not remove the embedded `z64.module.load` path; it remains the controlled in-memory loader and fallback for non-disk tests.
+- No dynamic-call autoload yet; even preload should leave `call` explicitly checked.

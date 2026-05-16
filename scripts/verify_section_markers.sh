@@ -51,6 +51,7 @@ SOURCES=(
   "examples/small/48_module_unload_state.zag64"
   "examples/small/49_module_dynamic_call.zag64"
   "examples/small/50_module_disk_load.zag64"
+  "examples/small/51_module_disk_load_real.zag64"
 )
 
 check_contains() {
@@ -300,5 +301,11 @@ check_contains "$OUT_DIR/50_module_disk_load.asm" 'jsr $ffbd'
 check_contains "$OUT_DIR/50_module_disk_load.asm" 'jsr $ffba'
 check_contains "$OUT_DIR/50_module_disk_load.asm" 'jsr $ffd5'
 check_contains "$OUT_DIR/50_module_disk_load.asm" "; zag64_section_begin owner=runtime kind=rodata"
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" "jsr zag64_module_load_from_disk_current"
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" "zag64_module_disk_filename:"
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" 'jsr $ffbd'
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" 'jsr $ffba'
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" 'jsr $ffd5'
+check_contains "$OUT_DIR/51_module_disk_load_real.asm" "; zag64_section_begin owner=runtime kind=rodata"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

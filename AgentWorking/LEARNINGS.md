@@ -480,3 +480,7 @@ The first `z64.module.call` path must not accidentally call the original statica
 The first `z64.module.loadFromDisk("id", "filename")` path uses an explicit C64 staging buffer, not direct disk-to-REU magic. The compiler emits a `.z64mod.disk.prg` whose load address is the configured `.modules.disk_staging.addr`; runtime KERNAL `LOAD` places bytes there, then the existing REU-cache-to-load-window relocation path takes over. This keeps file IO, REU transfer, and relocation patching as separate observable contracts.
 
 Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. That makes the failure/fallback path deterministic and prevents host tests from pretending a real disk is mounted. VICE and tooling can prove the generated sidecar and runtime helper shape, but a later slice should add a mounted-disk/D64 harness proof before removing embedded-load fallback from demos.
+
+## KERNAL Disk Filenames Are C64 Bytes
+
+`loadFromDisk("id", "enemyrt")` should let source stay readable, but the bytes handed to KERNAL `SETNAM` must match the CBM directory entry. `c1541` stores that filename as uppercase PETSCII/CBM bytes (`ENEMYRT`), so emitting lowercase ASCII made the mounted-D64 VICE proof fail with a real file-not-found path. Keep disk filename encoding explicit and tested at the assembly-byte level whenever expanding KERNAL file APIs.

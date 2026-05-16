@@ -60,6 +60,7 @@ Current small-demo coverage:
 - `examples/small/48_module_unload_state.zag64`: one-record `unload`, clearing loaded state, reloading the current module, visible unload proof, and load-window byte proof through VICE memory checks.
 - `examples/small/49_module_dynamic_call.zag64`: checked `z64.module.call` through the relocated load-window jump table, visible call proof, and load-window byte proof through VICE memory checks.
 - `examples/small/50_module_disk_load.zag64`: first `z64.module.loadFromDisk("id", "filename")` path with a configured disk staging buffer, generated payload PRG sidecar, embedded-load fallback for host/VICE environments without the file mounted, visible disk-load proof, dynamic-call proof, and load-window byte proof through VICE memory checks.
+- `examples/small/51_module_disk_load_real.zag64`: mounted-D64 `z64.module.loadFromDisk("id", "filename")` proof with no embedded fallback, generated module payload packaged as `enemyrt`, successful KERNAL load under VICE, dynamic-call proof, border-color proof, and load-window byte proof.
 
 Current sample-app coverage:
 
@@ -158,7 +159,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 49 small-demo VICE plan invocations plus 1 sample-app plan, for 50 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 50 small-demo VICE plan invocations plus 1 sample-app plan, for 51 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.

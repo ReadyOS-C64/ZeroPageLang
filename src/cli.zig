@@ -1615,6 +1615,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/48_module_unload_state.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "zag64_module_unload_current:", "sta zag64_module_registry_loaded", "sta zag64_module_registry_refcount", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/49_module_dynamic_call.zag64", .expected = &.{ "jsr zag64_module_load_current", "lda zag64_module_registry_loaded", "jsr zag64_module_registry_jump_table+0", "module_call_", "zag64_module_payload_jump_table", "sta $d020" } },
         .{ .path = "examples/small/50_module_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
+        .{ .path = "examples/small/51_module_disk_load_real.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
     };
 
     for (cases) |case| {

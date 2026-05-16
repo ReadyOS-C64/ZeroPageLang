@@ -347,9 +347,13 @@ fn emitModuleDiskFilename(self: anytype) !void {
     const filename = findModuleDiskFilename(self.program) orelse return error.UnsupportedZag64Module;
     try sections.emitBegin(&self.out.writer, .runtime, .rodata, .static, .near);
     try self.out.writer.writeAll("zag64_module_disk_filename:\n");
-    for (filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{byte});
+    for (filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
     try self.out.writer.writeAll("zag64_module_disk_filename_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .rodata);
+}
+
+fn moduleDiskFilenameByte(byte: u8) u8 {
+    return if (byte >= 'a' and byte <= 'z') byte - ('a' - 'A') else byte;
 }
 
 fn findModuleDiskFilename(program: ast.Program) ?[]const u8 {

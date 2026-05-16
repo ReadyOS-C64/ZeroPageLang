@@ -2274,5 +2274,7 @@ test "module disk load emits KERNAL staging path and reuses module loader patchi
         "jsr zag64_reu_copy_reu_to_c64",
         "sta zag64_module_registry_loaded",
         "zag64_module_disk_filename:",
+        ".byte $45",
+        ".byte $4e",
     });
 }

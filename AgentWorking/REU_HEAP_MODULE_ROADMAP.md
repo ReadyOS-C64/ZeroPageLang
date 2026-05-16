@@ -457,8 +457,9 @@ Implementation slices:
 10. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by runtime load-window tests.
 11. Done: lower static-frame calls to current-module scalar stack exports through checked `z64.module.call`, loaded-state guards, and relocated jump-table dispatch.
 12. Done: add first KERNAL-backed `z64.module.loadFromDisk("id", "filename")`, with a configured C64 staging buffer, generated disk-payload PRG sidecar, KERNAL `SETNAM`/`SETLFS`/`LOAD`, REU proxying, and the existing relocation patch path.
-13. Add mounted-disk/D64 VICE proof for successful KERNAL file loading without embedded fallback, then add preload/on-demand metadata policies.
-14. Add persistent mutable-state snapshotting only after discard-on-unload works.
+13. Done: add mounted-disk/D64 VICE proof for successful KERNAL file loading without embedded fallback, including generated D64 packaging and C64 filename-byte validation.
+14. Add preload/on-demand metadata policies for current-module disk loading.
+15. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
 
