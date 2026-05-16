@@ -52,7 +52,7 @@ The first dynamic-module artifacts are still loader-free: `zag64_module` writes 
 
 When loader metadata is present, `zag64c compile` also writes `out.prg.z64mod.relocsim.json`. That report applies `abs16`, `lo8`, and `hi8` relocation records to an in-memory copy of the jump-table-first payload at the configured load window and records before/after operand bytes plus a checksum.
 
-`z64.module.load("id")` is the first runtime use of the module REU cache. It stages the current module payload into the configured REU cache, copies it back into the configured C64 load window, and applies the same relocation math as the simulator. It is still intentionally small: no disk or UCI loading, no dependency resolution, no registry lifetime, no unload, no banking, and no dynamic export calls.
+`z64.module.load("id")` is the first runtime use of the module REU cache. It stages the current module payload into the configured REU cache, copies it back into the configured C64 load window, applies the same relocation math as the simulator, and marks a one-record current-module registry as loaded. `z64.module.isLoaded("id")` observes that flag, and repeated `load` calls are idempotent. This is still intentionally small: no disk or UCI loading, no dependency resolution, no unload, no banking, no refcount decrement, and no dynamic export calls.
 
 Performance model:
 

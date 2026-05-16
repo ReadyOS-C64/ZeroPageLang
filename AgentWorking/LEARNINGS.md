@@ -462,3 +462,7 @@ Relocation patching should be proven off-target before loader code exists. The n
 The first `z64.module.load("id")` implementation should use the relocation simulator as its contract, not as adjacent documentation. The runtime helper now stages the current module's jump-table-first payload through the configured REU cache, copies it into one C64 load window, and applies `abs16`, `lo8`, and `hi8` patches with the same target formula as `.z64mod.relocsim.json`.
 
 Keep this loader intentionally single-module and current-module-only until registry state exists. It returns `false` for missing REU and `true` after copy/patch, but it does not resolve dependencies, unload, expose `isLoaded`, dispatch dynamic export calls, stream from disk, use UCI, or bank ROM out. Host tests should compare loaded window bytes against simulator-predicted patches before trusting broader VICE smoke results.
+
+## Registry State Before Module Calls
+
+Make the loaded window observable before generating export-call stubs. The first registry is deliberately one current-module record: a loaded byte plus a reserved refcount byte, with ids still validated at compile time rather than stored on target. `load` is idempotent once the loaded flag is set, and `isLoaded` reads that flag; unload, dependency ownership, refcount decrement, disk loading, banking, and dynamic calls remain separate future slices.

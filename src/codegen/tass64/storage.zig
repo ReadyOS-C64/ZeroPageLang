@@ -241,6 +241,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0,0,0,0\n");
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
+    if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
     if (self.uses_module_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
@@ -313,6 +314,31 @@ fn emitModuleLoaderSeed(self: anytype) !void {
         try self.out.writer.print("    jmp {s}\n", .{export_decl.function_name});
     }
     try self.out.writer.writeAll("zag64_module_payload_jump_table_end:\n");
+    try sections.emitEnd(&self.out.writer, .runtime, .data);
+}
+
+fn emitModuleRegistryState(self: anytype) !void {
+    const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+    try self.out.writer.print(
+        \\zag64_module_registry_load_window = ${x:0>4}
+        \\zag64_module_registry_reu_cache = ${x:0>6}
+        \\zag64_module_registry_jump_table = ${x:0>4}
+        \\
+    , .{ loader.load_window.addr, loader.reu_cache.addr, loader.load_window.addr });
+    if (self.uses_module_load_runtime) {
+        try self.out.writer.writeAll("zag64_module_registry_payload_size = zag64_module_payload_jump_table_end-zag64_module_payload_jump_table+zag64_module_payload_range_end-zag64_module_payload_range_start\n");
+    } else {
+        try self.out.writer.writeAll("zag64_module_registry_payload_size = 0\n");
+    }
+    try self.out.writer.writeAll(
+        \\; zag64_module_registry current-module-only loaded-state record
+        \\zag64_module_registry_loaded:
+        \\    .byte 0
+        \\zag64_module_registry_refcount:
+        \\    .byte 0
+        \\
+    );
     try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
@@ -628,7 +654,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load => {},
+        .module_load, .module_is_loaded => {},
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }

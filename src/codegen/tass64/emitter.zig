@@ -160,6 +160,7 @@ const Emitter = struct {
     uses_reu_fill: bool = false,
     uses_reu_view_runtime: bool = false,
     uses_module_load_runtime: bool = false,
+    uses_module_registry_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -199,6 +200,7 @@ const Emitter = struct {
         const w = &self.out.writer;
         const program_uses_stack = self.programUsesSoftwareStack();
         self.uses_module_load_runtime = self.programUsesModuleLoader();
+        self.uses_module_registry_runtime = self.uses_module_load_runtime or self.programUsesModuleRegistry();
         if (self.uses_module_load_runtime) {
             self.uses_reu_present = true;
             self.uses_reu_copy_c64_to_reu = true;
@@ -266,6 +268,13 @@ const Emitter = struct {
     fn programUsesModuleLoader(self: *Emitter) bool {
         for (self.program.functions) |function| {
             if (stmtsContainModuleLoad(function.body)) return true;
+        }
+        return false;
+    }
+
+    fn programUsesModuleRegistry(self: *Emitter) bool {
+        for (self.program.functions) |function| {
+            if (stmtsContainModuleRegistry(function.body)) return true;
         }
         return false;
     }
@@ -421,7 +430,8 @@ const Emitter = struct {
                 for (struct_var.fields) |field| if (exprContainsModuleLoad(field.value)) break :blk true;
                 break :blk false;
             },
-            .call, .builtin, .test6502, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt => false,
+            .test6502 => |call| test6502ContainsModuleLoad(call),
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -461,6 +471,108 @@ const Emitter = struct {
         };
     }
 
+    fn stmtsContainModuleRegistry(statements: []const ast.Stmt) bool {
+        for (statements) |stmt| {
+            if (stmtContainsModuleRegistry(stmt)) return true;
+        }
+        return false;
+    }
+
+    fn stmtContainsModuleRegistry(stmt: ast.Stmt) bool {
+        return switch (stmt) {
+            .var_decl => |decl| exprContainsModuleRegistry(decl.init),
+            .assign => |assign| exprContainsModuleRegistry(assign.value),
+            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| exprContainsModuleRegistry(assign.value),
+            .deref_assign => |assign| exprContainsModuleRegistry(assign.target) or exprContainsModuleRegistry(assign.value),
+            .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| exprContainsModuleRegistry(assign.index) or exprContainsModuleRegistry(assign.value),
+            .array_field_assign => |assign| exprContainsModuleRegistry(assign.index) or exprContainsModuleRegistry(assign.value),
+            .while_stmt => |while_stmt| exprContainsModuleRegistry(while_stmt.condition) or stmtsContainModuleRegistry(while_stmt.body),
+            .for_stmt => |for_stmt| stmtsContainModuleRegistry(for_stmt.body),
+            .switch_stmt => |switch_stmt| blk: {
+                if (exprContainsModuleRegistry(switch_stmt.operand)) break :blk true;
+                for (switch_stmt.prongs) |prong| if (stmtsContainModuleRegistry(prong.body)) break :blk true;
+                break :blk false;
+            },
+            .if_stmt => |if_stmt| exprContainsModuleRegistry(if_stmt.condition) or stmtsContainModuleRegistry(if_stmt.then_body) or stmtsContainModuleRegistry(if_stmt.else_body),
+            .discard, .return_expr => |expr| exprContainsModuleRegistry(expr),
+            .break_expr => |break_expr| exprContainsModuleRegistry(break_expr.value),
+            .field_assign => |field| exprContainsModuleRegistry(field.value),
+            .heap_free => |free| exprContainsModuleRegistry(free.ptr.*),
+            .struct_var => |struct_var| blk: {
+                for (struct_var.fields) |field| if (exprContainsModuleRegistry(field.value)) break :blk true;
+                break :blk false;
+            },
+            .test6502 => |call| test6502ContainsModuleRegistry(call),
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .break_stmt, .continue_stmt => false,
+        };
+    }
+
+    fn exprContainsModuleRegistry(expr: ast.Expr) bool {
+        return switch (expr) {
+            .module_load, .module_is_loaded => true,
+            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsModuleRegistry(binary.lhs.*) or exprContainsModuleRegistry(binary.rhs.*),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| exprContainsModuleRegistry(child.*),
+            .as_cast => |cast| exprContainsModuleRegistry(cast.expr.*),
+            .if_expr => |if_expr| exprContainsModuleRegistry(if_expr.condition.*) or exprContainsModuleRegistry(if_expr.then_expr.*) or exprContainsModuleRegistry(if_expr.else_expr.*),
+            .switch_expr => |switch_expr| blk: {
+                if (exprContainsModuleRegistry(switch_expr.operand.*)) break :blk true;
+                for (switch_expr.prongs) |prong| if (exprContainsModuleRegistry(prong.value)) break :blk true;
+                break :blk false;
+            },
+            .block_expr => |block_expr| stmtsContainModuleRegistry(block_expr.body),
+            .call => |call| blk: {
+                for (call.args) |arg| if (exprContainsModuleRegistry(arg)) break :blk true;
+                break :blk false;
+            },
+            .array_literal => |literal| blk: {
+                for (literal.values) |value| if (exprContainsModuleRegistry(value)) break :blk true;
+                break :blk false;
+            },
+            .struct_literal => |literal| blk: {
+                for (literal.fields) |field| if (exprContainsModuleRegistry(field.value)) break :blk true;
+                break :blk false;
+            },
+            .array_index => |index| exprContainsModuleRegistry(index.index.*),
+            .array_field_index => |index| exprContainsModuleRegistry(index.index.*),
+            .reu_compare => |transfer| exprContainsModuleRegistry(transfer.c64_addr.*) or exprContainsModuleRegistry(transfer.len.*),
+            .reu_heap_alloc => |alloc| exprContainsModuleRegistry(alloc.len.*),
+            .reu_view => |view| exprContainsModuleRegistry(view.far.*),
+            .far_view_materialize_range => |range| exprContainsModuleRegistry(range.start.*),
+            .heap_alloc => |alloc| exprContainsModuleRegistry(alloc.len.*),
+            else => false,
+        };
+    }
+
+    fn test6502ContainsModuleLoad(call: ast.Test6502Call) bool {
+        return switch (call) {
+            .expect_null => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_some_u8 => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_some_u16 => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_some_bool => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_some_ptr => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_equal_u8 => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_equal_i8 => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_equal_bool => |expect| exprContainsModuleLoad(expect.actual),
+            .expect_equal_u16 => |expect| exprContainsModuleLoad(expect.actual),
+            else => false,
+        };
+    }
+
+    fn test6502ContainsModuleRegistry(call: ast.Test6502Call) bool {
+        return switch (call) {
+            .expect_null => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_some_u8 => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_some_u16 => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_some_bool => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_some_ptr => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_equal_u8 => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_equal_i8 => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_equal_bool => |expect| exprContainsModuleRegistry(expect.actual),
+            .expect_equal_u16 => |expect| exprContainsModuleRegistry(expect.actual),
+            else => false,
+        };
+    }
+
     fn functionUsesSoftwareStack(self: *Emitter, function_name: []const u8) bool {
         return frame_layout.effectivePolicy(self.program, function_name) == .stack;
     }
@@ -469,7 +581,8 @@ const Emitter = struct {
         return self.uses_reu_present or
             self.usesReuTransferRuntime() or
             self.usesReuHeapRuntime() or
-            self.uses_reu_view_runtime;
+            self.uses_reu_view_runtime or
+            self.uses_module_registry_runtime;
     }
 
     pub fn usesReuTransferRuntime(self: *Emitter) bool {
@@ -844,7 +957,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_is_loaded, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
             .address_of => return error.UnsupportedStackFrameType,
         }
@@ -1887,15 +2000,26 @@ const Emitter = struct {
     }
 
     fn emitModuleLoad(self: *Emitter, load: ast.ModuleLoad) !void {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
-        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
-        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+        try self.validateModuleRegistryAccess(load);
         self.uses_module_load_runtime = true;
+        self.uses_module_registry_runtime = true;
         self.uses_reu_present = true;
         self.uses_reu_copy_c64_to_reu = true;
         self.uses_reu_copy_reu_to_c64 = true;
         try self.out.writer.writeAll("    jsr zag64_module_load_current\n");
+    }
+
+    fn emitModuleIsLoaded(self: *Emitter, load: ast.ModuleLoad) !void {
+        try self.validateModuleRegistryAccess(load);
+        self.uses_module_registry_runtime = true;
+        try self.out.writer.writeAll("    jsr zag64_module_is_loaded_current\n");
+    }
+
+    fn validateModuleRegistryAccess(self: *Emitter, load: ast.ModuleLoad) !void {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
+        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
+        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
     }
 
     fn emitReuCompare(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
@@ -2414,7 +2538,7 @@ const Emitter = struct {
             .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .far_view_materialize => null,
             .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
-            .module_load => null,
+            .module_load, .module_is_loaded => null,
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -4136,6 +4260,7 @@ const Emitter = struct {
                 .count = range.count,
             } },
             .module_load => |load| .{ .module_load = load },
+            .module_is_loaded => |load| .{ .module_is_loaded = load },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -4257,6 +4382,7 @@ const Emitter = struct {
             .far_view_materialize => return error.UnsupportedOptional,
             .far_view_materialize_range => return error.UnsupportedOptional,
             .module_load => |load| try self.emitModuleLoad(load),
+            .module_is_loaded => |load| try self.emitModuleIsLoaded(load),
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -5334,6 +5460,10 @@ const Emitter = struct {
                 try self.emitModuleLoad(load);
                 try w.writeAll("    ldx #0\n");
             },
+            .module_is_loaded => |load| {
+                try self.emitModuleIsLoaded(load);
+                try w.writeAll("    ldx #0\n");
+            },
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -5896,7 +6026,7 @@ const Emitter = struct {
                 if (try self.nearViewCall(function_name, call, "get")) |_| break :blk false;
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_is_loaded => false,
             .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
@@ -6110,7 +6240,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
-            .reu_present, .reu_compare, .module_load => .bool,
+            .reu_present, .reu_compare, .module_load, .module_is_loaded => .bool,
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
             .far_view_materialize => |mat| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterialize(function_name, mat) } } },
@@ -6960,6 +7090,7 @@ const Emitter = struct {
             );
         }
         if (self.uses_module_load_runtime) try self.emitModuleLoaderRoutine();
+        if (self.uses_module_registry_runtime) try self.emitModuleIsLoadedRoutine();
         if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
         try sections.emitEnd(w, .runtime, .code);
     }
@@ -6972,6 +7103,11 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.writeAll(
             \\zag64_module_load_current:
+            \\    lda zag64_module_registry_loaded
+            \\    beq zag64_module_load_current_not_loaded
+            \\    lda #1
+            \\    rts
+            \\zag64_module_load_current_not_loaded:
             \\    jsr zag64_reu_present
             \\    cmp #0
             \\    bne zag64_module_load_current_present
@@ -6987,7 +7123,22 @@ const Emitter = struct {
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
-        try w.writeAll("    lda #1\n    rts\n");
+        try w.writeAll(
+            \\    lda #1
+            \\    sta zag64_module_registry_loaded
+            \\    sta zag64_module_registry_refcount
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitModuleIsLoadedRoutine(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zag64_module_is_loaded_current:
+            \\    lda zag64_module_registry_loaded
+            \\    rts
+            \\
+        );
     }
 
     fn emitModuleLoaderCopySetup(self: *Emitter, c64_label: []const u8, reu_addr: u32, len_expr: []const u8) !void {

@@ -3648,7 +3648,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            self.peekAheadText(4, "load") and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "isLoaded")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3758,12 +3758,20 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        if (!std.mem.eql(u8, member, "load")) return error.UnsupportedZag64Module;
+        const kind: enum { load, is_loaded } = if (std.mem.eql(u8, member, "load"))
+            .load
+        else if (std.mem.eql(u8, member, "isLoaded"))
+            .is_loaded
+        else
+            return error.UnsupportedZag64Module;
         try self.expect(.l_paren);
         if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
         const id = try self.parseString();
         try self.expect(.r_paren);
-        return .{ .module_load = .{ .id = id } };
+        return switch (kind) {
+            .load => .{ .module_load = .{ .id = id } },
+            .is_loaded => .{ .module_is_loaded = .{ .id = id } },
+        };
     }
 
     fn parseHeapNameLiteral(self: *Parser) ParseError![]const u8 {

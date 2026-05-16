@@ -1937,15 +1937,62 @@ test "emits runtime module load window helper on demand" {
         "; zag64_relocation kind=hi8",
         "; zag64_relocation kind=lo8",
         "zag64_module_load_current:",
+        "lda zag64_module_registry_loaded",
+        "beq zag64_module_load_current_not_loaded",
         "jsr zag64_reu_present",
         "jsr zag64_reu_copy_c64_to_reu",
         "jsr zag64_reu_copy_reu_to_c64",
         "sta $c000+6+(zag64_module_reloc_0+1-zag64_module_payload_range_start)",
+        "sta zag64_module_registry_loaded",
+        "sta zag64_module_registry_refcount",
+        "zag64_module_is_loaded_current:",
         "zag64_module_payload_jump_table:",
         "    jmp tick",
         "    jmp ptr",
         "zag64_module_payload_range_end:",
     });
+}
+
+test "module isLoaded emits registry state without loader payload seed" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void { _ = z64.module.isLoaded("enemy_runtime"); }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_is_loaded_current",
+        "; zag64_section_begin owner=runtime kind=code",
+        "zag64_module_is_loaded_current:",
+        "lda zag64_module_registry_loaded",
+        "; zag64_section_begin owner=runtime kind=data",
+        "zag64_module_registry_load_window = $c000",
+        "zag64_module_registry_reu_cache = $030000",
+        "zag64_module_registry_payload_size = 0",
+        "zag64_module_registry_loaded:",
+        "zag64_module_registry_refcount:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
 }
 
 test "module load rejects missing metadata and dependency graphs" {

@@ -690,6 +690,7 @@ pub const Expr = union(enum) {
     far_view_materialize: FarViewMaterialize,
     far_view_materialize_range: FarViewMaterializeRange,
     module_load: ModuleLoad,
+    module_is_loaded: ModuleLoad,
     heap_alloc: HeapAlloc,
     if_expr: IfExpr,
     switch_expr: SwitchExpr,
@@ -1067,7 +1068,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, range.start.*);
             allocator.destroy(range.start);
         },
-        .module_load => {},
+        .module_load, .module_is_loaded => {},
         .heap_alloc => |alloc| {
             freeExpr(allocator, alloc.len.*);
             allocator.destroy(alloc.len);
