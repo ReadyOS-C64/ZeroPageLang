@@ -3397,7 +3397,7 @@ const Parser = struct {
     fn isFarViewMaterializeExpr(self: *Parser) bool {
         return self.peek(.identifier) and
             self.peekNext(.period) and
-            self.peekAheadText(2, "materialize") and
+            (self.peekAheadText(2, "materialize") or self.peekAheadText(2, "materializeRange")) and
             self.peekAhead(3, .l_paren);
     }
 
@@ -3405,11 +3405,23 @@ const Parser = struct {
         const view_name = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        if (!std.mem.eql(u8, member, "materialize")) return error.UnsupportedHeapFunction;
         try self.expect(.l_paren);
         const heap_name = try self.parseHeapNameLiteral();
+        if (std.mem.eql(u8, member, "materialize")) {
+            try self.expect(.r_paren);
+            return .{ .far_view_materialize = .{ .view_name = view_name, .heap_name = heap_name } };
+        }
+        if (!std.mem.eql(u8, member, "materializeRange")) return error.UnsupportedHeapFunction;
+        try self.expect(.comma);
+        const start = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, start);
+        try self.expect(.comma);
+        const count = try self.parseU16();
+        if (count == 0 or count > 255) return error.UnsupportedArraySize;
         try self.expect(.r_paren);
-        return .{ .far_view_materialize = .{ .view_name = view_name, .heap_name = heap_name } };
+        const start_node = try self.allocator.create(ast.Expr);
+        start_node.* = start;
+        return .{ .far_view_materialize_range = .{ .view_name = view_name, .heap_name = heap_name, .start = start_node, .count = count } };
     }
 
     fn parseZ64ReuExpr(self: *Parser) ParseError!ast.Expr {

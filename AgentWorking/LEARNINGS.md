@@ -422,3 +422,9 @@ The first typed REU view layer should make arrays of structs convenient without 
 Whole-view materialization should stay explicit: `FarView.materialize("main")` allocates `count * @sizeOf(T)` bytes from a named near arena heap, returns opaque `?NearView(T)`, and copies the full REU view into normal C64 RAM only after allocation succeeds. `NearView(T)` is internally just a two-byte C64 address plus compile-time struct/count metadata, not a user-namable pointer or slice.
 
 `NearView.get` and `NearView.set` use direct C64 RAM loads/stores through pointer scratch and must not invoke REU transfers. `FarView.flush(local)` copies the whole compatible near view back to the original far base. Users own heap lifetime: materialization performs no hidden cleanup, and demos/tests should reset or otherwise manage the chosen near heap explicitly.
+
+## Range Materialization Keeps Near RAM Pressure Honest
+
+`FarView.materializeRange("main", start, count)` should be the default shape for working on large REU collections in small near-RAM windows. It preserves the explicit transfer cost model, but avoids allocating an entire far table when gameplay logic only needs a page-sized working set. Literal bad ranges fail at compile time; runtime out-of-bounds materialization returns `null` before near heap allocation, while runtime out-of-bounds `flushRange` is still documented invalid behavior because the API returns `void`.
+
+Keep `NearView(T)` opaque even for ranges. Its payload remains a two-byte C64 address plus compile-time struct/count metadata; the reduced count is what lets `flushRange` copy exactly the materialized window back to `far_base + start * @sizeOf(T)`. Tests should prove both literal and runtime starts, OOM/null behavior, and high REU addresses so the range path stays a transfer API rather than a disguised far pointer.

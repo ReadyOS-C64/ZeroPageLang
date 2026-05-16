@@ -39,6 +39,7 @@ SOURCES=(
   "examples/small/36_far_reu_arena.zag64"
   "examples/small/37_far_reu_struct_view.zag64"
   "examples/small/38_far_reu_materialize_flush.zag64"
+  "examples/small/39_far_reu_materialize_range.zag64"
 )
 
 check_contains() {
@@ -178,5 +179,15 @@ check_contains "$OUT_DIR/38_far_reu_materialize_flush.asm" "zag64_reu_copy_c64_t
 check_contains "$OUT_DIR/38_far_reu_materialize_flush.asm" "zag64_reu_copy_reu_to_c64:"
 check_contains "$OUT_DIR/38_far_reu_materialize_flush.cli.prg.z64map.json" '"owner": "runtime"'
 check_contains "$OUT_DIR/38_far_reu_materialize_flush.cli.prg.z64map.json" '"kind": "data"'
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "; zag64_section_begin owner=runtime kind=code lifetime=static address=near"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "; zag64_section_begin owner=runtime kind=data lifetime=static address=near"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_heap_main_alloc_bytes:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_heap_main_reset:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_view_offset:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_view_record:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_copy_c64_to_reu:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_copy_reu_to_c64:"
+check_contains "$OUT_DIR/39_far_reu_materialize_range.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/39_far_reu_materialize_range.cli.prg.z64map.json" '"kind": "data"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

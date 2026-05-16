@@ -48,6 +48,7 @@ Current small-demo coverage:
 - `examples/small/36_far_reu_arena.zag64`: named far REU arena allocation, explicit C64-to-REU and REU-to-C64 copies through an opaque far byte handle, visible console proof, and border-color proof through host/e2e/VICE.
 - `examples/small/37_far_reu_struct_view.zag64`: typed far REU struct-array view over an opaque far byte allocation, explicit `get`/`set` record transfers, visible console proof, and border-color proof through host/e2e/VICE.
 - `examples/small/38_far_reu_materialize_flush.zag64`: whole far-view materialization into a named near arena heap, local near-view mutation, whole-view flush back to REU, visible console proof, and border-color proof through host/e2e/VICE.
+- `examples/small/39_far_reu_materialize_range.zag64`: subrange far-view materialization into a named near arena heap, local near-view mutation, range flush back to the correct REU offset, visible console proof, and border-color proof through host/e2e/VICE.
 
 Current sample-app coverage:
 
@@ -146,7 +147,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 37 small-demo VICE plan invocations plus 1 sample-app plan, for 38 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 38 small-demo VICE plan invocations plus 1 sample-app plan, for 39 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -176,4 +177,5 @@ Optional VICE integration:
 - The fixed heap blocks smoke asserts `FIXED HEAP BLOCKS`, `FREE REUSE OK`, `RESET OK`, and the `$d020` low nibble as border color `5`, proving fixed-pool allocation, explicit free/reuse, and reset through the full UI automation harness.
 - The far REU struct-view smoke asserts `FAR STRUCT VIEW`, `ENEMY OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving typed record `get`/`set` over REU through the full UI automation harness.
 - The far REU materialize/flush smoke asserts `FAR MATERIALIZE`, `FLUSH OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving a whole far view can move into near heap RAM, mutate locally, and flush back through the full UI automation harness.
+- The far REU materialize-range smoke asserts `FAR RANGE`, `RANGE OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving a subrange can move into near heap RAM, mutate locally, and flush back to the correct far offset through the full UI automation harness.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

@@ -1,6 +1,6 @@
 # REU And Overlays
 
-Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, and whole-view materialize/flush are now implemented as the first overlay-roadmap runtime layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, and VICE automation before Zag64 grows range views or dynamic modules.
+Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, and whole/range materialize/flush are now implemented as the first overlay-roadmap runtime layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, and VICE automation before Zag64 grows dynamic modules.
 
 Import the built-in module with:
 
@@ -26,7 +26,9 @@ view.get(index: u8/usize) StructType
 view.set(index: u8/usize, value: StructType) void
 view.len usize
 view.materialize("near_heap") ?NearView(StructType)
+view.materializeRange("near_heap", start: u8/usize, count: comptime_int) ?NearView(StructType)
 view.flush(local: NearView(StructType)) void
+view.flushRange(start: u8/usize, local: NearView(StructType)) void
 local.get(index: u8/usize) StructType
 local.set(index: u8/usize, value: StructType) void
 local.len usize
@@ -42,9 +44,9 @@ Typed far views are created over an existing `FarBytes` allocation with `z64.reu
 
 `FarView` values are also compiler-known and opaque. They are not user-namable types, do not decay to `*T` or `[]T`, cannot be indexed with `view[i]`, and cannot be passed to near heap APIs. A view stores the same five-byte far handle payload plus compile-time element type/count metadata. `get(index)` copies one flattened record from REU into runtime-owned C64 staging storage, then copies that record into the destination struct storage. `set(index, value)` stages the flattened struct record in C64 RAM and transfers it into REU. These are convenient record operations, not cheap scalar dereferences.
 
-`FarView.materialize("heap")` copies the whole view into a configured named near arena heap and returns `?NearView(T)`. `NearView` is another compiler-known opaque payload: internally it is a two-byte C64 address plus compile-time element type/count metadata, but source cannot name it, index it, dereference it, cast it, or free it through a fixed heap. It exposes only `.len`, `get(index)`, and `set(index, value)`, and those operations use direct near-RAM loads/stores rather than REU transfers. `FarView.flush(local)` copies the whole compatible near view back to the far view's REU base. Materialization is explicit heap-backed allocation; the user remains responsible for resetting or otherwise managing the chosen near heap.
+`FarView.materialize("heap")` copies the whole view into a configured named near arena heap and returns `?NearView(T)`. `FarView.materializeRange("heap", start, count)` copies only `count` records starting at `start`; `count` is compile-time and `start` may be a scalar expression. Literal out-of-bounds ranges are rejected, while runtime out-of-bounds materialization returns `null` before allocation. `NearView` is another compiler-known opaque payload: internally it is a two-byte C64 address plus compile-time element type/count metadata, but source cannot name it, index it, dereference it, cast it, or free it through a fixed heap. It exposes only `.len`, `get(index)`, and `set(index, value)`, and those operations use direct near-RAM loads/stores rather than REU transfers. `FarView.flush(local)` copies a whole compatible near view back to the far view's REU base. `FarView.flushRange(start, local)` copies exactly the near view's byte count back to the far view at `start`; runtime out-of-bounds flush ranges are invalid behavior in this slice. Materialization is explicit heap-backed allocation; the user remains responsible for resetting or otherwise managing the chosen near heap.
 
-REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, typed far views, and whole-view materialization move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, range materialization, dirty tracking, and module loading are future slices.
+REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, typed far views, and materialization APIs move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, dirty tracking, and module loading are future slices.
 
 Performance model:
 

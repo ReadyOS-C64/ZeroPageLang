@@ -615,6 +615,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
+        .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
     }

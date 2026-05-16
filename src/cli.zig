@@ -324,6 +324,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .reu_heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .reu_view => |view| try validateStaticToStackBridgeExpr(program, view.far.*),
         .far_view_materialize => {},
+        .far_view_materialize_range => |range| try validateStaticToStackBridgeExpr(program, range.start.*),
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
         .array_index => |index| try validateStaticToStackBridgeExpr(program, index.index.*),
@@ -450,7 +451,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -1232,6 +1233,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/36_far_reu_arena.zag64", .expected = &.{ "jsr zag64_reu_heap_assets_alloc_bytes", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "zag64_reu_heap_assets_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $df01", "sta $d020" } },
         .{ .path = "examples/small/37_far_reu_struct_view.zag64", .expected = &.{ "jsr zag64_reu_heap_assets_alloc_bytes", "zag64_reu_view_record", "zag64_reu_view_offset", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
+        .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "zag64_reu_view_offset", "jsr zag64_mul16", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -617,7 +617,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .address_of, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
         }
     }
@@ -2141,6 +2141,7 @@ const Emitter = struct {
             .reu_heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .far_view_materialize => null,
+            .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
             .heap_alloc => |alloc| try self.findBindingInExpr(function_name, alloc.len.*, name),
             .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => null,
         };
@@ -2385,6 +2386,20 @@ const Emitter = struct {
         if (heap.kind != .arena) return error.UnsupportedHeapFunction;
         _ = try self.validateFarViewStruct(binding.ty.far_view.type_name, binding.ty.far_view.count);
         return binding.ty.far_view;
+    }
+
+    fn validateFarViewMaterializeRange(self: *Emitter, function_name: []const u8, range: ast.FarViewMaterializeRange) !ast.FarViewType {
+        const binding = try self.expectBinding(function_name, range.view_name);
+        if (binding.ty != .far_view) return error.UnsupportedPointerType;
+        const heap = self.program.findHeap(range.heap_name) orelse return error.UnknownHeap;
+        if (heap.kind != .arena) return error.UnsupportedHeapFunction;
+        if (range.count == 0 or range.count > binding.ty.far_view.count) return error.UnsupportedArrayIndex;
+        try self.validatePointerIndexExpr(function_name, range.start.*);
+        if (exprIntLiteral(range.start.*)) |literal| {
+            if (literal > binding.ty.far_view.count - range.count) return error.UnsupportedArrayIndex;
+        }
+        _ = try self.validateFarViewStruct(binding.ty.far_view.type_name, binding.ty.far_view.count);
+        return .{ .type_name = binding.ty.far_view.type_name, .count = range.count };
     }
 
     fn validateFarViewStruct(self: *Emitter, type_name: []const u8, count: u16) !u16 {
@@ -2894,6 +2909,25 @@ const Emitter = struct {
         );
     }
 
+    fn emitReuViewAddressFromIndexScratch(self: *Emitter, label: []const u8, record_size: u16) !void {
+        self.uses_reu_view_runtime = true;
+        if (record_size == 1) {
+            try self.out.writer.writeAll("    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n");
+        } else if (record_size == 2) {
+            try self.out.writer.writeAll("    asl zag64_reu_view_offset\n    rol zag64_reu_view_offset+1\n    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n");
+        } else {
+            self.uses_multiply = true;
+            try self.out.writer.writeAll("    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(record_size))});
+            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+        }
+        try self.out.writer.writeAll("    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n");
+        try self.out.writer.print(
+            "    clc\n    lda {s}\n    adc zag64_reu_view_offset\n    sta zag64_reu_addr\n    lda {s}+1\n    adc zag64_reu_view_offset+1\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zag64_reu_addr+2\n",
+            .{ label, label, label },
+        );
+    }
+
     fn emitReuViewAddressFromOffsetLabel(self: *Emitter, label: []const u8, offset: u32) !void {
         try self.out.writer.print(
             "    clc\n    lda {s}\n    adc #${x:0>2}\n    sta zag64_reu_addr\n    lda {s}+1\n    adc #${x:0>2}\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #${x:0>2}\n    sta zag64_reu_addr+2\n",
@@ -2926,6 +2960,44 @@ const Emitter = struct {
         try self.emitReuViewAddressFromOffsetLabel(view_label, 0);
         try self.out.writer.print(
             "    lda {s}+1\n    sta zag64_reu_c64_addr\n    lda {s}+2\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_reu_to_c64\n    jmp far_materialize_{d}_done\nfar_materialize_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_{d}_done:\n",
+            .{ dest_label, dest_label, total, total, id, id, dest_label, id },
+        );
+    }
+
+    fn emitFarViewMaterializeRangeToOptional(self: *Emitter, function_name: []const u8, range: ast.FarViewMaterializeRange, dest_label: []const u8) !void {
+        const local_view = try self.validateFarViewMaterializeRange(function_name, range);
+        const source_binding = try self.expectBinding(function_name, range.view_name);
+        const source_view = source_binding.ty.far_view;
+        const record_size = try self.validateFarViewStruct(source_view.type_name, source_view.count);
+        const total = @as(u32, record_size) * @as(u32, local_view.count);
+        const max_start = source_view.count - local_view.count;
+        try self.heap_alloc_names.put(range.heap_name, {});
+        self.uses_reu_copy_reu_to_c64 = true;
+        const id = self.nextLabel();
+
+        if (exprIntLiteral(range.start.*)) |literal| {
+            if (literal > max_start) return error.UnsupportedArrayIndex;
+        } else {
+            try self.emitExprToAX(function_name, range.start.*);
+            try self.out.writer.print(
+                "    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n    cpx #0\n    bne far_materialize_range_{d}_null\n    lda zag64_reu_view_offset\n    cmp #{d}\n    bcs far_materialize_range_{d}_null\n",
+                .{ id, @as(u8, @truncate(max_start + 1)), id },
+            );
+        }
+
+        try self.out.writer.print(
+            "    lda #<{d}\n    ldx #>{d}\n    jsr zag64_heap_{s}_alloc_bytes\n    sta {s}+1\n    stx {s}+2\n    ora {s}+2\n    beq far_materialize_range_{d}_null\n    lda #1\n    sta {s}\n",
+            .{ total, total, range.heap_name, dest_label, dest_label, dest_label, id, dest_label },
+        );
+        const view_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, range.view_name });
+        defer self.allocator.free(view_label);
+        if (exprIntLiteral(range.start.*)) |literal| {
+            try self.emitReuViewAddressFromOffsetLabel(view_label, @as(u32, literal) * @as(u32, record_size));
+        } else {
+            try self.emitReuViewAddressFromIndexScratch(view_label, record_size);
+        }
+        try self.out.writer.print(
+            "    lda {s}+1\n    sta zag64_reu_c64_addr\n    lda {s}+2\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_reu_to_c64\n    jmp far_materialize_range_{d}_done\nfar_materialize_range_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_range_{d}_done:\n",
             .{ dest_label, dest_label, total, total, id, id, dest_label, id },
         );
     }
@@ -2997,6 +3069,33 @@ const Emitter = struct {
         const view_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, view_call.name });
         defer self.allocator.free(view_label);
         try self.emitReuViewAddressFromOffsetLabel(view_label, 0);
+        try self.out.writer.print(
+            "    lda {s}_{s}\n    sta zag64_reu_c64_addr\n    lda {s}_{s}+1\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_c64_to_reu\n",
+            .{ function_name, local_name, function_name, local_name, total, total },
+        );
+    }
+
+    fn emitFarViewFlushRange(self: *Emitter, function_name: []const u8, view_call: ReuViewCall, call: ast.CallExpr) !void {
+        if (call.args.len != 2) return error.ArgumentCountMismatch;
+        try self.validatePointerIndexExpr(function_name, call.args[0]);
+        const arg_ty = try self.exprType(function_name, call.args[1]);
+        if (arg_ty != .near_view) return error.UnsupportedPointerType;
+        if (!std.mem.eql(u8, arg_ty.near_view.type_name, view_call.view.type_name)) return error.UnsupportedPointerType;
+        if (arg_ty.near_view.count > view_call.view.count) return error.UnsupportedArrayIndex;
+        if (exprIntLiteral(call.args[0])) |literal| {
+            if (literal > view_call.view.count - arg_ty.near_view.count) return error.UnsupportedArrayIndex;
+        }
+        const record_size = try self.validateFarViewStruct(view_call.view.type_name, view_call.view.count);
+        const total = @as(u32, record_size) * @as(u32, arg_ty.near_view.count);
+        const local_name = switch (call.args[1]) {
+            .value => |value| switch (value) {
+                .ident => |ident| ident,
+                else => return error.UnsupportedPointerType,
+            },
+            else => return error.UnsupportedPointerType,
+        };
+        self.uses_reu_copy_c64_to_reu = true;
+        try self.emitReuViewAddressSetup(function_name, view_call.name, view_call.view, call.args[0], record_size);
         try self.out.writer.print(
             "    lda {s}_{s}\n    sta zag64_reu_c64_addr\n    lda {s}_{s}+1\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_c64_to_reu\n",
             .{ function_name, local_name, function_name, local_name, total, total },
@@ -3753,6 +3852,12 @@ const Emitter = struct {
                 .count = view.count,
             } },
             .far_view_materialize => |mat| .{ .far_view_materialize = mat },
+            .far_view_materialize_range => |range| .{ .far_view_materialize_range = .{
+                .view_name = range.view_name,
+                .heap_name = range.heap_name,
+                .start = try self.cloneExprPtr(range.start.*),
+                .count = range.count,
+            } },
             .heap_alloc => |alloc| .{ .heap_alloc = .{
                 .name = alloc.name,
                 .len = try self.cloneExprPtr(alloc.len.*),
@@ -3872,6 +3977,7 @@ const Emitter = struct {
             .reu_heap_alloc => return error.UnsupportedOptional,
             .reu_view => return error.UnsupportedPointerType,
             .far_view_materialize => return error.UnsupportedOptional,
+            .far_view_materialize_range => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -4424,6 +4530,12 @@ const Emitter = struct {
                 try self.emitFarViewMaterializeToOptional(function_name, mat, dest_label);
                 return;
             },
+            .far_view_materialize_range => |range| {
+                if (optional.child != .near_view) return error.UnsupportedOptional;
+                if (!typesEqual(optionalPayloadType(optional), .{ .near_view = try self.validateFarViewMaterializeRange(function_name, range) })) return error.UnsupportedPointerType;
+                try self.emitFarViewMaterializeRangeToOptional(function_name, range, dest_label);
+                return;
+            },
             else => {},
         }
         if (optional.child == .pointer) {
@@ -4927,6 +5039,7 @@ const Emitter = struct {
             .reu_heap_alloc => return error.UnsupportedOptional,
             .reu_view => return error.UnsupportedPointerType,
             .far_view_materialize => return error.UnsupportedOptional,
+            .far_view_materialize_range => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -5173,6 +5286,10 @@ const Emitter = struct {
         }
         if (try self.reuViewCall(function_name, call, "flush")) |view_call| {
             try self.emitFarViewFlush(function_name, view_call, call);
+            return;
+        }
+        if (try self.reuViewCall(function_name, call, "flushRange")) |view_call| {
+            try self.emitFarViewFlushRange(function_name, view_call, call);
             return;
         }
         const target_label = try self.labelForTarget(call.target);
@@ -5484,7 +5601,7 @@ const Emitter = struct {
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare => false,
-            .reu_heap_alloc, .reu_view, .far_view_materialize, .heap_alloc => true,
+            .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
             .address_of, .ptr_from_int, .int_from_ptr => true,
             .as_cast => |as_cast| isWideValueType(try self.validateAsCast(function_name, as_cast)),
@@ -5701,6 +5818,7 @@ const Emitter = struct {
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
             .far_view_materialize => |mat| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterialize(function_name, mat) } } },
+            .far_view_materialize_range => |range| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterializeRange(function_name, range) } } },
             .heap_alloc => .{ .optional = .{ .child = .{ .pointer = .{ .child = .{ .scalar = .u8 }, .is_many = true, .is_volatile = false } } } },
             .size_of, .align_of, .offset_of => .usize,
             .address_of => |address| blk: {
