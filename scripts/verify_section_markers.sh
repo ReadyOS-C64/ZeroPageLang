@@ -40,6 +40,7 @@ SOURCES=(
   "examples/small/37_far_reu_struct_view.zag64"
   "examples/small/38_far_reu_materialize_flush.zag64"
   "examples/small/39_far_reu_materialize_range.zag64"
+  "examples/small/40_module_metadata.zag64"
 )
 
 check_contains() {
@@ -189,5 +190,11 @@ check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_copy_c64_t
 check_contains "$OUT_DIR/39_far_reu_materialize_range.asm" "zag64_reu_copy_reu_to_c64:"
 check_contains "$OUT_DIR/39_far_reu_materialize_range.cli.prg.z64map.json" '"owner": "runtime"'
 check_contains "$OUT_DIR/39_far_reu_materialize_range.cli.prg.z64map.json" '"kind": "data"'
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"format": "zag64-module-metadata"'
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"module_id": "enemy_ai"'
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"label": "tick"'
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"id": "math"'
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"sections": ['
+check_contains "$OUT_DIR/40_module_metadata.cli.prg.z64mod.json" '"relocations": []'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

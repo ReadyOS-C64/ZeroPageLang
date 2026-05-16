@@ -1,0 +1,5 @@
+// zag64-emu-error: duplicate zag64_module metadata
+pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick } };
+pub const zag64_module = .{ .id = "enemy_ai_2", .abi = 1, .exports = .{ .tick = tick } };
+fn tick(value: u8) u8 { return value; }
+export fn main() void {}

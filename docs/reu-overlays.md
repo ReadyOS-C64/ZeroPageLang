@@ -1,6 +1,6 @@
 # REU And Overlays
 
-Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, and whole/range materialize/flush are now implemented as the first overlay-roadmap runtime layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, and VICE automation before Zag64 grows dynamic modules.
+Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, whole/range materialize/flush, and metadata-only module sidecars are now implemented as the first overlay-roadmap layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, metadata validation, and VICE automation before Zag64 grows executable dynamic modules.
 
 Import the built-in module with:
 
@@ -47,6 +47,8 @@ Typed far views are created over an existing `FarBytes` allocation with `z64.reu
 `FarView.materialize("heap")` copies the whole view into a configured named near arena heap and returns `?NearView(T)`. `FarView.materializeRange("heap", start, count)` copies only `count` records starting at `start`; `count` is compile-time and `start` may be a scalar expression. Literal out-of-bounds ranges are rejected, while runtime out-of-bounds materialization returns `null` before allocation. `NearView` is another compiler-known opaque payload: internally it is a two-byte C64 address plus compile-time element type/count metadata, but source cannot name it, index it, dereference it, cast it, or free it through a fixed heap. It exposes only `.len`, `get(index)`, and `set(index, value)`, and those operations use direct near-RAM loads/stores rather than REU transfers. `FarView.flush(local)` copies a whole compatible near view back to the far view's REU base. `FarView.flushRange(start, local)` copies exactly the near view's byte count back to the far view at `start`; runtime out-of-bounds flush ranges are invalid behavior in this slice. Materialization is explicit heap-backed allocation; the user remains responsible for resetting or otherwise managing the chosen near heap.
 
 REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, typed far views, and materialization APIs move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, dirty tracking, and module loading are future slices.
+
+The first dynamic-module artifact is metadata-only: `zag64_module` writes a JSON sidecar with exports, dependencies, sections, and an empty relocation table. It does not allocate or populate an REU module cache, does not load code from disk, and does not copy executable module bytes between REU and a C64 RAM window yet.
 
 Performance model:
 

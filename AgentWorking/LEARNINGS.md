@@ -428,3 +428,9 @@ Whole-view materialization should stay explicit: `FarView.materialize("main")` a
 `FarView.materializeRange("main", start, count)` should be the default shape for working on large REU collections in small near-RAM windows. It preserves the explicit transfer cost model, but avoids allocating an entire far table when gameplay logic only needs a page-sized working set. Literal bad ranges fail at compile time; runtime out-of-bounds materialization returns `null` before near heap allocation, while runtime out-of-bounds `flushRange` is still documented invalid behavior because the API returns `void`.
 
 Keep `NearView(T)` opaque even for ranges. Its payload remains a two-byte C64 address plus compile-time struct/count metadata; the reduced count is what lets `flushRange` copy exactly the materialized window back to `far_base + start * @sizeOf(T)`. Tests should prove both literal and runtime starts, OOM/null behavior, and high REU addresses so the range path stays a transfer API rather than a disguised far pointer.
+
+## Module Metadata Before Module Loading
+
+Dynamic-module work should start with validated, inspectable metadata before binary `.z64mod` loading. `zag64_module` now proves the source contract, scalar stack-export boundary, dependency ids, section references, and empty relocation-table shape through `out.prg.z64mod.json`, while deliberately avoiding loader/runtime behavior. That keeps errors compiler-side while the ABI is still cheap to adjust.
+
+Keep the export boundary narrow until executable module objects exist. Stack-frame scalar functions are allowed because their call lifetime is explicit; static-frame-only helpers, aggregate storage, far handles, far views, near views, and heap-owned opaque values stay rejected so a future jump-table/export ABI does not inherit hidden global-storage assumptions.

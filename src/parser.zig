@@ -45,6 +45,8 @@ const ParseError = error{
     UnsupportedCompositeField,
     UnsupportedZag64Options,
     UnsupportedImportedZag64Options,
+    UnsupportedZag64Module,
+    UnsupportedImportedZag64Module,
     UnsupportedZag64StackAbi,
     UnsupportedReuAddress,
     UnsupportedReuLength,
@@ -58,6 +60,10 @@ const ParseError = error{
     InvalidZag64StackRegion,
     InvalidZag64StackZeroPage,
     DuplicateZag64Options,
+    DuplicateZag64Module,
+    InvalidZag64ModuleId,
+    InvalidZag64ModuleAbi,
+    DuplicateZag64ModuleExport,
     DuplicateZag64FunctionOption,
     InvalidCharacter,
     Overflow,
@@ -414,6 +420,14 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported imported zag64_options metadata",
             "Zag64 options are main-source metadata until module descriptors land",
         },
+        error.UnsupportedZag64Module => .{
+            "unsupported zag64_module metadata",
+            "Zag64 module metadata currently accepts .id, .abi = 1, empty .flags, .exports, and .deps only",
+        },
+        error.UnsupportedImportedZag64Module => .{
+            "unsupported imported zag64_module metadata",
+            "Zag64 loadable module metadata is main-source-only until separately compiled modules land",
+        },
         error.UnsupportedZag64StackAbi => .{
             "unsupported stack frame ABI",
             "Zag64 parses .stack and .auto frame policies now, but scalar stack codegen is not implemented yet",
@@ -429,6 +443,22 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.DuplicateZag64Options => .{
             "duplicate zag64_options metadata",
             "Declare zag64_options at most once in the main source file",
+        },
+        error.DuplicateZag64Module => .{
+            "duplicate zag64_module metadata",
+            "Declare zag64_module at most once in the main source file",
+        },
+        error.InvalidZag64ModuleId => .{
+            "invalid zag64_module id",
+            "Module ids and dependencies must be lowercase ASCII identifiers with optional '-', '_', and digits after the first character",
+        },
+        error.InvalidZag64ModuleAbi => .{
+            "invalid zag64_module ABI",
+            "The metadata-only module skeleton supports ABI version 1 only",
+        },
+        error.DuplicateZag64ModuleExport => .{
+            "duplicate zag64_module export",
+            "Each module export name may be declared at most once",
         },
         error.DuplicateZag64FunctionOption => .{
             "duplicate zag64_options function frame metadata",
@@ -478,6 +508,18 @@ fn isIdent(ch: u8) bool {
     return std.ascii.isAlphanumeric(ch) or ch == '_';
 }
 
+fn isValidModuleId(text: []const u8) bool {
+    if (text.len == 0) return false;
+    if (text[0] < 'a' or text[0] > 'z') return false;
+    for (text[1..]) |ch| {
+        if (ch >= 'a' and ch <= 'z') continue;
+        if (ch >= '0' and ch <= '9') continue;
+        if (ch == '_' or ch == '-') continue;
+        return false;
+    }
+    return true;
+}
+
 fn validateWithZigParser(allocator: std.mem.Allocator, source: []const u8) !void {
     const sentinel_source = try allocator.dupeZ(u8, source);
     defer allocator.free(sentinel_source);
@@ -502,6 +544,7 @@ const Parser = struct {
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         defer self.known_unions.deinit(self.allocator);
         var zag64_options: ast.Zag64Options = .{};
+        var zag64_module: ?ast.Zag64Module = null;
         var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
         self.parsed_type_decls = &type_decls;
         defer self.parsed_type_decls = null;
@@ -518,6 +561,7 @@ const Parser = struct {
             for (functions.items) |function| function.deinit(self.allocator);
             functions.deinit(self.allocator);
             zag64_options.deinit(self.allocator);
+            if (zag64_module) |module| module.deinit(self.allocator);
         }
 
         while (!self.peek(.eof)) {
@@ -531,6 +575,13 @@ const Parser = struct {
                                 return error.DuplicateZag64Options;
                             }
                             zag64_options = options;
+                        },
+                        .module => |module| {
+                            if (zag64_module != null) {
+                                module.deinit(self.allocator);
+                                return error.DuplicateZag64Module;
+                            }
+                            zag64_module = module;
                         },
                         .type_decl => |decl| {
                             if (decl == .@"union") try self.known_unions.append(self.allocator, decl.@"union".name);
@@ -549,6 +600,7 @@ const Parser = struct {
 
         return .{
             .zag64_options = zag64_options,
+            .zag64_module = zag64_module,
             .type_decls = try type_decls.toOwnedSlice(self.allocator),
             .string_constants = try string_constants.toOwnedSlice(self.allocator),
             .array_constants = try array_constants.toOwnedSlice(self.allocator),
@@ -558,6 +610,7 @@ const Parser = struct {
 
     const TopLevelConst = union(enum) {
         options: ast.Zag64Options,
+        module: ast.Zag64Module,
         type_decl: ast.TypeDecl,
         string: ast.StringConstant,
         array: ast.ArrayConstant,
@@ -572,6 +625,14 @@ const Parser = struct {
             errdefer options.deinit(self.allocator);
             try self.expect(.semicolon);
             return .{ .options = options };
+        }
+        if (std.mem.eql(u8, name, "zag64_module")) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Module;
+            try self.expect(.equal);
+            const module = try self.parseZag64Module();
+            errdefer module.deinit(self.allocator);
+            try self.expect(.semicolon);
+            return .{ .module = module };
         }
         if (self.peek(.equal) and self.peekAheadText(1, "enum")) {
             try self.expect(.equal);
@@ -673,6 +734,104 @@ const Parser = struct {
         }
         try self.expect(.r_brace);
         return options;
+    }
+
+    fn parseZag64Module(self: *Parser) ParseError!ast.Zag64Module {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var id: ?[]const u8 = null;
+        var abi: ?u16 = null;
+        var exports: []ast.ModuleExport = &.{};
+        var deps: []const []const u8 = &.{};
+        var seen_flags = false;
+        var seen_exports = false;
+        var seen_deps = false;
+        errdefer {
+            if (exports.len != 0) self.allocator.free(exports);
+            if (deps.len != 0) self.allocator.free(deps);
+        }
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "id")) {
+                if (id != null) return error.UnsupportedZag64Module;
+                const value = try self.parseString();
+                if (!isValidModuleId(value)) return error.InvalidZag64ModuleId;
+                id = value;
+            } else if (std.mem.eql(u8, field, "abi")) {
+                if (abi != null) return error.UnsupportedZag64Module;
+                const value = try self.parseU16();
+                if (value != 1) return error.InvalidZag64ModuleAbi;
+                abi = value;
+            } else if (std.mem.eql(u8, field, "flags")) {
+                if (seen_flags) return error.UnsupportedZag64Module;
+                seen_flags = true;
+                try self.parseEmptyMetadataObject();
+            } else if (std.mem.eql(u8, field, "exports")) {
+                if (seen_exports) return error.UnsupportedZag64Module;
+                seen_exports = true;
+                exports = try self.parseZag64ModuleExports();
+                if (exports.len == 0) return error.UnsupportedZag64Module;
+            } else if (std.mem.eql(u8, field, "deps")) {
+                if (seen_deps) return error.UnsupportedZag64Module;
+                seen_deps = true;
+                deps = try self.parseZag64ModuleDeps();
+            } else {
+                return error.UnsupportedZag64Module;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+
+        return .{
+            .id = id orelse return error.UnsupportedZag64Module,
+            .abi = abi orelse return error.UnsupportedZag64Module,
+            .exports = if (seen_exports) exports else return error.UnsupportedZag64Module,
+            .deps = deps,
+        };
+    }
+
+    fn parseEmptyMetadataObject(self: *Parser) ParseError!void {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        if (!self.peek(.r_brace)) return error.UnsupportedZag64Module;
+        try self.expect(.r_brace);
+    }
+
+    fn parseZag64ModuleExports(self: *Parser) ParseError![]ast.ModuleExport {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var exports: std.ArrayList(ast.ModuleExport) = .empty;
+        errdefer exports.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const export_name = try self.parseMetadataFieldName();
+            if (!isValidModuleId(export_name)) return error.InvalidZag64ModuleId;
+            for (exports.items) |existing| {
+                if (std.mem.eql(u8, existing.name, export_name)) return error.DuplicateZag64ModuleExport;
+            }
+            const function_name = try self.expectIdent();
+            try exports.append(self.allocator, .{ .name = export_name, .function_name = function_name });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try exports.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64ModuleDeps(self: *Parser) ParseError![]const []const u8 {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: std.ArrayList([]const u8) = .empty;
+        errdefer deps.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const dep = try self.parseString();
+            if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
+            try deps.append(self.allocator, dep);
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_brace);
+        return try deps.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64HeapOptions(self: *Parser) ParseError![]ast.HeapOptions {
@@ -4123,6 +4282,46 @@ test "parser accepts reserved stack and auto frame policy syntax" {
 
     try std.testing.expectEqual(ast.FramePolicy.stack, parsed.program.zag64_options.abi.default_frame);
     try std.testing.expectEqual(ast.FramePolicy.auto, parsed.program.zag64_options.abi.functions[0].frame);
+}
+
+test "parser accepts Zag64 module metadata" {
+    var parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_ai",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math", "path-finding" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const module = parsed.program.zag64_module.?;
+    try std.testing.expectEqualStrings("enemy_ai", module.id);
+    try std.testing.expectEqual(@as(u16, 1), module.abi);
+    try std.testing.expectEqual(@as(usize, 1), module.exports.len);
+    try std.testing.expectEqualStrings("tick", module.exports[0].name);
+    try std.testing.expectEqualStrings("tick", module.exports[0].function_name);
+    try std.testing.expectEqual(@as(usize, 2), module.deps.len);
+    try std.testing.expectEqualStrings("math", module.deps[0]);
+    try std.testing.expectEqualStrings("path-finding", module.deps[1]);
+}
+
+test "parser rejects invalid Zag64 module metadata" {
+    try std.testing.expectError(error.InvalidZag64ModuleId, parseSource(std.testing.allocator,
+        \\pub const zag64_module = .{ .id = "EnemyAI", .abi = 1, .exports = .{ .tick = tick } };
+        \\fn tick(value: u8) u8 { return value; }
+    ));
+    try std.testing.expectError(error.InvalidZag64ModuleAbi, parseSource(std.testing.allocator,
+        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 2, .exports = .{ .tick = tick } };
+        \\fn tick(value: u8) u8 { return value; }
+    ));
+    try std.testing.expectError(error.DuplicateZag64ModuleExport, parseSource(std.testing.allocator,
+        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick, .tick = tick2 } };
+        \\fn tick(value: u8) u8 { return value; }
+        \\fn tick2(value: u8) u8 { return value; }
+    ));
 }
 
 test "parser rejects malformed Zag64 metadata" {

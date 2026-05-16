@@ -1,4 +1,6 @@
 const std = @import("std");
+const ast = @import("../../ast.zig");
+const frame_layout = @import("frame_layout.zig");
 
 const SectionMarker = struct {
     owner: []const u8,
@@ -118,6 +120,92 @@ pub fn emitJson(
     }
 
     try w.writeAll("\n  ]\n}\n");
+    return try out.toOwnedSlice();
+}
+
+pub fn emitModuleMetadataJson(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    prg_path: []const u8,
+    load_address: u16,
+    prg_bytes: usize,
+) ![]u8 {
+    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    var label_map = try LabelMap.load(allocator, labels_text);
+    defer label_map.deinit(allocator);
+
+    var sections = try parseSections(allocator, asm_text, &label_map);
+    defer {
+        for (sections.items) |*section| section.deinit(allocator);
+        sections.deinit(allocator);
+    }
+
+    var out: std.Io.Writer.Allocating = .init(allocator);
+    errdefer out.deinit();
+    const w = &out.writer;
+
+    try w.writeAll("{\n  \"format\": \"zag64-module-metadata\",\n  \"version\": 1,\n  \"module_id\": ");
+    try writeJsonString(w, module.id);
+    try w.print(",\n  \"abi_version\": {d},\n  \"prg\": {{ \"path\": ", .{module.abi});
+    try writeJsonString(w, prg_path);
+    try w.print(", \"load\": {d}, \"bytes\": {d} }},\n  \"flags\": [],\n  \"exports\": [\n", .{ load_address, prg_bytes });
+
+    for (module.exports, 0..) |export_decl, index| {
+        if (index != 0) try w.writeAll(",\n");
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        try w.writeAll("    { \"name\": ");
+        try writeJsonString(w, export_decl.name);
+        try w.writeAll(", \"label\": ");
+        try writeJsonString(w, function.name);
+        try w.writeAll(", \"frame\": ");
+        try writeJsonString(w, @tagName(frame_layout.effectivePolicy(program, function.name)));
+        try w.writeAll(", \"params\": [");
+        for (function.params, 0..) |param, param_index| {
+            if (param_index != 0) try w.writeAll(", ");
+            try w.writeAll("{ \"name\": ");
+            try writeJsonString(w, param.name);
+            try w.writeAll(", \"type\": ");
+            try writeJsonType(w, program, param.ty);
+            try w.writeAll(" }");
+        }
+        try w.writeAll("], \"return\": ");
+        try writeJsonType(w, program, function.return_type);
+        try w.writeAll(" }");
+    }
+
+    try w.writeAll("\n  ],\n  \"deps\": [");
+    for (module.deps, 0..) |dep, index| {
+        if (index != 0) try w.writeAll(", ");
+        try w.writeAll("{ \"id\": ");
+        try writeJsonString(w, dep);
+        try w.writeAll(" }");
+    }
+    try w.writeAll("],\n  \"sections\": [\n");
+
+    for (sections.items, 0..) |section, index| {
+        if (index != 0) try w.writeAll(",\n");
+        const start = sectionStart(section);
+        const end = sectionEnd(section, prgEnd(load_address, prg_bytes));
+        try w.writeAll("    { \"owner\": ");
+        try writeJsonString(w, section.owner);
+        try w.writeAll(", \"kind\": ");
+        try writeJsonString(w, section.kind);
+        try w.writeAll(", \"start\": ");
+        try writeJsonNullableU16(w, start);
+        try w.writeAll(", \"end\": ");
+        try writeJsonNullableU16(w, end);
+        try w.writeAll(", \"size\": ");
+        if (start != null and end != null and end.? >= start.?) {
+            try w.print("{d}", .{end.? - start.?});
+        } else {
+            try w.writeAll("0");
+        }
+        try w.writeAll(" }");
+    }
+
+    try w.writeAll("\n  ],\n  \"relocations\": []\n}\n");
     return try out.toOwnedSlice();
 }
 
@@ -273,6 +361,37 @@ fn writeJsonString(writer: anytype, text: []const u8) !void {
     try writer.writeByte('"');
 }
 
+fn writeJsonType(writer: anytype, program: ast.Program, ty: ast.Type) !void {
+    switch (ty) {
+        .void => try writeJsonString(writer, "void"),
+        .bool => try writeJsonString(writer, "bool"),
+        .u8 => try writeJsonString(writer, "u8"),
+        .i8 => try writeJsonString(writer, "i8"),
+        .u16 => try writeJsonString(writer, "u16"),
+        .i16 => try writeJsonString(writer, "i16"),
+        .usize => try writeJsonString(writer, "usize"),
+        .pointer => |ptr| {
+            try writer.writeByte('"');
+            if (ptr.is_many) try writer.writeAll("[*]") else try writer.writeByte('*');
+            if (ptr.is_volatile) try writer.writeAll("volatile ");
+            switch (ptr.child) {
+                .scalar => |scalar| try writer.writeAll(@tagName(scalar)),
+                .custom => |name| try writer.writeAll(name),
+            }
+            try writer.writeByte('"');
+        },
+        .custom => |name| {
+            _ = program;
+            try writeJsonString(writer, name);
+        },
+        .far_bytes => try writeJsonString(writer, "FarBytes"),
+        .far_view => try writeJsonString(writer, "FarView"),
+        .near_view => try writeJsonString(writer, "NearView"),
+        .array => try writeJsonString(writer, "array"),
+        .optional => try writeJsonString(writer, "optional"),
+    }
+}
+
 test "emits section map json from assembly and labels" {
     const asm_text =
         \\; generated
@@ -312,6 +431,56 @@ test "emits section map json from assembly and labels" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"labels\": [\"main_value\"]") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"size\": 1") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"start\": null") != null);
+}
+
+test "emits module metadata json from assembly sections and export declarations" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_ai",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\main:
+        \\    rts
+        \\; zag64_section_end owner=function:main kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 0810 .main
+        \\
+    ;
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, 32);
+    defer std.testing.allocator.free(json);
+
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-module-metadata\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"module_id\": \"enemy_ai\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"tick\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"label\": \"tick\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"frame\": \"stack\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\" }]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"return\": \"u8\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"owner\": \"function:tick\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"relocations\": []") != null);
 }
 
 test "escapes json strings" {

@@ -1,0 +1,4 @@
+// zag64-emu-error: unsupported zag64_module metadata
+pub const zag64_module = .{ .abi = 1, .exports = .{ .tick = tick } };
+fn tick(value: u8) u8 { return value; }
+export fn main() void {}

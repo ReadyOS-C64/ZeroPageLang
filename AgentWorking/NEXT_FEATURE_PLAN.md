@@ -1,42 +1,38 @@
-# Next Feature Plan: Dynamic Module Metadata Skeleton
+# Next Feature Plan: Binary `.z64mod` Writer Skeleton
 
 ## Recommendation
 
-Far heap byte handles, typed far struct views, whole-view materialization, and range materialization now give Zag64 the REU data lane needed before executable overlays. The next memory/REU/heap/DLL roadmap slice should start the dynamic-module lane carefully with a metadata-only `.z64mod` skeleton. Do not load or relocate executable module code yet.
+The metadata-only module slice now proves `zag64_module`, scalar stack-export validation, dependency ids, section references, and an empty relocation table through `out.prg.z64mod.json`. The next memory/REU/heap/DLL roadmap slice should write the first binary `.z64mod` artifact, but still avoid runtime loading.
 
-This slice should prove the format contract, compiler-emitted tables, diagnostics, section ownership, and tests before any KERNAL disk loading or REU-backed module cache is involved.
+Keep this slice deliberately file-format oriented: jump-table-first layout, module header, code/rodata payload ranges, export table, dependency table, checksum placeholder or simple checksum, and relocation table shape. Do not add KERNAL disk IO, REU module cache allocation, RAM-window loading, relocation patching, registry state, or dynamic call stubs yet.
 
 ## Proposed Surface
 
-Keep source syntax Zig-shaped and boring:
+Reuse the existing source contract:
 
 ```zig
 pub const zag64_module = .{
     .id = "enemy_ai",
     .abi = 1,
+    .flags = .{},
     .exports = .{ .tick = tick },
     .deps = .{ "math" },
 };
-
-fn tick(state: u8) u8 {
-    return state + 1;
-}
 ```
 
-Initial compiler output should be an inspectable module metadata artifact only, likely `out.z64mod.json` or a sidecar section in the normal map output. The exact binary `.z64mod` payload, loader, REU cache, relocation patcher, registry, and runtime call ABI remain future slices.
+Compilation should continue to emit the JSON sidecar, and additionally emit a binary sidecar such as `out.prg.z64mod` when `zag64_module` is present. The binary should be a custom SEQ-like payload, not a PRG wrapper and not directly executable at its load address.
 
 ## Tests To Add
 
-- Unit/parser tests for valid `zag64_module` metadata: id, ABI version, flags, export names, and dependency list.
-- Compile-fail fixtures for duplicate module metadata, nonliteral ids/deps, unknown export symbols, exported aggregate/unsupported signatures, duplicate export names, invalid ABI versions, and invalid dependency names.
-- Backend/map tests proving generated metadata records code/data/rodata owners, exported function labels, future relocation candidates, and dependency names without changing static program output.
-- CLI tests proving normal PRG builds remain unchanged when no module metadata exists, and module metadata is emitted only when requested or declared.
-- Host/e2e smoke can remain metadata-only for this slice: compile a tiny module-marked program and assert the sidecar metadata content, not runtime loading.
-- VICE coverage is not required until a generated PRG actually exercises loader/runtime behavior, but the slice should keep the full existing VICE suite green.
+- Unit tests for module header fields, magic/version, page-aligned layout metadata, export table entries, dependency table entries, checksum/length fields, and empty relocation table encoding.
+- Backend tests proving exported labels are represented in a stable jump-table-first order while internal labels remain private.
+- CLI tests proving `.z64mod` is emitted only when `zag64_module` exists, and existing no-module PRG/ASM output remains unchanged.
+- Compile-fail fixtures for any metadata shape that cannot be represented in the first binary writer.
+- E2E demo `41` should remain runtime-static but assert JSON and binary sidecar generation outside VICE.
+- Full VICE should remain a major-slice gate to prove ordinary generated PRGs still run, even though module loading is not executable yet.
 
 ## Boundaries
 
-- Do not add dynamic loading, `.z64mod` binary serialization, relocation patching, REU module cache allocation, KERNAL file loading, UCI direct loading, or runtime registry mutation yet.
-- Do not allow module exports to use aggregate stack frames, far handles, near views, heap-owned opaque values, or private static frame assumptions until the module ABI rules are explicit.
-- Keep jump-table-first layout and relocation-table design documented, but emit metadata before executable overlay bytes.
-- Keep existing static programs and far-storage demos behaviorally unchanged.
+- No loader, REU cache, RAM window, relocation patching, KERNAL file loading, UCI path, runtime registry, or dynamic export calls.
+- No aggregate exports, generic exports, module-local mutable persistence, or imported module metadata acceptance.
+- No binary compatibility target with C64 OS; use it only as a design reference for page alignment, jump-table-first modules, and registry discipline.

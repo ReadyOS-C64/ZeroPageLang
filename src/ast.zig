@@ -2,6 +2,7 @@ const std = @import("std");
 
 pub const Program = struct {
     zag64_options: Zag64Options = .{},
+    zag64_module: ?Zag64Module = null,
     type_decls: []TypeDecl = &.{},
     string_constants: []StringConstant = &.{},
     array_constants: []ArrayConstant = &.{},
@@ -9,6 +10,7 @@ pub const Program = struct {
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
         self.zag64_options.deinit(allocator);
+        if (self.zag64_module) |module| module.deinit(allocator);
         for (self.type_decls) |decl| decl.deinit(allocator);
         if (self.type_decls.len != 0) allocator.free(self.type_decls);
         for (self.string_constants) |constant| constant.deinit(allocator);
@@ -81,6 +83,23 @@ pub const Program = struct {
         }
         return null;
     }
+};
+
+pub const Zag64Module = struct {
+    id: []const u8,
+    abi: u16,
+    exports: []ModuleExport = &.{},
+    deps: []const []const u8 = &.{},
+
+    pub fn deinit(self: Zag64Module, allocator: std.mem.Allocator) void {
+        if (self.exports.len != 0) allocator.free(self.exports);
+        if (self.deps.len != 0) allocator.free(self.deps);
+    }
+};
+
+pub const ModuleExport = struct {
+    name: []const u8,
+    function_name: []const u8,
 };
 
 pub const FramePolicy = enum {

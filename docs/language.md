@@ -9,6 +9,7 @@ Current accepted subset:
 - `const c64 = @import("c64");`
 - local modules with `const name = @import("file.zag64");` or `const name = @import("file.z64");`
 - main-source compiler metadata with `pub const zag64_options = .{ ... };` or `const zag64_options = .{ ... };`
+- main-source dynamic-module metadata with `pub const zag64_module = .{ ... };` or `const zag64_module = .{ ... };`
 - module-scope string constants with `const name = "text";`
 - module-scope fixed scalar array constants with `const name = [_]u8{ ... };` or `const name: [N]u16 = .{ ... };`
 - top-level byte enum declarations with `const Name = enum(u8) { tag = 0, next };`
@@ -172,6 +173,20 @@ The first far-memory allocator surface is `z64.reu.heap("name")`, configured thr
 `FarView.materialize("heap")` copies the whole far view into a configured named near arena heap and returns `?NearView(T)`. `FarView.materializeRange("heap", start, count)` copies a subrange; `count` must be compile-time in `1..255`, while `start` may be a supported unsigned scalar expression. Literal out-of-bounds ranges are compile errors, and runtime out-of-bounds range materialization returns `null` without allocating. Fixed heaps are rejected for materialization. `NearView(T)` is compiler-known and opaque, not user-namable, and exposes only `.len`, `get(index)`, and `set(index, value)`. Near view `get`/`set` operate on ordinary C64 RAM and do not invoke REU transfers; `FarView.flush(local)` copies a whole compatible near view back to REU, and `FarView.flushRange(start, local)` copies exactly `local.len * @sizeOf(T)` bytes back at the selected far index. Runtime out-of-bounds `flushRange` remains invalid behavior in this slice. The materialized storage is owned by the selected near heap, so source code must explicitly reset or manage that heap. Direct near-view indexing, dereference, pointer casts, `@intFromPtr`, and near heap `free(local)` are rejected.
 
 The same `z64` module now exposes named near-RAM heaps with `z64.heap("name")`. Heaps are configured in main-source `zag64_options.heaps` with explicit C64 RAM regions and either `.kind = .arena` or `.kind = .fixed`. Fixed heaps require `.block = N`, where `N >= 2`, fits in the region, and evenly divides the region. Free-list, far REU, slices, and typed allocators are future slices. `allocBytes(len)` accepts a supported unsigned scalar byte count and returns `?[*]u8`, where `null` means out of memory, a runtime length of zero, or for fixed heaps a runtime length larger than the configured block. A literal length of `0` is a compile error. `reset()` restores an arena cursor or resets a fixed pool's cursor/free list. `free(ptr)` is supported only on fixed heaps and links the block into that heap's free list using the freed block's first two bytes. Wrong-heap pointers, unaligned pointers, double frees, non-heap pointers, and freeing null are invalid behavior in this slice and are not runtime-checked. Returned heap pointers are ordinary near C64 addresses and may be indexed as `[*]u8`; no hidden allocation is performed for strings, arrays, structs, function calls, or library helpers. Heap APIs are rejected inside `.stack` functions in this slice.
+
+`zag64_module` is the first metadata-only dynamic-module declaration. It is accepted only in the main compiled source for now; imported files with their own module declarations are rejected until separately compiled modules exist. The supported shape is:
+
+```zig
+pub const zag64_module = .{
+    .id = "enemy_ai",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math" },
+};
+```
+
+The `.id`, dependency ids, and export names must be lowercase ASCII identifiers with optional `_`, `-`, and digits after the first character. `.abi` must be the compile-time integer `1`. `.flags` must be empty in this slice. `.exports` maps public names to existing concrete function identifiers and writes an inspectable `out.prg.z64mod.json` sidecar next to the PRG. Exported functions must use the scalar Zag64 software-stack ABI and scalar params/returns; static-frame-only helpers, aggregates, optionals, unions, arrays, mutable strings, far handles, far views, near views, heap-owned opaque values, generic/comptime-only declarations, and unknown symbols are rejected. The sidecar is metadata only: there is no binary `.z64mod` payload, jump table, relocation patching, REU module cache, loader registry, disk IO, or callable dynamic export path yet.
 
 `test6502` is a test-only builtin module for fast host-emulated PRG tests. It is accepted by Zag64 lowering but is meant for fixtures, not production C64 programs. Prefer expression-first assertions for language behavior: `expectEqualU8`, `expectEqualI8`, `expectEqualBool`, `expectEqualU16`, and `expectString`. These evaluate the supported Zag64 expression in generated code, then trap into the host runner through a generated `JSR zag64_test6502_*` label. Lower-level hooks remain available for CPU/memory observability: `mark`, `hit`, `expectHitCount`, `snapshot`, `primeRegs`, register expectations for `A`/`X`/`Y`/`SP`/`P`, memory expectations for `u8`/`u16`, stack-byte expectations, `pass`, and `fail`.
 

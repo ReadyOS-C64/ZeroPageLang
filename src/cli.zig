@@ -69,14 +69,40 @@ fn commandAsm(allocator: std.mem.Allocator, args: []const []const u8, stdout: an
     try stdout.print("wrote {s}\n", .{parsed.output});
 }
 
+const LoadedProgram = struct {
+    allocator: std.mem.Allocator,
+    loaded_imports: std.ArrayList(source.SourceFile),
+    parsed_sources: std.ArrayList(parser.ParseResult),
+    program: ast.Program,
+
+    fn deinit(self: *LoadedProgram) void {
+        self.program.deinit(self.allocator);
+        for (self.parsed_sources.items) |parsed| parsed.deinit(self.allocator);
+        self.parsed_sources.deinit(self.allocator);
+        for (self.loaded_imports.items) |src| src.deinit(self.allocator);
+        self.loaded_imports.deinit(self.allocator);
+    }
+};
+
 fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype) ![]u8 {
+    var loaded = try loadProgram(allocator, path, bytes, stderr);
+    defer loaded.deinit();
+
+    try validateProgramMetadata(allocator, loaded.program, path, stderr);
+    return tass64.emitProgram(allocator, loaded.program) catch |err| {
+        try renderLowerError(path, err, stderr);
+        return err;
+    };
+}
+
+fn loadProgram(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype) !LoadedProgram {
     var loaded_imports: std.ArrayList(source.SourceFile) = .empty;
-    defer {
+    errdefer {
         for (loaded_imports.items) |src| src.deinit(allocator);
         loaded_imports.deinit(allocator);
     }
     var parsed_sources: std.ArrayList(parser.ParseResult) = .empty;
-    defer {
+    errdefer {
         for (parsed_sources.items) |parsed| parsed.deinit(allocator);
         parsed_sources.deinit(allocator);
     }
@@ -126,21 +152,34 @@ fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []con
     try moveFunctions(allocator, &functions, &parsed_main);
     const zag64_options = parsed_main.program.zag64_options;
     parsed_main.program.zag64_options = .{};
+    const zag64_module = parsed_main.program.zag64_module;
+    parsed_main.program.zag64_module = null;
     try parsed_sources.append(allocator, parsed_main);
 
     const program = ast.Program{
         .zag64_options = zag64_options,
+        .zag64_module = zag64_module,
         .type_decls = try type_decls.toOwnedSlice(allocator),
         .string_constants = try string_constants.toOwnedSlice(allocator),
         .array_constants = try array_constants.toOwnedSlice(allocator),
         .functions = try functions.toOwnedSlice(allocator),
     };
-    defer program.deinit(allocator);
+    errdefer program.deinit(allocator);
+
+    return .{
+        .allocator = allocator,
+        .loaded_imports = loaded_imports,
+        .parsed_sources = parsed_sources,
+        .program = program,
+    };
+}
+
+fn validateProgramMetadata(allocator: std.mem.Allocator, program: ast.Program, path: []const u8, stderr: anytype) !void {
     validateZag64Options(allocator, program) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
-    return tass64.emitProgram(allocator, program) catch |err| {
+    validateZag64Module(program) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
@@ -180,6 +219,42 @@ fn validateZag64Options(allocator: std.mem.Allocator, program: ast.Program) !voi
             try validateStaticToStackBridgeCalls(program, function);
         }
     }
+}
+
+fn validateZag64Module(program: ast.Program) !void {
+    const module = program.zag64_module orelse return;
+    for (module.deps) |dep| {
+        if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
+    }
+    for (module.exports) |export_decl| {
+        if (!isValidModuleId(export_decl.name)) return error.InvalidZag64ModuleId;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        if (tass64.effectiveFramePolicy(program, function.name) != .stack) return error.UnsupportedZag64ModuleExport;
+        for (function.params) |param| {
+            if (!isModuleExportType(program, param.ty)) return error.UnsupportedZag64ModuleExport;
+        }
+        if (!isModuleExportType(program, function.return_type)) return error.UnsupportedZag64ModuleExport;
+    }
+}
+
+fn isModuleExportType(program: ast.Program, ty: ast.Type) bool {
+    return switch (ty) {
+        .void, .bool, .u8, .i8, .u16, .i16, .usize, .pointer => true,
+        .custom => |name| program.findEnum(name) != null,
+        .far_bytes, .far_view, .near_view, .array, .optional => false,
+    };
+}
+
+fn isValidModuleId(text: []const u8) bool {
+    if (text.len == 0) return false;
+    if (text[0] < 'a' or text[0] > 'z') return false;
+    for (text[1..]) |ch| {
+        if (ch >= 'a' and ch <= 'z') continue;
+        if (ch >= '0' and ch <= '9') continue;
+        if (ch == '_' or ch == '-') continue;
+        return false;
+    }
+    return true;
 }
 
 fn validateHeapOptions(program: ast.Program) !void {
@@ -844,6 +919,38 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unknown zag64_options function override; names must match emitted function labels\n",
             .{path},
         ),
+        error.UnsupportedZag64Module => try stderr.print(
+            "{s}: error: unsupported zag64_module metadata; use .id, .abi = 1, empty .flags, .exports, and .deps only\n",
+            .{path},
+        ),
+        error.UnsupportedImportedZag64Module => try stderr.print(
+            "{s}: error: unsupported imported zag64_module metadata; loadable module descriptors are main-source-only until separately compiled modules land\n",
+            .{path},
+        ),
+        error.DuplicateZag64Module => try stderr.print(
+            "{s}: error: duplicate zag64_module metadata; declare zag64_module at most once\n",
+            .{path},
+        ),
+        error.InvalidZag64ModuleId => try stderr.print(
+            "{s}: error: invalid zag64_module id; ids and deps must be lowercase ASCII with optional '-', '_', and digits after the first character\n",
+            .{path},
+        ),
+        error.InvalidZag64ModuleAbi => try stderr.print(
+            "{s}: error: invalid zag64_module ABI; metadata-only module descriptors support ABI version 1 only\n",
+            .{path},
+        ),
+        error.DuplicateZag64ModuleExport => try stderr.print(
+            "{s}: error: duplicate zag64_module export; export names must be unique\n",
+            .{path},
+        ),
+        error.UnknownZag64ModuleExport => try stderr.print(
+            "{s}: error: unknown zag64_module export; exports must name emitted functions in the flattened program\n",
+            .{path},
+        ),
+        error.UnsupportedZag64ModuleExport => try stderr.print(
+            "{s}: error: unsupported zag64_module export; metadata-only exports must be scalar .stack ABI functions\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -896,12 +1003,10 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     defer allocator.free(asm_text);
     const src = try source.load(allocator, parsed.input);
     defer src.deinit(allocator);
-    var parsed_main = parser.parseSource(allocator, src.bytes) catch |err| {
-        try renderParseError(src.path, err, stderr);
-        return err;
-    };
-    defer parsed_main.deinit(allocator);
-    validateHeapRegionsAgainstPrg(parsed_main.program, prg_file.prg.load_address, prg_file.prg.payload.len) catch |err| {
+    var loaded = try loadProgram(allocator, src.path, src.bytes, stderr);
+    defer loaded.deinit();
+    try validateProgramMetadata(allocator, loaded.program, parsed.input, stderr);
+    validateHeapRegionsAgainstPrg(loaded.program, prg_file.prg.load_address, prg_file.prg.payload.len) catch |err| {
         try renderLowerError(parsed.input, err, stderr);
         return err;
     };
@@ -912,6 +1017,14 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     const map_json = try tass64.emitMapJson(allocator, asm_text, labels_text, parsed.output, prg_file.prg.load_address, prg_file.bytes.len);
     defer allocator.free(map_json);
     try writeFile(map_path, map_json);
+
+    if (loaded.program.zag64_module != null) {
+        const module_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.json", .{parsed.output});
+        defer allocator.free(module_path);
+        const module_json = try tass64.emitModuleMetadataJson(allocator, loaded.program, asm_text, labels_text, parsed.output, prg_file.prg.load_address, prg_file.bytes.len);
+        defer allocator.free(module_json);
+        try writeFile(module_path, module_json);
+    }
 
     try stdout.print("wrote {s} load=${x:0>4} bytes={d}\n", .{ parsed.output, prg_file.prg.load_address, prg_file.bytes.len });
 }
@@ -1234,6 +1347,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/37_far_reu_struct_view.zag64", .expected = &.{ "jsr zag64_reu_heap_assets_alloc_bytes", "zag64_reu_view_record", "zag64_reu_view_offset", "jsr zag64_reu_copy_c64_to_reu", "jsr zag64_reu_copy_reu_to_c64", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "zag64_heap_main_cursor", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
         .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .expected = &.{ "jsr zag64_heap_main_alloc_bytes", "zag64_reu_view_offset", "jsr zag64_mul16", "jsr zag64_reu_copy_reu_to_c64", "sta (zag64_ptr_tmp),y", "jsr zag64_reu_copy_c64_to_reu", "owner=runtime kind=code", "owner=runtime kind=data", "sta $d020" } },
+        .{ .path = "examples/small/40_module_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

@@ -67,6 +67,7 @@ DEMOS=(
   "examples/small/37_far_reu_struct_view.zag64"
   "examples/small/38_far_reu_materialize_flush.zag64"
   "examples/small/39_far_reu_materialize_range.zag64"
+  "examples/small/40_module_metadata.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -75,11 +76,29 @@ if [[ "$SKIP_BUILD" == "0" ]]; then
 fi
 
 mkdir -p build/small
+rm -f build/small/*.z64mod.json
 for demo in "${DEMOS[@]}"; do
   name="$(basename "$demo" .zag64)"
   prg="build/small/$name.prg"
   ./zig-out/bin/zag64c compile "$demo" -o "$prg"
 done
+
+metadata_json="build/small/40_module_metadata.prg.z64mod.json"
+if [[ ! -f "$metadata_json" ]]; then
+  echo "missing module metadata sidecar: $metadata_json" >&2
+  exit 1
+fi
+grep -Fq '"format": "zag64-module-metadata"' "$metadata_json" || { echo "module metadata sidecar missing format" >&2; exit 1; }
+grep -Fq '"module_id": "enemy_ai"' "$metadata_json" || { echo "module metadata sidecar missing module id" >&2; exit 1; }
+grep -Fq '"name": "tick"' "$metadata_json" || { echo "module metadata sidecar missing export" >&2; exit 1; }
+grep -Fq '"id": "math"' "$metadata_json" || { echo "module metadata sidecar missing dependency" >&2; exit 1; }
+grep -Fq '"sections": [' "$metadata_json" || { echo "module metadata sidecar missing sections" >&2; exit 1; }
+grep -Fq '"relocations": []' "$metadata_json" || { echo "module metadata sidecar missing empty relocations" >&2; exit 1; }
+
+if [[ -f "build/small/01_border.prg.z64mod.json" ]]; then
+  echo "unexpected module metadata sidecar for non-module demo" >&2
+  exit 1
+fi
 
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
@@ -87,7 +106,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

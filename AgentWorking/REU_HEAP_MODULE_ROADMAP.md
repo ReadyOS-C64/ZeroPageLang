@@ -362,7 +362,7 @@ Implementation slices:
 5. Done: add typed struct-array layout for `get`/`set` using opaque far views and runtime-owned staging storage.
 6. Done: add whole-view `materialize`/`flush` through a named near arena heap using opaque `NearView(T)` handles.
 7. Done: add typed range `materializeRange`/`flushRange` so large far collections can be processed in near-RAM windows.
-8. Next: add small storage-view iteration helpers or move to the first dynamic-module metadata-only slice after the range API settles.
+8. Done: add metadata-only dynamic-module descriptors after the range API settled, proving the next lane without adding loader behavior.
 9. Add storage-view examples only after the generated code paths are proven.
 
 ## 6. Dynamic Modules / DLL Pattern
@@ -445,8 +445,8 @@ The long-term ergonomic target can allow normal dotted calls to lower through ge
 
 Implementation slices:
 
-1. Emit metadata-only module descriptors for statically linked imports.
-2. Add `.z64mod` writer for one module with no relocations and no imports.
+1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency ids, section ranges, and an empty relocation table.
+2. Next: add a binary `.z64mod` writer for one module with jump-table-first layout, no runtime loading, and no relocations/imports beyond the metadata table.
 3. Add export jump table and generated export ordinals.
 4. Add relocation record emission for module-local absolute references.
 5. Add runtime loader that copies module bytes from REU to a fixed RAM window and applies relocation.
