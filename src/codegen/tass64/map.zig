@@ -631,6 +631,7 @@ fn moduleLoadModeName(mode: ast.ModuleLoadMode) []const u8 {
     return switch (mode) {
         .manual => "manual",
         .preload => "preload",
+        .on_demand => "on_demand",
     };
 }
 

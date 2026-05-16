@@ -53,6 +53,7 @@ SOURCES=(
   "examples/small/50_module_disk_load.zag64"
   "examples/small/51_module_disk_load_real.zag64"
   "examples/small/52_module_preload_policy.zag64"
+  "examples/small/53_module_on_demand_policy.zag64"
 )
 
 check_contains() {
@@ -316,5 +317,17 @@ check_contains "$OUT_DIR/52_module_preload_policy.asm" 'jsr $ffba'
 check_contains "$OUT_DIR/52_module_preload_policy.asm" 'jsr $ffd5'
 check_contains "$OUT_DIR/52_module_preload_policy.asm" "; zag64_section_begin owner=runtime kind=code"
 check_contains "$OUT_DIR/52_module_preload_policy.cli.prg.z64mod.json" '"policy": { "current": { "mode": "preload", "filename": "enemyrt" } }'
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" "jsr zag64_module_load_from_disk_current"
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" "module_call_"
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" "zag64_module_disk_filename:"
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" 'jsr $ffbd'
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" 'jsr $ffba'
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" 'jsr $ffd5'
+check_contains "$OUT_DIR/53_module_on_demand_policy.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/53_module_on_demand_policy.cli.prg.z64mod.json" '"policy": { "current": { "mode": "on_demand", "filename": "enemyrt" } }'
+if grep -Fq "zag64_module_preload_start:" "$OUT_DIR/53_module_on_demand_policy.asm"; then
+  echo "on-demand policy unexpectedly emitted startup preload" >&2
+  exit 1
+fi
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

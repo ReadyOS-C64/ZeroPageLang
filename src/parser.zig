@@ -817,7 +817,7 @@ const Parser = struct {
         }
         try self.expect(.r_brace);
         const resolved_mode = mode orelse return error.UnsupportedZag64Options;
-        if (resolved_mode == .preload and filename == null) return error.UnsupportedZag64Options;
+        if ((resolved_mode == .preload or resolved_mode == .on_demand) and filename == null) return error.UnsupportedZag64Options;
         return .{ .mode = resolved_mode, .filename = filename };
     }
 
@@ -826,6 +826,7 @@ const Parser = struct {
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "manual")) return .manual;
         if (std.mem.eql(u8, name, "preload")) return .preload;
+        if (std.mem.eql(u8, name, "on_demand")) return .on_demand;
         return error.UnsupportedZag64Options;
     }
 
@@ -4543,7 +4544,26 @@ test "parser accepts current module load policy metadata" {
     try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
 }
 
-test "parser rejects preload policy without filename and unknown policy mode" {
+test "parser accepts on-demand module load policy metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .policy = .{ .current = .{ .mode = .on_demand, .filename = "enemyrt" } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const policy = parsed.program.zag64_options.modules.?.policy.?.current;
+    try std.testing.expectEqual(ast.ModuleLoadMode.on_demand, policy.mode);
+    try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
+}
+
+test "parser rejects load policies without filename and unknown policy mode" {
     try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
         \\pub const zag64_options = .{
         \\    .modules = .{
@@ -4559,7 +4579,17 @@ test "parser rejects preload policy without filename and unknown policy mode" {
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
-        \\        .policy = .{ .current = .{ .mode = .on_demand, .filename = "enemyrt" } },
+        \\        .policy = .{ .current = .{ .mode = .on_demand } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .policy = .{ .current = .{ .mode = .lazy, .filename = "enemyrt" } },
         \\    },
         \\};
         \\export fn main() void {}

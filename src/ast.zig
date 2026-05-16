@@ -161,7 +161,7 @@ pub const ModuleLoaderOptions = struct {
     policy: ?ModulePolicyOptions = null,
 };
 
-pub const ModuleLoadMode = enum { manual, preload };
+pub const ModuleLoadMode = enum { manual, preload, on_demand };
 
 pub const ModulePolicyOptions = struct {
     current: CurrentModulePolicy,

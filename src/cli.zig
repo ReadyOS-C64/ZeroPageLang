@@ -432,7 +432,7 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
 fn validateModuleLoadPolicy(program: ast.Program, modules: ast.ModuleLoaderOptions, policy: ast.ModulePolicyOptions) !void {
     switch (policy.current.mode) {
         .manual => {},
-        .preload => {
+        .preload, .on_demand => {
             _ = policy.current.filename orelse return error.UnsupportedZag64Options;
             if (program.zag64_module == null) return error.UnknownZag64Module;
             if (program.zag64_module.?.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
@@ -1630,6 +1630,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/50_module_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/51_module_disk_load_real.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/52_module_preload_policy.zag64", .expected = &.{ "zag64_module_preload_start:", "jsr zag64_module_load_from_disk_current", "main:", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
+        .{ .path = "examples/small/53_module_on_demand_policy.zag64", .expected = &.{ "lda zag64_module_registry_loaded", "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
     };
 
     for (cases) |case| {

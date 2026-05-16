@@ -488,3 +488,7 @@ Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. 
 ## Preload Is Startup Policy, Not Autoload
 
 `.modules.policy.current.mode = .preload` should lower to one explicit startup call to the existing disk loader before `main`, not to hidden dynamic-call autoload. `z64.module.call` must stay checked against the registry loaded byte, so host tests can still observe the unloaded path when the Peddle runner starts at `main` and VICE can prove the BASIC-entry preload path with a mounted D64.
+
+## On-Demand Loading Belongs At Explicit Calls
+
+`.modules.policy.current.mode = .on_demand` should be lazy only at explicit `z64.module.call("id", "export", .{...})` sites. The call site checks the current-module loaded flag, invokes the existing disk loader only when needed, rechecks the flag, and still returns `null` if loading fails. Do not hide this behind ordinary dotted-call lowering; the source should keep module-loading cost and failure visible until a real multi-module resolver exists.

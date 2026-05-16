@@ -2340,3 +2340,47 @@ test "manual module load policy does not emit startup preload" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_preload_start:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_from_disk_current:") == null);
 }
+
+test "on-demand module load policy emits disk load at dynamic call site" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .policy = .{ .current = .{ .mode = .on_demand, .filename = "enemyrt" } },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    const maybe = z64.module.call("enemy_runtime", "tick", .{5});
+        \\    _ = maybe;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "main:",
+        "lda zag64_module_registry_loaded",
+        "bne module_call_",
+        "jsr zag64_module_load_from_disk_current",
+        "lda zag64_module_registry_loaded",
+        "beq module_call_",
+        "jsr zag64_module_registry_jump_table+0",
+        "zag64_module_load_from_disk_current:",
+        "zag64_module_disk_filename:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_preload_start:") == null);
+}

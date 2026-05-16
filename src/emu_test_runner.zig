@@ -82,6 +82,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/50_module_disk_load.zag64", .contains = &.{ "MODULE DISK LOAD", "DISK LOAD OK" }, .border = 5 },
     .{ .path = "examples/small/51_module_disk_load_real.zag64", .contains = &.{ "DISK LOAD REAL", "REAL LOAD FAIL" }, .border = 2 },
     .{ .path = "examples/small/52_module_preload_policy.zag64", .contains = &.{ "MODULE PRELOAD", "PRELOAD FAIL" }, .border = 2 },
+    .{ .path = "examples/small/53_module_on_demand_policy.zag64", .contains = &.{ "MODULE ON DEMAND", "ON DEMAND FAIL" }, .border = 2 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

@@ -286,6 +286,7 @@ const Emitter = struct {
 
     fn programUsesModuleDiskLoader(self: *Emitter) bool {
         if (self.programUsesModuleDiskPreload()) return true;
+        if (self.programUsesModuleOnDemandCalls()) return true;
         for (self.program.functions) |function| {
             if (stmtsContainModuleDiskLoad(function.body)) return true;
         }
@@ -296,6 +297,22 @@ const Emitter = struct {
         const modules = self.program.zag64_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         return policy.current.mode == .preload;
+    }
+
+    fn programUsesModuleOnDemandCalls(self: *Emitter) bool {
+        const modules = self.program.zag64_options.modules orelse return false;
+        const policy = modules.policy orelse return false;
+        if (policy.current.mode != .on_demand) return false;
+        for (self.program.functions) |function| {
+            if (stmtsContainModuleCall(function.body)) return true;
+        }
+        return false;
+    }
+
+    fn programUsesModuleOnDemandPolicy(self: *Emitter) bool {
+        const modules = self.program.zag64_options.modules orelse return false;
+        const policy = modules.policy orelse return false;
+        return policy.current.mode == .on_demand;
     }
 
     fn usesModulePayloadRuntime(self: *Emitter) bool {
@@ -582,6 +599,78 @@ const Emitter = struct {
         };
     }
 
+    fn stmtsContainModuleCall(statements: []const ast.Stmt) bool {
+        for (statements) |stmt| {
+            if (stmtContainsModuleCall(stmt)) return true;
+        }
+        return false;
+    }
+
+    fn stmtContainsModuleCall(stmt: ast.Stmt) bool {
+        return switch (stmt) {
+            .var_decl => |decl| exprContainsModuleCall(decl.init),
+            .assign => |assign| exprContainsModuleCall(assign.value),
+            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| exprContainsModuleCall(assign.value),
+            .deref_assign => |assign| exprContainsModuleCall(assign.target) or exprContainsModuleCall(assign.value),
+            .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| exprContainsModuleCall(assign.index) or exprContainsModuleCall(assign.value),
+            .array_field_assign => |assign| exprContainsModuleCall(assign.index) or exprContainsModuleCall(assign.value),
+            .while_stmt => |while_stmt| exprContainsModuleCall(while_stmt.condition) or stmtsContainModuleCall(while_stmt.body),
+            .for_stmt => |for_stmt| stmtsContainModuleCall(for_stmt.body),
+            .switch_stmt => |switch_stmt| blk: {
+                if (exprContainsModuleCall(switch_stmt.operand)) break :blk true;
+                for (switch_stmt.prongs) |prong| if (stmtsContainModuleCall(prong.body)) break :blk true;
+                break :blk false;
+            },
+            .if_stmt => |if_stmt| exprContainsModuleCall(if_stmt.condition) or stmtsContainModuleCall(if_stmt.then_body) or stmtsContainModuleCall(if_stmt.else_body),
+            .discard, .return_expr => |expr| exprContainsModuleCall(expr),
+            .break_expr => |break_expr| exprContainsModuleCall(break_expr.value),
+            .field_assign => |field| exprContainsModuleCall(field.value),
+            .heap_free => |free| exprContainsModuleCall(free.ptr.*),
+            .struct_var => |struct_var| blk: {
+                for (struct_var.fields) |field| if (exprContainsModuleCall(field.value)) break :blk true;
+                break :blk false;
+            },
+            .test6502 => |call| test6502ContainsModuleCall(call),
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt => false,
+        };
+    }
+
+    fn exprContainsModuleCall(expr: ast.Expr) bool {
+        return switch (expr) {
+            .module_call => true,
+            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsModuleCall(binary.lhs.*) or exprContainsModuleCall(binary.rhs.*),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| exprContainsModuleCall(child.*),
+            .as_cast => |cast| exprContainsModuleCall(cast.expr.*),
+            .if_expr => |if_expr| exprContainsModuleCall(if_expr.condition.*) or exprContainsModuleCall(if_expr.then_expr.*) or exprContainsModuleCall(if_expr.else_expr.*),
+            .switch_expr => |switch_expr| blk: {
+                if (exprContainsModuleCall(switch_expr.operand.*)) break :blk true;
+                for (switch_expr.prongs) |prong| if (exprContainsModuleCall(prong.value)) break :blk true;
+                break :blk false;
+            },
+            .block_expr => |block_expr| stmtsContainModuleCall(block_expr.body),
+            .call => |call| blk: {
+                for (call.args) |arg| if (exprContainsModuleCall(arg)) break :blk true;
+                break :blk false;
+            },
+            .array_literal => |literal| blk: {
+                for (literal.values) |value| if (exprContainsModuleCall(value)) break :blk true;
+                break :blk false;
+            },
+            .struct_literal => |literal| blk: {
+                for (literal.fields) |field| if (exprContainsModuleCall(field.value)) break :blk true;
+                break :blk false;
+            },
+            .array_index => |index| exprContainsModuleCall(index.index.*),
+            .array_field_index => |index| exprContainsModuleCall(index.index.*),
+            .reu_compare => |transfer| exprContainsModuleCall(transfer.c64_addr.*) or exprContainsModuleCall(transfer.len.*),
+            .reu_heap_alloc => |alloc| exprContainsModuleCall(alloc.len.*),
+            .reu_view => |view| exprContainsModuleCall(view.far.*),
+            .far_view_materialize_range => |range| exprContainsModuleCall(range.start.*),
+            .heap_alloc => |alloc| exprContainsModuleCall(alloc.len.*),
+            else => false,
+        };
+    }
+
     fn stmtsContainModuleRegistry(statements: []const ast.Stmt) bool {
         for (statements) |stmt| {
             if (stmtContainsModuleRegistry(stmt)) return true;
@@ -685,6 +774,21 @@ const Emitter = struct {
             .expect_equal_i8 => |expect| exprContainsModuleDiskLoad(expect.actual),
             .expect_equal_bool => |expect| exprContainsModuleDiskLoad(expect.actual),
             .expect_equal_u16 => |expect| exprContainsModuleDiskLoad(expect.actual),
+            else => false,
+        };
+    }
+
+    fn test6502ContainsModuleCall(call: ast.Test6502Call) bool {
+        return switch (call) {
+            .expect_null => |expect| exprContainsModuleCall(expect.actual),
+            .expect_some_u8 => |expect| exprContainsModuleCall(expect.actual),
+            .expect_some_u16 => |expect| exprContainsModuleCall(expect.actual),
+            .expect_some_bool => |expect| exprContainsModuleCall(expect.actual),
+            .expect_some_ptr => |expect| exprContainsModuleCall(expect.actual),
+            .expect_equal_u8 => |expect| exprContainsModuleCall(expect.actual),
+            .expect_equal_i8 => |expect| exprContainsModuleCall(expect.actual),
+            .expect_equal_bool => |expect| exprContainsModuleCall(expect.actual),
+            .expect_equal_u16 => |expect| exprContainsModuleCall(expect.actual),
             else => false,
         };
     }
@@ -2174,18 +2278,44 @@ const Emitter = struct {
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
 
         self.uses_module_registry_runtime = true;
+        const on_demand = self.programUsesModuleOnDemandPolicy();
+        if (on_demand) {
+            _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
+            self.uses_module_disk_load_runtime = true;
+            self.uses_reu_present = true;
+            self.uses_reu_copy_c64_to_reu = true;
+            self.uses_reu_copy_reu_to_c64 = true;
+        }
         const id = self.nextLabel();
         const w = &self.out.writer;
-        try w.print(
-            \\    lda zag64_module_registry_loaded
-            \\    cmp #0
-            \\    beq module_call_{d}_unloaded
-            \\    lda zag64_stack_sp
-            \\    sta zag64_stack_fp
-            \\    lda zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
-            \\
-        , .{id});
+        if (on_demand) {
+            try w.print(
+                \\    lda zag64_module_registry_loaded
+                \\    cmp #0
+                \\    bne module_call_{d}_loaded
+                \\    jsr zag64_module_load_from_disk_current
+                \\    lda zag64_module_registry_loaded
+                \\    cmp #0
+                \\    beq module_call_{d}_unloaded
+                \\module_call_{d}_loaded:
+                \\    lda zag64_stack_sp
+                \\    sta zag64_stack_fp
+                \\    lda zag64_stack_sp+1
+                \\    sta zag64_stack_fp+1
+                \\
+            , .{ id, id, id });
+        } else {
+            try w.print(
+                \\    lda zag64_module_registry_loaded
+                \\    cmp #0
+                \\    beq module_call_{d}_unloaded
+                \\    lda zag64_stack_sp
+                \\    sta zag64_stack_fp
+                \\    lda zag64_stack_sp+1
+                \\    sta zag64_stack_fp+1
+                \\
+            , .{id});
+        }
         try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
 
         for (target.function.params, 0..) |param, index| {
