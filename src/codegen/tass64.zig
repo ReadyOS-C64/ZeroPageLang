@@ -7,6 +7,7 @@ const sections = @import("tass64/sections.zig");
 pub const emitProgram = pipeline.emitProgram;
 pub const emitMapJson = map.emitJson;
 pub const emitModuleBinary = map.emitModuleBinary;
+pub const emitModuleDiskManifestJson = map.emitModuleDiskManifestJson;
 pub const emitModuleMetadataJson = map.emitModuleMetadataJson;
 pub const emitModuleRelocationSimulationJson = map.emitModuleRelocationSimulationJson;
 pub const validateModuleLoaderRequirements = map.validateModuleLoaderRequirements;

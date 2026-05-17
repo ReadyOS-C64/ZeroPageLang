@@ -57,6 +57,7 @@ SOURCES=(
   "examples/small/54_module_dependency_metadata.zag64"
   "examples/small/55_module_registry_plan.zag64"
   "examples/small/56_module_disk_reload_matrix.zag64"
+  "examples/small/57_module_disk_manifest.zag64"
 )
 
 check_contains() {
@@ -349,5 +350,12 @@ check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" 'jsr $ffd5'
 check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=code"
 check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=data"
 check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=rodata"
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"module_id": "enemy_manifest"'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"disk_manifest": {'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"ordinal": 0, "id": "enemy_manifest", "role": "current", "dependency_ordinal": null, "filename": "enemyrt", "cbm_filename": "ENEMYRT"'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0, "filename": "mathcore", "cbm_filename": "MATHCORE"'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"ordinal": 2, "id": "pathing", "role": "dependency", "dependency_ordinal": 1, "filename": "pathing", "cbm_filename": "PATHING"'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.diskmanifest.json" '"format": "zag64-module-disk-manifest"'
+check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.diskmanifest.json" '"module_id": "enemy_manifest"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

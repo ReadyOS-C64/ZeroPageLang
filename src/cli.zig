@@ -438,6 +438,53 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     try validateModuleReuCache(program, modules.reu_cache);
     if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
     if (modules.policy) |policy| try validateModuleLoadPolicy(program, modules, policy);
+    if (modules.disk_manifest) |manifest| try validateModuleDiskManifest(program, manifest);
+}
+
+fn validateModuleDiskManifest(program: ast.Program, manifest: ast.ModuleDiskManifestOptions) !void {
+    const module = program.zag64_module orelse return error.InvalidZag64ModuleDiskManifest;
+    if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZag64ModuleDiskManifest;
+    if (manifest.deps.len != module.deps.len) return error.InvalidZag64ModuleDiskManifest;
+    for (manifest.deps) |entry| {
+        if (!isValidModuleId(entry.id)) return error.InvalidZag64ModuleDiskManifest;
+        if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        var found = false;
+        for (module.deps) |dep| {
+            if (std.mem.eql(u8, dep, entry.id)) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) return error.InvalidZag64ModuleDiskManifest;
+    }
+    for (module.deps) |dep| {
+        var found = false;
+        for (manifest.deps) |entry| {
+            if (std.mem.eql(u8, dep, entry.id)) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) return error.InvalidZag64ModuleDiskManifest;
+    }
+    for (manifest.deps, 0..) |entry, index| {
+        if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        for (manifest.deps[index + 1 ..]) |other| {
+            if (std.mem.eql(u8, entry.filename, other.filename)) return error.InvalidZag64ModuleDiskManifest;
+        }
+    }
+}
+
+fn isValidModuleDiskFilename(filename: []const u8) bool {
+    if (filename.len == 0 or filename.len > 16) return false;
+    for (filename) |ch| {
+        if (ch >= 'a' and ch <= 'z') continue;
+        if (ch >= 'A' and ch <= 'Z') continue;
+        if (ch >= '0' and ch <= '9') continue;
+        if (ch == '_' or ch == '-') continue;
+        return false;
+    }
+    return true;
 }
 
 fn validateModuleLoadPolicy(program: ast.Program, modules: ast.ModuleLoaderOptions, policy: ast.ModulePolicyOptions) !void {
@@ -1177,6 +1224,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependencies, and dependencies may not name the current module\n",
             .{path},
         ),
+        error.InvalidZag64ModuleDiskManifest => try stderr.print(
+            "{s}: error: invalid zag64_options module disk manifest; filenames must be unique C64-safe strings and deps must exactly match zag64_module.deps\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1265,6 +1316,14 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
         const module_binary = try tass64.emitModuleBinary(allocator, loaded.program, asm_text, labels_text, prg_file.prg.load_address, prg_file.bytes);
         defer allocator.free(module_binary);
         try writeFile(module_binary_path, module_binary);
+
+        if (loaded.program.zag64_options.modules) |modules| if (modules.disk_manifest != null) {
+            const disk_manifest_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.diskmanifest.json", .{parsed.output});
+            defer allocator.free(disk_manifest_path);
+            const disk_manifest_json = try tass64.emitModuleDiskManifestJson(allocator, loaded.program);
+            defer allocator.free(disk_manifest_json);
+            try writeFile(disk_manifest_path, disk_manifest_json);
+        };
 
         if (loaded.program.zag64_options.modules) |modules| if (modules.disk_staging) |staging| {
             const disk_payload_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.disk.prg", .{parsed.output});
@@ -1653,6 +1712,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/54_module_dependency_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/55_module_registry_plan.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr zag64_module_unload_current", "jsr zag64_module_is_loaded_current", "jsr $ffd5", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
+        .{ .path = "examples/small/57_module_disk_manifest.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

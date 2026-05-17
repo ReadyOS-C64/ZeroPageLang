@@ -84,6 +84,7 @@ DEMOS=(
   "examples/small/54_module_dependency_metadata.zag64"
   "examples/small/55_module_registry_plan.zag64"
   "examples/small/56_module_disk_reload_matrix.zag64"
+  "examples/small/57_module_disk_manifest.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -92,7 +93,7 @@ if [[ "$SKIP_BUILD" == "0" ]]; then
 fi
 
 mkdir -p build/small
-rm -f build/small/*.z64mod build/small/*.z64mod.json build/small/*.z64mod.relocsim.json
+rm -f build/small/*.z64mod build/small/*.z64mod.json build/small/*.z64mod.relocsim.json build/small/*.z64mod.diskmanifest.json
 for demo in "${DEMOS[@]}"; do
   name="$(basename "$demo" .zag64)"
   prg="build/small/$name.prg"
@@ -121,6 +122,10 @@ if [[ -f "build/small/01_border.prg.z64mod" ]]; then
 fi
 if [[ -f "build/small/01_border.prg.z64mod.relocsim.json" ]]; then
   echo "unexpected module relocation simulator sidecar for non-module demo" >&2
+  exit 1
+fi
+if [[ -f "build/small/01_border.prg.z64mod.diskmanifest.json" ]]; then
+  echo "unexpected module disk manifest sidecar for non-module demo" >&2
   exit 1
 fi
 
@@ -411,6 +416,9 @@ module_registry_plan_json="build/small/55_module_registry_plan.prg.z64mod.json"
 module_registry_plan_binary="build/small/55_module_registry_plan.prg.z64mod"
 module_disk_reload_payload="build/small/56_module_disk_reload_matrix.prg.z64mod.disk.prg"
 module_disk_reload_d64="build/small/56_module_disk_reload_matrix.prg.disk.d64"
+module_disk_manifest_json="build/small/57_module_disk_manifest.prg.z64mod.json"
+module_disk_manifest_binary="build/small/57_module_disk_manifest.prg.z64mod"
+module_disk_manifest_packaging="build/small/57_module_disk_manifest.prg.z64mod.diskmanifest.json"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -569,6 +577,94 @@ die "module registry first edge mismatch\n" if ord(substr($bytes, $cursor, 1)) !
 $cursor += 4;
 die "module registry second edge mismatch\n" if ord(substr($bytes, $cursor, 1)) != 0 || ord(substr($bytes, $cursor + 1, 1)) != 2 || unpack('v', substr($bytes, $cursor + 2, 2)) != 1;
 PERL
+if [[ ! -f "$module_disk_manifest_json" || ! -f "$module_disk_manifest_binary" || ! -f "$module_disk_manifest_packaging" ]]; then
+  echo "missing module disk manifest sidecar" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_manifest"' "$module_disk_manifest_json" || { echo "module disk manifest JSON missing module id" >&2; exit 1; }
+grep -Fq '"disk_manifest": {' "$module_disk_manifest_json" || { echo "module disk manifest JSON missing disk_manifest object" >&2; exit 1; }
+grep -Fq '"ordinal": 0, "id": "enemy_manifest", "role": "current", "dependency_ordinal": null, "filename": "enemyrt", "cbm_filename": "ENEMYRT"' "$module_disk_manifest_json" || { echo "module disk manifest JSON missing current file row" >&2; exit 1; }
+grep -Fq '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0, "filename": "mathcore", "cbm_filename": "MATHCORE"' "$module_disk_manifest_json" || { echo "module disk manifest JSON missing first dependency file row" >&2; exit 1; }
+grep -Fq '"ordinal": 2, "id": "pathing", "role": "dependency", "dependency_ordinal": 1, "filename": "pathing", "cbm_filename": "PATHING"' "$module_disk_manifest_json" || { echo "module disk manifest JSON missing second dependency file row" >&2; exit 1; }
+grep -Fq '"format": "zag64-module-disk-manifest"' "$module_disk_manifest_packaging" || { echo "module disk manifest packaging sidecar missing format" >&2; exit 1; }
+grep -Fq '"module_id": "enemy_manifest"' "$module_disk_manifest_packaging" || { echo "module disk manifest packaging sidecar missing module id" >&2; exit 1; }
+grep -Fq '"cbm_filename": "ENEMYRT"' "$module_disk_manifest_packaging" || { echo "module disk manifest packaging sidecar missing current CBM filename" >&2; exit 1; }
+perl - "$module_disk_manifest_binary" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+local $/;
+my $bytes = <$fh>;
+die "module disk manifest binary bad magic\n" if substr($bytes, 0, 4) ne "Z64M";
+my $flags = unpack('v', substr($bytes, 6, 2));
+die "module disk manifest binary missing loader flag\n" if ($flags & 0x0001) == 0;
+die "module disk manifest binary missing registry flag\n" if ($flags & 0x0002) == 0;
+die "module disk manifest binary missing disk-manifest flag\n" if ($flags & 0x0004) == 0;
+my $exports = unpack('v', substr($bytes, 16, 2));
+my $deps = unpack('v', substr($bytes, 18, 2));
+my $sections = unpack('v', substr($bytes, 20, 2));
+my $relocs = unpack('v', substr($bytes, 22, 2));
+sub read_str {
+  my ($bytes_ref, $cursor_ref) = @_;
+  my $len = unpack('v', substr($$bytes_ref, $$cursor_ref, 2));
+  $$cursor_ref += 2;
+  my $s = substr($$bytes_ref, $$cursor_ref, $len);
+  $$cursor_ref += $len;
+  return $s;
+}
+my $cursor = 38;
+die "module disk manifest binary wrong module id\n" if read_str(\$bytes, \$cursor) ne "enemy_manifest";
+for my $i (0 .. $exports - 1) {
+  $cursor += 2;
+  read_str(\$bytes, \$cursor);
+  read_str(\$bytes, \$cursor);
+  $cursor += 1;
+  my $params = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+  for my $p (0 .. $params - 1) {
+    read_str(\$bytes, \$cursor);
+    $cursor += 1;
+  }
+  $cursor += 1;
+}
+for my $i (0 .. $deps - 1) {
+  $cursor += 2;
+  read_str(\$bytes, \$cursor);
+}
+for my $i (0 .. $sections - 1) {
+  read_str(\$bytes, \$cursor);
+  read_str(\$bytes, \$cursor);
+  $cursor += 6;
+}
+for my $i (0 .. $relocs - 1) {
+  $cursor += 9;
+  read_str(\$bytes, \$cursor);
+}
+$cursor += 14;
+my $registry_version = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+my $registry_capacity = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+my $registry_entries = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+my $registry_edges = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+die "module disk manifest binary wrong registry header\n" if $registry_version != 1 || $registry_capacity != 3 || $registry_entries != 3 || $registry_edges != 2;
+for my $i (0 .. $registry_entries - 1) {
+  $cursor += 1;
+  read_str(\$bytes, \$cursor);
+  $cursor += 5;
+}
+$cursor += 4 * $registry_edges;
+my $manifest_version = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+my $manifest_entries = ord(substr($bytes, $cursor, 1)); $cursor += 1;
+die "module disk manifest binary wrong manifest header\n" if $manifest_version != 1 || $manifest_entries != 3;
+my $ord0 = ord(substr($bytes, $cursor, 1)); my $role0 = ord(substr($bytes, $cursor + 1, 1)); my $dep0 = unpack('v', substr($bytes, $cursor + 2, 2)); $cursor += 4;
+my $id0 = read_str(\$bytes, \$cursor); my $file0 = read_str(\$bytes, \$cursor); my $cbm0 = read_str(\$bytes, \$cursor);
+die "module disk manifest current row mismatch\n" if $ord0 != 0 || $role0 != 0 || $dep0 != 0xffff || $id0 ne "enemy_manifest" || $file0 ne "enemyrt" || $cbm0 ne "ENEMYRT";
+my $ord1 = ord(substr($bytes, $cursor, 1)); my $role1 = ord(substr($bytes, $cursor + 1, 1)); my $dep1 = unpack('v', substr($bytes, $cursor + 2, 2)); $cursor += 4;
+my $id1 = read_str(\$bytes, \$cursor); my $file1 = read_str(\$bytes, \$cursor); my $cbm1 = read_str(\$bytes, \$cursor);
+die "module disk manifest first dep row mismatch\n" if $ord1 != 1 || $role1 != 1 || $dep1 != 0 || $id1 ne "math_core" || $file1 ne "mathcore" || $cbm1 ne "MATHCORE";
+my $ord2 = ord(substr($bytes, $cursor, 1)); my $role2 = ord(substr($bytes, $cursor + 1, 1)); my $dep2 = unpack('v', substr($bytes, $cursor + 2, 2)); $cursor += 4;
+my $id2 = read_str(\$bytes, \$cursor); my $file2 = read_str(\$bytes, \$cursor); my $cbm2 = read_str(\$bytes, \$cursor);
+die "module disk manifest second dep row mismatch\n" if $ord2 != 2 || $role2 != 1 || $dep2 != 1 || $id2 ne "pathing" || $file2 ne "pathing" || $cbm2 ne "PATHING";
+PERL
 perl - "$module_disk_real_payload" <<'PERL'
 use strict;
 use warnings;
@@ -649,7 +745,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

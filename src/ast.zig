@@ -151,6 +151,7 @@ pub const Zag64Options = struct {
         self.abi.deinit(allocator);
         if (self.heaps.len != 0) allocator.free(self.heaps);
         self.reu.deinit(allocator);
+        if (self.modules) |modules| modules.deinit(allocator);
     }
 };
 
@@ -160,10 +161,29 @@ pub const ModuleLoaderOptions = struct {
     disk_staging: ?ModuleLoadWindowOptions = null,
     policy: ?ModulePolicyOptions = null,
     registry: ?ModuleRegistryOptions = null,
+    disk_manifest: ?ModuleDiskManifestOptions = null,
+
+    pub fn deinit(self: ModuleLoaderOptions, allocator: std.mem.Allocator) void {
+        if (self.disk_manifest) |manifest| manifest.deinit(allocator);
+    }
 };
 
 pub const ModuleRegistryOptions = struct {
     capacity: u8,
+};
+
+pub const ModuleDiskManifestOptions = struct {
+    current: []const u8,
+    deps: []ModuleDiskManifestDependency = &.{},
+
+    pub fn deinit(self: ModuleDiskManifestOptions, allocator: std.mem.Allocator) void {
+        if (self.deps.len != 0) allocator.free(self.deps);
+    }
+};
+
+pub const ModuleDiskManifestDependency = struct {
+    id: []const u8,
+    filename: []const u8,
 };
 
 pub const ModuleLoadMode = enum { manual, preload, on_demand };

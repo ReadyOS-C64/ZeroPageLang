@@ -754,6 +754,8 @@ const Parser = struct {
         var disk_staging: ?ast.ModuleLoadWindowOptions = null;
         var policy: ?ast.ModulePolicyOptions = null;
         var registry: ?ast.ModuleRegistryOptions = null;
+        var disk_manifest: ?ast.ModuleDiskManifestOptions = null;
+        errdefer if (disk_manifest) |manifest| manifest.deinit(self.allocator);
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -772,6 +774,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "registry")) {
                 if (registry != null) return error.UnsupportedZag64Options;
                 registry = try self.parseZag64ModuleRegistry();
+            } else if (std.mem.eql(u8, field, "disk_manifest")) {
+                if (disk_manifest != null) return error.UnsupportedZag64Options;
+                disk_manifest = try self.parseZag64ModuleDiskManifest();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -784,7 +789,54 @@ const Parser = struct {
             .disk_staging = disk_staging,
             .policy = policy,
             .registry = registry,
+            .disk_manifest = disk_manifest,
         };
+    }
+
+    fn parseZag64ModuleDiskManifest(self: *Parser) ParseError!ast.ModuleDiskManifestOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var current: ?[]const u8 = null;
+        var deps: ?[]ast.ModuleDiskManifestDependency = null;
+        errdefer if (deps) |items| self.allocator.free(items);
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "current")) {
+                if (current != null) return error.UnsupportedZag64Options;
+                current = try self.parseString();
+            } else if (std.mem.eql(u8, field, "deps")) {
+                if (deps != null) return error.UnsupportedZag64Options;
+                deps = try self.parseZag64ModuleDiskManifestDeps();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{
+            .current = current orelse return error.UnsupportedZag64Options,
+            .deps = deps orelse return error.UnsupportedZag64Options,
+        };
+    }
+
+    fn parseZag64ModuleDiskManifestDeps(self: *Parser) ParseError![]ast.ModuleDiskManifestDependency {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: std.ArrayList(ast.ModuleDiskManifestDependency) = .empty;
+        errdefer deps.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const id = try self.parseMetadataFieldName();
+            const filename = try self.parseString();
+            for (deps.items) |existing| {
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+            }
+            try deps.append(self.allocator, .{ .id = id, .filename = filename });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try deps.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64ModuleRegistry(self: *Parser) ParseError!ast.ModuleRegistryOptions {
@@ -4611,6 +4663,71 @@ test "parser rejects malformed Zag64 module registry metadata" {
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
         \\        .registry = .{ .capacity = 256 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+}
+
+test "parser accepts Zag64 module disk manifest metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{
+        \\                .math_core = "mathcore",
+        \\                .pathing = "pathing",
+        \\            },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const manifest = parsed.program.zag64_options.modules.?.disk_manifest.?;
+    try std.testing.expectEqualStrings("enemyrt", manifest.current);
+    try std.testing.expectEqual(@as(usize, 2), manifest.deps.len);
+    try std.testing.expectEqualStrings("math_core", manifest.deps[0].id);
+    try std.testing.expectEqualStrings("mathcore", manifest.deps[0].filename);
+    try std.testing.expectEqualStrings("pathing", manifest.deps[1].id);
+    try std.testing.expectEqualStrings("pathing", manifest.deps[1].filename);
+}
+
+test "parser rejects malformed Zag64 module disk manifest metadata" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{ .deps = .{} },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{ .current = "enemyrt", .files = .{} },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{ .current = "enemyrt", .deps = .{ .math_core = "mathcore", .math_core = "math2" } },
         \\    },
         \\};
         \\export fn main() void {}

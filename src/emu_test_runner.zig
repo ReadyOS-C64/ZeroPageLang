@@ -121,6 +121,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/54_module_dependency_metadata.zag64", .contains = &.{ "MODULE DEPS", "DEPS OK" }, .border = 5 },
     .{ .path = "examples/small/55_module_registry_plan.zag64", .contains = &.{ "MODULE REGISTRY PLAN", "REGISTRY PLAN OK" }, .border = 5 },
     .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .contains = &.{ "MODULE DISK RELOAD", "RELOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/57_module_disk_manifest.zag64", .contains = &.{ "MODULE DISK MANIFEST", "MANIFEST OK" }, .border = 5 },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },

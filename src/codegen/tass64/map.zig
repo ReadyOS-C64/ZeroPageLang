@@ -159,6 +159,7 @@ pub fn emitModuleMetadataJson(
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+        if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
     }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
@@ -265,6 +266,7 @@ pub fn emitModuleMetadataJson(
     }
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try writeRegistryJson(w, module, registry);
+        if (loader.disk_manifest) |manifest| try writeDiskManifestJson(w, module, manifest);
     }
     if (relocations.items.len == 0) {
         try w.writeAll(",\n  \"relocations\": []\n}\n");
@@ -291,11 +293,37 @@ pub fn emitModuleMetadataJson(
     return try out.toOwnedSlice();
 }
 
+pub fn emitModuleDiskManifestJson(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+) ![]u8 {
+    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    const loader = program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const manifest = loader.disk_manifest orelse return error.InvalidZag64ModuleDiskManifest;
+    try validateModuleDiskManifestMetadata(module, loader, manifest);
+
+    var out: std.Io.Writer.Allocating = .init(allocator);
+    errdefer out.deinit();
+    const w = &out.writer;
+    try w.writeAll("{\n  \"format\": \"zag64-module-disk-manifest\",\n  \"version\": 1,\n  \"module_id\": ");
+    try writeJsonString(w, module.id);
+    try w.writeAll(",\n  \"entries\": [\n");
+    try writeDiskManifestEntryJson(w, 0, module.id, "current", null, manifest.current);
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        try w.writeAll(",\n");
+        try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
+    }
+    try w.writeAll("\n  ]\n}\n");
+    return try out.toOwnedSlice();
+}
+
 const module_binary_magic = "Z64M";
 const module_binary_version: u8 = 1;
 const module_binary_header_size: u16 = 40;
 const module_binary_flag_loader_requirements: u16 = 0x0001;
 const module_binary_flag_registry_requirements: u16 = 0x0002;
+const module_binary_flag_disk_manifest: u16 = 0x0004;
 const module_binary_checksum_offset: usize = 14;
 const module_binary_total_size_offset: usize = 10;
 const module_binary_jump_table_offset_offset: usize = 26;
@@ -313,6 +341,7 @@ pub fn emitModuleBinary(
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+        if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
     }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
@@ -396,6 +425,7 @@ pub fn emitModuleBinary(
     if (program.zag64_options.modules) |loader| {
         try appendModuleLoaderRecord(allocator, &out, loader);
         if (loader.registry) |registry| try appendModuleRegistryRecord(allocator, &out, module, registry);
+        if (loader.disk_manifest) |manifest| try appendModuleDiskManifestRecord(allocator, &out, module, manifest);
     }
 
     const payload_offset: u32 = @intCast(out.items.len);
@@ -643,6 +673,7 @@ fn moduleBinaryFlags(program: ast.Program) u16 {
     const loader = program.zag64_options.modules orelse return 0;
     var flags: u16 = module_binary_flag_loader_requirements;
     if (loader.registry != null) flags |= module_binary_flag_registry_requirements;
+    if (loader.disk_manifest != null) flags |= module_binary_flag_disk_manifest;
     return flags;
 }
 
@@ -651,6 +682,57 @@ fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleR
     for (module.deps) |dep| {
         if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
     }
+}
+
+fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
+    const registry = loader.registry orelse return error.InvalidZag64ModuleDiskManifest;
+    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZag64ModuleDiskManifest;
+    if (manifest.deps.len != module.deps.len) return error.InvalidZag64ModuleDiskManifest;
+    for (manifest.deps) |entry| {
+        if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        if (findDependencyOrdinal(module, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
+    }
+    for (module.deps) |dep| {
+        if (findManifestDependency(manifest, dep) == null) return error.InvalidZag64ModuleDiskManifest;
+    }
+    for (manifest.deps, 0..) |entry, index| {
+        if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        for (manifest.deps[index + 1 ..]) |other| {
+            if (std.mem.eql(u8, entry.filename, other.filename)) return error.InvalidZag64ModuleDiskManifest;
+        }
+    }
+}
+
+fn findDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+    for (module.deps, 0..) |dep, ordinal| {
+        if (std.mem.eql(u8, dep, id)) return ordinal;
+    }
+    return null;
+}
+
+fn findManifestDependency(manifest: ast.ModuleDiskManifestOptions, id: []const u8) ?ast.ModuleDiskManifestDependency {
+    for (manifest.deps) |entry| {
+        if (std.mem.eql(u8, entry.id, id)) return entry;
+    }
+    return null;
+}
+
+fn isValidModuleDiskFilename(filename: []const u8) bool {
+    if (filename.len == 0 or filename.len > 16) return false;
+    for (filename) |ch| {
+        if (ch >= 'a' and ch <= 'z') continue;
+        if (ch >= 'A' and ch <= 'Z') continue;
+        if (ch >= '0' and ch <= '9') continue;
+        if (ch == '_' or ch == '-') continue;
+        return false;
+    }
+    return true;
+}
+
+fn cbmFilenameByte(ch: u8) u8 {
+    if (ch >= 'a' and ch <= 'z') return ch - 32;
+    return ch;
 }
 
 fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
@@ -675,6 +757,37 @@ fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRe
         try w.print("{{ \"from\": 0, \"to\": {d}, \"dependency_ordinal\": {d} }}", .{ dep_ordinal + 1, dep_ordinal });
     }
     try w.writeAll("]\n  }");
+}
+
+fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, manifest: ast.ModuleDiskManifestOptions) !void {
+    try w.writeAll(",\n  \"disk_manifest\": {\n    \"version\": 1,\n    \"entries\": [\n");
+    try writeDiskManifestEntryJson(w, 0, module.id, "current", null, manifest.current);
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        try w.writeAll(",\n");
+        try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
+    }
+    try w.writeAll("\n    ]\n  }");
+}
+
+fn writeDiskManifestEntryJson(w: anytype, ordinal: usize, id: []const u8, role: []const u8, dependency_ordinal: ?usize, filename: []const u8) !void {
+    try w.writeAll("      { \"ordinal\": ");
+    try w.print("{d}", .{ordinal});
+    try w.writeAll(", \"id\": ");
+    try writeJsonString(w, id);
+    try w.writeAll(", \"role\": ");
+    try writeJsonString(w, role);
+    try w.writeAll(", \"dependency_ordinal\": ");
+    if (dependency_ordinal) |dep_ordinal| {
+        try w.print("{d}", .{dep_ordinal});
+    } else {
+        try w.writeAll("null");
+    }
+    try w.writeAll(", \"filename\": ");
+    try writeJsonString(w, filename);
+    try w.writeAll(", \"cbm_filename\": \"");
+    for (filename) |ch| try w.writeByte(cbmFilenameByte(ch));
+    try w.writeAll("\" }");
 }
 
 fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
@@ -705,6 +818,36 @@ fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(
         try out.append(allocator, @intCast(dep_ordinal + 1));
         try appendLe16(allocator, out, @intCast(dep_ordinal));
     }
+}
+
+fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, manifest: ast.ModuleDiskManifestOptions) !void {
+    const entry_count = 1 + module.deps.len;
+    if (entry_count > 255) return error.InvalidZag64ModuleDiskManifest;
+    try out.append(allocator, 1);
+    try out.append(allocator, @intCast(entry_count));
+    try appendModuleDiskManifestEntry(allocator, out, 0, module.id, 0, null, manifest.current);
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        try appendModuleDiskManifestEntry(allocator, out, dep_ordinal + 1, dep, 1, dep_ordinal, entry.filename);
+    }
+}
+
+fn appendModuleDiskManifestEntry(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    ordinal: usize,
+    id: []const u8,
+    role: u8,
+    dependency_ordinal: ?usize,
+    filename: []const u8,
+) !void {
+    try out.append(allocator, @intCast(ordinal));
+    try out.append(allocator, role);
+    try appendLe16(allocator, out, if (dependency_ordinal) |dep_ordinal| @intCast(dep_ordinal) else 0xffff);
+    try appendString(allocator, out, id);
+    try appendString(allocator, out, filename);
+    try appendLe16(allocator, out, @intCast(filename.len));
+    for (filename) |ch| try out.append(allocator, cbmFilenameByte(ch));
 }
 
 fn moduleLoadModeName(mode: ast.ModuleLoadMode) []const u8 {
@@ -1784,6 +1927,132 @@ test "emits module registry plan in json and binary sidecars" {
     try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
     try std.testing.expectEqual(@as(u8, 2), binary[cursor + 1]);
     try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor + 2));
+}
+
+test "emits module disk manifest in json binary and packaging sidecar" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{
+        \\                .pathing = "pathing",
+        \\                .math_core = "mathcore",
+        \\            },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_manifest",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"disk_manifest\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0, \"id\": \"enemy_manifest\", \"role\": \"current\", \"dependency_ordinal\": null, \"filename\": \"enemyrt\", \"cbm_filename\": \"ENEMYRT\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1, \"id\": \"math_core\", \"role\": \"dependency\", \"dependency_ordinal\": 0, \"filename\": \"mathcore\", \"cbm_filename\": \"MATHCORE\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 2, \"id\": \"pathing\", \"role\": \"dependency\", \"dependency_ordinal\": 1, \"filename\": \"pathing\", \"cbm_filename\": \"PATHING\"") != null);
+
+    const manifest_json = try emitModuleDiskManifestJson(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(manifest_json);
+    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"format\": \"zag64-module-disk-manifest\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"module_id\": \"enemy_manifest\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"cbm_filename\": \"ENEMYRT\"") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements | module_binary_flag_disk_manifest), readLe16(binary, 6));
+
+    var cursor: usize = 38;
+    try std.testing.expectEqualStrings("enemy_manifest", readBinaryString(binary, &cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    cursor += 1;
+    const param_count = binary[cursor];
+    cursor += 1;
+    for (0..param_count) |_| {
+        _ = readBinaryString(binary, &cursor);
+        cursor += 1;
+    }
+    cursor += 1;
+    for (0..2) |_| {
+        cursor += 2;
+        _ = readBinaryString(binary, &cursor);
+    }
+    for (0..readLe16(binary, 20)) |_| {
+        _ = readBinaryString(binary, &cursor);
+        _ = readBinaryString(binary, &cursor);
+        cursor += 6;
+    }
+    for (0..readLe16(binary, 22)) |_| {
+        cursor += 9;
+        _ = readBinaryString(binary, &cursor);
+    }
+    cursor += 14;
+    const registry_entries = binary[cursor + 2];
+    const registry_edges = binary[cursor + 3];
+    cursor += 4;
+    for (0..registry_entries) |_| {
+        cursor += 1;
+        _ = readBinaryString(binary, &cursor);
+        cursor += 5;
+    }
+    cursor += @as(usize, registry_edges) * 4;
+
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 3), binary[cursor + 1]);
+    cursor += 2;
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor + 1]);
+    try std.testing.expectEqual(@as(u16, 0xffff), readLe16(binary, cursor + 2));
+    cursor += 4;
+    try std.testing.expectEqualStrings("enemy_manifest", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("enemyrt", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("ENEMYRT", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor + 1]);
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor + 2));
+    cursor += 4;
+    try std.testing.expectEqualStrings("math_core", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("mathcore", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("MATHCORE", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u8, 2), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor + 1]);
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor + 2));
+    cursor += 4;
+    try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("PATHING", readBinaryString(binary, &cursor));
 }
 
 test "rejects invalid module registry plans in sidecar emission" {
