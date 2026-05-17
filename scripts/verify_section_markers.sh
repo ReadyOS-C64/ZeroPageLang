@@ -55,6 +55,7 @@ SOURCES=(
   "examples/small/52_module_preload_policy.zag64"
   "examples/small/53_module_on_demand_policy.zag64"
   "examples/small/54_module_dependency_metadata.zag64"
+  "examples/small/55_module_registry_plan.zag64"
 )
 
 check_contains() {
@@ -333,5 +334,11 @@ fi
 check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"module_id": "enemy_deps"'
 check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"ordinal": 0, "id": "math_core"'
 check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"ordinal": 1, "id": "pathing"'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"module_id": "enemy_registry"'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"registry": {'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"capacity": 3'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 0, "id": "enemy_registry", "role": "current"'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0'
+check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 2, "id": "pathing", "role": "dependency", "dependency_ordinal": 1'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

@@ -496,3 +496,7 @@ Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. 
 ## Dependency Metadata Can Precede Dependency Loading
 
 Dependency ids are now valid, ordered, inspectable module metadata before they are executable loader inputs. Keep source-order dependency ordinals stable in JSON and binary sidecars, reject duplicates early, and continue making `load`, `loadFromDisk`, `isLoaded`, `unload`, `call`, `.preload`, and `.on_demand` require empty `.deps` until a real multi-module registry and resolver own dependency lifetimes.
+
+## Registry Shape Before Dependency Loading
+
+The first multi-module registry should be a validated, inspectable plan before it owns runtime rows or file IO. `.modules.registry.capacity` now commits source to enough rows for the current module plus dependencies, rejects self-dependencies, and emits JSON/binary current/dependency rows plus edges. Keep dependency loading, D64 search, refcount ownership, and dynamic dependency calls separate so tests can prove the ABI shape without pretending dependencies are executable.

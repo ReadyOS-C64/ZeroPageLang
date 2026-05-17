@@ -159,6 +159,11 @@ pub const ModuleLoaderOptions = struct {
     reu_cache: ModuleReuCacheOptions,
     disk_staging: ?ModuleLoadWindowOptions = null,
     policy: ?ModulePolicyOptions = null,
+    registry: ?ModuleRegistryOptions = null,
+};
+
+pub const ModuleRegistryOptions = struct {
+    capacity: u8,
 };
 
 pub const ModuleLoadMode = enum { manual, preload, on_demand };

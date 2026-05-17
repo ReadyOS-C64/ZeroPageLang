@@ -753,6 +753,7 @@ const Parser = struct {
         var reu_cache: ?ast.ModuleReuCacheOptions = null;
         var disk_staging: ?ast.ModuleLoadWindowOptions = null;
         var policy: ?ast.ModulePolicyOptions = null;
+        var registry: ?ast.ModuleRegistryOptions = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -768,6 +769,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "policy")) {
                 if (policy != null) return error.UnsupportedZag64Options;
                 policy = try self.parseZag64ModulePolicy();
+            } else if (std.mem.eql(u8, field, "registry")) {
+                if (registry != null) return error.UnsupportedZag64Options;
+                registry = try self.parseZag64ModuleRegistry();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -779,7 +783,29 @@ const Parser = struct {
             .reu_cache = reu_cache orelse return error.UnsupportedZag64Options,
             .disk_staging = disk_staging,
             .policy = policy,
+            .registry = registry,
         };
+    }
+
+    fn parseZag64ModuleRegistry(self: *Parser) ParseError!ast.ModuleRegistryOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var capacity: ?u8 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "capacity")) {
+                if (capacity != null) return error.UnsupportedZag64Options;
+                const value = try self.parseU8();
+                if (value == 0) return error.UnsupportedZag64Options;
+                capacity = value;
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .capacity = capacity orelse return error.UnsupportedZag64Options };
     }
 
     fn parseZag64ModulePolicy(self: *Parser) ParseError!ast.ModulePolicyOptions {
@@ -4529,6 +4555,66 @@ test "parser accepts Zag64 module loader window metadata" {
     try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
     try std.testing.expectEqual(@as(u32, 0x020000), modules.reu_cache.addr);
     try std.testing.expectEqual(@as(u32, 0x010000), modules.reu_cache.size);
+}
+
+test "parser accepts Zag64 module registry plan metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const registry = parsed.program.zag64_options.modules.?.registry.?;
+    try std.testing.expectEqual(@as(u8, 3), registry.capacity);
+}
+
+test "parser rejects malformed Zag64 module registry metadata" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{},
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 0 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3, .rows = 3 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.Overflow, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 256 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
 }
 
 test "parser accepts current module load policy metadata" {

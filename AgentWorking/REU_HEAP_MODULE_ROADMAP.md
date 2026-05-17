@@ -461,8 +461,9 @@ Implementation slices:
 14. Done: add current-module load policy metadata with `.manual` and startup `.preload`, using the existing mounted-D64 disk loader path before `main`.
 15. Done: add `.on_demand` policy for explicit `z64.module.call` sites, reusing the mounted-D64 disk loader when the current module is unloaded and returning `null` if the lazy load still fails.
 16. Done: add dependency metadata validation with duplicate rejection, stable source-order dependency ordinals, and JSON/binary sidecar parity while keeping executable loader APIs empty-deps-only.
-17. Add the first multi-module registry design only after dependency metadata is stable; keep dependency disk loading and dynamic dependency calls separate.
-17. Add persistent mutable-state snapshotting only after discard-on-unload works.
+17. Done: add the first multi-module registry metadata plan with explicit capacity, current/dependency rows, dependency edges, JSON/binary sidecar records, and no dependency runtime behavior.
+18. Add dependency disk-manifest/D64 packaging design before dependency loading or dynamic dependency calls.
+19. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
 

@@ -157,6 +157,9 @@ pub fn emitModuleMetadataJson(
     prg_bytes: usize,
 ) ![]u8 {
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    if (program.zag64_options.modules) |loader| {
+        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+    }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
 
@@ -260,6 +263,9 @@ pub fn emitModuleMetadataJson(
         }
         try w.writeAll("\n  }");
     }
+    if (program.zag64_options.modules) |loader| {
+        if (loader.registry) |registry| try writeRegistryJson(w, module, registry);
+    }
     if (relocations.items.len == 0) {
         try w.writeAll(",\n  \"relocations\": []\n}\n");
     } else {
@@ -289,6 +295,7 @@ const module_binary_magic = "Z64M";
 const module_binary_version: u8 = 1;
 const module_binary_header_size: u16 = 40;
 const module_binary_flag_loader_requirements: u16 = 0x0001;
+const module_binary_flag_registry_requirements: u16 = 0x0002;
 const module_binary_checksum_offset: usize = 14;
 const module_binary_total_size_offset: usize = 10;
 const module_binary_jump_table_offset_offset: usize = 26;
@@ -304,6 +311,9 @@ pub fn emitModuleBinary(
     prg_bytes: []const u8,
 ) ![]u8 {
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
+    if (program.zag64_options.modules) |loader| {
+        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+    }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
 
@@ -329,7 +339,7 @@ pub fn emitModuleBinary(
     try out.appendSlice(allocator, module_binary_magic);
     try out.append(allocator, module_binary_version);
     try out.append(allocator, @intCast(module.abi));
-    const flags: u16 = if (program.zag64_options.modules != null) module_binary_flag_loader_requirements else 0;
+    const flags: u16 = moduleBinaryFlags(program);
     try appendLe16(allocator, &out, flags);
     try appendLe16(allocator, &out, module_binary_header_size);
     try appendLe32(allocator, &out, 0);
@@ -385,6 +395,7 @@ pub fn emitModuleBinary(
     }
     if (program.zag64_options.modules) |loader| {
         try appendModuleLoaderRecord(allocator, &out, loader);
+        if (loader.registry) |registry| try appendModuleRegistryRecord(allocator, &out, module, registry);
     }
 
     const payload_offset: u32 = @intCast(out.items.len);
@@ -626,6 +637,74 @@ fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8
     try appendLe32(allocator, out, loader.reu_cache.addr);
     try appendLe32(allocator, out, loader.reu_cache.size);
     try appendLe16(allocator, out, 0x0100);
+}
+
+fn moduleBinaryFlags(program: ast.Program) u16 {
+    const loader = program.zag64_options.modules orelse return 0;
+    var flags: u16 = module_binary_flag_loader_requirements;
+    if (loader.registry != null) flags |= module_binary_flag_registry_requirements;
+    return flags;
+}
+
+fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    for (module.deps) |dep| {
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
+    }
+}
+
+fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+    try w.writeAll(",\n  \"registry\": {\n    \"version\": 1,\n    \"capacity\": ");
+    try w.print("{d}", .{registry.capacity});
+    try w.writeAll(",\n    \"entries\": [\n");
+    try w.writeAll("      { \"ordinal\": 0, \"id\": ");
+    try writeJsonString(w, module.id);
+    try w.writeAll(", \"role\": \"current\", \"dependency_ordinal\": null, \"initial_state\": \"unloaded\", \"refcount\": 0 }");
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        try w.writeAll(",\n      { \"ordinal\": ");
+        try w.print("{d}", .{dep_ordinal + 1});
+        try w.writeAll(", \"id\": ");
+        try writeJsonString(w, dep);
+        try w.writeAll(", \"role\": \"dependency\", \"dependency_ordinal\": ");
+        try w.print("{d}", .{dep_ordinal});
+        try w.writeAll(", \"initial_state\": \"unloaded\", \"refcount\": 0 }");
+    }
+    try w.writeAll("\n    ],\n    \"edges\": [");
+    for (module.deps, 0..) |_, dep_ordinal| {
+        if (dep_ordinal != 0) try w.writeAll(", ");
+        try w.print("{{ \"from\": 0, \"to\": {d}, \"dependency_ordinal\": {d} }}", .{ dep_ordinal + 1, dep_ordinal });
+    }
+    try w.writeAll("]\n  }");
+}
+
+fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+    const entry_count = 1 + module.deps.len;
+    if (entry_count > 255) return error.InvalidZag64ModuleRegistry;
+    try out.append(allocator, 1);
+    try out.append(allocator, registry.capacity);
+    try out.append(allocator, @intCast(entry_count));
+    try out.append(allocator, @intCast(module.deps.len));
+
+    try out.append(allocator, 0);
+    try appendString(allocator, out, module.id);
+    try out.append(allocator, 0);
+    try appendLe16(allocator, out, 0xffff);
+    try out.append(allocator, 0);
+    try out.append(allocator, 0);
+
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        try out.append(allocator, @intCast(dep_ordinal + 1));
+        try appendString(allocator, out, dep);
+        try out.append(allocator, 1);
+        try appendLe16(allocator, out, @intCast(dep_ordinal));
+        try out.append(allocator, 0);
+        try out.append(allocator, 0);
+    }
+    for (module.deps, 0..) |_, dep_ordinal| {
+        try out.append(allocator, 0);
+        try out.append(allocator, @intCast(dep_ordinal + 1));
+        try appendLe16(allocator, out, @intCast(dep_ordinal));
+    }
 }
 
 fn moduleLoadModeName(mode: ast.ModuleLoadMode) []const u8 {
@@ -1576,6 +1655,187 @@ test "emits module loader requirements in json and binary sidecars" {
     try std.testing.expectEqual(@as(u32, 0x010000), readLe32(record, 8));
     try std.testing.expectEqual(@as(u16, 0x0100), readLe16(record, 12));
     try validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, prg_bytes.len);
+}
+
+test "emits module registry plan in json and binary sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 3 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_registry",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"registry\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"capacity\": 3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0, \"id\": \"enemy_registry\", \"role\": \"current\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1, \"id\": \"math_core\", \"role\": \"dependency\", \"dependency_ordinal\": 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 2, \"id\": \"pathing\", \"role\": \"dependency\", \"dependency_ordinal\": 1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"edges\": [{ \"from\": 0, \"to\": 1, \"dependency_ordinal\": 0 }, { \"from\": 0, \"to\": 2, \"dependency_ordinal\": 1 }]") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements), readLe16(binary, 6));
+
+    var cursor: usize = 38;
+    try std.testing.expectEqualStrings("enemy_registry", readBinaryString(binary, &cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
+    cursor += 1;
+    const param_count = binary[cursor];
+    cursor += 1;
+    for (0..param_count) |_| {
+        _ = readBinaryString(binary, &cursor);
+        cursor += 1;
+    }
+    cursor += 1;
+    for (0..2) |ordinal| {
+        try std.testing.expectEqual(@as(u16, @intCast(ordinal)), readLe16(binary, cursor));
+        cursor += 2;
+        _ = readBinaryString(binary, &cursor);
+    }
+    for (0..readLe16(binary, 20)) |_| {
+        _ = readBinaryString(binary, &cursor);
+        _ = readBinaryString(binary, &cursor);
+        cursor += 6;
+    }
+    for (0..readLe16(binary, 22)) |_| {
+        cursor += 9;
+        _ = readBinaryString(binary, &cursor);
+    }
+    cursor += 14;
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 3), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 3), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 2), binary[cursor]);
+    cursor += 1;
+
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqualStrings("enemy_registry", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u16, 0xffff), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    cursor += 1;
+
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqualStrings("math_core", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor));
+    cursor += 4;
+
+    try std.testing.expectEqual(@as(u8, 2), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor]);
+    cursor += 1;
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
+    cursor += 4;
+
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 1), binary[cursor + 1]);
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor + 2));
+    cursor += 4;
+    try std.testing.expectEqual(@as(u8, 0), binary[cursor]);
+    try std.testing.expectEqual(@as(u8, 2), binary[cursor + 1]);
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor + 2));
+}
+
+test "rejects invalid module registry plans in sidecar emission" {
+    const parser = @import("../../parser.zig");
+    const asm_text =
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 16;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    var too_small = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 2 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math_core", "pathing" } };
+        \\fn tick(value: u8) u8 { return value + 1; }
+    );
+    defer too_small.deinit(std.testing.allocator);
+    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleMetadataJson(std.testing.allocator, too_small.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
+    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleBinary(std.testing.allocator, too_small.program, asm_text, labels_text, 0x0801, &prg_bytes));
+
+    var self_dep = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .registry = .{ .capacity = 2 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "enemy_registry" } };
+        \\fn tick(value: u8) u8 { return value + 1; }
+    );
+    defer self_dep.deinit(std.testing.allocator);
+    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleMetadataJson(std.testing.allocator, self_dep.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
+    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleBinary(std.testing.allocator, self_dep.program, asm_text, labels_text, 0x0801, &prg_bytes));
 }
 
 test "emits relocation simulation report for loader modules" {

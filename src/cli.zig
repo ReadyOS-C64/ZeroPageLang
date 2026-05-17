@@ -229,6 +229,9 @@ fn validateZag64Module(allocator: std.mem.Allocator, program: ast.Program) !void
     for (module.deps) |dep| {
         if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
     }
+    if (program.zag64_options.modules) |modules| {
+        if (modules.registry) |registry| try validateZag64ModuleRegistry(module, registry);
+    }
     for (module.exports) |export_decl| {
         if (!isValidModuleId(export_decl.name)) return error.InvalidZag64ModuleId;
         const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
@@ -238,6 +241,14 @@ fn validateZag64Module(allocator: std.mem.Allocator, program: ast.Program) !void
         }
         if (!isModuleExportType(program, function.return_type)) return error.UnsupportedZag64ModuleExport;
         try validateZag64ModuleReachableFunction(program, function, &visited);
+    }
+}
+
+fn validateZag64ModuleRegistry(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+    const required: usize = 1 + module.deps.len;
+    if (registry.capacity < required) return error.InvalidZag64ModuleRegistry;
+    for (module.deps) |dep| {
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
     }
 }
 
@@ -1162,6 +1173,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: unsupported z64.module.load dependency graph; first runtime loading supports only the current module with an empty .deps set\n",
             .{path},
         ),
+        error.InvalidZag64ModuleRegistry => try stderr.print(
+            "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependencies, and dependencies may not name the current module\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1636,6 +1651,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/52_module_preload_policy.zag64", .expected = &.{ "zag64_module_preload_start:", "jsr zag64_module_load_from_disk_current", "main:", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/53_module_on_demand_policy.zag64", .expected = &.{ "lda zag64_module_registry_loaded", "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/54_module_dependency_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/55_module_registry_plan.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {
