@@ -54,6 +54,7 @@ SOURCES=(
   "examples/small/51_module_disk_load_real.zag64"
   "examples/small/52_module_preload_policy.zag64"
   "examples/small/53_module_on_demand_policy.zag64"
+  "examples/small/54_module_dependency_metadata.zag64"
 )
 
 check_contains() {
@@ -329,5 +330,8 @@ if grep -Fq "zag64_module_preload_start:" "$OUT_DIR/53_module_on_demand_policy.a
   echo "on-demand policy unexpectedly emitted startup preload" >&2
   exit 1
 fi
+check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"module_id": "enemy_deps"'
+check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"ordinal": 0, "id": "math_core"'
+check_contains "$OUT_DIR/54_module_dependency_metadata.cli.prg.z64mod.json" '"ordinal": 1, "id": "pathing"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

@@ -211,7 +211,7 @@ pub fn emitModuleMetadataJson(
     try w.writeAll("\n  ],\n  \"deps\": [");
     for (module.deps, 0..) |dep, index| {
         if (index != 0) try w.writeAll(", ");
-        try w.writeAll("{ \"id\": ");
+        try w.print("{{ \"ordinal\": {d}, \"id\": ", .{index});
         try writeJsonString(w, dep);
         try w.writeAll(" }");
     }
@@ -359,7 +359,8 @@ pub fn emitModuleBinary(
         try out.append(allocator, try typeByte(program, function.return_type));
     }
 
-    for (module.deps) |dep| {
+    for (module.deps, 0..) |dep, ordinal| {
+        try appendLe16(allocator, &out, @intCast(ordinal));
         try appendString(allocator, &out, dep);
     }
 
@@ -1312,7 +1313,7 @@ test "emits module metadata json from assembly sections and export declarations"
         \\    .id = "enemy_ai",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick, .score = score },
-        \\    .deps = .{ "math" },
+        \\    .deps = .{ "math", "pathing" },
         \\};
         \\fn bump(value: u8) u8 { return value + 1; }
         \\fn tick(value: u8) u8 { return bump(value); }
@@ -1365,7 +1366,8 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"frame\": \"stack\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\" }]") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"return\": \"u8\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0, \"id\": \"math\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1, \"id\": \"pathing\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"owner\": \"function:tick\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_offset\": 7") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"abs16\"") != null);
@@ -1388,7 +1390,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
         \\    .id = "enemy_ai",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick, .score = score },
-        \\    .deps = .{ "math" },
+        \\    .deps = .{ "math", "pathing" },
         \\};
         \\fn bump(value: u8) u8 { return value + 1; }
         \\fn tick(value: u8) u8 { return bump(value); }
@@ -1452,7 +1454,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     try std.testing.expectEqual(@as(u32, @intCast(binary.len)), readLe32(binary, module_binary_total_size_offset));
     try std.testing.expectEqual(moduleBinaryChecksum(binary), readLe16(binary, module_binary_checksum_offset));
     try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 16));
-    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 18));
+    try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 18));
     try std.testing.expectEqual(@as(u16, 4), readLe16(binary, 20));
     try std.testing.expectEqual(@as(u16, 1), readLe16(binary, 22));
     try std.testing.expectEqual(@as(u16, 2), readLe16(binary, 24));
@@ -1482,7 +1484,12 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     try std.testing.expectEqualStrings("value", readBinaryString(binary, &cursor));
     cursor += 1;
     cursor += 1;
+    try std.testing.expectEqual(@as(u16, 0), readLe16(binary, cursor));
+    cursor += 2;
     try std.testing.expectEqualStrings("math", readBinaryString(binary, &cursor));
+    try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
+    cursor += 2;
+    try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
     for (0..4) |_| {
         _ = readBinaryString(binary, &cursor);
         _ = readBinaryString(binary, &cursor);

@@ -492,3 +492,7 @@ Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. 
 ## On-Demand Loading Belongs At Explicit Calls
 
 `.modules.policy.current.mode = .on_demand` should be lazy only at explicit `z64.module.call("id", "export", .{...})` sites. The call site checks the current-module loaded flag, invokes the existing disk loader only when needed, rechecks the flag, and still returns `null` if loading fails. Do not hide this behind ordinary dotted-call lowering; the source should keep module-loading cost and failure visible until a real multi-module resolver exists.
+
+## Dependency Metadata Can Precede Dependency Loading
+
+Dependency ids are now valid, ordered, inspectable module metadata before they are executable loader inputs. Keep source-order dependency ordinals stable in JSON and binary sidecars, reject duplicates early, and continue making `load`, `loadFromDisk`, `isLoaded`, `unload`, `call`, `.preload`, and `.on_demand` require empty `.deps` until a real multi-module registry and resolver own dependency lifetimes.

@@ -64,6 +64,7 @@ const ParseError = error{
     InvalidZag64ModuleId,
     InvalidZag64ModuleAbi,
     DuplicateZag64ModuleExport,
+    DuplicateZag64ModuleDependency,
     DuplicateZag64FunctionOption,
     InvalidCharacter,
     Overflow,
@@ -451,6 +452,10 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         error.InvalidZag64ModuleId => .{
             "invalid zag64_module id",
             "Module ids and dependencies must be lowercase ASCII identifiers with optional '-', '_', and digits after the first character",
+        },
+        error.DuplicateZag64ModuleDependency => .{
+            "duplicate zag64_module dependency",
+            "Dependency ids must be unique and remain in declaration order",
         },
         error.InvalidZag64ModuleAbi => .{
             "invalid zag64_module ABI",
@@ -977,6 +982,9 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const dep = try self.parseString();
             if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
+            for (deps.items) |existing| {
+                if (std.mem.eql(u8, existing, dep)) return error.DuplicateZag64ModuleDependency;
+            }
             try deps.append(self.allocator, dep);
             if (!self.eat(.comma)) break;
         }
@@ -4650,6 +4658,10 @@ test "parser rejects invalid Zag64 module metadata" {
         \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick, .tick = tick2 } };
         \\fn tick(value: u8) u8 { return value; }
         \\fn tick2(value: u8) u8 { return value; }
+    ));
+    try std.testing.expectError(error.DuplicateZag64ModuleDependency, parseSource(std.testing.allocator,
+        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math", "math" } };
+        \\fn tick(value: u8) u8 { return value; }
     ));
 }
 

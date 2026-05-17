@@ -63,6 +63,7 @@ Current small-demo coverage:
 - `examples/small/51_module_disk_load_real.zag64`: mounted-D64 `z64.module.loadFromDisk("id", "filename")` proof with no embedded fallback, generated module payload packaged as `enemyrt`, successful KERNAL load under VICE, dynamic-call proof, border-color proof, and load-window byte proof.
 - `examples/small/52_module_preload_policy.zag64`: `.modules.policy.current.mode = .preload` proof, with startup disk loading from a mounted D64 before `main`, checked dynamic-call proof, host-visible failure path, VICE-visible success path, and load-window byte proof.
 - `examples/small/53_module_on_demand_policy.zag64`: `.modules.policy.current.mode = .on_demand` proof, with no explicit load and no startup preload; the first checked dynamic call lazily uses the mounted-D64 disk loader under VICE, while the host runner proves the deterministic missing-disk `null` path.
+- `examples/small/54_module_dependency_metadata.zag64`: ordered dependency metadata proof with two ABI-visible dependency ordinals, ordinary visible runtime output, and sidecar assertions for matching JSON/binary dependency records.
 
 Current sample-app coverage:
 
@@ -161,7 +162,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 52 small-demo VICE plan invocations plus 1 sample-app plan, for 53 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 53 small-demo VICE plan invocations plus 1 sample-app plan, for 54 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -192,7 +193,7 @@ Optional VICE integration:
 - The far REU struct-view smoke asserts `FAR STRUCT VIEW`, `ENEMY OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving typed record `get`/`set` over REU through the full UI automation harness.
 - The far REU materialize/flush smoke asserts `FAR MATERIALIZE`, `FLUSH OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving a whole far view can move into near heap RAM, mutate locally, and flush back through the full UI automation harness.
 - The far REU materialize-range smoke asserts `FAR RANGE`, `RANGE OK`, the `$d020` low nibble as border color `5`, and includes a sampled REU dump, proving a subrange can move into near heap RAM, mutate locally, and flush back to the correct far offset through the full UI automation harness.
-- The module-metadata smoke asserts `MODULE METADATA`, `METADATA OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` and section-marker verification also assert the generated `.z64mod.json` sidecar contains the expected format, module id, export label, dependency shape, section data, and empty relocation list.
+- The module-metadata smoke asserts `MODULE METADATA`, `METADATA OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` and section-marker verification also assert the generated `.z64mod.json` sidecar contains the expected format, module id, export label, dependency ordinal shape, section data, and empty relocation list.
 - The module-binary smoke asserts `MODULE BINARY`, `BINARY OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts the generated `.z64mod` starts with `Z64M`, uses version `1`, has a matching additive checksum, has a nonzero payload, and that demo `01` still emits no module sidecars.
 - The module-ordinals/relocations smoke asserts `MODULE RELOCS`, `ORDINALS OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts JSON ordinals, a nonempty `abs16` relocation targeting `bump`, a binary relocation count, a matching additive checksum, and no sidecars for demo `01`.
 - The module-rodata-relocations smoke asserts `MODULE RODATA RELOCS`, `RODATA RELOCS OK`, and the `$d020` low nibble as border color `5`; `scripts/verify_small_demos.sh` also asserts JSON and binary `lo8`/`hi8` records targeting `zag64_arr_reloc_table` with addend `1`, matching checksums, and no sidecars for demo `01`.

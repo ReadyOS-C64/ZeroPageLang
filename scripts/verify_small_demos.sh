@@ -81,6 +81,7 @@ DEMOS=(
   "examples/small/51_module_disk_load_real.zag64"
   "examples/small/52_module_preload_policy.zag64"
   "examples/small/53_module_on_demand_policy.zag64"
+  "examples/small/54_module_dependency_metadata.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -104,7 +105,7 @@ fi
 grep -Fq '"format": "zag64-module-metadata"' "$metadata_json" || { echo "module metadata sidecar missing format" >&2; exit 1; }
 grep -Fq '"module_id": "enemy_ai"' "$metadata_json" || { echo "module metadata sidecar missing module id" >&2; exit 1; }
 grep -Fq '"name": "tick"' "$metadata_json" || { echo "module metadata sidecar missing export" >&2; exit 1; }
-grep -Fq '"id": "math"' "$metadata_json" || { echo "module metadata sidecar missing dependency" >&2; exit 1; }
+grep -Fq '"ordinal": 0, "id": "math"' "$metadata_json" || { echo "module metadata sidecar missing dependency ordinal" >&2; exit 1; }
 grep -Fq '"sections": [' "$metadata_json" || { echo "module metadata sidecar missing sections" >&2; exit 1; }
 grep -Fq '"relocations": []' "$metadata_json" || { echo "module metadata sidecar missing empty relocations" >&2; exit 1; }
 
@@ -255,6 +256,7 @@ for my $i (0 .. $exports - 1) {
   $cursor += 1;
 }
 for my $i (0 .. $deps - 1) {
+  $cursor += 2;
   read_str(\$bytes, \$cursor);
 }
 for my $i (0 .. $sections - 1) {
@@ -401,6 +403,8 @@ module_preload_json="build/small/52_module_preload_policy.prg.z64mod.json"
 module_on_demand_payload="build/small/53_module_on_demand_policy.prg.z64mod.disk.prg"
 module_on_demand_d64="build/small/53_module_on_demand_policy.prg.disk.d64"
 module_on_demand_json="build/small/53_module_on_demand_policy.prg.z64mod.json"
+module_deps_json="build/small/54_module_dependency_metadata.prg.z64mod.json"
+module_deps_binary="build/small/54_module_dependency_metadata.prg.z64mod"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -415,6 +419,57 @@ if [[ ! -f "$module_on_demand_payload" ]]; then
 fi
 grep -Fq '"policy": { "current": { "mode": "preload", "filename": "enemyrt" } }' "$module_preload_json" || { echo "module preload JSON missing policy" >&2; exit 1; }
 grep -Fq '"policy": { "current": { "mode": "on_demand", "filename": "enemyrt" } }' "$module_on_demand_json" || { echo "module on-demand JSON missing policy" >&2; exit 1; }
+if [[ ! -f "$module_deps_json" || ! -f "$module_deps_binary" ]]; then
+  echo "missing module dependency metadata sidecar" >&2
+  exit 1
+fi
+grep -Fq '"module_id": "enemy_deps"' "$module_deps_json" || { echo "module dependency sidecar missing module id" >&2; exit 1; }
+grep -Fq '"ordinal": 0, "id": "math_core"' "$module_deps_json" || { echo "module dependency sidecar missing first dependency ordinal" >&2; exit 1; }
+grep -Fq '"ordinal": 1, "id": "pathing"' "$module_deps_json" || { echo "module dependency sidecar missing second dependency ordinal" >&2; exit 1; }
+perl - "$module_deps_binary" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+local $/;
+my $bytes = <$fh>;
+die "module dependency binary bad magic\n" if substr($bytes, 0, 4) ne "Z64M";
+my $exports = unpack('v', substr($bytes, 16, 2));
+my $deps = unpack('v', substr($bytes, 18, 2));
+die "module dependency binary expected one export\n" if $exports != 1;
+die "module dependency binary expected two deps\n" if $deps != 2;
+sub read_str {
+  my ($bytes_ref, $cursor_ref) = @_;
+  my $len = unpack('v', substr($$bytes_ref, $$cursor_ref, 2));
+  $$cursor_ref += 2;
+  my $s = substr($$bytes_ref, $$cursor_ref, $len);
+  $$cursor_ref += $len;
+  return $s;
+}
+my $cursor = 38;
+read_str(\$bytes, \$cursor);
+for my $i (0 .. $exports - 1) {
+  $cursor += 2;
+  read_str(\$bytes, \$cursor);
+  read_str(\$bytes, \$cursor);
+  $cursor += 1;
+  my $params = ord(substr($bytes, $cursor, 1));
+  $cursor += 1;
+  for my $p (0 .. $params - 1) {
+    read_str(\$bytes, \$cursor);
+    $cursor += 1;
+  }
+  $cursor += 1;
+}
+my $first_ordinal = unpack('v', substr($bytes, $cursor, 2));
+$cursor += 2;
+my $first_id = read_str(\$bytes, \$cursor);
+my $second_ordinal = unpack('v', substr($bytes, $cursor, 2));
+$cursor += 2;
+my $second_id = read_str(\$bytes, \$cursor);
+die "module dependency binary first dep mismatch\n" if $first_ordinal != 0 || $first_id ne "math_core";
+die "module dependency binary second dep mismatch\n" if $second_ordinal != 1 || $second_id ne "pathing";
+PERL
 perl - "$module_disk_real_payload" <<'PERL'
 use strict;
 use warnings;
@@ -479,7 +534,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

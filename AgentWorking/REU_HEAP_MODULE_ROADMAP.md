@@ -445,7 +445,7 @@ The long-term ergonomic target can allow normal dotted calls to lower through ge
 
 Implementation slices:
 
-1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency ids, section ranges, and an empty relocation table.
+1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency records, section ranges, and an empty relocation table.
 2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
 3. Done: add stable source-order export ordinals and metadata-only relocation-record discovery for module-local `abs16` references.
 4. Done: refine relocation records for split label-address immediates targeting module rodata, with distinct `lo8`/`hi8` records and diagnostics for unsupported address targets.
@@ -460,7 +460,8 @@ Implementation slices:
 13. Done: add mounted-disk/D64 VICE proof for successful KERNAL file loading without embedded fallback, including generated D64 packaging and C64 filename-byte validation.
 14. Done: add current-module load policy metadata with `.manual` and startup `.preload`, using the existing mounted-D64 disk loader path before `main`.
 15. Done: add `.on_demand` policy for explicit `z64.module.call` sites, reusing the mounted-D64 disk loader when the current module is unloaded and returning `null` if the lazy load still fails.
-16. Add dependency metadata validation or the first multi-module registry design only after current-module manual/preload/on-demand policies are stable.
+16. Done: add dependency metadata validation with duplicate rejection, stable source-order dependency ordinals, and JSON/binary sidecar parity while keeping executable loader APIs empty-deps-only.
+17. Add the first multi-module registry design only after dependency metadata is stable; keep dependency disk loading and dynamic dependency calls separate.
 17. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:

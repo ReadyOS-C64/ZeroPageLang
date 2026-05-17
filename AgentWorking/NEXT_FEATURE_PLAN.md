@@ -1,12 +1,14 @@
-# Next Feature Plan: Module Dependency Metadata Validation
+# Next Feature Plan: First Multi-Module Registry Design
 
 ## Recommendation
 
-Current-module loading now has the three intended policies for the single-record registry: explicit `.manual`, startup `.preload`, and explicit-call `.on_demand`. The next DLL-roadmap slice should make dependency metadata more concrete before building a multi-module registry or resolver.
+Dependency metadata is now ordered and inspectable, but executable module APIs remain current-module-only and empty-deps-only. The next DLL-roadmap slice should design the first multi-module registry shape before attempting dependency disk loading or dynamic dependency calls.
 
-The key goal is still metadata and validation, not dependency loading. Existing executable loader APIs should continue to reject non-empty `.deps`; the new work should define what dependency ids mean in source, sidecars, binary records, and diagnostics so a later resolver has a stable contract.
+Keep this as a narrow metadata/runtime-state design slice. The goal is to define how multiple module records would be represented, validated, and observed, not to resolve files from disk yet.
 
 ## Proposed Surface
+
+Continue using source metadata for module constraints:
 
 ```zig
 pub const zag64_module = .{
@@ -18,26 +20,26 @@ pub const zag64_module = .{
 };
 ```
 
-Dependency ids should keep the existing lowercase ASCII id rules. Declaration order should become ABI-visible in sidecars, just like export order, and duplicate dependency ids should be rejected with a clear diagnostic.
+Add internal registry planning for each dependency id: stable ordinal, module id, desired state, reserved refcount, load-window/cache placeholders, and dependency edges. Public runtime behavior should remain unchanged unless the slice deliberately adds an observer.
 
 ## Tests To Add
 
-- Parser/validation tests for multiple dependencies, stable order, duplicate ids, invalid ids, and imported-source metadata rejection.
-- JSON and binary sidecar assertions that dependency records remain deterministic and match each other.
-- Compile-fail fixtures proving executable APIs (`load`, `loadFromDisk`, `isLoaded`, `unload`, `call`, `.preload`, and `.on_demand`) still reject non-empty dependencies until the resolver exists.
-- E2E/VICE demo that declares dependency metadata but does not invoke executable loader APIs, proving normal code still runs and sidecars are generated.
+- Unit tests for registry-plan construction from dependency ordinals and current-module metadata.
+- Validation tests for duplicate ids across current module/dependencies, reserved registry capacity, and dependency graph shape.
+- Sidecar assertions if the registry plan becomes observable JSON.
+- Compile-fail fixtures proving executable APIs still reject non-empty dependency graphs until loading exists.
 - No-output-change tests for programs without `zag64_module`.
+- E2E/VICE only if the slice adds a visible observer; otherwise keep VICE as the major-gate regression pass.
 
 ## Boundaries
 
-- No dependency resolver.
-- No multi-module registry table.
-- No disk search path or D64 multi-file loading.
-- No dependency refcount ownership.
-- No dynamic import/export linking.
+- No dependency disk loading.
+- No D64 multi-file search path.
+- No dynamic dependency calls.
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
+- No persistent mutable module state.
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: dependency metadata can be valid and inspectable before it is loadable.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: the registry shape should be validated before it owns file IO or callability.
