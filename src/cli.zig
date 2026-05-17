@@ -1652,6 +1652,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/53_module_on_demand_policy.zag64", .expected = &.{ "lda zag64_module_registry_loaded", "jsr zag64_module_load_from_disk_current", "jsr $ffbd", "jsr $ffba", "jsr $ffd5", "zag64_module_disk_filename", "jsr zag64_module_registry_jump_table+0", "sta $d020" } },
         .{ .path = "examples/small/54_module_dependency_metadata.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/55_module_registry_plan.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr zag64_module_unload_current", "jsr zag64_module_is_loaded_current", "jsr $ffd5", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
     };
 
     for (cases) |case| {

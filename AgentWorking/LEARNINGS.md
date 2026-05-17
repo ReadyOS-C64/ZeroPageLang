@@ -479,7 +479,9 @@ The first `z64.module.call` path must not accidentally call the original statica
 
 The first `z64.module.loadFromDisk("id", "filename")` path uses an explicit C64 staging buffer, not direct disk-to-REU magic. The compiler emits a `.z64mod.disk.prg` whose load address is the configured `.modules.disk_staging.addr`; runtime KERNAL `LOAD` places bytes there, then the existing REU-cache-to-load-window relocation path takes over. This keeps file IO, REU transfer, and relocation patching as separate observable contracts.
 
-Host emulation deliberately stubs KERNAL `LOAD` as a carry-set failure for now. That makes the failure/fallback path deterministic and prevents host tests from pretending a real disk is mounted. VICE and tooling can prove the generated sidecar and runtime helper shape, but a later slice should add a mounted-disk/D64 harness proof before removing embedded-load fallback from demos.
+Host emulation should not lag behind VICE once a loader path is meant to work. The Peddle runner now models enough KERNAL disk state for modules: `SETNAM`, `SETLFS`, successful `LOAD` from a virtual mounted file table, carry-set failure for missing files, C64 staging bytes, REU-cache bytes, and registry/load-window assertions. Keep both paths: host EMU should prove deterministic success and failure quickly, while VICE remains the proof that the same generated payload works through the real mounted-D64 harness.
+
+Separate module-payload host tests are useful before the runtime can consume external sidecars, but they are transitional. The current loader still gets export ordinals, relocation records, and ABI shape from the host compilation, so `zag64-emu-module` fixtures must mount separately compiled payload sources that stay layout-compatible with the host-declared `zag64_module`. This is still valuable: it proves the host app really loads disk bytes from another compiled source instead of its own embedded sidecar.
 
 ## KERNAL Disk Filenames Are C64 Bytes
 

@@ -28,6 +28,7 @@ void zag64_peddle_reset(Zag64Peddle *machine);
 void zag64_peddle_clear_memory(Zag64Peddle *machine);
 void zag64_peddle_load(Zag64Peddle *machine, uint16_t address, const uint8_t *bytes, size_t len);
 uint8_t zag64_peddle_read(const Zag64Peddle *machine, uint16_t address);
+uint8_t zag64_peddle_read_reu(const Zag64Peddle *machine, uint32_t address);
 void zag64_peddle_write(Zag64Peddle *machine, uint16_t address, uint8_t value);
 void zag64_peddle_set_pc(Zag64Peddle *machine, uint16_t pc);
 void zag64_peddle_set_sp(Zag64Peddle *machine, uint8_t sp);

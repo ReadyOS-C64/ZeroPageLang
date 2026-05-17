@@ -68,6 +68,33 @@ pub fn build(b: *std.Build) void {
     });
     emu_runner.root_module.link_libcpp = true;
 
+    const emu_runner_tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/emu_test_runner.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    emu_runner_tests.root_module.addIncludePath(b.path("third_party/peddle"));
+    emu_runner_tests.root_module.addIncludePath(b.path("third_party/peddle/Peddle"));
+    emu_runner_tests.root_module.addCSourceFiles(.{
+        .files = &.{
+            "third_party/peddle/zag64_peddle.cpp",
+            "third_party/peddle/Peddle/Peddle.cpp",
+            "third_party/peddle/Peddle/PeddleDebugger.cpp",
+            "third_party/peddle/Peddle/PeddleDisassembler.cpp",
+            "third_party/peddle/Peddle/StrWriter.cpp",
+        },
+        .flags = &.{
+            "-std=c++20",
+            "-Wno-unused-parameter",
+            "-Wno-unused-variable",
+        },
+    });
+    emu_runner_tests.root_module.link_libcpp = true;
+    const emu_runner_test_run = b.addRunArtifact(emu_runner_tests);
+    test_step.dependOn(&emu_runner_test_run.step);
+
     const emu_run = b.addRunArtifact(emu_runner);
     emu_run.step.dependOn(b.getInstallStep());
     const emu_step = b.step("emu-test", "Run host 6502/6510 emulator tests");

@@ -83,6 +83,7 @@ DEMOS=(
   "examples/small/53_module_on_demand_policy.zag64"
   "examples/small/54_module_dependency_metadata.zag64"
   "examples/small/55_module_registry_plan.zag64"
+  "examples/small/56_module_disk_reload_matrix.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -408,6 +409,8 @@ module_deps_json="build/small/54_module_dependency_metadata.prg.z64mod.json"
 module_deps_binary="build/small/54_module_dependency_metadata.prg.z64mod"
 module_registry_plan_json="build/small/55_module_registry_plan.prg.z64mod.json"
 module_registry_plan_binary="build/small/55_module_registry_plan.prg.z64mod"
+module_disk_reload_payload="build/small/56_module_disk_reload_matrix.prg.z64mod.disk.prg"
+module_disk_reload_d64="build/small/56_module_disk_reload_matrix.prg.disk.d64"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -418,6 +421,10 @@ if [[ ! -f "$module_preload_payload" ]]; then
 fi
 if [[ ! -f "$module_on_demand_payload" ]]; then
   echo "missing on-demand module disk payload PRG: $module_on_demand_payload" >&2
+  exit 1
+fi
+if [[ ! -f "$module_disk_reload_payload" ]]; then
+  echo "missing disk reload module payload PRG: $module_disk_reload_payload" >&2
   exit 1
 fi
 grep -Fq '"policy": { "current": { "mode": "preload", "filename": "enemyrt" } }' "$module_preload_json" || { echo "module preload JSON missing policy" >&2; exit 1; }
@@ -589,6 +596,15 @@ read($fh, my $hdr, 2) == 2 or die "short on-demand disk payload\n";
 my $addr = unpack('v', $hdr);
 die "on-demand disk payload load address mismatch\n" if $addr != 0x9000;
 PERL
+perl - "$module_disk_reload_payload" <<'PERL'
+use strict;
+use warnings;
+my ($path) = @ARGV;
+open my $fh, '<:raw', $path or die "open $path: $!";
+read($fh, my $hdr, 2) == 2 or die "short disk reload payload\n";
+my $addr = unpack('v', $hdr);
+die "disk reload payload load address mismatch\n" if $addr != 0x9000;
+PERL
 
 C1541="${ZAG64C_C1541:-/opt/homebrew/bin/c1541}"
 if [[ ! -x "$C1541" ]]; then
@@ -619,6 +635,13 @@ if [[ "$module_on_demand_dir" != *'"enemyrt"'* ]]; then
   echo "module on-demand D64 missing enemyrt entry" >&2
   exit 1
 fi
+rm -f "$module_disk_reload_d64"
+"$C1541" -format "zag64,56" d64 "$module_disk_reload_d64" -write "$module_disk_reload_payload" enemyrt >/dev/null
+module_disk_reload_dir="$("$C1541" "$module_disk_reload_d64" -list)"
+if [[ "$module_disk_reload_dir" != *'"enemyrt"'* ]]; then
+  echo "module disk reload D64 missing enemyrt entry" >&2
+  exit 1
+fi
 
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
@@ -626,7 +649,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

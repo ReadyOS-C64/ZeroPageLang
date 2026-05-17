@@ -1,24 +1,16 @@
-# Next Feature Plan: Dependency Disk Manifest And D64 Packaging
+# Next Feature Plan: Multi-Module Runtime Registry And Disk Manifest Design
 
 ## Recommendation
 
-Registry planning is now metadata-visible, but dependency rows are not loadable. The next DLL-roadmap slice should design a dependency disk manifest and D64 packaging contract before any multi-module runtime resolver or dynamic dependency calls.
+The host EMU and VICE harnesses now prove the current-module disk loader path end to end: KERNAL-style file loading into staging RAM, REU-cache transfer, load-window relocation, registry state, unload/reload, preload, on-demand call loading, and host fixtures that mount separately compiled ABI-compatible module payloads. The next DLL-roadmap slice should move from one current-module record to the first explicit multi-module runtime design.
 
-Keep this metadata/tooling-oriented. The goal is to make dependency filenames, payload sidecars, and packaging order inspectable and testable, while executable APIs still reject non-empty dependency graphs.
+Keep this mostly metadata/tooling plus minimal runtime shape. The goal is to define how dependency module filenames, registry rows, REU cache slices, and disk payloads are described and packaged before allowing dynamic dependency calls.
 
 ## Proposed Surface
 
-Extend module metadata or module loader metadata with explicit dependency file hints, for example:
+Extend module loader metadata with dependency file hints tied to existing dependency ids:
 
 ```zig
-pub const zag64_module = .{
-    .id = "enemy_ai",
-    .abi = 1,
-    .flags = .{},
-    .exports = .{ .tick = tick },
-    .deps = .{ "math_core", "pathing" },
-};
-
 pub const zag64_options = .{
     .modules = .{
         .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -32,22 +24,22 @@ pub const zag64_options = .{
 };
 ```
 
-The exact shape can change, but the invariant should hold: dependency ids stay ABI-visible, filenames are compile-time C64 filename strings, and generated manifests preserve registry/dependency ordinal order.
+The exact field shape can change, but dependency ids must remain ABI-visible, filenames must be compile-time C64 filename strings, and generated manifests should preserve registry/dependency ordinal order.
 
 ## Tests To Add
 
 - Parser/unit tests for dependency-file metadata, id matching, filename validation, duplicate filename fields, and source-order preservation.
 - Sidecar tests for JSON and binary manifest records matching dependency ordinals and registry rows.
-- Script assertions that generated D64 manifests include current module plus dependency file names without attempting to load dependencies.
-- Compile-fail fixtures for missing dependency file entries, unknown dependency ids, invalid filenames, duplicate fields, and executable APIs with non-empty deps still rejected.
+- Host EMU harness tests mounting multiple virtual module payload files by filename without making dependency APIs callable yet.
+- Script assertions that generated D64 manifests include current module plus dependency filenames in deterministic order.
+- Compile-fail fixtures for missing dependency file entries, unknown dependency ids, invalid filenames, duplicate fields, too-small registry capacity, and executable APIs with non-empty deps still rejected.
 - E2E/VICE demo that performs ordinary visible runtime work and validates manifest/D64 artifacts outside VICE.
 - Full major-gate VICE regression through the established 16 MB REU harness.
 
 ## Boundaries
 
-- No dependency runtime loading.
+- No dependency runtime loading yet.
 - No dependency dynamic calls.
-- No multi-module runtime registry rows on target.
 - No dependency refcount ownership.
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
@@ -55,4 +47,4 @@ The exact shape can change, but the invariant should hold: dependency ids stay A
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: dependency files should be packaged and observable before a resolver owns loading or callability.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: dependency files and registry rows should be packaged and observable before a resolver owns loading or callability.

@@ -462,8 +462,9 @@ Implementation slices:
 15. Done: add `.on_demand` policy for explicit `z64.module.call` sites, reusing the mounted-D64 disk loader when the current module is unloaded and returning `null` if the lazy load still fails.
 16. Done: add dependency metadata validation with duplicate rejection, stable source-order dependency ordinals, and JSON/binary sidecar parity while keeping executable loader APIs empty-deps-only.
 17. Done: add the first multi-module registry metadata plan with explicit capacity, current/dependency rows, dependency edges, JSON/binary sidecar records, and no dependency runtime behavior.
-18. Add dependency disk-manifest/D64 packaging design before dependency loading or dynamic dependency calls.
-19. Add persistent mutable-state snapshotting only after discard-on-unload works.
+18. Done: backfill the host EMU loader harness so KERNAL `LOAD`, startup preload, on-demand disk loading, unload/reload, REU-cache bytes, load-window bytes, registry state, and separately compiled ABI-compatible module payloads are proven under Peddle as well as VICE.
+19. Add dependency disk-manifest/D64 packaging design before dependency loading or dynamic dependency calls.
+20. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
 

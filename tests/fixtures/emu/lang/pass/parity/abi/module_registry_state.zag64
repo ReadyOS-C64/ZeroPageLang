@@ -1,3 +1,7 @@
+// zag64-emu-memory: $c000=$4c
+// zag64-emu-label-memory: zag64_module_registry_loaded=$01
+// zag64-emu-label-memory: zag64_module_registry_refcount=$01
+// zag64-emu-reu: $030000=$4c
 const z64 = @import("z64");
 const test6502 = @import("test6502");
 

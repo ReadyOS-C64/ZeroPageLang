@@ -228,6 +228,12 @@ uint8_t zag64_peddle_read(const Zag64Peddle *machine, uint16_t address)
     return machine->machine.readMemory(address);
 }
 
+uint8_t zag64_peddle_read_reu(const Zag64Peddle *machine, uint32_t address)
+{
+    if (address >= machine->machine.reu.size()) return 0;
+    return machine->machine.reu[address];
+}
+
 void zag64_peddle_write(Zag64Peddle *machine, uint16_t address, uint8_t value)
 {
     machine->machine.writeMemory(address, value);

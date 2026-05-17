@@ -30,8 +30,9 @@ fn tick(value: u8) u8 {
 export fn main() void {
     const disk_ok = z64.module.loadFromDisk("enemy_runtime", "enemyrt");
     test6502.expectEqualBool(1, false, disk_ok);
-    test6502.expectNull(2, z64.module.call("enemy_runtime", "tick", .{5}));
-    test6502.expectEqualBool(3, true, z64.module.load("enemy_runtime"));
-    test6502.expectSomeU8(4, 6, z64.module.call("enemy_runtime", "tick", .{5}));
+    test6502.expectEqualBool(2, false, z64.module.isLoaded("enemy_runtime"));
+    test6502.expectNull(3, z64.module.call("enemy_runtime", "tick", .{5}));
+    test6502.expectEqualBool(4, true, z64.module.load("enemy_runtime"));
+    test6502.expectSomeU8(5, 6, z64.module.call("enemy_runtime", "tick", .{5}));
     test6502.pass();
 }

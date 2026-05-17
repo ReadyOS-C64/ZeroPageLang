@@ -19,6 +19,36 @@ const LangPassDir = "tests/fixtures/emu/lang/pass";
 const LangCompileFailDir = "tests/fixtures/emu/lang/fail_compile";
 const LangRuntimeFailDir = "tests/fixtures/emu/lang/fail_runtime";
 const CompileErrorMarker = "zag64-emu-error:";
+const EmuMarkerPrefix = "zag64-emu-";
+
+const StartMode = enum { main, program_entry };
+
+const DiskFileSource = union(enum) {
+    output_suffix: []const u8,
+    path: []const u8,
+    module_source: []const u8,
+};
+
+const DiskFile = struct {
+    name: []const u8,
+    source: DiskFileSource = .{ .output_suffix = ".z64mod.disk.prg" },
+};
+
+const MemoryAssert = struct {
+    addr: u16,
+    value: u8,
+};
+
+const LabelMemoryAssert = struct {
+    label: []const u8,
+    offset: u16 = 0,
+    value: u8,
+};
+
+const ReuAssert = struct {
+    addr: u32,
+    value: u8,
+};
 
 const Case = struct {
     path: []const u8,
@@ -27,6 +57,11 @@ const Case = struct {
     keyboard: []const u8 = &.{},
     border: ?u8 = null,
     expect_failure: bool = false,
+    start: StartMode = .main,
+    disk_files: []const DiskFile = &.{},
+    memory: []const MemoryAssert = &.{},
+    label_memory: []const LabelMemoryAssert = &.{},
+    reu: []const ReuAssert = &.{},
 };
 
 const smoke_cases = [_]Case{
@@ -80,11 +115,12 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/48_module_unload_state.zag64", .contains = &.{ "MODULE UNLOAD", "UNLOAD OK" }, .border = 5 },
     .{ .path = "examples/small/49_module_dynamic_call.zag64", .contains = &.{ "MODULE CALL", "CALL OK" }, .border = 5 },
     .{ .path = "examples/small/50_module_disk_load.zag64", .contains = &.{ "MODULE DISK LOAD", "DISK LOAD OK" }, .border = 5 },
-    .{ .path = "examples/small/51_module_disk_load_real.zag64", .contains = &.{ "DISK LOAD REAL", "REAL LOAD FAIL" }, .border = 2 },
-    .{ .path = "examples/small/52_module_preload_policy.zag64", .contains = &.{ "MODULE PRELOAD", "PRELOAD FAIL" }, .border = 2 },
-    .{ .path = "examples/small/53_module_on_demand_policy.zag64", .contains = &.{ "MODULE ON DEMAND", "ON DEMAND FAIL" }, .border = 2 },
+    .{ .path = "examples/small/51_module_disk_load_real.zag64", .contains = &.{ "DISK LOAD REAL", "REAL LOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/52_module_preload_policy.zag64", .contains = &.{ "MODULE PRELOAD", "PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/53_module_on_demand_policy.zag64", .contains = &.{ "MODULE ON DEMAND", "ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
     .{ .path = "examples/small/54_module_dependency_metadata.zag64", .contains = &.{ "MODULE DEPS", "DEPS OK" }, .border = 5 },
     .{ .path = "examples/small/55_module_registry_plan.zag64", .contains = &.{ "MODULE REGISTRY PLAN", "REGISTRY PLAN OK" }, .border = 5 },
+    .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .contains = &.{ "MODULE DISK RELOAD", "RELOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -139,7 +175,12 @@ fn runLangPassFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype
         paths.deinit(allocator);
     }
     try collectFixtures(allocator, io, LangPassDir, &paths);
-    for (paths.items) |path| try runCase(allocator, io, .{ .path = path }, stdout, stderr);
+    for (paths.items) |path| {
+        var arena = std.heap.ArenaAllocator.init(allocator);
+        defer arena.deinit();
+        const case = try caseForLangPassFixture(arena.allocator(), io, path);
+        try runCase(allocator, io, case, stdout, stderr);
+    }
     return paths.items.len;
 }
 
@@ -179,7 +220,15 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     var labels = try Labels.load(allocator, labels_path);
     defer labels.deinit(allocator);
 
-    var result = runPrg(allocator, prg_file.bytes, &labels, case.keyboard) catch |err| switch (err) {
+    const disk_files = try prepareDiskFiles(allocator, io, out_path, case.disk_files, stderr);
+    defer freeMountedDiskFiles(allocator, disk_files);
+
+    var result = runPrg(allocator, prg_file.bytes, &labels, .{
+        .keyboard = case.keyboard,
+        .start = case.start,
+        .disk_files = disk_files,
+        .reu_assertions = case.reu,
+    }) catch |err| switch (err) {
         error.Test6502Failure, error.InstructionBudgetExceeded, error.BrkEncountered => {
             if (case.expect_failure) {
                 try stdout.print("expected host-emulation failure: {s}\n", .{case.path});
@@ -209,6 +258,29 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
             return error.HostAssertionFailed;
         }
     }
+    for (case.memory) |assertion| {
+        if (result.memory[assertion.addr] != assertion.value) {
+            try stderr.print("{s}: memory ${x:0>4} expected ${x:0>2}, got ${x:0>2}\n", .{ case.path, assertion.addr, assertion.value, result.memory[assertion.addr] });
+            return error.HostAssertionFailed;
+        }
+    }
+    for (case.label_memory) |assertion| {
+        const base = labels.get(assertion.label) orelse {
+            try stderr.print("{s}: missing label for memory assertion: {s}\n", .{ case.path, assertion.label });
+            return error.HostAssertionFailed;
+        };
+        const addr = base +% assertion.offset;
+        if (result.memory[addr] != assertion.value) {
+            try stderr.print("{s}: label {s}+{d} (${x:0>4}) expected ${x:0>2}, got ${x:0>2}\n", .{ case.path, assertion.label, assertion.offset, addr, assertion.value, result.memory[addr] });
+            return error.HostAssertionFailed;
+        }
+    }
+    for (case.reu, result.reu_values) |assertion, actual| {
+        if (actual != assertion.value) {
+            try stderr.print("{s}: REU ${x:0>6} expected ${x:0>2}, got ${x:0>2}\n", .{ case.path, assertion.addr, assertion.value, actual });
+            return error.HostAssertionFailed;
+        }
+    }
     for (case.kernal_contains) |needle| {
         if (std.mem.indexOf(u8, result.kernal_output, needle) == null) {
             try stderr.print("{s}: KERNAL output missing '{s}', got '{s}'\n", .{ case.path, needle, result.kernal_output });
@@ -232,7 +304,7 @@ fn runRuntimeFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     var labels = try Labels.load(allocator, labels_path);
     defer labels.deinit(allocator);
 
-    var result = runPrg(allocator, prg_file.bytes, &labels, &.{}) catch |err| switch (err) {
+    var result = runPrg(allocator, prg_file.bytes, &labels, .{}) catch |err| switch (err) {
         error.Test6502Failure, error.BrkEncountered => {
             try stdout.print("expected language runtime failure: {s}\n", .{path});
             return;
@@ -284,6 +356,213 @@ fn outputPathFor(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
         else => {},
     };
     return std.fmt.allocPrint(allocator, "build/emu/{s}.prg", .{name});
+}
+
+fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []const u8) !Case {
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(1024 * 1024));
+    var disks: std.ArrayList(DiskFile) = .empty;
+    var memory: std.ArrayList(MemoryAssert) = .empty;
+    var label_memory: std.ArrayList(LabelMemoryAssert) = .empty;
+    var reu: std.ArrayList(ReuAssert) = .empty;
+    var start: StartMode = .main;
+
+    var lines = std.mem.splitScalar(u8, bytes, '\n');
+    while (lines.next()) |raw_line| {
+        const line = std.mem.trim(u8, raw_line, " \t\r");
+        if (!std.mem.startsWith(u8, line, "//")) continue;
+        const comment = std.mem.trim(u8, line[2..], " \t");
+        if (!std.mem.startsWith(u8, comment, EmuMarkerPrefix)) continue;
+
+        const marker = comment[EmuMarkerPrefix.len..];
+        if (std.mem.startsWith(u8, marker, "start:")) {
+            const value = std.mem.trim(u8, marker["start:".len..], " \t");
+            if (std.mem.eql(u8, value, "main")) {
+                start = .main;
+            } else if (std.mem.eql(u8, value, "program_entry")) {
+                start = .program_entry;
+            } else {
+                return error.InvalidEmuFixtureMetadata;
+            }
+        } else if (std.mem.startsWith(u8, marker, "disk:")) {
+            const value = std.mem.trim(u8, marker["disk:".len..], " \t");
+            if (value.len == 0) return error.InvalidEmuFixtureMetadata;
+            try disks.append(allocator, .{ .name = try allocator.dupe(u8, value) });
+        } else if (std.mem.startsWith(u8, marker, "module:")) {
+            try disks.append(allocator, try parseModuleDiskFile(allocator, marker["module:".len..]));
+        } else if (std.mem.startsWith(u8, marker, "memory:")) {
+            try memory.append(allocator, try parseMemoryAssert(marker["memory:".len..]));
+        } else if (std.mem.startsWith(u8, marker, "label-memory:")) {
+            try label_memory.append(allocator, try parseLabelMemoryAssert(allocator, marker["label-memory:".len..]));
+        } else if (std.mem.startsWith(u8, marker, "reu:")) {
+            try reu.append(allocator, try parseReuAssert(marker["reu:".len..]));
+        } else {
+            return error.InvalidEmuFixtureMetadata;
+        }
+    }
+
+    return .{
+        .path = path,
+        .start = start,
+        .disk_files = try disks.toOwnedSlice(allocator),
+        .memory = try memory.toOwnedSlice(allocator),
+        .label_memory = try label_memory.toOwnedSlice(allocator),
+        .reu = try reu.toOwnedSlice(allocator),
+    };
+}
+
+fn parseModuleDiskFile(allocator: std.mem.Allocator, text: []const u8) !DiskFile {
+    var filename: ?[]const u8 = null;
+    var source: ?[]const u8 = null;
+    var fields = std.mem.tokenizeAny(u8, text, " \t");
+    while (fields.next()) |field| {
+        if (std.mem.startsWith(u8, field, "filename=")) {
+            if (filename != null) return error.InvalidEmuFixtureMetadata;
+            const value = field["filename=".len..];
+            if (value.len == 0) return error.InvalidEmuFixtureMetadata;
+            filename = try allocator.dupe(u8, value);
+        } else if (std.mem.startsWith(u8, field, "source=")) {
+            if (source != null) return error.InvalidEmuFixtureMetadata;
+            const value = field["source=".len..];
+            if (value.len == 0) return error.InvalidEmuFixtureMetadata;
+            source = try allocator.dupe(u8, value);
+        } else {
+            return error.InvalidEmuFixtureMetadata;
+        }
+    }
+    return .{
+        .name = filename orelse return error.InvalidEmuFixtureMetadata,
+        .source = .{ .module_source = source orelse return error.InvalidEmuFixtureMetadata },
+    };
+}
+
+fn parseMemoryAssert(text: []const u8) !MemoryAssert {
+    var parts = std.mem.splitScalar(u8, text, '=');
+    const addr_text = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    const value_text = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    if (parts.next() != null) return error.InvalidEmuFixtureMetadata;
+    return .{
+        .addr = try parsePrefixedInt(u16, addr_text),
+        .value = try parsePrefixedInt(u8, value_text),
+    };
+}
+
+fn parseReuAssert(text: []const u8) !ReuAssert {
+    var parts = std.mem.splitScalar(u8, text, '=');
+    const addr_text = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    const value_text = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    if (parts.next() != null) return error.InvalidEmuFixtureMetadata;
+    return .{
+        .addr = try parsePrefixedInt(u32, addr_text),
+        .value = try parsePrefixedInt(u8, value_text),
+    };
+}
+
+fn parseLabelMemoryAssert(allocator: std.mem.Allocator, text: []const u8) !LabelMemoryAssert {
+    var parts = std.mem.splitScalar(u8, text, '=');
+    const lhs = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    const value_text = std.mem.trim(u8, parts.next() orelse return error.InvalidEmuFixtureMetadata, " \t");
+    if (parts.next() != null or lhs.len == 0) return error.InvalidEmuFixtureMetadata;
+
+    var label = lhs;
+    var offset: u16 = 0;
+    if (std.mem.indexOfScalar(u8, lhs, '+')) |plus| {
+        label = std.mem.trim(u8, lhs[0..plus], " \t");
+        offset = try parsePrefixedInt(u16, std.mem.trim(u8, lhs[plus + 1 ..], " \t"));
+    }
+    if (label.len == 0) return error.InvalidEmuFixtureMetadata;
+    return .{
+        .label = try allocator.dupe(u8, label),
+        .offset = offset,
+        .value = try parsePrefixedInt(u8, value_text),
+    };
+}
+
+fn parsePrefixedInt(comptime T: type, text: []const u8) !T {
+    const trimmed = std.mem.trim(u8, text, " \t");
+    if (trimmed.len == 0) return error.InvalidEmuFixtureMetadata;
+    if (std.mem.startsWith(u8, trimmed, "$")) {
+        return std.fmt.parseInt(T, trimmed[1..], 16);
+    }
+    if (std.mem.startsWith(u8, trimmed, "0x")) {
+        return std.fmt.parseInt(T, trimmed[2..], 16);
+    }
+    return std.fmt.parseInt(T, trimmed, 10);
+}
+
+const MountedDiskFile = struct {
+    name: []u8,
+    bytes: []u8,
+};
+
+fn prepareDiskFiles(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, specs: []const DiskFile, stderr: anytype) ![]MountedDiskFile {
+    const files = try allocator.alloc(MountedDiskFile, specs.len);
+    var initialized: usize = 0;
+    errdefer {
+        freeMountedDiskFileContents(allocator, files[0..initialized]);
+        allocator.free(files);
+    }
+
+    for (specs, 0..) |spec, i| {
+        const path = try diskFilePath(allocator, io, out_path, spec.name, spec.source, stderr);
+        defer allocator.free(path);
+        files[i] = .{
+            .name = try normalizeDiskName(allocator, spec.name),
+            .bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(16 * 1024 * 1024)),
+        };
+        initialized += 1;
+    }
+    return files;
+}
+
+fn diskFilePath(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, disk_name: []const u8, source_spec: DiskFileSource, stderr: anytype) ![]u8 {
+    return switch (source_spec) {
+        .output_suffix => |suffix| std.fmt.allocPrint(allocator, "{s}{s}", .{ out_path, suffix }),
+        .path => |path| allocator.dupe(u8, path),
+        .module_source => |source_path| blk: {
+            const module_out_path = try moduleOutputPathFor(allocator, out_path, disk_name);
+            defer allocator.free(module_out_path);
+            try compileFixture(allocator, io, source_path, module_out_path, stderr);
+            break :blk std.fmt.allocPrint(allocator, "{s}.z64mod.disk.prg", .{module_out_path});
+        },
+    };
+}
+
+fn moduleOutputPathFor(allocator: std.mem.Allocator, out_path: []const u8, disk_name: []const u8) ![]u8 {
+    const normalized = try normalizeDiskName(allocator, disk_name);
+    defer allocator.free(normalized);
+    return std.fmt.allocPrint(allocator, "{s}.{s}.module.prg", .{ out_path, normalized });
+}
+
+fn freeMountedDiskFiles(allocator: std.mem.Allocator, files: []const MountedDiskFile) void {
+    freeMountedDiskFileContents(allocator, files);
+    allocator.free(files);
+}
+
+fn freeMountedDiskFileContents(allocator: std.mem.Allocator, files: []const MountedDiskFile) void {
+    for (files) |file| {
+        allocator.free(file.name);
+        allocator.free(file.bytes);
+    }
+}
+
+fn normalizeDiskName(allocator: std.mem.Allocator, name: []const u8) ![]u8 {
+    const out = try allocator.alloc(u8, name.len);
+    for (name, 0..) |ch, i| out[i] = normalizeDiskByte(ch);
+    return out;
+}
+
+fn normalizeDiskByte(ch: u8) u8 {
+    return switch (ch) {
+        'a'...'z' => ch - ('a' - 'A'),
+        else => ch,
+    };
+}
+
+fn findMountedDiskFile(files: []const MountedDiskFile, filename: []const u8) ?*const MountedDiskFile {
+    for (files) |*file| {
+        if (std.mem.eql(u8, file.name, filename)) return file;
+    }
+    return null;
 }
 
 fn expectedCompileError(allocator: std.mem.Allocator, io: std.Io, path: []const u8) ![]u8 {
@@ -377,12 +656,23 @@ const Labels = struct {
 const RunResult = struct {
     screen_text: []u8,
     kernal_output: []u8,
+    memory: []u8,
+    reu_values: []u8,
     border: u8,
 
     fn deinit(self: RunResult, allocator: std.mem.Allocator) void {
         allocator.free(self.screen_text);
         allocator.free(self.kernal_output);
+        allocator.free(self.memory);
+        allocator.free(self.reu_values);
     }
+};
+
+const RunOptions = struct {
+    keyboard: []const u8 = &.{},
+    start: StartMode = .main,
+    disk_files: []const MountedDiskFile = &.{},
+    reu_assertions: []const ReuAssert = &.{},
 };
 
 const TestState = struct {
@@ -393,6 +683,11 @@ const TestState = struct {
     keyboard_index: usize = 0,
     passed: bool = false,
     failed: bool = false,
+    disk_files: []const MountedDiskFile = &.{},
+    kernal_filename: std.ArrayList(u8) = .empty,
+    kernal_lfn: u8 = 0,
+    kernal_device: u8 = 0,
+    kernal_secondary: u8 = 0,
 
     fn init(allocator: std.mem.Allocator) TestState {
         return .{ .allocator = allocator, .hit_counts = .init(allocator) };
@@ -401,10 +696,11 @@ const TestState = struct {
     fn deinit(self: *TestState) void {
         self.hit_counts.deinit();
         self.kernal_output.deinit(self.allocator);
+        self.kernal_filename.deinit(self.allocator);
     }
 };
 
-fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels, keyboard: []const u8) !RunResult {
+fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels, options: RunOptions) !RunResult {
     const parsed = try prg.read(bytes);
     const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
     defer c.zag64_peddle_destroy(machine);
@@ -413,11 +709,16 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
     c.zag64_peddle_load(machine, parsed.load_address, parsed.payload.ptr, parsed.payload.len);
     c.zag64_peddle_reset(machine);
     c.zag64_peddle_set_sp(machine, 0xff);
-    c.zag64_peddle_set_pc(machine, labels.get("main") orelse 0x080d);
+    const start_pc = switch (options.start) {
+        .main => labels.get("main") orelse 0x080d,
+        .program_entry => 0x080d,
+    };
+    c.zag64_peddle_set_pc(machine, start_pc);
 
     var state = TestState.init(allocator);
     defer state.deinit();
-    state.keyboard = keyboard;
+    state.keyboard = options.keyboard;
+    state.disk_files = options.disk_files;
 
     const exit = labels.get("zag64_test_exit");
     var budget: usize = 1_000_000;
@@ -448,15 +749,17 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
                 continue;
             }
             if (target == KernalSetnam) {
+                try handleKernalSetnam(machine, &state, regs);
                 c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalSetlfs) {
+                handleKernalSetlfs(&state, regs);
                 c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalLoad) {
-                c.zag64_peddle_set_p(machine, @intCast(regs.p | 0x01));
+                try handleKernalLoad(machine, &state, regs);
                 c.zag64_peddle_set_pc(machine, pc + 3);
                 continue;
             }
@@ -475,8 +778,46 @@ fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels
     return .{
         .screen_text = try readScreenText(allocator, machine),
         .kernal_output = try state.kernal_output.toOwnedSlice(allocator),
+        .memory = try readMemory(allocator, machine),
+        .reu_values = try readReuValues(allocator, machine, options.reu_assertions),
         .border = c.zag64_peddle_read(machine, BorderColor),
     };
+}
+
+fn handleKernalSetnam(machine: *c.Zag64Peddle, state: *TestState, regs: c.Zag64PeddleRegs) !void {
+    state.kernal_filename.clearRetainingCapacity();
+    const len: usize = regs.a;
+    const ptr = @as(u16, regs.x) | (@as(u16, regs.y) << 8);
+    for (0..len) |offset| {
+        const ch = c.zag64_peddle_read(machine, ptr +% @as(u16, @intCast(offset)));
+        try state.kernal_filename.append(state.allocator, normalizeDiskByte(ch));
+    }
+}
+
+fn handleKernalSetlfs(state: *TestState, regs: c.Zag64PeddleRegs) void {
+    state.kernal_lfn = regs.a;
+    state.kernal_device = regs.x;
+    state.kernal_secondary = regs.y;
+}
+
+fn handleKernalLoad(machine: *c.Zag64Peddle, state: *const TestState, regs: c.Zag64PeddleRegs) !void {
+    const file = findMountedDiskFile(state.disk_files, state.kernal_filename.items) orelse {
+        c.zag64_peddle_set_p(machine, @intCast(regs.p | 0x01));
+        return;
+    };
+    _ = state.kernal_lfn;
+    _ = state.kernal_device;
+    _ = state.kernal_secondary;
+
+    const parsed = try prg.read(file.bytes);
+    const requested_addr = @as(u16, regs.x) | (@as(u16, regs.y) << 8);
+    const load_addr = if (regs.a == 0) parsed.load_address else requested_addr;
+    if (@as(usize, load_addr) + parsed.payload.len > 65536) return error.PrgTooLarge;
+    c.zag64_peddle_load(machine, load_addr, parsed.payload.ptr, parsed.payload.len);
+    const end_addr = @as(u32, load_addr) + @as(u32, @intCast(parsed.payload.len));
+    c.zag64_peddle_set_x(machine, @intCast(end_addr & 0x00ff));
+    c.zag64_peddle_set_y(machine, @intCast((end_addr >> 8) & 0x00ff));
+    c.zag64_peddle_set_p(machine, @intCast(regs.p & 0xfe));
 }
 
 fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const u8, regs: c.Zag64PeddleRegs) !void {
@@ -598,6 +939,18 @@ fn read16(machine: *c.Zag64Peddle, addr: u16) u16 {
     return @as(u16, c.zag64_peddle_read(machine, addr)) | (@as(u16, c.zag64_peddle_read(machine, addr +% 1)) << 8);
 }
 
+fn readMemory(allocator: std.mem.Allocator, machine: *c.Zag64Peddle) ![]u8 {
+    const out = try allocator.alloc(u8, 65536);
+    for (out, 0..) |*byte, addr| byte.* = c.zag64_peddle_read(machine, @intCast(addr));
+    return out;
+}
+
+fn readReuValues(allocator: std.mem.Allocator, machine: *c.Zag64Peddle, assertions: []const ReuAssert) ![]u8 {
+    const out = try allocator.alloc(u8, assertions.len);
+    for (assertions, out) |assertion, *value| value.* = c.zag64_peddle_read_reu(machine, assertion.addr);
+    return out;
+}
+
 fn readScreenText(allocator: std.mem.Allocator, machine: *c.Zag64Peddle) ![]u8 {
     var out = try allocator.alloc(u8, (40 + 1) * 25);
     var index: usize = 0;
@@ -618,4 +971,140 @@ fn screenDecode(code: u8) u8 {
         32...95 => code,
         else => '.',
     };
+}
+
+test "virtual disk names normalize and resolve multiple mounted files" {
+    const allocator = std.testing.allocator;
+    var files = try allocator.alloc(MountedDiskFile, 2);
+    files[0] = .{ .name = try normalizeDiskName(allocator, "enemyrt"), .bytes = try allocator.dupe(u8, &.{ 0x00, 0x90, 0x4c }) };
+    files[1] = .{ .name = try normalizeDiskName(allocator, "mathmod"), .bytes = try allocator.dupe(u8, &.{ 0x00, 0x91, 0x60 }) };
+    defer freeMountedDiskFiles(allocator, files);
+
+    const first_name = try normalizeDiskName(allocator, "ENEMYRT");
+    defer allocator.free(first_name);
+    const second_name = try normalizeDiskName(allocator, "MATHMOD");
+    defer allocator.free(second_name);
+
+    try std.testing.expectEqual(@as(u8, 0x4c), findMountedDiskFile(files, first_name).?.bytes[2]);
+    try std.testing.expectEqual(@as(u8, 0x60), findMountedDiskFile(files, second_name).?.bytes[2]);
+    try std.testing.expect(findMountedDiskFile(files, "MISSING") == null);
+}
+
+test "virtual disk name normalization preserves supported punctuation" {
+    const normalized = try normalizeDiskName(std.testing.allocator, "enemy-rt_1");
+    defer std.testing.allocator.free(normalized);
+    try std.testing.expectEqualStrings("ENEMY-RT_1", normalized);
+}
+
+test "virtual disk output suffix resolves beside compiled PRG path" {
+    var stderr_buffer: [128]u8 = undefined;
+    var stderr = std.Io.File.stderr().writer(std.Options.debug_io, &stderr_buffer);
+    const path = try diskFilePath(
+        std.testing.allocator,
+        std.Options.debug_io,
+        "build/emu/demo.prg",
+        "enemyrt",
+        .{ .output_suffix = ".z64mod.disk.prg" },
+        &stderr.interface,
+    );
+    defer std.testing.allocator.free(path);
+    try std.testing.expectEqualStrings("build/emu/demo.prg.z64mod.disk.prg", path);
+}
+
+test "module fixture metadata parses mounted module source" {
+    const allocator = std.testing.allocator;
+    const spec = try parseModuleDiskFile(allocator, "filename=enemyrt source=tests/fixtures/emu/modules/enemy_runtime.zag64");
+    defer allocator.free(spec.name);
+    defer switch (spec.source) {
+        .module_source => |source| allocator.free(source),
+        else => {},
+    };
+
+    try std.testing.expectEqualStrings("enemyrt", spec.name);
+    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/enemy_runtime.zag64", spec.source.module_source);
+}
+
+test "module output path is stable per disk filename" {
+    const path = try moduleOutputPathFor(std.testing.allocator, "build/emu/host.prg", "enemyrt");
+    defer std.testing.allocator.free(path);
+    try std.testing.expectEqualStrings("build/emu/host.prg.ENEMYRT.module.prg", path);
+}
+
+test "KERNAL LOAD missing virtual file sets carry" {
+    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zag64_peddle_destroy(machine);
+    c.zag64_peddle_clear_memory(machine);
+    c.zag64_peddle_set_p(machine, 0x20);
+
+    var state = TestState.init(std.testing.allocator);
+    defer state.deinit();
+    try state.kernal_filename.appendSlice(std.testing.allocator, "MISSING");
+
+    try handleKernalLoad(machine, &state, .{
+        .pc = 0,
+        .pc0 = 0,
+        .sp = 0,
+        .a = 0,
+        .x = 0,
+        .y = 0,
+        .p = 0x20,
+        .cycles = 0,
+        .instructions = 0,
+    });
+    try std.testing.expectEqual(@as(u8, 0x21), c.zag64_peddle_regs(machine).p);
+}
+
+test "KERNAL LOAD virtual file honors PRG and requested addresses" {
+    const allocator = std.testing.allocator;
+    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zag64_peddle_destroy(machine);
+    c.zag64_peddle_clear_memory(machine);
+
+    var files = try allocator.alloc(MountedDiskFile, 1);
+    files[0] = .{
+        .name = try normalizeDiskName(allocator, "enemyrt"),
+        .bytes = try allocator.dupe(u8, &.{ 0x00, 0x90, 0x4c, 0xaa, 0x60 }),
+    };
+    defer freeMountedDiskFiles(allocator, files);
+
+    var state = TestState.init(allocator);
+    defer state.deinit();
+    state.disk_files = files;
+    try state.kernal_filename.appendSlice(allocator, "ENEMYRT");
+
+    try handleKernalLoad(machine, &state, .{
+        .pc = 0,
+        .pc0 = 0,
+        .sp = 0,
+        .a = 0,
+        .x = 0x00,
+        .y = 0x91,
+        .p = 0x21,
+        .cycles = 0,
+        .instructions = 0,
+    });
+    var regs = c.zag64_peddle_regs(machine);
+    try std.testing.expectEqual(@as(u8, 0x4c), c.zag64_peddle_read(machine, 0x9000));
+    try std.testing.expectEqual(@as(u8, 0x03), regs.x);
+    try std.testing.expectEqual(@as(u8, 0x90), regs.y);
+    try std.testing.expectEqual(@as(u8, 0x20), regs.p);
+
+    c.zag64_peddle_write(machine, 0x9000, 0);
+    try handleKernalLoad(machine, &state, .{
+        .pc = 0,
+        .pc0 = 0,
+        .sp = 0,
+        .a = 1,
+        .x = 0x00,
+        .y = 0x91,
+        .p = 0x21,
+        .cycles = 0,
+        .instructions = 0,
+    });
+    regs = c.zag64_peddle_regs(machine);
+    try std.testing.expectEqual(@as(u8, 0), c.zag64_peddle_read(machine, 0x9000));
+    try std.testing.expectEqual(@as(u8, 0x4c), c.zag64_peddle_read(machine, 0x9100));
+    try std.testing.expectEqual(@as(u8, 0x03), regs.x);
+    try std.testing.expectEqual(@as(u8, 0x91), regs.y);
+    try std.testing.expectEqual(@as(u8, 0x20), regs.p);
 }

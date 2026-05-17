@@ -1,0 +1,37 @@
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+    },
+    .abi = .{
+        .functions = .{
+            .tick = .{ .frame = .stack },
+            .isEven = .{ .frame = .stack },
+            .wide = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_runtime",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick, .is_even = isEven, .wide = wide },
+    .deps = .{},
+};
+
+fn tick(value: u8) u8 {
+    return value + 1;
+}
+
+fn isEven(value: u8) bool {
+    return value == 4;
+}
+
+fn wide(value: u16) u16 {
+    return value + 0x0101;
+}
+
+export fn main() void {}

@@ -56,6 +56,7 @@ SOURCES=(
   "examples/small/53_module_on_demand_policy.zag64"
   "examples/small/54_module_dependency_metadata.zag64"
   "examples/small/55_module_registry_plan.zag64"
+  "examples/small/56_module_disk_reload_matrix.zag64"
 )
 
 check_contains() {
@@ -340,5 +341,13 @@ check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"capacity
 check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 0, "id": "enemy_registry", "role": "current"'
 check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0'
 check_contains "$OUT_DIR/55_module_registry_plan.cli.prg.z64mod.json" '"ordinal": 2, "id": "pathing", "role": "dependency", "dependency_ordinal": 1'
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "jsr zag64_module_load_from_disk_current"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "jsr zag64_module_unload_current"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "jsr zag64_module_is_loaded_current"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "zag64_module_disk_filename:"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" 'jsr $ffd5'
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=data"
+check_contains "$OUT_DIR/56_module_disk_reload_matrix.asm" "; zag64_section_begin owner=runtime kind=rodata"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"
