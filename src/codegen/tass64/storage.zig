@@ -244,6 +244,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_module_disk_load_runtime) try emitModuleDiskFilename(self);
+    if (self.uses_module_dependency_load_runtime) try emitModuleDependencyDiskFilenames(self);
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
     if (self.uses_reu_view_runtime) {
@@ -408,6 +409,24 @@ fn emitModuleDiskFilename(self: anytype) !void {
     try self.out.writer.writeAll("zag64_module_disk_filename:\n");
     for (filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
     try self.out.writer.writeAll("zag64_module_disk_filename_end:\n");
+    try sections.emitEnd(&self.out.writer, .runtime, .rodata);
+}
+
+fn emitModuleDependencyDiskFilenames(self: anytype) !void {
+    const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+    const modules = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const manifest = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+    try sections.emitBegin(&self.out.writer, .runtime, .rodata, .static, .near);
+    var it = self.module_dependency_load_rows.iterator();
+    while (it.next()) |entry| {
+        const row = entry.key_ptr.*;
+        if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
+        const dep_id = module.deps[row - 1];
+        const dep_manifest = findModuleRegistryManifestDependency(manifest, dep_id) orelse return error.InvalidZag64ModuleDiskManifest;
+        try self.out.writer.print("zag64_module_dependency_row{d}_filename:\n", .{row});
+        for (dep_manifest.filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
+        try self.out.writer.print("zag64_module_dependency_row{d}_filename_end:\n", .{row});
+    }
     try sections.emitEnd(&self.out.writer, .runtime, .rodata);
 }
 
@@ -787,7 +806,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load, .module_disk_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},

@@ -323,7 +323,7 @@ fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.S
         },
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
         .call => |call| try validateZag64ModuleCall(program, call, visited),
-        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -643,7 +643,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .reu_view => |view| try validateStaticToStackBridgeExpr(program, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try validateStaticToStackBridgeExpr(program, range.start.*),
-        .module_load, .module_disk_load, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try validateStaticToStackBridgeExpr(program, arg),
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
@@ -771,7 +771,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }
@@ -1726,6 +1726,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr zag64_module_unload_current", "jsr zag64_module_is_loaded_current", "jsr $ffd5", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
         .{ .path = "examples/small/57_module_disk_manifest.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/58_module_registry_rows.zag64", .expected = &.{ "zag64_module_registry_capacity = 3", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "lda zag64_module_registry_row1_loaded", "lda zag64_module_registry_row2_loaded", "sta $d020" } },
+        .{ .path = "examples/small/59_module_dependency_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_dependency_row1", "jsr zag64_module_load_dependency_row2", "zag64_module_dependency_row1_filename", "zag64_module_dependency_row2_filename", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "jsr zag64_reu_copy_c64_to_reu", "sta zag64_module_registry_row1_loaded", "sta zag64_module_registry_row2_loaded", "sta $d020" } },
     };
 
     for (cases) |case| {

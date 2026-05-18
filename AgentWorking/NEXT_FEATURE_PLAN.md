@@ -1,63 +1,53 @@
-# Next Feature Plan: Manifest-Driven Dependency Disk Loading
+# Next Feature Plan: Dependency Relocation And Window Activation Design
 
 ## Recommendation
 
-The target-side registry-row slice makes the multi-module shape visible in C64 memory: row `0` remains the current module, dependency rows are initialized as unloaded, `isLoaded("dep_id")` can read those rows, and each row has deterministic manifest filename and REU cache slot metadata. The next DLL-roadmap slice should let the loader populate dependency rows from the disk manifest, but still stop short of dependency dynamic calls.
+The manifest-driven dependency loader makes dependency payloads cache-resident in REU and observable through dependency registry rows. The next DLL-roadmap slice should design the first explicit activation path that copies one loaded dependency from its REU cache slot into the shared C64 load window and applies relocation records, while still stopping short of dynamic dependency calls.
 
-Start with explicit loading into dependency REU cache slots, not callable dependency exports. The useful next proof is that Zag64 can use `.modules.disk_manifest` to load a named dependency payload from disk into that dependency row's planned REU cache slot, set that row's loaded/refcount bytes, and leave the shared C64 load window reserved for the current executable module until a later call/resolve design decides how dependency code enters RAM.
+Keep the next step narrow: prove the row-to-window activation mechanics and metadata checks before export resolution. A dependency can be loaded in REU, selected for activation, copied into the same configured load window used by the current module, relocated with the already proven `abs16`/`lo8`/`hi8` math, and marked as the active window owner. Calls should still be rejected until a later slice defines dependency export lookup, ordinals, and refcount ownership.
 
 ## Proposed Surface
 
-Keep source metadata unchanged:
+Add an explicit API such as:
 
 ```zig
-pub const zag64_options = .{
-    .modules = .{
-        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
-        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
-        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
-        .registry = .{ .capacity = 3 },
-        .disk_manifest = .{
-            .current = "enemyrt",
-            .deps = .{
-                .math_core = "mathcore",
-                .pathing = "pathing",
-            },
-        },
-    },
-};
+const z64 = @import("z64");
+
+if (z64.module.activateDependency("math_core")) {
+    // dependency payload is now relocated into the shared load window,
+    // but dependency exports are still not dynamically callable yet.
+}
 ```
 
-Add a narrow loader API such as `z64.module.loadDependency("math_core") bool` or a similarly explicit name. It should:
+It should:
 
-- require a declared dependency id and manifest filename;
-- require `.disk_staging`, `.registry`, and `.disk_manifest`;
-- KERNAL-load the dependency payload into staging;
-- copy staging bytes into that dependency row's planned REU cache slot;
-- set only that dependency row's loaded/refcount bytes;
-- not copy dependency code into the shared C64 load window;
-- not apply or execute dependency relocations yet unless a non-executing dependency relocation check is added first.
+- require a declared dependency id;
+- require the dependency row to be loaded through `loadDependency`;
+- copy only that row's REU cache slot into `.modules.load_window`;
+- apply relocation records using the same target calculation as the simulator/current loader;
+- record which registry row currently owns the shared load window;
+- leave dependency dynamic calls unsupported.
 
 ## Tests To Add
 
-- Parser/backend tests for the new explicit dependency-load API and dependency-row lowering.
-- Host EMU fixtures with multiple virtual module files proving dependency disk load success, missing file failure, staging bytes, dependency REU cache bytes, and row loaded/refcount state.
-- Compile-fail fixtures for unknown/nonliteral dependency ids, missing manifest/staging/registry metadata, current module passed to dependency loader, and attempts to dynamically call dependency exports.
-- Sidecar checks proving manifest filename order still matches row order.
-- E2E/VICE demo with visible proof and mounted D64 containing current plus dependency payload files.
+- Parser/backend tests for the explicit activation API and active-window-owner state.
+- Host EMU fixtures proving activation succeeds after `loadDependency`, fails before load, patches `abs16`/`lo8`/`hi8` bytes, and does not mutate row `0`.
+- Compile-fail fixtures for unknown/nonliteral ids, missing registry/manifest/staging metadata, stack-function use, and attempts to call dependency exports.
+- E2E/VICE demo with mounted dependency payload files, dependency load, dependency activation, visible proof text, border `5`, and load-window byte assertions.
+- Section-marker checks for runtime-owned activation helper code/data.
 - Full major-gate VICE regression through the established 16 MB REU harness.
 
 ## Boundaries
 
-- No dependency dynamic calls.
-- No dependency export resolution.
-- No dependency RAM-window execution.
-- No dependency relocation patching into C64 RAM unless a separate non-executing check lands first.
-- No external sidecar consumption.
+- No dependency dynamic calls yet.
+- No dependency export resolution yet.
+- No dependency refcount ownership beyond reserved bytes.
+- No dependency unload/eviction policy.
+- No external sidecar consumption beyond the compiler-known manifest/runtime payloads.
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
 - No persistent mutable module state.
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: dependency payloads may become cache-resident before they are callable.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: activation into the shared C64 load window is still separate from dependency export callability.

@@ -3798,7 +3798,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "loadDependency") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -3908,10 +3908,12 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        const kind: enum { load, load_from_disk, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
+        const kind: enum { load, load_from_disk, load_dependency, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
             .load
         else if (std.mem.eql(u8, member, "loadFromDisk"))
             .load_from_disk
+        else if (std.mem.eql(u8, member, "loadDependency"))
+            .load_dependency
         else if (std.mem.eql(u8, member, "isLoaded"))
             .is_loaded
         else if (std.mem.eql(u8, member, "call"))
@@ -3941,6 +3943,7 @@ const Parser = struct {
         return switch (kind) {
             .load => .{ .module_load = .{ .id = id } },
             .load_from_disk => unreachable,
+            .load_dependency => .{ .module_load_dependency = .{ .id = id } },
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
             .call => unreachable,
         };

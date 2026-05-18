@@ -68,6 +68,7 @@ Current small-demo coverage:
 - `examples/small/56_module_disk_reload_matrix.zag64`: host and VICE mounted-disk proof for KERNAL-backed load, dynamic call, unload, disk reload, and second dynamic call, with C64 load-window and REU-cache byte assertions.
 - `examples/small/57_module_disk_manifest.zag64`: dependency disk-manifest metadata proof with current/dependency filenames, registry capacity, ordinary visible runtime output, and sidecar assertions for matching JSON/binary/packaging manifest records.
 - `examples/small/58_module_registry_rows.zag64`: target-side registry-row proof with current/dependency `isLoaded` observations, runtime-owned row bytes, planned REU cache slot constants, ordinary visible runtime output, and sidecar assertions for matching registry/manifest order.
+- `examples/small/59_module_dependency_disk_load.zag64`: manifest-driven dependency disk-load proof with two separately packaged dependency payloads, dependency-row REU cache residency, dependency `isLoaded` observations, ordinary visible runtime output, and VICE REU-cache byte assertions.
 
 Current sample-app coverage:
 
@@ -169,7 +170,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 57 small-demo VICE plan invocations plus 1 sample-app plan, for 58 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 58 small-demo VICE plan invocations plus 1 sample-app plan, for 59 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -214,4 +215,5 @@ Optional VICE integration:
 - The module registry-plan smoke asserts `MODULE REGISTRY PLAN`, `REGISTRY PLAN OK`, and border color `5`; small-demo and section-marker verification additionally assert the JSON registry object and binary registry flag/record preserve current row, dependency rows, and edges in source order.
 - The module disk-manifest smoke asserts `MODULE DISK MANIFEST`, `MANIFEST OK`, and border color `5`; small-demo and section-marker verification additionally assert the JSON module sidecar, binary `.z64mod` flag/record, and packaging `.z64mod.diskmanifest.json` preserve current/dependency rows and CBM-normalized filenames in dependency ordinal order.
 - The module registry-rows smoke asserts `MODULE REGISTRY ROWS`, `ROWS OK`, and border color `5`; host EMU and section-marker verification additionally assert row `0` compatibility labels, dependency row loaded bytes, per-row REU cache slot constants, and dependency `isLoaded` lowering.
+- The module dependency disk-load smoke asserts `MODULE DEP LOAD`, `DEP LOAD OK`, and border color `5`; host EMU mounts separately compiled `mathcore` and `pathing` payloads, then asserts staging bytes, dependency REU cache bytes, row loaded/refcount labels, and dependency `isLoaded` state, while VICE mounts the generated D64 and samples each dependency cache slot.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

@@ -2443,3 +2443,62 @@ test "on-demand module load policy emits disk load at dynamic call site" {
     });
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_preload_start:") == null);
 }
+
+test "dependency disk loader emits manifest filename row cache and registry writes" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore", .pathing = "pathing" },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_deps",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.loadDependency("pathing");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "main:",
+        "jsr zag64_module_load_dependency_row2",
+        "zag64_module_registry_row2_reu_cache = $031000",
+    });
+    const required = [_][]const u8{
+        "zag64_module_dependency_row2_filename:",
+        ".byte $50",
+        ".byte $41",
+        "zag64_module_load_dependency_row2:",
+        "lda zag64_module_registry_row2_loaded",
+        "jsr $ffbd",
+        "jsr $ffba",
+        "jsr $ffd5",
+        "bcc zag64_module_load_dependency_row2_loaded",
+        "sta zag64_reu_len",
+        "sta zag64_reu_len+1",
+        "jsr zag64_reu_copy_c64_to_reu",
+        "sta zag64_module_registry_row2_loaded",
+        "sta zag64_module_registry_row2_refcount",
+    };
+    for (required) |needle| try std.testing.expect(std.mem.indexOf(u8, asm_text, needle) != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_from_disk_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+}

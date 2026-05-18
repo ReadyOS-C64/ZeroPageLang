@@ -1,0 +1,27 @@
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x050000, .size = 0x010000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+    },
+    .abi = .{
+        .functions = .{
+            .step = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "pathing",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .step = step },
+    .deps = .{},
+};
+
+fn step(value: u8) u8 {
+    return value + 3;
+}
+
+export fn main() void {}

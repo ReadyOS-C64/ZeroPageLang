@@ -510,3 +510,7 @@ Dependency filenames and package order should be validated and inspectable befor
 ## 2026-05-17 - Dependency Rows Can Be Observable Before They Are Loadable
 
 Target-side registry rows are useful before dependency loading exists. Row `0` remains the current module and keeps the legacy `zag64_module_registry_loaded/refcount` labels; dependency rows follow dependency ordinals, start unloaded, and can be read by `z64.module.isLoaded("dep_id")`. Each row records planned REU cache slot math from the manifest and load-window size, but only current-module load/unload/call mutate row `0`. Keep this separation: dependency rows are observability and ABI shape, not permission to load, call, refcount, or consume external sidecars yet.
+
+## Dependency Cache Residency Is Not Callability
+
+Manifest-driven dependency loading should stop at the REU cache boundary first. `z64.module.loadDependency("dep_id")` can prove filename lookup, KERNAL staging, loaded-length calculation, staging-to-REU copy, and dependency row loaded/refcount state without implying the dependency is relocated, resident in the C64 load window, export-resolved, or dynamically callable. Keep host and VICE tests checking both sides of that boundary: REU bytes and row flags may change, but row `0` and the shared load window remain current-module territory until a dedicated activation design lands.

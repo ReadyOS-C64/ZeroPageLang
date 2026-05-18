@@ -59,6 +59,7 @@ SOURCES=(
   "examples/small/56_module_disk_reload_matrix.zag64"
   "examples/small/57_module_disk_manifest.zag64"
   "examples/small/58_module_registry_rows.zag64"
+  "examples/small/59_module_dependency_disk_load.zag64"
 )
 
 check_contains() {
@@ -370,5 +371,14 @@ check_contains "$OUT_DIR/58_module_registry_rows.asm" "lda zag64_module_registry
 check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.json" '"module_id": "enemy_rows"'
 check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.json" '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0'
 check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.diskmanifest.json" '"module_id": "enemy_rows"'
+
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "jsr zag64_module_load_dependency_row1"
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "jsr zag64_module_load_dependency_row2"
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "zag64_module_dependency_row1_filename:"
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "zag64_module_dependency_row2_filename:"
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" 'zag64_module_registry_row1_reu_cache = $030800'
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" 'zag64_module_registry_row2_reu_cache = $031000'
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "sta zag64_module_registry_row1_loaded"
+check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "sta zag64_module_registry_row2_loaded"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"
