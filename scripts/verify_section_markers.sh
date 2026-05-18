@@ -60,6 +60,7 @@ SOURCES=(
   "examples/small/57_module_disk_manifest.zag64"
   "examples/small/58_module_registry_rows.zag64"
   "examples/small/59_module_dependency_disk_load.zag64"
+  "examples/small/60_module_dependency_call.zag64"
 )
 
 check_contains() {
@@ -81,8 +82,23 @@ for src in "${SOURCES[@]}"; do
   map="$cli_prg.z64map.json"
   stripped_prg="$OUT_DIR/$name.no-section-comments.prg"
 
-  ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
-  ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
+  if [[ "$name" == "60_module_dependency_call" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o "$OUT_DIR/60_mathcore.prg" >/dev/null
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/pathing_dispatch.zag64 -o "$OUT_DIR/60_pathing.prg" >/dev/null
+    ./zig-out/bin/zag64c asm "$src" -o "$asm" \
+      --dependency-module math_core="$OUT_DIR/60_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/60_mathcore.prg.z64mod.relocsim.json" \
+      --dependency-module pathing="$OUT_DIR/60_pathing.prg.z64mod.json" \
+      --dependency-relocsim pathing="$OUT_DIR/60_pathing.prg.z64mod.relocsim.json" >/dev/null
+    ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" \
+      --dependency-module math_core="$OUT_DIR/60_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/60_mathcore.prg.z64mod.relocsim.json" \
+      --dependency-module pathing="$OUT_DIR/60_pathing.prg.z64mod.json" \
+      --dependency-relocsim pathing="$OUT_DIR/60_pathing.prg.z64mod.relocsim.json" >/dev/null
+  else
+    ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
+    ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
+  fi
   check_contains "$asm" "; zag64_section_begin owner=function:main kind=code lifetime=static address=near"
   check_contains "$map" '"format": "zag64-map"'
   check_contains "$map" '"owner": "function:main"'
@@ -380,5 +396,13 @@ check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" 'zag64_module_regis
 check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" 'zag64_module_registry_row2_reu_cache = $031000'
 check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "sta zag64_module_registry_row1_loaded"
 check_contains "$OUT_DIR/59_module_dependency_disk_load.asm" "sta zag64_module_registry_row2_loaded"
+
+check_contains "$OUT_DIR/60_module_dependency_call.asm" "zag64_module_registry_active_row:"
+check_contains "$OUT_DIR/60_module_dependency_call.asm" "jsr zag64_module_load_dependency_row1"
+check_contains "$OUT_DIR/60_module_dependency_call.asm" "jsr zag64_module_activate_dependency_row1"
+check_contains "$OUT_DIR/60_module_dependency_call.asm" "jsr zag64_module_activate_dependency_row2"
+check_contains "$OUT_DIR/60_module_dependency_call.asm" "jsr zag64_module_registry_jump_table+6"
+check_contains "$OUT_DIR/60_module_dependency_call.asm" 'sta $c091'
+check_contains "$OUT_DIR/60_module_dependency_call.cli.prg.z64map.json" '"owner": "runtime"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

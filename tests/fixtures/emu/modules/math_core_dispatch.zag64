@@ -1,0 +1,55 @@
+const reloc_table = [_]u8{ 3, 5, 8, 13 };
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x040000, .size = 0x010000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+    },
+    .abi = .{
+        .functions = .{
+            .add = .{ .frame = .stack },
+            .isFive = .{ .frame = .stack },
+            .wide = .{ .frame = .stack },
+            .tablePtr = .{ .frame = .stack },
+            .bump = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "math_core",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{
+        .add = add,
+        .is_five = isFive,
+        .wide = wide,
+        .table_ptr = tablePtr,
+    },
+    .deps = .{},
+};
+
+fn bump(value: u8) u8 {
+    return value + 2;
+}
+
+fn add(value: u8) u8 {
+    return bump(value);
+}
+
+fn isFive(value: u8) bool {
+    return value == 5;
+}
+
+fn wide(value: u16) u16 {
+    return value + 0x0101;
+}
+
+fn tablePtr() usize {
+    return @intFromPtr(&reloc_table[1]);
+}
+
+export fn main() void {}
+

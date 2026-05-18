@@ -87,6 +87,7 @@ DEMOS=(
   "examples/small/57_module_disk_manifest.zag64"
   "examples/small/58_module_registry_rows.zag64"
   "examples/small/59_module_dependency_disk_load.zag64"
+  "examples/small/60_module_dependency_call.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -99,7 +100,17 @@ rm -f build/small/*.z64mod build/small/*.z64mod.json build/small/*.z64mod.relocs
 for demo in "${DEMOS[@]}"; do
   name="$(basename "$demo" .zag64)"
   prg="build/small/$name.prg"
-  ./zig-out/bin/zag64c compile "$demo" -o "$prg"
+  if [[ "$name" == "60_module_dependency_call" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o build/small/60_mathcore.prg
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/pathing_dispatch.zag64 -o build/small/60_pathing.prg
+    ./zig-out/bin/zag64c compile "$demo" -o "$prg" \
+      --dependency-module math_core=build/small/60_mathcore.prg.z64mod.json \
+      --dependency-relocsim math_core=build/small/60_mathcore.prg.z64mod.relocsim.json \
+      --dependency-module pathing=build/small/60_pathing.prg.z64mod.json \
+      --dependency-relocsim pathing=build/small/60_pathing.prg.z64mod.relocsim.json
+  else
+    ./zig-out/bin/zag64c compile "$demo" -o "$prg"
+  fi
 done
 
 metadata_json="build/small/40_module_metadata.prg.z64mod.json"
@@ -427,6 +438,10 @@ module_dependency_load_asm="build/small/59_module_dependency_disk_load.prg.asm"
 module_dependency_load_math_payload="build/small/59_mathcore.prg.z64mod.disk.prg"
 module_dependency_load_pathing_payload="build/small/59_pathing.prg.z64mod.disk.prg"
 module_dependency_load_d64="build/small/59_module_dependency_disk_load.prg.disk.d64"
+module_dependency_call_asm="build/small/60_module_dependency_call.prg.asm"
+module_dependency_call_math_payload="build/small/60_mathcore.prg.z64mod.disk.prg"
+module_dependency_call_pathing_payload="build/small/60_pathing.prg.z64mod.disk.prg"
+module_dependency_call_d64="build/small/60_module_dependency_call.prg.disk.d64"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -699,6 +714,18 @@ grep -Fq 'zag64_module_registry_row1_reu_cache = $030800' "$module_dependency_lo
 grep -Fq 'zag64_module_registry_row2_reu_cache = $031000' "$module_dependency_load_asm" || { echo "module dependency load asm missing second cache slot" >&2; exit 1; }
 ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_runtime.zag64 -o build/small/59_mathcore.prg
 ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/pathing_runtime.zag64 -o build/small/59_pathing.prg
+if [[ ! -f "$module_dependency_call_asm" ]]; then
+  echo "missing module dependency call asm" >&2
+  exit 1
+fi
+grep -Fq "jsr zag64_module_load_dependency_row1" "$module_dependency_call_asm" || { echo "module dependency call asm missing dependency load" >&2; exit 1; }
+grep -Fq "jsr zag64_module_activate_dependency_row1" "$module_dependency_call_asm" || { echo "module dependency call asm missing first dependency activation" >&2; exit 1; }
+grep -Fq "jsr zag64_module_activate_dependency_row2" "$module_dependency_call_asm" || { echo "module dependency call asm missing second dependency activation" >&2; exit 1; }
+grep -Fq "jsr zag64_module_registry_jump_table+0" "$module_dependency_call_asm" || { echo "module dependency call asm missing ordinal 0 dispatch" >&2; exit 1; }
+grep -Fq "jsr zag64_module_registry_jump_table+3" "$module_dependency_call_asm" || { echo "module dependency call asm missing ordinal 1 dispatch" >&2; exit 1; }
+grep -Fq "jsr zag64_module_registry_jump_table+6" "$module_dependency_call_asm" || { echo "module dependency call asm missing ordinal 2 dispatch" >&2; exit 1; }
+grep -Fq "zag64_module_registry_active_row:" "$module_dependency_call_asm" || { echo "module dependency call asm missing active-row registry byte" >&2; exit 1; }
+grep -Fq 'sta $c091' "$module_dependency_call_asm" || { echo "module dependency call asm missing relocation patch store" >&2; exit 1; }
 if [[ ! -f "$module_dependency_load_math_payload" || ! -f "$module_dependency_load_pathing_payload" ]]; then
   echo "missing compiled dependency module disk payloads" >&2
   exit 1
@@ -739,7 +766,7 @@ read($fh, my $hdr, 2) == 2 or die "short disk reload payload\n";
 my $addr = unpack('v', $hdr);
 die "disk reload payload load address mismatch\n" if $addr != 0x9000;
 PERL
-for dep_payload in "$module_dependency_load_math_payload" "$module_dependency_load_pathing_payload"; do
+for dep_payload in "$module_dependency_load_math_payload" "$module_dependency_load_pathing_payload" "$module_dependency_call_math_payload" "$module_dependency_call_pathing_payload"; do
   perl - "$dep_payload" <<'PERL'
 use strict;
 use warnings;
@@ -794,6 +821,13 @@ if [[ "$module_dependency_load_dir" != *'"mathcore"'* || "$module_dependency_loa
   echo "module dependency load D64 missing dependency entries" >&2
   exit 1
 fi
+rm -f "$module_dependency_call_d64"
+"$C1541" -format "zag64,60" d64 "$module_dependency_call_d64" -write "$module_dependency_call_math_payload" mathcore -write "$module_dependency_call_pathing_payload" pathing >/dev/null
+module_dependency_call_dir="$("$C1541" "$module_dependency_call_d64" -list)"
+if [[ "$module_dependency_call_dir" != *'"mathcore"'* || "$module_dependency_call_dir" != *'"pathing"'* ]]; then
+  echo "module dependency call D64 missing dependency entries" >&2
+  exit 1
+fi
 
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
@@ -801,7 +835,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

@@ -481,7 +481,7 @@ The first `z64.module.loadFromDisk("id", "filename")` path uses an explicit C64 
 
 Host emulation should not lag behind VICE once a loader path is meant to work. The Peddle runner now models enough KERNAL disk state for modules: `SETNAM`, `SETLFS`, successful `LOAD` from a virtual mounted file table, carry-set failure for missing files, C64 staging bytes, REU-cache bytes, and registry/load-window assertions. Keep both paths: host EMU should prove deterministic success and failure quickly, while VICE remains the proof that the same generated payload works through the real mounted-D64 harness.
 
-Separate module-payload host tests are useful before the runtime can consume external sidecars, but they are transitional. The current loader still gets export ordinals, relocation records, and ABI shape from the host compilation, so `zag64-emu-module` fixtures must mount separately compiled payload sources that stay layout-compatible with the host-declared `zag64_module`. This is still valuable: it proves the host app really loads disk bytes from another compiled source instead of its own embedded sidecar.
+Separate module-payload host tests are useful before the runtime can load arbitrary external packages, but they are transitional. The target still never consumes sidecars; the compiler may consume them to prove export ordinals, relocation records, and ABI shape, so `zag64-emu-module` fixtures must mount separately compiled payload sources that match the sidecars supplied to the host build. This is still valuable: it proves the host app really loads disk bytes from another compiled source instead of its own embedded sidecar.
 
 ## KERNAL Disk Filenames Are C64 Bytes
 
@@ -509,8 +509,16 @@ Dependency filenames and package order should be validated and inspectable befor
 
 ## 2026-05-17 - Dependency Rows Can Be Observable Before They Are Loadable
 
-Target-side registry rows are useful before dependency loading exists. Row `0` remains the current module and keeps the legacy `zag64_module_registry_loaded/refcount` labels; dependency rows follow dependency ordinals, start unloaded, and can be read by `z64.module.isLoaded("dep_id")`. Each row records planned REU cache slot math from the manifest and load-window size, but only current-module load/unload/call mutate row `0`. Keep this separation: dependency rows are observability and ABI shape, not permission to load, call, refcount, or consume external sidecars yet.
+Target-side registry rows are useful before dependency loading exists. Row `0` remains the current module and keeps the legacy `zag64_module_registry_loaded/refcount` labels; dependency rows follow dependency ordinals, start unloaded, and can be read by `z64.module.isLoaded("dep_id")`. Each row records planned REU cache slot math from the manifest and load-window size, but only current-module load/unload/call mutate row `0`. Keep this separation: dependency rows are observability and ABI shape before later slices give them loading, activation, call, and refcount behavior one step at a time.
 
 ## Dependency Cache Residency Is Not Callability
 
 Manifest-driven dependency loading should stop at the REU cache boundary first. `z64.module.loadDependency("dep_id")` can prove filename lookup, KERNAL staging, loaded-length calculation, staging-to-REU copy, and dependency row loaded/refcount state without implying the dependency is relocated, resident in the C64 load window, export-resolved, or dynamically callable. Keep host and VICE tests checking both sides of that boundary: REU bytes and row flags may change, but row `0` and the shared load window remain current-module territory until a dedicated activation design lands.
+
+## Dependency Dispatch Is Compile-Time Known, Not Reflection
+
+The DLL path should stay small enough for 6502 realities: dependency export names, ordinals, scalar signatures, stack-frame offsets, payload length, and relocation patch bytes are compiler-side facts from sidecars. Runtime late dispatch should only check whether a registry row is loaded, activate that row from REU into the shared load window when needed, and `JSR` through `load_window + ordinal * 3`. Do not add target-side method-name lookup, signature parsing, JSON/binary metadata parsing, or reflective dispatch tables; the source-visible `z64.module.call("dep", "export", .{...})` is checked at compile time and remains nullable only because loading/activation can fail at runtime.
+
+## Typed Module Bindings Are The Ergonomic End State
+
+The current string-literal `z64.module.call("dep", "export", .{...})` shape is a useful bring-up surface because it makes late dispatch, sidecar validation, nullable failure, and loader cost obvious while the ABI is still moving. It should not be mistaken for the final user-facing style. The long-term goal is a typed binding such as `const EnemyAI = z64.module.import(.enemy_ai, .{ .score = fn (u8) u8 });` with calls like `EnemyAI.score(value)` lowering to the same compile-time-known row/ordinal/signature path. Module ids can become comptime identifiers/tags in source; target code still must not store or compare names. Add that ergonomic layer only after dependency unload/refcount and active-window ownership are settled, so the nice API does not freeze incomplete lifecycle semantics.

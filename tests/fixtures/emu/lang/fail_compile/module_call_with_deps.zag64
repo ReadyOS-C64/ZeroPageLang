@@ -23,6 +23,5 @@ fn tick(value: u8) u8 {
 }
 
 export fn main() void {
-    const maybe = z64.module.call("enemy_runtime", "tick", .{5});
-    _ = maybe;
+    _ = z64.module.load("enemy_runtime");
 }

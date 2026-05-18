@@ -353,6 +353,7 @@ fn emitModuleRegistryState(self: anytype) !void {
     }
 
     try self.out.writer.writeAll("; zag64_module_registry rows: loaded/refcount pairs\n");
+    try self.out.writer.writeAll("zag64_module_registry_active_row:\n    .byte $ff\n");
     try self.out.writer.writeAll("zag64_module_registry_rows:\n");
     for (0..capacity) |row| {
         const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);

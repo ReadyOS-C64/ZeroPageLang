@@ -1,53 +1,52 @@
-# Next Feature Plan: Dependency Relocation And Window Activation Design
+# Next Feature Plan: Dependency Unload And Refcount Ownership
 
 ## Recommendation
 
-The manifest-driven dependency loader makes dependency payloads cache-resident in REU and observable through dependency registry rows. The next DLL-roadmap slice should design the first explicit activation path that copies one loaded dependency from its REU cache slot into the shared C64 load window and applies relocation records, while still stopping short of dynamic dependency calls.
+Compile-time-known dependency calls now prove the intended DLL model: the compiler owns export ordinals and signatures, while runtime owns only loaded/active row state. The next useful slice should make dependency lifecycle ownership explicit before adding broader loader policies.
 
-Keep the next step narrow: prove the row-to-window activation mechanics and metadata checks before export resolution. A dependency can be loaded in REU, selected for activation, copied into the same configured load window used by the current module, relocated with the already proven `abs16`/`lo8`/`hi8` math, and marked as the active window owner. Calls should still be rejected until a later slice defines dependency export lookup, ordinals, and refcount ownership.
-
-## Proposed Surface
-
-Add an explicit API such as:
+The end-state source API should not stay permanently stringly. Keep `z64.module.call("dep", "export", .{...})` as the low-level bring-up and diagnostic form for now, but aim the module/DLL system toward typed module bindings once lifecycle semantics are stable:
 
 ```zig
-const z64 = @import("z64");
+const EnemyAI = z64.module.import(.enemy_ai, .{
+    .score = fn (u8) u8,
+});
 
-if (z64.module.activateDependency("math_core")) {
-    // dependency payload is now relocated into the shared load window,
-    // but dependency exports are still not dynamically callable yet.
+if (EnemyAI.load()) {
+    if (EnemyAI.score(value)) |score| {
+        c64.vic.border = score;
+    }
 }
 ```
 
-It should:
+That future binding must lower to the same row/ordinal/signature facts that sidecar-driven dependency calls use today. Runtime should still perform only loaded/active checks, optional activation, and `JSR load_window + ordinal * 3`; no method-name lookup, no runtime signature table, and no reflection.
 
-- require a declared dependency id;
-- require the dependency row to be loaded through `loadDependency`;
-- copy only that row's REU cache slot into `.modules.load_window`;
-- apply relocation records using the same target calculation as the simulator/current loader;
-- record which registry row currently owns the shared load window;
-- leave dependency dynamic calls unsupported.
+Add current registry semantics for dependency unload/refcount ownership while staying current-runtime-table-only:
+
+- `z64.module.unloadDependency("dep_id") void` clears a dependency row only when its reserved refcount permits it;
+- loaded dependency rows keep their REU cache bytes until overwritten, just like current-module unload leaves the window bytes stale;
+- clearing the active row happens only when the unloaded dependency row currently owns the shared load window;
+- dependency calls after unload return `null` until `loadDependency` runs again;
+- current-module row `0` behavior remains source-compatible.
 
 ## Tests To Add
 
-- Parser/backend tests for the explicit activation API and active-window-owner state.
-- Host EMU fixtures proving activation succeeds after `loadDependency`, fails before load, patches `abs16`/`lo8`/`hi8` bytes, and does not mutate row `0`.
-- Compile-fail fixtures for unknown/nonliteral ids, missing registry/manifest/staging metadata, stack-function use, and attempts to call dependency exports.
-- E2E/VICE demo with mounted dependency payload files, dependency load, dependency activation, visible proof text, border `5`, and load-window byte assertions.
-- Section-marker checks for runtime-owned activation helper code/data.
+- Backend tests for dependency unload helper emission, active-row clearing, and no payload/disk helper emission when only unload/isLoaded are used.
+- Host EMU fixtures proving loadDependency -> call -> unloadDependency -> null call -> reload -> call, plus stale load-window bytes remaining non-callable.
+- Compile-fail fixtures for unknown/nonliteral ids, current-module id passed to `unloadDependency`, missing registry/manifest/staging metadata, and stack-function use.
+- E2E/VICE demo with mounted dependency payload files, dependency call, dependency unload, reload, and visible proof text/border `5`.
+- Section-marker checks for runtime-owned dependency lifecycle helper code/data.
 - Full major-gate VICE regression through the established 16 MB REU harness.
 
 ## Boundaries
 
-- No dependency dynamic calls yet.
-- No dependency export resolution yet.
-- No dependency refcount ownership beyond reserved bytes.
-- No dependency unload/eviction policy.
-- No external sidecar consumption beyond the compiler-known manifest/runtime payloads.
+- No runtime reflection or method-name lookup.
+- No dependency dynamic calls beyond already sidecar-known ordinals.
+- No typed module binding syntax in this lifecycle slice; keep it as the next ergonomics layer after unload/refcount semantics are settled.
+- No multi-window/banking yet.
 - No UCI/Ultimate direct loading.
-- No banking or ROM-under-RAM execution.
-- No persistent mutable module state.
+- No dependency graph resolver or automatic transitive loading.
+- No persistent mutable module state snapshots.
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: activation into the shared C64 load window is still separate from dependency export callability.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the distinction crisp: dependency loaded state, active load-window ownership, and callability are related but not the same thing.

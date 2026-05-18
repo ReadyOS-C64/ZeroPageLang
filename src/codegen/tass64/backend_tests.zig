@@ -1,10 +1,12 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const parser = @import("../../parser.zig");
+const module_sidecars = @import("module_sidecars.zig");
 const pipeline = @import("pipeline.zig");
 const runtime = @import("runtime.zig");
 
 const emitProgram = pipeline.emitProgram;
+const emitProgramWithOptions = pipeline.emitProgramWithOptions;
 const screenCode = runtime.screenCode;
 
 fn expectContainsInOrder(haystack: []const u8, needles: []const []const u8) !void {
@@ -2498,7 +2500,95 @@ test "dependency disk loader emits manifest filename row cache and registry writ
         "sta zag64_module_registry_row2_loaded",
         "sta zag64_module_registry_row2_refcount",
     };
-    for (required) |needle| try std.testing.expect(std.mem.indexOf(u8, asm_text, needle) != null);
+    for (required) |needle| {
+        if (std.mem.indexOf(u8, asm_text, needle) == null) {
+            std.debug.print("missing dependency call assembly text: {s}\n", .{needle});
+            return error.TestExpectedEqual;
+        }
+    }
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_from_disk_current:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+}
+
+test "module dependency call uses compile-time sidecar ordinal and activation" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore" },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_dep_call",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    if (z64.module.call("math_core", "add", .{3})) |value| {
+        \\        _ = value;
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const params = [_]module_sidecars.DependencyParam{.{ .ty = .u8, .offset = 0 }};
+    const exports = [_]module_sidecars.DependencyExport{.{
+        .name = "add",
+        .ordinal = 2,
+        .target_original = 0x2400,
+        .return_type = .u8,
+        .params = &params,
+        .frame_size = 3,
+    }};
+    const relocs = [_]module_sidecars.RelocationPatch{.{
+        .payload_offset = 9,
+        .kind = .abs16,
+        .after = .{ 0x34, 0xc0 },
+        .size = 2,
+    }};
+    const deps = [_]module_sidecars.DependencyModule{.{
+        .id = "math_core",
+        .payload_start = 0x2400,
+        .jump_table_bytes = 9,
+        .load_window_addr = 0xc000,
+        .load_window_size = 0x0800,
+        .payload_length = 0x0100,
+        .exports = &exports,
+        .relocations = &relocs,
+    }};
+
+    const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "lda zag64_module_registry_row1_loaded",
+        "jsr zag64_module_activate_dependency_row1",
+        "jsr zag64_module_registry_jump_table+6",
+        "zag64_module_activate_dependency_row1:",
+    });
+    const required = [_][]const u8{
+        "zag64_module_registry_row1_reu_cache = $030800",
+        "sta $c007",
+        "sta $c009",
+        "lda #1",
+        "sta zag64_module_registry_active_row",
+    };
+    for (required) |needle| {
+        if (std.mem.indexOf(u8, asm_text, needle) == null) {
+            std.debug.print("missing dependency call assembly text: {s}\n", .{needle});
+            return error.TestExpectedEqual;
+        }
+    }
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_dependency_row1_filename:") == null);
 }

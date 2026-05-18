@@ -6,6 +6,7 @@ const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const frame_layout = @import("frame_layout.zig");
+const module_sidecars = @import("module_sidecars.zig");
 const runtime = @import("runtime.zig");
 const sections = @import("sections.zig");
 const storage = @import("storage.zig");
@@ -49,9 +50,14 @@ const switchSelectorLiteral = types.switchSelectorLiteral;
 const switchStmtElseIndex = types.switchStmtElseIndex;
 
 pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+    return emitProgramWithOptions(allocator, program, .{});
+}
+
+pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program, options: module_sidecars.EmitOptions) ![]u8 {
     var emitter = Emitter{
         .allocator = allocator,
         .program = program,
+        .options = options,
         .out = .init(allocator),
         .test_hook_labels = .init(allocator),
         .heap_alloc_names = .init(allocator),
@@ -60,6 +66,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
         .reu_heap_alloc_names = .init(allocator),
         .reu_heap_reset_names = .init(allocator),
         .module_dependency_load_rows = .init(allocator),
+        .module_dependency_activation_rows = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
@@ -72,6 +79,7 @@ pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     defer emitter.reu_heap_alloc_names.deinit();
     defer emitter.reu_heap_reset_names.deinit();
     defer emitter.module_dependency_load_rows.deinit();
+    defer emitter.module_dependency_activation_rows.deinit();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -133,6 +141,7 @@ const PointerStructArrayPath = struct {
 const Emitter = struct {
     allocator: std.mem.Allocator,
     program: ast.Program,
+    options: module_sidecars.EmitOptions,
     out: std.Io.Writer.Allocating,
     label_id: usize = 0,
     control_label_id: usize = 0,
@@ -164,6 +173,8 @@ const Emitter = struct {
     uses_module_load_runtime: bool = false,
     uses_module_disk_load_runtime: bool = false,
     uses_module_dependency_load_runtime: bool = false,
+    uses_module_dependency_activation_runtime: bool = false,
+    uses_module_current_activation_runtime: bool = false,
     uses_module_registry_runtime: bool = false,
     uses_module_unload_runtime: bool = false,
     uses_keyboard_wait: bool = false,
@@ -183,6 +194,7 @@ const Emitter = struct {
     reu_heap_alloc_names: std.StringHashMap(void),
     reu_heap_reset_names: std.StringHashMap(void),
     module_dependency_load_rows: std.AutoHashMap(usize, void),
+    module_dependency_activation_rows: std.AutoHashMap(usize, void),
 
     fn deinitTestHooks(self: *Emitter) void {
         for (self.test_hook_order.items) |label| self.allocator.free(label);
@@ -208,7 +220,7 @@ const Emitter = struct {
         self.uses_module_load_runtime = self.programUsesModuleLoader();
         self.uses_module_disk_load_runtime = self.programUsesModuleDiskLoader();
         self.uses_module_registry_runtime = self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.programUsesModuleRegistry();
-        if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.uses_module_dependency_load_runtime) {
+        if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.uses_module_dependency_load_runtime or self.uses_module_dependency_activation_runtime or self.uses_module_current_activation_runtime) {
             self.uses_reu_present = true;
             self.uses_reu_copy_c64_to_reu = true;
             self.uses_reu_copy_reu_to_c64 = true;
@@ -2247,6 +2259,7 @@ const Emitter = struct {
         self.uses_reu_present = true;
         self.uses_reu_copy_c64_to_reu = true;
         self.uses_reu_copy_reu_to_c64 = true;
+        self.uses_module_current_activation_runtime = true;
         try self.out.writer.writeAll("    jsr zag64_module_load_current\n");
     }
 
@@ -2257,6 +2270,7 @@ const Emitter = struct {
         self.uses_reu_present = true;
         self.uses_reu_copy_c64_to_reu = true;
         self.uses_reu_copy_reu_to_c64 = true;
+        self.uses_module_current_activation_runtime = true;
         try self.out.writer.writeAll("    jsr zag64_module_load_from_disk_current\n");
     }
 
@@ -2289,13 +2303,22 @@ const Emitter = struct {
 
     fn emitModuleCallToOptional(self: *Emitter, function_name: []const u8, call: ast.ModuleCall, dest_label: []const u8, optional: ast.OptionalType) !void {
         const target = try self.validateModuleCall(call);
-        if (!optionalChildTypesEqual(optional.child, target.optional.child)) return error.UnsupportedZag64ModuleExport;
+        if (!optionalChildTypesEqual(optional.child, moduleCallOptional(target).child)) return error.UnsupportedZag64ModuleExport;
 
+        switch (target) {
+            .current => |current| try self.emitCurrentModuleCallToOptional(function_name, call, dest_label, optional, current),
+            .dependency => |dependency| try self.emitDependencyModuleCallToOptional(function_name, call, dest_label, optional, dependency),
+        }
+    }
+
+    fn emitCurrentModuleCallToOptional(self: *Emitter, function_name: []const u8, call: ast.ModuleCall, dest_label: []const u8, optional: ast.OptionalType, target: CurrentModuleCallTarget) !void {
         var layout = try frame_layout.planFunction(self.allocator, self.program, target.function, .stack);
         defer layout.deinit(self.allocator);
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
 
         self.uses_module_registry_runtime = true;
+        self.uses_module_current_activation_runtime = true;
+        self.uses_reu_copy_reu_to_c64 = true;
         const on_demand = self.programUsesModuleOnDemandPolicy();
         if (on_demand) {
             _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
@@ -2316,23 +2339,39 @@ const Emitter = struct {
                 \\    cmp #0
                 \\    beq module_call_{d}_unloaded
                 \\module_call_{d}_loaded:
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #0
+                \\    beq module_call_{d}_active
+                \\    jsr zag64_module_activate_current
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #0
+                \\    bne module_call_{d}_unloaded
+                \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ id, id, id });
+            , .{ id, id, id, id, id, id });
         } else {
             try w.print(
                 \\    lda zag64_module_registry_loaded
                 \\    cmp #0
                 \\    beq module_call_{d}_unloaded
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #0
+                \\    beq module_call_{d}_active
+                \\    jsr zag64_module_activate_current
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #0
+                \\    bne module_call_{d}_unloaded
+                \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{id});
+            , .{ id, id, id, id });
         }
         try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
 
@@ -2356,6 +2395,71 @@ const Emitter = struct {
         try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.ordinal * 3});
         self.uses_stack_bridge_return = true;
         if (isWideValueType(target.function.return_type)) {
+            try w.writeAll("    sta zag64_stack_ret_lo\n    stx zag64_stack_ret_hi\n");
+            try self.emitSoftwareStackEpilogue();
+            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{ dest_label, dest_label, dest_label });
+        } else {
+            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitSoftwareStackEpilogue();
+            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n", .{ dest_label, dest_label });
+        }
+        try w.print(
+            \\    jmp module_call_{d}_done
+            \\module_call_{d}_unloaded:
+            \\    lda #0
+            \\
+        , .{ id, id });
+        for (0..optionalStorageBytes(optional)) |offset| try w.print("    sta {s}+{d}\n", .{ dest_label, offset });
+        try w.print("module_call_{d}_done:\n", .{id});
+    }
+
+    fn emitDependencyModuleCallToOptional(self: *Emitter, function_name: []const u8, call: ast.ModuleCall, dest_label: []const u8, optional: ast.OptionalType, target: DependencyModuleCallTarget) !void {
+        self.uses_module_registry_runtime = true;
+        self.uses_module_dependency_activation_runtime = true;
+        self.uses_reu_copy_reu_to_c64 = true;
+        try self.module_dependency_activation_rows.put(target.row, {});
+
+        const id = self.nextLabel();
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda zag64_module_registry_row{d}_loaded
+            \\    cmp #0
+            \\    beq module_call_{d}_unloaded
+            \\    lda zag64_module_registry_active_row
+            \\    cmp #{d}
+            \\    beq module_call_{d}_active
+            \\    jsr zag64_module_activate_dependency_row{d}
+            \\    lda zag64_module_registry_active_row
+            \\    cmp #{d}
+            \\    bne module_call_{d}_unloaded
+            \\module_call_{d}_active:
+            \\    lda zag64_stack_sp
+            \\    sta zag64_stack_fp
+            \\    lda zag64_stack_sp+1
+            \\    sta zag64_stack_fp+1
+            \\
+        , .{ target.row, id, target.row, id, target.row, target.row, id, id });
+        try self.emitSoftwareStackEnsureAvailable(target.export_decl.frame_size);
+
+        for (target.export_decl.params, 0..) |param, index| {
+            const arg = call.args[index];
+            if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
+            if (isWideValueType(param.ty)) {
+                try self.emitExprToAXExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
+                    @as(u8, @truncate(param.offset)),
+                    @as(u8, @truncate(param.offset + 1)),
+                });
+            } else {
+                try self.emitExprToAExpected(function_name, arg, param.ty);
+                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(param.offset))});
+            }
+        }
+
+        try self.emitSoftwareStackAdvanceStackPointerUnchecked(target.export_decl.frame_size);
+        try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.export_decl.ordinal * 3});
+        self.uses_stack_bridge_return = true;
+        if (isWideValueType(target.export_decl.return_type)) {
             try w.writeAll("    sta zag64_stack_ret_lo\n    stx zag64_stack_ret_hi\n");
             try self.emitSoftwareStackEpilogue();
             try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{ dest_label, dest_label, dest_label });
@@ -2417,18 +2521,36 @@ const Emitter = struct {
         return error.UnknownZag64Module;
     }
 
-    const ModuleCallTarget = struct {
+    const CurrentModuleCallTarget = struct {
         function: ast.Function,
         ordinal: usize,
         optional: ast.OptionalType,
     };
 
+    const DependencyModuleCallTarget = struct {
+        row: usize,
+        module: module_sidecars.DependencyModule,
+        export_decl: module_sidecars.DependencyExport,
+        optional: ast.OptionalType,
+    };
+
+    const ModuleCallTarget = union(enum) {
+        current: CurrentModuleCallTarget,
+        dependency: DependencyModuleCallTarget,
+    };
+
+    fn moduleCallOptional(target: ModuleCallTarget) ast.OptionalType {
+        return switch (target) {
+            .current => |current| current.optional,
+            .dependency => |dependency| dependency.optional,
+        };
+    }
+
     fn validateModuleCall(self: *Emitter, call: ast.ModuleCall) !ModuleCallTarget {
         const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (!std.mem.eql(u8, module.id, call.id)) return error.UnknownZag64Module;
-        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
         if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
 
+        if (!std.mem.eql(u8, module.id, call.id)) return try self.validateDependencyModuleCall(module, call);
         for (module.exports, 0..) |export_decl, ordinal| {
             if (!std.mem.eql(u8, export_decl.name, call.export_name)) continue;
             const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
@@ -2447,9 +2569,42 @@ const Emitter = struct {
                 .custom => |name| .{ .custom = name },
                 else => return error.UnsupportedZag64ModuleExport,
             };
-            return .{ .function = function, .ordinal = ordinal, .optional = optional };
+            return .{ .current = .{ .function = function, .ordinal = ordinal, .optional = optional } };
         }
         return error.UnknownZag64ModuleExport;
+    }
+
+    fn validateDependencyModuleCall(self: *Emitter, module: ast.Zag64Module, call: ast.ModuleCall) !ModuleCallTarget {
+        for (module.deps, 0..) |dep, index| {
+            if (!std.mem.eql(u8, dep, call.id)) continue;
+            const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+            _ = loader.registry orelse return error.MissingZag64ModuleLoader;
+            _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
+            const dependency = self.findDependencySidecar(dep) orelse return error.MissingZag64DependencySidecar;
+            if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
+            if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+            const export_decl = dependency.findExport(call.export_name) orelse return error.UnknownZag64ModuleExport;
+            if (export_decl.params.len != call.args.len) return error.ArgumentCountMismatch;
+            var optional: ast.OptionalType = undefined;
+            optional.child = switch (export_decl.return_type) {
+                .bool => .{ .scalar = .bool },
+                .u8 => .{ .scalar = .u8 },
+                .i8 => .{ .scalar = .i8 },
+                .u16 => .{ .scalar = .u16 },
+                .i16 => .{ .scalar = .i16 },
+                .usize => .{ .scalar = .usize },
+                else => return error.UnsupportedZag64ModuleExport,
+            };
+            return .{ .dependency = .{ .row = index + 1, .module = dependency, .export_decl = export_decl, .optional = optional } };
+        }
+        return error.UnknownZag64Module;
+    }
+
+    fn findDependencySidecar(self: *Emitter, id: []const u8) ?module_sidecars.DependencyModule {
+        for (self.options.dependency_modules) |dependency| {
+            if (std.mem.eql(u8, dependency.id, id)) return dependency;
+        }
+        return null;
     }
 
     fn validateModuleDynamicCallType(self: *Emitter, ty: ast.Type) !void {
@@ -6718,7 +6873,7 @@ const Emitter = struct {
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
             .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => .bool,
-            .module_call => |call| .{ .optional = (try self.validateModuleCall(call)).optional },
+            .module_call => |call| .{ .optional = moduleCallOptional(try self.validateModuleCall(call)) },
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
             .far_view_materialize => |mat| .{ .optional = .{ .child = .{ .near_view = try self.validateFarViewMaterialize(function_name, mat) } } },
@@ -7570,6 +7725,8 @@ const Emitter = struct {
         if (self.uses_module_load_runtime) try self.emitModuleLoaderRoutine();
         if (self.uses_module_disk_load_runtime) try self.emitModuleDiskLoaderRoutine();
         if (self.uses_module_dependency_load_runtime) try self.emitModuleDependencyLoaderRoutines();
+        if (self.uses_module_current_activation_runtime) try self.emitModuleCurrentActivationRoutine();
+        if (self.uses_module_dependency_activation_runtime) try self.emitModuleDependencyActivationRoutines();
         if (self.uses_module_registry_runtime) try self.emitModuleIsLoadedRoutine();
         if (self.uses_module_unload_runtime) try self.emitModuleUnloadRoutine();
         if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
@@ -7586,7 +7743,7 @@ const Emitter = struct {
             \\zag64_module_load_current:
             \\    lda zag64_module_registry_loaded
             \\    beq zag64_module_load_current_not_loaded
-            \\    lda #1
+            \\    jsr zag64_module_activate_current
             \\    rts
             \\zag64_module_load_current_not_loaded:
             \\    jsr zag64_reu_present
@@ -7609,6 +7766,9 @@ const Emitter = struct {
             \\    lda #1
             \\    sta zag64_module_registry_loaded
             \\    sta zag64_module_registry_refcount
+            \\    lda #0
+            \\    sta zag64_module_registry_active_row
+            \\    lda #1
             \\    rts
             \\
         );
@@ -7624,7 +7784,7 @@ const Emitter = struct {
             \\zag64_module_load_from_disk_current:
             \\    lda zag64_module_registry_loaded
             \\    beq zag64_module_load_from_disk_not_loaded
-            \\    lda #1
+            \\    jsr zag64_module_activate_current
             \\    rts
             \\zag64_module_load_from_disk_not_loaded:
             \\    jsr zag64_reu_present
@@ -7661,6 +7821,9 @@ const Emitter = struct {
             \\    lda #1
             \\    sta zag64_module_registry_loaded
             \\    sta zag64_module_registry_refcount
+            \\    lda #0
+            \\    sta zag64_module_registry_active_row
+            \\    lda #1
             \\    rts
             \\
         );
@@ -7755,6 +7918,93 @@ const Emitter = struct {
         , .{ row, row });
     }
 
+    fn emitModuleCurrentActivationRoutine(self: *Emitter) !void {
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const jump_table_len: u16 = @intCast(module.exports.len * 3);
+        const w = &self.out.writer;
+        try w.writeAll(
+            \\zag64_module_activate_current:
+            \\    lda zag64_module_registry_loaded
+            \\    bne zag64_module_activate_current_loaded
+            \\    lda #0
+            \\    rts
+            \\zag64_module_activate_current_loaded:
+            \\
+        );
+        try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
+        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
+        for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
+        try w.writeAll(
+            \\    lda #0
+            \\    sta zag64_module_registry_active_row
+            \\    lda #1
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitModuleDependencyActivationRoutines(self: *Emitter) !void {
+        var it = self.module_dependency_activation_rows.iterator();
+        while (it.next()) |entry| try self.emitModuleDependencyActivationRoutine(entry.key_ptr.*);
+    }
+
+    fn emitModuleDependencyActivationRoutine(self: *Emitter, row: usize) !void {
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const dependency = self.dependencySidecarForRow(row) orelse return error.MissingZag64DependencySidecar;
+        const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
+        const w = &self.out.writer;
+        try w.print(
+            \\zag64_module_activate_dependency_row{d}:
+            \\    lda zag64_module_registry_row{d}_loaded
+            \\    bne zag64_module_activate_dependency_row{d}_loaded
+            \\    lda #0
+            \\    rts
+            \\zag64_module_activate_dependency_row{d}_loaded:
+            \\
+        , .{ row, row, row, row });
+        try self.emitModuleLoaderFetchSetupFixedLength(loader.load_window.addr, reu_cache_addr, dependency.payload_length);
+        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        for (dependency.exports) |export_decl| {
+            const operand = loader.load_window.addr + @as(u16, @intCast(export_decl.ordinal * 3)) + 1;
+            const relative = @as(i64, export_decl.target_original) - @as(i64, dependency.payload_start);
+            const runtime_addr_i64 = @as(i64, loader.load_window.addr) + @as(i64, dependency.jump_table_bytes) + relative;
+            if (runtime_addr_i64 < 0 or runtime_addr_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+            const runtime_addr: u16 = @intCast(runtime_addr_i64);
+            try w.print(
+                \\    lda #${x:0>2}
+                \\    sta ${x:0>4}
+                \\    lda #${x:0>2}
+                \\    sta ${x:0>4}
+                \\
+            , .{
+                @as(u8, @truncate(runtime_addr)),
+                operand,
+                @as(u8, @truncate(runtime_addr >> 8)),
+                @as(u16, @intCast(operand + 1)),
+            });
+        }
+        for (dependency.relocations) |patch| {
+            const addr = loader.load_window.addr + patch.payload_offset;
+            try w.print("    lda #${x:0>2}\n    sta ${x:0>4}\n", .{ patch.after[0], @as(u16, @intCast(addr)) });
+            if (patch.size == 2) try w.print("    lda #${x:0>2}\n    sta ${x:0>4}\n", .{ patch.after[1], @as(u16, @intCast(addr + 1)) });
+        }
+        try w.print(
+            \\    lda #{d}
+            \\    sta zag64_module_registry_active_row
+            \\    lda #1
+            \\    rts
+            \\
+        , .{row});
+    }
+
+    fn dependencySidecarForRow(self: *Emitter, row: usize) ?module_sidecars.DependencyModule {
+        const module = self.program.zag64_module orelse return null;
+        if (row == 0 or row > module.deps.len) return null;
+        return self.findDependencySidecar(module.deps[row - 1]);
+    }
+
     fn emitModuleLoaderJumpTablePatches(self: *Emitter, load_window_addr: u16, jump_table_len: u16) !void {
         const module = self.program.zag64_module orelse return error.UnknownZag64Module;
         const w = &self.out.writer;
@@ -7792,6 +8042,12 @@ const Emitter = struct {
             \\    lda #0
             \\    sta zag64_module_registry_loaded
             \\    sta zag64_module_registry_refcount
+            \\    lda zag64_module_registry_active_row
+            \\    cmp #0
+            \\    bne zag64_module_unload_current_done
+            \\    lda #$ff
+            \\    sta zag64_module_registry_active_row
+            \\zag64_module_unload_current_done:
             \\    rts
             \\
         );
@@ -7857,6 +8113,25 @@ const Emitter = struct {
             \\    sta zag64_reu_len+1
             \\
         , .{ jump_table_len, jump_table_len });
+    }
+
+    fn emitModuleLoaderFetchSetupFixedLength(self: *Emitter, load_window: u16, reu_addr: u32, len: u16) !void {
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_c64_addr
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_c64_addr+1
+            \\
+        , .{ @as(u8, @truncate(load_window)), @as(u8, @truncate(load_window >> 8)) });
+        try self.emitReuAddrImmediate(reu_addr);
+        try w.print(
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_len
+            \\    lda #${x:0>2}
+            \\    sta zag64_reu_len+1
+            \\
+        , .{ @as(u8, @truncate(len)), @as(u8, @truncate(len >> 8)) });
     }
 
     fn emitModuleLoaderRelocationPatch(self: *Emitter, load_window: u16, jump_table_len: u16, relocation: EmittedModuleRelocation) !void {

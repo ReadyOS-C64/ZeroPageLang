@@ -49,7 +49,7 @@ export fn main() void {
     test6502.expectMemU8(3, 0xc003, 0x4c);
     test6502.expectMemU8(4, 0xc08b, 0x06);
     test6502.expectMemU8(5, 0xc08c, 0xc0);
-    test6502.expectMemU8(6, 0xc0b6, 0xc1);
-    test6502.expectMemU8(7, 0xc0b8, 0xee);
+    test6502.expectMemU8(6, 0xc0b6, 0xc2);
+    test6502.expectMemU8(7, 0xc0b8, 0x55);
     test6502.pass();
 }

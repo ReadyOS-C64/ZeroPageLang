@@ -1,5 +1,6 @@
 const std = @import("std");
 const prg = @import("prg.zig");
+const tass64 = @import("codegen/tass64.zig");
 
 const c = @cImport({
     @cInclude("zag64_peddle.h");
@@ -124,6 +125,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/57_module_disk_manifest.zag64", .contains = &.{ "MODULE DISK MANIFEST", "MANIFEST OK" }, .border = 5 },
     .{ .path = "examples/small/58_module_registry_rows.zag64", .contains = &.{ "MODULE REGISTRY ROWS", "ROWS OK" }, .border = 5, .label_memory = &.{ .{ .label = "zag64_module_registry_row0_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row1_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 0 } } },
     .{ .path = "examples/small/59_module_dependency_disk_load.zag64", .contains = &.{ "MODULE DEP LOAD", "DEP LOAD OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_runtime.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_runtime.zag64" } } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row0_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_refcount", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
+    .{ .path = "examples/small/60_module_dependency_call.zag64", .contains = &.{ "MODULE DEP CALL", "DEP CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -213,7 +215,11 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     const out_path = try outputPathFor(allocator, case.path);
     defer allocator.free(out_path);
 
-    try compileFixture(allocator, io, case.path, out_path, stderr);
+    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, stderr);
+    defer sidecar_args.deinit(allocator);
+    defer freeStringList(allocator, sidecar_args.items);
+
+    try compileFixtureWithArgs(allocator, io, case.path, out_path, sidecar_args.items, stderr);
 
     const prg_file = try prg.readFile(allocator, out_path);
     defer prg_file.deinit(allocator);
@@ -325,8 +331,17 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     defer allocator.free(expected);
     const out_path = try outputPathFor(allocator, path);
     defer allocator.free(out_path);
-    const argv = [_][]const u8{ "./zig-out/bin/zag64c", "compile", path, "-o", out_path };
-    const result = try std.process.run(allocator, io, .{ .argv = &argv });
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const case = try caseForLangPassFixture(arena.allocator(), io, path);
+    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, stderr);
+    defer sidecar_args.deinit(allocator);
+    defer freeStringList(allocator, sidecar_args.items);
+    var argv: std.ArrayList([]const u8) = .empty;
+    defer argv.deinit(allocator);
+    try argv.appendSlice(allocator, &.{ "./zig-out/bin/zag64c", "compile", path, "-o", out_path });
+    try argv.appendSlice(allocator, sidecar_args.items);
+    const result = try std.process.run(allocator, io, .{ .argv = argv.items });
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
     if (result.term == .exited and result.term.exited == 0) {
@@ -341,14 +356,57 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
 }
 
 fn compileFixture(allocator: std.mem.Allocator, io: std.Io, input: []const u8, out_path: []const u8, stderr: anytype) !void {
-    const argv = [_][]const u8{ "./zig-out/bin/zag64c", "compile", input, "-o", out_path };
-    const result = try std.process.run(allocator, io, .{ .argv = &argv });
+    try compileFixtureWithArgs(allocator, io, input, out_path, &.{}, stderr);
+}
+
+fn compileFixtureWithArgs(allocator: std.mem.Allocator, io: std.Io, input: []const u8, out_path: []const u8, extra_args: []const []const u8, stderr: anytype) !void {
+    var argv: std.ArrayList([]const u8) = .empty;
+    defer argv.deinit(allocator);
+    try argv.appendSlice(allocator, &.{ "./zig-out/bin/zag64c", "compile", input, "-o", out_path });
+    try argv.appendSlice(allocator, extra_args);
+    const result = try std.process.run(allocator, io, .{ .argv = argv.items });
     defer allocator.free(result.stdout);
     defer allocator.free(result.stderr);
     if (result.term != .exited or result.term.exited != 0) {
         try stderr.print("compile failed for {s}\nstdout:\n{s}\nstderr:\n{s}\n", .{ input, result.stdout, result.stderr });
         return error.CompileFailed;
     }
+}
+
+fn dependencySidecarArgsForCase(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, disk_files: []const DiskFile, stderr: anytype) !std.ArrayList([]const u8) {
+    var args: std.ArrayList([]const u8) = .empty;
+    errdefer {
+        freeStringList(allocator, args.items);
+        args.deinit(allocator);
+    }
+    for (disk_files) |disk_file| switch (disk_file.source) {
+        .module_source => |source_path| {
+            const module_out_path = try moduleOutputPathFor(allocator, out_path, disk_file.name);
+            defer allocator.free(module_out_path);
+            try compileFixture(allocator, io, source_path, module_out_path, stderr);
+
+            const metadata_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.json", .{module_out_path});
+            defer allocator.free(metadata_path);
+            const relocsim_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.relocsim.json", .{module_out_path});
+            defer allocator.free(relocsim_path);
+            const metadata_bytes = try std.Io.Dir.cwd().readFileAlloc(io, metadata_path, allocator, .limited(1024 * 1024));
+            defer allocator.free(metadata_bytes);
+            var metadata = try tass64.parseDependencyModuleJson(allocator, metadata_bytes);
+            defer metadata.deinit(allocator);
+
+            const module_spec = try std.fmt.allocPrint(allocator, "{s}={s}", .{ metadata.id, metadata_path });
+            errdefer allocator.free(module_spec);
+            const reloc_spec = try std.fmt.allocPrint(allocator, "{s}={s}", .{ metadata.id, relocsim_path });
+            errdefer allocator.free(reloc_spec);
+            const module_flag = try allocator.dupe(u8, "--dependency-module");
+            errdefer allocator.free(module_flag);
+            const reloc_flag = try allocator.dupe(u8, "--dependency-relocsim");
+            errdefer allocator.free(reloc_flag);
+            try args.appendSlice(allocator, &.{ module_flag, module_spec, reloc_flag, reloc_spec });
+        },
+        else => {},
+    };
+    return args;
 }
 
 fn outputPathFor(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
@@ -377,7 +435,9 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
         if (!std.mem.startsWith(u8, comment, EmuMarkerPrefix)) continue;
 
         const marker = comment[EmuMarkerPrefix.len..];
-        if (std.mem.startsWith(u8, marker, "start:")) {
+        if (std.mem.startsWith(u8, marker, "error:")) {
+            continue;
+        } else if (std.mem.startsWith(u8, marker, "start:")) {
             const value = std.mem.trim(u8, marker["start:".len..], " \t");
             if (std.mem.eql(u8, value, "main")) {
                 start = .main;
@@ -608,6 +668,10 @@ fn lessThanString(_: void, lhs: []const u8, rhs: []const u8) bool {
 
 fn freePathList(allocator: std.mem.Allocator, paths: []const []const u8) void {
     for (paths) |path| allocator.free(path);
+}
+
+fn freeStringList(allocator: std.mem.Allocator, strings: []const []const u8) void {
+    for (strings) |string| allocator.free(string);
 }
 
 const Labels = struct {

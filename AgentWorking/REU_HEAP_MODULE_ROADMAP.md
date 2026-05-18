@@ -421,7 +421,10 @@ Loader buffers:
 Suggested source shape:
 
 ```zig
-const ai = @import("enemy_ai.zag64");
+const EnemyAI = z64.module.import(.enemy_ai, .{
+    .score = fn (u8) u8,
+    .think = fn (u8, u8) bool,
+});
 
 pub const zag64_options = .{
     .modules = .{
@@ -436,12 +439,17 @@ pub const zag64_options = .{
 };
 
 pub fn main() void {
-    try z64.module.load(.enemy_ai);
-    ai.updateEnemies();
+    if (EnemyAI.load()) {
+        if (EnemyAI.score(value)) |score| {
+            c64.vic.border = score;
+        }
+    }
 }
 ```
 
-The long-term ergonomic target can allow normal dotted calls to lower through generated module stubs once the loader can prove the module is loaded or can lazily load it. The first implementation should require explicit load calls before exported module calls so failure and cost are visible.
+The long-term ergonomic target is a typed module binding/interface, not stringly runtime dispatch. Source may eventually name modules with comptime identifiers such as `.enemy_ai` and call exports through generated bindings like `EnemyAI.score(value)`. Those bindings are sugar over the same compile-time-known facts already proven by `z64.module.call`: dependency row, export ordinal, scalar signature, frame offsets, return shape, payload length, and relocation patch records. Runtime must still do only residency work: loaded-row checks, optional activation from REU into the load window, relocation patching when activation is needed, and `JSR load_window + ordinal * 3`. The target C64 runtime should never parse module names, method names, signatures, JSON, binary metadata, or reflection tables.
+
+The explicit `z64.module.call("id", "export", .{...})` API remains the bring-up and diagnostic surface while loader semantics are still evolving. A future typed-binding slice should lower to that proven machinery without changing the ABI. It should happen after dependency lifecycle and active-window ownership rules settle, so a nicer public API does not freeze the wrong failure or refcount semantics.
 
 Implementation slices:
 
@@ -466,8 +474,10 @@ Implementation slices:
 19. Done: add dependency disk-manifest metadata and packaging sidecars with current/dependency filenames in dependency ordinal order, while keeping dependency loading and dynamic dependency calls unsupported.
 20. Done: add target-side dependency registry rows with current/dependency loaded/refcount bytes, row `0` compatibility labels, dependency-row `isLoaded`, manifest filename comments, and planned REU cache slot constants.
 21. Done: add manifest-driven dependency disk loading into dependency REU cache slots, using disk-manifest filenames, target-side dependency rows, KERNAL staging, and REU cache-slot copies while keeping dependency rows non-callable.
-22. Add dependency relocation/window activation design before dependency dynamic calls.
-23. Add persistent mutable-state snapshotting only after discard-on-unload works.
+22. Done: add compile-time-known dependency late dispatch through jump-table ordinals, with dependency sidecar validation, row activation from REU cache into the shared load window, active-row ownership, and no runtime reflection.
+23. Add dependency unload/refcount ownership or a multi-window/banking design only after ordinal dispatch has stable host and VICE coverage.
+24. Add typed module binding syntax after lifecycle semantics settle, e.g. `const EnemyAI = z64.module.import(.enemy_ai, .{ .score = fn (u8) u8 });`, lowering dotted calls to existing ordinal dispatch with no runtime reflection.
+25. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
 

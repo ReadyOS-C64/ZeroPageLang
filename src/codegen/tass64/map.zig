@@ -187,18 +187,32 @@ pub fn emitModuleMetadataJson(
     try writeJsonString(w, module.id);
     try w.print(",\n  \"abi_version\": {d},\n  \"prg\": {{ \"path\": ", .{module.abi});
     try writeJsonString(w, prg_path);
-    try w.print(", \"load\": {d}, \"bytes\": {d} }},\n  \"flags\": [],\n  \"exports\": [\n", .{ load_address, prg_bytes });
+    const jump_table_bytes: u32 = @intCast(module.exports.len * 3);
+    try w.print(", \"load\": {d}, \"bytes\": {d} }},\n  \"payload\": {{ \"start\": ", .{ load_address, prg_bytes });
+    if (payload_range) |range| {
+        try w.print("{d}", .{range.start});
+    } else {
+        try w.writeAll("null");
+    }
+    try w.print(", \"length\": {d}, \"jump_table_bytes\": {d} }},\n  \"flags\": [],\n  \"exports\": [\n", .{ payload_len, jump_table_bytes });
 
     for (module.exports, 0..) |export_decl, index| {
         if (index != 0) try w.writeAll(",\n");
         const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        const target_original = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
         try w.writeAll("    { \"name\": ");
         try writeJsonString(w, export_decl.name);
         try w.print(", \"ordinal\": {d}", .{index});
         try w.writeAll(", \"label\": ");
         try writeJsonString(w, function.name);
+        try w.print(", \"target_original\": {d}", .{target_original});
         try w.writeAll(", \"frame\": ");
         try writeJsonString(w, @tagName(frame_layout.effectivePolicy(program, function.name)));
+        if (frame_layout.effectivePolicy(program, function.name) == .stack) {
+            var layout = try frame_layout.planFunction(allocator, program, function, .stack);
+            defer layout.deinit(allocator);
+            try w.print(", \"frame_size\": {d}", .{layout.byte_size});
+        }
         try w.writeAll(", \"params\": [");
         for (function.params, 0..) |param, param_index| {
             if (param_index != 0) try w.writeAll(", ");
@@ -206,6 +220,12 @@ pub fn emitModuleMetadataJson(
             try writeJsonString(w, param.name);
             try w.writeAll(", \"type\": ");
             try writeJsonType(w, program, param.ty);
+            if (frame_layout.effectivePolicy(program, function.name) == .stack) {
+                var layout = try frame_layout.planFunction(allocator, program, function, .stack);
+                defer layout.deinit(allocator);
+                const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
+                try w.print(", \"offset\": {d}", .{slot.offset});
+            }
             try w.writeAll(" }");
         }
         try w.writeAll("], \"return\": ");
@@ -1598,7 +1618,10 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"label\": \"tick\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"frame\": \"stack\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\" }]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\", \"offset\": 0 }]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"frame_size\":") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target_original\":") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"payload\":") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"return\": \"u8\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0, \"id\": \"math\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 1, \"id\": \"pathing\"") != null);

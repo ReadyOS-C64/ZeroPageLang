@@ -62,8 +62,10 @@ fn commandAsm(allocator: std.mem.Allocator, args: []const []const u8, stdout: an
     const parsed = try parseInputOutput(args, "build/out.asm");
     const src = try source.load(allocator, parsed.input);
     defer src.deinit(allocator);
+    var dependency_sidecars = try loadDependencySidecarsFromArgs(allocator, args);
+    defer dependency_sidecars.deinit(allocator);
 
-    const asm_text = try lowerSourceToAsm(allocator, src.path, src.bytes, stderr);
+    const asm_text = try lowerSourceToAsmWithOptions(allocator, src.path, src.bytes, stderr, .{ .dependency_modules = dependency_sidecars.modules });
     defer allocator.free(asm_text);
     try writeFile(parsed.output, asm_text);
     try stdout.print("wrote {s}\n", .{parsed.output});
@@ -85,11 +87,15 @@ const LoadedProgram = struct {
 };
 
 fn lowerSourceToAsm(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype) ![]u8 {
+    return lowerSourceToAsmWithOptions(allocator, path, bytes, stderr, .{});
+}
+
+fn lowerSourceToAsmWithOptions(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype, options: tass64.EmitOptions) ![]u8 {
     var loaded = try loadProgram(allocator, path, bytes, stderr);
     defer loaded.deinit();
 
     try validateProgramMetadata(allocator, loaded.program, path, stderr);
-    return tass64.emitProgram(allocator, loaded.program) catch |err| {
+    return tass64.emitProgramWithOptions(allocator, loaded.program, options) catch |err| {
         try renderLowerError(path, err, stderr);
         return err;
     };
@@ -1240,6 +1246,14 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: invalid zag64_options module disk manifest; filenames must be unique C64-safe strings and deps must exactly match zag64_module.deps\n",
             .{path},
         ),
+        error.MissingZag64DependencySidecar, error.MissingDependencySidecar => try stderr.print(
+            "{s}: error: missing dependency module sidecar; dependency calls require --dependency-module dep=path and --dependency-relocsim dep=path\n",
+            .{path},
+        ),
+        error.InvalidZag64DependencySidecar, error.InvalidDependencySidecarArg => try stderr.print(
+            "{s}: error: invalid dependency module sidecar; sidecars must match dependency ids, ABI 1, scalar stack exports, loader window, payload size, and supported relocations\n",
+            .{path},
+        ),
         error.UnsupportedCast => try stderr.print(
             "{s}: error: unsupported @as cast; Zag64 @as is a type annotation over existing scalar, enum, and exact pointer storage, not reinterpretation\n",
             .{path},
@@ -1256,9 +1270,15 @@ fn commandCompile(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.
     const parsed = try parseInputOutput(args, "build/out.prg");
     const asm_path = try std.fmt.allocPrint(allocator, "{s}.asm", .{parsed.output});
     defer allocator.free(asm_path);
+    var dependency_sidecars = try loadDependencySidecarsFromArgs(allocator, args);
+    defer dependency_sidecars.deinit(allocator);
 
-    const asm_args = [_][]const u8{ parsed.input, "-o", asm_path };
-    try commandAsm(allocator, &asm_args, stdout, stderr);
+    const src_for_asm = try source.load(allocator, parsed.input);
+    defer src_for_asm.deinit(allocator);
+    const asm_text_for_write = try lowerSourceToAsmWithOptions(allocator, src_for_asm.path, src_for_asm.bytes, stderr, .{ .dependency_modules = dependency_sidecars.modules });
+    defer allocator.free(asm_text_for_write);
+    try writeFile(asm_path, asm_text_for_write);
+    try stdout.print("wrote {s}\n", .{asm_path});
 
     const maybe_tass = try tooling.resolve(allocator, io, env_map, .tass64);
     if (maybe_tass == null) {
@@ -1443,6 +1463,79 @@ const InputOutput = struct {
     output: []const u8,
 };
 
+const DependencySidecarSet = struct {
+    modules: []tass64.DependencyModule = &.{},
+
+    fn deinit(self: *DependencySidecarSet, allocator: std.mem.Allocator) void {
+        for (self.modules) |module| module.deinit(allocator);
+        allocator.free(self.modules);
+    }
+};
+
+const DependencySidecarSpec = struct {
+    id: []const u8,
+    path: []const u8,
+};
+
+fn loadDependencySidecarsFromArgs(allocator: std.mem.Allocator, args: []const []const u8) !DependencySidecarSet {
+    var module_specs: std.ArrayList(DependencySidecarSpec) = .empty;
+    defer module_specs.deinit(allocator);
+    var reloc_specs: std.ArrayList(DependencySidecarSpec) = .empty;
+    defer reloc_specs.deinit(allocator);
+
+    var i: usize = 0;
+    while (i < args.len) : (i += 1) {
+        if (std.mem.eql(u8, args[i], "--dependency-module") or std.mem.eql(u8, args[i], "--dependency-relocsim")) {
+            const is_module = std.mem.eql(u8, args[i], "--dependency-module");
+            i += 1;
+            if (i >= args.len) return error.MissingDependencySidecar;
+            const spec = try parseDependencySidecarSpec(args[i]);
+            if (is_module) {
+                try module_specs.append(allocator, spec);
+            } else {
+                try reloc_specs.append(allocator, spec);
+            }
+        }
+    }
+
+    if (module_specs.items.len == 0 and reloc_specs.items.len == 0) return .{};
+    if (module_specs.items.len != reloc_specs.items.len) return error.MissingDependencySidecar;
+
+    var modules: std.ArrayList(tass64.DependencyModule) = .empty;
+    errdefer {
+        for (modules.items) |module| module.deinit(allocator);
+        modules.deinit(allocator);
+    }
+
+    for (module_specs.items) |module_spec| {
+        const reloc_spec = findDependencySidecarSpec(reloc_specs.items, module_spec.id) orelse return error.MissingDependencySidecar;
+        const metadata_bytes = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, module_spec.path, allocator, .limited(1024 * 1024));
+        defer allocator.free(metadata_bytes);
+        const reloc_bytes = try std.Io.Dir.cwd().readFileAlloc(std.Options.debug_io, reloc_spec.path, allocator, .limited(1024 * 1024));
+        defer allocator.free(reloc_bytes);
+        var metadata = try tass64.parseDependencyModuleJson(allocator, metadata_bytes);
+        defer metadata.deinit(allocator);
+        var relocsim = try tass64.parseDependencyRelocSimJson(allocator, reloc_bytes);
+        defer relocsim.deinit(allocator);
+        if (!std.mem.eql(u8, module_spec.id, metadata.id) or !std.mem.eql(u8, module_spec.id, relocsim.id)) return error.InvalidZag64DependencySidecar;
+        try modules.append(allocator, try tass64.mergeDependencySidecars(allocator, metadata, relocsim));
+    }
+    return .{ .modules = try modules.toOwnedSlice(allocator) };
+}
+
+fn parseDependencySidecarSpec(spec: []const u8) !DependencySidecarSpec {
+    const eq = std.mem.indexOfScalar(u8, spec, '=') orelse return error.InvalidDependencySidecarArg;
+    if (eq == 0 or eq + 1 >= spec.len) return error.InvalidDependencySidecarArg;
+    return .{ .id = spec[0..eq], .path = spec[eq + 1 ..] };
+}
+
+fn findDependencySidecarSpec(specs: []const DependencySidecarSpec, id: []const u8) ?DependencySidecarSpec {
+    for (specs) |spec| {
+        if (std.mem.eql(u8, spec.id, id)) return spec;
+    }
+    return null;
+}
+
 fn parseInputOutput(args: []const []const u8, default_output: []const u8) !InputOutput {
     if (args.len == 0) return error.MissingInput;
     var input: ?[]const u8 = null;
@@ -1454,6 +1547,9 @@ fn parseInputOutput(args: []const []const u8, default_output: []const u8) !Input
             i += 1;
             if (i >= args.len) return error.MissingOutput;
             output = args[i];
+        } else if (std.mem.eql(u8, args[i], "--dependency-module") or std.mem.eql(u8, args[i], "--dependency-relocsim")) {
+            i += 1;
+            if (i >= args.len) return error.MissingDependencySidecar;
         } else if (input == null) {
             input = args[i];
         } else {
@@ -1744,6 +1840,89 @@ test "small demos lower to expected assembly features" {
             try std.testing.expect(std.mem.indexOf(u8, asm_text, needle) != null);
         }
     }
+}
+
+test "dependency call small demo lowers with compile-time sidecars" {
+    const math_metadata_json =
+        \\{
+        \\  "format": "zag64-module-metadata",
+        \\  "version": 1,
+        \\  "module_id": "math_core",
+        \\  "abi_version": 1,
+        \\  "payload": { "start": 2074, "length": 272, "jump_table_bytes": 12 },
+        \\  "exports": [
+        \\    { "name": "add", "ordinal": 0, "label": "add", "target_original": 2091, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "u8" },
+        \\    { "name": "is_five", "ordinal": 1, "label": "isFive", "target_original": 2249, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "bool" },
+        \\    { "name": "wide", "ordinal": 2, "label": "wide", "target_original": 2274, "frame": "stack", "frame_size": 4, "params": [{ "name": "value", "type": "u16", "offset": 0 }], "return": "u16" }
+        \\  ]
+        \\}
+    ;
+    const math_reloc_json =
+        \\{
+        \\  "format": "zag64-module-relocation-sim",
+        \\  "version": 1,
+        \\  "module_id": "math_core",
+        \\  "load_window": { "addr": 49152, "size": 2048 },
+        \\  "payload_length": 272,
+        \\  "applied_relocations": [
+        \\    { "payload_offset": 145, "kind": "abs16", "after": [12, 192] },
+        \\    { "payload_offset": 257, "kind": "hi8", "after": [193] },
+        \\    { "payload_offset": 259, "kind": "lo8", "after": [13] }
+        \\  ]
+        \\}
+    ;
+    const path_metadata_json =
+        \\{
+        \\  "format": "zag64-module-metadata",
+        \\  "version": 1,
+        \\  "module_id": "pathing",
+        \\  "abi_version": 1,
+        \\  "payload": { "start": 2074, "length": 20, "jump_table_bytes": 3 },
+        \\  "exports": [
+        \\    { "name": "step", "ordinal": 0, "label": "step", "target_original": 2074, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "u8" }
+        \\  ]
+        \\}
+    ;
+    const path_reloc_json =
+        \\{
+        \\  "format": "zag64-module-relocation-sim",
+        \\  "version": 1,
+        \\  "module_id": "pathing",
+        \\  "load_window": { "addr": 49152, "size": 2048 },
+        \\  "payload_length": 20,
+        \\  "applied_relocations": []
+        \\}
+    ;
+
+    var math_metadata = try tass64.parseDependencyModuleJson(std.testing.allocator, math_metadata_json);
+    defer math_metadata.deinit(std.testing.allocator);
+    var math_reloc = try tass64.parseDependencyRelocSimJson(std.testing.allocator, math_reloc_json);
+    defer math_reloc.deinit(std.testing.allocator);
+    var path_metadata = try tass64.parseDependencyModuleJson(std.testing.allocator, path_metadata_json);
+    defer path_metadata.deinit(std.testing.allocator);
+    var path_reloc = try tass64.parseDependencyRelocSimJson(std.testing.allocator, path_reloc_json);
+    defer path_reloc.deinit(std.testing.allocator);
+
+    var modules = [_]tass64.DependencyModule{
+        try tass64.mergeDependencySidecars(std.testing.allocator, math_metadata, math_reloc),
+        try tass64.mergeDependencySidecars(std.testing.allocator, path_metadata, path_reloc),
+    };
+    defer for (&modules) |*module| module.deinit(std.testing.allocator);
+
+    const src = try source.load(std.testing.allocator, "examples/small/60_module_dependency_call.zag64");
+    defer src.deinit(std.testing.allocator);
+    var stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer stderr.deinit();
+
+    const asm_text = try lowerSourceToAsmWithOptions(std.testing.allocator, src.path, src.bytes, &stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expectEqual(@as(usize, 0), stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_load_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_activate_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_activate_dependency_row2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_registry_jump_table+6") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_registry_active_row:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c091") != null);
 }
 
 test "negative diagnostic rejects std import after Zig syntax parses" {
