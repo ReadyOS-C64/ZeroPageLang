@@ -506,3 +506,7 @@ The first multi-module registry should be a validated, inspectable plan before i
 ## Package Filenames Before Dependency Resolution
 
 Dependency filenames and package order should be validated and inspectable before a resolver owns loading. `.modules.disk_manifest` now records the current module filename and exactly one filename per declared dependency, emits JSON/binary plus `.z64mod.diskmanifest.json` rows in dependency ordinal order, and keeps executable APIs empty-deps-only. This gives tooling and future D64 packaging a stable contract without implying dependency REU cache slices, target registry rows, or dynamic dependency calls exist yet.
+
+## 2026-05-17 - Dependency Rows Can Be Observable Before They Are Loadable
+
+Target-side registry rows are useful before dependency loading exists. Row `0` remains the current module and keeps the legacy `zag64_module_registry_loaded/refcount` labels; dependency rows follow dependency ordinals, start unloaded, and can be read by `z64.module.isLoaded("dep_id")`. Each row records planned REU cache slot math from the manifest and load-window size, but only current-module load/unload/call mutate row `0`. Keep this separation: dependency rows are observability and ABI shape, not permission to load, call, refcount, or consume external sidecars yet.

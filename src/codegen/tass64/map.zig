@@ -160,6 +160,7 @@ pub fn emitModuleMetadataJson(
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
+        try validateModuleRegistryRuntimePlan(module, loader);
     }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
@@ -342,6 +343,7 @@ pub fn emitModuleBinary(
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
+        try validateModuleRegistryRuntimePlan(module, loader);
     }
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
@@ -702,6 +704,16 @@ fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.Modul
             if (std.mem.eql(u8, entry.filename, other.filename)) return error.InvalidZag64ModuleDiskManifest;
         }
     }
+}
+
+fn validateModuleRegistryRuntimePlan(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions) !void {
+    const registry = loader.registry orelse return;
+    _ = loader.disk_manifest orelse return;
+    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    const required_cache = @as(u64, registry.capacity) * @as(u64, loader.load_window.size);
+    if (required_cache > loader.reu_cache.size) return error.InvalidZag64ModuleRegistry;
+    const planned_end = @as(u64, loader.reu_cache.addr) + required_cache;
+    if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
 }
 
 fn findDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {

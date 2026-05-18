@@ -439,6 +439,18 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
     if (modules.policy) |policy| try validateModuleLoadPolicy(program, modules, policy);
     if (modules.disk_manifest) |manifest| try validateModuleDiskManifest(program, manifest);
+    try validateModuleRegistryRuntimePlan(program, modules);
+}
+
+fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLoaderOptions) !void {
+    const module = program.zag64_module orelse return;
+    const registry = modules.registry orelse return;
+    _ = modules.disk_manifest orelse return;
+    const required_cache = @as(u64, registry.capacity) * @as(u64, modules.load_window.size);
+    if (required_cache > modules.reu_cache.size) return error.InvalidZag64ModuleRegistry;
+    const planned_end = @as(u64, modules.reu_cache.addr) + required_cache;
+    if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
+    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
 }
 
 fn validateModuleDiskManifest(program: ast.Program, manifest: ast.ModuleDiskManifestOptions) !void {
@@ -1221,7 +1233,7 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.InvalidZag64ModuleRegistry => try stderr.print(
-            "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependencies, and dependencies may not name the current module\n",
+            "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependencies, dependencies may not name the current module, and planned REU cache rows must fit\n",
             .{path},
         ),
         error.InvalidZag64ModuleDiskManifest => try stderr.print(
@@ -1713,6 +1725,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/55_module_registry_plan.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .expected = &.{ "jsr zag64_module_load_from_disk_current", "jsr zag64_module_unload_current", "jsr zag64_module_is_loaded_current", "jsr $ffd5", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
         .{ .path = "examples/small/57_module_disk_manifest.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/58_module_registry_rows.zag64", .expected = &.{ "zag64_module_registry_capacity = 3", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "lda zag64_module_registry_row1_loaded", "lda zag64_module_registry_row2_loaded", "sta $d020" } },
     };
 
     for (cases) |case| {

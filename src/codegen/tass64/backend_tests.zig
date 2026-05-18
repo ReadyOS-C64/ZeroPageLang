@@ -1997,6 +1997,65 @@ test "module isLoaded emits registry state without loader payload seed" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_reu_copy_c64_to_reu") == null);
 }
 
+test "module isLoaded observes dependency registry rows without enabling dependency loading" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{
+        \\                .math_core = "mathcore",
+        \\                .pathing = "pathing",
+        \\            },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(v: u8) u8 { return v; }
+        \\export fn main() void {
+        \\    _ = z64.module.isLoaded("enemy_runtime");
+        \\    _ = z64.module.isLoaded("math_core");
+        \\    _ = z64.module.isLoaded("pathing");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_is_loaded_current",
+        "lda zag64_module_registry_row1_loaded",
+        "lda zag64_module_registry_row2_loaded",
+        "; zag64_section_begin owner=runtime kind=data",
+        "zag64_module_registry_capacity = 3",
+        "zag64_module_registry_entry_count = 3",
+        "zag64_module_registry_row_size = 2",
+        "; zag64_module_registry_row 0 id=enemy_runtime role=current",
+        "zag64_module_registry_row0_reu_cache = $030000",
+        "zag64_module_registry_row0_loaded:",
+        "zag64_module_registry_loaded:",
+        "zag64_module_registry_row1_reu_cache = $030800",
+        "zag64_module_registry_row1_loaded:",
+        "zag64_module_registry_row2_reu_cache = $031000",
+        "zag64_module_registry_row2_loaded:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_from_disk_current:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+}
+
 test "module unload emits registry clear helper without loader payload seed" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const z64 = @import("z64");

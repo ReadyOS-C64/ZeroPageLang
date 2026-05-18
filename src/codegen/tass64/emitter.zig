@@ -2257,9 +2257,13 @@ const Emitter = struct {
     }
 
     fn emitModuleIsLoaded(self: *Emitter, load: ast.ModuleLoad) !void {
-        try self.validateModuleRegistryAccess(load);
+        const row = try self.validateModuleIsLoadedAccess(load);
         self.uses_module_registry_runtime = true;
-        try self.out.writer.writeAll("    jsr zag64_module_is_loaded_current\n");
+        if (row == 0) {
+            try self.out.writer.writeAll("    jsr zag64_module_is_loaded_current\n");
+        } else {
+            try self.out.writer.print("    lda zag64_module_registry_row{d}_loaded\n", .{row});
+        }
     }
 
     fn emitModuleUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
@@ -2361,6 +2365,21 @@ const Emitter = struct {
         if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
         if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
         if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+    }
+
+    fn validateModuleIsLoadedAccess(self: *Emitter, load: ast.ModuleLoad) !usize {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        _ = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        if (std.mem.eql(u8, module.id, load.id)) return 0;
+        for (module.deps, 0..) |dep, index| {
+            if (std.mem.eql(u8, dep, load.id)) {
+                const modules = self.program.zag64_options.modules.?;
+                _ = modules.registry orelse return error.MissingZag64ModuleLoader;
+                _ = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+                return index + 1;
+            }
+        }
+        return error.UnknownZag64Module;
     }
 
     fn validateModuleDiskLoadAccess(self: *Emitter, load: ast.ModuleDiskLoad) !void {

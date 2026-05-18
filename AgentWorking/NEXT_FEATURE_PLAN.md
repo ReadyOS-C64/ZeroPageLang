@@ -1,20 +1,21 @@
-# Next Feature Plan: Multi-Module Runtime Registry Rows And Manifest-Driven Load Planning
+# Next Feature Plan: Manifest-Driven Dependency Disk Loading
 
 ## Recommendation
 
-The dependency disk-manifest slice now makes package filenames and ordering inspectable: current module first, dependency rows in dependency ordinal order, with JSON, binary, and `.z64mod.diskmanifest.json` sidecars. The next DLL-roadmap slice should move from metadata-only planning toward the first target-side multi-module registry shape, while still avoiding dependency dynamic calls.
+The target-side registry-row slice makes the multi-module shape visible in C64 memory: row `0` remains the current module, dependency rows are initialized as unloaded, `isLoaded("dep_id")` can read those rows, and each row has deterministic manifest filename and REU cache slot metadata. The next DLL-roadmap slice should let the loader populate dependency rows from the disk manifest, but still stop short of dependency dynamic calls.
 
-Start with runtime registry rows and load planning, not full dependency execution. The useful next proof is that Zag64 can reserve and initialize current/dependency registry rows, associate each row with manifest filenames and configured REU cache/window planning data, and keep executable APIs honest until dependency loading is deliberately enabled.
+Start with explicit loading into dependency REU cache slots, not callable dependency exports. The useful next proof is that Zag64 can use `.modules.disk_manifest` to load a named dependency payload from disk into that dependency row's planned REU cache slot, set that row's loaded/refcount bytes, and leave the shared C64 load window reserved for the current executable module until a later call/resolve design decides how dependency code enters RAM.
 
 ## Proposed Surface
 
-Keep the existing metadata shape:
+Keep source metadata unchanged:
 
 ```zig
 pub const zag64_options = .{
     .modules = .{
         .load_window = .{ .addr = 0xc000, .size = 0x0800 },
-        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
         .registry = .{ .capacity = 3 },
         .disk_manifest = .{
             .current = "enemyrt",
@@ -27,24 +28,31 @@ pub const zag64_options = .{
 };
 ```
 
-Add target-side registry storage for the planned rows only when a module API references registry/loader behavior. Row `0` remains the current module; dependency rows follow dependency ordinals. Record loaded state, reserved refcount, filename metadata/ordinal constants, and planned cache/window offsets, but keep dependency rows unloaded and non-callable.
+Add a narrow loader API such as `z64.module.loadDependency("math_core") bool` or a similarly explicit name. It should:
+
+- require a declared dependency id and manifest filename;
+- require `.disk_staging`, `.registry`, and `.disk_manifest`;
+- KERNAL-load the dependency payload into staging;
+- copy staging bytes into that dependency row's planned REU cache slot;
+- set only that dependency row's loaded/refcount bytes;
+- not copy dependency code into the shared C64 load window;
+- not apply or execute dependency relocations yet unless a non-executing dependency relocation check is added first.
 
 ## Tests To Add
 
-- Parser/unit coverage confirming registry+disk-manifest metadata still preserves row order and filenames.
-- Backend tests for emitted multi-row runtime registry data, owner/runtime section markers, row constants, and no emission for metadata-only/no-API programs.
-- Host EMU tests reading row bytes and proving current-module load/unload still affects row `0` only.
-- Compile-fail fixtures proving dependency `load`, `loadFromDisk`, `isLoaded`, `unload`, `call`, `.preload`, and `.on_demand` remain rejected until dependency loading lands.
-- Sidecar tests ensuring disk-manifest packaging records still match runtime row constants.
-- E2E/VICE demo with ordinary visible output plus runtime row observability where feasible.
+- Parser/backend tests for the new explicit dependency-load API and dependency-row lowering.
+- Host EMU fixtures with multiple virtual module files proving dependency disk load success, missing file failure, staging bytes, dependency REU cache bytes, and row loaded/refcount state.
+- Compile-fail fixtures for unknown/nonliteral dependency ids, missing manifest/staging/registry metadata, current module passed to dependency loader, and attempts to dynamically call dependency exports.
+- Sidecar checks proving manifest filename order still matches row order.
+- E2E/VICE demo with visible proof and mounted D64 containing current plus dependency payload files.
 - Full major-gate VICE regression through the established 16 MB REU harness.
 
 ## Boundaries
 
-- No dependency file loading yet.
 - No dependency dynamic calls.
 - No dependency export resolution.
-- No dependency refcount ownership.
+- No dependency RAM-window execution.
+- No dependency relocation patching into C64 RAM unless a separate non-executing check lands first.
 - No external sidecar consumption.
 - No UCI/Ultimate direct loading.
 - No banking or ROM-under-RAM execution.
@@ -52,4 +60,4 @@ Add target-side registry storage for the planned rows only when a module API ref
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: runtime rows can become observable before they are allowed to load or call dependency modules.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the lesson explicit: dependency payloads may become cache-resident before they are callable.

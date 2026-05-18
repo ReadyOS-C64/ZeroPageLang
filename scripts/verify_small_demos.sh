@@ -85,6 +85,7 @@ DEMOS=(
   "examples/small/55_module_registry_plan.zag64"
   "examples/small/56_module_disk_reload_matrix.zag64"
   "examples/small/57_module_disk_manifest.zag64"
+  "examples/small/58_module_registry_rows.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -419,6 +420,8 @@ module_disk_reload_d64="build/small/56_module_disk_reload_matrix.prg.disk.d64"
 module_disk_manifest_json="build/small/57_module_disk_manifest.prg.z64mod.json"
 module_disk_manifest_binary="build/small/57_module_disk_manifest.prg.z64mod"
 module_disk_manifest_packaging="build/small/57_module_disk_manifest.prg.z64mod.diskmanifest.json"
+module_registry_rows_asm="build/small/58_module_registry_rows.prg.asm"
+module_registry_rows_json="build/small/58_module_registry_rows.prg.z64mod.json"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -665,6 +668,20 @@ my $ord2 = ord(substr($bytes, $cursor, 1)); my $role2 = ord(substr($bytes, $curs
 my $id2 = read_str(\$bytes, \$cursor); my $file2 = read_str(\$bytes, \$cursor); my $cbm2 = read_str(\$bytes, \$cursor);
 die "module disk manifest second dep row mismatch\n" if $ord2 != 2 || $role2 != 1 || $dep2 != 1 || $id2 ne "pathing" || $file2 ne "pathing" || $cbm2 ne "PATHING";
 PERL
+if [[ ! -f "$module_registry_rows_asm" || ! -f "$module_registry_rows_json" ]]; then
+  echo "missing module registry rows outputs" >&2
+  exit 1
+fi
+grep -Fq "zag64_module_registry_capacity = 3" "$module_registry_rows_asm" || { echo "module registry rows asm missing capacity" >&2; exit 1; }
+grep -Fq "zag64_module_registry_entry_count = 3" "$module_registry_rows_asm" || { echo "module registry rows asm missing entry count" >&2; exit 1; }
+grep -Fq "zag64_module_registry_row0_loaded:" "$module_registry_rows_asm" || { echo "module registry rows asm missing current row" >&2; exit 1; }
+grep -Fq "zag64_module_registry_loaded:" "$module_registry_rows_asm" || { echo "module registry rows asm missing current loaded alias" >&2; exit 1; }
+grep -Fq 'zag64_module_registry_row1_reu_cache = $030800' "$module_registry_rows_asm" || { echo "module registry rows asm missing first dependency cache slot" >&2; exit 1; }
+grep -Fq 'zag64_module_registry_row2_reu_cache = $031000' "$module_registry_rows_asm" || { echo "module registry rows asm missing second dependency cache slot" >&2; exit 1; }
+grep -Fq "lda zag64_module_registry_row1_loaded" "$module_registry_rows_asm" || { echo "module registry rows asm missing first dependency isLoaded read" >&2; exit 1; }
+grep -Fq "lda zag64_module_registry_row2_loaded" "$module_registry_rows_asm" || { echo "module registry rows asm missing second dependency isLoaded read" >&2; exit 1; }
+grep -Fq '"module_id": "enemy_rows"' "$module_registry_rows_json" || { echo "module registry rows JSON missing module id" >&2; exit 1; }
+grep -Fq '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0' "$module_registry_rows_json" || { echo "module registry rows JSON missing first dependency row" >&2; exit 1; }
 perl - "$module_disk_real_payload" <<'PERL'
 use strict;
 use warnings;
@@ -745,7 +762,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

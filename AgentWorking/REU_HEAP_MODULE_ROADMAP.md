@@ -464,7 +464,8 @@ Implementation slices:
 17. Done: add the first multi-module registry metadata plan with explicit capacity, current/dependency rows, dependency edges, JSON/binary sidecar records, and no dependency runtime behavior.
 18. Done: backfill the host EMU loader harness so KERNAL `LOAD`, startup preload, on-demand disk loading, unload/reload, REU-cache bytes, load-window bytes, registry state, and separately compiled ABI-compatible module payloads are proven under Peddle as well as VICE.
 19. Done: add dependency disk-manifest metadata and packaging sidecars with current/dependency filenames in dependency ordinal order, while keeping dependency loading and dynamic dependency calls unsupported.
-20. Add target-side dependency registry rows and manifest-driven load planning before dependency dynamic calls.
+20. Done: add target-side dependency registry rows with current/dependency loaded/refcount bytes, row `0` compatibility labels, dependency-row `isLoaded`, manifest filename comments, and planned REU cache slot constants.
+21. Add manifest-driven dependency disk loading into dependency REU cache slots before dependency dynamic calls.
 21. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:

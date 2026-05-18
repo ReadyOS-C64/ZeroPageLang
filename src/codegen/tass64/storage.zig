@@ -320,27 +320,86 @@ fn emitModuleLoaderSeed(self: anytype) !void {
 
 fn emitModuleRegistryState(self: anytype) !void {
     const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const module = self.program.zag64_module;
+    const registry = loader.registry;
+    const manifest = loader.disk_manifest;
+    const has_registry_plan = module != null and registry != null and manifest != null;
+    const capacity: usize = if (has_registry_plan) registry.?.capacity else 1;
+    const entry_count: usize = if (has_registry_plan) 1 + module.?.deps.len else 1;
+
     try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
     try self.out.writer.print(
         \\zag64_module_registry_load_window = ${x:0>4}
+        \\zag64_module_registry_load_window_size = ${x:0>4}
         \\zag64_module_registry_reu_cache = ${x:0>6}
         \\zag64_module_registry_jump_table = ${x:0>4}
+        \\zag64_module_registry_capacity = {d}
+        \\zag64_module_registry_entry_count = {d}
+        \\zag64_module_registry_row_size = 2
         \\
-    , .{ loader.load_window.addr, loader.reu_cache.addr, loader.load_window.addr });
+    , .{
+        loader.load_window.addr,
+        loader.load_window.size,
+        loader.reu_cache.addr,
+        loader.load_window.addr,
+        capacity,
+        entry_count,
+    });
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = zag64_module_payload_jump_table_end-zag64_module_payload_jump_table+zag64_module_payload_range_end-zag64_module_payload_range_start\n");
     } else {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = 0\n");
     }
-    try self.out.writer.writeAll(
-        \\; zag64_module_registry current-module-only loaded-state record
-        \\zag64_module_registry_loaded:
-        \\    .byte 0
-        \\zag64_module_registry_refcount:
-        \\    .byte 0
-        \\
-    );
+
+    try self.out.writer.writeAll("; zag64_module_registry rows: loaded/refcount pairs\n");
+    try self.out.writer.writeAll("zag64_module_registry_rows:\n");
+    for (0..capacity) |row| {
+        const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
+        if (has_registry_plan and row == 0) {
+            try self.out.writer.print(
+                \\; zag64_module_registry_row {d} id={s} role=current dependency_ordinal=none filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zag64_module_registry_row{d}_role = 0
+                \\zag64_module_registry_row{d}_dependency_ordinal = $ffff
+                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\
+            , .{ row, module.?.id, manifest.?.current, reu_cache_addr, loader.load_window.addr, row, row, row, reu_cache_addr });
+        } else if (has_registry_plan and row < entry_count) {
+            const dep_index = row - 1;
+            const dep_id = module.?.deps[dep_index];
+            const dep_manifest = findModuleRegistryManifestDependency(manifest.?, dep_id) orelse return error.InvalidZag64ModuleDiskManifest;
+            try self.out.writer.print(
+                \\; zag64_module_registry_row {d} id={s} role=dependency dependency_ordinal={d} filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zag64_module_registry_row{d}_role = 1
+                \\zag64_module_registry_row{d}_dependency_ordinal = {d}
+                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\
+            , .{ row, dep_id, dep_index, dep_manifest.filename, reu_cache_addr, loader.load_window.addr, row, row, dep_index, row, reu_cache_addr });
+        } else {
+            try self.out.writer.print(
+                \\; zag64_module_registry_row {d} id=<reserved> role=reserved dependency_ordinal=none reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zag64_module_registry_row{d}_role = 2
+                \\zag64_module_registry_row{d}_dependency_ordinal = $ffff
+                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\
+            , .{ row, reu_cache_addr, loader.load_window.addr, row, row, row, reu_cache_addr });
+        }
+
+        try self.out.writer.print("zag64_module_registry_row{d}_loaded:\n", .{row});
+        if (row == 0) try self.out.writer.writeAll("zag64_module_registry_loaded:\n");
+        try self.out.writer.writeAll("    .byte 0\n");
+        try self.out.writer.print("zag64_module_registry_row{d}_refcount:\n", .{row});
+        if (row == 0) try self.out.writer.writeAll("zag64_module_registry_refcount:\n");
+        try self.out.writer.writeAll("    .byte 0\n");
+    }
+    try self.out.writer.writeAll("zag64_module_registry_rows_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .data);
+}
+
+fn findModuleRegistryManifestDependency(manifest: ast.ModuleDiskManifestOptions, id: []const u8) ?ast.ModuleDiskManifestDependency {
+    for (manifest.deps) |entry| {
+        if (std.mem.eql(u8, entry.id, id)) return entry;
+    }
+    return null;
 }
 
 fn emitModuleDiskFilename(self: anytype) !void {

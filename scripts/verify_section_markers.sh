@@ -58,6 +58,7 @@ SOURCES=(
   "examples/small/55_module_registry_plan.zag64"
   "examples/small/56_module_disk_reload_matrix.zag64"
   "examples/small/57_module_disk_manifest.zag64"
+  "examples/small/58_module_registry_rows.zag64"
 )
 
 check_contains() {
@@ -357,5 +358,17 @@ check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"ordinal"
 check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.json" '"ordinal": 2, "id": "pathing", "role": "dependency", "dependency_ordinal": 1, "filename": "pathing", "cbm_filename": "PATHING"'
 check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.diskmanifest.json" '"format": "zag64-module-disk-manifest"'
 check_contains "$OUT_DIR/57_module_disk_manifest.cli.prg.z64mod.diskmanifest.json" '"module_id": "enemy_manifest"'
+
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "zag64_module_registry_capacity = 3"
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "zag64_module_registry_entry_count = 3"
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "zag64_module_registry_row0_loaded:"
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "zag64_module_registry_loaded:"
+check_contains "$OUT_DIR/58_module_registry_rows.asm" 'zag64_module_registry_row1_reu_cache = $030800'
+check_contains "$OUT_DIR/58_module_registry_rows.asm" 'zag64_module_registry_row2_reu_cache = $031000'
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "lda zag64_module_registry_row1_loaded"
+check_contains "$OUT_DIR/58_module_registry_rows.asm" "lda zag64_module_registry_row2_loaded"
+check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.json" '"module_id": "enemy_rows"'
+check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.json" '"ordinal": 1, "id": "math_core", "role": "dependency", "dependency_ordinal": 0'
+check_contains "$OUT_DIR/58_module_registry_rows.cli.prg.z64mod.diskmanifest.json" '"module_id": "enemy_rows"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

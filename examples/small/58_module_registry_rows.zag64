@@ -1,0 +1,48 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        .registry = .{ .capacity = 3 },
+        .disk_manifest = .{
+            .current = "enemyrt",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+            },
+        },
+    },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_rows",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE REGISTRY ROWS\n", .{});
+    if (!z64.module.isLoaded("enemy_rows") and !z64.module.isLoaded("math_core") and !z64.module.isLoaded("pathing")) {
+        c64.console.print("ROWS OK\n", .{});
+        c64.vic.border = 5;
+    } else {
+        c64.console.print("ROWS BAD\n", .{});
+        c64.vic.border = 2;
+    }
+}
