@@ -1,0 +1,107 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x003000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 3 },
+        .disk_manifest = .{
+            .current = "enemyrt",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+            },
+        },
+        .state = .{
+            .current = .{ .mode = .discard_on_unload },
+            .deps = .{
+                .math_core = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0400, .size = 2 } } },
+                .pathing = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0500, .size = 2 } } },
+            },
+        },
+    },
+    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_dep_state_runtime_demo",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(value: u8) u8 {
+    return value + 1;
+}
+
+export fn main() void {
+    const math_state: [*]volatile u8 = @ptrFromInt(0xc400);
+    const path_state: [*]volatile u8 = @ptrFromInt(0xc500);
+
+    c64.console.clear();
+    c64.console.print("MODULE DEP STATE RUNTIME\n", .{});
+
+    if (z64.module.loadDependency("math_core") and z64.module.loadDependency("pathing")) {
+        const first = z64.module.call("math_core", "add", .{3});
+        math_state[0] = 0x2a;
+        math_state[1] = 0x37;
+        const switched = z64.module.call("pathing", "step", .{5});
+        path_state[0] = 0x44;
+        path_state[1] = 0x55;
+        const second = z64.module.call("math_core", "add", .{4});
+        const third = z64.module.call("pathing", "step", .{6});
+        if (first) |first_value| {
+            if (switched) |switched_value| {
+                if (second) |second_value| {
+                    if (third) |third_value| {
+                        if (first_value == 5 and switched_value == 9 and second_value == 6 and third_value == 10 and math_state[0] == 0x2a and path_state[0] == 0x44) {
+                            z64.module.unloadDependency("pathing");
+                            path_state[0] = 0;
+                            path_state[1] = 0;
+                            if (z64.module.loadDependency("pathing")) {
+                                const reloaded = z64.module.call("pathing", "step", .{7});
+                                if (reloaded) |value| {
+                                    if (value == 11 and path_state[0] == 0x44 and path_state[1] == 0x55) {
+                                        c64.console.print("DEP STATE RESTORE OK\n", .{});
+                                        c64.vic.border = 5;
+                                    } else {
+                                        c64.console.print("DEP STATE BAD\n", .{});
+                                        c64.vic.border = 2;
+                                    }
+                                } else {
+                                    c64.console.print("DEP RELOAD NULL\n", .{});
+                                    c64.vic.border = 2;
+                                }
+                            } else {
+                                c64.console.print("DEP RELOAD FAIL\n", .{});
+                                c64.vic.border = 2;
+                            }
+                        } else {
+                            c64.console.print("DEP STATE BAD\n", .{});
+                            c64.vic.border = 2;
+                        }
+                    } else {
+                        c64.console.print("PATH CALL NULL\n", .{});
+                        c64.vic.border = 2;
+                    }
+                } else {
+                    c64.console.print("MATH CALL NULL\n", .{});
+                    c64.vic.border = 2;
+                }
+            } else {
+                c64.console.print("SWITCH CALL NULL\n", .{});
+                c64.vic.border = 2;
+            }
+        } else {
+            c64.console.print("FIRST CALL NULL\n", .{});
+            c64.vic.border = 2;
+        }
+    } else {
+        c64.console.print("DEP LOAD FAIL\n", .{});
+        c64.vic.border = 2;
+    }
+}

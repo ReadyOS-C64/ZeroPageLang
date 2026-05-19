@@ -242,7 +242,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
-    if (self.uses_module_state_runtime) try emitRuntimeData(self, "zag64_module_state_current_saved:\n    .byte 0\n");
+    if (self.uses_module_state_runtime) try emitModuleStateRuntimeData(self);
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_module_disk_load_runtime) try emitModuleDiskFilename(self);
     if (self.uses_module_dependency_load_runtime) try emitModuleDependencyDiskFilenames(self);
@@ -362,6 +362,20 @@ fn emitModuleRegistryState(self: anytype) !void {
                 \\
             , .{ snapshot_reu, state.current.ranges.len });
         }
+        if (module) |module_decl| {
+            const rows: u32 = if (has_registry_plan) registry.?.capacity else 1;
+            for (module_decl.deps, 0..) |dep_id, dep_index| {
+                const dep_state = findModuleStateDependency(state, dep_id) orelse continue;
+                if (dep_state.state.mode != .persist_in_reu) continue;
+                const row = dep_index + 1;
+                const snapshot_reu = loader.reu_cache.addr + (rows + 1 + @as(u32, @intCast(dep_index))) * @as(u32, loader.load_window.size);
+                try self.out.writer.print(
+                    \\zag64_module_state_dep{d}_snapshot_reu = ${x:0>6}
+                    \\zag64_module_state_dep{d}_range_count = {d}
+                    \\
+                , .{ row, snapshot_reu, row, dep_state.state.ranges.len });
+            }
+        }
     }
 
     try self.out.writer.writeAll("; zag64_module_registry rows: loaded/refcount pairs\n");
@@ -407,6 +421,30 @@ fn emitModuleRegistryState(self: anytype) !void {
     }
     try self.out.writer.writeAll("zag64_module_registry_rows_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .data);
+}
+
+fn emitModuleStateRuntimeData(self: anytype) !void {
+    const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const state = loader.state orelse return;
+    try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+    if (state.current.mode == .persist_in_reu) {
+        try self.out.writer.writeAll("zag64_module_state_current_saved:\n    .byte 0\n");
+    }
+    if (self.program.zag64_module) |module| {
+        for (module.deps, 0..) |dep_id, dep_index| {
+            const dep_state = findModuleStateDependency(state, dep_id) orelse continue;
+            if (dep_state.state.mode != .persist_in_reu) continue;
+            try self.out.writer.print("zag64_module_state_dep{d}_saved:\n    .byte 0\n", .{dep_index + 1});
+        }
+    }
+    try sections.emitEnd(&self.out.writer, .runtime, .data);
+}
+
+fn findModuleStateDependency(state: ast.ModuleStateOptions, id: []const u8) ?ast.DependencyModuleState {
+    for (state.deps) |entry| {
+        if (std.mem.eql(u8, entry.id, id)) return entry;
+    }
+    return null;
 }
 
 fn findModuleRegistryManifestDependency(manifest: ast.ModuleDiskManifestOptions, id: []const u8) ?ast.ModuleDiskManifestDependency {

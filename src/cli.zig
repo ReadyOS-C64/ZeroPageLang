@@ -472,8 +472,11 @@ fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLo
 fn validateModuleState(program: ast.Program, modules: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
     const module = program.zag64_module orelse return error.InvalidZag64ModuleState;
     try validateModuleStateRanges(modules.load_window, state.current);
-    for (state.deps) |dep_state| {
+    for (state.deps, 0..) |dep_state, index| {
         if (findModuleDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZag64ModuleState;
+        for (state.deps[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.id, dep_state.id)) return error.InvalidZag64ModuleState;
+        }
         try validateModuleStateRanges(modules.load_window, dep_state.state);
     }
     if (moduleStateAnyPersistent(state)) {
@@ -2035,6 +2038,20 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "jsr zag64_module_activate_dependency_row2") != null);
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "MathCore") == null);
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "Pathing") == null);
+
+    const dep_state_src = try source.load(std.testing.allocator, "examples/small/68_module_dependency_state_runtime.zag64");
+    defer dep_state_src.deinit(std.testing.allocator);
+    var dep_state_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer dep_state_stderr.deinit();
+
+    const dep_state_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, dep_state_src.path, dep_state_src.bytes, &dep_state_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(dep_state_asm);
+    try std.testing.expectEqual(@as(usize, 0), dep_state_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, dep_state_asm, "zag64_module_state_dep1_snapshot_reu = $032000") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_state_asm, "zag64_module_state_dep2_snapshot_reu = $032800") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_state_asm, "zag64_module_state_save_active_dependency") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_state_asm, "zag64_module_state_restore_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_state_asm, "zag64_module_state_restore_dependency_row2") != null);
 
     const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
     defer current_src.deinit(std.testing.allocator);

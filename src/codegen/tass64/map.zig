@@ -734,8 +734,11 @@ fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.Modul
 
 fn validateModuleStateMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
     try validateModuleStateRanges(loader.load_window, state.current);
-    for (state.deps) |dep_state| {
+    for (state.deps, 0..) |dep_state, index| {
         if (findDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZag64ModuleState;
+        for (state.deps[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.id, dep_state.id)) return error.InvalidZag64ModuleState;
+        }
         try validateModuleStateRanges(loader.load_window, dep_state.state);
     }
     if (moduleStateAnyPersistent(state)) {

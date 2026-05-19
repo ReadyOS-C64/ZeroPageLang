@@ -482,7 +482,8 @@ Implementation slices:
 27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
 28. Done: add executable current-module state save/restore using the snapshot plan, saving active row `0` before unload or dependency activation and restoring after current-module load/loadFromDisk/reactivation.
 29. Done: add dependency persistent-state snapshot metadata with `.modules.state.deps`, dependency-ordinal snapshot slot planning, JSON/binary sidecar records, and validation before runtime hooks own dependency mutable bytes.
-30. Add executable dependency state save/restore hooks, saving an active dependency before another row overwrites the shared window and restoring the target dependency after activation.
+30. Done: add executable dependency state save/restore hooks, saving an active dependency before another row overwrites or invalidates the shared window and restoring the target dependency after activation.
+31. Next: add dependency preload policy so selected direct dependencies are KERNAL-loaded into their REU cache slots before `main` without becoming active until called.
 
 First `.z64mod` implementation should avoid:
 

@@ -2949,3 +2949,112 @@ test "dependency activation saves active current module state before switching r
         "sta zag64_module_registry_active_row",
     });
 }
+
+test "dependency state runtime saves and restores persistent dependency rows" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x004000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 3 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore", .pathing = "pathing" },
+        \\        },
+        \\        .state = .{
+        \\            .current = .{ .mode = .discard_on_unload },
+        \\            .deps = .{
+        \\                .math_core = .{
+        \\                    .mode = .persist_in_reu,
+        \\                    .ranges = .{ .{ .offset = 0x0040, .size = 2 } },
+        \\                },
+        \\                .pathing = .{
+        \\                    .mode = .persist_in_reu,
+        \\                    .ranges = .{ .{ .offset = 0x0060, .size = 2 } },
+        \\                },
+        \\            },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_state_dep_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.loadDependency("math_core");
+        \\    _ = z64.module.loadDependency("pathing");
+        \\    if (z64.module.call("math_core", "add", .{4})) |value| { _ = value; }
+        \\    if (z64.module.call("pathing", "step", .{4})) |value| { _ = value; }
+        \\    z64.module.unloadDependency("pathing");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const params = [_]module_sidecars.DependencyParam{.{ .ty = .u8, .offset = 0 }};
+    const math_exports = [_]module_sidecars.DependencyExport{.{
+        .name = "add",
+        .ordinal = 0,
+        .params = &params,
+        .return_type = .u8,
+        .frame_size = 1,
+        .target_original = 0x0813,
+    }};
+    const path_exports = [_]module_sidecars.DependencyExport{.{
+        .name = "step",
+        .ordinal = 0,
+        .params = &params,
+        .return_type = .u8,
+        .frame_size = 1,
+        .target_original = 0x0913,
+    }};
+    const deps = [_]module_sidecars.DependencyModule{
+        .{
+            .id = "math_core",
+            .load_window_addr = 0xc000,
+            .load_window_size = 0x0800,
+            .payload_length = 8,
+            .payload_start = 0x0810,
+            .jump_table_bytes = 3,
+            .exports = &math_exports,
+            .relocations = &.{},
+        },
+        .{
+            .id = "pathing",
+            .load_window_addr = 0xc000,
+            .load_window_size = 0x0800,
+            .payload_length = 8,
+            .payload_start = 0x0910,
+            .jump_table_bytes = 3,
+            .exports = &path_exports,
+            .relocations = &.{},
+        },
+    };
+
+    const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
+    defer std.testing.allocator.free(asm_text);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_state_dep1_snapshot_reu = $032000") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_state_dep2_snapshot_reu = $032800") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_state_dep1_saved:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_state_dep2_saved:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_state_save_active_dependency:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_state_save_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_state_save_dependency_row2") != null);
+    try expectContainsInOrder(asm_text, &.{
+        "zag64_module_activate_dependency_row1:",
+        "jsr zag64_module_state_save_active_dependency",
+        "jsr zag64_module_state_restore_dependency_row1",
+        "zag64_module_activate_dependency_row2:",
+        "jsr zag64_module_state_save_active_dependency",
+        "jsr zag64_module_state_restore_dependency_row2",
+        "zag64_module_unload_dependency_row2:",
+        "jsr zag64_module_state_save_dependency_row2",
+    });
+}

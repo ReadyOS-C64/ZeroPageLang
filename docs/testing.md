@@ -77,6 +77,7 @@ Current small-demo coverage:
 - `examples/small/65_module_state_metadata.zag64`: current-module persistent-state snapshot metadata proof with sidecar-visible load-window-relative ranges and REU snapshot slot planning, visible runtime output, and VICE plan coverage.
 - `examples/small/66_module_state_runtime.zag64`: current-module persistent-state runtime proof; it saves two load-window bytes on unload, clears the window, reloads, restores from the REU snapshot slot, prints `MODULE STATE RUNTIME` / `STATE RESTORE OK`, and sets border color `5`.
 - `examples/small/67_module_dependency_state_metadata.zag64`: dependency persistent-state metadata proof with two dependency snapshot plans, sidecar-visible per-dependency ranges, visible runtime output, and VICE plan coverage.
+- `examples/small/68_module_dependency_state_runtime.zag64`: dependency persistent-state runtime proof with two separately loaded dependency rows; it mutates declared load-window ranges, switches active ownership, unloads/reloads one dependency, restores from dependency REU snapshot slots, prints `MODULE DEP STATE RUNTIME` / `DEP STATE RESTORE OK`, and sets border color `5`.
 
 Current sample-app coverage:
 
@@ -178,7 +179,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 66 small-demo VICE plan invocations plus 1 sample-app plan, for 67 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 67 small-demo VICE plan invocations plus 1 sample-app plan, for 68 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -232,4 +233,5 @@ Optional VICE integration:
 - The module state metadata smoke asserts `MODULE STATE META`, `STATE META OK`, and border color `5`; small-demo and section-marker verification additionally assert the generated sidecars contain the persistent-state mode, snapshot REU slot, and load-window-relative range records.
 - The module state runtime smoke asserts `MODULE STATE RUNTIME`, `STATE RESTORE OK`, border color `5`, and restored C64 load-window bytes at `$c100/$c101`; host EMU also checks `zag64_module_state_current_saved` plus the REU snapshot bytes at `$030900/$030901`.
 - The dependency module state metadata smoke asserts `MODULE DEP STATE`, `DEP STATE META OK`, and border color `5`; small-demo and section-marker verification assert the dependency snapshot records for `math_core` and `pathing` preserve dependency order and deterministic REU snapshot slots.
+- The dependency module state runtime smoke asserts `MODULE DEP STATE RUNTIME`, `DEP STATE RESTORE OK`, border color `5`, and restored dependency load-window bytes at `$c400` and `$c500`; host EMU also checks dependency saved flags and REU snapshot bytes at `$032400/$032401` and `$032d00/$032d01`.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.
