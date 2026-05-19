@@ -993,7 +993,7 @@ fn collectReachableCallsFromStmts(
         .reu => |call| try collectReachableCallsFromReuStmt(allocator, program, call, reachable, queue),
         .test6502 => |call| try collectReachableCallsFromTest6502(allocator, program, call, reachable, queue),
         .struct_var => |struct_var| for (struct_var.fields) |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
-        .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt, .inline_asm => {},
+        .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .break_stmt, .continue_stmt, .inline_asm => {},
     };
 }
 

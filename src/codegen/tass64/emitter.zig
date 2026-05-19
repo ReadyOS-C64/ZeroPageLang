@@ -67,6 +67,7 @@ pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program
         .reu_heap_reset_names = .init(allocator),
         .module_dependency_load_rows = .init(allocator),
         .module_dependency_activation_rows = .init(allocator),
+        .module_dependency_unload_rows = .init(allocator),
     };
     errdefer emitter.out.deinit();
     defer emitter.loop_stack.deinit(allocator);
@@ -80,6 +81,7 @@ pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program
     defer emitter.reu_heap_reset_names.deinit();
     defer emitter.module_dependency_load_rows.deinit();
     defer emitter.module_dependency_activation_rows.deinit();
+    defer emitter.module_dependency_unload_rows.deinit();
     try emitter.emit();
     return try emitter.out.toOwnedSlice();
 }
@@ -177,6 +179,7 @@ const Emitter = struct {
     uses_module_current_activation_runtime: bool = false,
     uses_module_registry_runtime: bool = false,
     uses_module_unload_runtime: bool = false,
+    uses_module_dependency_unload_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -195,6 +198,7 @@ const Emitter = struct {
     reu_heap_reset_names: std.StringHashMap(void),
     module_dependency_load_rows: std.AutoHashMap(usize, void),
     module_dependency_activation_rows: std.AutoHashMap(usize, void),
+    module_dependency_unload_rows: std.AutoHashMap(usize, void),
 
     fn deinitTestHooks(self: *Emitter) void {
         for (self.test_hook_order.items) |label| self.allocator.free(label);
@@ -415,7 +419,7 @@ const Emitter = struct {
             .discard, .return_expr => |expr| try self.collectReachableCallsFromExpr(expr, reachable, queue),
             .break_expr => |break_expr| try self.collectReachableCallsFromExpr(break_expr.value, reachable, queue),
             .field_assign => |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
-            .builtin, .test6502, .reu, .heap_free, .module_unload, .struct_var => {},
+            .builtin, .test6502, .reu, .heap_free, .module_unload, .module_unload_dependency, .struct_var => {},
             else => {},
         };
     }
@@ -495,7 +499,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleLoad(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -571,7 +575,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleDiskLoad(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -647,7 +651,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleCall(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -714,7 +718,7 @@ const Emitter = struct {
             .break_expr => |break_expr| exprContainsModuleRegistry(break_expr.value),
             .field_assign => |field| exprContainsModuleRegistry(field.value),
             .heap_free => |free| exprContainsModuleRegistry(free.ptr.*),
-            .module_unload => true,
+            .module_unload, .module_unload_dependency => true,
             .struct_var => |struct_var| blk: {
                 for (struct_var.fields) |field| if (exprContainsModuleRegistry(field.value)) break :blk true;
                 break :blk false;
@@ -1004,7 +1008,7 @@ const Emitter = struct {
             .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
-            .module_unload => return error.UnsupportedStackFrameRuntimeCall,
+            .module_unload, .module_unload_dependency => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -1917,6 +1921,7 @@ const Emitter = struct {
             .heap_reset => |name| try self.emitHeapReset(name),
             .heap_free => |free| try self.emitHeapFree(function_name, free),
             .module_unload => |unload| try self.emitModuleUnload(unload),
+            .module_unload_dependency => |unload| try self.emitModuleDependencyUnload(unload),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -2282,6 +2287,14 @@ const Emitter = struct {
         self.uses_reu_copy_c64_to_reu = true;
         try self.module_dependency_load_rows.put(row, {});
         try self.out.writer.print("    jsr zag64_module_load_dependency_row{d}\n", .{row});
+    }
+
+    fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
+        const row = try self.validateModuleDependencyLoadAccess(unload);
+        self.uses_module_dependency_unload_runtime = true;
+        self.uses_module_registry_runtime = true;
+        try self.module_dependency_unload_rows.put(row, {});
+        try self.out.writer.print("    jsr zag64_module_unload_dependency_row{d}\n", .{row});
     }
 
     fn emitModuleIsLoaded(self: *Emitter, load: ast.ModuleLoad) !void {
@@ -7727,6 +7740,7 @@ const Emitter = struct {
         if (self.uses_module_dependency_load_runtime) try self.emitModuleDependencyLoaderRoutines();
         if (self.uses_module_current_activation_runtime) try self.emitModuleCurrentActivationRoutine();
         if (self.uses_module_dependency_activation_runtime) try self.emitModuleDependencyActivationRoutines();
+        if (self.uses_module_dependency_unload_runtime) try self.emitModuleDependencyUnloadRoutines();
         if (self.uses_module_registry_runtime) try self.emitModuleIsLoadedRoutine();
         if (self.uses_module_unload_runtime) try self.emitModuleUnloadRoutine();
         if (self.usesReuHeapRuntime()) try self.emitReuHeapRoutines();
@@ -8051,6 +8065,34 @@ const Emitter = struct {
             \\    rts
             \\
         );
+    }
+
+    fn emitModuleDependencyUnloadRoutines(self: *Emitter) !void {
+        var it = self.module_dependency_unload_rows.iterator();
+        while (it.next()) |entry| {
+            const row = entry.key_ptr.*;
+            try self.emitModuleDependencyUnloadRoutine(row);
+        }
+    }
+
+    fn emitModuleDependencyUnloadRoutine(self: *Emitter, row: usize) !void {
+        const w = &self.out.writer;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
+        try w.print(
+            \\zag64_module_unload_dependency_row{d}:
+            \\    lda #0
+            \\    sta zag64_module_registry_row{d}_loaded
+            \\    sta zag64_module_registry_row{d}_refcount
+            \\    lda zag64_module_registry_active_row
+            \\    cmp #{d}
+            \\    bne zag64_module_unload_dependency_row{d}_done
+            \\    lda #$ff
+            \\    sta zag64_module_registry_active_row
+            \\zag64_module_unload_dependency_row{d}_done:
+            \\    rts
+            \\
+        , .{ row, row, row, row, row, row });
     }
 
     fn emitModuleLoaderCopySetup(self: *Emitter, c64_label: []const u8, reu_addr: u32, len_expr: []const u8) !void {

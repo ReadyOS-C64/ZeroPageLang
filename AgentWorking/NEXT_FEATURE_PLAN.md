@@ -1,52 +1,54 @@
-# Next Feature Plan: Dependency Unload And Refcount Ownership
+# Next Feature Plan: Typed Module Bindings
 
 ## Recommendation
 
-Compile-time-known dependency calls now prove the intended DLL model: the compiler owns export ordinals and signatures, while runtime owns only loaded/active row state. The next useful slice should make dependency lifecycle ownership explicit before adding broader loader policies.
+Dependency lifecycle is now explicit enough to start the ergonomic layer the DLL roadmap has been aiming at: typed module bindings over the existing ordinal dispatch machinery.
 
-The end-state source API should not stay permanently stringly. Keep `z64.module.call("dep", "export", .{...})` as the low-level bring-up and diagnostic form for now, but aim the module/DLL system toward typed module bindings once lifecycle semantics are stable:
+Keep the current `z64.module.call("dep", "export", .{...})` API as the low-level diagnostic surface, but add a source-level binding form that makes dependency calls look like a known interface instead of runtime reflection:
 
 ```zig
-const EnemyAI = z64.module.import(.enemy_ai, .{
-    .score = fn (u8) u8,
+const MathCore = z64.module.import(.math_core, .{
+    .add = fn (u8) u8,
+    .isEven = fn (u8) bool,
+    .wide = fn (u16) u16,
 });
 
-if (EnemyAI.load()) {
-    if (EnemyAI.score(value)) |score| {
+if (MathCore.load()) {
+    if (MathCore.add(value)) |score| {
         c64.vic.border = score;
     }
 }
 ```
 
-That future binding must lower to the same row/ordinal/signature facts that sidecar-driven dependency calls use today. Runtime should still perform only loaded/active checks, optional activation, and `JSR load_window + ordinal * 3`; no method-name lookup, no runtime signature table, and no reflection.
+The binding must lower to the same facts already proven by dependency sidecars: module row, export ordinal, scalar signature, frame offsets, optional return shape, payload length, and relocation patch records. Runtime should still perform only loaded/active checks, optional activation from REU into the shared load window, and `JSR load_window + ordinal * 3`. Do not add target-side module-name lookup, method-name lookup, signature reflection, JSON/binary parsing, or metadata tables.
 
-Add current registry semantics for dependency unload/refcount ownership while staying current-runtime-table-only:
+## Scope
 
-- `z64.module.unloadDependency("dep_id") void` clears a dependency row only when its reserved refcount permits it;
-- loaded dependency rows keep their REU cache bytes until overwritten, just like current-module unload leaves the window bytes stale;
-- clearing the active row happens only when the unloaded dependency row currently owns the shared load window;
-- dependency calls after unload return `null` until `loadDependency` runs again;
-- current-module row `0` behavior remains source-compatible.
+- Parse/lower `z64.module.import(.module_id, .{ ... })` as a compile-time binding declaration.
+- Require the module tag to match either the current module id or a declared dependency id.
+- Require every declared method to match a sidecar export by name, ordinal, scalar stack signature, and return type.
+- Lower `Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`, and dependency `Binding.loadDependency()`/`Binding.unloadDependency()` equivalents to the existing lifecycle helpers where the naming is unambiguous.
+- Lower `Binding.exportName(args)` to the existing checked nullable ordinal dispatch.
+- Preserve `z64.module.call` behavior and tests as the underlying primitive.
 
 ## Tests To Add
 
-- Backend tests for dependency unload helper emission, active-row clearing, and no payload/disk helper emission when only unload/isLoaded are used.
-- Host EMU fixtures proving loadDependency -> call -> unloadDependency -> null call -> reload -> call, plus stale load-window bytes remaining non-callable.
-- Compile-fail fixtures for unknown/nonliteral ids, current-module id passed to `unloadDependency`, missing registry/manifest/staging metadata, and stack-function use.
-- E2E/VICE demo with mounted dependency payload files, dependency call, dependency unload, reload, and visible proof text/border `5`.
-- Section-marker checks for runtime-owned dependency lifecycle helper code/data.
-- Full major-gate VICE regression through the established 16 MB REU harness.
+- Backend/CLI tests proving typed bindings lower to known ordinal jump-table dispatch with no runtime name lookup.
+- Sidecar validation failures for unknown methods, signature mismatches, unsupported returns, unknown module tags, and missing dependency sidecars.
+- Host EMU fixtures covering typed dependency calls for `u8`, `bool`, and `u16`, including load, unload, null after unload, reload, and active-row switching.
+- Compile-fail fixtures for non-comptime module tags, runtime method names, unsupported aggregate/opaque signatures, stack-function use, and dependency bindings without registry/manifest/load-window metadata.
+- E2E/VICE demo with typed dependency binding syntax, mounted dependency payloads, visible proof text, border `5`, load-window jump-table byte, and dependency row byte assertions.
+- Section-marker/sidecar checks showing helper emission remains on demand and static/no-module output remains unchanged.
 
 ## Boundaries
 
-- No runtime reflection or method-name lookup.
-- No dependency dynamic calls beyond already sidecar-known ordinals.
-- No typed module binding syntax in this lifecycle slice; keep it as the next ergonomics layer after unload/refcount semantics are settled.
-- No multi-window/banking yet.
+- No runtime reflection.
+- No dependency graph resolver or transitive loading.
 - No UCI/Ultimate direct loading.
-- No dependency graph resolver or automatic transitive loading.
-- No persistent mutable module state snapshots.
+- No banking or multi-window execution.
+- No persistent mutable module snapshots.
+- No target-side string tables for module or export names.
 
 ## Documentation
 
-Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the distinction crisp: dependency loaded state, active load-window ownership, and callability are related but not the same thing.
+Update `docs/language.md`, `docs/abi.md`, `docs/memory-model.md`, `docs/reu-overlays.md`, `docs/testing.md`, `AgentWorking/REU_HEAP_MODULE_ROADMAP.md`, and `AgentWorking/LEARNINGS.md`. Keep the core promise explicit: typed bindings are source ergonomics over compile-time-known ordinals and signatures, not a reflective DLL runtime.

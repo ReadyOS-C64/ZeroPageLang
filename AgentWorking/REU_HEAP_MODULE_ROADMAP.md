@@ -475,8 +475,8 @@ Implementation slices:
 20. Done: add target-side dependency registry rows with current/dependency loaded/refcount bytes, row `0` compatibility labels, dependency-row `isLoaded`, manifest filename comments, and planned REU cache slot constants.
 21. Done: add manifest-driven dependency disk loading into dependency REU cache slots, using disk-manifest filenames, target-side dependency rows, KERNAL staging, and REU cache-slot copies while keeping dependency rows non-callable.
 22. Done: add compile-time-known dependency late dispatch through jump-table ordinals, with dependency sidecar validation, row activation from REU cache into the shared load window, active-row ownership, and no runtime reflection.
-23. Add dependency unload/refcount ownership or a multi-window/banking design only after ordinal dispatch has stable host and VICE coverage.
-24. Add typed module binding syntax after lifecycle semantics settle, e.g. `const EnemyAI = z64.module.import(.enemy_ai, .{ .score = fn (u8) u8 });`, lowering dotted calls to existing ordinal dispatch with no runtime reflection.
+23. Done: add dependency unload/refcount ownership for the current target-side registry table, with `z64.module.unloadDependency("dep_id")`, dependency row loaded/refcount clearing, active-row clearing only for the owning dependency row, stale bytes remaining non-callable, and reload-after-unload proof.
+24. Add typed module binding syntax now that lifecycle semantics are stable enough for an ergonomic layer, e.g. `const EnemyAI = z64.module.import(.enemy_ai, .{ .score = fn (u8) u8 });`, lowering dotted calls to existing ordinal dispatch with no runtime reflection.
 25. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:

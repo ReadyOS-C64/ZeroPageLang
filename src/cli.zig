@@ -304,7 +304,7 @@ fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.S
         .discard, .return_expr => |expr| try validateZag64ModuleExpr(program, expr, visited),
         .break_expr => |break_expr| try validateZag64ModuleExpr(program, break_expr.value, visited),
         .break_stmt, .continue_stmt => {},
-        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
+        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -616,7 +616,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .reu_heap_reset => {},
         .heap_reset => {},
-        .module_unload => {},
+        .module_unload, .module_unload_dependency => {},
         .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
@@ -747,7 +747,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -1923,6 +1923,19 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr zag64_module_registry_jump_table+6") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_registry_active_row:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c091") != null);
+
+    const unload_src = try source.load(std.testing.allocator, "examples/small/61_module_dependency_unload.zag64");
+    defer unload_src.deinit(std.testing.allocator);
+    var unload_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer unload_stderr.deinit();
+
+    const unload_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, unload_src.path, unload_src.bytes, &unload_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(unload_asm);
+    try std.testing.expectEqual(@as(usize, 0), unload_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, unload_asm, "jsr zag64_module_unload_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, unload_asm, "zag64_module_unload_dependency_row1:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, unload_asm, "sta zag64_module_registry_row1_loaded") != null);
+    try std.testing.expect(std.mem.indexOf(u8, unload_asm, "sta zag64_module_registry_active_row") != null);
 }
 
 test "negative diagnostic rejects std import after Zig syntax parses" {
