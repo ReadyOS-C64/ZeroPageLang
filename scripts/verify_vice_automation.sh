@@ -23,7 +23,7 @@ fi
 bash scripts/verify_small_demos.sh --skip-build --vice
 bash scripts/verify_sampleapps.sh --skip-build --vice
 
-small_vice_count=69
+small_vice_count=70
 sampleapp_vice_count=1
 total=$((small_vice_count + sampleapp_vice_count))
 echo "VICE automation passed: $small_vice_count small-demo plans + $sampleapp_vice_count sample-app plan = $total headless VICE UI plans"

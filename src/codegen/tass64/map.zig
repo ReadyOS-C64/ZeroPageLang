@@ -1087,6 +1087,7 @@ fn selectModulePayloadRange(allocator: std.mem.Allocator, program: ast.Program, 
 
 fn sectionContributesToModulePayload(section: Section, reachable: *const std.StringHashMap(void)) bool {
     if (std.mem.eql(u8, section.kind, "rodata")) return true;
+    if (std.mem.eql(u8, section.owner, "compiler") and std.mem.eql(u8, section.kind, "scratch")) return true;
     if (!std.mem.eql(u8, section.kind, "code")) return false;
     if (!std.mem.startsWith(u8, section.owner, "function:")) return false;
     const owner_function = section.owner["function:".len..];

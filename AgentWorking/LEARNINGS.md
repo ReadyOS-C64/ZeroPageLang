@@ -544,3 +544,11 @@ Executable dependency state must be saved before the shared load window changes 
 Dependency preload should mean REU-cache residency, not callability. Startup dependency policy should call the same manifest-driven row loaders in dependency ordinal order, set loaded/refcount bytes on success, and leave the shared C64 load window inactive until an explicit dependency call performs activation and ordinal dispatch.
 
 Dependency on-demand should live only on explicit dependency call paths. A low-level `z64.module.call` or typed binding call may run the manifest-driven row loader when its direct dependency row is unloaded, but it must recheck the loaded byte and still return `null` on failure; the target runtime still does no name lookup, signature reflection, transitive dependency resolution, or ordinary dotted-call autoload.
+
+## Dependency Refcounts Are Ownership, Not Call Counts
+
+Direct dependency rows now treat the refcount byte as an ownership count. Explicit load surfaces (`loadDependency`, typed `Binding.load`, dependency preload, and a successful on-demand lazy load from an unloaded row) acquire ownership up to `255`; repeated explicit loads of an already-loaded dependency increment without disk IO or load-window mutation. Ordinary calls to an already-loaded dependency do not increment. `unloadDependency` releases one count, and only the final release clears loaded state and active-window ownership. Keep future graph loading and resolver work honest about this distinction so dependency call frequency never masquerades as ownership.
+
+## Module Scratch Must Relocate With Payload Code
+
+When a module payload uses compiler stack-return scratch such as `zag64_stack_ret_lo` / `zag64_stack_ret_hi`, those operands must be relocation records and the compiler scratch section must be selected into the module payload. Otherwise relocated dependency code can write to the original PRG address range instead of payload-local scratch, corrupting the host program after activation.

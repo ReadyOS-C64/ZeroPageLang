@@ -72,6 +72,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "68_module_dependency_state_runtime") != null) return emitModuleDependencyStateRuntimePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "69_module_dependency_preload_policy") != null) return emitModuleDependencyPreloadPolicyPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "70_module_dependency_on_demand_policy") != null) return emitModuleDependencyOnDemandPolicyPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "71_module_dependency_refcount") != null) return emitModuleDependencyRefcountPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -914,6 +915,70 @@ fn emitModuleDependencyOnDemandPolicyPlan(allocator: std.mem.Allocator, prg_path
         \\    type: assert.screen
         \\    params:
         \\      contains: "DEP ON DEMAND OK"
+        \\  - id: assert_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_patched_reloc
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49297
+        \\      end: 49297
+        \\      equals_hex: "0c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{ prg_path, prg_path });
+}
+
+fn emitModuleDependencyRefcountPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_dependency_refcount_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE DEP REFCOUNT"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_refcount
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "REFCOUNT OK"
         \\  - id: assert_jump_table
         \\    type: assert.memory
         \\    params:
@@ -3529,6 +3594,18 @@ test "VICE dependency on-demand policy demo attaches disk and asserts loaded win
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/70_module_dependency_on_demand_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP ON DEMAND") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP ON DEMAND OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE dependency refcount demo attaches disk and asserts loaded window" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/71_module_dependency_refcount.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_refcount_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/71_module_dependency_refcount.prg.disk.d64\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP REFCOUNT") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "REFCOUNT OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);

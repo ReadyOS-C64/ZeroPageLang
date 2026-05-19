@@ -1563,22 +1563,14 @@ const Emitter = struct {
             try self.emitSoftwareStackPopFramePointer();
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
-            try w.writeAll(
-                \\    sta zag64_stack_ret_lo
-                \\    stx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnStoreAX();
             try self.emitSoftwareStackPopFramePointer();
-            try w.writeAll(
-                \\    lda zag64_stack_ret_lo
-                \\    ldx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnLoadAX();
         } else {
             self.uses_stack_bridge_return = true;
-            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackPopFramePointer();
-            try w.writeAll("    lda zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnLoadA();
         }
     }
 
@@ -1625,22 +1617,14 @@ const Emitter = struct {
             try self.emitSoftwareStackReleaseNestedFrame();
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
-            try w.writeAll(
-                \\    sta zag64_stack_ret_lo
-                \\    stx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnStoreAX();
             try self.emitSoftwareStackReleaseNestedFrame();
-            try w.writeAll(
-                \\    lda zag64_stack_ret_lo
-                \\    ldx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnLoadAX();
         } else {
             self.uses_stack_bridge_return = true;
-            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackReleaseNestedFrame();
-            try w.writeAll("    lda zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnLoadA();
         }
     }
 
@@ -1694,6 +1678,30 @@ const Emitter = struct {
             "zag64_module_reloc_{d}:\n; zag64_relocation kind={s} anchor=zag64_module_reloc_{d} target={s} addend={d}\n",
             .{ id, @tagName(kind), id, target, addend },
         );
+    }
+
+    fn emitRelocatableStackReturnStoreA(self: *Emitter) !void {
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
+        try self.out.writer.writeAll("    sta zag64_stack_ret_lo\n");
+    }
+
+    fn emitRelocatableStackReturnStoreAX(self: *Emitter) !void {
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
+        try self.out.writer.writeAll("    sta zag64_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
+        try self.out.writer.writeAll("    stx zag64_stack_ret_hi\n");
+    }
+
+    fn emitRelocatableStackReturnLoadA(self: *Emitter) !void {
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
+        try self.out.writer.writeAll("    lda zag64_stack_ret_lo\n");
+    }
+
+    fn emitRelocatableStackReturnLoadAX(self: *Emitter) !void {
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
+        try self.out.writer.writeAll("    lda zag64_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
+        try self.out.writer.writeAll("    ldx zag64_stack_ret_hi\n");
     }
 
     fn emitSoftwareStackAdvanceStackPointer(self: *Emitter, amount: u16) !void {
@@ -2534,13 +2542,19 @@ const Emitter = struct {
         try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.ordinal * 3});
         self.uses_stack_bridge_return = true;
         if (isWideValueType(target.function.return_type)) {
-            try w.writeAll("    sta zag64_stack_ret_lo\n    stx zag64_stack_ret_hi\n");
+            try self.emitRelocatableStackReturnStoreAX();
             try self.emitSoftwareStackEpilogue();
-            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{ dest_label, dest_label, dest_label });
+            try w.print("    lda #1\n    sta {s}\n", .{dest_label});
+            try self.emitRelocatableStackReturnLoadA();
+            try w.print("    sta {s}+1\n", .{dest_label});
+            try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
+            try w.print("    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
         } else {
-            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackEpilogue();
-            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n", .{ dest_label, dest_label });
+            try w.print("    lda #1\n    sta {s}\n", .{dest_label});
+            try self.emitRelocatableStackReturnLoadA();
+            try w.print("    sta {s}+1\n", .{dest_label});
         }
         try w.print(
             \\    jmp module_call_{d}_done
@@ -2633,13 +2647,19 @@ const Emitter = struct {
         try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.export_decl.ordinal * 3});
         self.uses_stack_bridge_return = true;
         if (isWideValueType(target.export_decl.return_type)) {
-            try w.writeAll("    sta zag64_stack_ret_lo\n    stx zag64_stack_ret_hi\n");
+            try self.emitRelocatableStackReturnStoreAX();
             try self.emitSoftwareStackEpilogue();
-            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{ dest_label, dest_label, dest_label });
+            try w.print("    lda #1\n    sta {s}\n", .{dest_label});
+            try self.emitRelocatableStackReturnLoadA();
+            try w.print("    sta {s}+1\n", .{dest_label});
+            try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
+            try w.print("    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
         } else {
-            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackEpilogue();
-            try w.print("    lda #1\n    sta {s}\n    lda zag64_stack_ret_lo\n    sta {s}+1\n", .{ dest_label, dest_label });
+            try w.print("    lda #1\n    sta {s}\n", .{dest_label});
+            try self.emitRelocatableStackReturnLoadA();
+            try w.print("    sta {s}+1\n", .{dest_label});
         }
         try w.print(
             \\    jmp module_call_{d}_done
@@ -6656,22 +6676,14 @@ const Emitter = struct {
             try self.emitSoftwareStackEpilogue();
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
-            try w.writeAll(
-                \\    sta zag64_stack_ret_lo
-                \\    stx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnStoreAX();
             try self.emitSoftwareStackEpilogue();
-            try w.writeAll(
-                \\    lda zag64_stack_ret_lo
-                \\    ldx zag64_stack_ret_hi
-                \\
-            );
+            try self.emitRelocatableStackReturnLoadAX();
         } else {
             self.uses_stack_bridge_return = true;
-            try w.writeAll("    sta zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackEpilogue();
-            try w.writeAll("    lda zag64_stack_ret_lo\n");
+            try self.emitRelocatableStackReturnLoadA();
         }
     }
 
@@ -8077,6 +8089,13 @@ const Emitter = struct {
         try w.print(
             \\    lda zag64_module_registry_row{d}_loaded
             \\    beq zag64_module_load_dependency_row{d}_not_loaded
+            \\    lda zag64_module_registry_row{d}_refcount
+            \\    cmp #$ff
+            \\    bne zag64_module_load_dependency_row{d}_acquire_loaded
+            \\    lda #0
+            \\    rts
+            \\zag64_module_load_dependency_row{d}_acquire_loaded:
+            \\    inc zag64_module_registry_row{d}_refcount
             \\    lda #1
             \\    rts
             \\zag64_module_load_dependency_row{d}_not_loaded:
@@ -8087,7 +8106,7 @@ const Emitter = struct {
             \\    rts
             \\zag64_module_load_dependency_row{d}_present:
             \\
-        , .{ row, row, row, row, row });
+        , .{ row, row, row, row, row, row, row, row, row });
         try w.print(
             \\    lda #<(zag64_module_dependency_row{d}_filename_end-zag64_module_dependency_row{d}_filename)
             \\    ldx #<zag64_module_dependency_row{d}_filename
@@ -8454,6 +8473,18 @@ const Emitter = struct {
         const module = self.program.zag64_module orelse return error.UnknownZag64Module;
         if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
         try w.print("zag64_module_unload_dependency_row{d}:\n", .{row});
+        try w.print(
+            \\    lda zag64_module_registry_row{d}_loaded
+            \\    beq zag64_module_unload_dependency_row{d}_done
+            \\    lda zag64_module_registry_row{d}_refcount
+            \\    beq zag64_module_unload_dependency_row{d}_final_release
+            \\    cmp #1
+            \\    beq zag64_module_unload_dependency_row{d}_final_release
+            \\    dec zag64_module_registry_row{d}_refcount
+            \\    rts
+            \\zag64_module_unload_dependency_row{d}_final_release:
+            \\
+        , .{ row, row, row, row, row, row, row });
         if (self.dependencyModuleState(row) != null) {
             try w.print(
                 \\    lda zag64_module_registry_active_row

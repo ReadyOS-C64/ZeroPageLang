@@ -1,0 +1,64 @@
+// zag64-emu-module: filename=mathcore source=tests/fixtures/emu/modules/math_core_dispatch.zag64
+// zag64-emu-memory: $c000=$4c
+// zag64-emu-reu: $030800=$4c
+// zag64-emu-label-memory: zag64_module_registry_row1_loaded=$01
+// zag64-emu-label-memory: zag64_module_registry_row1_refcount=$ff
+// zag64-emu-label-memory: zag64_module_registry_active_row=$01
+const test6502 = @import("test6502");
+const z64 = @import("z64");
+
+const MathCore = z64.module.import(.math_core, .{
+    .add = fn (u8) u8,
+});
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x001000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 2 },
+        .disk_manifest = .{
+            .current = "enemyrt",
+            .deps = .{ .math_core = "mathcore" },
+        },
+    },
+    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_dep_refcount",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core" },
+};
+
+fn tick(value: u8) u8 {
+    return value + 1;
+}
+
+export fn main() void {
+    test6502.expectEqualBool(1, true, z64.module.loadDependency("math_core"));
+    test6502.expectEqualBool(2, true, z64.module.loadDependency("math_core"));
+    z64.module.unloadDependency("math_core");
+    test6502.expectEqualBool(3, true, z64.module.isLoaded("math_core"));
+    test6502.expectSomeU8(4, 5, z64.module.call("math_core", "add", .{3}));
+    z64.module.unloadDependency("math_core");
+    test6502.expectEqualBool(5, false, z64.module.isLoaded("math_core"));
+    test6502.expectNull(6, z64.module.call("math_core", "add", .{3}));
+
+    test6502.expectEqualBool(7, true, MathCore.load());
+    test6502.expectEqualBool(8, true, MathCore.load());
+    MathCore.unload();
+    test6502.expectSomeU8(9, 6, MathCore.add(4));
+
+    var i: u8 = 0;
+    while (i < 254) {
+        test6502.expectEqualBool(10, true, MathCore.load());
+        i += 1;
+    }
+    test6502.expectEqualBool(11, false, MathCore.load());
+    test6502.expectSomeU8(12, 7, MathCore.add(5));
+    test6502.pass();
+}

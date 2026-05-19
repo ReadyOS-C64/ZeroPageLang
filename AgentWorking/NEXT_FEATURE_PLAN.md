@@ -1,26 +1,26 @@
-# Next Feature Plan: Dependency Refcount Ownership
+# Next Feature Plan: Dependency Graph Metadata Plan
 
 ## Recommendation
 
-Dependency preload and on-demand now cover the direct dependency loading policies while keeping callability tied to loaded rows and active window ownership. The next slice should firm up dependency refcount ownership before adding graph resolution: make the reserved dependency refcount byte mean something observable for direct dependency loads, calls, and unloads, while still avoiding transitive dependency loading.
+Direct dependency rows now have real ownership semantics, so the next slice should make the broader dependency graph explicit as metadata before any graph loader owns runtime behavior. The graph should describe direct and transitive dependency rows, validate ordering and cycles, and emit sidecar records that tooling can inspect.
 
 ## Scope
 
-- Define direct dependency refcount semantics for repeated `loadDependency`, `.preload`, `.on_demand`, typed `Binding.load()`, and `unloadDependency`.
-- Keep the runtime small: one byte per row, no dependency graph resolver, no shared ownership across parents, and no target-side module names or signature metadata.
-- Preserve stale-byte rules: clearing callability must not pretend to erase the load window, REU cache, or snapshot bytes.
-- Keep compile-time-known ordinal dispatch unchanged.
+- Add `.modules.dependency_graph` metadata keyed by enum-literal module ids.
+- Require every direct dependency to have a graph node and every edge to target a known node.
+- Extend disk-manifest validation so every graph node has a unique C64-safe filename.
+- Emit JSON/binary graph rows and edges in deterministic order: current row, direct dependencies in source order, then transitive-only nodes in first-seen graph order.
+- Keep runtime behavior unchanged: no transitive loading, no dependency calls beyond direct sidecar-validated dependencies, and no new target registry mutation unless an API references it.
 
 ## Tests To Add
 
-- Backend tests for refcount increments/decrements or capped behavior, depending on the chosen semantics.
-- Host EMU fixtures for repeated load/on-demand/load binding combinations and unload ordering.
-- Compile-fail fixtures for unsupported dependency ownership patterns if any new boundaries are added.
-- A visible small demo plus VICE plan proving the chosen refcount behavior survives disk-backed loading and typed calls.
+- Parser/CLI tests for valid graph metadata, deterministic row ordering, sidecar JSON/binary matching, cycle detection, missing nodes, unknown edge targets, missing manifest filenames, duplicate filenames, and too-small registry capacity.
+- Compile-fail fixtures for self-dependency, graph cycles, missing graph nodes, unknown edge targets, missing manifest entries, and capacity too small for graph rows.
+- A visible small demo proving ordinary runtime still works while sidecar assertions check graph rows and edges.
 
 ## Boundaries
 
-- No transitive dependency resolver yet.
-- No UCI/Ultimate direct loading.
-- No banking or multi-window execution.
-- No runtime method lookup, signature reflection, JSON parsing, or binary metadata parsing.
+- No transitive dependency disk loading yet.
+- No dependency dynamic calls for transitive-only nodes.
+- No dependency graph resolver on target.
+- No UCI/Ultimate direct loading, banking, multi-window execution, or runtime metadata parsing.

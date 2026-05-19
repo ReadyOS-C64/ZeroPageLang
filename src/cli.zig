@@ -2103,6 +2103,20 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "zag64_module_dependency_preload_start:") == null);
     try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "MathCore") == null);
 
+    const dep_refcount_src = try source.load(std.testing.allocator, "examples/small/71_module_dependency_refcount.zag64");
+    defer dep_refcount_src.deinit(std.testing.allocator);
+    var dep_refcount_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer dep_refcount_stderr.deinit();
+
+    const dep_refcount_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, dep_refcount_src.path, dep_refcount_src.bytes, &dep_refcount_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(dep_refcount_asm);
+    try std.testing.expectEqual(@as(usize, 0), dep_refcount_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "inc zag64_module_registry_row1_refcount") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "dec zag64_module_registry_row1_refcount") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "cmp #$ff") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "zag64_module_unload_dependency_row1_final_release:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "MathCore") == null);
+
     const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
     defer current_src.deinit(std.testing.allocator);
     var current_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);

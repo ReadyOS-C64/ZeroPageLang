@@ -71,6 +71,7 @@ SOURCES=(
   "examples/small/68_module_dependency_state_runtime.zag64"
   "examples/small/69_module_dependency_preload_policy.zag64"
   "examples/small/70_module_dependency_on_demand_policy.zag64"
+  "examples/small/71_module_dependency_refcount.zag64"
 )
 
 check_contains() {
@@ -168,6 +169,14 @@ for src in "${SOURCES[@]}"; do
     ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" \
       --dependency-module math_core="$OUT_DIR/70_mathcore.prg.z64mod.json" \
       --dependency-relocsim math_core="$OUT_DIR/70_mathcore.prg.z64mod.relocsim.json" >/dev/null
+  elif [[ "$name" == "71_module_dependency_refcount" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o "$OUT_DIR/71_mathcore.prg" >/dev/null
+    ./zig-out/bin/zag64c asm "$src" -o "$asm" \
+      --dependency-module math_core="$OUT_DIR/71_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/71_mathcore.prg.z64mod.relocsim.json" >/dev/null
+    ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" \
+      --dependency-module math_core="$OUT_DIR/71_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/71_mathcore.prg.z64mod.relocsim.json" >/dev/null
   else
     ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
     ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
@@ -532,5 +541,10 @@ check_contains "$OUT_DIR/70_module_dependency_on_demand_policy.asm" "jsr zag64_m
 check_contains "$OUT_DIR/70_module_dependency_on_demand_policy.asm" "jsr zag64_module_activate_dependency_row1"
 check_contains "$OUT_DIR/70_module_dependency_on_demand_policy.asm" "zag64_module_dependency_row1_filename:"
 check_contains "$OUT_DIR/70_module_dependency_on_demand_policy.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "inc zag64_module_registry_row1_refcount"
+check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "dec zag64_module_registry_row1_refcount"
+check_contains "$OUT_DIR/71_module_dependency_refcount.asm" 'cmp #$ff'
+check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "zag64_module_unload_dependency_row1_final_release:"
+check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "; zag64_section_begin owner=runtime kind=code"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"
