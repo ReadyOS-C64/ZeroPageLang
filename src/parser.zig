@@ -1022,19 +1022,68 @@ const Parser = struct {
         try self.expect(.period);
         try self.expect(.l_brace);
         var current: ?ast.CurrentModulePolicy = null;
+        var deps: ?[]const ast.DependencyModulePolicy = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "current")) {
                 if (current != null) return error.UnsupportedZag64Options;
                 current = try self.parseZag64CurrentModulePolicy();
+            } else if (std.mem.eql(u8, field, "deps")) {
+                if (deps != null) return error.UnsupportedZag64Options;
+                deps = try self.parseZag64DependencyModulePolicies();
             } else {
                 return error.UnsupportedZag64Options;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .current = current orelse return error.UnsupportedZag64Options };
+        return .{
+            .current = current orelse return error.UnsupportedZag64Options,
+            .deps = deps orelse &.{},
+        };
+    }
+
+    fn parseZag64DependencyModulePolicies(self: *Parser) ParseError![]const ast.DependencyModulePolicy {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: std.ArrayList(ast.DependencyModulePolicy) = .empty;
+        errdefer deps.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const id = try self.parseMetadataFieldName();
+            for (deps.items) |dep| {
+                if (std.mem.eql(u8, dep.id, id)) return error.UnsupportedZag64Options;
+            }
+            const policy = try self.parseZag64DependencyModulePolicy();
+            try deps.append(self.allocator, .{ .id = id, .policy = policy });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try deps.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64DependencyModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var mode: ?ast.ModuleLoadMode = null;
+        var filename: ?[]const u8 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "mode")) {
+                if (mode != null) return error.UnsupportedZag64Options;
+                mode = try self.parseZag64ModuleLoadMode();
+            } else if (std.mem.eql(u8, field, "filename")) {
+                if (filename != null) return error.UnsupportedZag64Options;
+                filename = try self.parseString();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .mode = mode orelse return error.UnsupportedZag64Options, .filename = filename };
     }
 
     fn parseZag64CurrentModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
@@ -5170,6 +5219,35 @@ test "parser accepts current module load policy metadata" {
     const policy = parsed.program.zag64_options.modules.?.policy.?.current;
     try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.mode);
     try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
+}
+
+test "parser accepts dependency module preload policy metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .policy = .{
+        \\            .current = .{ .mode = .manual },
+        \\            .deps = .{
+        \\                .math_core = .{ .mode = .preload },
+        \\                .pathing = .{ .mode = .manual },
+        \\            },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const policy = parsed.program.zag64_options.modules.?.policy.?;
+    try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.current.mode);
+    try std.testing.expectEqual(@as(usize, 2), policy.deps.len);
+    try std.testing.expectEqualStrings("math_core", policy.deps[0].id);
+    try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.deps[0].policy.mode);
+    try std.testing.expectEqualStrings("pathing", policy.deps[1].id);
+    try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.deps[1].policy.mode);
 }
 
 test "parser accepts current module state snapshot metadata" {

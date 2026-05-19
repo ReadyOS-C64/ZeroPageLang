@@ -282,7 +282,20 @@ pub fn emitModuleMetadataJson(
                 try w.writeAll(", \"filename\": ");
                 try writeJsonString(w, filename);
             }
-            try w.writeAll(" } }");
+            try w.writeAll(" }");
+            if (policy.deps.len != 0) {
+                try w.writeAll(", \"deps\": [");
+                for (policy.deps, 0..) |dep_policy, index| {
+                    if (index != 0) try w.writeAll(", ");
+                    try w.writeAll("{ \"id\": ");
+                    try writeJsonString(w, dep_policy.id);
+                    try w.writeAll(", \"mode\": ");
+                    try writeJsonString(w, moduleLoadModeName(dep_policy.policy.mode));
+                    try w.writeAll(" }");
+                }
+                try w.writeAll("]");
+            }
+            try w.writeAll(" }");
         }
         try w.writeAll("\n  }");
     }

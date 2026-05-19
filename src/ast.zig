@@ -203,6 +203,7 @@ pub const ModuleLoaderOptions = struct {
     state: ?ModuleStateOptions = null,
 
     pub fn deinit(self: ModuleLoaderOptions, allocator: std.mem.Allocator) void {
+        if (self.policy) |policy| policy.deinit(allocator);
         if (self.disk_manifest) |manifest| manifest.deinit(allocator);
         if (self.state) |state| state.deinit(allocator);
     }
@@ -230,11 +231,22 @@ pub const ModuleLoadMode = enum { manual, preload, on_demand };
 
 pub const ModulePolicyOptions = struct {
     current: CurrentModulePolicy,
+
+    deps: []const DependencyModulePolicy = &.{},
+
+    pub fn deinit(self: ModulePolicyOptions, allocator: std.mem.Allocator) void {
+        if (self.deps.len != 0) allocator.free(self.deps);
+    }
 };
 
 pub const CurrentModulePolicy = struct {
     mode: ModuleLoadMode,
     filename: ?[]const u8 = null,
+};
+
+pub const DependencyModulePolicy = struct {
+    id: []const u8,
+    policy: CurrentModulePolicy,
 };
 
 pub const ModuleStateMode = enum { discard_on_unload, persist_in_reu };

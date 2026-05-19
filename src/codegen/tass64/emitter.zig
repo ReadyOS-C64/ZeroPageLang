@@ -227,6 +227,7 @@ const Emitter = struct {
         self.uses_module_disk_load_runtime = self.programUsesModuleDiskLoader();
         self.uses_module_registry_runtime = self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.programUsesModuleRegistry();
         self.uses_module_state_runtime = self.programUsesModuleStateRuntime();
+        try self.prepareModuleDependencyPreloadRuntime();
         if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.uses_module_dependency_load_runtime or self.uses_module_dependency_activation_runtime or self.uses_module_current_activation_runtime) {
             self.uses_reu_present = true;
             self.uses_reu_copy_c64_to_reu = true;
@@ -252,6 +253,17 @@ const Emitter = struct {
                 \\    jsr zag64_module_load_from_disk_current
                 \\
             );
+            try sections.emitEnd(w, .runtime, .code);
+        }
+        if (self.programUsesDependencyModulePreload()) {
+            try sections.emitBegin(w, .runtime, .code, .static, .near);
+            try w.writeAll("zag64_module_dependency_preload_start:\n");
+            const module = self.program.zag64_module.?;
+            for (module.deps, 0..) |dep, index| {
+                if (self.dependencyModulePolicy(dep)) |policy| {
+                    if (policy.mode == .preload) try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{index + 1});
+                }
+            }
             try sections.emitEnd(w, .runtime, .code);
         }
 
@@ -324,6 +336,38 @@ const Emitter = struct {
         const modules = self.program.zag64_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         return policy.current.mode == .preload;
+    }
+
+    fn programUsesDependencyModulePreload(self: *Emitter) bool {
+        const modules = self.program.zag64_options.modules orelse return false;
+        const policy = modules.policy orelse return false;
+        for (policy.deps) |dep_policy| {
+            if (dep_policy.policy.mode == .preload) return true;
+        }
+        return false;
+    }
+
+    fn prepareModuleDependencyPreloadRuntime(self: *Emitter) !void {
+        if (!self.programUsesDependencyModulePreload()) return;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        for (module.deps, 0..) |dep, index| {
+            if (self.dependencyModulePolicy(dep)) |policy| {
+                if (policy.mode == .preload) {
+                    self.uses_module_dependency_load_runtime = true;
+                    self.uses_module_registry_runtime = true;
+                    try self.module_dependency_load_rows.put(index + 1, {});
+                }
+            }
+        }
+    }
+
+    fn dependencyModulePolicy(self: *Emitter, id: []const u8) ?ast.CurrentModulePolicy {
+        const modules = self.program.zag64_options.modules orelse return null;
+        const policy = modules.policy orelse return null;
+        for (policy.deps) |dep_policy| {
+            if (std.mem.eql(u8, dep_policy.id, id)) return dep_policy.policy;
+        }
+        return null;
     }
 
     fn programUsesModuleOnDemandCalls(self: *Emitter) bool {

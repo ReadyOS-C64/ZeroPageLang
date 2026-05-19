@@ -69,6 +69,7 @@ SOURCES=(
   "examples/small/66_module_state_runtime.zag64"
   "examples/small/67_module_dependency_state_metadata.zag64"
   "examples/small/68_module_dependency_state_runtime.zag64"
+  "examples/small/69_module_dependency_preload_policy.zag64"
 )
 
 check_contains() {
@@ -150,6 +151,14 @@ for src in "${SOURCES[@]}"; do
       --dependency-relocsim math_core="$OUT_DIR/68_mathcore.prg.z64mod.relocsim.json" \
       --dependency-module pathing="$OUT_DIR/68_pathing.prg.z64mod.json" \
       --dependency-relocsim pathing="$OUT_DIR/68_pathing.prg.z64mod.relocsim.json" >/dev/null
+  elif [[ "$name" == "69_module_dependency_preload_policy" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o "$OUT_DIR/69_mathcore.prg" >/dev/null
+    ./zig-out/bin/zag64c asm "$src" -o "$asm" \
+      --dependency-module math_core="$OUT_DIR/69_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/69_mathcore.prg.z64mod.relocsim.json" >/dev/null
+    ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" \
+      --dependency-module math_core="$OUT_DIR/69_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/69_mathcore.prg.z64mod.relocsim.json" >/dev/null
   else
     ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
     ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
@@ -505,5 +514,9 @@ check_contains "$OUT_DIR/68_module_dependency_state_runtime.asm" "zag64_module_s
 check_contains "$OUT_DIR/68_module_dependency_state_runtime.asm" "zag64_module_state_dep1_saved:"
 check_contains "$OUT_DIR/68_module_dependency_state_runtime.asm" "zag64_module_state_dep2_saved:"
 check_contains "$OUT_DIR/68_module_dependency_state_runtime.asm" "; zag64_section_begin owner=runtime kind=data"
+check_contains "$OUT_DIR/69_module_dependency_preload_policy.asm" "zag64_module_dependency_preload_start:"
+check_contains "$OUT_DIR/69_module_dependency_preload_policy.asm" "jsr zag64_module_load_dependency_row1"
+check_contains "$OUT_DIR/69_module_dependency_preload_policy.asm" "zag64_module_dependency_row1_filename:"
+check_contains "$OUT_DIR/69_module_dependency_preload_policy.asm" "; zag64_section_begin owner=runtime kind=code"
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"
