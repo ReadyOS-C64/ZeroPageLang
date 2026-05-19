@@ -478,8 +478,8 @@ Implementation slices:
 23. Done: add dependency unload/refcount ownership for the current target-side registry table, with `z64.module.unloadDependency("dep_id")`, dependency row loaded/refcount clearing, active-row clearing only for the owning dependency row, stale bytes remaining non-callable, and reload-after-unload proof.
 24. Done: add typed dependency method bindings, e.g. `const MathCore = z64.module.import(.math_core, .{ .add = fn (u8) u8 });`, lowering dotted calls to existing dependency ordinal dispatch with no runtime reflection.
 25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`) over the existing dependency row helpers.
-26. Add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
-25. Add persistent mutable-state snapshotting only after discard-on-unload works.
+26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
+27. Add persistent mutable-state snapshotting only after discard-on-unload works.
 
 First `.z64mod` implementation should avoid:
 

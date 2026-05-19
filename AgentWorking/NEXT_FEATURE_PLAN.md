@@ -1,43 +1,30 @@
-# Next Feature Plan: Typed Current-Module Binding Parity
+# Next Feature Plan: Persistent Mutable Module State Snapshots
 
 ## Recommendation
 
-Dependency typed bindings now cover both method dispatch and lifecycle methods over the existing row/ordinal runtime. The next slice should bring the current module to parity so source can use the same interface style for row `0`:
+Typed module bindings now cover dependency calls, dependency lifecycle, and current-module row `0` parity without changing the DLL ABI. The next roadmap slice should move back below syntax and tackle persistent mutable-state snapshotting for loaded modules.
 
-```zig
-const EnemyRuntime = z64.module.import(.enemy_runtime, .{
-    .border = fn (u8) u8,
-});
-
-if (EnemyRuntime.load()) {
-    if (EnemyRuntime.border(5)) |color| {
-        _ = color;
-    }
-}
-```
-
-The binding must remain source sugar. Current-module lifecycle methods should lower to `z64.module.load`, `loadFromDisk`, `isLoaded`, and `unload`; current-module methods should lower to the existing checked nullable row-`0` jump-table dispatch. Runtime still manages only row `0`, active-row ownership, optional disk loading under policy, and ordinal dispatch.
+The guiding rule should stay conservative: unloading clears callability, but bytes in the load window and REU cache may remain stale. A snapshot slice should make any preserved mutable state explicit instead of pretending unload erases or owns all module memory.
 
 ## Scope
 
-- Permit `z64.module.import(.current_module_id, .{ ... })` when the tag matches `zag64_module.id`.
-- Validate declared methods against the current module's own export table and scalar stack signatures.
-- Lower `Binding.load()`, `Binding.loadFromDisk("file")`, `Binding.isLoaded()`, and `Binding.unload()` to the current-module APIs.
-- Lower `Binding.exportName(args)` to current-module checked nullable dispatch.
-- Preserve `.manual`, `.preload`, and `.on_demand` behavior; typed calls should reuse the same low-level paths.
+- Define metadata for module-owned mutable state ranges that may be snapshotted.
+- Keep code and rodata immutable in the module payload contract.
+- Add a host-side and sidecar-visible plan for copying mutable state between the active load window and a reserved REU/cache area.
+- Preserve the current ordinal dispatch and typed binding lowering unchanged.
+- Keep dependency rows, active-row ownership, and `isLoaded` behavior as the authority for callability.
 
 ## Tests To Add
 
-- Backend/CLI tests for current binding lifecycle and dispatch lowering.
-- Host EMU fixtures covering embedded load, disk load, preload/on-demand parity, unload/reload, and null behavior.
-- Compile-fail fixtures for bindings without `zag64_module`, wrong current ids, unknown exports, unsupported signatures, stack-function use, and current-only disk filename misuse.
-- Small demo `64_module_typed_current_binding.zag64`, host smoke, section-marker checks, e2e wiring, and VICE plan/assertions.
-- Run the full non-VM gate after the slice and then the deferred full VICE gate for all three binding slices.
+- Unit tests for snapshot metadata validation, range ownership, and sidecar records.
+- Host EMU fixtures proving unload leaves stale bytes non-callable and snapshot restore brings only declared mutable state back.
+- Compile-fail fixtures for overlapping snapshot ranges, code/rodata snapshot attempts, missing module loader metadata, and stack-function misuse.
+- A visible small demo and VICE plan once the runtime behavior is executable.
 
 ## Boundaries
 
-- No target-side reflection.
-- No dependency graph resolver or transitive loading.
+- No runtime reflection.
+- No ordinary dotted-call autoload.
+- No dependency graph resolver or transitive loader.
 - No UCI/Ultimate direct loading.
 - No banking or multi-window execution.
-- No persistent mutable module snapshots.

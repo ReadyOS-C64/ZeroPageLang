@@ -73,6 +73,7 @@ Current small-demo coverage:
 - `examples/small/61_module_dependency_unload.zag64`: dependency lifecycle proof with manifest-driven dependency load, ordinal dispatch, dependency unload clearing callability, null call after unload, reload, visible runtime output, and VICE load-window/registry byte assertions.
 - `examples/small/62_module_typed_dependency_call.zag64`: typed dependency binding proof with `z64.module.import(.id, .{ ... })`, dotted calls for `u8`, `bool`, and `u16` exports, the same ordinal dispatch and activation path as low-level `z64.module.call`, visible runtime output, and VICE load-window relocation byte assertions.
 - `examples/small/63_module_typed_dependency_lifecycle.zag64`: typed dependency lifecycle proof with `Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`, null callability after unload, reload, typed dotted calls, visible runtime output, and VICE load-window/registry byte assertions.
+- `examples/small/64_module_typed_current_binding.zag64`: typed current-module binding proof with row-`0` `load`, `loadFromDisk`, `unload`, null callability after unload, typed dotted dispatch, visible runtime output, mounted D64 payload, and VICE load-window assertions.
 
 Current sample-app coverage:
 
@@ -174,7 +175,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 62 small-demo VICE plan invocations plus 1 sample-app plan, for 63 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 63 small-demo VICE plan invocations plus 1 sample-app plan, for 64 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -224,4 +225,5 @@ Optional VICE integration:
 - The module dependency-unload smoke asserts `MODULE DEP UNLOAD`, `DEP UNLOAD OK`, border color `5`, an active load-window jump opcode after reload, and the dependency row loaded byte. Host EMU proves load-call-unload-null-reload-call, stale window bytes remaining non-callable, inactive dependency unload preserving the active row, and two-row unload independence.
 - The typed dependency-call smoke asserts `MODULE TYPED CALL`, `TYPED CALL OK`, border color `5`, the active load-window jump opcode at `$c000`, and a patched dependency relocation byte in the shared load window. Host EMU uses the same separately compiled dependency payloads as the low-level dependency-call tests, but source dispatches through typed bindings so the ergonomic path and low-level ordinal path stay behaviorally identical.
 - The typed dependency-lifecycle smoke asserts `MODULE TYPED LIFE`, `TYPED LIFE OK`, border color `5`, the active load-window jump opcode at `$c000`, and a patched dependency relocation byte. Host EMU proves typed `load`, `isLoaded`, `unload`, null after unload, reload, and two-binding active-row switching.
+- The typed current-module binding smoke asserts `MODULE TYPED CURRENT`, `TYPED CURRENT OK`, border color `5`, the row-`0` load-window jump opcode at `$c000`, and mounted-D64 disk loading after typed unload. Host EMU proves typed embedded load, disk reload, row-`0` state, null callability after unload, and typed dotted dispatch.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

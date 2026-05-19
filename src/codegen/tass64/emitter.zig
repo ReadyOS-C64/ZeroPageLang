@@ -2281,6 +2281,11 @@ const Emitter = struct {
     }
 
     fn emitModuleDependencyLoad(self: *Emitter, load: ast.ModuleLoad) !void {
+        if (load.from_binding) {
+            if (self.program.zag64_module) |module| {
+                if (std.mem.eql(u8, module.id, load.id)) return try self.emitModuleLoad(load);
+            }
+        }
         const row = try self.validateModuleDependencyLoadAccess(load);
         self.uses_module_dependency_load_runtime = true;
         self.uses_module_registry_runtime = true;
@@ -2291,6 +2296,11 @@ const Emitter = struct {
     }
 
     fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
+        if (unload.from_binding) {
+            if (self.program.zag64_module) |module| {
+                if (std.mem.eql(u8, module.id, unload.id)) return try self.emitModuleUnload(unload);
+            }
+        }
         const row = try self.validateModuleDependencyLoadAccess(unload);
         self.uses_module_dependency_unload_runtime = true;
         self.uses_module_registry_runtime = true;
@@ -2540,7 +2550,10 @@ const Emitter = struct {
         const module = self.program.zag64_module orelse return error.UnknownZag64Module;
         const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
         for (self.program.module_bindings) |binding| {
-            if (std.mem.eql(u8, binding.module_id, module.id)) return error.UnsupportedZag64Module;
+            if (std.mem.eql(u8, binding.module_id, module.id)) {
+                try self.validateCurrentModuleBinding(module, binding);
+                continue;
+            }
             var dep_known = false;
             for (module.deps) |dep| {
                 if (std.mem.eql(u8, dep, binding.module_id)) {
@@ -2559,6 +2572,27 @@ const Emitter = struct {
                 for (method.params, 0..) |param_ty, index| {
                     if (!typesEqual(param_ty, export_decl.params[index].ty)) return error.InvalidZag64DependencySidecar;
                 }
+            }
+        }
+    }
+
+    fn validateCurrentModuleBinding(self: *Emitter, module: ast.Zag64Module, binding: ast.ModuleBinding) !void {
+        for (binding.methods) |method| {
+            var matched_export: ?ast.ModuleExport = null;
+            for (module.exports) |export_decl| {
+                if (std.mem.eql(u8, export_decl.name, method.name)) {
+                    matched_export = export_decl;
+                    break;
+                }
+            }
+            const export_decl = matched_export orelse return error.UnknownZag64ModuleExport;
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+            try self.validateModuleDynamicCallType(function.return_type);
+            if (!typesEqual(method.return_type, function.return_type)) return error.UnsupportedZag64ModuleExport;
+            if (method.params.len != function.params.len) return error.UnsupportedZag64ModuleExport;
+            for (method.params, 0..) |param_ty, index| {
+                try self.validateModuleDynamicCallType(function.params[index].ty);
+                if (!typesEqual(param_ty, function.params[index].ty)) return error.UnsupportedZag64ModuleExport;
             }
         }
     }

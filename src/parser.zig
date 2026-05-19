@@ -3046,8 +3046,14 @@ const Parser = struct {
         if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "isLoaded")) {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
-            if (std.mem.eql(u8, method_name, "load")) return .{ .module_load_dependency = .{ .id = binding.module_id } };
+            if (std.mem.eql(u8, method_name, "load")) return .{ .module_load_dependency = .{ .id = binding.module_id, .from_binding = true } };
             return .{ .module_is_loaded = .{ .id = binding.module_id } };
+        }
+        if (std.mem.eql(u8, method_name, "loadFromDisk")) {
+            try self.expect(.l_paren);
+            const filename = try self.parseString();
+            try self.expect(.r_paren);
+            return .{ .module_disk_load = .{ .id = binding.module_id, .filename = filename, .from_binding = true } };
         }
         if (std.mem.eql(u8, method_name, "unload")) return error.UnsupportedZag64Module;
         if (binding.findMethod(method_name) == null) return error.UnknownZag64ModuleExport;
@@ -3077,7 +3083,14 @@ const Parser = struct {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             try self.expect(.semicolon);
-            return .{ .discard = .{ .module_load_dependency = .{ .id = binding.module_id } } };
+            return .{ .discard = .{ .module_load_dependency = .{ .id = binding.module_id, .from_binding = true } } };
+        }
+        if (std.mem.eql(u8, method_name, "loadFromDisk")) {
+            try self.expect(.l_paren);
+            const filename = try self.parseString();
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .discard = .{ .module_disk_load = .{ .id = binding.module_id, .filename = filename, .from_binding = true } } };
         }
         if (std.mem.eql(u8, method_name, "isLoaded")) {
             try self.expect(.l_paren);
@@ -3089,7 +3102,7 @@ const Parser = struct {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             try self.expect(.semicolon);
-            return .{ .module_unload_dependency = .{ .id = binding.module_id } };
+            return .{ .module_unload_dependency = .{ .id = binding.module_id, .from_binding = true } };
         }
         return error.UnsupportedZag64Module;
     }
@@ -4972,6 +4985,34 @@ test "parser lowers typed dependency lifecycle binding methods" {
     switch (main.body[2]) {
         .module_unload_dependency => |unload| try std.testing.expectEqualStrings("math_core", unload.id),
         else => return error.TestExpectedModuleUnloadDependency,
+    }
+}
+
+test "parser lowers typed current binding disk lifecycle method" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const EnemyRuntime = z64.module.import(.enemy_runtime, .{
+        \\    .border = fn (u8) u8,
+        \\});
+        \\export fn main() void {
+        \\    const loaded = EnemyRuntime.loadFromDisk("enemyrt");
+        \\    _ = loaded;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    try std.testing.expectEqual(@as(usize, 2), main.body.len);
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.init) {
+            .module_disk_load => |load| {
+                try std.testing.expectEqualStrings("enemy_runtime", load.id);
+                try std.testing.expectEqualStrings("enemyrt", load.filename);
+                try std.testing.expect(load.from_binding);
+            },
+            else => return error.TestExpectedModuleDiskLoad,
+        },
+        else => return error.TestExpectedLocalDecl,
     }
 }
 

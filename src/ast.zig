@@ -940,11 +940,13 @@ pub const FarViewMaterializeRange = struct {
 
 pub const ModuleLoad = struct {
     id: []const u8,
+    from_binding: bool = false,
 };
 
 pub const ModuleDiskLoad = struct {
     id: []const u8,
     filename: []const u8,
+    from_binding: bool = false,
 };
 
 pub const ReuFarCopy = struct {

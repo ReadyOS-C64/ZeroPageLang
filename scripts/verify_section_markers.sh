@@ -64,6 +64,7 @@ SOURCES=(
   "examples/small/61_module_dependency_unload.zag64"
   "examples/small/62_module_typed_dependency_call.zag64"
   "examples/small/63_module_typed_dependency_lifecycle.zag64"
+  "examples/small/64_module_typed_current_binding.zag64"
 )
 
 check_contains() {
@@ -460,5 +461,10 @@ check_contains "$OUT_DIR/63_module_typed_dependency_lifecycle.asm" "lda zag64_mo
 check_contains "$OUT_DIR/63_module_typed_dependency_lifecycle.asm" "jsr zag64_module_activate_dependency_row1"
 check_contains "$OUT_DIR/63_module_typed_dependency_lifecycle.asm" "jsr zag64_module_activate_dependency_row2"
 check_contains "$OUT_DIR/63_module_typed_dependency_lifecycle.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_load_current"
+check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_load_from_disk_current"
+check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_unload_current"
+check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_registry_jump_table+0"
+check_contains "$OUT_DIR/64_module_typed_current_binding.cli.prg.z64map.json" '"owner": "runtime"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

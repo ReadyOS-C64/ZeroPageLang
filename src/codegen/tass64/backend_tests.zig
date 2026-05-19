@@ -2729,6 +2729,56 @@ test "typed dependency lifecycle methods lower to dependency helpers" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "MathCore") == null);
 }
 
+test "typed current binding lifecycle methods lower to current helpers" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const EnemyRuntime = z64.module.import(.enemy_runtime, .{
+        \\    .border = fn (u8) u8,
+        \\});
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .borderColor = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_runtime",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .border = borderColor },
+        \\    .deps = .{},
+        \\};
+        \\fn borderColor(v: u8) u8 { return v + 2; }
+        \\export fn main() void {
+        \\    const embedded = EnemyRuntime.load();
+        \\    const disk = EnemyRuntime.loadFromDisk("enemyrt");
+        \\    const present = EnemyRuntime.isLoaded();
+        \\    EnemyRuntime.unload();
+        \\    const border = EnemyRuntime.border(3);
+        \\    _ = embedded;
+        \\    _ = disk;
+        \\    _ = present;
+        \\    _ = border;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_current",
+        "jsr zag64_module_load_from_disk_current",
+        "jsr zag64_module_is_loaded_current",
+        "jsr zag64_module_unload_current",
+        "jsr zag64_module_registry_jump_table+0",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_dependency_row") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "EnemyRuntime") == null);
+}
+
 test "module dependency unload clears row and active owner without loader payload" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const z64 = @import("z64");

@@ -1832,6 +1832,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/57_module_disk_manifest.zag64", .expected = &.{ "zag64_stack_sp = $f7", "; zag64_section_begin owner=function:tick kind=code", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/58_module_registry_rows.zag64", .expected = &.{ "zag64_module_registry_capacity = 3", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "lda zag64_module_registry_row1_loaded", "lda zag64_module_registry_row2_loaded", "sta $d020" } },
         .{ .path = "examples/small/59_module_dependency_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_dependency_row1", "jsr zag64_module_load_dependency_row2", "zag64_module_dependency_row1_filename", "zag64_module_dependency_row2_filename", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "jsr zag64_reu_copy_c64_to_reu", "sta zag64_module_registry_row1_loaded", "sta zag64_module_registry_row2_loaded", "sta $d020" } },
+        .{ .path = "examples/small/64_module_typed_current_binding.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "jsr zag64_module_load_from_disk_current", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
     };
 
     for (cases) |case| {
@@ -1975,6 +1976,20 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "jsr zag64_module_activate_dependency_row2") != null);
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "MathCore") == null);
     try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "Pathing") == null);
+
+    const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
+    defer current_src.deinit(std.testing.allocator);
+    var current_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer current_stderr.deinit();
+
+    const current_asm = try lowerSourceToAsm(std.testing.allocator, current_src.path, current_src.bytes, &current_stderr.writer);
+    defer std.testing.allocator.free(current_asm);
+    try std.testing.expectEqual(@as(usize, 0), current_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, current_asm, "jsr zag64_module_load_current") != null);
+    try std.testing.expect(std.mem.indexOf(u8, current_asm, "jsr zag64_module_load_from_disk_current") != null);
+    try std.testing.expect(std.mem.indexOf(u8, current_asm, "jsr zag64_module_unload_current") != null);
+    try std.testing.expect(std.mem.indexOf(u8, current_asm, "jsr zag64_module_registry_jump_table+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, current_asm, "EnemyRuntime") == null);
 }
 
 test "negative diagnostic rejects std import after Zig syntax parses" {
