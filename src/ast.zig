@@ -3,6 +3,7 @@ const std = @import("std");
 pub const Program = struct {
     zag64_options: Zag64Options = .{},
     zag64_module: ?Zag64Module = null,
+    module_bindings: []ModuleBinding = &.{},
     type_decls: []TypeDecl = &.{},
     string_constants: []StringConstant = &.{},
     array_constants: []ArrayConstant = &.{},
@@ -11,6 +12,8 @@ pub const Program = struct {
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
         self.zag64_options.deinit(allocator);
         if (self.zag64_module) |module| module.deinit(allocator);
+        for (self.module_bindings) |binding| binding.deinit(allocator);
+        if (self.module_bindings.len != 0) allocator.free(self.module_bindings);
         for (self.type_decls) |decl| decl.deinit(allocator);
         if (self.type_decls.len != 0) allocator.free(self.type_decls);
         for (self.string_constants) |constant| constant.deinit(allocator);
@@ -82,6 +85,41 @@ pub const Program = struct {
             if (std.mem.eql(u8, heap.name, name)) return heap;
         }
         return null;
+    }
+
+    pub fn findModuleBinding(self: Program, name: []const u8) ?ModuleBinding {
+        for (self.module_bindings) |binding| {
+            if (std.mem.eql(u8, binding.name, name)) return binding;
+        }
+        return null;
+    }
+};
+
+pub const ModuleBinding = struct {
+    name: []const u8,
+    module_id: []const u8,
+    methods: []ModuleBindingMethod = &.{},
+
+    pub fn deinit(self: ModuleBinding, allocator: std.mem.Allocator) void {
+        for (self.methods) |method| method.deinit(allocator);
+        if (self.methods.len != 0) allocator.free(self.methods);
+    }
+
+    pub fn findMethod(self: ModuleBinding, name: []const u8) ?ModuleBindingMethod {
+        for (self.methods) |method| {
+            if (std.mem.eql(u8, method.name, name)) return method;
+        }
+        return null;
+    }
+};
+
+pub const ModuleBindingMethod = struct {
+    name: []const u8,
+    params: []Type = &.{},
+    return_type: Type,
+
+    pub fn deinit(self: ModuleBindingMethod, allocator: std.mem.Allocator) void {
+        if (self.params.len != 0) allocator.free(self.params);
     }
 };
 

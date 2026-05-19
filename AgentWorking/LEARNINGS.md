@@ -526,3 +526,5 @@ The current string-literal `z64.module.call("dep", "export", .{...})` shape is a
 ## Dependency Unload Clears Callability, Not Bytes
 
 `z64.module.unloadDependency("dep_id")` should clear the dependency row's loaded/refcount bytes and clear `zag64_module_registry_active_row` only when that row owns the shared load window. It must not pretend to erase the C64 load window, REU cache slot, staging buffer, or payload bytes. Tests should prove the sharp edge directly: after unload, stale bytes can remain visible, but dependency calls return `null` until `loadDependency` runs again and restores the row state.
+
+Typed module bindings must stay compile-time sugar, not a second module ABI. `z64.module.import(.dep_id, .{ .method = fn (T) U })` is useful because it removes stringly source calls and catches signature drift against dependency sidecars, but the generated target code should be the same row/ordinal/relocation path as `z64.module.call`. Do not let bindings introduce target-side method-name strings, signature tables, JSON parsing, or reflection; the C64 runtime should still only manage loaded rows, active-window ownership, and jump-table dispatch.

@@ -120,10 +120,13 @@ fn loadProgram(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8
     }
 
     var functions: std.ArrayList(ast.Function) = .empty;
+    var module_bindings: std.ArrayList(ast.ModuleBinding) = .empty;
     var string_constants: std.ArrayList(ast.StringConstant) = .empty;
     var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
     var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
     errdefer {
+        for (module_bindings.items) |binding| binding.deinit(allocator);
+        module_bindings.deinit(allocator);
         for (string_constants.items) |constant| constant.deinit(allocator);
         string_constants.deinit(allocator);
         for (array_constants.items) |constant| constant.deinit(allocator);
@@ -160,11 +163,17 @@ fn loadProgram(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8
     parsed_main.program.zag64_options = .{};
     const zag64_module = parsed_main.program.zag64_module;
     parsed_main.program.zag64_module = null;
+    for (parsed_main.program.module_bindings) |binding| {
+        try module_bindings.append(allocator, binding);
+    }
+    allocator.free(parsed_main.program.module_bindings);
+    parsed_main.program.module_bindings = &.{};
     try parsed_sources.append(allocator, parsed_main);
 
     const program = ast.Program{
         .zag64_options = zag64_options,
         .zag64_module = zag64_module,
+        .module_bindings = try module_bindings.toOwnedSlice(allocator),
         .type_decls = try type_decls.toOwnedSlice(allocator),
         .string_constants = try string_constants.toOwnedSlice(allocator),
         .array_constants = try array_constants.toOwnedSlice(allocator),
@@ -1936,6 +1945,21 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, unload_asm, "zag64_module_unload_dependency_row1:") != null);
     try std.testing.expect(std.mem.indexOf(u8, unload_asm, "sta zag64_module_registry_row1_loaded") != null);
     try std.testing.expect(std.mem.indexOf(u8, unload_asm, "sta zag64_module_registry_active_row") != null);
+
+    const typed_src = try source.load(std.testing.allocator, "examples/small/62_module_typed_dependency_call.zag64");
+    defer typed_src.deinit(std.testing.allocator);
+    var typed_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer typed_stderr.deinit();
+
+    const typed_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, typed_src.path, typed_src.bytes, &typed_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(typed_asm);
+    try std.testing.expectEqual(@as(usize, 0), typed_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "jsr zag64_module_load_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "jsr zag64_module_activate_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "jsr zag64_module_activate_dependency_row2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "jsr zag64_module_registry_jump_table+6") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "MathCore") == null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_asm, "Pathing") == null);
 }
 
 test "negative diagnostic rejects std import after Zig syntax parses" {

@@ -219,6 +219,7 @@ const Emitter = struct {
     }
 
     fn emit(self: *Emitter) !void {
+        try self.validateModuleBindings();
         const w = &self.out.writer;
         const program_uses_stack = self.programUsesSoftwareStack();
         self.uses_module_load_runtime = self.programUsesModuleLoader();
@@ -2532,6 +2533,34 @@ const Emitter = struct {
             if (std.mem.eql(u8, dep, load.id)) return index + 1;
         }
         return error.UnknownZag64Module;
+    }
+
+    fn validateModuleBindings(self: *Emitter) !void {
+        if (self.program.module_bindings.len == 0) return;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        for (self.program.module_bindings) |binding| {
+            if (std.mem.eql(u8, binding.module_id, module.id)) return error.UnsupportedZag64Module;
+            var dep_known = false;
+            for (module.deps) |dep| {
+                if (std.mem.eql(u8, dep, binding.module_id)) {
+                    dep_known = true;
+                    break;
+                }
+            }
+            if (!dep_known) return error.UnknownZag64Module;
+            const dependency = self.findDependencySidecar(binding.module_id) orelse return error.MissingZag64DependencySidecar;
+            if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
+            if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+            for (binding.methods) |method| {
+                const export_decl = dependency.findExport(method.name) orelse return error.UnknownZag64ModuleExport;
+                if (!typesEqual(method.return_type, export_decl.return_type)) return error.InvalidZag64DependencySidecar;
+                if (method.params.len != export_decl.params.len) return error.InvalidZag64DependencySidecar;
+                for (method.params, 0..) |param_ty, index| {
+                    if (!typesEqual(param_ty, export_decl.params[index].ty)) return error.InvalidZag64DependencySidecar;
+                }
+            }
+        }
     }
 
     const CurrentModuleCallTarget = struct {

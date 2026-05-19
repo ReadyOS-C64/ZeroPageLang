@@ -71,6 +71,7 @@ Current small-demo coverage:
 - `examples/small/59_module_dependency_disk_load.zag64`: manifest-driven dependency disk-load proof with two separately packaged dependency payloads, dependency-row REU cache residency, dependency `isLoaded` observations, ordinary visible runtime output, and VICE REU-cache byte assertions.
 - `examples/small/60_module_dependency_call.zag64`: compile-time-known dependency late-dispatch proof with separately compiled dependency sidecars, dependency disk loads, activation from dependency REU cache slots into the shared load window, ordinal jump-table calls for `u8`, `bool`, and `u16` exports, visible runtime output, and VICE load-window relocation byte assertions.
 - `examples/small/61_module_dependency_unload.zag64`: dependency lifecycle proof with manifest-driven dependency load, ordinal dispatch, dependency unload clearing callability, null call after unload, reload, visible runtime output, and VICE load-window/registry byte assertions.
+- `examples/small/62_module_typed_dependency_call.zag64`: typed dependency binding proof with `z64.module.import(.id, .{ ... })`, dotted calls for `u8`, `bool`, and `u16` exports, the same ordinal dispatch and activation path as low-level `z64.module.call`, visible runtime output, and VICE load-window relocation byte assertions.
 
 Current sample-app coverage:
 
@@ -172,7 +173,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 60 small-demo VICE plan invocations plus 1 sample-app plan, for 61 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 61 small-demo VICE plan invocations plus 1 sample-app plan, for 62 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.
@@ -220,4 +221,5 @@ Optional VICE integration:
 - The module dependency disk-load smoke asserts `MODULE DEP LOAD`, `DEP LOAD OK`, and border color `5`; host EMU mounts separately compiled `mathcore` and `pathing` payloads, then asserts staging bytes, dependency REU cache bytes, row loaded/refcount labels, and dependency `isLoaded` state, while VICE mounts the generated D64 and samples each dependency cache slot.
 - The module dependency-call smoke asserts `MODULE DEP CALL`, `DEP CALL OK`, border color `5`, the active load-window jump opcode at `$c000`, and a patched dependency relocation byte in the shared load window. Host EMU compiles separate `mathcore` and `pathing` module sidecars, mounts their disk payloads, proves unloaded calls return `null`, loads both dependency rows to REU, activates rows on demand, switches between rows, and checks `u8`, `bool`, and `u16` optional scalar returns through known jump-table ordinals.
 - The module dependency-unload smoke asserts `MODULE DEP UNLOAD`, `DEP UNLOAD OK`, border color `5`, an active load-window jump opcode after reload, and the dependency row loaded byte. Host EMU proves load-call-unload-null-reload-call, stale window bytes remaining non-callable, inactive dependency unload preserving the active row, and two-row unload independence.
+- The typed dependency-call smoke asserts `MODULE TYPED CALL`, `TYPED CALL OK`, border color `5`, the active load-window jump opcode at `$c000`, and a patched dependency relocation byte in the shared load window. Host EMU uses the same separately compiled dependency payloads as the low-level dependency-call tests, but source dispatches through typed bindings so the ergonomic path and low-level ordinal path stay behaviorally identical.
 - The border-only demo remains covered by assembler integration and the generic border VICE plan.

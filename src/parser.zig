@@ -64,6 +64,7 @@ const ParseError = error{
     InvalidZag64ModuleId,
     InvalidZag64ModuleAbi,
     DuplicateZag64ModuleExport,
+    UnknownZag64ModuleExport,
     DuplicateZag64ModuleDependency,
     DuplicateZag64FunctionOption,
     InvalidCharacter,
@@ -545,11 +546,15 @@ const Parser = struct {
     for_id: usize = 0,
     known_unions: std.ArrayList([]const u8) = .empty,
     parsed_type_decls: ?*std.ArrayList(ast.TypeDecl) = null,
+    parsed_module_bindings: ?*std.ArrayList(ast.ModuleBinding) = null,
 
     fn parseProgram(self: *Parser) ParseError!ast.Program {
         defer self.known_unions.deinit(self.allocator);
         var zag64_options: ast.Zag64Options = .{};
         var zag64_module: ?ast.Zag64Module = null;
+        var module_bindings: std.ArrayList(ast.ModuleBinding) = .empty;
+        self.parsed_module_bindings = &module_bindings;
+        defer self.parsed_module_bindings = null;
         var type_decls: std.ArrayList(ast.TypeDecl) = .empty;
         self.parsed_type_decls = &type_decls;
         defer self.parsed_type_decls = null;
@@ -557,6 +562,8 @@ const Parser = struct {
         var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
         var functions: std.ArrayList(ast.Function) = .empty;
         errdefer {
+            for (module_bindings.items) |binding| binding.deinit(self.allocator);
+            module_bindings.deinit(self.allocator);
             for (type_decls.items) |decl| decl.deinit(self.allocator);
             type_decls.deinit(self.allocator);
             for (string_constants.items) |constant| constant.deinit(self.allocator);
@@ -588,6 +595,7 @@ const Parser = struct {
                             }
                             zag64_module = module;
                         },
+                        .module_binding => |binding| try module_bindings.append(self.allocator, binding),
                         .type_decl => |decl| {
                             if (decl == .@"union") try self.known_unions.append(self.allocator, decl.@"union".name);
                             try type_decls.append(self.allocator, decl);
@@ -606,6 +614,7 @@ const Parser = struct {
         return .{
             .zag64_options = zag64_options,
             .zag64_module = zag64_module,
+            .module_bindings = try module_bindings.toOwnedSlice(self.allocator),
             .type_decls = try type_decls.toOwnedSlice(self.allocator),
             .string_constants = try string_constants.toOwnedSlice(self.allocator),
             .array_constants = try array_constants.toOwnedSlice(self.allocator),
@@ -616,6 +625,7 @@ const Parser = struct {
     const TopLevelConst = union(enum) {
         options: ast.Zag64Options,
         module: ast.Zag64Module,
+        module_binding: ast.ModuleBinding,
         type_decl: ast.TypeDecl,
         string: ast.StringConstant,
         array: ast.ArrayConstant,
@@ -638,6 +648,19 @@ const Parser = struct {
             errdefer module.deinit(self.allocator);
             try self.expect(.semicolon);
             return .{ .module = module };
+        }
+        if (self.peek(.equal) and self.isZ64ModuleImportStartAt(1)) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Module;
+            try self.expect(.equal);
+            const binding = try self.parseZ64ModuleBinding(name);
+            errdefer binding.deinit(self.allocator);
+            try self.expect(.semicolon);
+            if (self.parsed_module_bindings) |bindings| {
+                for (bindings.items) |existing| {
+                    if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZag64Module;
+                }
+            }
+            return .{ .module_binding = binding };
         }
         if (self.peek(.equal) and self.peekAheadText(1, "enum")) {
             try self.expect(.equal);
@@ -1068,6 +1091,65 @@ const Parser = struct {
         }
         try self.expect(.r_brace);
         return try deps.toOwnedSlice(self.allocator);
+    }
+
+    fn isZ64ModuleImportStartAt(self: *Parser, offset: usize) bool {
+        return self.peekAheadText(offset, "z64") and
+            self.peekAhead(offset + 1, .period) and
+            self.peekAheadText(offset + 2, "module") and
+            self.peekAhead(offset + 3, .period) and
+            self.peekAheadText(offset + 4, "import") and
+            self.peekAhead(offset + 5, .l_paren);
+    }
+
+    fn parseZ64ModuleBinding(self: *Parser, name: []const u8) ParseError!ast.ModuleBinding {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        const member = try self.expectIdent();
+        if (!std.mem.eql(u8, member, "import")) return error.UnsupportedZag64Module;
+        try self.expect(.l_paren);
+        try self.expect(.period);
+        const module_id = try self.expectIdent();
+        if (!isValidModuleId(module_id)) return error.InvalidZag64ModuleId;
+        try self.expect(.comma);
+        const methods = try self.parseZ64ModuleBindingMethods();
+        try self.expect(.r_paren);
+        return .{ .name = name, .module_id = module_id, .methods = methods };
+    }
+
+    fn parseZ64ModuleBindingMethods(self: *Parser) ParseError![]ast.ModuleBindingMethod {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var methods: std.ArrayList(ast.ModuleBindingMethod) = .empty;
+        errdefer {
+            for (methods.items) |method| method.deinit(self.allocator);
+            methods.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const method_name = try self.parseMetadataFieldName();
+            for (methods.items) |existing| {
+                if (std.mem.eql(u8, existing.name, method_name)) return error.DuplicateZag64ModuleExport;
+            }
+            try self.expect(.keyword_fn);
+            try self.expect(.l_paren);
+            var params: std.ArrayList(ast.Type) = .empty;
+            errdefer params.deinit(self.allocator);
+            while (!self.peek(.r_paren)) {
+                try params.append(self.allocator, try self.parseType());
+                if (!self.eat(.comma)) break;
+            }
+            try self.expect(.r_paren);
+            const return_type = try self.parseType();
+            const owned_params = try params.toOwnedSlice(self.allocator);
+            errdefer if (owned_params.len != 0) self.allocator.free(owned_params);
+            try methods.append(self.allocator, .{ .name = method_name, .params = owned_params, .return_type = return_type });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        if (methods.items.len == 0) return error.UnsupportedZag64Module;
+        return try methods.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64HeapOptions(self: *Parser) ParseError![]ast.HeapOptions {
@@ -2903,6 +2985,9 @@ const Parser = struct {
         if (self.isFarViewMaterializeExpr()) {
             return try self.parseFarViewMaterializeExpr();
         }
+        if (self.isModuleBindingCallExpr()) {
+            return try self.parseModuleBindingCallExpr();
+        }
         if (self.dottedPathIndexExprStart()) {
             const first = try self.expectIdent();
             const path = try self.parseDottedPathName(first);
@@ -2940,6 +3025,48 @@ const Parser = struct {
             return .{ .call = try self.parseCallAfterTarget(target) };
         }
         return .{ .value = try self.parseValue() };
+    }
+
+    fn isModuleBindingCallExpr(self: *Parser) bool {
+        if (!self.peek(.identifier) or !self.peekNext(.period) or !self.peekAhead(3, .l_paren)) return false;
+        const bindings = self.parsed_module_bindings orelse return false;
+        const binding_name = self.text(self.tokens[self.index]);
+        for (bindings.items) |binding| {
+            if (std.mem.eql(u8, binding.name, binding_name)) return true;
+        }
+        return false;
+    }
+
+    fn parseModuleBindingCallExpr(self: *Parser) ParseError!ast.Expr {
+        const binding_name = try self.expectIdent();
+        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
+        try self.expect(.period);
+        const method_name = try self.expectIdent();
+        if (binding.findMethod(method_name) == null) return error.UnknownZag64ModuleExport;
+        try self.expect(.l_paren);
+        var args: std.ArrayList(ast.Expr) = .empty;
+        errdefer {
+            for (args.items) |arg| ast.freeExpr(self.allocator, arg);
+            args.deinit(self.allocator);
+        }
+        while (!self.peek(.r_paren)) {
+            const arg = try self.parseExpr();
+            args.append(self.allocator, arg) catch |err| {
+                ast.freeExpr(self.allocator, arg);
+                return err;
+            };
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_paren);
+        return .{ .module_call = .{ .id = binding.module_id, .export_name = method_name, .args = try args.toOwnedSlice(self.allocator) } };
+    }
+
+    fn findModuleBinding(self: *Parser, name: []const u8) ?ast.ModuleBinding {
+        const bindings = self.parsed_module_bindings orelse return null;
+        for (bindings.items) |binding| {
+            if (std.mem.eql(u8, binding.name, name)) return binding;
+        }
+        return null;
     }
 
     fn parseAddressOfTarget(self: *Parser) ParseError!ast.AddressOf {
@@ -4738,6 +4865,43 @@ test "parser rejects malformed Zag64 module disk manifest metadata" {
         \\};
         \\export fn main() void {}
     ));
+}
+
+test "parser lowers typed module dependency binding calls to module calls" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const MathCore = z64.module.import(.math_core, .{
+        \\    .add = fn (u8) u8,
+        \\    .wide = fn (u16) u16,
+        \\});
+        \\export fn main() void {
+        \\    const maybe = MathCore.add(3);
+        \\    _ = maybe;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 1), parsed.program.module_bindings.len);
+    const binding = parsed.program.module_bindings[0];
+    try std.testing.expectEqualStrings("MathCore", binding.name);
+    try std.testing.expectEqualStrings("math_core", binding.module_id);
+    try std.testing.expectEqual(@as(usize, 2), binding.methods.len);
+    try std.testing.expectEqualStrings("add", binding.methods[0].name);
+    try std.testing.expectEqual(ast.Type.u8, binding.methods[0].params[0]);
+    try std.testing.expectEqual(ast.Type.u8, binding.methods[0].return_type);
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.init) {
+            .module_call => |call| {
+                try std.testing.expectEqualStrings("math_core", call.id);
+                try std.testing.expectEqualStrings("add", call.export_name);
+                try std.testing.expectEqual(@as(usize, 1), call.args.len);
+            },
+            else => return error.TestExpectedModuleCall,
+        },
+        else => return error.TestExpectedLocalDecl,
+    }
 }
 
 test "parser accepts current module load policy metadata" {
