@@ -2659,6 +2659,76 @@ test "typed dependency binding call lowers to known ordinal dispatch" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "MathCore") == null);
 }
 
+test "typed dependency lifecycle methods lower to dependency helpers" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const MathCore = z64.module.import(.math_core, .{
+        \\    .add = fn (u8) u8,
+        \\});
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore" },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_dep_lifecycle",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    const loaded = MathCore.load();
+        \\    const present = MathCore.isLoaded();
+        \\    MathCore.unload();
+        \\    _ = loaded;
+        \\    _ = present;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const params = [_]module_sidecars.DependencyParam{.{ .ty = .u8, .offset = 0 }};
+    const exports = [_]module_sidecars.DependencyExport{.{
+        .name = "add",
+        .ordinal = 0,
+        .target_original = 0x2400,
+        .return_type = .u8,
+        .params = &params,
+        .frame_size = 3,
+    }};
+    const deps = [_]module_sidecars.DependencyModule{.{
+        .id = "math_core",
+        .payload_start = 0x2400,
+        .jump_table_bytes = 3,
+        .load_window_addr = 0xc000,
+        .load_window_size = 0x0800,
+        .payload_length = 0x0100,
+        .exports = &exports,
+        .relocations = &.{},
+    }};
+
+    const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_dependency_row1",
+        "lda zag64_module_registry_row1_loaded",
+        "jsr zag64_module_unload_dependency_row1",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_dependency_row1:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_unload_dependency_row1:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "MathCore") == null);
+}
+
 test "module dependency unload clears row and active owner without loader payload" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const z64 = @import("z64");

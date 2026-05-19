@@ -1842,6 +1842,7 @@ const Parser = struct {
             if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
             if (std.mem.eql(u8, first, "test6502")) return try self.parseTest6502Stmt();
             if (std.mem.eql(u8, first, "z64")) return try self.parseZ64Stmt();
+            if (self.findModuleBinding(first) != null) return try self.parseModuleBindingStmt(first);
             const target = try self.parseDottedTarget(first_token);
             const call = try self.parseCallAfterTarget(target);
             try self.expect(.semicolon);
@@ -3042,6 +3043,13 @@ const Parser = struct {
         const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
         try self.expect(.period);
         const method_name = try self.expectIdent();
+        if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "isLoaded")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            if (std.mem.eql(u8, method_name, "load")) return .{ .module_load_dependency = .{ .id = binding.module_id } };
+            return .{ .module_is_loaded = .{ .id = binding.module_id } };
+        }
+        if (std.mem.eql(u8, method_name, "unload")) return error.UnsupportedZag64Module;
         if (binding.findMethod(method_name) == null) return error.UnknownZag64ModuleExport;
         try self.expect(.l_paren);
         var args: std.ArrayList(ast.Expr) = .empty;
@@ -3059,6 +3067,31 @@ const Parser = struct {
         }
         try self.expect(.r_paren);
         return .{ .module_call = .{ .id = binding.module_id, .export_name = method_name, .args = try args.toOwnedSlice(self.allocator) } };
+    }
+
+    fn parseModuleBindingStmt(self: *Parser, binding_name: []const u8) ParseError!ast.Stmt {
+        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
+        try self.expect(.period);
+        const method_name = try self.expectIdent();
+        if (std.mem.eql(u8, method_name, "load")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .discard = .{ .module_load_dependency = .{ .id = binding.module_id } } };
+        }
+        if (std.mem.eql(u8, method_name, "isLoaded")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .discard = .{ .module_is_loaded = .{ .id = binding.module_id } } };
+        }
+        if (std.mem.eql(u8, method_name, "unload")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .module_unload_dependency = .{ .id = binding.module_id } };
+        }
+        return error.UnsupportedZag64Module;
     }
 
     fn findModuleBinding(self: *Parser, name: []const u8) ?ast.ModuleBinding {
@@ -4901,6 +4934,44 @@ test "parser lowers typed module dependency binding calls to module calls" {
             else => return error.TestExpectedModuleCall,
         },
         else => return error.TestExpectedLocalDecl,
+    }
+}
+
+test "parser lowers typed dependency lifecycle binding methods" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\const MathCore = z64.module.import(.math_core, .{
+        \\    .add = fn (u8) u8,
+        \\});
+        \\export fn main() void {
+        \\    const loaded = MathCore.load();
+        \\    const present = MathCore.isLoaded();
+        \\    MathCore.unload();
+        \\    _ = loaded;
+        \\    _ = present;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    try std.testing.expectEqual(@as(usize, 5), main.body.len);
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.init) {
+            .module_load_dependency => |load| try std.testing.expectEqualStrings("math_core", load.id),
+            else => return error.TestExpectedModuleLoadDependency,
+        },
+        else => return error.TestExpectedLocalDecl,
+    }
+    switch (main.body[1]) {
+        .var_decl => |decl| switch (decl.init) {
+            .module_is_loaded => |load| try std.testing.expectEqualStrings("math_core", load.id),
+            else => return error.TestExpectedModuleIsLoaded,
+        },
+        else => return error.TestExpectedLocalDecl,
+    }
+    switch (main.body[2]) {
+        .module_unload_dependency => |unload| try std.testing.expectEqualStrings("math_core", unload.id),
+        else => return error.TestExpectedModuleUnloadDependency,
     }
 }
 

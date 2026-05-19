@@ -1960,6 +1960,21 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, typed_asm, "jsr zag64_module_registry_jump_table+6") != null);
     try std.testing.expect(std.mem.indexOf(u8, typed_asm, "MathCore") == null);
     try std.testing.expect(std.mem.indexOf(u8, typed_asm, "Pathing") == null);
+
+    const lifecycle_src = try source.load(std.testing.allocator, "examples/small/63_module_typed_dependency_lifecycle.zag64");
+    defer lifecycle_src.deinit(std.testing.allocator);
+    var lifecycle_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer lifecycle_stderr.deinit();
+
+    const lifecycle_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, lifecycle_src.path, lifecycle_src.bytes, &lifecycle_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(lifecycle_asm);
+    try std.testing.expectEqual(@as(usize, 0), lifecycle_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "jsr zag64_module_load_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "jsr zag64_module_unload_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "lda zag64_module_registry_row1_loaded") != null);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "jsr zag64_module_activate_dependency_row2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "MathCore") == null);
+    try std.testing.expect(std.mem.indexOf(u8, lifecycle_asm, "Pathing") == null);
 }
 
 test "negative diagnostic rejects std import after Zig syntax parses" {

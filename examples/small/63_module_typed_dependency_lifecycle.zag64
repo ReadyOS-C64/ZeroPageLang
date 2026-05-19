@@ -1,0 +1,94 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+const MathCore = z64.module.import(.math_core, .{
+    .add = fn (u8) u8,
+});
+
+const Pathing = z64.module.import(.pathing, .{
+    .step = fn (u8) u8,
+});
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 3 },
+        .disk_manifest = .{
+            .current = "enemydep",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+            },
+        },
+    },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_typed_dep_life_demo",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    c64.console.print("MODULE TYPED LIFE\n", .{});
+    if (MathCore.load()) {
+        const first = MathCore.add(3);
+        MathCore.unload();
+        const after_unload = MathCore.add(3);
+        const reloaded = MathCore.load();
+        const second = MathCore.add(4);
+        const path_loaded = Pathing.load();
+        const path_value = Pathing.step(5);
+        if (first) |first_value| {
+            if (after_unload) |_| {
+                c64.console.print("TYPED LIFE BAD\n", .{});
+                c64.vic.border = 2;
+            } else {
+                if (reloaded and path_loaded) {
+                    if (second) |second_value| {
+                        if (path_value) |path_result| {
+                            if (first_value == 5 and second_value == 6 and path_result == 9 and MathCore.isLoaded() and Pathing.isLoaded()) {
+                                c64.console.print("TYPED LIFE OK\n", .{});
+                                c64.vic.border = 5;
+                            } else {
+                                c64.console.print("TYPED LIFE BAD\n", .{});
+                                c64.vic.border = 2;
+                            }
+                        } else {
+                            c64.console.print("PATH CALL NULL\n", .{});
+                            c64.vic.border = 2;
+                        }
+                    } else {
+                        c64.console.print("RELOAD CALL NULL\n", .{});
+                        c64.vic.border = 2;
+                    }
+                } else {
+                    c64.console.print("TYPED RELOAD FAIL\n", .{});
+                    c64.vic.border = 2;
+                }
+            }
+        } else {
+            c64.console.print("TYPED CALL NULL\n", .{});
+            c64.vic.border = 2;
+        }
+    } else {
+        c64.console.print("TYPED LOAD FAIL\n", .{});
+        c64.vic.border = 2;
+    }
+}
