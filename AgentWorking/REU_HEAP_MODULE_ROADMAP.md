@@ -484,7 +484,7 @@ Implementation slices:
 29. Done: add dependency persistent-state snapshot metadata with `.modules.state.deps`, dependency-ordinal snapshot slot planning, JSON/binary sidecar records, and validation before runtime hooks own dependency mutable bytes.
 30. Done: add executable dependency state save/restore hooks, saving an active dependency before another row overwrites or invalidates the shared window and restoring the target dependency after activation.
 31. Done: add dependency preload policy so selected direct dependencies are KERNAL-loaded into their REU cache slots before `main` without becoming active until called.
-32. Next: add dependency on-demand policy for explicit dependency calls, reusing the manifest-driven row loader only when a direct dependency row is unloaded.
+32. Done: add dependency on-demand policy for explicit dependency calls, reusing the manifest-driven row loader only when a direct dependency row is unloaded.
 
 First `.z64mod` implementation should avoid:
 

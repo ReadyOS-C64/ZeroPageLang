@@ -1,28 +1,26 @@
-# Next Feature Plan: Dependency On-Demand Policy
+# Next Feature Plan: Dependency Refcount Ownership
 
 ## Recommendation
 
-Dependency preload is now executable and keeps the distinction between REU-cache residency and C64 load-window callability. The next slice should add `.modules.policy.deps.<id>.mode = .on_demand` so explicit dependency calls can lazily run the same manifest-driven row loader when a direct dependency is not yet cached.
+Dependency preload and on-demand now cover the direct dependency loading policies while keeping callability tied to loaded rows and active window ownership. The next slice should firm up dependency refcount ownership before adding graph resolution: make the reserved dependency refcount byte mean something observable for direct dependency loads, calls, and unloads, while still avoiding transitive dependency loading.
 
 ## Scope
 
-- Extend dependency policy validation to accept `.on_demand`.
-- Keep `.manual` dependencies non-autoloading and `.preload` dependencies startup-loaded.
-- At low-level and typed dependency call sites, if the dependency row is unloaded and policy is `.on_demand`, call `zag64_module_load_dependency_rowN`, recheck the row loaded byte, then activate and dispatch through the known ordinal jump table.
-- Return `null` if lazy loading fails.
-- Keep dependency call dispatch compile-time-known: no target-side names, signature tables, JSON parsing, or runtime reflection.
+- Define direct dependency refcount semantics for repeated `loadDependency`, `.preload`, `.on_demand`, typed `Binding.load()`, and `unloadDependency`.
+- Keep the runtime small: one byte per row, no dependency graph resolver, no shared ownership across parents, and no target-side module names or signature metadata.
+- Preserve stale-byte rules: clearing callability must not pretend to erase the load window, REU cache, or snapshot bytes.
+- Keep compile-time-known ordinal dispatch unchanged.
 
 ## Tests To Add
 
-- Backend tests for the loaded-check, lazy row-loader call, second loaded-check, activation, and ordinal dispatch sequence.
-- Host EMU fixtures for mounted-D64 success and missing-disk nullable failure, with row, active-row, staging, REU cache, and load-window assertions.
-- Compile-fail fixtures for missing manifest/staging/registry, unknown dependency ids, unsupported policy modes, and stack-function dynamic call boundaries.
-- A visible small demo plus VICE plan proving the first typed dependency call loads from disk and succeeds without an explicit `loadDependency`.
+- Backend tests for refcount increments/decrements or capped behavior, depending on the chosen semantics.
+- Host EMU fixtures for repeated load/on-demand/load binding combinations and unload ordering.
+- Compile-fail fixtures for unsupported dependency ownership patterns if any new boundaries are added.
+- A visible small demo plus VICE plan proving the chosen refcount behavior survives disk-backed loading and typed calls.
 
 ## Boundaries
 
-- No transitive dependency resolver.
-- No ordinary dotted-call autoload outside explicit typed module bindings.
+- No transitive dependency resolver yet.
 - No UCI/Ultimate direct loading.
 - No banking or multi-window execution.
-- No dependency graph refcount ownership.
+- No runtime method lookup, signature reflection, JSON parsing, or binary metadata parsing.

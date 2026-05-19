@@ -60,6 +60,7 @@ const Case = struct {
     expect_failure: bool = false,
     start: StartMode = .main,
     disk_files: []const DiskFile = &.{},
+    sidecar_modules: []const DiskFile = &.{},
     memory: []const MemoryAssert = &.{},
     label_memory: []const LabelMemoryAssert = &.{},
     reu: []const ReuAssert = &.{},
@@ -135,6 +136,7 @@ const smoke_cases = [_]Case{
     .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .contains = &.{ "MODULE DEP STATE", "DEP STATE META OK" }, .border = 5 },
     .{ .path = "examples/small/68_module_dependency_state_runtime.zag64", .contains = &.{ "MODULE DEP STATE RUNTIME", "DEP STATE RESTORE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc400, .value = 0x2a }, .{ .addr = 0xc401, .value = 0x37 }, .{ .addr = 0xc500, .value = 0x44 }, .{ .addr = 0xc501, .value = 0x55 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 2 }, .{ .label = "zag64_module_state_dep1_saved", .value = 1 }, .{ .label = "zag64_module_state_dep2_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x032400, .value = 0x2a }, .{ .addr = 0x032401, .value = 0x37 }, .{ .addr = 0x032d00, .value = 0x44 }, .{ .addr = 0x032d01, .value = 0x55 } } },
     .{ .path = "examples/small/69_module_dependency_preload_policy.zag64", .contains = &.{ "MODULE DEP PRELOAD", "DEP PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 0 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/70_module_dependency_on_demand_policy.zag64", .contains = &.{ "MODULE DEP ON DEMAND", "DEP ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{ .{ .addr = 0x9000, .value = 0x4c }, .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
     .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
     .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
     .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
@@ -224,7 +226,7 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     const out_path = try outputPathFor(allocator, case.path);
     defer allocator.free(out_path);
 
-    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, stderr);
+    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, case.sidecar_modules, stderr);
     defer sidecar_args.deinit(allocator);
     defer freeStringList(allocator, sidecar_args.items);
 
@@ -266,7 +268,7 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
 
     if (case.border) |expected| {
         if (result.border != expected) {
-            try stderr.print("{s}: expected border {d}, got {d}\n", .{ case.path, expected, result.border });
+            try stderr.print("{s}: expected border {d}, got {d}\n{s}\n", .{ case.path, expected, result.border, result.screen_text });
             return error.HostAssertionFailed;
         }
     }
@@ -343,7 +345,7 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     const case = try caseForLangPassFixture(arena.allocator(), io, path);
-    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, stderr);
+    var sidecar_args = try dependencySidecarArgsForCase(allocator, io, out_path, case.disk_files, case.sidecar_modules, stderr);
     defer sidecar_args.deinit(allocator);
     defer freeStringList(allocator, sidecar_args.items);
     var argv: std.ArrayList([]const u8) = .empty;
@@ -382,13 +384,19 @@ fn compileFixtureWithArgs(allocator: std.mem.Allocator, io: std.Io, input: []con
     }
 }
 
-fn dependencySidecarArgsForCase(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, disk_files: []const DiskFile, stderr: anytype) !std.ArrayList([]const u8) {
+fn dependencySidecarArgsForCase(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, disk_files: []const DiskFile, sidecar_modules: []const DiskFile, stderr: anytype) !std.ArrayList([]const u8) {
     var args: std.ArrayList([]const u8) = .empty;
     errdefer {
         freeStringList(allocator, args.items);
         args.deinit(allocator);
     }
-    for (disk_files) |disk_file| switch (disk_file.source) {
+    for (disk_files) |disk_file| try appendDependencySidecarArgsForModuleSource(allocator, io, out_path, disk_file, &args, stderr);
+    for (sidecar_modules) |disk_file| try appendDependencySidecarArgsForModuleSource(allocator, io, out_path, disk_file, &args, stderr);
+    return args;
+}
+
+fn appendDependencySidecarArgsForModuleSource(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, disk_file: DiskFile, args: *std.ArrayList([]const u8), stderr: anytype) !void {
+    switch (disk_file.source) {
         .module_source => |source_path| {
             const module_out_path = try moduleOutputPathFor(allocator, out_path, disk_file.name);
             defer allocator.free(module_out_path);
@@ -414,8 +422,7 @@ fn dependencySidecarArgsForCase(allocator: std.mem.Allocator, io: std.Io, out_pa
             try args.appendSlice(allocator, &.{ module_flag, module_spec, reloc_flag, reloc_spec });
         },
         else => {},
-    };
-    return args;
+    }
 }
 
 fn outputPathFor(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
@@ -431,6 +438,7 @@ fn outputPathFor(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
 fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []const u8) !Case {
     const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(1024 * 1024));
     var disks: std.ArrayList(DiskFile) = .empty;
+    var sidecar_modules: std.ArrayList(DiskFile) = .empty;
     var memory: std.ArrayList(MemoryAssert) = .empty;
     var label_memory: std.ArrayList(LabelMemoryAssert) = .empty;
     var reu: std.ArrayList(ReuAssert) = .empty;
@@ -461,6 +469,8 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
             try disks.append(allocator, .{ .name = try allocator.dupe(u8, value) });
         } else if (std.mem.startsWith(u8, marker, "module:")) {
             try disks.append(allocator, try parseModuleDiskFile(allocator, marker["module:".len..]));
+        } else if (std.mem.startsWith(u8, marker, "sidecar-module:")) {
+            try sidecar_modules.append(allocator, try parseModuleDiskFile(allocator, marker["sidecar-module:".len..]));
         } else if (std.mem.startsWith(u8, marker, "memory:")) {
             try memory.append(allocator, try parseMemoryAssert(marker["memory:".len..]));
         } else if (std.mem.startsWith(u8, marker, "label-memory:")) {
@@ -476,6 +486,7 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
         .path = path,
         .start = start,
         .disk_files = try disks.toOwnedSlice(allocator),
+        .sidecar_modules = try sidecar_modules.toOwnedSlice(allocator),
         .memory = try memory.toOwnedSlice(allocator),
         .label_memory = try label_memory.toOwnedSlice(allocator),
         .reu = try reu.toOwnedSlice(allocator),
@@ -1098,6 +1109,16 @@ test "module fixture metadata parses mounted module source" {
 
     try std.testing.expectEqualStrings("enemyrt", spec.name);
     try std.testing.expectEqualStrings("tests/fixtures/emu/modules/enemy_runtime.zag64", spec.source.module_source);
+}
+
+test "language fixture metadata parses sidecar-only module source" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const case = try caseForLangPassFixture(arena.allocator(), std.Options.debug_io, "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zag64");
+
+    try std.testing.expectEqual(@as(usize, 1), case.sidecar_modules.len);
+    try std.testing.expectEqualStrings("mathcore", case.sidecar_modules[0].name);
+    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/math_core_dispatch.zag64", case.sidecar_modules[0].source.module_source);
 }
 
 test "module output path is stable per disk filename" {

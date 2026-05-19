@@ -1,10 +1,9 @@
-// zag64-emu-error: UnsupportedZag64Options
+// zag64-emu-error: missing zag64_options module loader metadata
 pub const zag64_options = .{
     .modules = .{
         .load_window = .{ .addr = 0xc000, .size = 0x0800 },
-        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x001000 },
         .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
-        .registry = .{ .capacity = 2 },
         .disk_manifest = .{ .current = "enemyrt", .deps = .{ .math_core = "mathcore" } },
         .policy = .{
             .current = .{ .mode = .manual },

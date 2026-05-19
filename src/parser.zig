@@ -5233,6 +5233,7 @@ test "parser accepts dependency module preload policy metadata" {
         \\            .deps = .{
         \\                .math_core = .{ .mode = .preload },
         \\                .pathing = .{ .mode = .manual },
+        \\                .ai = .{ .mode = .on_demand },
         \\            },
         \\        },
         \\    },
@@ -5243,11 +5244,13 @@ test "parser accepts dependency module preload policy metadata" {
 
     const policy = parsed.program.zag64_options.modules.?.policy.?;
     try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.current.mode);
-    try std.testing.expectEqual(@as(usize, 2), policy.deps.len);
+    try std.testing.expectEqual(@as(usize, 3), policy.deps.len);
     try std.testing.expectEqualStrings("math_core", policy.deps[0].id);
     try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.deps[0].policy.mode);
     try std.testing.expectEqualStrings("pathing", policy.deps[1].id);
     try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.deps[1].policy.mode);
+    try std.testing.expectEqualStrings("ai", policy.deps[2].id);
+    try std.testing.expectEqual(ast.ModuleLoadMode.on_demand, policy.deps[2].policy.mode);
 }
 
 test "parser accepts current module state snapshot metadata" {

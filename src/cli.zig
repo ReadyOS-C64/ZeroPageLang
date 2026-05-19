@@ -587,8 +587,7 @@ fn validateModuleLoadPolicy(program: ast.Program, modules: ast.ModuleLoaderOptio
         for (policy.deps, 0..) |dep_policy, index| {
             if (dep_policy.policy.filename != null) return error.UnsupportedZag64Options;
             switch (dep_policy.policy.mode) {
-                .manual, .preload => {},
-                .on_demand => return error.UnsupportedZag64Options,
+                .manual, .preload, .on_demand => {},
             }
             var found = false;
             for (module.deps) |dep| {
@@ -2089,6 +2088,20 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, dep_preload_asm, "jsr zag64_module_load_dependency_row1") != null);
     try std.testing.expect(std.mem.indexOf(u8, dep_preload_asm, "zag64_module_load_dependency_row1:") != null);
     try std.testing.expect(std.mem.indexOf(u8, dep_preload_asm, "zag64_module_load_dependency_row2:") == null);
+
+    const dep_on_demand_src = try source.load(std.testing.allocator, "examples/small/70_module_dependency_on_demand_policy.zag64");
+    defer dep_on_demand_src.deinit(std.testing.allocator);
+    var dep_on_demand_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer dep_on_demand_stderr.deinit();
+
+    const dep_on_demand_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, dep_on_demand_src.path, dep_on_demand_src.bytes, &dep_on_demand_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(dep_on_demand_asm);
+    try std.testing.expectEqual(@as(usize, 0), dep_on_demand_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "jsr zag64_module_load_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "zag64_module_load_dependency_row1:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "jsr zag64_module_activate_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "zag64_module_dependency_preload_start:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "MathCore") == null);
 
     const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
     defer current_src.deinit(std.testing.allocator);

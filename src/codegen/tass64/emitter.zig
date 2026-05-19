@@ -2557,27 +2557,61 @@ const Emitter = struct {
         self.uses_module_dependency_activation_runtime = true;
         self.uses_reu_copy_reu_to_c64 = true;
         try self.module_dependency_activation_rows.put(target.row, {});
+        const on_demand = if (self.dependencyModulePolicy(target.module.id)) |policy| policy.mode == .on_demand else false;
+        if (on_demand) {
+            _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
+            self.uses_module_dependency_load_runtime = true;
+            self.uses_reu_present = true;
+            self.uses_reu_copy_c64_to_reu = true;
+            try self.module_dependency_load_rows.put(target.row, {});
+        }
 
         const id = self.nextLabel();
         const w = &self.out.writer;
-        try w.print(
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    cmp #0
-            \\    beq module_call_{d}_unloaded
-            \\    lda zag64_module_registry_active_row
-            \\    cmp #{d}
-            \\    beq module_call_{d}_active
-            \\    jsr zag64_module_activate_dependency_row{d}
-            \\    lda zag64_module_registry_active_row
-            \\    cmp #{d}
-            \\    bne module_call_{d}_unloaded
-            \\module_call_{d}_active:
-            \\    lda zag64_stack_sp
-            \\    sta zag64_stack_fp
-            \\    lda zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
-            \\
-        , .{ target.row, id, target.row, id, target.row, target.row, id, id });
+        if (on_demand) {
+            try w.print(
+                \\    lda zag64_module_registry_row{d}_loaded
+                \\    cmp #0
+                \\    bne module_call_{d}_loaded
+                \\    jsr zag64_module_load_dependency_row{d}
+                \\    lda zag64_module_registry_row{d}_loaded
+                \\    cmp #0
+                \\    beq module_call_{d}_unloaded
+                \\module_call_{d}_loaded:
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #{d}
+                \\    beq module_call_{d}_active
+                \\    jsr zag64_module_activate_dependency_row{d}
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #{d}
+                \\    bne module_call_{d}_unloaded
+                \\module_call_{d}_active:
+                \\    lda zag64_stack_sp
+                \\    sta zag64_stack_fp
+                \\    lda zag64_stack_sp+1
+                \\    sta zag64_stack_fp+1
+                \\
+            , .{ target.row, id, target.row, target.row, id, id, target.row, id, target.row, target.row, id, id });
+        } else {
+            try w.print(
+                \\    lda zag64_module_registry_row{d}_loaded
+                \\    cmp #0
+                \\    beq module_call_{d}_unloaded
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #{d}
+                \\    beq module_call_{d}_active
+                \\    jsr zag64_module_activate_dependency_row{d}
+                \\    lda zag64_module_registry_active_row
+                \\    cmp #{d}
+                \\    bne module_call_{d}_unloaded
+                \\module_call_{d}_active:
+                \\    lda zag64_stack_sp
+                \\    sta zag64_stack_fp
+                \\    lda zag64_stack_sp+1
+                \\    sta zag64_stack_fp+1
+                \\
+            , .{ target.row, id, target.row, id, target.row, target.row, id, id });
+        }
         try self.emitSoftwareStackEnsureAvailable(target.export_decl.frame_size);
 
         for (target.export_decl.params, 0..) |param, index| {
