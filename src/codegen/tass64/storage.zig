@@ -320,6 +320,50 @@ fn emitModuleLoaderSeed(self: anytype) !void {
     try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
+const ModuleRegistryRowInfo = struct {
+    id: []const u8,
+    role: u8,
+    role_name: []const u8,
+    dependency_ordinal_value: u16,
+    dependency_ordinal_text: []const u8,
+};
+
+fn moduleRegistryEntryCount(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions) usize {
+    if (graph) |g| {
+        var count: usize = 1 + module.deps.len;
+        for (g.nodes) |node| {
+            if (findModuleDependencyOrdinal(module, node.id) == null) count += 1;
+        }
+        return count;
+    }
+    return 1 + module.deps.len;
+}
+
+fn moduleRegistryRowInfo(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions, row: usize) !ModuleRegistryRowInfo {
+    if (row == 0) return .{ .id = module.id, .role = 0, .role_name = "current", .dependency_ordinal_value = 0xffff, .dependency_ordinal_text = "none" };
+    if (row <= module.deps.len) {
+        const dep_index = row - 1;
+        return .{ .id = module.deps[dep_index], .role = 1, .role_name = "dependency", .dependency_ordinal_value = @intCast(dep_index), .dependency_ordinal_text = "direct" };
+    }
+    const g = graph orelse return error.UnknownZag64Module;
+    var current_row: usize = 1 + module.deps.len;
+    for (g.nodes) |node| {
+        if (findModuleDependencyOrdinal(module, node.id) != null) continue;
+        if (current_row == row) {
+            return .{ .id = node.id, .role = 2, .role_name = "transitive", .dependency_ordinal_value = 0xffff, .dependency_ordinal_text = "none" };
+        }
+        current_row += 1;
+    }
+    return error.UnknownZag64Module;
+}
+
+fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+    for (module.deps, 0..) |dep, index| {
+        if (std.mem.eql(u8, dep, id)) return index;
+    }
+    return null;
+}
+
 fn emitModuleRegistryState(self: anytype) !void {
     const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
     const module = self.program.zag64_module;
@@ -327,7 +371,7 @@ fn emitModuleRegistryState(self: anytype) !void {
     const manifest = loader.disk_manifest;
     const has_registry_plan = module != null and registry != null and manifest != null;
     const capacity: usize = if (has_registry_plan) registry.?.capacity else 1;
-    const entry_count: usize = if (has_registry_plan) 1 + module.?.deps.len else 1;
+    const entry_count: usize = if (has_registry_plan) moduleRegistryEntryCount(module.?, loader.dependency_graph) else 1;
 
     try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
     try self.out.writer.print(
@@ -392,16 +436,15 @@ fn emitModuleRegistryState(self: anytype) !void {
                 \\
             , .{ row, module.?.id, manifest.?.current, reu_cache_addr, loader.load_window.addr, row, row, row, reu_cache_addr });
         } else if (has_registry_plan and row < entry_count) {
-            const dep_index = row - 1;
-            const dep_id = module.?.deps[dep_index];
-            const dep_manifest = findModuleRegistryManifestDependency(manifest.?, dep_id) orelse return error.InvalidZag64ModuleDiskManifest;
+            const row_info = try moduleRegistryRowInfo(module.?, loader.dependency_graph, row);
+            const dep_manifest = findModuleRegistryManifestDependency(manifest.?, row_info.id) orelse return error.InvalidZag64ModuleDiskManifest;
             try self.out.writer.print(
-                \\; zag64_module_registry_row {d} id={s} role=dependency dependency_ordinal={d} filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
-                \\zag64_module_registry_row{d}_role = 1
+                \\; zag64_module_registry_row {d} id={s} role={s} dependency_ordinal={s} filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zag64_module_registry_row{d}_role = {d}
                 \\zag64_module_registry_row{d}_dependency_ordinal = {d}
                 \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
                 \\
-            , .{ row, dep_id, dep_index, dep_manifest.filename, reu_cache_addr, loader.load_window.addr, row, row, dep_index, row, reu_cache_addr });
+            , .{ row, row_info.id, row_info.role_name, row_info.dependency_ordinal_text, dep_manifest.filename, reu_cache_addr, loader.load_window.addr, row, row_info.role, row, row_info.dependency_ordinal_value, row, reu_cache_addr });
         } else {
             try self.out.writer.print(
                 \\; zag64_module_registry_row {d} id=<reserved> role=reserved dependency_ordinal=none reu_cache=${x:0>6} load_window=${x:0>4}
@@ -471,8 +514,9 @@ fn emitModuleDependencyDiskFilenames(self: anytype) !void {
     var it = self.module_dependency_load_rows.iterator();
     while (it.next()) |entry| {
         const row = entry.key_ptr.*;
-        if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
-        const dep_id = module.deps[row - 1];
+        if (row == 0) return error.UnknownZag64Module;
+        const row_info = try moduleRegistryRowInfo(module, modules.dependency_graph, row);
+        const dep_id = row_info.id;
         const dep_manifest = findModuleRegistryManifestDependency(manifest, dep_id) orelse return error.InvalidZag64ModuleDiskManifest;
         try self.out.writer.print("zag64_module_dependency_row{d}_filename:\n", .{row});
         for (dep_manifest.filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
@@ -857,7 +901,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},

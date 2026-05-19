@@ -4222,7 +4222,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "loadDependency") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "loadDependency") or self.peekAheadText(4, "loadDependencyGraph") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -4332,12 +4332,14 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        const kind: enum { load, load_from_disk, load_dependency, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
+        const kind: enum { load, load_from_disk, load_dependency, load_dependency_graph, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
             .load
         else if (std.mem.eql(u8, member, "loadFromDisk"))
             .load_from_disk
         else if (std.mem.eql(u8, member, "loadDependency"))
             .load_dependency
+        else if (std.mem.eql(u8, member, "loadDependencyGraph"))
+            .load_dependency_graph
         else if (std.mem.eql(u8, member, "isLoaded"))
             .is_loaded
         else if (std.mem.eql(u8, member, "call"))
@@ -4368,6 +4370,7 @@ const Parser = struct {
             .load => .{ .module_load = .{ .id = id } },
             .load_from_disk => unreachable,
             .load_dependency => .{ .module_load_dependency = .{ .id = id } },
+            .load_dependency_graph => .{ .module_load_dependency_graph = .{ .id = id } },
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
             .call => unreachable,
         };
@@ -5283,6 +5286,26 @@ test "parser lowers typed dependency lifecycle binding methods" {
     switch (main.body[2]) {
         .module_unload_dependency => |unload| try std.testing.expectEqualStrings("math_core", unload.id),
         else => return error.TestExpectedModuleUnloadDependency,
+    }
+}
+
+test "parser lowers dependency graph load expression" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\export fn main() void {
+        \\    const ok = z64.module.loadDependencyGraph("math_core");
+        \\    _ = ok;
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const main = parsed.program.findFunction("main").?;
+    switch (main.body[0]) {
+        .var_decl => |decl| switch (decl.init) {
+            .module_load_dependency_graph => |load| try std.testing.expectEqualStrings("math_core", load.id),
+            else => return error.TestExpectedModuleLoadDependencyGraph,
+        },
+        else => return error.TestExpectedLocalDecl,
     }
 }
 

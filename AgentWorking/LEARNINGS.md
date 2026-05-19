@@ -551,6 +551,10 @@ Dependency on-demand should live only on explicit dependency call paths. A low-l
 
 Direct dependency rows now treat the refcount byte as an ownership count. Explicit load surfaces (`loadDependency`, typed `Binding.load`, dependency preload, and a successful on-demand lazy load from an unloaded row) acquire ownership up to `255`; repeated explicit loads of an already-loaded dependency increment without disk IO or load-window mutation. Ordinary calls to an already-loaded dependency do not increment. `unloadDependency` releases one count, and only the final release clears loaded state and active-window ownership. Keep future graph loading and resolver work honest about this distinction so dependency call frequency never masquerades as ownership.
 
+## Graph Loading Stops At REU Residency
+
+Manifest-driven dependency graph loading should reuse the ordinary row loaders in topological order and roll back only the rows acquired by that API call. It must not imply transitive exports are callable: `loadDependencyGraph` gets prerequisite payloads into REU cache slots and updates row ownership, while activation and ordinal dispatch remain limited to direct dependencies with compile-time sidecars. Separate module payload fixtures also need ABI-equivalent loader metadata, including the same staging address, because KERNAL `LOAD` honors the payload PRG's load address in both host EMU and VICE.
+
 ## Module Scratch Must Relocate With Payload Code
 
 When a module payload uses compiler stack-return scratch such as `zag64_stack_ret_lo` / `zag64_stack_ret_hi`, those operands must be relocation records and the compiler scratch section must be selected into the module payload. Otherwise relocated dependency code can write to the original PRG address range instead of payload-local scratch, corrupting the host program after activation.

@@ -187,6 +187,7 @@ const Emitter = struct {
     max_call_arg_temps: usize = 0,
     stack_guard_id: usize = 0,
     module_relocation_id: usize = 0,
+    module_graph_load_id: usize = 0,
     module_relocations: std.ArrayList(EmittedModuleRelocation) = .empty,
     loop_stack: std.ArrayList(LoopLabels) = .empty,
     block_stack: std.ArrayList(BlockExprLabels) = .empty,
@@ -795,7 +796,7 @@ const Emitter = struct {
 
     fn exprContainsModuleRegistry(expr: ast.Expr) bool {
         return switch (expr) {
-            .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => true,
+            .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => true,
             inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsModuleRegistry(binary.lhs.*) or exprContainsModuleRegistry(binary.rhs.*),
             .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| exprContainsModuleRegistry(child.*),
             .as_cast => |cast| exprContainsModuleRegistry(cast.expr.*),
@@ -1329,7 +1330,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
             .address_of => return error.UnsupportedStackFrameType,
         }
@@ -2418,6 +2419,52 @@ const Emitter = struct {
         try self.out.writer.print("    jsr zag64_module_load_dependency_row{d}\n", .{row});
     }
 
+    fn emitModuleDependencyGraphLoad(self: *Emitter, load: ast.ModuleLoad) !void {
+        const rows = try self.dependencyGraphLoadRows(load.id);
+        defer self.allocator.free(rows);
+        self.uses_module_dependency_load_runtime = true;
+        self.uses_module_dependency_unload_runtime = true;
+        self.uses_module_registry_runtime = true;
+        self.uses_reu_present = true;
+        self.uses_reu_copy_c64_to_reu = true;
+        for (rows) |row| {
+            try self.module_dependency_load_rows.put(row, {});
+            try self.module_dependency_unload_rows.put(row, {});
+        }
+        const id = self.module_graph_load_id;
+        self.module_graph_load_id += 1;
+        const w = &self.out.writer;
+        for (rows, 0..) |row, index| {
+            try w.print(
+                \\    jsr zag64_module_load_dependency_row{d}
+                \\    cmp #0
+                \\    beq module_dependency_graph_load_{d}_fail_{d}
+                \\
+            , .{ row, id, index });
+        }
+        try w.print(
+            \\    lda #1
+            \\    jmp module_dependency_graph_load_{d}_done
+            \\
+        , .{id});
+        var fail_index = rows.len;
+        while (fail_index > 0) {
+            fail_index -= 1;
+            try w.print("module_dependency_graph_load_{d}_fail_{d}:\n", .{ id, fail_index });
+            var rollback_index = fail_index;
+            while (rollback_index > 0) {
+                rollback_index -= 1;
+                try w.print("    jsr zag64_module_unload_dependency_row{d}\n", .{rows[rollback_index]});
+            }
+            try w.print(
+                \\    lda #0
+                \\    jmp module_dependency_graph_load_{d}_done
+                \\
+            , .{id});
+        }
+        try w.print("module_dependency_graph_load_{d}_done:\n", .{id});
+    }
+
     fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
         if (unload.from_binding) {
             if (self.program.zag64_module) |module| {
@@ -2690,6 +2737,12 @@ const Emitter = struct {
                 return index + 1;
             }
         }
+        const modules = self.program.zag64_options.modules.?;
+        if (modules.dependency_graph != null) {
+            _ = modules.registry orelse return error.MissingZag64ModuleLoader;
+            _ = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+            return try self.moduleRegistryRowForId(load.id);
+        }
         return error.UnknownZag64Module;
     }
 
@@ -2710,6 +2763,69 @@ const Emitter = struct {
         _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
         for (module.deps, 0..) |dep, index| {
             if (std.mem.eql(u8, dep, load.id)) return index + 1;
+        }
+        return error.UnknownZag64Module;
+    }
+
+    fn dependencyGraphLoadRows(self: *Emitter, id: []const u8) ![]usize {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (std.mem.eql(u8, module.id, id)) return error.UnsupportedZag64ModuleDependencyLoad;
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        _ = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
+        _ = loader.registry orelse return error.MissingZag64ModuleLoader;
+        _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
+        const graph = loader.dependency_graph orelse return error.MissingZag64ModuleLoader;
+        var direct = false;
+        for (module.deps) |dep| {
+            if (std.mem.eql(u8, dep, id)) {
+                direct = true;
+                break;
+            }
+        }
+        if (!direct) return error.UnknownZag64Module;
+        var rows: std.ArrayList(usize) = .empty;
+        errdefer rows.deinit(self.allocator);
+        try self.appendDependencyGraphLoadRows(graph, id, &rows);
+        return try rows.toOwnedSlice(self.allocator);
+    }
+
+    fn appendDependencyGraphLoadRows(self: *Emitter, graph: ast.ModuleDependencyGraphOptions, id: []const u8, rows: *std.ArrayList(usize)) !void {
+        const node = findModuleGraphNode(graph, id) orelse return error.UnknownZag64Module;
+        for (node.deps) |dep| try self.appendDependencyGraphLoadRows(graph, dep, rows);
+        const row = try self.moduleRegistryRowForId(id);
+        for (rows.items) |existing| {
+            if (existing == row) return;
+        }
+        try rows.append(self.allocator, row);
+    }
+
+    fn moduleRegistryRowForId(self: *Emitter, id: []const u8) !usize {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        for (module.deps, 0..) |dep, index| {
+            if (std.mem.eql(u8, dep, id)) return index + 1;
+        }
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+        var row: usize = 1 + module.deps.len;
+        for (graph.nodes) |node| {
+            if (findModuleDependencyOrdinal(module, node.id) != null) continue;
+            if (std.mem.eql(u8, node.id, id)) return row;
+            row += 1;
+        }
+        return error.UnknownZag64Module;
+    }
+
+    fn moduleRegistryIdForRow(self: *Emitter, row: usize) ![]const u8 {
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        if (row == 0) return module.id;
+        if (row <= module.deps.len) return module.deps[row - 1];
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+        var current_row: usize = 1 + module.deps.len;
+        for (graph.nodes) |node| {
+            if (findModuleDependencyOrdinal(module, node.id) != null) continue;
+            if (current_row == row) return node.id;
+            current_row += 1;
         }
         return error.UnknownZag64Module;
     }
@@ -3378,7 +3494,7 @@ const Emitter = struct {
             .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .far_view_materialize => null,
             .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
-            .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => null,
+            .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => null,
             .module_call => |call| blk: {
                 for (call.args) |arg| if (try self.findBindingInExpr(function_name, arg, name)) |binding| break :blk binding;
                 break :blk null;
@@ -5106,6 +5222,7 @@ const Emitter = struct {
             .module_load => |load| .{ .module_load = load },
             .module_disk_load => |load| .{ .module_disk_load = load },
             .module_load_dependency => |load| .{ .module_load_dependency = load },
+            .module_load_dependency_graph => |load| .{ .module_load_dependency_graph = load },
             .module_is_loaded => |load| .{ .module_is_loaded = load },
             .module_call => |call| blk: {
                 var args: std.ArrayList(ast.Expr) = .empty;
@@ -5239,6 +5356,7 @@ const Emitter = struct {
             .module_load => |load| try self.emitModuleLoad(load),
             .module_disk_load => |load| try self.emitModuleDiskLoad(load),
             .module_load_dependency => |load| try self.emitModuleDependencyLoad(load),
+            .module_load_dependency_graph => |load| try self.emitModuleDependencyGraphLoad(load),
             .module_is_loaded => |load| try self.emitModuleIsLoaded(load),
             .module_call => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
@@ -6335,6 +6453,10 @@ const Emitter = struct {
                 try self.emitModuleDependencyLoad(load);
                 try w.writeAll("    ldx #0\n");
             },
+            .module_load_dependency_graph => |load| {
+                try self.emitModuleDependencyGraphLoad(load);
+                try w.writeAll("    ldx #0\n");
+            },
             .module_is_loaded => |load| {
                 try self.emitModuleIsLoaded(load);
                 try w.writeAll("    ldx #0\n");
@@ -6894,7 +7016,7 @@ const Emitter = struct {
                 if (try self.nearViewCall(function_name, call, "get")) |_| break :blk false;
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => false,
             .module_call => true,
             .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
@@ -7109,7 +7231,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
-            .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_is_loaded => .bool,
+            .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => .bool,
             .module_call => |call| .{ .optional = moduleCallOptional(try self.validateModuleCall(call)) },
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),
@@ -8080,8 +8202,8 @@ const Emitter = struct {
     fn emitModuleDependencyLoaderRoutine(self: *Emitter, row: usize) !void {
         const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
         const staging = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
+        if (row == 0) return error.UnknownZag64Module;
+        _ = try self.moduleRegistryIdForRow(row);
         const max_len = loader.load_window.size;
         const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
         const w = &self.out.writer;
@@ -8470,8 +8592,8 @@ const Emitter = struct {
 
     fn emitModuleDependencyUnloadRoutine(self: *Emitter, row: usize) !void {
         const w = &self.out.writer;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (row == 0 or row > module.deps.len) return error.UnknownZag64Module;
+        if (row == 0) return error.UnknownZag64Module;
+        _ = try self.moduleRegistryIdForRow(row);
         try w.print("zag64_module_unload_dependency_row{d}:\n", .{row});
         try w.print(
             \\    lda zag64_module_registry_row{d}_loaded
@@ -9162,6 +9284,20 @@ const Emitter = struct {
             index -= 1;
             const block = self.block_stack.items[index];
             if (std.mem.eql(u8, block.label, label)) return block;
+        }
+        return null;
+    }
+
+    fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+        for (module.deps, 0..) |dep, index| {
+            if (std.mem.eql(u8, dep, id)) return index;
+        }
+        return null;
+    }
+
+    fn findModuleGraphNode(graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?ast.ModuleDependencyGraphNode {
+        for (graph.nodes) |node| {
+            if (std.mem.eql(u8, node.id, id)) return node;
         }
         return null;
     }

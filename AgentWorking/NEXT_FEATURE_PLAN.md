@@ -1,28 +1,26 @@
-# Next Feature Plan: Manifest-Driven Dependency Graph Loading
+# Next Feature Plan: Graph-Aware Dependency On-Demand
 
 ## Recommendation
 
-Dependency graph metadata is now validated and visible in sidecars, so the next slice should make it executable in the narrowest possible way: an explicit `z64.module.loadDependencyGraph("dep") bool` that loads prerequisites plus the requested direct dependency into their planned REU cache slots. This should still stop short of transitive dynamic calls or target-side dependency resolution.
+Manifest-driven graph loading is now explicit and rollback-tested, but ordinary dependency on-demand policy still loads only the directly called dependency. The next useful slice is to make dependency `.on_demand` optionally graph-aware for direct dependency calls, so a call can load prerequisites plus the target row before activation while preserving the compile-time-known ordinal dispatch model.
 
 ## Scope
 
-- Add `z64.module.loadDependencyGraph("dep_id") bool` for direct dependency ids.
-- Require `zag64_module`, `.modules.load_window`, `.reu_cache`, `.disk_staging`, `.registry`, `.disk_manifest`, and `.dependency_graph`.
-- Load graph rows in topological order: prerequisites first, then the requested direct dependency.
-- Use manifest filenames and planned row cache slots from the graph sidecar order.
-- Acquire already-loaded rows by incrementing refcount without disk IO.
-- Roll back only rows acquired by this API call, in reverse order, if a later row fails.
+- Add metadata that opts a direct dependency policy into graph loading, likely under `.modules.policy.deps.<id>`.
+- Reuse `z64.module.loadDependencyGraph("dep_id")` for the lazy-load path when the called direct dependency row is unloaded.
+- Keep `.manual` unchanged and keep current-module `.manual`, `.preload`, and `.on_demand` unchanged.
+- Preserve the key boundary: only the direct dependency being called becomes active/callable; transitive prerequisites become REU-cache-resident only.
+- Ensure refcount ownership remains explicit: a successful graph-aware lazy load acquires rows once, ordinary calls to already-loaded rows do not increment.
 
 ## Tests To Add
 
-- Backend tests for topological order, manifest filename use, row cache slot math, rollback paths, refcount increments, and on-demand helper emission.
-- Host EMU fixtures with three mounted module payloads proving success, missing prerequisite rollback, already-loaded count increments, independent row bytes, REU cache bytes, and no load-window mutation until a direct dependency call activates a row.
-- Compile-fail fixtures for unknown/nonliteral ids, missing graph/manifest/staging/registry metadata, cycles, stack-function use, and attempts to call transitive-only exports.
-- A visible small demo with mounted dependency graph payloads and VICE REU byte assertions.
+- Backend tests that graph-aware on-demand emits the graph loader call and still dispatches through a known ordinal jump-table entry with no target-side name lookup.
+- Host EMU fixtures proving lazy graph load success, missing prerequisite rollback/null return, already-loaded prerequisite refcount acquire, and no transitive export callability.
+- Compile-fail fixtures for graph-aware policy without graph metadata, unknown dependency ids, stack-function calls, and transitive-only call attempts.
+- A visible small demo with mounted graph payloads and VICE REU/cache/window assertions.
 
 ## Boundaries
 
-- No transitive dependency export calls.
-- No dynamic graph resolver or target-side names.
-- No UCI/Ultimate direct loading, banking, multi-window execution, or runtime metadata parsing.
-- Existing direct dependency calls remain compile-time-known ordinal dispatch.
+- No runtime reflection, method-name lookup, signature parsing, JSON/binary parsing, UCI, banking, or multi-window execution.
+- No implicit ordinary dotted-call autoload outside the typed binding path.
+- No dependency export dispatch for transitive-only graph nodes until sidecar inputs and callability rules are deliberately expanded.
