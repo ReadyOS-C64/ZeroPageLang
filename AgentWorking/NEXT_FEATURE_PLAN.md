@@ -2,24 +2,25 @@
 
 ## Recommendation
 
-Typed module bindings now cover dependency calls, dependency lifecycle, and current-module row `0` parity without changing the DLL ABI. The next roadmap slice should move back below syntax and tackle persistent mutable-state snapshotting for loaded modules.
+The state-snapshot metadata contract now gives module sidecars a validated byte-range plan and REU snapshot slot. The next slice should make that plan executable for the current module: save declared ranges on unload and restore them after a later load/reactivation.
 
 The guiding rule should stay conservative: unloading clears callability, but bytes in the load window and REU cache may remain stale. A snapshot slice should make any preserved mutable state explicit instead of pretending unload erases or owns all module memory.
 
 ## Scope
 
-- Define metadata for module-owned mutable state ranges that may be snapshotted.
+- Use existing `.modules.state.current.mode = .persist_in_reu` metadata.
 - Keep code and rodata immutable in the module payload contract.
-- Add a host-side and sidecar-visible plan for copying mutable state between the active load window and a reserved REU/cache area.
+- Add runtime helpers for copying declared mutable ranges between the active load window and the reserved REU snapshot slot.
+- Save before current-module unload clears row `0` callability, and restore after current-module load/loadFromDisk/reactivation patches the window.
 - Preserve the current ordinal dispatch and typed binding lowering unchanged.
 - Keep dependency rows, active-row ownership, and `isLoaded` behavior as the authority for callability.
 
 ## Tests To Add
 
-- Unit tests for snapshot metadata validation, range ownership, and sidecar records.
+- Unit tests for snapshot runtime helper emission, on-demand REU copy helpers, and static/no-state assembly identity.
 - Host EMU fixtures proving unload leaves stale bytes non-callable and snapshot restore brings only declared mutable state back.
 - Compile-fail fixtures for overlapping snapshot ranges, code/rodata snapshot attempts, missing module loader metadata, and stack-function misuse.
-- A visible small demo and VICE plan once the runtime behavior is executable.
+- A visible small demo and VICE plan for current-module save/restore.
 
 ## Boundaries
 

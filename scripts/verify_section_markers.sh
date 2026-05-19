@@ -65,6 +65,7 @@ SOURCES=(
   "examples/small/62_module_typed_dependency_call.zag64"
   "examples/small/63_module_typed_dependency_lifecycle.zag64"
   "examples/small/64_module_typed_current_binding.zag64"
+  "examples/small/65_module_state_metadata.zag64"
 )
 
 check_contains() {
@@ -466,5 +467,9 @@ check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_
 check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_unload_current"
 check_contains "$OUT_DIR/64_module_typed_current_binding.asm" "jsr zag64_module_registry_jump_table+0"
 check_contains "$OUT_DIR/64_module_typed_current_binding.cli.prg.z64map.json" '"owner": "runtime"'
+check_contains "$OUT_DIR/65_module_state_metadata.asm" "; zag64_section_begin owner=function:tick"
+check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"state"'
+check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"snapshot_reu_addr": 198656'
+check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"offset": 256, "size": 2'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

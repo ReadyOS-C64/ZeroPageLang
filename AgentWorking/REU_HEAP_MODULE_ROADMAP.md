@@ -479,7 +479,8 @@ Implementation slices:
 24. Done: add typed dependency method bindings, e.g. `const MathCore = z64.module.import(.math_core, .{ .add = fn (u8) u8 });`, lowering dotted calls to existing dependency ordinal dispatch with no runtime reflection.
 25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`) over the existing dependency row helpers.
 26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
-27. Add persistent mutable-state snapshotting only after discard-on-unload works.
+27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
+28. Add executable current-module state save/restore on unload/reload using the snapshot plan.
 
 First `.z64mod` implementation should avoid:
 

@@ -454,6 +454,7 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
     if (modules.policy) |policy| try validateModuleLoadPolicy(program, modules, policy);
     if (modules.disk_manifest) |manifest| try validateModuleDiskManifest(program, manifest);
+    if (modules.state) |state| try validateModuleState(program, modules, state);
     try validateModuleRegistryRuntimePlan(program, modules);
 }
 
@@ -466,6 +467,37 @@ fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLo
     const planned_end = @as(u64, modules.reu_cache.addr) + required_cache;
     if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
     if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+}
+
+fn validateModuleState(program: ast.Program, modules: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
+    _ = program.zag64_module orelse return error.InvalidZag64ModuleState;
+    try validateModuleStateRanges(modules.load_window, state.current);
+    if (state.current.mode == .persist_in_reu) {
+        const rows = moduleRegistryRows(program, modules);
+        const required_cache = @as(u64, rows + 1) * @as(u64, modules.load_window.size);
+        if (required_cache > modules.reu_cache.size) return error.InvalidZag64ModuleState;
+        const planned_end = @as(u64, modules.reu_cache.addr) + required_cache;
+        if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleState;
+    }
+}
+
+fn validateModuleStateRanges(load_window: ast.ModuleLoadWindowOptions, state: ast.CurrentModuleState) !void {
+    for (state.ranges, 0..) |range, index| {
+        if (range.size == 0) return error.InvalidZag64ModuleState;
+        const end = @as(u32, range.offset) + @as(u32, range.size);
+        if (end > load_window.size) return error.InvalidZag64ModuleState;
+        for (state.ranges[index + 1 ..]) |other| {
+            const other_end = @as(u32, other.offset) + @as(u32, other.size);
+            if (rangesOverlap(range.offset, end, other.offset, other_end)) return error.InvalidZag64ModuleState;
+        }
+    }
+}
+
+fn moduleRegistryRows(program: ast.Program, modules: ast.ModuleLoaderOptions) u16 {
+    if (modules.registry) |registry| {
+        if (modules.disk_manifest != null and program.zag64_module != null) return registry.capacity;
+    }
+    return 1;
 }
 
 fn validateModuleDiskManifest(program: ast.Program, manifest: ast.ModuleDiskManifestOptions) !void {
@@ -1255,6 +1287,10 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             "{s}: error: invalid zag64_options module disk manifest; filenames must be unique C64-safe strings and deps must exactly match zag64_module.deps\n",
             .{path},
         ),
+        error.InvalidZag64ModuleState => try stderr.print(
+            "{s}: error: invalid zag64_options module state; persistent state ranges must be nonzero, non-overlapping load-window offsets with enough REU cache space\n",
+            .{path},
+        ),
         error.MissingZag64DependencySidecar, error.MissingDependencySidecar => try stderr.print(
             "{s}: error: missing dependency module sidecar; dependency calls require --dependency-module dep=path and --dependency-relocsim dep=path\n",
             .{path},
@@ -1833,6 +1869,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/58_module_registry_rows.zag64", .expected = &.{ "zag64_module_registry_capacity = 3", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "lda zag64_module_registry_row1_loaded", "lda zag64_module_registry_row2_loaded", "sta $d020" } },
         .{ .path = "examples/small/59_module_dependency_disk_load.zag64", .expected = &.{ "jsr zag64_module_load_dependency_row1", "jsr zag64_module_load_dependency_row2", "zag64_module_dependency_row1_filename", "zag64_module_dependency_row2_filename", "zag64_module_registry_row1_reu_cache = $030800", "zag64_module_registry_row2_reu_cache = $031000", "jsr zag64_reu_copy_c64_to_reu", "sta zag64_module_registry_row1_loaded", "sta zag64_module_registry_row2_loaded", "sta $d020" } },
         .{ .path = "examples/small/64_module_typed_current_binding.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "jsr zag64_module_load_from_disk_current", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
+        .{ .path = "examples/small/65_module_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "sta $d020" } },
     };
 
     for (cases) |case| {

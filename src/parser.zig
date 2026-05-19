@@ -778,7 +778,9 @@ const Parser = struct {
         var policy: ?ast.ModulePolicyOptions = null;
         var registry: ?ast.ModuleRegistryOptions = null;
         var disk_manifest: ?ast.ModuleDiskManifestOptions = null;
+        var state: ?ast.ModuleStateOptions = null;
         errdefer if (disk_manifest) |manifest| manifest.deinit(self.allocator);
+        errdefer if (state) |module_state| module_state.deinit(self.allocator);
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -800,6 +802,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "disk_manifest")) {
                 if (disk_manifest != null) return error.UnsupportedZag64Options;
                 disk_manifest = try self.parseZag64ModuleDiskManifest();
+            } else if (std.mem.eql(u8, field, "state")) {
+                if (state != null) return error.UnsupportedZag64Options;
+                state = try self.parseZag64ModuleState();
             } else {
                 return error.UnsupportedZag64Options;
             }
@@ -813,6 +818,103 @@ const Parser = struct {
             .policy = policy,
             .registry = registry,
             .disk_manifest = disk_manifest,
+            .state = state,
+        };
+    }
+
+    fn parseZag64ModuleState(self: *Parser) ParseError!ast.ModuleStateOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var current: ?ast.CurrentModuleState = null;
+        errdefer if (current) |state| state.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "current")) {
+                if (current != null) return error.UnsupportedZag64Options;
+                current = try self.parseZag64CurrentModuleState();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .current = current orelse return error.UnsupportedZag64Options };
+    }
+
+    fn parseZag64CurrentModuleState(self: *Parser) ParseError!ast.CurrentModuleState {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var mode: ?ast.ModuleStateMode = null;
+        var ranges: ?[]const ast.ModuleStateRange = null;
+        errdefer if (ranges) |items| self.allocator.free(items);
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "mode")) {
+                if (mode != null) return error.UnsupportedZag64Options;
+                mode = try self.parseZag64ModuleStateMode();
+            } else if (std.mem.eql(u8, field, "ranges")) {
+                if (ranges != null) return error.UnsupportedZag64Options;
+                ranges = try self.parseZag64ModuleStateRanges();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        const resolved_mode = mode orelse return error.UnsupportedZag64Options;
+        const resolved_ranges = ranges orelse &.{};
+        if (resolved_mode == .persist_in_reu and resolved_ranges.len == 0) return error.UnsupportedZag64Options;
+        if (resolved_mode == .discard_on_unload and resolved_ranges.len != 0) return error.UnsupportedZag64Options;
+        return .{ .mode = resolved_mode, .ranges = resolved_ranges };
+    }
+
+    fn parseZag64ModuleStateMode(self: *Parser) ParseError!ast.ModuleStateMode {
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "discard_on_unload")) return .discard_on_unload;
+        if (std.mem.eql(u8, name, "persist_in_reu")) return .persist_in_reu;
+        return error.UnsupportedZag64Options;
+    }
+
+    fn parseZag64ModuleStateRanges(self: *Parser) ParseError![]ast.ModuleStateRange {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var ranges: std.ArrayList(ast.ModuleStateRange) = .empty;
+        errdefer ranges.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            try ranges.append(self.allocator, try self.parseZag64ModuleStateRange());
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try ranges.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64ModuleStateRange(self: *Parser) ParseError!ast.ModuleStateRange {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var offset: ?u16 = null;
+        var size: ?u16 = null;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "offset")) {
+                if (offset != null) return error.UnsupportedZag64Options;
+                offset = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "size")) {
+                if (size != null) return error.UnsupportedZag64Options;
+                size = try self.parseU16();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{
+            .offset = offset orelse return error.UnsupportedZag64Options,
+            .size = size orelse return error.UnsupportedZag64Options,
         };
     }
 
@@ -5035,6 +5137,49 @@ test "parser accepts current module load policy metadata" {
     const policy = parsed.program.zag64_options.modules.?.policy.?.current;
     try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.mode);
     try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
+}
+
+test "parser accepts current module state snapshot metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .state = .{ .current = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0100, .size = 2 } } } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const state = parsed.program.zag64_options.modules.?.state.?.current;
+    try std.testing.expectEqual(ast.ModuleStateMode.persist_in_reu, state.mode);
+    try std.testing.expectEqual(@as(usize, 1), state.ranges.len);
+    try std.testing.expectEqual(@as(u16, 0x0100), state.ranges[0].offset);
+    try std.testing.expectEqual(@as(u16, 2), state.ranges[0].size);
+}
+
+test "parser rejects malformed current module state metadata" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .state = .{ .current = .{ .mode = .persist_in_reu } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .state = .{ .current = .{ .mode = .discard_on_unload, .ranges = .{ .{ .offset = 1, .size = 1 } } } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
 }
 
 test "parser accepts on-demand module load policy metadata" {

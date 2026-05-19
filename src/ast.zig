@@ -200,9 +200,11 @@ pub const ModuleLoaderOptions = struct {
     policy: ?ModulePolicyOptions = null,
     registry: ?ModuleRegistryOptions = null,
     disk_manifest: ?ModuleDiskManifestOptions = null,
+    state: ?ModuleStateOptions = null,
 
     pub fn deinit(self: ModuleLoaderOptions, allocator: std.mem.Allocator) void {
         if (self.disk_manifest) |manifest| manifest.deinit(allocator);
+        if (self.state) |state| state.deinit(allocator);
     }
 };
 
@@ -233,6 +235,30 @@ pub const ModulePolicyOptions = struct {
 pub const CurrentModulePolicy = struct {
     mode: ModuleLoadMode,
     filename: ?[]const u8 = null,
+};
+
+pub const ModuleStateMode = enum { discard_on_unload, persist_in_reu };
+
+pub const ModuleStateOptions = struct {
+    current: CurrentModuleState,
+
+    pub fn deinit(self: ModuleStateOptions, allocator: std.mem.Allocator) void {
+        self.current.deinit(allocator);
+    }
+};
+
+pub const CurrentModuleState = struct {
+    mode: ModuleStateMode,
+    ranges: []const ModuleStateRange = &.{},
+
+    pub fn deinit(self: CurrentModuleState, allocator: std.mem.Allocator) void {
+        if (self.ranges.len != 0) allocator.free(self.ranges);
+    }
+};
+
+pub const ModuleStateRange = struct {
+    offset: u16,
+    size: u16,
 };
 
 pub const ModuleLoadWindowOptions = struct {
