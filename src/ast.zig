@@ -200,11 +200,13 @@ pub const ModuleLoaderOptions = struct {
     policy: ?ModulePolicyOptions = null,
     registry: ?ModuleRegistryOptions = null,
     disk_manifest: ?ModuleDiskManifestOptions = null,
+    dependency_graph: ?ModuleDependencyGraphOptions = null,
     state: ?ModuleStateOptions = null,
 
     pub fn deinit(self: ModuleLoaderOptions, allocator: std.mem.Allocator) void {
         if (self.policy) |policy| policy.deinit(allocator);
         if (self.disk_manifest) |manifest| manifest.deinit(allocator);
+        if (self.dependency_graph) |graph| graph.deinit(allocator);
         if (self.state) |state| state.deinit(allocator);
     }
 };
@@ -225,6 +227,24 @@ pub const ModuleDiskManifestOptions = struct {
 pub const ModuleDiskManifestDependency = struct {
     id: []const u8,
     filename: []const u8,
+};
+
+pub const ModuleDependencyGraphOptions = struct {
+    nodes: []ModuleDependencyGraphNode = &.{},
+
+    pub fn deinit(self: ModuleDependencyGraphOptions, allocator: std.mem.Allocator) void {
+        for (self.nodes) |node| node.deinit(allocator);
+        if (self.nodes.len != 0) allocator.free(self.nodes);
+    }
+};
+
+pub const ModuleDependencyGraphNode = struct {
+    id: []const u8,
+    deps: []const []const u8 = &.{},
+
+    pub fn deinit(self: ModuleDependencyGraphNode, allocator: std.mem.Allocator) void {
+        if (self.deps.len != 0) allocator.free(self.deps);
+    }
 };
 
 pub const ModuleLoadMode = enum { manual, preload, on_demand };

@@ -72,6 +72,7 @@ SOURCES=(
   "examples/small/69_module_dependency_preload_policy.zag64"
   "examples/small/70_module_dependency_on_demand_policy.zag64"
   "examples/small/71_module_dependency_refcount.zag64"
+  "examples/small/72_module_dependency_graph_metadata.zag64"
 )
 
 check_contains() {
@@ -546,5 +547,8 @@ check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "dec zag64_module_re
 check_contains "$OUT_DIR/71_module_dependency_refcount.asm" 'cmp #$ff'
 check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "zag64_module_unload_dependency_row1_final_release:"
 check_contains "$OUT_DIR/71_module_dependency_refcount.asm" "; zag64_section_begin owner=runtime kind=code"
+check_contains "$OUT_DIR/72_module_dependency_graph_metadata.cli.prg.z64mod.json" '"dependency_graph"'
+check_contains "$OUT_DIR/72_module_dependency_graph_metadata.cli.prg.z64mod.json" '"row": 3, "id": "fixed_math", "role": "transitive"'
+check_contains "$OUT_DIR/72_module_dependency_graph_metadata.cli.prg.z64mod.diskmanifest.json" '"ordinal": 3, "id": "fixed_math", "role": "transitive"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

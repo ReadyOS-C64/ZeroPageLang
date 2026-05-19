@@ -99,6 +99,7 @@ DEMOS=(
   "examples/small/69_module_dependency_preload_policy.zag64"
   "examples/small/70_module_dependency_on_demand_policy.zag64"
   "examples/small/71_module_dependency_refcount.zag64"
+  "examples/small/72_module_dependency_graph_metadata.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -529,6 +530,9 @@ module_dependency_on_demand_d64="build/small/70_module_dependency_on_demand_poli
 module_dependency_refcount_asm="build/small/71_module_dependency_refcount.prg.asm"
 module_dependency_refcount_math_payload="build/small/71_mathcore.prg.z64mod.disk.prg"
 module_dependency_refcount_d64="build/small/71_module_dependency_refcount.prg.disk.d64"
+module_dependency_graph_json="build/small/72_module_dependency_graph_metadata.prg.z64mod.json"
+module_dependency_graph_binary="build/small/72_module_dependency_graph_metadata.prg.z64mod"
+module_dependency_graph_manifest="build/small/72_module_dependency_graph_metadata.prg.z64mod.diskmanifest.json"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -617,6 +621,14 @@ grep -Fq 'inc zag64_module_registry_row1_refcount' "$module_dependency_refcount_
 grep -Fq 'dec zag64_module_registry_row1_refcount' "$module_dependency_refcount_asm" || { echo "dependency refcount asm missing release decrement" >&2; exit 1; }
 grep -Fq 'cmp #$ff' "$module_dependency_refcount_asm" || { echo "dependency refcount asm missing overflow guard" >&2; exit 1; }
 grep -Fq 'zag64_module_unload_dependency_row1_final_release:' "$module_dependency_refcount_asm" || { echo "dependency refcount asm missing final release label" >&2; exit 1; }
+if [[ ! -f "$module_dependency_graph_json" || ! -f "$module_dependency_graph_binary" || ! -f "$module_dependency_graph_manifest" ]]; then
+  echo "missing module dependency graph sidecars" >&2
+  exit 1
+fi
+grep -Fq '"dependency_graph"' "$module_dependency_graph_json" || { echo "dependency graph JSON missing graph object" >&2; exit 1; }
+grep -Fq '"row": 3, "id": "fixed_math", "role": "transitive"' "$module_dependency_graph_json" || { echo "dependency graph JSON missing transitive row" >&2; exit 1; }
+grep -Fq '"edges": [{ "from": 1, "to": 3 }]' "$module_dependency_graph_json" || { echo "dependency graph JSON missing edge" >&2; exit 1; }
+grep -Fq '"ordinal": 3, "id": "fixed_math", "role": "transitive"' "$module_dependency_graph_manifest" || { echo "dependency graph disk manifest missing transitive file" >&2; exit 1; }
 if [[ ! -f "$module_deps_json" || ! -f "$module_deps_binary" ]]; then
   echo "missing module dependency metadata sidecar" >&2
   exit 1
@@ -1106,7 +1118,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount 72_module_dependency_graph_metadata; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

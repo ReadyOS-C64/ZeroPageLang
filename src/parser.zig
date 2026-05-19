@@ -778,8 +778,10 @@ const Parser = struct {
         var policy: ?ast.ModulePolicyOptions = null;
         var registry: ?ast.ModuleRegistryOptions = null;
         var disk_manifest: ?ast.ModuleDiskManifestOptions = null;
+        var dependency_graph: ?ast.ModuleDependencyGraphOptions = null;
         var state: ?ast.ModuleStateOptions = null;
         errdefer if (disk_manifest) |manifest| manifest.deinit(self.allocator);
+        errdefer if (dependency_graph) |graph| graph.deinit(self.allocator);
         errdefer if (state) |module_state| module_state.deinit(self.allocator);
 
         while (!self.peek(.r_brace)) {
@@ -802,6 +804,9 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "disk_manifest")) {
                 if (disk_manifest != null) return error.UnsupportedZag64Options;
                 disk_manifest = try self.parseZag64ModuleDiskManifest();
+            } else if (std.mem.eql(u8, field, "dependency_graph")) {
+                if (dependency_graph != null) return error.UnsupportedZag64Options;
+                dependency_graph = try self.parseZag64ModuleDependencyGraph();
             } else if (std.mem.eql(u8, field, "state")) {
                 if (state != null) return error.UnsupportedZag64Options;
                 state = try self.parseZag64ModuleState();
@@ -818,8 +823,70 @@ const Parser = struct {
             .policy = policy,
             .registry = registry,
             .disk_manifest = disk_manifest,
+            .dependency_graph = dependency_graph,
             .state = state,
         };
+    }
+
+    fn parseZag64ModuleDependencyGraph(self: *Parser) ParseError!ast.ModuleDependencyGraphOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var nodes: std.ArrayList(ast.ModuleDependencyGraphNode) = .empty;
+        errdefer {
+            for (nodes.items) |node| node.deinit(self.allocator);
+            nodes.deinit(self.allocator);
+        }
+
+        while (!self.peek(.r_brace)) {
+            const id = try self.parseMetadataFieldName();
+            for (nodes.items) |existing| {
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+            }
+            const deps = try self.parseZag64ModuleDependencyGraphNode();
+            try nodes.append(self.allocator, .{ .id = id, .deps = deps });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .nodes = try nodes.toOwnedSlice(self.allocator) };
+    }
+
+    fn parseZag64ModuleDependencyGraphNode(self: *Parser) ParseError![]const []const u8 {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: ?[]const []const u8 = null;
+        errdefer if (deps) |items| self.allocator.free(items);
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "deps")) {
+                if (deps != null) return error.UnsupportedZag64Options;
+                deps = try self.parseZag64ModuleDependencyGraphDeps();
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return deps orelse return error.UnsupportedZag64Options;
+    }
+
+    fn parseZag64ModuleDependencyGraphDeps(self: *Parser) ParseError![]const []const u8 {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: std.ArrayList([]const u8) = .empty;
+        errdefer deps.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            try self.expect(.period);
+            const id = try self.expectIdent();
+            for (deps.items) |existing| {
+                if (std.mem.eql(u8, existing, id)) return error.UnsupportedZag64Options;
+            }
+            try deps.append(self.allocator, id);
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_brace);
+        return try deps.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64ModuleState(self: *Parser) ParseError!ast.ModuleStateOptions {
@@ -5059,6 +5126,53 @@ test "parser accepts Zag64 module disk manifest metadata" {
     try std.testing.expectEqualStrings("mathcore", manifest.deps[0].filename);
     try std.testing.expectEqualStrings("pathing", manifest.deps[1].id);
     try std.testing.expectEqualStrings("pathing", manifest.deps[1].filename);
+}
+
+test "parser accepts Zag64 module dependency graph metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .dependency_graph = .{
+        \\            .math_core = .{ .deps = .{ .fixed_math } },
+        \\            .pathing = .{ .deps = .{} },
+        \\            .fixed_math = .{ .deps = .{} },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const graph = parsed.program.zag64_options.modules.?.dependency_graph.?;
+    try std.testing.expectEqual(@as(usize, 3), graph.nodes.len);
+    try std.testing.expectEqualStrings("math_core", graph.nodes[0].id);
+    try std.testing.expectEqualStrings("fixed_math", graph.nodes[0].deps[0]);
+    try std.testing.expectEqualStrings("pathing", graph.nodes[1].id);
+}
+
+test "parser rejects malformed Zag64 module dependency graph metadata" {
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .dependency_graph = .{ .math_core = .{} },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\        .dependency_graph = .{ .math_core = .{ .deps = .{}, .extra = .{} } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    ));
 }
 
 test "parser rejects malformed Zag64 module disk manifest metadata" {

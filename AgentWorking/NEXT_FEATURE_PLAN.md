@@ -1,26 +1,28 @@
-# Next Feature Plan: Dependency Graph Metadata Plan
+# Next Feature Plan: Manifest-Driven Dependency Graph Loading
 
 ## Recommendation
 
-Direct dependency rows now have real ownership semantics, so the next slice should make the broader dependency graph explicit as metadata before any graph loader owns runtime behavior. The graph should describe direct and transitive dependency rows, validate ordering and cycles, and emit sidecar records that tooling can inspect.
+Dependency graph metadata is now validated and visible in sidecars, so the next slice should make it executable in the narrowest possible way: an explicit `z64.module.loadDependencyGraph("dep") bool` that loads prerequisites plus the requested direct dependency into their planned REU cache slots. This should still stop short of transitive dynamic calls or target-side dependency resolution.
 
 ## Scope
 
-- Add `.modules.dependency_graph` metadata keyed by enum-literal module ids.
-- Require every direct dependency to have a graph node and every edge to target a known node.
-- Extend disk-manifest validation so every graph node has a unique C64-safe filename.
-- Emit JSON/binary graph rows and edges in deterministic order: current row, direct dependencies in source order, then transitive-only nodes in first-seen graph order.
-- Keep runtime behavior unchanged: no transitive loading, no dependency calls beyond direct sidecar-validated dependencies, and no new target registry mutation unless an API references it.
+- Add `z64.module.loadDependencyGraph("dep_id") bool` for direct dependency ids.
+- Require `zag64_module`, `.modules.load_window`, `.reu_cache`, `.disk_staging`, `.registry`, `.disk_manifest`, and `.dependency_graph`.
+- Load graph rows in topological order: prerequisites first, then the requested direct dependency.
+- Use manifest filenames and planned row cache slots from the graph sidecar order.
+- Acquire already-loaded rows by incrementing refcount without disk IO.
+- Roll back only rows acquired by this API call, in reverse order, if a later row fails.
 
 ## Tests To Add
 
-- Parser/CLI tests for valid graph metadata, deterministic row ordering, sidecar JSON/binary matching, cycle detection, missing nodes, unknown edge targets, missing manifest filenames, duplicate filenames, and too-small registry capacity.
-- Compile-fail fixtures for self-dependency, graph cycles, missing graph nodes, unknown edge targets, missing manifest entries, and capacity too small for graph rows.
-- A visible small demo proving ordinary runtime still works while sidecar assertions check graph rows and edges.
+- Backend tests for topological order, manifest filename use, row cache slot math, rollback paths, refcount increments, and on-demand helper emission.
+- Host EMU fixtures with three mounted module payloads proving success, missing prerequisite rollback, already-loaded count increments, independent row bytes, REU cache bytes, and no load-window mutation until a direct dependency call activates a row.
+- Compile-fail fixtures for unknown/nonliteral ids, missing graph/manifest/staging/registry metadata, cycles, stack-function use, and attempts to call transitive-only exports.
+- A visible small demo with mounted dependency graph payloads and VICE REU byte assertions.
 
 ## Boundaries
 
-- No transitive dependency disk loading yet.
-- No dependency dynamic calls for transitive-only nodes.
-- No dependency graph resolver on target.
+- No transitive dependency export calls.
+- No dynamic graph resolver or target-side names.
 - No UCI/Ultimate direct loading, banking, multi-window execution, or runtime metadata parsing.
+- Existing direct dependency calls remain compile-time-known ordinal dispatch.

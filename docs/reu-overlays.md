@@ -2,6 +2,8 @@
 
 Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, whole/range materialize/flush, current-module loader paths, dependency payload caching, compile-time-known dependency calls, dependency unload callability clearing, current-module persistent-state snapshots, and dependency persistent-state snapshots are now implemented as the first overlay-roadmap layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, metadata validation, file-format sidecars, REU-cache-backed load windows, dependency REU cache slots, ordinal jump-table dispatch, lifecycle bytes, byte-range state save/restore, dependency snapshot planning, executable dependency state restoration, and VICE automation before Zag64 grows dependency graph resolution or multi-window banking.
 
+Dependency graph metadata is now part of that explicit staging path. `.modules.dependency_graph` validates direct and transitive dependency shape, detects cycles before runtime code exists, extends disk-manifest packaging rows, and records graph rows/edges in JSON and binary sidecars. It still reserves no dependency REU cache bytes beyond the existing registry/cache plan and performs no graph loading; the next runtime step can use the sidecar-validated row order rather than inventing it on target.
+
 Import the built-in module with:
 
 ```zig

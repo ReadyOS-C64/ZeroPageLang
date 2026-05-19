@@ -245,7 +245,8 @@ fn validateZag64Module(allocator: std.mem.Allocator, program: ast.Program) !void
         if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
     }
     if (program.zag64_options.modules) |modules| {
-        if (modules.registry) |registry| try validateZag64ModuleRegistry(module, registry);
+        if (modules.dependency_graph) |graph| try validateZag64ModuleDependencyGraph(module, graph);
+        if (modules.registry) |registry| try validateZag64ModuleRegistry(module, registry, modules.dependency_graph);
     }
     for (module.exports) |export_decl| {
         if (!isValidModuleId(export_decl.name)) return error.InvalidZag64ModuleId;
@@ -259,12 +260,46 @@ fn validateZag64Module(allocator: std.mem.Allocator, program: ast.Program) !void
     }
 }
 
-fn validateZag64ModuleRegistry(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
-    const required: usize = 1 + module.deps.len;
+fn validateZag64ModuleRegistry(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
+    const required: usize = 1 + moduleGraphNodeCount(module, graph);
     if (registry.capacity < required) return error.InvalidZag64ModuleRegistry;
     for (module.deps) |dep| {
         if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
     }
+}
+
+fn validateZag64ModuleDependencyGraph(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+    for (module.deps) |dep| {
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
+        _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+    }
+    for (graph.nodes, 0..) |node, index| {
+        if (!isValidModuleId(node.id)) return error.InvalidZag64ModuleRegistry;
+        if (std.mem.eql(u8, node.id, module.id)) return error.InvalidZag64ModuleRegistry;
+        for (graph.nodes[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.id, node.id)) return error.InvalidZag64ModuleRegistry;
+        }
+        for (node.deps) |dep| {
+            if (!isValidModuleId(dep)) return error.InvalidZag64ModuleRegistry;
+            if (std.mem.eql(u8, dep, node.id)) return error.InvalidZag64ModuleRegistry;
+            _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        }
+    }
+    const states = try std.heap.page_allocator.alloc(u8, graph.nodes.len);
+    defer std.heap.page_allocator.free(states);
+    @memset(states, 0);
+    for (graph.nodes, 0..) |_, index| try validateModuleGraphAcyclic(graph, index, states);
+}
+
+fn validateModuleGraphAcyclic(graph: ast.ModuleDependencyGraphOptions, index: usize, states: []u8) !void {
+    if (states[index] == 1) return error.InvalidZag64ModuleRegistry;
+    if (states[index] == 2) return;
+    states[index] = 1;
+    for (graph.nodes[index].deps) |dep| {
+        const dep_index = findModuleGraphNodeIndex(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        try validateModuleGraphAcyclic(graph, dep_index, states);
+    }
+    states[index] = 2;
 }
 
 fn validateZag64ModuleReachableFunction(program: ast.Program, function: ast.Function, visited: *std.StringHashMap(void)) anyerror!void {
@@ -466,7 +501,7 @@ fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLo
     if (required_cache > modules.reu_cache.size) return error.InvalidZag64ModuleRegistry;
     const planned_end = @as(u64, modules.reu_cache.addr) + required_cache;
     if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
-    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    if (registry.capacity < 1 + moduleGraphNodeCount(module, modules.dependency_graph)) return error.InvalidZag64ModuleRegistry;
 }
 
 fn validateModuleState(program: ast.Program, modules: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
@@ -504,6 +539,32 @@ fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
     return null;
 }
 
+fn moduleGraphNodeCount(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions) usize {
+    if (graph) |resolved| return resolved.nodes.len;
+    return module.deps.len;
+}
+
+fn findModuleGraphNode(graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?ast.ModuleDependencyGraphNode {
+    for (graph.nodes) |node| {
+        if (std.mem.eql(u8, node.id, id)) return node;
+    }
+    return null;
+}
+
+fn findModuleGraphNodeIndex(graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?usize {
+    for (graph.nodes, 0..) |node, index| {
+        if (std.mem.eql(u8, node.id, id)) return index;
+    }
+    return null;
+}
+
+fn findManifestDependency(manifest: ast.ModuleDiskManifestOptions, id: []const u8) ?ast.ModuleDiskManifestDependency {
+    for (manifest.deps) |entry| {
+        if (std.mem.eql(u8, entry.id, id)) return entry;
+    }
+    return null;
+}
+
 fn validateModuleStateRanges(load_window: ast.ModuleLoadWindowOptions, state: ast.CurrentModuleState) !void {
     for (state.ranges, 0..) |range, index| {
         if (range.size == 0) return error.InvalidZag64ModuleState;
@@ -526,28 +587,24 @@ fn moduleRegistryRows(program: ast.Program, modules: ast.ModuleLoaderOptions) u1
 fn validateModuleDiskManifest(program: ast.Program, manifest: ast.ModuleDiskManifestOptions) !void {
     const module = program.zag64_module orelse return error.InvalidZag64ModuleDiskManifest;
     if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZag64ModuleDiskManifest;
-    if (manifest.deps.len != module.deps.len) return error.InvalidZag64ModuleDiskManifest;
+    const graph = if (program.zag64_options.modules) |modules| modules.dependency_graph else null;
+    const required_count = moduleGraphNodeCount(module, graph);
+    if (manifest.deps.len != required_count) return error.InvalidZag64ModuleDiskManifest;
     for (manifest.deps) |entry| {
         if (!isValidModuleId(entry.id)) return error.InvalidZag64ModuleDiskManifest;
         if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZag64ModuleDiskManifest;
-        var found = false;
-        for (module.deps) |dep| {
-            if (std.mem.eql(u8, dep, entry.id)) {
-                found = true;
-                break;
-            }
-        }
-        if (!found) return error.InvalidZag64ModuleDiskManifest;
+        if (graph) |resolved_graph| {
+            if (findModuleGraphNode(resolved_graph, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
+        } else if (findModuleDependencyOrdinal(module, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
     }
-    for (module.deps) |dep| {
-        var found = false;
-        for (manifest.deps) |entry| {
-            if (std.mem.eql(u8, dep, entry.id)) {
-                found = true;
-                break;
-            }
+    if (graph) |resolved_graph| {
+        for (resolved_graph.nodes) |node| {
+            if (findManifestDependency(manifest, node.id) == null) return error.InvalidZag64ModuleDiskManifest;
         }
-        if (!found) return error.InvalidZag64ModuleDiskManifest;
+    } else {
+        for (module.deps) |dep| {
+            if (findManifestDependency(manifest, dep) == null) return error.InvalidZag64ModuleDiskManifest;
+        }
     }
     for (manifest.deps, 0..) |entry, index| {
         if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZag64ModuleDiskManifest;
@@ -1326,11 +1383,11 @@ fn renderLowerError(path: []const u8, err: anyerror, stderr: anytype) !void {
             .{path},
         ),
         error.InvalidZag64ModuleRegistry => try stderr.print(
-            "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependencies, dependencies may not name the current module, and planned REU cache rows must fit\n",
+            "{s}: error: invalid zag64_options module registry; capacity must fit the current module plus dependency graph rows, dependencies may not name the current module, graph edges must be acyclic, and planned REU cache rows must fit\n",
             .{path},
         ),
         error.InvalidZag64ModuleDiskManifest => try stderr.print(
-            "{s}: error: invalid zag64_options module disk manifest; filenames must be unique C64-safe strings and deps must exactly match zag64_module.deps\n",
+            "{s}: error: invalid zag64_options module disk manifest; filenames must be unique C64-safe strings and deps must exactly match zag64_module.deps or every .modules.dependency_graph node\n",
             .{path},
         ),
         error.InvalidZag64ModuleState => try stderr.print(
@@ -1918,6 +1975,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/65_module_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "sta $d020" } },
         .{ .path = "examples/small/66_module_state_runtime.zag64", .expected = &.{ "zag64_module_state_current_snapshot_reu = $030800", "zag64_module_state_current_saved", "zag64_module_state_save_current", "zag64_module_state_restore_current", "jsr zag64_module_state_save_current", "jsr zag64_module_state_restore_current", "sta $d020" } },
         .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/72_module_dependency_graph_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

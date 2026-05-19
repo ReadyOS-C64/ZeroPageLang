@@ -486,6 +486,7 @@ Implementation slices:
 31. Done: add dependency preload policy so selected direct dependencies are KERNAL-loaded into their REU cache slots before `main` without becoming active until called.
 32. Done: add dependency on-demand policy for explicit dependency calls, reusing the manifest-driven row loader only when a direct dependency row is unloaded.
 33. Done: add true dependency refcount ownership for direct dependency rows, where repeated explicit loads acquire up to `255`, ordinary calls do not acquire, and unload releases until the final release clears callability.
+34. Done: add dependency graph metadata planning with enum-literal graph nodes, cycle validation, manifest coverage for transitive rows, deterministic sidecar row/edge order, and no runtime graph loading yet.
 
 First `.z64mod` implementation should avoid:
 

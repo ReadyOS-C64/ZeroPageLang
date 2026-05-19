@@ -158,7 +158,8 @@ pub fn emitModuleMetadataJson(
 ) ![]u8 {
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
     if (program.zag64_options.modules) |loader| {
-        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+        if (loader.dependency_graph) |graph| try validateModuleDependencyGraphMetadata(module, graph);
+        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry, loader.dependency_graph);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
         if (loader.state) |state| try validateModuleStateMetadata(module, loader, state);
         try validateModuleRegistryRuntimePlan(module, loader);
@@ -301,7 +302,8 @@ pub fn emitModuleMetadataJson(
     }
     if (program.zag64_options.modules) |loader| {
         if (loader.registry) |registry| try writeRegistryJson(w, module, registry);
-        if (loader.disk_manifest) |manifest| try writeDiskManifestJson(w, module, manifest);
+        if (loader.disk_manifest) |manifest| try writeDiskManifestJson(w, module, loader, manifest);
+        if (loader.dependency_graph) |graph| try writeDependencyGraphJson(w, module, graph);
         if (loader.state) |state| try writeModuleStateJson(w, module, loader, state);
     }
     if (relocations.items.len == 0) {
@@ -350,6 +352,15 @@ pub fn emitModuleDiskManifestJson(
         try w.writeAll(",\n");
         try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
     }
+    if (loader.dependency_graph) |graph| {
+        for (graph.nodes) |node| {
+            if (findDependencyOrdinal(module, node.id) != null) continue;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            try w.writeAll(",\n");
+            try writeDiskManifestEntryJson(w, row, node.id, "transitive", null, entry.filename);
+        }
+    }
     try w.writeAll("\n  ]\n}\n");
     return try out.toOwnedSlice();
 }
@@ -361,6 +372,7 @@ const module_binary_flag_loader_requirements: u16 = 0x0001;
 const module_binary_flag_registry_requirements: u16 = 0x0002;
 const module_binary_flag_disk_manifest: u16 = 0x0004;
 const module_binary_flag_state_snapshot: u16 = 0x0008;
+const module_binary_flag_dependency_graph: u16 = 0x0010;
 const module_binary_checksum_offset: usize = 14;
 const module_binary_total_size_offset: usize = 10;
 const module_binary_jump_table_offset_offset: usize = 26;
@@ -377,7 +389,8 @@ pub fn emitModuleBinary(
 ) ![]u8 {
     const module = program.zag64_module orelse return error.UnsupportedZag64Module;
     if (program.zag64_options.modules) |loader| {
-        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry);
+        if (loader.dependency_graph) |graph| try validateModuleDependencyGraphMetadata(module, graph);
+        if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry, loader.dependency_graph);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
         if (loader.state) |state| try validateModuleStateMetadata(module, loader, state);
         try validateModuleRegistryRuntimePlan(module, loader);
@@ -464,7 +477,8 @@ pub fn emitModuleBinary(
     if (program.zag64_options.modules) |loader| {
         try appendModuleLoaderRecord(allocator, &out, loader);
         if (loader.registry) |registry| try appendModuleRegistryRecord(allocator, &out, module, registry);
-        if (loader.disk_manifest) |manifest| try appendModuleDiskManifestRecord(allocator, &out, module, manifest);
+        if (loader.disk_manifest) |manifest| try appendModuleDiskManifestRecord(allocator, &out, module, loader, manifest);
+        if (loader.dependency_graph) |graph| try appendModuleDependencyGraphRecord(allocator, &out, module, graph);
         if (loader.state) |state| try appendModuleStateRecord(allocator, &out, module, loader, state);
     }
 
@@ -715,11 +729,12 @@ fn moduleBinaryFlags(program: ast.Program) u16 {
     if (loader.registry != null) flags |= module_binary_flag_registry_requirements;
     if (loader.disk_manifest != null) flags |= module_binary_flag_disk_manifest;
     if (loader.state != null) flags |= module_binary_flag_state_snapshot;
+    if (loader.dependency_graph != null) flags |= module_binary_flag_dependency_graph;
     return flags;
 }
 
-fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
-    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
+    if (registry.capacity < 1 + moduleGraphNodeCount(module, graph)) return error.InvalidZag64ModuleRegistry;
     for (module.deps) |dep| {
         if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
     }
@@ -727,15 +742,24 @@ fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleR
 
 fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
     const registry = loader.registry orelse return error.InvalidZag64ModuleDiskManifest;
-    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    const required_count = moduleGraphNodeCount(module, loader.dependency_graph);
+    if (registry.capacity < 1 + required_count) return error.InvalidZag64ModuleRegistry;
     if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZag64ModuleDiskManifest;
-    if (manifest.deps.len != module.deps.len) return error.InvalidZag64ModuleDiskManifest;
+    if (manifest.deps.len != required_count) return error.InvalidZag64ModuleDiskManifest;
     for (manifest.deps) |entry| {
         if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZag64ModuleDiskManifest;
-        if (findDependencyOrdinal(module, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
+        if (loader.dependency_graph) |graph| {
+            if (findModuleGraphNode(graph, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
+        } else if (findDependencyOrdinal(module, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
     }
-    for (module.deps) |dep| {
-        if (findManifestDependency(manifest, dep) == null) return error.InvalidZag64ModuleDiskManifest;
+    if (loader.dependency_graph) |graph| {
+        for (graph.nodes) |node| {
+            if (findManifestDependency(manifest, node.id) == null) return error.InvalidZag64ModuleDiskManifest;
+        }
+    } else {
+        for (module.deps) |dep| {
+            if (findManifestDependency(manifest, dep) == null) return error.InvalidZag64ModuleDiskManifest;
+        }
     }
     for (manifest.deps, 0..) |entry, index| {
         if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZag64ModuleDiskManifest;
@@ -798,11 +822,50 @@ fn moduleRegistryRows(loader: ast.ModuleLoaderOptions) u16 {
 fn validateModuleRegistryRuntimePlan(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions) !void {
     const registry = loader.registry orelse return;
     _ = loader.disk_manifest orelse return;
-    if (registry.capacity < 1 + module.deps.len) return error.InvalidZag64ModuleRegistry;
+    if (registry.capacity < 1 + moduleGraphNodeCount(module, loader.dependency_graph)) return error.InvalidZag64ModuleRegistry;
     const required_cache = @as(u64, registry.capacity) * @as(u64, loader.load_window.size);
     if (required_cache > loader.reu_cache.size) return error.InvalidZag64ModuleRegistry;
     const planned_end = @as(u64, loader.reu_cache.addr) + required_cache;
     if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
+}
+
+fn validateModuleDependencyGraphMetadata(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+    for (module.deps) |dep| {
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
+        _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+    }
+    for (graph.nodes, 0..) |node, index| {
+        if (!isValidModuleId(node.id)) return error.InvalidZag64ModuleRegistry;
+        if (std.mem.eql(u8, node.id, module.id)) return error.InvalidZag64ModuleRegistry;
+        for (graph.nodes[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.id, node.id)) return error.InvalidZag64ModuleRegistry;
+        }
+        for (node.deps) |dep| {
+            if (!isValidModuleId(dep)) return error.InvalidZag64ModuleRegistry;
+            if (std.mem.eql(u8, dep, node.id)) return error.InvalidZag64ModuleRegistry;
+            _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        }
+    }
+    const states = try std.heap.page_allocator.alloc(u8, graph.nodes.len);
+    defer std.heap.page_allocator.free(states);
+    @memset(states, 0);
+    for (graph.nodes, 0..) |_, index| try validateModuleGraphAcyclic(graph, index, states);
+}
+
+fn validateModuleGraphAcyclic(graph: ast.ModuleDependencyGraphOptions, index: usize, states: []u8) !void {
+    if (states[index] == 1) return error.InvalidZag64ModuleRegistry;
+    if (states[index] == 2) return;
+    states[index] = 1;
+    for (graph.nodes[index].deps) |dep| {
+        const dep_index = findModuleGraphNodeIndex(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        try validateModuleGraphAcyclic(graph, dep_index, states);
+    }
+    states[index] = 2;
+}
+
+fn moduleGraphNodeCount(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions) usize {
+    if (graph) |resolved| return resolved.nodes.len;
+    return module.deps.len;
 }
 
 fn findDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
@@ -812,11 +875,48 @@ fn findDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
     return null;
 }
 
+fn findModuleGraphNode(graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?ast.ModuleDependencyGraphNode {
+    for (graph.nodes) |node| {
+        if (std.mem.eql(u8, node.id, id)) return node;
+    }
+    return null;
+}
+
+fn findModuleGraphNodeIndex(graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?usize {
+    for (graph.nodes, 0..) |node, index| {
+        if (std.mem.eql(u8, node.id, id)) return index;
+    }
+    return null;
+}
+
+fn graphRowForId(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?usize {
+    if (findDependencyOrdinal(module, id)) |ordinal| return ordinal + 1;
+    var row: usize = 1 + module.deps.len;
+    for (graph.nodes) |node| {
+        if (findDependencyOrdinal(module, node.id) != null) continue;
+        if (std.mem.eql(u8, node.id, id)) return row;
+        row += 1;
+    }
+    return null;
+}
+
 fn findManifestDependency(manifest: ast.ModuleDiskManifestOptions, id: []const u8) ?ast.ModuleDiskManifestDependency {
     for (manifest.deps) |entry| {
         if (std.mem.eql(u8, entry.id, id)) return entry;
     }
     return null;
+}
+
+fn isValidModuleId(text: []const u8) bool {
+    if (text.len == 0) return false;
+    if (text[0] < 'a' or text[0] > 'z') return false;
+    for (text[1..]) |ch| {
+        if (ch >= 'a' and ch <= 'z') continue;
+        if (ch >= '0' and ch <= '9') continue;
+        if (ch == '_' or ch == '-') continue;
+        return false;
+    }
+    return true;
 }
 
 fn isValidModuleDiskFilename(filename: []const u8) bool {
@@ -860,7 +960,7 @@ fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRe
     try w.writeAll("]\n  }");
 }
 
-fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, manifest: ast.ModuleDiskManifestOptions) !void {
+fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
     try w.writeAll(",\n  \"disk_manifest\": {\n    \"version\": 1,\n    \"entries\": [\n");
     try writeDiskManifestEntryJson(w, 0, module.id, "current", null, manifest.current);
     for (module.deps, 0..) |dep, dep_ordinal| {
@@ -868,7 +968,61 @@ fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, manifest: ast.Modu
         try w.writeAll(",\n");
         try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
     }
+    if (loader.dependency_graph) |graph| {
+        for (graph.nodes) |node| {
+            if (findDependencyOrdinal(module, node.id) != null) continue;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            try w.writeAll(",\n");
+            try writeDiskManifestEntryJson(w, row, node.id, "transitive", null, entry.filename);
+        }
+    }
     try w.writeAll("\n    ]\n  }");
+}
+
+fn writeDependencyGraphJson(w: anytype, module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+    try w.writeAll(",\n  \"dependency_graph\": {\n    \"version\": 1,\n    \"rows\": [");
+    var wrote_row = false;
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        if (wrote_row) try w.writeAll(",");
+        wrote_row = true;
+        try writeDependencyGraphRowJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal);
+    }
+    for (graph.nodes) |node| {
+        if (findDependencyOrdinal(module, node.id) != null) continue;
+        if (wrote_row) try w.writeAll(",");
+        wrote_row = true;
+        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        try writeDependencyGraphRowJson(w, row, node.id, "transitive", null);
+    }
+    try w.writeAll("\n    ],\n    \"edges\": [");
+    var wrote_edge = false;
+    for (graph.nodes) |node| {
+        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        for (node.deps) |dep| {
+            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+            if (wrote_edge) try w.writeAll(", ");
+            wrote_edge = true;
+            try w.print("{{ \"from\": {d}, \"to\": {d} }}", .{ from, to });
+        }
+    }
+    try w.writeAll("]\n  }");
+}
+
+fn writeDependencyGraphRowJson(w: anytype, row: usize, id: []const u8, role: []const u8, dependency_ordinal: ?usize) !void {
+    try w.writeAll("\n      { \"row\": ");
+    try w.print("{d}", .{row});
+    try w.writeAll(", \"id\": ");
+    try writeJsonString(w, id);
+    try w.writeAll(", \"role\": ");
+    try writeJsonString(w, role);
+    try w.writeAll(", \"dependency_ordinal\": ");
+    if (dependency_ordinal) |ordinal| {
+        try w.print("{d}", .{ordinal});
+    } else {
+        try w.writeAll("null");
+    }
+    try w.writeAll(" }");
 }
 
 fn writeModuleStateJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
@@ -988,8 +1142,8 @@ fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(
     }
 }
 
-fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, manifest: ast.ModuleDiskManifestOptions) !void {
-    const entry_count = 1 + module.deps.len;
+fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
+    const entry_count = 1 + moduleGraphNodeCount(module, loader.dependency_graph);
     if (entry_count > 255) return error.InvalidZag64ModuleDiskManifest;
     try out.append(allocator, 1);
     try out.append(allocator, @intCast(entry_count));
@@ -998,6 +1152,55 @@ fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayL
         const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
         try appendModuleDiskManifestEntry(allocator, out, dep_ordinal + 1, dep, 1, dep_ordinal, entry.filename);
     }
+    if (loader.dependency_graph) |graph| {
+        for (graph.nodes) |node| {
+            if (findDependencyOrdinal(module, node.id) != null) continue;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            try appendModuleDiskManifestEntry(allocator, out, row, node.id, 2, null, entry.filename);
+        }
+    }
+}
+
+fn appendModuleDependencyGraphRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+    const row_count = graph.nodes.len;
+    if (row_count > 255) return error.InvalidZag64ModuleRegistry;
+    var edge_count: usize = 0;
+    for (graph.nodes) |node| edge_count += node.deps.len;
+    if (edge_count > 255) return error.InvalidZag64ModuleRegistry;
+    try out.append(allocator, 1);
+    try out.append(allocator, @intCast(row_count));
+    try out.append(allocator, @intCast(edge_count));
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        try appendModuleDependencyGraphRow(allocator, out, dep_ordinal + 1, dep, 1, dep_ordinal);
+    }
+    for (graph.nodes) |node| {
+        if (findDependencyOrdinal(module, node.id) != null) continue;
+        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        try appendModuleDependencyGraphRow(allocator, out, row, node.id, 2, null);
+    }
+    for (graph.nodes) |node| {
+        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        for (node.deps) |dep| {
+            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+            try out.append(allocator, @intCast(from));
+            try out.append(allocator, @intCast(to));
+        }
+    }
+}
+
+fn appendModuleDependencyGraphRow(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    row: usize,
+    id: []const u8,
+    role: u8,
+    dependency_ordinal: ?usize,
+) !void {
+    try out.append(allocator, @intCast(row));
+    try out.append(allocator, role);
+    try appendLe16(allocator, out, if (dependency_ordinal) |ordinal| @intCast(ordinal) else 0xffff);
+    try appendString(allocator, out, id);
 }
 
 fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
@@ -2374,6 +2577,78 @@ test "emits module disk manifest in json binary and packaging sidecar" {
     try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("pathing", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("PATHING", readBinaryString(binary, &cursor));
+}
+
+test "emits module dependency graph plan in json and binary sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .registry = .{ .capacity = 4 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{
+        \\                .math_core = "mathcore",
+        \\                .pathing = "pathing",
+        \\                .fixed_math = "fixedmath",
+        \\            },
+        \\        },
+        \\        .dependency_graph = .{
+        \\            .math_core = .{ .deps = .{ .fixed_math } },
+        \\            .pathing = .{ .deps = .{} },
+        \\            .fixed_math = .{ .deps = .{} },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_graph",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"dependency_graph\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"row\": 1, \"id\": \"math_core\", \"role\": \"dependency\", \"dependency_ordinal\": 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"row\": 2, \"id\": \"pathing\", \"role\": \"dependency\", \"dependency_ordinal\": 1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"row\": 3, \"id\": \"fixed_math\", \"role\": \"transitive\", \"dependency_ordinal\": null") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"edges\": [{ \"from\": 1, \"to\": 3 }]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 3, \"id\": \"fixed_math\", \"role\": \"transitive\"") != null);
+
+    const manifest_json = try emitModuleDiskManifestJson(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(manifest_json);
+    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"ordinal\": 3, \"id\": \"fixed_math\", \"role\": \"transitive\"") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements | module_binary_flag_disk_manifest | module_binary_flag_dependency_graph), readLe16(binary, 6));
+    try std.testing.expect(std.mem.indexOf(u8, binary, "fixed_math") != null);
+    try std.testing.expect(std.mem.indexOf(u8, binary, "fixedmath") != null);
 }
 
 test "rejects invalid module registry plans in sidecar emission" {

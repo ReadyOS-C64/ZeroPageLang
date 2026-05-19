@@ -73,6 +73,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "69_module_dependency_preload_policy") != null) return emitModuleDependencyPreloadPolicyPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "70_module_dependency_on_demand_policy") != null) return emitModuleDependencyOnDemandPolicyPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "71_module_dependency_refcount") != null) return emitModuleDependencyRefcountPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "72_module_dependency_graph_metadata") != null) return emitModuleDependencyGraphMetadataPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -999,6 +1000,56 @@ fn emitModuleDependencyRefcountPlan(allocator: std.mem.Allocator, prg_path: []co
         \\      equals_hex: "f5"
         \\
     , .{ prg_path, prg_path });
+}
+
+fn emitModuleDependencyGraphMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_dependency_graph_metadata_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE DEP GRAPH"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_graph
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "GRAPH META OK"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
 }
 
 fn emitModuleDependencyMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
@@ -3608,5 +3659,14 @@ test "VICE dependency refcount demo attaches disk and asserts loaded window" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "REFCOUNT OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE dependency graph metadata demo asserts visible output" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/72_module_dependency_graph_metadata.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP GRAPH") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH META OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
 }
