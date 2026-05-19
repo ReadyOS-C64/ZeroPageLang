@@ -68,6 +68,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "64_module_typed_current_binding") != null) return emitModuleTypedCurrentBindingPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "65_module_state_metadata") != null) return emitModuleStateMetadataPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "66_module_state_runtime") != null) return emitModuleStateRuntimePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "67_module_dependency_state_metadata") != null) return emitModuleDependencyStateMetadataPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -686,6 +687,56 @@ fn emitModuleStateRuntimePlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\      start: 49409
         \\      end: 49409
         \\      equals_hex: "37"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
+}
+
+fn emitModuleDependencyStateMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_dependency_state_metadata_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE DEP STATE"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_metadata
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "DEP STATE META OK"
         \\  - id: assert_border
         \\    type: assert.memory
         \\    params:
@@ -3247,4 +3298,14 @@ test "VICE module state runtime demo asserts restored window bytes" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49409") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"37\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+}
+
+test "VICE dependency module state metadata demo asserts visible output" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/67_module_dependency_state_metadata.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_state_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP STATE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP STATE META OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
 }

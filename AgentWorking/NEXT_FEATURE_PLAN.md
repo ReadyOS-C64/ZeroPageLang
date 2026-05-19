@@ -1,25 +1,24 @@
-# Next Feature Plan: Dependency Persistent State Snapshots
+# Next Feature Plan: Executable Dependency State Save/Restore
 
 ## Recommendation
 
-Current-module state snapshots are now executable. The next slice should extend the same idea to dependency rows, but only as an explicit dependency-state contract: dependency bytes become preserved because source metadata says which load-window ranges are mutable, not because unload or activation pretends stale memory is meaningful.
+Dependency persistent-state metadata is now sidecar-visible. The next slice should make those dependency state ranges executable: save the active dependency's declared mutable ranges before another module overwrites the shared C64 load window, then restore the target dependency's ranges after activation rebuilds its payload and relocation patches.
 
 ## Scope
 
-- Add dependency state metadata under `.modules.state.deps`, keyed by declared dependency id.
-- Keep range records load-window-relative and byte-oriented.
-- Reserve one REU snapshot slot per dependency row after the dependency cache slots, or document a deterministic slot formula if the layout differs.
-- Save an active dependency's declared ranges before another row overwrites the shared load window.
-- Restore a dependency's declared ranges after dependency activation copies and relocates its cached payload into the load window.
-- Keep current-module snapshot semantics unchanged.
+- Reuse `.modules.state.deps` metadata and its dependency-ordinal REU snapshot slots.
+- Save an active dependency's declared ranges before switching to another dependency or row `0`.
+- Restore a dependency's declared ranges after that dependency is activated from its REU cache slot into the shared load window.
+- Keep current-module save/restore semantics unchanged.
+- Keep state copying byte-range based and explicit; no automatic mutable-state discovery.
 
 ## Tests To Add
 
-- Parser and validation tests for dependency state metadata, duplicate/unknown ids, overlapping ranges, zero ranges, cache-size fit, and 16 MB REU fit.
-- Backend tests proving dependency activation saves the previous active dependency when needed and restores the newly activated dependency after relocation.
+- Backend tests for dependency save-before-switch and restore-after-activation codegen.
 - Host EMU fixtures for two dependencies switching active rows while preserving only declared mutable bytes.
-- Compile-fail fixtures for missing dependency metadata, unsupported dependency state modes, bad ranges, too-small REU cache, and stack-function misuse.
-- A visible small demo and VICE plan proving dependency state survives unload/reactivation through the established 16 MB REU harness.
+- Host assertions for dependency snapshot REU bytes, active-row transitions, stale-window non-callability, and reload/reactivation behavior.
+- Compile-fail fixtures for any remaining invalid dependency state metadata gaps.
+- A visible small demo plus VICE plan proving dependency state survives unload/reactivation through the established 16 MB REU harness.
 
 ## Boundaries
 

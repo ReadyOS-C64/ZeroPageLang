@@ -241,9 +241,21 @@ pub const ModuleStateMode = enum { discard_on_unload, persist_in_reu };
 
 pub const ModuleStateOptions = struct {
     current: CurrentModuleState,
+    deps: []const DependencyModuleState = &.{},
 
     pub fn deinit(self: ModuleStateOptions, allocator: std.mem.Allocator) void {
         self.current.deinit(allocator);
+        for (self.deps) |dep| dep.deinit(allocator);
+        if (self.deps.len != 0) allocator.free(self.deps);
+    }
+};
+
+pub const DependencyModuleState = struct {
+    id: []const u8,
+    state: CurrentModuleState,
+
+    pub fn deinit(self: DependencyModuleState, allocator: std.mem.Allocator) void {
+        self.state.deinit(allocator);
     }
 };
 

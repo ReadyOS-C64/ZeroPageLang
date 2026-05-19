@@ -826,20 +826,53 @@ const Parser = struct {
         try self.expect(.period);
         try self.expect(.l_brace);
         var current: ?ast.CurrentModuleState = null;
+        var deps: ?[]const ast.DependencyModuleState = null;
         errdefer if (current) |state| state.deinit(self.allocator);
+        errdefer if (deps) |items| {
+            for (items) |item| item.deinit(self.allocator);
+            self.allocator.free(items);
+        };
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "current")) {
                 if (current != null) return error.UnsupportedZag64Options;
                 current = try self.parseZag64CurrentModuleState();
+            } else if (std.mem.eql(u8, field, "deps")) {
+                if (deps != null) return error.UnsupportedZag64Options;
+                deps = try self.parseZag64DependencyModuleStates();
             } else {
                 return error.UnsupportedZag64Options;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .current = current orelse return error.UnsupportedZag64Options };
+        return .{
+            .current = current orelse return error.UnsupportedZag64Options,
+            .deps = deps orelse &.{},
+        };
+    }
+
+    fn parseZag64DependencyModuleStates(self: *Parser) ParseError![]const ast.DependencyModuleState {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var deps: std.ArrayList(ast.DependencyModuleState) = .empty;
+        errdefer {
+            for (deps.items) |dep| dep.deinit(self.allocator);
+            deps.deinit(self.allocator);
+        }
+
+        while (!self.peek(.r_brace)) {
+            const id = try self.parseMetadataFieldName();
+            for (deps.items) |existing| {
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+            }
+            const state = try self.parseZag64CurrentModuleState();
+            try deps.append(self.allocator, .{ .id = id, .state = state });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try deps.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64CurrentModuleState(self: *Parser) ParseError!ast.CurrentModuleState {
@@ -5157,6 +5190,33 @@ test "parser accepts current module state snapshot metadata" {
     try std.testing.expectEqual(@as(usize, 1), state.ranges.len);
     try std.testing.expectEqual(@as(u16, 0x0100), state.ranges[0].offset);
     try std.testing.expectEqual(@as(u16, 2), state.ranges[0].size);
+}
+
+test "parser accepts dependency module state snapshot metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x040000 },
+        \\        .state = .{
+        \\            .current = .{ .mode = .discard_on_unload },
+        \\            .deps = .{
+        \\                .math_core = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0020, .size = 4 } } },
+        \\            },
+        \\        },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const state = parsed.program.zag64_options.modules.?.state.?;
+    try std.testing.expectEqual(ast.ModuleStateMode.discard_on_unload, state.current.mode);
+    try std.testing.expectEqual(@as(usize, 1), state.deps.len);
+    try std.testing.expectEqualStrings("math_core", state.deps[0].id);
+    try std.testing.expectEqual(ast.ModuleStateMode.persist_in_reu, state.deps[0].state.mode);
+    try std.testing.expectEqual(@as(u16, 0x0020), state.deps[0].state.ranges[0].offset);
+    try std.testing.expectEqual(@as(u16, 4), state.deps[0].state.ranges[0].size);
 }
 
 test "parser rejects malformed current module state metadata" {

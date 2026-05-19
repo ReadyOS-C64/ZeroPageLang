@@ -733,15 +733,27 @@ fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.Modul
 }
 
 fn validateModuleStateMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
-    _ = module;
     try validateModuleStateRanges(loader.load_window, state.current);
-    if (state.current.mode == .persist_in_reu) {
+    for (state.deps) |dep_state| {
+        if (findDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZag64ModuleState;
+        try validateModuleStateRanges(loader.load_window, dep_state.state);
+    }
+    if (moduleStateAnyPersistent(state)) {
         const rows = moduleRegistryRows(loader);
-        const required_cache = @as(u64, rows + 1) * @as(u64, loader.load_window.size);
+        const required_slots: u64 = @as(u64, rows) + 1 + @as(u64, module.deps.len);
+        const required_cache = required_slots * @as(u64, loader.load_window.size);
         if (required_cache > loader.reu_cache.size) return error.InvalidZag64ModuleState;
         const planned_end = @as(u64, loader.reu_cache.addr) + required_cache;
         if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleState;
     }
+}
+
+fn moduleStateAnyPersistent(state: ast.ModuleStateOptions) bool {
+    if (state.current.mode == .persist_in_reu) return true;
+    for (state.deps) |dep_state| {
+        if (dep_state.state.mode == .persist_in_reu) return true;
+    }
+    return false;
 }
 
 fn validateModuleStateRanges(load_window: ast.ModuleLoadWindowOptions, state: ast.CurrentModuleState) !void {
@@ -844,7 +856,6 @@ fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, manifest: ast.Modu
 }
 
 fn writeModuleStateJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
-    _ = module;
     try w.writeAll(",\n  \"state\": {\n    \"version\": 1,\n    \"current\": { \"mode\": ");
     try writeJsonString(w, moduleStateModeName(state.current.mode));
     if (state.current.mode == .persist_in_reu) {
@@ -857,7 +868,35 @@ fn writeModuleStateJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleL
         try w.print("\n      {{ \"offset\": {d}, \"size\": {d} }}", .{ range.offset, range.size });
     }
     if (state.current.ranges.len != 0) try w.writeAll("\n    ");
-    try w.writeAll("] }\n  }");
+    try w.writeAll("] }");
+    if (state.deps.len != 0) {
+        try w.writeAll(",\n    \"deps\": [");
+        var wrote_dep = false;
+        for (module.deps, 0..) |dep, dep_ordinal| {
+            const dep_state = findModuleStateDependency(state, dep) orelse continue;
+            if (wrote_dep) try w.writeAll(",");
+            wrote_dep = true;
+            try w.writeAll("\n      { \"ordinal\": ");
+            try w.print("{d}", .{dep_ordinal});
+            try w.writeAll(", \"id\": ");
+            try writeJsonString(w, dep);
+            try w.writeAll(", \"mode\": ");
+            try writeJsonString(w, moduleStateModeName(dep_state.state.mode));
+            if (dep_state.state.mode == .persist_in_reu) {
+                try w.writeAll(", \"snapshot_reu_addr\": ");
+                try w.print("{d}", .{moduleStateDependencySnapshotAddr(loader, dep_ordinal)});
+            }
+            try w.writeAll(", \"ranges\": [");
+            for (dep_state.state.ranges, 0..) |range, index| {
+                if (index != 0) try w.writeAll(",");
+                try w.print("\n        {{ \"offset\": {d}, \"size\": {d} }}", .{ range.offset, range.size });
+            }
+            if (dep_state.state.ranges.len != 0) try w.writeAll("\n      ");
+            try w.writeAll("] }");
+        }
+        try w.writeAll("\n    ]");
+    }
+    try w.writeAll("\n  }");
 }
 
 fn moduleStateModeName(mode: ast.ModuleStateMode) []const u8 {
@@ -869,6 +908,18 @@ fn moduleStateModeName(mode: ast.ModuleStateMode) []const u8 {
 
 fn moduleStateCurrentSnapshotAddr(loader: ast.ModuleLoaderOptions) u32 {
     return loader.reu_cache.addr + @as(u32, moduleRegistryRows(loader)) * @as(u32, loader.load_window.size);
+}
+
+fn moduleStateDependencySnapshotAddr(loader: ast.ModuleLoaderOptions, dep_ordinal: usize) u32 {
+    return loader.reu_cache.addr +
+        @as(u32, moduleRegistryRows(loader) + 1 + @as(u16, @intCast(dep_ordinal))) * @as(u32, loader.load_window.size);
+}
+
+fn findModuleStateDependency(state: ast.ModuleStateOptions, id: []const u8) ?ast.DependencyModuleState {
+    for (state.deps) |dep_state| {
+        if (std.mem.eql(u8, dep_state.id, id)) return dep_state;
+    }
+    return null;
 }
 
 fn writeDiskManifestEntryJson(w: anytype, ordinal: usize, id: []const u8, role: []const u8, dependency_ordinal: ?usize, filename: []const u8) !void {
@@ -934,7 +985,6 @@ fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayL
 }
 
 fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
-    _ = module;
     try out.append(allocator, 1);
     try out.append(allocator, switch (state.current.mode) {
         .discard_on_unload => 0,
@@ -946,6 +996,24 @@ fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8)
     for (state.current.ranges) |range| {
         try appendLe16(allocator, out, range.offset);
         try appendLe16(allocator, out, range.size);
+    }
+    if (state.deps.len > 255) return error.InvalidZag64ModuleState;
+    try out.append(allocator, @intCast(state.deps.len));
+    for (module.deps, 0..) |dep, dep_ordinal| {
+        const dep_state = findModuleStateDependency(state, dep) orelse continue;
+        try out.append(allocator, @intCast(dep_ordinal));
+        try appendString(allocator, out, dep);
+        try out.append(allocator, switch (dep_state.state.mode) {
+            .discard_on_unload => 0,
+            .persist_in_reu => 1,
+        });
+        if (dep_state.state.ranges.len > 255) return error.InvalidZag64ModuleState;
+        try out.append(allocator, @intCast(dep_state.state.ranges.len));
+        try appendLe32(allocator, out, if (dep_state.state.mode == .persist_in_reu) moduleStateDependencySnapshotAddr(loader, dep_ordinal) else 0);
+        for (dep_state.state.ranges) |range| {
+            try appendLe16(allocator, out, range.offset);
+            try appendLe16(allocator, out, range.size);
+        }
     }
 }
 
@@ -1972,6 +2040,68 @@ test "emits module state snapshot plan in json and binary sidecars" {
     defer std.testing.allocator.free(binary);
     try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_state_snapshot), readLe16(binary, 6));
     try std.testing.expect(std.mem.indexOf(u8, binary, &.{ 1, 1, 1, 0x00, 0x08, 0x03, 0x00, 0x00, 0x01, 0x02, 0x00 }) != null);
+}
+
+test "emits dependency module state snapshot plan in json and binary sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        \\        .state = .{
+        \\            .current = .{ .mode = .discard_on_unload },
+        \\            .deps = .{
+        \\                .math_core = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0020, .size = 4 } } },
+        \\            },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_state",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"current\": { \"mode\": \"discard_on_unload\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"deps\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math_core\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"snapshot_reu_addr\": 200704") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"offset\": 32, \"size\": 4") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_state_snapshot), readLe16(binary, 6));
+    try std.testing.expect(std.mem.indexOf(u8, binary, "math_core") != null);
+    try std.testing.expect(std.mem.indexOf(u8, binary, &.{ 0x00, 0x10, 0x03, 0x00, 0x20, 0x00, 0x04, 0x00 }) != null);
 }
 
 test "emits module registry plan in json and binary sidecars" {

@@ -470,15 +470,35 @@ fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLo
 }
 
 fn validateModuleState(program: ast.Program, modules: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
-    _ = program.zag64_module orelse return error.InvalidZag64ModuleState;
+    const module = program.zag64_module orelse return error.InvalidZag64ModuleState;
     try validateModuleStateRanges(modules.load_window, state.current);
-    if (state.current.mode == .persist_in_reu) {
+    for (state.deps) |dep_state| {
+        if (findModuleDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZag64ModuleState;
+        try validateModuleStateRanges(modules.load_window, dep_state.state);
+    }
+    if (moduleStateAnyPersistent(state)) {
         const rows = moduleRegistryRows(program, modules);
-        const required_cache = @as(u64, rows + 1) * @as(u64, modules.load_window.size);
+        const required_slots: u64 = @as(u64, rows) + 1 + @as(u64, module.deps.len);
+        const required_cache = required_slots * @as(u64, modules.load_window.size);
         if (required_cache > modules.reu_cache.size) return error.InvalidZag64ModuleState;
         const planned_end = @as(u64, modules.reu_cache.addr) + required_cache;
         if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleState;
     }
+}
+
+fn moduleStateAnyPersistent(state: ast.ModuleStateOptions) bool {
+    if (state.current.mode == .persist_in_reu) return true;
+    for (state.deps) |dep_state| {
+        if (dep_state.state.mode == .persist_in_reu) return true;
+    }
+    return false;
+}
+
+fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+    for (module.deps, 0..) |dep, index| {
+        if (std.mem.eql(u8, dep, id)) return index;
+    }
+    return null;
 }
 
 fn validateModuleStateRanges(load_window: ast.ModuleLoadWindowOptions, state: ast.CurrentModuleState) !void {
@@ -1871,6 +1891,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/64_module_typed_current_binding.zag64", .expected = &.{ "jsr zag64_module_load_current", "jsr zag64_module_unload_current", "jsr zag64_module_load_from_disk_current", "jsr zag64_module_registry_jump_table+0", "zag64_module_disk_filename", "sta $d020" } },
         .{ .path = "examples/small/65_module_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "sta $d020" } },
         .{ .path = "examples/small/66_module_state_runtime.zag64", .expected = &.{ "zag64_module_state_current_snapshot_reu = $030800", "zag64_module_state_current_saved", "zag64_module_state_save_current", "zag64_module_state_restore_current", "jsr zag64_module_state_save_current", "jsr zag64_module_state_restore_current", "sta $d020" } },
+        .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

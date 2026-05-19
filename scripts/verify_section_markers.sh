@@ -67,6 +67,7 @@ SOURCES=(
   "examples/small/64_module_typed_current_binding.zag64"
   "examples/small/65_module_state_metadata.zag64"
   "examples/small/66_module_state_runtime.zag64"
+  "examples/small/67_module_dependency_state_metadata.zag64"
 )
 
 check_contains() {
@@ -478,5 +479,11 @@ check_contains "$OUT_DIR/66_module_state_runtime.asm" "zag64_module_state_curren
 check_contains "$OUT_DIR/66_module_state_runtime.asm" "; zag64_section_begin owner=runtime kind=data"
 check_contains "$OUT_DIR/66_module_state_runtime.cli.prg.z64mod.json" '"state"'
 check_contains "$OUT_DIR/66_module_state_runtime.cli.prg.z64mod.json" '"snapshot_reu_addr": 198656'
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.asm" "; zag64_section_begin owner=function:tick"
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.cli.prg.z64mod.json" '"deps"'
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.cli.prg.z64mod.json" '"id": "math_core"'
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.cli.prg.z64mod.json" '"snapshot_reu_addr": 204800'
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.cli.prg.z64mod.json" '"id": "pathing"'
+check_contains "$OUT_DIR/67_module_dependency_state_metadata.cli.prg.z64mod.json" '"snapshot_reu_addr": 206848'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

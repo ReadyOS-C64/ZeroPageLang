@@ -481,7 +481,8 @@ Implementation slices:
 26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
 27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
 28. Done: add executable current-module state save/restore using the snapshot plan, saving active row `0` before unload or dependency activation and restoring after current-module load/loadFromDisk/reactivation.
-29. Add dependency persistent-state snapshot metadata/runtime hooks once dependency activation/unload semantics need preserved mutable dependency bytes.
+29. Done: add dependency persistent-state snapshot metadata with `.modules.state.deps`, dependency-ordinal snapshot slot planning, JSON/binary sidecar records, and validation before runtime hooks own dependency mutable bytes.
+30. Add executable dependency state save/restore hooks, saving an active dependency before another row overwrites the shared window and restoring the target dependency after activation.
 
 First `.z64mod` implementation should avoid:
 
