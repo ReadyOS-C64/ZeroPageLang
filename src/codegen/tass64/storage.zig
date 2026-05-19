@@ -242,6 +242,7 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
     if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
     if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
+    if (self.uses_module_state_runtime) try emitRuntimeData(self, "zag64_module_state_current_saved:\n    .byte 0\n");
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_module_disk_load_runtime) try emitModuleDiskFilename(self);
     if (self.uses_module_dependency_load_runtime) try emitModuleDependencyDiskFilenames(self);
@@ -350,6 +351,17 @@ fn emitModuleRegistryState(self: anytype) !void {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = zag64_module_payload_jump_table_end-zag64_module_payload_jump_table+zag64_module_payload_range_end-zag64_module_payload_range_start\n");
     } else {
         try self.out.writer.writeAll("zag64_module_registry_payload_size = 0\n");
+    }
+    if (loader.state) |state| {
+        if (state.current.mode == .persist_in_reu) {
+            const rows: u32 = if (has_registry_plan) registry.?.capacity else 1;
+            const snapshot_reu = loader.reu_cache.addr + rows * @as(u32, loader.load_window.size);
+            try self.out.writer.print(
+                \\zag64_module_state_current_snapshot_reu = ${x:0>6}
+                \\zag64_module_state_current_range_count = {d}
+                \\
+            , .{ snapshot_reu, state.current.ranges.len });
+        }
     }
 
     try self.out.writer.writeAll("; zag64_module_registry rows: loaded/refcount pairs\n");

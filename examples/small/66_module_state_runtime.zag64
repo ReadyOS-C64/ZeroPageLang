@@ -1,0 +1,60 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
+        .state = .{
+            .current = .{
+                .mode = .persist_in_reu,
+                .ranges = .{
+                    .{ .offset = 0x0100, .size = 2 },
+                },
+            },
+        },
+    },
+    .abi = .{
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_state",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{},
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    const state: [*]volatile u8 = @ptrFromInt(0xc100);
+
+    c64.console.clear();
+    c64.console.print("MODULE STATE RUNTIME\n", .{});
+
+    if (z64.module.load("enemy_state")) {
+        state[0] = 0x2a;
+        state[1] = 0x37;
+        z64.module.unload("enemy_state");
+        state[0] = 0x00;
+        state[1] = 0x00;
+        if (z64.module.load("enemy_state") and state[0] == 0x2a and state[1] == 0x37) {
+            c64.console.print("STATE RESTORE OK\n", .{});
+            c64.vic.border = 5;
+        } else {
+            c64.console.print("STATE RESTORE FAIL\n", .{});
+            c64.vic.border = 2;
+        }
+    } else {
+        c64.console.print("STATE LOAD FAIL\n", .{});
+        c64.vic.border = 2;
+    }
+}

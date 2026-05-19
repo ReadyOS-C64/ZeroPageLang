@@ -66,6 +66,7 @@ SOURCES=(
   "examples/small/63_module_typed_dependency_lifecycle.zag64"
   "examples/small/64_module_typed_current_binding.zag64"
   "examples/small/65_module_state_metadata.zag64"
+  "examples/small/66_module_state_runtime.zag64"
 )
 
 check_contains() {
@@ -471,5 +472,11 @@ check_contains "$OUT_DIR/65_module_state_metadata.asm" "; zag64_section_begin ow
 check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"state"'
 check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"snapshot_reu_addr": 198656'
 check_contains "$OUT_DIR/65_module_state_metadata.cli.prg.z64mod.json" '"offset": 256, "size": 2'
+check_contains "$OUT_DIR/66_module_state_runtime.asm" "zag64_module_state_save_current:"
+check_contains "$OUT_DIR/66_module_state_runtime.asm" "zag64_module_state_restore_current:"
+check_contains "$OUT_DIR/66_module_state_runtime.asm" "zag64_module_state_current_saved:"
+check_contains "$OUT_DIR/66_module_state_runtime.asm" "; zag64_section_begin owner=runtime kind=data"
+check_contains "$OUT_DIR/66_module_state_runtime.cli.prg.z64mod.json" '"state"'
+check_contains "$OUT_DIR/66_module_state_runtime.cli.prg.z64mod.json" '"snapshot_reu_addr": 198656'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

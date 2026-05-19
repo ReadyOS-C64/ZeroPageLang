@@ -480,7 +480,8 @@ Implementation slices:
 25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`) over the existing dependency row helpers.
 26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
 27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
-28. Add executable current-module state save/restore on unload/reload using the snapshot plan.
+28. Done: add executable current-module state save/restore using the snapshot plan, saving active row `0` before unload or dependency activation and restoring after current-module load/loadFromDisk/reactivation.
+29. Add dependency persistent-state snapshot metadata/runtime hooks once dependency activation/unload semantics need preserved mutable dependency bytes.
 
 First `.z64mod` implementation should avoid:
 
