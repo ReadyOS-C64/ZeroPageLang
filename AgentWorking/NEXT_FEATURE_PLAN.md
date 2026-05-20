@@ -1,26 +1,25 @@
-# Next Feature Plan: Typed Dependency Graph Lifecycle Binding
+# Next Feature Plan: Graph Lifecycle Release Semantics
 
 ## Recommendation
 
-Graph-aware preload now makes direct dependency graphs REU-cache-resident before `main` without activation. The next useful ergonomic slice is typed lifecycle sugar for the existing graph loader: `Binding.loadGraph()` should lower to `z64.module.loadDependencyGraph("dep_id")` while preserving the same compile-time-known, non-reflective module binding model.
+Typed `Binding.loadGraph()` now gives source code an ergonomic way to make a direct dependency graph REU-cache-resident without adding target-side reflection. The next useful slice is to decide and implement explicit graph release semantics, so graph residency has a matching lifecycle story before dependency callability expands further.
 
 ## Scope
 
-- Add `Binding.loadGraph() bool` on module-scope dependency bindings created with `z64.module.import(.dep_id, .{ ... })`.
-- Lower exactly to the existing low-level `z64.module.loadDependencyGraph("dep_id")` helper.
-- Require a direct dependency id, dependency graph metadata, registry, disk manifest, disk staging, load window, REU cache, and the existing dependency sidecar inputs.
-- Keep current-module bindings, transitive-only graph nodes, and stack-function use rejected.
-- Do not add `releaseGraph`, transitive export calls, target-side names, signature tables, or runtime metadata parsing.
+- Add an explicit low-level graph release or ownership API only if the runtime can keep it small and predictable.
+- Preserve the existing split between idempotent residency goals and explicit ownership refs.
+- Keep transitive graph nodes non-callable unless a later slice supplies compile-time sidecars and a direct callability rule for them.
+- Avoid target-side names, signature tables, graph metadata parsing, UCI, banking, or multi-window dispatch.
 
 ## Tests To Add
 
-- Parser/backend tests for typed `loadGraph` lowering and helper liveness.
-- Compile-fail fixtures for current-module binding use, missing graph metadata, missing loader/registry/manifest/staging metadata, stack-function use, and unknown/transitive-only ids.
-- Host EMU fixture proving `Binding.loadGraph()` loads prerequisite and direct rows, leaves the active window untouched until a typed call, and then dispatches through the known ordinal.
-- Visible demo `76` plus VICE plan with mounted graph payloads, visible success text, border `5`, REU cache samples, and active-window proof after the typed call.
+- Backend tests for graph release/refcount codegen and rollback/ownership interactions.
+- Host EMU fixtures with already-loaded prerequisites, partial graph residency, release ordering, and stale-window non-callability.
+- Compile-fail fixtures for transitive call attempts and missing graph metadata.
+- Visible small demo plus VICE plan if runtime behavior becomes user-visible.
 
 ## Boundaries
 
-- No target-side names, signature tables, reflection, JSON/binary parsing, UCI, banking, multi-window execution, or transitive export calls.
-- No ownership increments for already-loaded rows; typed graph loading remains an idempotent residency goal.
-- No graph-aware current-module binding behavior.
+- Do not make ordinary typed export calls graph-aware unless the dependency policy explicitly asks for it.
+- Do not add dependency export reflection or runtime method lookup.
+- Do not erase REU cache bytes on release unless a later memory-reclamation feature deliberately owns that cost.

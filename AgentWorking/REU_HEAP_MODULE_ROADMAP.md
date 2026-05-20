@@ -490,6 +490,7 @@ Implementation slices:
 35. Done: add manifest-driven dependency graph loading, using graph metadata to load prerequisites plus a requested direct dependency into REU cache slots with rollback, while keeping transitive exports non-callable.
 36. Done: add graph-aware dependency on-demand policy, where `.modules.policy.deps.<id> = .{ .mode = .on_demand, .graph = true }` routes only the cold unloaded explicit-call path through `loadDependencyGraph`, then activates the direct dependency through the existing ordinal dispatch path.
 37. Done: add graph-aware dependency preload policy, where `.modules.policy.deps.<id> = .{ .mode = .preload, .graph = true }` runs the graph loader from startup so prerequisites and the direct dependency become REU-cache-resident before `main` without activating the shared load window.
+38. Done: add typed dependency graph lifecycle binding, where `Binding.loadGraph()` lowers to the same explicit `loadDependencyGraph` helper without target-side names, reflection, transitive export calls, or new runtime state.
 
 First `.z64mod` implementation should avoid:
 

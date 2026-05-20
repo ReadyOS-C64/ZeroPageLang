@@ -3298,11 +3298,12 @@ const Parser = struct {
         const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
         try self.expect(.period);
         const method_name = try self.expectIdent();
-        if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "acquire") or std.mem.eql(u8, method_name, "isLoaded")) {
+        if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "acquire") or std.mem.eql(u8, method_name, "loadGraph") or std.mem.eql(u8, method_name, "isLoaded")) {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             if (std.mem.eql(u8, method_name, "load")) return .{ .module_load_dependency = .{ .id = binding.module_id, .from_binding = true } };
             if (std.mem.eql(u8, method_name, "acquire")) return .{ .module_acquire_dependency = .{ .id = binding.module_id, .from_binding = true } };
+            if (std.mem.eql(u8, method_name, "loadGraph")) return .{ .module_load_dependency_graph = .{ .id = binding.module_id, .from_binding = true } };
             return .{ .module_is_loaded = .{ .id = binding.module_id } };
         }
         if (std.mem.eql(u8, method_name, "loadFromDisk")) {
@@ -3346,6 +3347,12 @@ const Parser = struct {
             try self.expect(.r_paren);
             try self.expect(.semicolon);
             return .{ .discard = .{ .module_acquire_dependency = .{ .id = binding.module_id, .from_binding = true } } };
+        }
+        if (std.mem.eql(u8, method_name, "loadGraph")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .discard = .{ .module_load_dependency_graph = .{ .id = binding.module_id, .from_binding = true } } };
         }
         if (std.mem.eql(u8, method_name, "loadFromDisk")) {
             try self.expect(.l_paren);
@@ -5277,18 +5284,20 @@ test "parser lowers typed dependency lifecycle binding methods" {
         \\export fn main() void {
         \\    const loaded = MathCore.load();
         \\    const acquired = MathCore.acquire();
+        \\    const graph = MathCore.loadGraph();
         \\    const present = MathCore.isLoaded();
         \\    MathCore.release();
         \\    MathCore.unload();
         \\    _ = loaded;
         \\    _ = acquired;
+        \\    _ = graph;
         \\    _ = present;
         \\}
     );
     defer parsed.deinit(std.testing.allocator);
 
     const main = parsed.program.findFunction("main").?;
-    try std.testing.expectEqual(@as(usize, 8), main.body.len);
+    try std.testing.expectEqual(@as(usize, 10), main.body.len);
     switch (main.body[0]) {
         .var_decl => |decl| switch (decl.init) {
             .module_load_dependency => |load| try std.testing.expectEqualStrings("math_core", load.id),
@@ -5305,16 +5314,23 @@ test "parser lowers typed dependency lifecycle binding methods" {
     }
     switch (main.body[2]) {
         .var_decl => |decl| switch (decl.init) {
+            .module_load_dependency_graph => |load| try std.testing.expectEqualStrings("math_core", load.id),
+            else => return error.TestExpectedModuleLoadDependencyGraph,
+        },
+        else => return error.TestExpectedLocalDecl,
+    }
+    switch (main.body[3]) {
+        .var_decl => |decl| switch (decl.init) {
             .module_is_loaded => |load| try std.testing.expectEqualStrings("math_core", load.id),
             else => return error.TestExpectedModuleIsLoaded,
         },
         else => return error.TestExpectedLocalDecl,
     }
-    switch (main.body[3]) {
+    switch (main.body[4]) {
         .module_release_dependency => |release| try std.testing.expectEqualStrings("math_core", release.id),
         else => return error.TestExpectedModuleReleaseDependency,
     }
-    switch (main.body[4]) {
+    switch (main.body[5]) {
         .module_unload_dependency => |unload| try std.testing.expectEqualStrings("math_core", unload.id),
         else => return error.TestExpectedModuleUnloadDependency,
     }
