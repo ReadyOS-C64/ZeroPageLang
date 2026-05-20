@@ -814,7 +814,7 @@ const Emitter = struct {
 
     fn exprContainsModuleRegistry(expr: ast.Expr) bool {
         return switch (expr) {
-            .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => true,
+            .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => true,
             inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| exprContainsModuleRegistry(binary.lhs.*) or exprContainsModuleRegistry(binary.rhs.*),
             .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| exprContainsModuleRegistry(child.*),
             .as_cast => |cast| exprContainsModuleRegistry(cast.expr.*),
@@ -1348,7 +1348,7 @@ const Emitter = struct {
             },
             .if_expr, .switch_expr, .block_expr => return error.UnsupportedStackFrameType,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+            .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
             .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .bit_not, .deref, .ptr_from_int, .int_from_ptr, .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameType,
             .address_of => return error.UnsupportedStackFrameType,
         }
@@ -2534,6 +2534,64 @@ const Emitter = struct {
         try w.print("module_dependency_graph_load_{d}_done:\n", .{id});
     }
 
+    fn emitModuleDependencyGraphAcquire(self: *Emitter, load: ast.ModuleLoad) !void {
+        const rows = try self.dependencyGraphLoadRows(load.id);
+        defer self.allocator.free(rows);
+        self.uses_module_dependency_load_runtime = true;
+        self.uses_module_dependency_unload_runtime = true;
+        self.uses_module_registry_runtime = true;
+        self.uses_reu_present = true;
+        self.uses_reu_copy_c64_to_reu = true;
+        for (rows) |row| {
+            try self.module_dependency_load_rows.put(row, {});
+            try self.module_dependency_acquire_rows.put(row, {});
+            try self.module_dependency_unload_rows.put(row, {});
+        }
+        const id = self.module_graph_load_id;
+        self.module_graph_load_id += 1;
+        const w = &self.out.writer;
+        try self.module_graph_load_scratch.append(self.allocator, .{ .id = id, .row_count = rows.len });
+        for (rows, 0..) |row, index| {
+            try w.print(
+                \\    lda #0
+                \\    sta zag64_module_graph_load_{d}_row{d}_new
+                \\    jsr zag64_module_acquire_dependency_row{d}
+                \\    cmp #0
+                \\    beq module_dependency_graph_acquire_{d}_fail_{d}
+                \\    lda #1
+                \\    sta zag64_module_graph_load_{d}_row{d}_new
+                \\
+            , .{ id, index, row, id, index, id, index });
+        }
+        try w.print(
+            \\    lda #1
+            \\    jmp module_dependency_graph_acquire_{d}_done
+            \\
+        , .{id});
+        var fail_index = rows.len;
+        while (fail_index > 0) {
+            fail_index -= 1;
+            try w.print("module_dependency_graph_acquire_{d}_fail_{d}:\n", .{ id, fail_index });
+            var rollback_index = fail_index;
+            while (rollback_index > 0) {
+                rollback_index -= 1;
+                try w.print(
+                    \\    lda zag64_module_graph_load_{d}_row{d}_new
+                    \\    beq module_dependency_graph_acquire_{d}_skip_rollback_{d}
+                    \\    jsr zag64_module_unload_dependency_row{d}
+                    \\module_dependency_graph_acquire_{d}_skip_rollback_{d}:
+                    \\
+                , .{ id, rollback_index, id, rollback_index, rows[rollback_index], id, rollback_index });
+            }
+            try w.print(
+                \\    lda #0
+                \\    jmp module_dependency_graph_acquire_{d}_done
+                \\
+            , .{id});
+        }
+        try w.print("module_dependency_graph_acquire_{d}_done:\n", .{id});
+    }
+
     fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
         if (unload.from_binding) {
             if (self.program.zag64_module) |module| {
@@ -3574,7 +3632,7 @@ const Emitter = struct {
             .reu_view => |view| try self.findBindingInExpr(function_name, view.far.*, name),
             .far_view_materialize => null,
             .far_view_materialize_range => |range| try self.findBindingInExpr(function_name, range.start.*, name),
-            .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => null,
+            .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => null,
             .module_call => |call| blk: {
                 for (call.args) |arg| if (try self.findBindingInExpr(function_name, arg, name)) |binding| break :blk binding;
                 break :blk null;
@@ -5304,6 +5362,7 @@ const Emitter = struct {
             .module_load_dependency => |load| .{ .module_load_dependency = load },
             .module_acquire_dependency => |load| .{ .module_acquire_dependency = load },
             .module_load_dependency_graph => |load| .{ .module_load_dependency_graph = load },
+            .module_acquire_dependency_graph => |load| .{ .module_acquire_dependency_graph = load },
             .module_is_loaded => |load| .{ .module_is_loaded = load },
             .module_call => |call| blk: {
                 var args: std.ArrayList(ast.Expr) = .empty;
@@ -5439,6 +5498,7 @@ const Emitter = struct {
             .module_load_dependency => |load| try self.emitModuleDependencyLoad(load),
             .module_acquire_dependency => |load| try self.emitModuleDependencyAcquire(load),
             .module_load_dependency_graph => |load| try self.emitModuleDependencyGraphLoad(load),
+            .module_acquire_dependency_graph => |load| try self.emitModuleDependencyGraphAcquire(load),
             .module_is_loaded => |load| try self.emitModuleIsLoaded(load),
             .module_call => return error.UnsupportedOptional,
             .heap_alloc => |alloc| try self.emitHeapAllocToAX(function_name, alloc),
@@ -6543,6 +6603,10 @@ const Emitter = struct {
                 try self.emitModuleDependencyGraphLoad(load);
                 try w.writeAll("    ldx #0\n");
             },
+            .module_acquire_dependency_graph => |load| {
+                try self.emitModuleDependencyGraphAcquire(load);
+                try w.writeAll("    ldx #0\n");
+            },
             .module_is_loaded => |load| {
                 try self.emitModuleIsLoaded(load);
                 try w.writeAll("    ldx #0\n");
@@ -7102,7 +7166,7 @@ const Emitter = struct {
                 if (try self.nearViewCall(function_name, call, "get")) |_| break :blk false;
                 break :blk isWideValueType((try self.functionForCall(call)).return_type);
             },
-            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => false,
             .module_call => true,
             .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .heap_alloc => true,
             .size_of, .align_of, .offset_of => (try self.layoutComptimeValue(expr)) > 255,
@@ -7317,7 +7381,7 @@ const Emitter = struct {
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => .bool,
             .c64_read_petscii, .c64_wait_petscii => .u8,
-            .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => .bool,
+            .reu_present, .reu_compare, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => .bool,
             .module_call => |call| .{ .optional = moduleCallOptional(try self.validateModuleCall(call)) },
             .reu_heap_alloc => .{ .optional = .{ .child = .far_bytes } },
             .reu_view => |view| try self.validateReuView(function_name, view),

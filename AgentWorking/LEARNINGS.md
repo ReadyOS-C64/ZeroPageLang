@@ -568,3 +568,7 @@ Graph-aware dependency on-demand should not make every dependency call pay for g
 Graph-aware dependency preload is still a residency goal, not callability. Startup may use the graph loader to cache prerequisites before the direct dependency, but it must leave `zag64_module_registry_active_row` alone and wait for an explicit direct dependency call to copy the row into the shared window and dispatch by ordinal.
 
 Typed `Binding.loadGraph()` should stay as boring as the other typed lifecycle methods. It is source ergonomics over `loadDependencyGraph`, not a new graph binding ABI: the target still sees only row bytes, manifest filenames, graph loader scratch, and ordinal dispatch after an explicit direct dependency call.
+
+## Graph Acquire Is Ownership, Not Residency
+
+Keep `loadDependencyGraph` idempotent as the fast residency goal: it ensures graph rows are cached in REU and leaves already-loaded rows alone. `acquireDependencyGraph` is the explicit ownership path and must increment every already-loaded row in the requested graph, roll back only refs acquired by that call on failure, and still avoid target-side graph names, reflection, or transitive export callability.

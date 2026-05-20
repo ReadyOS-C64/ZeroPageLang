@@ -910,7 +910,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},

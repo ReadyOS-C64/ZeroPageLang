@@ -850,6 +850,7 @@ pub const Expr = union(enum) {
     module_load_dependency: ModuleLoad,
     module_acquire_dependency: ModuleLoad,
     module_load_dependency_graph: ModuleLoad,
+    module_acquire_dependency_graph: ModuleLoad,
     module_is_loaded: ModuleLoad,
     module_call: ModuleCall,
     heap_alloc: HeapAlloc,
@@ -1237,7 +1238,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, range.start.*);
             allocator.destroy(range.start);
         },
-        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => {},
         .module_call => |call| {
             for (call.args) |arg| freeExpr(allocator, arg);
             if (call.args.len != 0) allocator.free(call.args);
