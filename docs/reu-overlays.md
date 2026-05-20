@@ -4,6 +4,8 @@ Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, 
 
 Dependency graph metadata is now part of that explicit staging path. `.modules.dependency_graph` validates direct and transitive dependency shape, detects cycles before runtime work runs, extends disk-manifest packaging rows, and records graph rows/edges in JSON and binary sidecars. `z64.module.loadDependencyGraph("dep")` uses the sidecar-validated row order to KERNAL-load prerequisites plus the requested direct dependency into their planned REU cache slots, rolling back only rows newly loaded by that call if a later row fails. It still does not activate transitive rows into the C64 load window or make transitive exports callable.
 
+Graph-aware dependency policies reuse that helper without changing callability. `.graph = true` on dependency preload runs the graph load at startup, while `.graph = true` on dependency on-demand runs it only on the cold unloaded call path. Both paths make graph rows REU-cache-resident; only a later direct dependency call activates the direct dependency row into the shared window and dispatches through its compile-time-known ordinal.
+
 Import the built-in module with:
 
 ```zig

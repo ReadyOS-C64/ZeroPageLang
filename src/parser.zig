@@ -5399,7 +5399,7 @@ test "parser accepts dependency module preload policy metadata" {
         \\        .policy = .{
         \\            .current = .{ .mode = .manual },
         \\            .deps = .{
-        \\                .math_core = .{ .mode = .preload },
+        \\                .math_core = .{ .mode = .preload, .graph = true },
         \\                .pathing = .{ .mode = .manual },
         \\                .ai = .{ .mode = .on_demand, .graph = true },
         \\            },
@@ -5415,6 +5415,7 @@ test "parser accepts dependency module preload policy metadata" {
     try std.testing.expectEqual(@as(usize, 3), policy.deps.len);
     try std.testing.expectEqualStrings("math_core", policy.deps[0].id);
     try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.deps[0].policy.mode);
+    try std.testing.expect(policy.deps[0].policy.graph);
     try std.testing.expectEqualStrings("pathing", policy.deps[1].id);
     try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.deps[1].policy.mode);
     try std.testing.expectEqualStrings("ai", policy.deps[2].id);

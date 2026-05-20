@@ -272,7 +272,13 @@ const Emitter = struct {
             const module = self.program.zag64_module.?;
             for (module.deps, 0..) |dep, index| {
                 if (self.dependencyModulePolicy(dep)) |policy| {
-                    if (policy.mode == .preload) try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{index + 1});
+                    if (policy.mode == .preload) {
+                        if (policy.graph) {
+                            try self.emitModuleDependencyGraphLoad(.{ .id = dep });
+                        } else {
+                            try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{index + 1});
+                        }
+                    }
                 }
             }
             try sections.emitEnd(w, .runtime, .code);
@@ -364,9 +370,11 @@ const Emitter = struct {
         for (module.deps, 0..) |dep, index| {
             if (self.dependencyModulePolicy(dep)) |policy| {
                 if (policy.mode == .preload) {
-                    self.uses_module_dependency_load_runtime = true;
-                    self.uses_module_registry_runtime = true;
-                    try self.module_dependency_load_rows.put(index + 1, {});
+                    if (!policy.graph) {
+                        self.uses_module_dependency_load_runtime = true;
+                        self.uses_module_registry_runtime = true;
+                        try self.module_dependency_load_rows.put(index + 1, {});
+                    }
                 }
             }
         }
