@@ -646,6 +646,10 @@ fn validateModuleLoadPolicy(program: ast.Program, modules: ast.ModuleLoaderOptio
             switch (dep_policy.policy.mode) {
                 .manual, .preload, .on_demand => {},
             }
+            if (dep_policy.policy.graph) {
+                if (dep_policy.policy.mode != .on_demand) return error.UnsupportedZag64Options;
+                _ = modules.dependency_graph orelse return error.MissingZag64ModuleLoader;
+            }
             var found = false;
             for (module.deps) |dep| {
                 if (std.mem.eql(u8, dep, dep_policy.id)) {
@@ -2160,6 +2164,21 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "jsr zag64_module_activate_dependency_row1") != null);
     try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "zag64_module_dependency_preload_start:") == null);
     try std.testing.expect(std.mem.indexOf(u8, dep_on_demand_asm, "MathCore") == null);
+
+    const graph_on_demand_src = try source.load(std.testing.allocator, "examples/small/74_module_dependency_graph_on_demand_policy.zag64");
+    defer graph_on_demand_src.deinit(std.testing.allocator);
+    var graph_on_demand_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer graph_on_demand_stderr.deinit();
+
+    const graph_on_demand_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, graph_on_demand_src.path, graph_on_demand_src.bytes, &graph_on_demand_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(graph_on_demand_asm);
+    try std.testing.expectEqual(@as(usize, 0), graph_on_demand_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "lda zag64_module_registry_row1_loaded") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "jsr zag64_module_load_dependency_row3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "jsr zag64_module_load_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "jsr zag64_module_unload_dependency_row3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "jsr zag64_module_activate_dependency_row1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_on_demand_asm, "MathCore") == null);
 
     const dep_refcount_src = try source.load(std.testing.allocator, "examples/small/71_module_dependency_refcount.zag64");
     defer dep_refcount_src.deinit(std.testing.allocator);

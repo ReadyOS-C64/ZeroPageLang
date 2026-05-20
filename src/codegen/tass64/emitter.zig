@@ -2679,13 +2679,17 @@ const Emitter = struct {
         self.uses_module_dependency_activation_runtime = true;
         self.uses_reu_copy_reu_to_c64 = true;
         try self.module_dependency_activation_rows.put(target.row, {});
-        const on_demand = if (self.dependencyModulePolicy(target.module.id)) |policy| policy.mode == .on_demand else false;
+        const policy = self.dependencyModulePolicy(target.module.id);
+        const on_demand = if (policy) |resolved| resolved.mode == .on_demand else false;
+        const graph_on_demand = if (policy) |resolved| resolved.mode == .on_demand and resolved.graph else false;
         if (on_demand) {
             _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
-            self.uses_module_dependency_load_runtime = true;
-            self.uses_reu_present = true;
-            self.uses_reu_copy_c64_to_reu = true;
-            try self.module_dependency_load_rows.put(target.row, {});
+            if (!graph_on_demand) {
+                self.uses_module_dependency_load_runtime = true;
+                self.uses_reu_present = true;
+                self.uses_reu_copy_c64_to_reu = true;
+                try self.module_dependency_load_rows.put(target.row, {});
+            }
         }
 
         const id = self.nextLabel();
@@ -2695,7 +2699,14 @@ const Emitter = struct {
                 \\    lda zag64_module_registry_row{d}_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
-                \\    jsr zag64_module_load_dependency_row{d}
+                \\
+            , .{ target.row, id });
+            if (graph_on_demand) {
+                try self.emitModuleDependencyGraphLoad(.{ .id = target.module.id });
+            } else {
+                try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{target.row});
+            }
+            try w.print(
                 \\    lda zag64_module_registry_row{d}_loaded
                 \\    cmp #0
                 \\    beq module_call_{d}_unloaded
@@ -2713,7 +2724,7 @@ const Emitter = struct {
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ target.row, id, target.row, target.row, id, id, target.row, id, target.row, target.row, id, id });
+            , .{ target.row, id, id, target.row, id, target.row, target.row, id, id });
         } else {
             try w.print(
                 \\    lda zag64_module_registry_row{d}_loaded

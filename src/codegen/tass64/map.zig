@@ -292,6 +292,7 @@ pub fn emitModuleMetadataJson(
                     try writeJsonString(w, dep_policy.id);
                     try w.writeAll(", \"mode\": ");
                     try writeJsonString(w, moduleLoadModeName(dep_policy.policy.mode));
+                    if (dep_policy.policy.graph) try w.writeAll(", \"graph\": true");
                     try w.writeAll(" }");
                 }
                 try w.writeAll("]");

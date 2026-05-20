@@ -560,3 +560,7 @@ Idempotency is worth preserving as a first-class loader contract. Policy-driven 
 ## Module Scratch Must Relocate With Payload Code
 
 When a module payload uses compiler stack-return scratch such as `zag64_stack_ret_lo` / `zag64_stack_ret_hi`, those operands must be relocation records and the compiler scratch section must be selected into the module payload. Otherwise relocated dependency code can write to the original PRG address range instead of payload-local scratch, corrupting the host program after activation.
+
+## Graph-Aware On-Demand Is A Cold-Path Policy
+
+Graph-aware dependency on-demand should not make every dependency call pay for graph logic. The call site should first read the direct dependency row's loaded byte; only the cold unloaded branch should run `loadDependencyGraph`, and even then it activates only the direct dependency for ordinal dispatch. That preserves the fast already-loaded path and keeps transitive prerequisites as REU-cache residency, not target-side names, reflection, or transitive callability.

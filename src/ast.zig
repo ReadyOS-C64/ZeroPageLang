@@ -262,6 +262,7 @@ pub const ModulePolicyOptions = struct {
 pub const CurrentModulePolicy = struct {
     mode: ModuleLoadMode,
     filename: ?[]const u8 = null,
+    graph: bool = false,
 };
 
 pub const DependencyModulePolicy = struct {

@@ -1135,6 +1135,7 @@ const Parser = struct {
         try self.expect(.l_brace);
         var mode: ?ast.ModuleLoadMode = null;
         var filename: ?[]const u8 = null;
+        var graph: ?bool = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
@@ -1144,13 +1145,16 @@ const Parser = struct {
             } else if (std.mem.eql(u8, field, "filename")) {
                 if (filename != null) return error.UnsupportedZag64Options;
                 filename = try self.parseString();
+            } else if (std.mem.eql(u8, field, "graph")) {
+                if (graph != null) return error.UnsupportedZag64Options;
+                graph = try self.parseBoolLiteral();
             } else {
                 return error.UnsupportedZag64Options;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .mode = mode orelse return error.UnsupportedZag64Options, .filename = filename };
+        return .{ .mode = mode orelse return error.UnsupportedZag64Options, .filename = filename, .graph = graph orelse false };
     }
 
     fn parseZag64CurrentModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
@@ -5397,7 +5401,7 @@ test "parser accepts dependency module preload policy metadata" {
         \\            .deps = .{
         \\                .math_core = .{ .mode = .preload },
         \\                .pathing = .{ .mode = .manual },
-        \\                .ai = .{ .mode = .on_demand },
+        \\                .ai = .{ .mode = .on_demand, .graph = true },
         \\            },
         \\        },
         \\    },
@@ -5415,6 +5419,7 @@ test "parser accepts dependency module preload policy metadata" {
     try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.deps[1].policy.mode);
     try std.testing.expectEqualStrings("ai", policy.deps[2].id);
     try std.testing.expectEqual(ast.ModuleLoadMode.on_demand, policy.deps[2].policy.mode);
+    try std.testing.expect(policy.deps[2].policy.graph);
 }
 
 test "parser accepts current module state snapshot metadata" {
