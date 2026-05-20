@@ -572,3 +572,7 @@ Typed `Binding.loadGraph()` should stay as boring as the other typed lifecycle m
 ## Graph Acquire Is Ownership, Not Residency
 
 Keep `loadDependencyGraph` idempotent as the fast residency goal: it ensures graph rows are cached in REU and leaves already-loaded rows alone. `acquireDependencyGraph` is the explicit ownership path and must increment every already-loaded row in the requested graph, roll back only refs acquired by that call on failure, and still avoid target-side graph names, reflection, or transitive export callability.
+
+## Graph Release Clears Ownership, Not Bytes
+
+`releaseDependencyGraph` should mirror graph acquire in reverse topological order and delegate final-release behavior to the existing row release helpers. It clears callability and active-window ownership only when refcounts reach zero; it must not erase REU cache slots, staging bytes, or stale load-window bytes, because registry state remains the authority for whether a dependency can be called.

@@ -858,7 +858,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
             .reu_heap_reset => {},
             .heap_reset => {},
-            .module_unload, .module_unload_dependency, .module_release_dependency => {},
+            .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => {},
             .heap_free => |free| try emitVarSlotsForExpr(self, function_name, free.ptr.*),
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
             else => {},

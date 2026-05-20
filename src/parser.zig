@@ -4425,12 +4425,14 @@ const Parser = struct {
         const is_unload = std.mem.eql(u8, member, "unload");
         const is_unload_dependency = std.mem.eql(u8, member, "unloadDependency");
         const is_release_dependency = std.mem.eql(u8, member, "releaseDependency");
-        if (!is_unload and !is_unload_dependency and !is_release_dependency) return error.UnsupportedZag64Module;
+        const is_release_dependency_graph = std.mem.eql(u8, member, "releaseDependencyGraph");
+        if (!is_unload and !is_unload_dependency and !is_release_dependency and !is_release_dependency_graph) return error.UnsupportedZag64Module;
         try self.expect(.l_paren);
         if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
         const id = try self.parseString();
         try self.expect(.r_paren);
         try self.expect(.semicolon);
+        if (is_release_dependency_graph) return .{ .module_release_dependency_graph = .{ .id = id } };
         if (is_release_dependency) return .{ .module_release_dependency = .{ .id = id } };
         if (is_unload_dependency) return .{ .module_unload_dependency = .{ .id = id } };
         return .{ .module_unload = .{ .id = id } };
@@ -5345,6 +5347,7 @@ test "parser lowers dependency graph load and acquire expressions" {
         \\export fn main() void {
         \\    const ok = z64.module.loadDependencyGraph("math_core");
         \\    const owned = z64.module.acquireDependencyGraph("math_core");
+        \\    z64.module.releaseDependencyGraph("math_core");
         \\    _ = ok;
         \\    _ = owned;
         \\}
@@ -5365,6 +5368,10 @@ test "parser lowers dependency graph load and acquire expressions" {
             else => return error.TestExpectedModuleAcquireDependencyGraph,
         },
         else => return error.TestExpectedLocalDecl,
+    }
+    switch (main.body[2]) {
+        .module_release_dependency_graph => |release| try std.testing.expectEqualStrings("math_core", release.id),
+        else => return error.TestExpectedModuleReleaseDependencyGraph,
     }
 }
 

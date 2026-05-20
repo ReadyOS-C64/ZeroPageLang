@@ -200,7 +200,7 @@ const Planner = struct {
             .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
-            .module_unload, .module_unload_dependency, .module_release_dependency => return error.UnsupportedStackFrameRuntimeCall,
+            .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| try self.scanExpr(field.value),
         }
     }

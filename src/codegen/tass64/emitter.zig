@@ -503,7 +503,7 @@ const Emitter = struct {
             .discard, .return_expr => |expr| try self.collectReachableCallsFromExpr(expr, reachable, queue),
             .break_expr => |break_expr| try self.collectReachableCallsFromExpr(break_expr.value, reachable, queue),
             .field_assign => |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
-            .builtin, .test6502, .reu, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .struct_var => {},
+            .builtin, .test6502, .reu, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .struct_var => {},
             else => {},
         };
     }
@@ -583,7 +583,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleLoad(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -659,7 +659,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleDiskLoad(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -735,7 +735,7 @@ const Emitter = struct {
                 break :blk false;
             },
             .test6502 => |call| test6502ContainsModuleCall(call),
-            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .break_stmt, .continue_stmt => false,
+            .call, .builtin, .reu, .inline_asm, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .break_stmt, .continue_stmt => false,
         };
     }
 
@@ -802,7 +802,7 @@ const Emitter = struct {
             .break_expr => |break_expr| exprContainsModuleRegistry(break_expr.value),
             .field_assign => |field| exprContainsModuleRegistry(field.value),
             .heap_free => |free| exprContainsModuleRegistry(free.ptr.*),
-            .module_unload, .module_unload_dependency, .module_release_dependency => true,
+            .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => true,
             .struct_var => |struct_var| blk: {
                 for (struct_var.fields) |field| if (exprContainsModuleRegistry(field.value)) break :blk true;
                 break :blk false;
@@ -1143,7 +1143,7 @@ const Emitter = struct {
             .reu_heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_reset => return error.UnsupportedStackFrameRuntimeCall,
             .heap_free => return error.UnsupportedStackFrameRuntimeCall,
-            .module_unload, .module_unload_dependency, .module_release_dependency => return error.UnsupportedStackFrameRuntimeCall,
+            .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => return error.UnsupportedStackFrameRuntimeCall,
             .field_assign => |field| switch (field.path) {
                 .c64_vic_border => {
                     try self.emitSoftwareStackExpr(function_name, layout, field.value);
@@ -2066,6 +2066,7 @@ const Emitter = struct {
             .module_unload => |unload| try self.emitModuleUnload(unload),
             .module_unload_dependency => |unload| try self.emitModuleDependencyUnload(unload),
             .module_release_dependency => |release| try self.emitModuleDependencyUnload(release),
+            .module_release_dependency_graph => |release| try self.emitModuleDependencyGraphRelease(release),
             .field_assign => |field| {
                 switch (field.path) {
                     .c64_vic_border => {
@@ -2590,6 +2591,20 @@ const Emitter = struct {
             , .{id});
         }
         try w.print("module_dependency_graph_acquire_{d}_done:\n", .{id});
+    }
+
+    fn emitModuleDependencyGraphRelease(self: *Emitter, load: ast.ModuleLoad) !void {
+        const rows = try self.dependencyGraphLoadRows(load.id);
+        defer self.allocator.free(rows);
+        self.uses_module_dependency_unload_runtime = true;
+        self.uses_module_registry_runtime = true;
+        var index = rows.len;
+        while (index > 0) {
+            index -= 1;
+            const row = rows[index];
+            try self.module_dependency_unload_rows.put(row, {});
+            try self.out.writer.print("    jsr zag64_module_unload_dependency_row{d}\n", .{row});
+        }
     }
 
     fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {

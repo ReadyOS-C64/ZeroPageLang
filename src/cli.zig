@@ -348,7 +348,7 @@ fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.S
         .discard, .return_expr => |expr| try validateZag64ModuleExpr(program, expr, visited),
         .break_expr => |break_expr| try validateZag64ModuleExpr(program, break_expr.value, visited),
         .break_stmt, .continue_stmt => {},
-        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
+        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -764,7 +764,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .reu_heap_reset => {},
         .heap_reset => {},
-        .module_unload, .module_unload_dependency, .module_release_dependency => {},
+        .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => {},
         .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
@@ -895,7 +895,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,

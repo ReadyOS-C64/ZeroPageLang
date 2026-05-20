@@ -560,6 +560,7 @@ pub const Stmt = union(enum) {
     module_unload: ModuleLoad,
     module_unload_dependency: ModuleLoad,
     module_release_dependency: ModuleLoad,
+    module_release_dependency_graph: ModuleLoad,
     field_assign: FieldAssign,
 };
 
@@ -1160,7 +1161,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeExpr(allocator, free.ptr.*);
             allocator.destroy(free.ptr);
         },
-        .module_unload, .module_unload_dependency, .module_release_dependency => {},
+        .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph => {},
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},

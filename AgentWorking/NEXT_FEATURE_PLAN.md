@@ -1,26 +1,26 @@
-# Next Feature Plan: Explicit Dependency Graph Release
+# Next Feature Plan: Typed Graph Ownership Bindings
 
 ## Recommendation
 
-`z64.module.acquireDependencyGraph("dep_id")` now gives graph residency an explicit ownership path while preserving idempotent `loadDependencyGraph`. The next slice should add the matching release API so callers can drop one graph ownership ref without pretending stale REU or load-window bytes have been erased.
+The low-level graph ownership pair is now explicit: `acquireDependencyGraph` owns one ref per row and `releaseDependencyGraph` drops one ref per row. The next slice should expose that lifecycle through typed dependency bindings so source can keep the ergonomic module interface without changing the underlying ordinal/row ABI.
 
 ## Scope
 
-- Add `z64.module.releaseDependencyGraph("dep_id") void`.
-- Release rows in reverse topological order.
-- Decrement each loaded row by one; only final release clears loaded/refcount bytes.
-- Clear `zag64_module_registry_active_row` only when a final-released row owns the shared load window.
-- Keep transitive graph nodes non-callable and avoid target-side names, signature tables, graph metadata parsing, UCI, banking, or multi-window dispatch.
+- Add `Binding.acquireGraph() bool` for direct dependency bindings.
+- Add `Binding.releaseGraph() void` for direct dependency bindings.
+- Keep `Binding.loadGraph()` as idempotent residency-only sugar.
+- Reject current-module bindings, stack-function use, transitive-only ids, missing graph metadata, missing registry/manifest/staging/cache metadata, and missing dependency sidecars where typed calls need them.
+- Keep target code free of binding names, method-name lookup, signature tables, JSON parsing, and runtime graph metadata parsing.
 
 ## Tests To Add
 
-- Backend tests for reverse-topological release codegen and active-row clearing.
-- Host EMU fixtures for repeated acquire/release, idempotent release on unloaded rows, stale-window non-callability, and reload/acquire after final release.
-- Compile-fail fixtures for unknown/nonliteral ids, missing graph metadata, missing registry/manifest/staging/cache metadata, and stack-function use.
-- Visible small demo plus VICE plan for graph release/reacquire behavior.
+- Parser/backend tests proving typed methods lower exactly to the low-level graph helpers.
+- Host EMU fixture covering typed acquire/release, refcounts, null callability after final release, reacquire, and direct typed dispatch.
+- Compile-fail fixtures for current binding misuse, missing graph metadata, stack-function use, and transitive-only ids.
+- Visible demo plus VICE plan for typed graph ownership behavior.
 
 ## Boundaries
 
-- Do not make graph release erase REU cache slots, staging bytes, or load-window bytes.
-- Do not make transitive dependencies callable.
-- Do not change `loadDependencyGraph`; it remains residency-only and idempotent.
+- Do not add transitive dependency calls.
+- Do not make typed graph ownership a new target ABI.
+- Do not change `loadGraph`; it remains residency-only and idempotent.

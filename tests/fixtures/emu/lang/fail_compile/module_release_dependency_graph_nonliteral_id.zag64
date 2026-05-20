@@ -1,0 +1,7 @@
+// zag64-emu-error: unsupported runtime string variable
+const z64 = @import("z64");
+
+export fn main() void {
+    const id = "math_core";
+    z64.module.releaseDependencyGraph(id);
+}
