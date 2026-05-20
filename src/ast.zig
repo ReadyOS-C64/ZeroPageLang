@@ -558,6 +558,7 @@ pub const Stmt = union(enum) {
     heap_free: HeapFree,
     module_unload: ModuleLoad,
     module_unload_dependency: ModuleLoad,
+    module_release_dependency: ModuleLoad,
     field_assign: FieldAssign,
 };
 
@@ -846,6 +847,7 @@ pub const Expr = union(enum) {
     module_load: ModuleLoad,
     module_disk_load: ModuleDiskLoad,
     module_load_dependency: ModuleLoad,
+    module_acquire_dependency: ModuleLoad,
     module_load_dependency_graph: ModuleLoad,
     module_is_loaded: ModuleLoad,
     module_call: ModuleCall,
@@ -1156,7 +1158,7 @@ pub fn freeStmt(allocator: std.mem.Allocator, stmt: Stmt) void {
             freeExpr(allocator, free.ptr.*);
             allocator.destroy(free.ptr);
         },
-        .module_unload, .module_unload_dependency => {},
+        .module_unload, .module_unload_dependency, .module_release_dependency => {},
         .field_assign => |field| freeExpr(allocator, field.value),
         .test6502 => |call| freeTest6502Call(allocator, call),
         else => {},
@@ -1234,7 +1236,7 @@ pub fn freeExpr(allocator: std.mem.Allocator, expr: Expr) void {
             freeExpr(allocator, range.start.*);
             allocator.destroy(range.start);
         },
-        .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => {},
         .module_call => |call| {
             for (call.args) |arg| freeExpr(allocator, arg);
             if (call.args.len != 0) allocator.free(call.args);

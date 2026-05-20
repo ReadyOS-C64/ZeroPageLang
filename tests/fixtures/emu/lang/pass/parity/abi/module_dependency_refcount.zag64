@@ -41,6 +41,7 @@ fn tick(value: u8) u8 {
 export fn main() void {
     test6502.expectEqualBool(1, true, z64.module.loadDependency("math_core"));
     test6502.expectEqualBool(2, true, z64.module.loadDependency("math_core"));
+    test6502.expectEqualBool(20, true, z64.module.acquireDependency("math_core"));
     z64.module.unloadDependency("math_core");
     test6502.expectEqualBool(3, true, z64.module.isLoaded("math_core"));
     test6502.expectSomeU8(4, 5, z64.module.call("math_core", "add", .{3}));
@@ -50,15 +51,16 @@ export fn main() void {
 
     test6502.expectEqualBool(7, true, MathCore.load());
     test6502.expectEqualBool(8, true, MathCore.load());
-    MathCore.unload();
+    test6502.expectEqualBool(21, true, MathCore.acquire());
+    MathCore.release();
     test6502.expectSomeU8(9, 6, MathCore.add(4));
 
     var i: u8 = 0;
     while (i < 254) {
-        test6502.expectEqualBool(10, true, MathCore.load());
+        test6502.expectEqualBool(10, true, MathCore.acquire());
         i += 1;
     }
-    test6502.expectEqualBool(11, false, MathCore.load());
+    test6502.expectEqualBool(11, false, MathCore.acquire());
     test6502.expectSomeU8(12, 7, MathCore.add(5));
     test6502.pass();
 }

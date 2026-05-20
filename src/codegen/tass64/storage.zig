@@ -246,6 +246,15 @@ pub fn emitVarSlots(self: anytype) !void {
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
     if (self.uses_module_disk_load_runtime) try emitModuleDiskFilename(self);
     if (self.uses_module_dependency_load_runtime) try emitModuleDependencyDiskFilenames(self);
+    if (self.module_graph_load_scratch.items.len != 0) {
+        try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+        for (self.module_graph_load_scratch.items) |scratch| {
+            for (0..scratch.row_count) |index| {
+                try self.out.writer.print("zag64_module_graph_load_{d}_row{d}_new:\n    .byte 0\n", .{ scratch.id, index });
+            }
+        }
+        try sections.emitEnd(&self.out.writer, .runtime, .data);
+    }
     if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
     if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
     if (self.uses_reu_view_runtime) {
@@ -849,7 +858,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             .reu => |call| try emitVarSlotsForReuStmt(self, function_name, call),
             .reu_heap_reset => {},
             .heap_reset => {},
-            .module_unload, .module_unload_dependency => {},
+            .module_unload, .module_unload_dependency, .module_release_dependency => {},
             .heap_free => |free| try emitVarSlotsForExpr(self, function_name, free.ptr.*),
             .field_assign => |field| try emitVarSlotsForExpr(self, function_name, field.value),
             else => {},
@@ -901,7 +910,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
         .reu_view => |view| try emitVarSlotsForExpr(self, function_name, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try emitVarSlotsForExpr(self, function_name, range.start.*),
-        .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try emitVarSlotsForExpr(self, function_name, arg),
         .heap_alloc => |alloc| try emitVarSlotsForExpr(self, function_name, alloc.len.*),
         .value, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},

@@ -10,12 +10,12 @@ Manifest-driven graph loading is now explicit and rollback-tested, but ordinary 
 - Reuse `z64.module.loadDependencyGraph("dep_id")` for the lazy-load path when the called direct dependency row is unloaded.
 - Keep `.manual` unchanged and keep current-module `.manual`, `.preload`, and `.on_demand` unchanged.
 - Preserve the key boundary: only the direct dependency being called becomes active/callable; transitive prerequisites become REU-cache-resident only.
-- Ensure refcount ownership remains explicit: a successful graph-aware lazy load acquires rows once, ordinary calls to already-loaded rows do not increment.
+- Ensure refcount ownership remains explicit: graph-aware lazy loading should ensure rows are resident idempotently. It must not increment refs for already-loaded rows; callers that need ownership should use `acquireDependency` / typed `Binding.acquire`.
 
 ## Tests To Add
 
 - Backend tests that graph-aware on-demand emits the graph loader call and still dispatches through a known ordinal jump-table entry with no target-side name lookup.
-- Host EMU fixtures proving lazy graph load success, missing prerequisite rollback/null return, already-loaded prerequisite refcount acquire, and no transitive export callability.
+- Host EMU fixtures proving lazy graph load success, missing prerequisite rollback/null return, already-loaded prerequisite idempotency, explicit acquire/release interaction, and no transitive export callability.
 - Compile-fail fixtures for graph-aware policy without graph metadata, unknown dependency ids, stack-function calls, and transitive-only call attempts.
 - A visible small demo with mounted graph payloads and VICE REU/cache/window assertions.
 

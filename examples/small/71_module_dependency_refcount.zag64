@@ -35,10 +35,10 @@ fn tick(value: u8) u8 {
 export fn main() void {
     c64.console.clear();
     c64.console.print("MODULE DEP REFCOUNT\n", .{});
-    if (MathCore.load() and MathCore.load()) {
-        MathCore.unload();
+    if (MathCore.load() and MathCore.acquire()) {
+        MathCore.release();
         const still_loaded = MathCore.add(3);
-        MathCore.unload();
+        MathCore.release();
         const released = MathCore.add(3);
         if (MathCore.load()) {
             const reloaded = MathCore.add(4);

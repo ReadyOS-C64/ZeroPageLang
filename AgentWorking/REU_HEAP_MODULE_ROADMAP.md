@@ -477,7 +477,7 @@ Implementation slices:
 22. Done: add compile-time-known dependency late dispatch through jump-table ordinals, with dependency sidecar validation, row activation from REU cache into the shared load window, active-row ownership, and no runtime reflection.
 23. Done: add dependency unload/refcount ownership for the current target-side registry table, with `z64.module.unloadDependency("dep_id")`, dependency row loaded/refcount clearing, active-row clearing only for the owning dependency row, stale bytes remaining non-callable, and reload-after-unload proof.
 24. Done: add typed dependency method bindings, e.g. `const MathCore = z64.module.import(.math_core, .{ .add = fn (u8) u8 });`, lowering dotted calls to existing dependency ordinal dispatch with no runtime reflection.
-25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.isLoaded()`, `Binding.unload()`) over the existing dependency row helpers.
+25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.acquire()`, `Binding.isLoaded()`, `Binding.release()`, `Binding.unload()`) over the existing dependency row helpers.
 26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
 27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
 28. Done: add executable current-module state save/restore using the snapshot plan, saving active row `0` before unload or dependency activation and restoring after current-module load/loadFromDisk/reactivation.
@@ -485,7 +485,7 @@ Implementation slices:
 30. Done: add executable dependency state save/restore hooks, saving an active dependency before another row overwrites or invalidates the shared window and restoring the target dependency after activation.
 31. Done: add dependency preload policy so selected direct dependencies are KERNAL-loaded into their REU cache slots before `main` without becoming active until called.
 32. Done: add dependency on-demand policy for explicit dependency calls, reusing the manifest-driven row loader only when a direct dependency row is unloaded.
-33. Done: add true dependency refcount ownership for direct dependency rows, where repeated explicit loads acquire up to `255`, ordinary calls do not acquire, and unload releases until the final release clears callability.
+33. Done: add dependency refcount ownership for direct dependency rows, then refine it so load/policy/graph paths are idempotent ensure operations while `acquireDependency` / typed `Binding.acquire` are the explicit refcount increment path up to `255`; release/unload decrements until final release clears callability.
 34. Done: add dependency graph metadata planning with enum-literal graph nodes, cycle validation, manifest coverage for transitive rows, deterministic sidecar row/edge order, and no runtime graph loading yet.
 35. Done: add manifest-driven dependency graph loading, using graph metadata to load prerequisites plus a requested direct dependency into REU cache slots with rollback, while keeping transitive exports non-callable.
 

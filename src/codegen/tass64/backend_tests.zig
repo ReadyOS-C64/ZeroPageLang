@@ -2491,9 +2491,6 @@ test "dependency disk loader emits manifest filename row cache and registry writ
         ".byte $41",
         "zag64_module_load_dependency_row2:",
         "lda zag64_module_registry_row2_loaded",
-        "lda zag64_module_registry_row2_refcount",
-        "cmp #$ff",
-        "inc zag64_module_registry_row2_refcount",
         "jsr $ffbd",
         "jsr $ffba",
         "jsr $ffd5",
@@ -2512,6 +2509,49 @@ test "dependency disk loader emits manifest filename row cache and registry writ
     }
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_from_disk_current:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_payload_jump_table:") == null);
+}
+
+test "dependency acquire emits explicit refcount helper" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001800 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore" },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_deps",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.acquireDependency("math_core");
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_acquire_dependency_row1",
+        "zag64_module_acquire_dependency_row1:",
+        "lda zag64_module_registry_row1_refcount",
+        "cmp #$ff",
+        "inc zag64_module_registry_row1_refcount",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_dependency_row1:") != null);
 }
 
 test "module dependency call uses compile-time sidecar ordinal and activation" {
@@ -3233,11 +3273,15 @@ test "dependency graph load emits topological row loads and rollback" {
     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(asm_text);
     try expectContainsInOrder(asm_text, &.{
+        "lda zag64_module_registry_row3_loaded",
         "jsr zag64_module_load_dependency_row3",
         "beq module_dependency_graph_load_0_fail_0",
+        "sta zag64_module_graph_load_0_row0_new",
+        "lda zag64_module_registry_row1_loaded",
         "jsr zag64_module_load_dependency_row1",
         "beq module_dependency_graph_load_0_fail_1",
         "module_dependency_graph_load_0_fail_1:",
+        "lda zag64_module_graph_load_0_row0_new",
         "jsr zag64_module_unload_dependency_row3",
         "zag64_module_load_dependency_row3:",
         "zag64_module_dependency_row3_filename:",

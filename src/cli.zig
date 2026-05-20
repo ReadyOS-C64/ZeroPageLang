@@ -348,7 +348,7 @@ fn validateZag64ModuleStmt(program: ast.Program, stmt: ast.Stmt, visited: *std.S
         .discard, .return_expr => |expr| try validateZag64ModuleExpr(program, expr, visited),
         .break_expr => |break_expr| try validateZag64ModuleExpr(program, break_expr.value, visited),
         .break_stmt, .continue_stmt => {},
-        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
+        .inline_asm, .builtin, .test6502, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .field_assign, .string_var, .string_assign, .struct_var => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -373,7 +373,7 @@ fn validateZag64ModuleExpr(program: ast.Program, expr: ast.Expr, visited: *std.S
         },
         .block_expr => |block_expr| for (block_expr.body) |stmt| try validateZag64ModuleStmt(program, stmt, visited),
         .call => |call| try validateZag64ModuleCall(program, call, visited),
-        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
+        .array_literal, .array_index, .array_field_index, .struct_literal, .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedZag64ModuleExport,
     }
 }
 
@@ -760,7 +760,7 @@ fn validateStaticToStackBridgeStmt(program: ast.Program, stmt: ast.Stmt) anyerro
         .reu => |call| try validateStaticToStackBridgeReu(program, call),
         .reu_heap_reset => {},
         .heap_reset => {},
-        .module_unload, .module_unload_dependency => {},
+        .module_unload, .module_unload_dependency, .module_release_dependency => {},
         .heap_free => |free| try validateStaticToStackBridgeExpr(program, free.ptr.*),
         .field_assign => |field| try validateStaticToStackBridgeExpr(program, field.value),
         .string_assign => |assign| try validateStaticToStackBridgeStringExpr(program, assign.expr),
@@ -793,7 +793,7 @@ fn validateStaticToStackBridgeExpr(program: ast.Program, expr: ast.Expr) anyerro
         .reu_view => |view| try validateStaticToStackBridgeExpr(program, view.far.*),
         .far_view_materialize => {},
         .far_view_materialize_range => |range| try validateStaticToStackBridgeExpr(program, range.start.*),
-        .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded => {},
+        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded => {},
         .module_call => |call| for (call.args) |arg| try validateStaticToStackBridgeExpr(program, arg),
         .heap_alloc => |alloc| try validateStaticToStackBridgeExpr(program, alloc.len.*),
         .array_literal => |array| for (array.values) |value| try validateStaticToStackBridgeExpr(program, value),
@@ -891,7 +891,7 @@ fn validateLeafStackStmt(program: ast.Program, stmt: ast.Stmt) anyerror!void {
         .field_assign => |field| try validateLeafStackExpr(program, field.value),
         .test6502 => |call| try validateLeafStackTest6502(program, call),
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency => return error.UnsupportedStackFrameRuntimeCall,
+        .builtin, .reu, .reu_heap_reset, .heap_reset, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency => return error.UnsupportedStackFrameRuntimeCall,
         .string_var, .string_assign => return error.UnsupportedStackFrameString,
         .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
         .deref_assign, .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
@@ -921,7 +921,7 @@ fn validateLeafStackExpr(program: ast.Program, expr: ast.Expr) anyerror!void {
             for (block_expr.body) |stmt| try validateLeafStackStmt(program, stmt);
         },
         .call => |call| try validateStackToStaticBridgeCall(program, call),
-        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
+        .c64_read_petscii, .c64_wait_petscii, .reu_present, .reu_compare, .reu_heap_alloc, .reu_view, .far_view_materialize, .far_view_materialize_range, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_is_loaded, .module_call, .heap_alloc => return error.UnsupportedStackFrameRuntimeCall,
         .array_literal, .array_index, .array_field_index, .struct_literal => return error.UnsupportedStackFrameAggregate,
         .address_of => {},
     }

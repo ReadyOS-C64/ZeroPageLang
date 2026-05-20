@@ -1,9 +1,9 @@
 // zag64-emu-module: filename=mathcore source=tests/fixtures/emu/modules/math_core_dispatch.zag64
 // zag64-emu-module: filename=fixedmath source=tests/fixtures/emu/modules/fixed_math_runtime.zag64
-// zag64-emu-label-memory: zag64_module_registry_row1_loaded=$01
-// zag64-emu-label-memory: zag64_module_registry_row1_refcount=$02
+// zag64-emu-label-memory: zag64_module_registry_row1_loaded=$00
+// zag64-emu-label-memory: zag64_module_registry_row1_refcount=$00
 // zag64-emu-label-memory: zag64_module_registry_row3_loaded=$01
-// zag64-emu-label-memory: zag64_module_registry_row3_refcount=$02
+// zag64-emu-label-memory: zag64_module_registry_row3_refcount=$01
 const test6502 = @import("test6502");
 const z64 = @import("z64");
 
@@ -48,5 +48,8 @@ export fn main() void {
     test6502.expectEqualBool(2, true, z64.module.loadDependencyGraph("math_core"));
     test6502.expectEqualBool(3, true, z64.module.isLoaded("fixed_math"));
     test6502.expectEqualBool(4, true, z64.module.isLoaded("math_core"));
+    z64.module.unloadDependency("math_core");
+    test6502.expectEqualBool(5, false, z64.module.isLoaded("math_core"));
+    test6502.expectEqualBool(6, true, z64.module.isLoaded("fixed_math"));
     test6502.pass();
 }

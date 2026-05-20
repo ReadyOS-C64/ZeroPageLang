@@ -3294,10 +3294,11 @@ const Parser = struct {
         const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
         try self.expect(.period);
         const method_name = try self.expectIdent();
-        if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "isLoaded")) {
+        if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "acquire") or std.mem.eql(u8, method_name, "isLoaded")) {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             if (std.mem.eql(u8, method_name, "load")) return .{ .module_load_dependency = .{ .id = binding.module_id, .from_binding = true } };
+            if (std.mem.eql(u8, method_name, "acquire")) return .{ .module_acquire_dependency = .{ .id = binding.module_id, .from_binding = true } };
             return .{ .module_is_loaded = .{ .id = binding.module_id } };
         }
         if (std.mem.eql(u8, method_name, "loadFromDisk")) {
@@ -3336,6 +3337,12 @@ const Parser = struct {
             try self.expect(.semicolon);
             return .{ .discard = .{ .module_load_dependency = .{ .id = binding.module_id, .from_binding = true } } };
         }
+        if (std.mem.eql(u8, method_name, "acquire")) {
+            try self.expect(.l_paren);
+            try self.expect(.r_paren);
+            try self.expect(.semicolon);
+            return .{ .discard = .{ .module_acquire_dependency = .{ .id = binding.module_id, .from_binding = true } } };
+        }
         if (std.mem.eql(u8, method_name, "loadFromDisk")) {
             try self.expect(.l_paren);
             const filename = try self.parseString();
@@ -3349,10 +3356,11 @@ const Parser = struct {
             try self.expect(.semicolon);
             return .{ .discard = .{ .module_is_loaded = .{ .id = binding.module_id } } };
         }
-        if (std.mem.eql(u8, method_name, "unload")) {
+        if (std.mem.eql(u8, method_name, "unload") or std.mem.eql(u8, method_name, "release")) {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             try self.expect(.semicolon);
+            if (std.mem.eql(u8, method_name, "release")) return .{ .module_release_dependency = .{ .id = binding.module_id, .from_binding = true } };
             return .{ .module_unload_dependency = .{ .id = binding.module_id, .from_binding = true } };
         }
         return error.UnsupportedZag64Module;
@@ -4222,7 +4230,7 @@ const Parser = struct {
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
-            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "loadDependency") or self.peekAheadText(4, "loadDependencyGraph") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
+            (self.peekAheadText(4, "load") or self.peekAheadText(4, "loadFromDisk") or self.peekAheadText(4, "loadDependency") or self.peekAheadText(4, "acquireDependency") or self.peekAheadText(4, "loadDependencyGraph") or self.peekAheadText(4, "isLoaded") or self.peekAheadText(4, "call")) and
             self.peekAhead(5, .l_paren);
     }
 
@@ -4332,12 +4340,14 @@ const Parser = struct {
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        const kind: enum { load, load_from_disk, load_dependency, load_dependency_graph, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
+        const kind: enum { load, load_from_disk, load_dependency, acquire_dependency, load_dependency_graph, is_loaded, call } = if (std.mem.eql(u8, member, "load"))
             .load
         else if (std.mem.eql(u8, member, "loadFromDisk"))
             .load_from_disk
         else if (std.mem.eql(u8, member, "loadDependency"))
             .load_dependency
+        else if (std.mem.eql(u8, member, "acquireDependency"))
+            .acquire_dependency
         else if (std.mem.eql(u8, member, "loadDependencyGraph"))
             .load_dependency_graph
         else if (std.mem.eql(u8, member, "isLoaded"))
@@ -4370,6 +4380,7 @@ const Parser = struct {
             .load => .{ .module_load = .{ .id = id } },
             .load_from_disk => unreachable,
             .load_dependency => .{ .module_load_dependency = .{ .id = id } },
+            .acquire_dependency => .{ .module_acquire_dependency = .{ .id = id } },
             .load_dependency_graph => .{ .module_load_dependency_graph = .{ .id = id } },
             .is_loaded => .{ .module_is_loaded = .{ .id = id } },
             .call => unreachable,
@@ -4399,12 +4410,14 @@ const Parser = struct {
     fn parseZ64ModuleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
         const is_unload = std.mem.eql(u8, member, "unload");
         const is_unload_dependency = std.mem.eql(u8, member, "unloadDependency");
-        if (!is_unload and !is_unload_dependency) return error.UnsupportedZag64Module;
+        const is_release_dependency = std.mem.eql(u8, member, "releaseDependency");
+        if (!is_unload and !is_unload_dependency and !is_release_dependency) return error.UnsupportedZag64Module;
         try self.expect(.l_paren);
         if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
         const id = try self.parseString();
         try self.expect(.r_paren);
         try self.expect(.semicolon);
+        if (is_release_dependency) return .{ .module_release_dependency = .{ .id = id } };
         if (is_unload_dependency) return .{ .module_unload_dependency = .{ .id = id } };
         return .{ .module_unload = .{ .id = id } };
     }
@@ -5259,16 +5272,19 @@ test "parser lowers typed dependency lifecycle binding methods" {
         \\});
         \\export fn main() void {
         \\    const loaded = MathCore.load();
+        \\    const acquired = MathCore.acquire();
         \\    const present = MathCore.isLoaded();
+        \\    MathCore.release();
         \\    MathCore.unload();
         \\    _ = loaded;
+        \\    _ = acquired;
         \\    _ = present;
         \\}
     );
     defer parsed.deinit(std.testing.allocator);
 
     const main = parsed.program.findFunction("main").?;
-    try std.testing.expectEqual(@as(usize, 5), main.body.len);
+    try std.testing.expectEqual(@as(usize, 8), main.body.len);
     switch (main.body[0]) {
         .var_decl => |decl| switch (decl.init) {
             .module_load_dependency => |load| try std.testing.expectEqualStrings("math_core", load.id),
@@ -5278,12 +5294,23 @@ test "parser lowers typed dependency lifecycle binding methods" {
     }
     switch (main.body[1]) {
         .var_decl => |decl| switch (decl.init) {
+            .module_acquire_dependency => |load| try std.testing.expectEqualStrings("math_core", load.id),
+            else => return error.TestExpectedModuleAcquireDependency,
+        },
+        else => return error.TestExpectedLocalDecl,
+    }
+    switch (main.body[2]) {
+        .var_decl => |decl| switch (decl.init) {
             .module_is_loaded => |load| try std.testing.expectEqualStrings("math_core", load.id),
             else => return error.TestExpectedModuleIsLoaded,
         },
         else => return error.TestExpectedLocalDecl,
     }
-    switch (main.body[2]) {
+    switch (main.body[3]) {
+        .module_release_dependency => |release| try std.testing.expectEqualStrings("math_core", release.id),
+        else => return error.TestExpectedModuleReleaseDependency,
+    }
+    switch (main.body[4]) {
         .module_unload_dependency => |unload| try std.testing.expectEqualStrings("math_core", unload.id),
         else => return error.TestExpectedModuleUnloadDependency,
     }
