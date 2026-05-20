@@ -576,3 +576,5 @@ Keep `loadDependencyGraph` idempotent as the fast residency goal: it ensures gra
 ## Graph Release Clears Ownership, Not Bytes
 
 `releaseDependencyGraph` should mirror graph acquire in reverse topological order and delegate final-release behavior to the existing row release helpers. It clears callability and active-window ownership only when refcounts reach zero; it must not erase REU cache slots, staging bytes, or stale load-window bytes, because registry state remains the authority for whether a dependency can be called.
+
+Typed graph ownership bindings must stay boring sugar. `Binding.acquireGraph()` and `Binding.releaseGraph()` lower directly to the low-level graph ownership helpers, so the runtime still sees only row indexes, refcount bytes, REU cache slots, and jump-table ordinals. No target-side binding names, graph names, signatures, or reflection tables are introduced for the ergonomic form.

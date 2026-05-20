@@ -1,0 +1,75 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+const MathCore = z64.module.import(.math_core, .{
+    .add = fn (u8) u8,
+});
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 4 },
+        .disk_manifest = .{
+            .current = "enemyown",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+                .fixed_math = "fixedmath",
+            },
+        },
+        .dependency_graph = .{
+            .math_core = .{ .deps = .{ .fixed_math } },
+            .pathing = .{ .deps = .{} },
+            .fixed_math = .{ .deps = .{} },
+        },
+    },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_typed_graph_ownership",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    var ok = false;
+    if (MathCore.acquireGraph()) {
+        if (MathCore.acquireGraph()) {
+            MathCore.releaseGraph();
+            if (MathCore.add(3)) |first| {
+                MathCore.releaseGraph();
+                if (MathCore.add(3) == null and MathCore.acquireGraph()) {
+                    if (MathCore.add(4)) |second| {
+                        if (first == 5 and second == 6) {
+                            ok = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    c64.console.print("MODULE TYPED GRAPH OWNERSHIP\n", .{});
+    if (ok) {
+        c64.console.print("TYPED GRAPH OWNERSHIP OK\n", .{});
+        c64.vic.border = 5;
+    } else {
+        c64.console.print("TYPED GRAPH OWNERSHIP BAD\n", .{});
+        c64.vic.border = 2;
+    }
+}

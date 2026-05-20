@@ -80,6 +80,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "76_module_typed_dependency_graph_lifecycle") != null) return emitModuleTypedDependencyGraphLifecyclePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "77_module_dependency_graph_acquire") != null) return emitModuleDependencyGraphAcquirePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "78_module_dependency_graph_release") != null) return emitModuleDependencyGraphReleasePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "79_module_typed_dependency_graph_ownership") != null) return emitModuleTypedDependencyGraphOwnershipPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -1445,6 +1446,75 @@ fn emitModuleDependencyGraphReleasePlan(allocator: std.mem.Allocator, prg_path: 
         \\    type: assert.screen
         \\    params:
         \\      contains: "GRAPH RELEASE OK"
+        \\  - id: assert_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_patched_reloc
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49297
+        \\      end: 49297
+        \\      equals_hex: "0c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\  - id: dump_reu
+        \\    type: dump.reu
+        \\    params:
+        \\      max_bytes: 384
+        \\      deep_reu: false
+        \\
+    , .{ prg_path, prg_path });
+}
+
+fn emitModuleTypedDependencyGraphOwnershipPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_typed_dependency_graph_ownership_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE TYPED GRAPH OWNERSHIP"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_typed_graph_ownership
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "TYPED GRAPH OWNERSHIP OK"
         \\  - id: assert_jump_table
         \\    type: assert.memory
         \\    params:
@@ -4163,6 +4233,19 @@ test "VICE dependency graph release demo attaches disk and asserts active window
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/78_module_dependency_graph_release.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH RELEASE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH RELEASE OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE typed dependency graph ownership demo attaches disk and asserts active window" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/79_module_typed_dependency_graph_ownership.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_dependency_graph_ownership_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/79_module_typed_dependency_graph_ownership.prg.disk.d64\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED GRAPH OWNERSHIP") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TYPED GRAPH OWNERSHIP OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);

@@ -493,6 +493,7 @@ Implementation slices:
 38. Done: add typed dependency graph lifecycle binding, where `Binding.loadGraph()` lowers to the same explicit `loadDependencyGraph` helper without target-side names, reflection, transitive export calls, or new runtime state.
 39. Done: add explicit dependency graph acquire ownership, where `z64.module.acquireDependencyGraph("dep_id")` loads or increments every row in the requested graph, rolls back refs acquired by the call on failure, and keeps transitive rows non-callable until an explicit direct dependency activation.
 40. Done: add explicit dependency graph release ownership, where `z64.module.releaseDependencyGraph("dep_id")` releases graph rows in reverse topological order, clears active-row ownership only on final row release, and leaves stale REU/load-window bytes non-authoritative.
+41. Done: add typed dependency graph ownership bindings, where `Binding.acquireGraph()` and `Binding.releaseGraph()` lower to the same explicit graph ownership helpers while preserving compile-time-known ordinal dispatch and zero target-side reflection.
 
 First `.z64mod` implementation should avoid:
 

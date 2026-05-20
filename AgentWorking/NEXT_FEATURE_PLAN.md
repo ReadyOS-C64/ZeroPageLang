@@ -1,26 +1,25 @@
-# Next Feature Plan: Typed Graph Ownership Bindings
+# Next Feature Plan: Dependency Graph Callability Expansion
 
 ## Recommendation
 
-The low-level graph ownership pair is now explicit: `acquireDependencyGraph` owns one ref per row and `releaseDependencyGraph` drops one ref per row. The next slice should expose that lifecycle through typed dependency bindings so source can keep the ergonomic module interface without changing the underlying ordinal/row ABI.
+Typed graph ownership is now just ergonomic sugar over the low-level graph acquire/release helpers. The next module slice should decide whether transitive graph nodes ever become callable, and if so do it without runtime reflection: callers still need compile-time sidecars, known ordinals, known scalar signatures, and explicit dependency ids.
 
 ## Scope
 
-- Add `Binding.acquireGraph() bool` for direct dependency bindings.
-- Add `Binding.releaseGraph() void` for direct dependency bindings.
-- Keep `Binding.loadGraph()` as idempotent residency-only sugar.
-- Reject current-module bindings, stack-function use, transitive-only ids, missing graph metadata, missing registry/manifest/staging/cache metadata, and missing dependency sidecars where typed calls need them.
-- Keep target code free of binding names, method-name lookup, signature tables, JSON parsing, and runtime graph metadata parsing.
+- Explore direct source syntax for calling a transitive dependency only when its sidecar is supplied at compile time.
+- Keep graph rows REU-cache-resident until a known call explicitly activates one row into the shared load window.
+- Preserve the current fast path: already-loaded direct calls should still avoid graph scans or target-side names.
+- Consider whether graph-aware on-demand policies should load prerequisites and then allow only explicitly declared callable rows.
 
 ## Tests To Add
 
-- Parser/backend tests proving typed methods lower exactly to the low-level graph helpers.
-- Host EMU fixture covering typed acquire/release, refcounts, null callability after final release, reacquire, and direct typed dispatch.
-- Compile-fail fixtures for current binding misuse, missing graph metadata, stack-function use, and transitive-only ids.
-- Visible demo plus VICE plan for typed graph ownership behavior.
+- Backend tests proving any new callability still lowers to known row + ordinal dispatch.
+- Host EMU fixtures for direct dependency calls after graph acquire/release and for rejected transitive calls without sidecars.
+- Compile-fail fixtures for unknown graph ids, missing sidecars, unsupported signatures, and attempts at runtime method lookup.
+- E2E and VICE coverage only after the ABI shape is nailed down.
 
 ## Boundaries
 
-- Do not add transitive dependency calls.
-- Do not make typed graph ownership a new target ABI.
-- Do not change `loadGraph`; it remains residency-only and idempotent.
+- No runtime method-name lookup, JSON parsing, signature tables, or reflection.
+- No UCI, banking, multi-window execution, or persistent mutable state snapshots beyond the existing declared ranges.
+- Do not make graph ownership imply callability; loaded/refcounted rows and active jump-table dispatch remain separate concepts.
