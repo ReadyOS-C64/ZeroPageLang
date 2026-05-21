@@ -231,6 +231,7 @@ const Emitter = struct {
     }
 
     fn emit(self: *Emitter) !void {
+        try self.validateDependencySidecars();
         try self.validateModuleBindings();
         const w = &self.out.writer;
         const program_uses_stack = self.programUsesSoftwareStack();
@@ -3011,6 +3012,28 @@ const Emitter = struct {
                     if (!typesEqual(param_ty, export_decl.params[index].ty)) return error.InvalidZag64DependencySidecar;
                 }
             }
+        }
+    }
+
+    fn validateDependencySidecars(self: *Emitter) !void {
+        if (self.options.dependency_modules.len == 0) return;
+        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        for (self.options.dependency_modules) |dependency| {
+            if (findModuleDependencyOrdinal(module, dependency.id) == null) {
+                const graph = loader.dependency_graph orelse continue;
+                _ = findModuleGraphNode(graph, dependency.id) orelse return error.UnknownZag64Module;
+            }
+            try self.validateDependencySidecarShape(loader, dependency);
+        }
+    }
+
+    fn validateDependencySidecarShape(self: *Emitter, loader: ast.ModuleLoaderOptions, dependency: module_sidecars.DependencyModule) !void {
+        if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
+        if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+        for (dependency.exports) |export_decl| {
+            try self.validateModuleDynamicCallType(export_decl.return_type);
+            for (export_decl.params) |param| try self.validateModuleDynamicCallType(param.ty);
         }
     }
 

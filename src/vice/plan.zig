@@ -81,6 +81,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "77_module_dependency_graph_acquire") != null) return emitModuleDependencyGraphAcquirePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "78_module_dependency_graph_release") != null) return emitModuleDependencyGraphReleasePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "79_module_typed_dependency_graph_ownership") != null) return emitModuleTypedDependencyGraphOwnershipPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "80_module_graph_node_sidecars") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_graph_node_sidecars_smoke", "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -4250,4 +4251,12 @@ test "VICE typed dependency graph ownership demo attaches disk and asserts activ
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49297") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE graph node sidecar demo asserts visible success" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/80_module_graph_node_sidecars.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_graph_node_sidecars_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH SIDECARS") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH SIDECARS OK") != null);
 }

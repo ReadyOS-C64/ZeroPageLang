@@ -1980,6 +1980,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/66_module_state_runtime.zag64", .expected = &.{ "zag64_module_state_current_snapshot_reu = $030800", "zag64_module_state_current_saved", "zag64_module_state_save_current", "zag64_module_state_restore_current", "jsr zag64_module_state_save_current", "jsr zag64_module_state_restore_current", "sta $d020" } },
         .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/72_module_dependency_graph_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/80_module_graph_node_sidecars.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

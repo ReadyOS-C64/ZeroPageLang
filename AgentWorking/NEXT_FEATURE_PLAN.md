@@ -1,20 +1,20 @@
-# Next Feature Plan: Dependency Graph Callability Expansion
+# Next Feature Plan: Low-Level Graph Node Calls
 
 ## Recommendation
 
-Typed graph ownership is now just ergonomic sugar over the low-level graph acquire/release helpers. The next module slice should decide whether transitive graph nodes ever become callable, and if so do it without runtime reflection: callers still need compile-time sidecars, known ordinals, known scalar signatures, and explicit dependency ids.
+Graph-node dependency sidecars are now accepted and validated for transitive rows. The next module slice should make `z64.module.call("graph_node", "export", .{...})` dispatch through those compile-time sidecars when the row is already REU-cache-resident.
 
 ## Scope
 
-- Explore direct source syntax for calling a transitive dependency only when its sidecar is supplied at compile time.
-- Keep graph rows REU-cache-resident until a known call explicitly activates one row into the shared load window.
+- Allow direct source syntax for calling a transitive dependency only when its sidecar is supplied at compile time.
+- Keep graph rows REU-cache-resident until the known call explicitly activates one row into the shared load window.
 - Preserve the current fast path: already-loaded direct calls should still avoid graph scans or target-side names.
-- Consider whether graph-aware on-demand policies should load prerequisites and then allow only explicitly declared callable rows.
+- Do not add transitive autoload policy in this slice; callers should load/acquire the graph first.
 
 ## Tests To Add
 
-- Backend tests proving any new callability still lowers to known row + ordinal dispatch.
-- Host EMU fixtures for direct dependency calls after graph acquire/release and for rejected transitive calls without sidecars.
+- Backend tests proving graph-node calls lower to known row + ordinal dispatch.
+- Host EMU fixtures for graph-node calls after graph acquire/release and for rejected transitive calls without sidecars.
 - Compile-fail fixtures for unknown graph ids, missing sidecars, unsupported signatures, and attempts at runtime method lookup.
 - E2E and VICE coverage only after the ABI shape is nailed down.
 
