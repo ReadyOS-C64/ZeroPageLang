@@ -2779,7 +2779,6 @@ const Emitter = struct {
         const window = try self.moduleWindowForRow(target.row);
         const active_label = try self.moduleActiveRowLabelForRow(target.row);
         defer self.allocator.free(active_label);
-        const dispatch_addr: u16 = @intCast(window.addr + @as(u16, @intCast(target.export_decl.ordinal * 3)));
         const id = self.nextLabel();
         const w = &self.out.writer;
         if (on_demand) {
@@ -2854,7 +2853,7 @@ const Emitter = struct {
         if (window.addr == self.program.zag64_options.modules.?.load_window.addr) {
             try self.emitModuleOrdinalDispatch(window, target.export_decl.ordinal);
         } else {
-            try w.print("    jsr ${x:0>4}\n", .{dispatch_addr});
+            try self.emitModuleAssignedWindowDispatch(window, target.export_decl.ordinal);
         }
         self.uses_stack_bridge_return = true;
         if (isWideValueType(target.export_decl.return_type)) {
@@ -3113,6 +3112,19 @@ const Emitter = struct {
             try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{ordinal * 3});
             return;
         }
+        try self.emitModuleDirectWindowDispatch(window, ordinal);
+    }
+
+    fn emitModuleAssignedWindowDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
+        if (!self.moduleWindowIsBasicBanked(window)) {
+            try self.out.writer.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
+            return;
+        }
+        try self.emitModuleDirectWindowDispatch(window, ordinal);
+    }
+
+    fn emitModuleDirectWindowDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
+        const w = &self.out.writer;
         try self.emitModuleBasicBankBegin();
         try w.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
         try w.writeAll(
@@ -8676,6 +8688,7 @@ const Emitter = struct {
         const window = try self.moduleWindowForRow(row);
         const active_label = try self.moduleActiveRowLabelForRow(row);
         defer self.allocator.free(active_label);
+        const banked_window = self.moduleWindowIsBasicBanked(window);
         const w = &self.out.writer;
         try w.print(
             \\zag64_module_activate_dependency_row{d}:
@@ -8686,6 +8699,7 @@ const Emitter = struct {
             \\zag64_module_activate_dependency_row{d}_loaded:
             \\
         , .{ row, row, row, row });
+        if (banked_window) try self.emitModuleBasicBankBegin();
         if (self.currentModuleState() != null and window.addr == loader.load_window.addr) {
             try w.print(
                 \\    lda zag64_module_registry_active_row
@@ -8745,6 +8759,7 @@ const Emitter = struct {
             }
         }
         if (self.dependencyModuleState(row) != null) try w.print("    jsr zag64_module_state_restore_dependency_row{d}\n", .{row});
+        if (banked_window) try self.emitModuleBasicBankEnd();
         try w.print(
             \\    lda #{d}
             \\    sta {s}
@@ -8970,6 +8985,7 @@ const Emitter = struct {
         const w = &self.out.writer;
         if (row == 0) return error.UnknownZag64Module;
         _ = try self.moduleRegistryIdForRow(row);
+        const window = try self.moduleWindowForRow(row);
         const active_label = try self.moduleActiveRowLabelForRow(row);
         defer self.allocator.free(active_label);
         try w.print("zag64_module_unload_dependency_row{d}:\n", .{row});
@@ -8990,10 +9006,15 @@ const Emitter = struct {
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    bne zag64_module_unload_dependency_row{d}_skip_state_save
-                \\    jsr zag64_module_state_save_dependency_row{d}
+                \\
+            , .{ active_label, row, row });
+            if (self.moduleWindowIsBasicBanked(window)) try self.emitModuleBasicBankBegin();
+            try w.print("    jsr zag64_module_state_save_dependency_row{d}\n", .{row});
+            if (self.moduleWindowIsBasicBanked(window)) try self.emitModuleBasicBankEnd();
+            try w.print(
                 \\zag64_module_unload_dependency_row{d}_skip_state_save:
                 \\
-            , .{ active_label, row, row, row, row });
+            , .{row});
         }
         try w.print(
             \\    lda #0

@@ -502,6 +502,7 @@ Implementation slices:
 47. Done: add typed multi-window module bindings, where dependency and graph-node dotted calls reuse the same assigned-window activation, persistent-state save/restore, and per-window active-row behavior as low-level calls.
 48. Done: add BASIC-under-RAM module window metadata, where `.bank = .ram_under_basic` is parsed, validated for `$a000-$bfff`, recorded in JSON/binary sidecars, and covered by demo `86`.
 49. Done: add current-module BASIC-bank runtime, where row `0` load, disk-load, reactivation, unload state-save, and ordinal dispatch locally save/restore `$0001` while executing from RAM under BASIC.
+50. Done: add dependency BASIC-bank module windows, where dependency and graph-node activation, persistent-state save/restore, typed bindings, and ordinal dispatch use the assigned window's bank mode without target-side names or reflection.
 
 First `.z64mod` implementation should avoid:
 

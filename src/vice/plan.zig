@@ -89,6 +89,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "85_module_typed_multi_window_binding") != null) return emitModuleTypedMultiWindowBindingPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "86_module_basic_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_basic_bank_metadata_smoke", "MODULE BASIC BANK", "BANK METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "87_module_current_basic_bank") != null) return emitModuleCurrentBasicBankPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "88_module_typed_basic_bank_window") != null) return emitModuleTypedBasicBankWindowPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -1667,6 +1668,64 @@ fn emitModuleTypedMultiWindowBindingPlan(allocator: std.mem.Allocator, prg_path:
         \\      start: 25600
         \\      end: 25600
         \\      equals_hex: "2a"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{ prg_path, prg_path });
+}
+
+fn emitModuleTypedBasicBankWindowPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_typed_basic_bank_window_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE TYPED BASIC BANK"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_dispatch
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "BASIC BANK OK"
+        \\  - id: assert_processor_port_restored
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 1
+        \\      end: 1
+        \\      equals_hex: "37"
         \\  - id: assert_border
         \\    type: assert.memory
         \\    params:

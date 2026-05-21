@@ -1,12 +1,16 @@
-# Next Feature Plan: Dependency BASIC Banking Runtime
+# Next Feature Plan: KERNAL Banking Or Window Placement
 
 ## Recommendation
 
-Row `0` can now load, relocate, save state, and dispatch from a `.main` window marked `.bank = .ram_under_basic`. The next slice should extend that same local `$0001` discipline to dependency, graph-node, and typed binding activation for assigned `$a000-$bfff` windows.
+Current, dependency, graph-node, and typed binding paths can now use explicit `.ram_under_basic` windows in `$a000-$bfff`. The next slice should avoid more binding syntax and choose between the next banking/memory-placement layers.
 
 ## Preferred Next Slice
 
-Make dependency and graph-node assigned windows executable when the selected window uses `.bank = .ram_under_basic`. The runtime should bank only around the affected window operation: save active persistent state for the row currently active in that window, copy/patch/restore the target row, dispatch through `assigned_window.addr + ordinal * 3`, then restore `$0001`. Per-window active-row bytes should remain independent, so a banked dependency window does not evict row `0` in `.main`.
+Prefer a design slice before executable code for one of these:
+
+- KERNAL-under-RAM / high-ROM windows, including interrupt and KERNAL-call safety rules.
+- Compiler window-placement heuristics, where source asks for capacity/classes and Zag64 assigns rows to explicit visible or BASIC-bank windows.
+- A compact size/performance audit of the current module loader helpers, now that banking wrappers and multi-window activation have landed.
 
 ## Tests To Preserve
 
@@ -16,6 +20,7 @@ Make dependency and graph-node assigned windows executable when the selected win
 - Typed bindings emit no target-side binding names, method names, signature tables, or window names.
 - Persistent state saves/restores only for the row active in the window being overwritten.
 - Host EMU and VICE continue proving REU-cache residency, assigned C64 window residency, relocation patching, and stale-window non-callability.
+- BASIC-bank wrappers stay local and restore `$0001`; no helper should leave the program in BASIC-out mode.
 
 ## Boundaries
 

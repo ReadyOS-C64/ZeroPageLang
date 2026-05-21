@@ -88,6 +88,7 @@ SOURCES=(
   "examples/small/85_module_typed_multi_window_binding.zag64"
   "examples/small/86_module_basic_bank_metadata.zag64"
   "examples/small/87_module_current_basic_bank.zag64"
+  "examples/small/88_module_typed_basic_bank_window.zag64"
 )
 
 check_contains() {
@@ -321,6 +322,19 @@ for src in "${SOURCES[@]}"; do
       --dependency-relocsim math_core="$OUT_DIR/85_mathcore.prg.z64mod.relocsim.json" \
       --dependency-module fixed_math="$OUT_DIR/85_fixedmath.prg.z64mod.json" \
       --dependency-relocsim fixed_math="$OUT_DIR/85_fixedmath.prg.z64mod.relocsim.json" >/dev/null
+  elif [[ "$name" == "88_module_typed_basic_bank_window" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o "$OUT_DIR/88_mathcore.prg" >/dev/null
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/fixed_math_runtime.zag64 -o "$OUT_DIR/88_fixedmath.prg" >/dev/null
+    ./zig-out/bin/zag64c asm "$src" -o "$asm" \
+      --dependency-module math_core="$OUT_DIR/88_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/88_mathcore.prg.z64mod.relocsim.json" \
+      --dependency-module fixed_math="$OUT_DIR/88_fixedmath.prg.z64mod.json" \
+      --dependency-relocsim fixed_math="$OUT_DIR/88_fixedmath.prg.z64mod.relocsim.json" >/dev/null
+    ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" \
+      --dependency-module math_core="$OUT_DIR/88_mathcore.prg.z64mod.json" \
+      --dependency-relocsim math_core="$OUT_DIR/88_mathcore.prg.z64mod.relocsim.json" \
+      --dependency-module fixed_math="$OUT_DIR/88_fixedmath.prg.z64mod.json" \
+      --dependency-relocsim fixed_math="$OUT_DIR/88_fixedmath.prg.z64mod.relocsim.json" >/dev/null
   else
     ./zig-out/bin/zag64c asm "$src" -o "$asm" >/dev/null
     ./zig-out/bin/zag64c compile "$src" -o "$cli_prg" >/dev/null
@@ -743,5 +757,12 @@ check_contains "$OUT_DIR/87_module_current_basic_bank.asm" "zag64_module_bank_sa
 check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'and #$fe'
 check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'jsr $a000'
 check_contains "$OUT_DIR/87_module_current_basic_bank.cli.prg.z64mod.json" '"name": "main", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" "zag64_module_registry_active_row_basic:"
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" "zag64_module_bank_saved_port"
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'and #$fe'
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'jsr zag64_module_state_save_active_dependency_basic'
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'jsr $a000'
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'sta $a001'
+check_contains "$OUT_DIR/88_module_typed_basic_bank_window.cli.prg.z64mod.json" '"name": "basic", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"
