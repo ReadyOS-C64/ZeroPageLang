@@ -114,6 +114,7 @@ DEMOS=(
   "examples/small/84_module_multi_window_dispatch.zag64"
   "examples/small/85_module_typed_multi_window_binding.zag64"
   "examples/small/86_module_basic_bank_metadata.zag64"
+  "examples/small/87_module_current_basic_bank.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -878,6 +879,17 @@ if [[ ! -f "$module_basic_bank_json" || ! -f "$module_basic_bank_bin" ]]; then
 fi
 grep -Fq '"name": "basic", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"' "$module_basic_bank_json" || { echo "BASIC-bank metadata JSON missing banked window" >&2; exit 1; }
 grep -Fq '"id": "math_core", "window": "basic", "row": 1' "$module_basic_bank_json" || { echo "BASIC-bank metadata JSON missing row assignment" >&2; exit 1; }
+module_current_basic_asm="build/small/87_module_current_basic_bank.prg.asm"
+module_current_basic_json="build/small/87_module_current_basic_bank.prg.z64mod.json"
+if [[ ! -f "$module_current_basic_asm" || ! -f "$module_current_basic_json" ]]; then
+  echo "missing current BASIC-bank runtime outputs" >&2
+  exit 1
+fi
+grep -Fq '"name": "main", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"' "$module_current_basic_json" || { echo "current BASIC-bank JSON missing banked main window" >&2; exit 1; }
+grep -Fq 'sta zag64_module_bank_saved_port' "$module_current_basic_asm" || { echo "current BASIC-bank asm missing port save" >&2; exit 1; }
+grep -Fq 'and #$fe' "$module_current_basic_asm" || { echo "current BASIC-bank asm missing LORAM clear" >&2; exit 1; }
+grep -Fq 'sta $0001' "$module_current_basic_asm" || { echo "current BASIC-bank asm missing processor-port restore/write" >&2; exit 1; }
+grep -Fq 'jsr $a000' "$module_current_basic_asm" || { echo "current BASIC-bank asm missing banked ordinal dispatch" >&2; exit 1; }
 if [[ ! -f "$module_typed_multi_window_binding_asm" ]]; then
   echo "missing typed multi-window binding asm" >&2
   exit 1
@@ -1503,7 +1515,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     return 1
   }
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount 72_module_dependency_graph_metadata 73_module_dependency_graph_load 74_module_dependency_graph_on_demand_policy 75_module_dependency_graph_preload_policy 76_module_typed_dependency_graph_lifecycle 77_module_dependency_graph_acquire 78_module_dependency_graph_release 79_module_typed_dependency_graph_ownership 80_module_graph_node_sidecars 81_module_graph_node_call 82_module_typed_graph_node_binding 83_module_multi_window_metadata 84_module_multi_window_dispatch 85_module_typed_multi_window_binding 86_module_basic_bank_metadata; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount 72_module_dependency_graph_metadata 73_module_dependency_graph_load 74_module_dependency_graph_on_demand_policy 75_module_dependency_graph_preload_policy 76_module_typed_dependency_graph_lifecycle 77_module_dependency_graph_acquire 78_module_dependency_graph_release 79_module_typed_dependency_graph_ownership 80_module_graph_node_sidecars 81_module_graph_node_call 82_module_typed_graph_node_binding 83_module_multi_window_metadata 84_module_multi_window_dispatch 85_module_typed_multi_window_binding 86_module_basic_bank_metadata 87_module_current_basic_bank; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"

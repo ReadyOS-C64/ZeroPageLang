@@ -87,6 +87,7 @@ SOURCES=(
   "examples/small/84_module_multi_window_dispatch.zag64"
   "examples/small/85_module_typed_multi_window_binding.zag64"
   "examples/small/86_module_basic_bank_metadata.zag64"
+  "examples/small/87_module_current_basic_bank.zag64"
 )
 
 check_contains() {
@@ -738,5 +739,9 @@ check_contains "$OUT_DIR/82_module_typed_graph_node_binding.asm" "jsr zag64_modu
 check_contains "$OUT_DIR/82_module_typed_graph_node_binding.asm" "; zag64_section_begin owner=runtime kind=code"
 check_contains "$OUT_DIR/86_module_basic_bank_metadata.cli.prg.z64mod.json" '"name": "basic", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
 check_contains "$OUT_DIR/86_module_basic_bank_metadata.cli.prg.z64mod.json" '"id": "math_core", "window": "basic", "row": 1'
+check_contains "$OUT_DIR/87_module_current_basic_bank.asm" "zag64_module_bank_saved_port"
+check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'and #$fe'
+check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'jsr $a000'
+check_contains "$OUT_DIR/87_module_current_basic_bank.cli.prg.z64mod.json" '"name": "main", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

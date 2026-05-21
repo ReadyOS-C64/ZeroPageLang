@@ -184,6 +184,7 @@ const Emitter = struct {
     uses_module_unload_runtime: bool = false,
     uses_module_dependency_unload_runtime: bool = false,
     uses_module_state_runtime: bool = false,
+    uses_module_bank_runtime: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
@@ -2652,6 +2653,7 @@ const Emitter = struct {
         var layout = try frame_layout.planFunction(self.allocator, self.program, target.function, .stack);
         defer layout.deinit(self.allocator);
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
 
         self.uses_module_registry_runtime = true;
         self.uses_module_current_activation_runtime = true;
@@ -2729,7 +2731,7 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
-        try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.ordinal * 3});
+        try self.emitModuleOrdinalDispatch(loader.load_window, target.ordinal);
         self.uses_stack_bridge_return = true;
         if (isWideValueType(target.function.return_type)) {
             try self.emitRelocatableStackReturnStoreAX();
@@ -2850,7 +2852,7 @@ const Emitter = struct {
 
         try self.emitSoftwareStackAdvanceStackPointerUnchecked(target.export_decl.frame_size);
         if (window.addr == self.program.zag64_options.modules.?.load_window.addr) {
-            try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{target.export_decl.ordinal * 3});
+            try self.emitModuleOrdinalDispatch(window, target.export_decl.ordinal);
         } else {
             try w.print("    jsr ${x:0>4}\n", .{dispatch_addr});
         }
@@ -3079,6 +3081,53 @@ const Emitter = struct {
         if (row == 0) return loader.load_window;
         const id = try self.moduleRegistryIdForRow(row);
         return self.moduleLoadWindowForName(loader, self.moduleWindowNameForId(id)) orelse error.InvalidZag64ModuleLoadWindow;
+    }
+
+    fn moduleWindowIsBasicBanked(_: *Emitter, window: ast.ModuleLoadWindowOptions) bool {
+        return window.bank == .ram_under_basic;
+    }
+
+    fn emitModuleBasicBankBegin(self: *Emitter) !void {
+        self.uses_module_bank_runtime = true;
+        try self.out.writer.writeAll(
+            \\    lda $0001
+            \\    sta zag64_module_bank_saved_port
+            \\    and #$fe
+            \\    sta $0001
+            \\
+        );
+    }
+
+    fn emitModuleBasicBankEnd(self: *Emitter) !void {
+        self.uses_module_bank_runtime = true;
+        try self.out.writer.writeAll(
+            \\    lda zag64_module_bank_saved_port
+            \\    sta $0001
+            \\
+        );
+    }
+
+    fn emitModuleOrdinalDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
+        const w = &self.out.writer;
+        if (!self.moduleWindowIsBasicBanked(window)) {
+            try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{ordinal * 3});
+            return;
+        }
+        try self.emitModuleBasicBankBegin();
+        try w.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
+        try w.writeAll(
+            \\    pha
+            \\    txa
+            \\    pha
+            \\
+        );
+        try self.emitModuleBasicBankEnd();
+        try w.writeAll(
+            \\    pla
+            \\    tax
+            \\    pla
+            \\
+        );
     }
 
     fn moduleActiveRowLabelForWindowName(self: *Emitter, window_name: []const u8) ![]const u8 {
@@ -8376,12 +8425,14 @@ const Emitter = struct {
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
         try self.emitModuleLoaderCopySetup("zag64_module_payload_range_start", cache_body_addr, "zag64_module_payload_range_end-zag64_module_payload_range_start");
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
         try w.writeAll(
             \\    lda #1
             \\    sta zag64_module_registry_loaded
@@ -8433,12 +8484,14 @@ const Emitter = struct {
         , .{ @as(u8, @truncate(staging.addr)), @as(u8, @truncate(staging.addr >> 8)) });
         try self.emitModuleLoaderCopySetupImmediate(staging.addr, loader.reu_cache.addr, "zag64_module_registry_payload_size");
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
         try w.writeAll(
             \\    lda #1
             \\    sta zag64_module_registry_loaded
@@ -8594,12 +8647,14 @@ const Emitter = struct {
         try w.writeAll(
             \\
         );
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
         try w.writeAll(
             \\    lda #0
             \\    sta zag64_module_registry_active_row
@@ -8737,6 +8792,7 @@ const Emitter = struct {
     }
 
     fn emitModuleUnloadRoutine(self: *Emitter) !void {
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
         const w = &self.out.writer;
         try w.writeAll(
             \\zag64_module_unload_current:
@@ -8749,7 +8805,15 @@ const Emitter = struct {
                 \\    lda zag64_module_registry_active_row
                 \\    cmp #0
                 \\    bne zag64_module_unload_current_clear
+            );
+            if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
+            try w.writeAll(
+                \\
                 \\    jsr zag64_module_state_save_current
+            );
+            if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
+            try w.writeAll(
+                \\
                 \\zag64_module_unload_current_clear:
                 \\
             );
