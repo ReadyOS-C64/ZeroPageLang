@@ -502,8 +502,15 @@ fn validateModuleExtraLoadWindows(program: ast.Program, modules: ast.ModuleLoade
         if (std.mem.eql(u8, entry.name, "main")) return error.InvalidZag64ModuleLoadWindow;
         try validateModuleLoadWindow(program, entry.window);
         const window_end = @as(u32, entry.window.addr) + @as(u32, entry.window.size);
-        if (rangesOverlap(entry.window.addr, window_end, 0xa000, 0xc000)) return error.InvalidZag64ModuleLoadWindow;
-        if (rangesOverlap(entry.window.addr, window_end, 0xe000, 0x10000)) return error.InvalidZag64ModuleLoadWindow;
+        switch (entry.window.bank) {
+            .visible => {
+                if (rangesOverlap(entry.window.addr, window_end, 0xa000, 0xc000)) return error.InvalidZag64ModuleLoadWindow;
+                if (rangesOverlap(entry.window.addr, window_end, 0xe000, 0x10000)) return error.InvalidZag64ModuleLoadWindow;
+            },
+            .ram_under_basic => {
+                if (entry.window.addr < 0xa000 or window_end > 0xc000) return error.InvalidZag64ModuleLoadWindow;
+            },
+        }
         if (rangesOverlap(entry.window.addr, window_end, modules.load_window.addr, main_end)) return error.InvalidZag64ModuleLoadWindow;
         if (modules.disk_staging) |staging| {
             const staging_end = @as(u32, staging.addr) + @as(u32, staging.size);
@@ -726,6 +733,7 @@ fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOp
     if (!isPageAligned16(window.addr) or !isPageAligned16(window.size) or window.size == 0) return error.InvalidZag64ModuleLoadWindow;
     const window_end = @as(u32, window.addr) + @as(u32, window.size);
     if (window_end > 0x10000) return error.InvalidZag64ModuleLoadWindow;
+    if (window.bank == .ram_under_basic and (window.addr < 0xa000 or window_end > 0xc000)) return error.InvalidZag64ModuleLoadWindow;
     if (rangesOverlap(window.addr, window_end, 0x0000, 0x0800)) return error.InvalidZag64ModuleLoadWindow;
     if (rangesOverlap(window.addr, window_end, 0xd000, 0xe000)) return error.InvalidZag64ModuleLoadWindow;
     if (program.zag64_options.stack) |stack| {

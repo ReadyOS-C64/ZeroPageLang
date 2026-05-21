@@ -792,7 +792,7 @@ const Parser = struct {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "load_window")) {
                 if (load_window != null) return error.UnsupportedZag64Options;
-                load_window = try self.parseZag64ModuleLoadWindow();
+                load_window = try self.parseZag64ModuleLoadWindow(true);
             } else if (std.mem.eql(u8, field, "extra_load_windows")) {
                 if (extra_load_windows != null) return error.UnsupportedZag64Options;
                 extra_load_windows = try self.parseZag64ModuleExtraLoadWindows();
@@ -804,7 +804,7 @@ const Parser = struct {
                 reu_cache = try self.parseZag64ModuleReuCache();
             } else if (std.mem.eql(u8, field, "disk_staging")) {
                 if (disk_staging != null) return error.UnsupportedZag64Options;
-                disk_staging = try self.parseZag64ModuleLoadWindow();
+                disk_staging = try self.parseZag64ModuleLoadWindow(false);
             } else if (std.mem.eql(u8, field, "policy")) {
                 if (policy != null) return error.UnsupportedZag64Options;
                 policy = try self.parseZag64ModulePolicy();
@@ -854,7 +854,7 @@ const Parser = struct {
             if (std.mem.eql(u8, name, "main")) return error.UnsupportedZag64Options;
             try windows.append(self.allocator, .{
                 .name = name,
-                .window = try self.parseZag64ModuleLoadWindow(),
+                .window = try self.parseZag64ModuleLoadWindow(true),
             });
             try self.consumeMetadataCommaOrEnd();
         }
@@ -1245,14 +1245,46 @@ const Parser = struct {
         return error.UnsupportedZag64Options;
     }
 
-    fn parseZag64ModuleLoadWindow(self: *Parser) ParseError!ast.ModuleLoadWindowOptions {
-        const region = try self.parseZag64ModuleRegionU16();
-        return .{ .addr = region.addr, .size = region.size };
+    fn parseZag64ModuleLoadWindow(self: *Parser, allow_bank: bool) ParseError!ast.ModuleLoadWindowOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var addr: ?u16 = null;
+        var size: ?u16 = null;
+        var bank: ast.ModuleWindowBank = .visible;
+        var seen_bank = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "addr")) {
+                if (addr != null) return error.UnsupportedZag64Options;
+                addr = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "size")) {
+                if (size != null) return error.UnsupportedZag64Options;
+                size = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "bank")) {
+                if (!allow_bank or seen_bank) return error.UnsupportedZag64Options;
+                bank = try self.parseZag64ModuleWindowBank();
+                seen_bank = true;
+            } else {
+                return error.UnsupportedZag64Options;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options, .bank = bank };
     }
 
     fn parseZag64ModuleReuCache(self: *Parser) ParseError!ast.ModuleReuCacheOptions {
         const region = try self.parseZag64ModuleRegionU32();
         return .{ .addr = region.addr, .size = region.size };
+    }
+
+    fn parseZag64ModuleWindowBank(self: *Parser) ParseError!ast.ModuleWindowBank {
+        try self.expect(.period);
+        const name = try self.expectIdent();
+        if (std.mem.eql(u8, name, "visible")) return .visible;
+        if (std.mem.eql(u8, name, "ram_under_basic")) return .ram_under_basic;
+        return error.UnsupportedZag64Options;
     }
 
     fn parseZag64ModuleRegionU16(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
@@ -5118,7 +5150,7 @@ test "parser accepts Zag64 module loader window metadata" {
     const parsed = try parseSource(std.testing.allocator,
         \\pub const zag64_options = .{
         \\    .modules = .{
-        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
+        \\        .load_window = .{ .addr = 0xa000, .size = 0x1000, .bank = .ram_under_basic },
         \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
         \\    },
         \\};
@@ -5129,6 +5161,7 @@ test "parser accepts Zag64 module loader window metadata" {
     const modules = parsed.program.zag64_options.modules.?;
     try std.testing.expectEqual(@as(u16, 0xa000), modules.load_window.addr);
     try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
+    try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_basic, modules.load_window.bank);
     try std.testing.expectEqual(@as(u32, 0x020000), modules.reu_cache.addr);
     try std.testing.expectEqual(@as(u32, 0x010000), modules.reu_cache.size);
 }

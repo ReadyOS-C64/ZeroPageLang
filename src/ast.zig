@@ -320,9 +320,12 @@ pub const ModuleStateRange = struct {
     size: u16,
 };
 
+pub const ModuleWindowBank = enum { visible, ram_under_basic };
+
 pub const ModuleLoadWindowOptions = struct {
     addr: u16,
     size: u16,
+    bank: ModuleWindowBank = .visible,
 };
 
 pub const ModuleReuCacheOptions = struct {

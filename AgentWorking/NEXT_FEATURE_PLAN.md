@@ -1,4 +1,4 @@
-# Next Feature Plan: Banking Or Window Allocation Heuristics
+# Next Feature Plan: Current-Module BASIC Banking Runtime
 
 ## Recommendation
 
@@ -9,7 +9,7 @@ Typed and low-level dependency calls now share the same compile-time-known multi
 
 ## Preferred Next Slice
 
-Start with banking design and measurement before implementation. Extra windows currently mean ordinary visible C64 RAM only. That is enough to reduce churn for programs willing to reserve RAM explicitly, but it does not yet make BASIC/KERNAL-under-RAM execution safe. A banking slice should define the exact call/return discipline, interrupt constraints, VICE assertions, and failure boundaries before any code starts toggling processor port bits.
+Continue the BASIC-under-RAM slice by making row `0` executable from a `.load_window` marked `.bank = .ram_under_basic`. The runtime should save `$0001`, clear LORAM so `$a000-$bfff` RAM is CPU-visible while keeping KERNAL and IO visible, perform copy/relocation/state work, dispatch through the jump table, and restore `$0001` on every success/failure path.
 
 ## Tests To Preserve
 

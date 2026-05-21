@@ -281,7 +281,9 @@ pub fn emitModuleMetadataJson(
             try w.print("{d}", .{loader.load_window.addr});
             try w.writeAll(", \"size\": ");
             try w.print("{d}", .{loader.load_window.size});
-            try w.writeAll(", \"alignment\": 256 }");
+            try w.writeAll(", \"alignment\": 256, \"bank\": ");
+            try writeJsonString(w, moduleWindowBankName(loader.load_window.bank));
+            try w.writeAll(" }");
             for (loader.extra_load_windows) |entry| {
                 try w.writeAll(",\n      { \"name\": ");
                 try writeJsonString(w, entry.name);
@@ -289,7 +291,9 @@ pub fn emitModuleMetadataJson(
                 try w.print("{d}", .{entry.window.addr});
                 try w.writeAll(", \"size\": ");
                 try w.print("{d}", .{entry.window.size});
-                try w.writeAll(", \"alignment\": 256 }");
+                try w.writeAll(", \"alignment\": 256, \"bank\": ");
+                try writeJsonString(w, moduleWindowBankName(entry.window.bank));
+                try w.writeAll(" }");
             }
             try w.writeAll("\n    ]");
             if (loader.window_assignments.len != 0) {
@@ -766,10 +770,12 @@ fn appendModuleMultiWindowRecord(allocator: std.mem.Allocator, out: *std.ArrayLi
     try appendString(allocator, out, "main");
     try appendLe16(allocator, out, loader.load_window.addr);
     try appendLe16(allocator, out, loader.load_window.size);
+    try out.append(allocator, moduleWindowBankByte(loader.load_window.bank));
     for (loader.extra_load_windows) |entry| {
         try appendString(allocator, out, entry.name);
         try appendLe16(allocator, out, entry.window.addr);
         try appendLe16(allocator, out, entry.window.size);
+        try out.append(allocator, moduleWindowBankByte(entry.window.bank));
     }
     try out.append(allocator, @intCast(loader.window_assignments.len));
     for (loader.window_assignments) |assignment| {
@@ -791,8 +797,22 @@ fn moduleBinaryFlags(program: ast.Program) u16 {
     return flags;
 }
 
+fn moduleWindowBankName(bank: ast.ModuleWindowBank) []const u8 {
+    return switch (bank) {
+        .visible => "visible",
+        .ram_under_basic => "ram_under_basic",
+    };
+}
+
+fn moduleWindowBankByte(bank: ast.ModuleWindowBank) u8 {
+    return switch (bank) {
+        .visible => 0,
+        .ram_under_basic => 1,
+    };
+}
+
 fn hasModuleMultiWindowMetadata(loader: ast.ModuleLoaderOptions) bool {
-    return loader.extra_load_windows.len != 0 or loader.window_assignments.len != 0;
+    return loader.load_window.bank != .visible or loader.extra_load_windows.len != 0 or loader.window_assignments.len != 0;
 }
 
 fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
@@ -2294,6 +2314,7 @@ test "emits module multi-window metadata in json and binary sidecars" {
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .extra_load_windows = .{
         \\            .aux = .{ .addr = 0x6000, .size = 0x0800 },
+        \\            .basic = .{ .addr = 0xa000, .size = 0x0800, .bank = .ram_under_basic },
         \\        },
         \\        .window_assignments = .{
         \\            .math_core = .aux,
@@ -2337,7 +2358,8 @@ test "emits module multi-window metadata in json and binary sidecars" {
     const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
     defer std.testing.allocator.free(json);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"load_windows\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"aux\", \"addr\": 24576, \"size\": 2048") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"aux\", \"addr\": 24576, \"size\": 2048, \"alignment\": 256, \"bank\": \"visible\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"basic\", \"addr\": 40960, \"size\": 2048, \"alignment\": 256, \"bank\": \"ram_under_basic\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"window_assignments\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math_core\", \"window\": \"aux\", \"row\": 1") != null);
 

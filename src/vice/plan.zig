@@ -87,6 +87,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "83_module_multi_window_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_multi_window_metadata_smoke", "MODULE MULTI WINDOW", "WINDOW METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "84_module_multi_window_dispatch") != null) return emitModuleMultiWindowDispatchPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "85_module_typed_multi_window_binding") != null) return emitModuleTypedMultiWindowBindingPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "86_module_basic_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_basic_bank_metadata_smoke", "MODULE BASIC BANK", "BANK METADATA OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
