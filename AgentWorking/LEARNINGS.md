@@ -588,3 +588,5 @@ Typed graph-node bindings are just compile-time sugar over explicit graph-node c
 ## Multi-Window Metadata Is Residency Planning, Not Banking
 
 Extra load windows should land first as validated, sidecar-visible C64 RAM contracts. `.main` stays the compatibility window and current-module home, while dependency rows can be assigned to named ordinary RAM windows before runtime activation uses them. Keep the mental model clean: this is compile-time row/window planning for future relocation and dispatch, not target-side window names, reflection, ROM banking, or automatic allocation heuristics.
+
+Window-aware activation should stay row/ordinal-known and per-window small. A dependency assigned to `.aux` should save only the row currently active in `.aux`, copy and relocate into `.aux`, set `zag64_module_registry_active_row_aux`, and dispatch through `$a000 + ordinal * 3`; it should not evict row `0` from `.main` or make the target parse window names. Multi-window support is ordinary RAM residency planning, not banking.

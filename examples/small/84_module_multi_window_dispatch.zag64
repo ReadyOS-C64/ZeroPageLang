@@ -1,0 +1,74 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .extra_load_windows = .{
+            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+        },
+        .window_assignments = .{
+            .math_core = .aux,
+            .fixed_math = .aux,
+        },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 4 },
+        .disk_manifest = .{
+            .current = "enemymwd",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+                .fixed_math = "fixedmath",
+            },
+        },
+        .dependency_graph = .{
+            .math_core = .{ .deps = .{ .fixed_math } },
+            .pathing = .{ .deps = .{} },
+            .fixed_math = .{ .deps = .{} },
+        },
+    },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_multi_window_dispatch",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    c64.console.clear();
+    var ok = false;
+    const local_current = tick(4);
+    if (z64.module.call("fixed_math", "bias", .{4}) == null and z64.module.acquireDependencyGraph("math_core")) {
+        if (z64.module.call("math_core", "add", .{3})) |direct| {
+            if (z64.module.call("fixed_math", "bias", .{4})) |transitive| {
+                const local_again = tick(6);
+                if (local_current == 5 and direct == 5 and transitive == 7 and local_again == 7) {
+                    ok = true;
+                }
+            }
+        }
+    }
+    c64.console.print("MODULE MULTI WINDOW DISPATCH\n", .{});
+    if (ok) {
+        c64.console.print("WINDOW DISPATCH OK\n", .{});
+        c64.vic.border = 5;
+    } else {
+        c64.console.print("WINDOW DISPATCH BAD\n", .{});
+        c64.vic.border = 2;
+    }
+}

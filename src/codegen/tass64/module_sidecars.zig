@@ -25,6 +25,8 @@ pub const DependencyExport = struct {
 pub const RelocationPatch = struct {
     payload_offset: u16,
     kind: RelocationKind,
+    target_original: u16 = 0,
+    addend: i16 = 0,
     after: [2]u8,
     size: u8,
 };
@@ -182,12 +184,24 @@ pub fn parseRelocSimJson(allocator: std.mem.Allocator, json: []const u8) !RelocS
         if (offset >= payload_length or offset > 0xffff) return error.InvalidZag64ModuleRelocation;
         const kind_name = try stringField(object, "kind");
         const kind = parseRelocationKind(kind_name) orelse return error.UnsupportedZag64ModuleRelocation;
+        const target_original = intField(object, "target_original") catch |err| switch (err) {
+            error.InvalidZag64DependencySidecar => 0,
+            else => return err,
+        };
+        if (target_original > 0xffff) return error.InvalidZag64ModuleRelocation;
+        const addend_value = signedIntField(object, "addend") catch |err| switch (err) {
+            error.InvalidZag64DependencySidecar => 0,
+            else => return err,
+        };
+        if (addend_value < -32768 or addend_value > 32767) return error.InvalidZag64ModuleRelocation;
         const after = try byteArrayField(object, "after");
         const expected_size: u8 = if (kind == .abs16) 2 else 1;
         if (after.size != expected_size) return error.InvalidZag64ModuleRelocation;
         try relocs.append(allocator, .{
             .payload_offset = @intCast(offset),
             .kind = kind,
+            .target_original = @intCast(target_original),
+            .addend = @intCast(addend_value),
             .after = after.bytes,
             .size = after.size,
         });
@@ -289,6 +303,20 @@ fn intField(json: []const u8, key: []const u8) !usize {
     var i = try fieldValueIndex(json, key);
     skipSpaces(json, &i);
     return try parseIntAt(json, &i);
+}
+
+fn signedIntField(json: []const u8, key: []const u8) !isize {
+    var i = try fieldValueIndex(json, key);
+    skipSpaces(json, &i);
+    var negative = false;
+    if (i < json.len and json[i] == '-') {
+        negative = true;
+        i += 1;
+    }
+    const value = try parseIntAt(json, &i);
+    if (value > @as(usize, @intCast(std.math.maxInt(isize)))) return error.InvalidZag64DependencySidecar;
+    const signed: isize = @intCast(value);
+    return if (negative) -signed else signed;
 }
 
 fn objectBody(json: []const u8, key: []const u8) ![]const u8 {

@@ -3710,7 +3710,10 @@ test "assigned dependency sidecars may target an extra load window" {
     const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
     defer std.testing.allocator.free(asm_text);
     try expectContainsInOrder(asm_text, &.{
+        "lda zag64_module_registry_active_row_aux",
         "jsr zag64_module_activate_dependency_row1",
+        "jsr $a000",
+        "sta zag64_module_registry_active_row_aux",
         "zag64_module_registry_row1_reu_cache = $030800",
     });
 }

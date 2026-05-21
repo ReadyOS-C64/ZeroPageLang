@@ -111,6 +111,7 @@ DEMOS=(
   "examples/small/81_module_graph_node_call.zag64"
   "examples/small/82_module_typed_graph_node_binding.zag64"
   "examples/small/83_module_multi_window_metadata.zag64"
+  "examples/small/84_module_multi_window_dispatch.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -241,6 +242,14 @@ for demo in "${DEMOS[@]}"; do
       --dependency-relocsim math_core=build/small/82_mathcore.prg.z64mod.relocsim.json \
       --dependency-module fixed_math=build/small/82_fixedmath.prg.z64mod.json \
       --dependency-relocsim fixed_math=build/small/82_fixedmath.prg.z64mod.relocsim.json
+  elif [[ "$name" == "84_module_multi_window_dispatch" ]]; then
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/math_core_dispatch.zag64 -o build/small/84_mathcore.prg
+    ./zig-out/bin/zag64c compile tests/fixtures/emu/modules/fixed_math_runtime.zag64 -o build/small/84_fixedmath.prg
+    ./zig-out/bin/zag64c compile "$demo" -o "$prg" \
+      --dependency-module math_core=build/small/84_mathcore.prg.z64mod.json \
+      --dependency-relocsim math_core=build/small/84_mathcore.prg.z64mod.relocsim.json \
+      --dependency-module fixed_math=build/small/84_fixedmath.prg.z64mod.json \
+      --dependency-relocsim fixed_math=build/small/84_fixedmath.prg.z64mod.relocsim.json
   else
     ./zig-out/bin/zag64c compile "$demo" -o "$prg"
   fi
@@ -648,6 +657,10 @@ module_typed_graph_node_binding_asm="build/small/82_module_typed_graph_node_bind
 module_typed_graph_node_binding_math_payload="build/small/82_mathcore.prg.z64mod.disk.prg"
 module_typed_graph_node_binding_fixed_payload="build/small/82_fixedmath.prg.z64mod.disk.prg"
 module_typed_graph_node_binding_d64="build/small/82_module_typed_graph_node_binding.prg.disk.d64"
+module_multi_window_dispatch_asm="build/small/84_module_multi_window_dispatch.prg.asm"
+module_multi_window_dispatch_math_payload="build/small/84_mathcore.prg.z64mod.disk.prg"
+module_multi_window_dispatch_fixed_payload="build/small/84_fixedmath.prg.z64mod.disk.prg"
+module_multi_window_dispatch_d64="build/small/84_module_multi_window_dispatch.prg.disk.d64"
 if [[ ! -f "$module_disk_real_payload" ]]; then
   echo "missing real module disk payload PRG: $module_disk_real_payload" >&2
   exit 1
@@ -835,6 +848,14 @@ if grep -Fq "FixedMath" "$module_typed_graph_node_binding_asm"; then
   echo "typed graph node binding asm leaked binding name" >&2
   exit 1
 fi
+if [[ ! -f "$module_multi_window_dispatch_asm" ]]; then
+  echo "missing multi-window dispatch asm" >&2
+  exit 1
+fi
+grep -Fq 'zag64_module_registry_active_row_aux:' "$module_multi_window_dispatch_asm" || { echo "multi-window dispatch asm missing aux active row" >&2; exit 1; }
+grep -Fq 'lda zag64_module_registry_active_row_aux' "$module_multi_window_dispatch_asm" || { echo "multi-window dispatch asm missing aux active check" >&2; exit 1; }
+grep -Fq 'jsr $a000' "$module_multi_window_dispatch_asm" || { echo "multi-window dispatch asm missing aux ordinal dispatch" >&2; exit 1; }
+grep -Fq 'sta $a001' "$module_multi_window_dispatch_asm" || { echo "multi-window dispatch asm missing aux relocation patch" >&2; exit 1; }
 if [[ ! -f "$module_deps_json" || ! -f "$module_deps_binary" ]]; then
   echo "missing module dependency metadata sidecar" >&2
   exit 1
@@ -1199,7 +1220,7 @@ read($fh, my $hdr, 2) == 2 or die "short typed current payload\n";
 my $addr = unpack('v', $hdr);
 die "typed current payload load address mismatch\n" if $addr != 0x9000;
 PERL
-for dep_payload in "$module_dependency_load_math_payload" "$module_dependency_load_pathing_payload" "$module_dependency_call_math_payload" "$module_dependency_call_pathing_payload" "$module_dependency_unload_math_payload" "$module_typed_dependency_call_math_payload" "$module_typed_dependency_call_pathing_payload" "$module_typed_dependency_lifecycle_math_payload" "$module_typed_dependency_lifecycle_pathing_payload" "$module_dependency_state_runtime_math_payload" "$module_dependency_state_runtime_pathing_payload" "$module_dependency_preload_math_payload" "$module_dependency_on_demand_math_payload" "$module_dependency_refcount_math_payload" "$module_dependency_graph_on_demand_math_payload" "$module_dependency_graph_on_demand_fixed_payload" "$module_dependency_graph_preload_math_payload" "$module_dependency_graph_preload_fixed_payload" "$module_typed_dependency_graph_math_payload" "$module_typed_dependency_graph_fixed_payload" "$module_dependency_graph_acquire_math_payload" "$module_dependency_graph_acquire_fixed_payload" "$module_dependency_graph_release_math_payload" "$module_dependency_graph_release_fixed_payload" "$module_typed_dependency_graph_ownership_math_payload" "$module_typed_dependency_graph_ownership_fixed_payload" "$module_graph_node_call_math_payload" "$module_graph_node_call_fixed_payload" "$module_typed_graph_node_binding_math_payload" "$module_typed_graph_node_binding_fixed_payload"; do
+for dep_payload in "$module_dependency_load_math_payload" "$module_dependency_load_pathing_payload" "$module_dependency_call_math_payload" "$module_dependency_call_pathing_payload" "$module_dependency_unload_math_payload" "$module_typed_dependency_call_math_payload" "$module_typed_dependency_call_pathing_payload" "$module_typed_dependency_lifecycle_math_payload" "$module_typed_dependency_lifecycle_pathing_payload" "$module_dependency_state_runtime_math_payload" "$module_dependency_state_runtime_pathing_payload" "$module_dependency_preload_math_payload" "$module_dependency_on_demand_math_payload" "$module_dependency_refcount_math_payload" "$module_dependency_graph_on_demand_math_payload" "$module_dependency_graph_on_demand_fixed_payload" "$module_dependency_graph_preload_math_payload" "$module_dependency_graph_preload_fixed_payload" "$module_typed_dependency_graph_math_payload" "$module_typed_dependency_graph_fixed_payload" "$module_dependency_graph_acquire_math_payload" "$module_dependency_graph_acquire_fixed_payload" "$module_dependency_graph_release_math_payload" "$module_dependency_graph_release_fixed_payload" "$module_typed_dependency_graph_ownership_math_payload" "$module_typed_dependency_graph_ownership_fixed_payload" "$module_graph_node_call_math_payload" "$module_graph_node_call_fixed_payload" "$module_typed_graph_node_binding_math_payload" "$module_typed_graph_node_binding_fixed_payload" "$module_multi_window_dispatch_math_payload" "$module_multi_window_dispatch_fixed_payload"; do
   perl - "$dep_payload" <<'PERL'
 use strict;
 use warnings;
@@ -1391,6 +1412,15 @@ if [[ "$module_typed_graph_node_binding_dir" != *'"mathcore"'* || "$module_typed
   echo "typed graph node binding D64 missing dependency entries" >&2
   exit 1
 fi
+rm -f "$module_multi_window_dispatch_d64"
+"$C1541" -format "zag64,84" d64 "$module_multi_window_dispatch_d64" \
+  -write "$module_multi_window_dispatch_math_payload" mathcore \
+  -write "$module_multi_window_dispatch_fixed_payload" fixedmath >/dev/null
+module_multi_window_dispatch_dir="$("$C1541" "$module_multi_window_dispatch_d64" -list)"
+if [[ "$module_multi_window_dispatch_dir" != *'"mathcore"'* || "$module_multi_window_dispatch_dir" != *'"fixedmath"'* ]]; then
+  echo "multi-window dispatch D64 missing dependency entries" >&2
+  exit 1
+fi
 rm -f "$module_typed_current_d64"
 "$C1541" -format "zag64,64" d64 "$module_typed_current_d64" -write "$module_typed_current_payload" enemyrt >/dev/null
 module_typed_current_dir="$("$C1541" "$module_typed_current_d64" -list)"
@@ -1405,7 +1435,7 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
-  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount 72_module_dependency_graph_metadata 73_module_dependency_graph_load 74_module_dependency_graph_on_demand_policy 75_module_dependency_graph_preload_policy 76_module_typed_dependency_graph_lifecycle 77_module_dependency_graph_acquire 78_module_dependency_graph_release 79_module_typed_dependency_graph_ownership 80_module_graph_node_sidecars 81_module_graph_node_call 82_module_typed_graph_node_binding 83_module_multi_window_metadata; do
+  for name in 02_flow 03_functions 04_types 05_struct_fields 06_module_main 07_loop_control 08_assignment_math 09_console_scroll 10_inline_asm 11_strings_petscii 12_mutable_strings 13_string_controls 14_keyboard_input 15_array_lookup 16_inline_asm_strings 17_for_array_loop 18_switch_dispatch 19_enum_struct_game 20_struct_value_helpers 21_pointer_mmio 22_pointer_indexing 23_as_casts 24_optional_union_event 25_struct_array_table 26_static_abi_metadata 27_stack_main_border 28_static_calls_stack_helper 29_module_rodata_assets 30_stack_main_calls_static_helper 31_stack_calls_stack_helper 32_stack_recursive_border 33_reu_copy_smoke 34_near_heap_arena 35_fixed_heap_blocks 36_far_reu_arena 37_far_reu_struct_view 38_far_reu_materialize_flush 39_far_reu_materialize_range 40_module_metadata 41_module_binary 42_module_ordinals_relocs 43_module_rodata_relocs 44_module_loader_window 45_module_relocation_sim 46_module_runtime_load_window 47_module_registry_state 48_module_unload_state 49_module_dynamic_call 50_module_disk_load 51_module_disk_load_real 52_module_preload_policy 53_module_on_demand_policy 54_module_dependency_metadata 55_module_registry_plan 56_module_disk_reload_matrix 57_module_disk_manifest 58_module_registry_rows 59_module_dependency_disk_load 60_module_dependency_call 61_module_dependency_unload 62_module_typed_dependency_call 63_module_typed_dependency_lifecycle 64_module_typed_current_binding 65_module_state_metadata 66_module_state_runtime 67_module_dependency_state_metadata 68_module_dependency_state_runtime 69_module_dependency_preload_policy 70_module_dependency_on_demand_policy 71_module_dependency_refcount 72_module_dependency_graph_metadata 73_module_dependency_graph_load 74_module_dependency_graph_on_demand_policy 75_module_dependency_graph_preload_policy 76_module_typed_dependency_graph_lifecycle 77_module_dependency_graph_acquire 78_module_dependency_graph_release 79_module_typed_dependency_graph_ownership 80_module_graph_node_sidecars 81_module_graph_node_call 82_module_typed_graph_node_binding 83_module_multi_window_metadata 84_module_multi_window_dispatch; do
     prg="build/small/$name.prg"
     plan="build/small/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"
