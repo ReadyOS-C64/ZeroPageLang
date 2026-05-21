@@ -2249,6 +2249,19 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "zag64_module_activate_dependency_row3:") != null);
     try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "jsr zag64_module_load_dependency_row3") != null);
 
+    const typed_graph_node_src = try source.load(std.testing.allocator, "examples/small/82_module_typed_graph_node_binding.zag64");
+    defer typed_graph_node_src.deinit(std.testing.allocator);
+    var typed_graph_node_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer typed_graph_node_stderr.deinit();
+
+    const typed_graph_node_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, typed_graph_node_src.path, typed_graph_node_src.bytes, &typed_graph_node_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(typed_graph_node_asm);
+    try std.testing.expectEqual(@as(usize, 0), typed_graph_node_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, typed_graph_node_asm, "jsr zag64_module_acquire_dependency_row3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_graph_node_asm, "jsr zag64_module_activate_dependency_row3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_graph_node_asm, "jsr zag64_module_registry_jump_table+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typed_graph_node_asm, "FixedMath") == null);
+
     const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
     defer current_src.deinit(std.testing.allocator);
     var current_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);

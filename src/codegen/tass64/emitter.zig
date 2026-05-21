@@ -2993,14 +2993,19 @@ const Emitter = struct {
                 try self.validateCurrentModuleBinding(module, binding);
                 continue;
             }
-            var dep_known = false;
+            var binding_id_known = false;
             for (module.deps) |dep| {
                 if (std.mem.eql(u8, dep, binding.module_id)) {
-                    dep_known = true;
+                    binding_id_known = true;
                     break;
                 }
             }
-            if (!dep_known) return error.UnknownZag64Module;
+            if (!binding_id_known) {
+                const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+                _ = findModuleGraphNode(graph, binding.module_id) orelse return error.UnknownZag64Module;
+                binding_id_known = true;
+            }
+            if (binding.methods.len == 0) continue;
             const dependency = self.findDependencySidecar(binding.module_id) orelse return error.MissingZag64DependencySidecar;
             if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
             if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;

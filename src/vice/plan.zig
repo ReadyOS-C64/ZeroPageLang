@@ -83,6 +83,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "79_module_typed_dependency_graph_ownership") != null) return emitModuleTypedDependencyGraphOwnershipPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "80_module_graph_node_sidecars") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_graph_node_sidecars_smoke", "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK");
     if (std.mem.indexOf(u8, prg_path, "81_module_graph_node_call") != null) return emitModuleGraphNodeCallPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "82_module_typed_graph_node_binding") != null) return emitModuleTypedGraphNodeBindingPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -1587,6 +1588,69 @@ fn emitModuleGraphNodeCallPlan(allocator: std.mem.Allocator, prg_path: []const u
         \\    params:
         \\      contains: "GRAPH NODE CALL OK"
         \\  - id: assert_stale_window_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\  - id: dump_reu
+        \\    type: dump.reu
+        \\    params:
+        \\      max_bytes: 384
+        \\      deep_reu: false
+        \\
+    , .{ prg_path, prg_path });
+}
+
+fn emitModuleTypedGraphNodeBindingPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_typed_graph_node_binding_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6502
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE TYPED GRAPH NODE"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_typed_graph_node
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "TYPED GRAPH NODE OK"
+        \\  - id: assert_active_window_jump_table
         \\    type: assert.memory
         \\    params:
         \\      start: 49152
@@ -4332,6 +4396,18 @@ test "VICE graph node call demo attaches disk and asserts stale active window" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/81_module_graph_node_call.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH NODE CALL") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH NODE CALL OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE typed graph node binding demo attaches disk and asserts active window" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/82_module_typed_graph_node_binding.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_graph_node_binding_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/82_module_typed_graph_node_binding.prg.disk.d64\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED GRAPH NODE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TYPED GRAPH NODE OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
