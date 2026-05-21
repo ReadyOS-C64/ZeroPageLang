@@ -3646,3 +3646,76 @@ test "graph node dependency sidecars validate without making transitive nodes ca
     }};
     try std.testing.expectError(error.UnknownZag64Module, emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &ghost }));
 }
+
+test "low-level graph node calls dispatch through transitive registry rows" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
+        \\        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        \\        .registry = .{ .capacity = 4 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{
+        \\                .math_core = "mathcore",
+        \\                .pathing = "pathing",
+        \\                .fixed_math = "fixedmath",
+        \\            },
+        \\        },
+        \\        .dependency_graph = .{
+        \\            .math_core = .{ .deps = .{ .fixed_math } },
+        \\            .pathing = .{ .deps = .{} },
+        \\            .fixed_math = .{ .deps = .{} },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_graph_calls",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core", "pathing" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    if (z64.module.call("fixed_math", "bias", .{4})) |value| { _ = value; }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const params = [_]module_sidecars.DependencyParam{.{ .ty = .u8, .offset = 0 }};
+    const fixed_exports = [_]module_sidecars.DependencyExport{.{
+        .name = "bias",
+        .ordinal = 0,
+        .target_original = 0x2500,
+        .return_type = .u8,
+        .params = &params,
+        .frame_size = 3,
+    }};
+    const deps = [_]module_sidecars.DependencyModule{.{
+        .id = "fixed_math",
+        .payload_start = 0x2500,
+        .jump_table_bytes = 3,
+        .load_window_addr = 0xc000,
+        .load_window_size = 0x0800,
+        .payload_length = 0x0100,
+        .exports = &fixed_exports,
+        .relocations = &.{},
+    }};
+
+    const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "lda zag64_module_registry_row3_loaded",
+        "jsr zag64_module_activate_dependency_row3",
+        "jsr zag64_module_registry_jump_table+0",
+        "zag64_module_activate_dependency_row3:",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_load_dependency_row3:") == null);
+
+    try std.testing.expectError(error.MissingZag64DependencySidecar, emitProgramWithOptions(std.testing.allocator, parsed.program, .{}));
+}

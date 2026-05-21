@@ -3112,29 +3112,32 @@ const Emitter = struct {
     }
 
     fn validateDependencyModuleCall(self: *Emitter, module: ast.Zag64Module, call: ast.ModuleCall) !ModuleCallTarget {
-        for (module.deps, 0..) |dep, index| {
-            if (!std.mem.eql(u8, dep, call.id)) continue;
-            const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-            _ = loader.registry orelse return error.MissingZag64ModuleLoader;
-            _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
-            const dependency = self.findDependencySidecar(dep) orelse return error.MissingZag64DependencySidecar;
-            if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
-            if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
-            const export_decl = dependency.findExport(call.export_name) orelse return error.UnknownZag64ModuleExport;
-            if (export_decl.params.len != call.args.len) return error.ArgumentCountMismatch;
-            var optional: ast.OptionalType = undefined;
-            optional.child = switch (export_decl.return_type) {
-                .bool => .{ .scalar = .bool },
-                .u8 => .{ .scalar = .u8 },
-                .i8 => .{ .scalar = .i8 },
-                .u16 => .{ .scalar = .u16 },
-                .i16 => .{ .scalar = .i16 },
-                .usize => .{ .scalar = .usize },
-                else => return error.UnsupportedZag64ModuleExport,
-            };
-            return .{ .dependency = .{ .row = index + 1, .module = dependency, .export_decl = export_decl, .optional = optional } };
+        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const direct = findModuleDependencyOrdinal(module, call.id) != null;
+        if (!direct) {
+            const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+            _ = findModuleGraphNode(graph, call.id) orelse return error.UnknownZag64Module;
         }
-        return error.UnknownZag64Module;
+
+        _ = loader.registry orelse return error.MissingZag64ModuleLoader;
+        _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
+
+        const row = try self.moduleRegistryRowForId(call.id);
+        const dependency = self.findDependencySidecar(call.id) orelse return error.MissingZag64DependencySidecar;
+        try self.validateDependencySidecarShape(loader, dependency);
+        const export_decl = dependency.findExport(call.export_name) orelse return error.UnknownZag64ModuleExport;
+        if (export_decl.params.len != call.args.len) return error.ArgumentCountMismatch;
+        var optional: ast.OptionalType = undefined;
+        optional.child = switch (export_decl.return_type) {
+            .bool => .{ .scalar = .bool },
+            .u8 => .{ .scalar = .u8 },
+            .i8 => .{ .scalar = .i8 },
+            .u16 => .{ .scalar = .u16 },
+            .i16 => .{ .scalar = .i16 },
+            .usize => .{ .scalar = .usize },
+            else => return error.UnsupportedZag64ModuleExport,
+        };
+        return .{ .dependency = .{ .row = row, .module = dependency, .export_decl = export_decl, .optional = optional } };
     }
 
     fn findDependencySidecar(self: *Emitter, id: []const u8) ?module_sidecars.DependencyModule {
@@ -8607,9 +8610,9 @@ const Emitter = struct {
     }
 
     fn dependencySidecarForRow(self: *Emitter, row: usize) ?module_sidecars.DependencyModule {
-        const module = self.program.zag64_module orelse return null;
-        if (row == 0 or row > module.deps.len) return null;
-        return self.findDependencySidecar(module.deps[row - 1]);
+        if (row == 0) return null;
+        const id = self.moduleRegistryIdForRow(row) catch return null;
+        return self.findDependencySidecar(id);
     }
 
     fn emitModuleLoaderJumpTablePatches(self: *Emitter, load_window_addr: u16, jump_table_len: u16) !void {

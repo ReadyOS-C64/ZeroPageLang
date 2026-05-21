@@ -495,6 +495,7 @@ Implementation slices:
 40. Done: add explicit dependency graph release ownership, where `z64.module.releaseDependencyGraph("dep_id")` releases graph rows in reverse topological order, clears active-row ownership only on final row release, and leaves stale REU/load-window bytes non-authoritative.
 41. Done: add typed dependency graph ownership bindings, where `Binding.acquireGraph()` and `Binding.releaseGraph()` lower to the same explicit graph ownership helpers while preserving compile-time-known ordinal dispatch and zero target-side reflection.
 42. Done: add graph-node dependency sidecar validation, where compile-time sidecars may describe transitive dependency graph rows before those rows become callable, while unknown graph-node ids and invalid sidecar ABI/window/signature data are rejected.
+43. Done: add low-level graph-node dependency calls, where explicit `z64.module.call("graph_node", "export", .{...})` uses compile-time sidecars to resolve the transitive row, export ordinal, scalar frame, and relocation bytes; runtime only checks loaded/active state and never parses graph metadata.
 
 First `.z64mod` implementation should avoid:
 

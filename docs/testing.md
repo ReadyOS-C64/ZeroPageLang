@@ -90,6 +90,7 @@ Current small-demo coverage:
 - `examples/small/78_module_dependency_graph_release.zag64`: explicit graph release proof; repeated graph acquires increment both graph rows, first release leaves them loaded/callable, second release clears callability without erasing stale bytes, reacquire restores dispatch, and the demo prints `MODULE GRAPH RELEASE` / `GRAPH RELEASE OK` with border color `5`.
 - `examples/small/79_module_typed_dependency_graph_ownership.zag64`: typed graph ownership proof; `MathCore.acquireGraph()` and `MathCore.releaseGraph()` lower to the explicit graph ownership helpers, preserve the same direct-call behavior, print `MODULE TYPED GRAPH OWNERSHIP` / `TYPED GRAPH OWNERSHIP OK`, and set border color `5`.
 - `examples/small/80_module_graph_node_sidecars.zag64`: graph-node sidecar proof; the source declares a direct dependency graph with transitive `fixed_math`, host/CLI tests supply sidecars for direct and graph-node rows, and the visible demo prints `MODULE GRAPH SIDECARS` / `GRAPH SIDECARS OK` with border color `5`.
+- `examples/small/81_module_graph_node_call.zag64`: low-level graph-node call proof; source explicitly acquires the `math_core -> fixed_math` graph, calls both the direct dependency and transitive `fixed_math` row through compile-time-known ordinals, releases the graph, proves the transitive call returns `null`, and prints `MODULE GRAPH NODE CALL` / `GRAPH NODE CALL OK` with border color `5`.
 
 Current sample-app coverage:
 
@@ -191,7 +192,7 @@ Section marker verification:
 Optional VICE integration:
 
 - `zig build vice-test` runs `scripts/verify_vice_automation.sh`, which invokes the existing full headless VICE UI automation through the generated YAML plans and the sibling `vice_tasks_dotnet` harness.
-- The VICE summary should include counts. It currently runs 79 small-demo VICE plan invocations plus 1 sample-app plan, for 80 headless VICE UI plans total.
+- The VICE summary should include counts. It currently runs 80 small-demo VICE plan invocations plus 1 sample-app plan, for 81 headless VICE UI plans total.
 - REU VICE coverage uses the normal harness path with a 16 MB REU enabled by `-reu -reusize 16384`; do not replace it with an ad hoc VICE runner.
 - `scripts/verify_small_demos.sh --vice` compiles the small demos, generates VICE plans for the configured demo loop, and asserts visible screen text for demos with dedicated VICE plans. Demos 14, 19, and 24 inject PETSCII key bytes through the VICE task harness.
 - `scripts/verify_sampleapps.sh --vice` compiles the sample apps, generates VICE plans, and drives app-scale UI flows. The TicZagToe plan launches once, checks invalid move handling, plays all 2-player and AI result scenarios with F1/F3/cursor/Space input, and includes representative screen/color RAM assertions for the PETSCII block board.

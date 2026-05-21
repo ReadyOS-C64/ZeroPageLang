@@ -1,25 +1,25 @@
-# Next Feature Plan: Low-Level Graph Node Calls
+# Next Feature Plan: Typed Graph Node Bindings
 
 ## Recommendation
 
-Graph-node dependency sidecars are now accepted and validated for transitive rows. The next module slice should make `z64.module.call("graph_node", "export", .{...})` dispatch through those compile-time sidecars when the row is already REU-cache-resident.
+Low-level graph-node calls now prove the row/ordinal dispatch path for transitive graph rows. The next slice should add typed source ergonomics for those same graph-node calls without changing the target ABI.
 
 ## Scope
 
-- Allow direct source syntax for calling a transitive dependency only when its sidecar is supplied at compile time.
-- Keep graph rows REU-cache-resident until the known call explicitly activates one row into the shared load window.
-- Preserve the current fast path: already-loaded direct calls should still avoid graph scans or target-side names.
-- Do not add transitive autoload policy in this slice; callers should load/acquire the graph first.
+- Allow module-scope `const FixedMath = z64.module.import(.fixed_math, .{ .bias = fn (u8) u8 });` when `.fixed_math` is present in `.modules.dependency_graph` and matching sidecars are supplied.
+- Lower `FixedMath.bias(value)` to the same checked nullable low-level graph-node call path.
+- Allow `FixedMath.isLoaded()` as row observation.
+- Reject lifecycle/root ownership methods on transitive-only bindings; graph load/acquire/release roots remain direct-dependency operations.
 
 ## Tests To Add
 
-- Backend tests proving graph-node calls lower to known row + ordinal dispatch.
-- Host EMU fixtures for graph-node calls after graph acquire/release and for rejected transitive calls without sidecars.
-- Compile-fail fixtures for unknown graph ids, missing sidecars, unsupported signatures, and attempts at runtime method lookup.
-- E2E and VICE coverage only after the ABI shape is nailed down.
+- Backend tests proving typed graph-node calls lower to transitive row activation and ordinal dispatch without target-side binding names.
+- Host EMU fixtures for typed graph-node call success after graph acquire and `null` after graph release.
+- Compile-fail fixtures for missing sidecars, unknown graph ids, lifecycle misuse on transitive bindings, stack-function use, and unsupported signatures.
+- E2E/VICE demo coverage for the typed graph-node binding path.
 
 ## Boundaries
 
-- No runtime method-name lookup, JSON parsing, signature tables, or reflection.
-- No UCI, banking, multi-window execution, or persistent mutable state snapshots beyond the existing declared ranges.
-- Do not make graph ownership imply callability; loaded/refcounted rows and active jump-table dispatch remain separate concepts.
+- No runtime method-name lookup, signature tables, JSON parsing, or graph table parsing.
+- No transitive autoload policy in typed form.
+- No UCI, banking, multi-window execution, or ordinary dotted-call autoload.

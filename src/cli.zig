@@ -2051,6 +2051,28 @@ test "dependency call small demo lowers with compile-time sidecars" {
         \\  "applied_relocations": []
         \\}
     ;
+    const fixed_metadata_json =
+        \\{
+        \\  "format": "zag64-module-metadata",
+        \\  "version": 1,
+        \\  "module_id": "fixed_math",
+        \\  "abi_version": 1,
+        \\  "payload": { "start": 2074, "length": 20, "jump_table_bytes": 3 },
+        \\  "exports": [
+        \\    { "name": "bias", "ordinal": 0, "label": "bias", "target_original": 2074, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "u8" }
+        \\  ]
+        \\}
+    ;
+    const fixed_reloc_json =
+        \\{
+        \\  "format": "zag64-module-relocation-sim",
+        \\  "version": 1,
+        \\  "module_id": "fixed_math",
+        \\  "load_window": { "addr": 49152, "size": 2048 },
+        \\  "payload_length": 20,
+        \\  "applied_relocations": []
+        \\}
+    ;
 
     var math_metadata = try tass64.parseDependencyModuleJson(std.testing.allocator, math_metadata_json);
     defer math_metadata.deinit(std.testing.allocator);
@@ -2060,10 +2082,15 @@ test "dependency call small demo lowers with compile-time sidecars" {
     defer path_metadata.deinit(std.testing.allocator);
     var path_reloc = try tass64.parseDependencyRelocSimJson(std.testing.allocator, path_reloc_json);
     defer path_reloc.deinit(std.testing.allocator);
+    var fixed_metadata = try tass64.parseDependencyModuleJson(std.testing.allocator, fixed_metadata_json);
+    defer fixed_metadata.deinit(std.testing.allocator);
+    var fixed_reloc = try tass64.parseDependencyRelocSimJson(std.testing.allocator, fixed_reloc_json);
+    defer fixed_reloc.deinit(std.testing.allocator);
 
     var modules = [_]tass64.DependencyModule{
         try tass64.mergeDependencySidecars(std.testing.allocator, math_metadata, math_reloc),
         try tass64.mergeDependencySidecars(std.testing.allocator, path_metadata, path_reloc),
+        try tass64.mergeDependencySidecars(std.testing.allocator, fixed_metadata, fixed_reloc),
     };
     defer for (&modules) |*module| module.deinit(std.testing.allocator);
 
@@ -2208,6 +2235,19 @@ test "dependency call small demo lowers with compile-time sidecars" {
     try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "cmp #$ff") != null);
     try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "zag64_module_unload_dependency_row1_final_release:") != null);
     try std.testing.expect(std.mem.indexOf(u8, dep_refcount_asm, "MathCore") == null);
+
+    const graph_node_call_src = try source.load(std.testing.allocator, "examples/small/81_module_graph_node_call.zag64");
+    defer graph_node_call_src.deinit(std.testing.allocator);
+    var graph_node_call_stderr: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer graph_node_call_stderr.deinit();
+
+    const graph_node_call_asm = try lowerSourceToAsmWithOptions(std.testing.allocator, graph_node_call_src.path, graph_node_call_src.bytes, &graph_node_call_stderr.writer, .{ .dependency_modules = &modules });
+    defer std.testing.allocator.free(graph_node_call_asm);
+    try std.testing.expectEqual(@as(usize, 0), graph_node_call_stderr.written().len);
+    try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "lda zag64_module_registry_row3_loaded") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "jsr zag64_module_activate_dependency_row3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "zag64_module_activate_dependency_row3:") != null);
+    try std.testing.expect(std.mem.indexOf(u8, graph_node_call_asm, "jsr zag64_module_load_dependency_row3") != null);
 
     const current_src = try source.load(std.testing.allocator, "examples/small/64_module_typed_current_binding.zag64");
     defer current_src.deinit(std.testing.allocator);
