@@ -86,6 +86,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "82_module_typed_graph_node_binding") != null) return emitModuleTypedGraphNodeBindingPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "83_module_multi_window_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_multi_window_metadata_smoke", "MODULE MULTI WINDOW", "WINDOW METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "84_module_multi_window_dispatch") != null) return emitModuleMultiWindowDispatchPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "85_module_typed_multi_window_binding") != null) return emitModuleTypedMultiWindowBindingPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
@@ -93,7 +94,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -135,7 +136,7 @@ fn emitReuCopySmokePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -186,7 +187,7 @@ fn emitNearHeapArenaPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -240,7 +241,7 @@ fn emitFixedHeapBlocksPlan(allocator: std.mem.Allocator, prg_path: []const u8) !
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -294,7 +295,7 @@ fn emitFarReuArenaPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -349,7 +350,7 @@ fn emitFarReuStructViewPlan(allocator: std.mem.Allocator, prg_path: []const u8) 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -404,7 +405,7 @@ fn emitFarReuMaterializeFlushPlan(allocator: std.mem.Allocator, prg_path: []cons
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -459,7 +460,7 @@ fn emitFarReuMaterializeRangePlan(allocator: std.mem.Allocator, prg_path: []cons
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -514,7 +515,7 @@ fn emitBorderAssertPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -560,7 +561,7 @@ fn emitModuleMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -610,7 +611,7 @@ fn emitModuleStateMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -660,7 +661,7 @@ fn emitModuleStateRuntimePlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -722,7 +723,7 @@ fn emitModuleDependencyStateMetadataPlan(allocator: std.mem.Allocator, prg_path:
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -772,7 +773,7 @@ fn emitModuleDependencyStateRuntimePlan(allocator: std.mem.Allocator, prg_path: 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -836,7 +837,7 @@ fn emitModuleDependencyPreloadPolicyPlan(allocator: std.mem.Allocator, prg_path:
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -894,7 +895,7 @@ fn emitModuleDependencyOnDemandPolicyPlan(allocator: std.mem.Allocator, prg_path
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -958,7 +959,7 @@ fn emitModuleDependencyRefcountPlan(allocator: std.mem.Allocator, prg_path: []co
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1022,7 +1023,7 @@ fn emitModuleDependencyGraphMetadataPlan(allocator: std.mem.Allocator, prg_path:
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1072,7 +1073,7 @@ fn emitModuleTypedDependencyGraphLifecyclePlan(allocator: std.mem.Allocator, prg
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1141,7 +1142,7 @@ fn emitModuleDependencyGraphPreloadPolicyPlan(allocator: std.mem.Allocator, prg_
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1210,7 +1211,7 @@ fn emitModuleDependencyGraphOnDemandPolicyPlan(allocator: std.mem.Allocator, prg
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1279,7 +1280,7 @@ fn emitModuleDependencyGraphLoadPlan(allocator: std.mem.Allocator, prg_path: []c
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1348,7 +1349,7 @@ fn emitModuleDependencyGraphAcquirePlan(allocator: std.mem.Allocator, prg_path: 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1417,7 +1418,7 @@ fn emitModuleDependencyGraphReleasePlan(allocator: std.mem.Allocator, prg_path: 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1486,7 +1487,7 @@ fn emitModuleTypedDependencyGraphOwnershipPlan(allocator: std.mem.Allocator, prg
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1555,7 +1556,7 @@ fn emitModuleGraphNodeCallPlan(allocator: std.mem.Allocator, prg_path: []const u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1610,6 +1611,70 @@ fn emitModuleGraphNodeCallPlan(allocator: std.mem.Allocator, prg_path: []const u
     , .{ prg_path, prg_path });
 }
 
+fn emitModuleTypedMultiWindowBindingPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zag64_small_module_typed_multi_window_binding_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    disk8: "{s}.disk.d64"
+        \\    drive8_type: 1541
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE TYPED MULTI WINDOW"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_dispatch
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "TYPED WINDOW OK"
+        \\  - id: assert_aux_jump_table
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 24576
+        \\      end: 24576
+        \\      equals_hex: "4c"
+        \\  - id: assert_aux_state
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 25600
+        \\      end: 25600
+        \\      equals_hex: "2a"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{ prg_path, prg_path });
+}
+
 fn emitModuleMultiWindowDispatchPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
@@ -1618,7 +1683,7 @@ fn emitModuleMultiWindowDispatchPlan(allocator: std.mem.Allocator, prg_path: []c
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1655,8 +1720,8 @@ fn emitModuleMultiWindowDispatchPlan(allocator: std.mem.Allocator, prg_path: []c
         \\  - id: assert_aux_jump_table
         \\    type: assert.memory
         \\    params:
-        \\      start: 40960
-        \\      end: 40960
+        \\      start: 24576
+        \\      end: 24576
         \\      equals_hex: "4c"
         \\  - id: assert_border
         \\    type: assert.memory
@@ -1676,7 +1741,7 @@ fn emitModuleTypedGraphNodeBindingPlan(allocator: std.mem.Allocator, prg_path: [
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1739,7 +1804,7 @@ fn emitModuleDependencyMetadataPlan(allocator: std.mem.Allocator, prg_path: []co
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1789,7 +1854,7 @@ fn emitModuleRegistryPlanPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1839,7 +1904,7 @@ fn emitModuleBinaryPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1889,7 +1954,7 @@ fn emitModuleOrdinalsRelocsPlan(allocator: std.mem.Allocator, prg_path: []const 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1939,7 +2004,7 @@ fn emitModuleRodataRelocsPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -1989,7 +2054,7 @@ fn emitModuleLoaderWindowPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2039,7 +2104,7 @@ fn emitModuleRelocationSimPlan(allocator: std.mem.Allocator, prg_path: []const u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2089,7 +2154,7 @@ fn emitModuleRuntimeLoadWindowPlan(allocator: std.mem.Allocator, prg_path: []con
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2145,7 +2210,7 @@ fn emitModuleRegistryStatePlan(allocator: std.mem.Allocator, prg_path: []const u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2201,7 +2266,7 @@ fn emitModuleUnloadStatePlan(allocator: std.mem.Allocator, prg_path: []const u8)
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2257,7 +2322,7 @@ fn emitModuleDynamicCallPlan(allocator: std.mem.Allocator, prg_path: []const u8)
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2313,7 +2378,7 @@ fn emitModuleDiskLoadPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2370,7 +2435,7 @@ fn emitModuleDiskLoadRealPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2429,7 +2494,7 @@ fn emitModulePreloadPolicyPlan(allocator: std.mem.Allocator, prg_path: []const u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2488,7 +2553,7 @@ fn emitModuleOnDemandPolicyPlan(allocator: std.mem.Allocator, prg_path: []const 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2547,7 +2612,7 @@ fn emitModuleDiskReloadMatrixPlan(allocator: std.mem.Allocator, prg_path: []cons
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2606,7 +2671,7 @@ fn emitModuleDiskManifestPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2656,7 +2721,7 @@ fn emitModuleRegistryRowsPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2706,7 +2771,7 @@ fn emitModuleDependencyDiskLoadPlan(allocator: std.mem.Allocator, prg_path: []co
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2764,7 +2829,7 @@ fn emitModuleDependencyCallPlan(allocator: std.mem.Allocator, prg_path: []const 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2834,7 +2899,7 @@ fn emitModuleDependencyUnloadPlan(allocator: std.mem.Allocator, prg_path: []cons
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2904,7 +2969,7 @@ fn emitModuleTypedDependencyCallPlan(allocator: std.mem.Allocator, prg_path: []c
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -2974,7 +3039,7 @@ fn emitModuleTypedDependencyLifecyclePlan(allocator: std.mem.Allocator, prg_path
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3044,7 +3109,7 @@ fn emitModuleTypedCurrentBindingPlan(allocator: std.mem.Allocator, prg_path: []c
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3108,7 +3173,7 @@ fn emitOptionalUnionEventPlan(allocator: std.mem.Allocator, prg_path: []const u8
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3162,7 +3227,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3312,7 +3377,7 @@ fn emitTwoTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id: 
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3356,7 +3421,7 @@ fn emitThreeTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3404,7 +3469,7 @@ fn emitFourTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id:
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3456,7 +3521,7 @@ fn emitFiveTextPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan_id:
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3512,7 +3577,7 @@ fn emitKeyboardInputPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3576,7 +3641,7 @@ fn emitEnumStructGamePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3638,7 +3703,7 @@ pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1
@@ -3696,7 +3761,7 @@ pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
-        \\  monitor_port_start: 6502
+        \\  monitor_port_start: 6702
         \\  monitor_port_span: 40
         \\  retry_policy:
         \\    max_attempts: 1

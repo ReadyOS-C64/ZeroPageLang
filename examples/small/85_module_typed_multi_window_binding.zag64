@@ -1,0 +1,101 @@
+const c64 = @import("c64");
+const z64 = @import("z64");
+
+const MathCore = z64.module.import(.math_core, .{
+    .add = fn (u8) u8,
+});
+
+const FixedMath = z64.module.import(.fixed_math, .{
+    .bias = fn (u8) u8,
+});
+
+pub const zag64_options = .{
+    .stack = .{ .base = 0xc800, .size = 0x0400 },
+    .modules = .{
+        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        .extra_load_windows = .{
+            .aux = .{ .addr = 0x6000, .size = 0x0800 },
+        },
+        .window_assignments = .{
+            .math_core = .aux,
+            .fixed_math = .aux,
+        },
+        .reu_cache = .{ .addr = 0x030000, .size = 0x004000 },
+        .disk_staging = .{ .addr = 0x9000, .size = 0x0800 },
+        .registry = .{ .capacity = 4 },
+        .disk_manifest = .{
+            .current = "enemytmw",
+            .deps = .{
+                .math_core = "mathcore",
+                .pathing = "pathing",
+                .fixed_math = "fixedmath",
+            },
+        },
+        .dependency_graph = .{
+            .math_core = .{ .deps = .{ .fixed_math } },
+            .pathing = .{ .deps = .{} },
+            .fixed_math = .{ .deps = .{} },
+        },
+        .state = .{
+            .current = .{ .mode = .discard_on_unload },
+            .deps = .{
+                .math_core = .{ .mode = .persist_in_reu, .ranges = .{ .{ .offset = 0x0400, .size = 2 } } },
+                .pathing = .{ .mode = .discard_on_unload },
+            },
+        },
+    },
+    .abi = .{
+        .default_frame = .static,
+        .functions = .{
+            .tick = .{ .frame = .stack },
+        },
+    },
+};
+
+pub const zag64_module = .{
+    .id = "enemy_typed_multi_window",
+    .abi = 1,
+    .flags = .{},
+    .exports = .{ .tick = tick },
+    .deps = .{ "math_core", "pathing" },
+};
+
+fn tick(state: u8) u8 {
+    return state + 1;
+}
+
+export fn main() void {
+    const aux_state: [*]volatile u8 = @ptrFromInt(0x6400);
+
+    c64.console.clear();
+    var ok = false;
+    const local_current = tick(2);
+    if (MathCore.acquireGraph()) {
+        if (MathCore.add(3)) |direct_first| {
+            aux_state[0] = 0x2a;
+            aux_state[1] = 0x37;
+            if (FixedMath.bias(4)) |transitive| {
+                if (MathCore.add(4)) |direct_second| {
+                    MathCore.releaseGraph();
+                    if (MathCore.add(5) == null and MathCore.acquireGraph()) {
+                        if (MathCore.add(5)) |direct_reloaded| {
+                            const local_again = tick(6);
+                            if (local_current == 3 and direct_first == 5 and transitive == 7 and direct_second == 6 and direct_reloaded == 7 and aux_state[0] == 0x2a and aux_state[1] == 0x37 and local_again == 7) {
+                                ok = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    c64.console.print("MODULE TYPED MULTI WINDOW\n", .{});
+    if (ok) {
+        c64.console.print("TYPED WINDOW OK\n", .{});
+        c64.vic.border = 5;
+    } else {
+        c64.console.print("TYPED WINDOW BAD\n", .{});
+        c64.vic.border = 2;
+    }
+}

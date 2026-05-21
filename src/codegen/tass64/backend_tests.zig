@@ -3657,7 +3657,7 @@ test "assigned dependency sidecars may target an extra load window" {
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .extra_load_windows = .{
-        \\            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+        \\            .aux = .{ .addr = 0x6000, .size = 0x0800 },
         \\        },
         \\        .window_assignments = .{
         \\            .math_core = .aux,
@@ -3712,10 +3712,22 @@ test "assigned dependency sidecars may target an extra load window" {
     try expectContainsInOrder(asm_text, &.{
         "lda zag64_module_registry_active_row_aux",
         "jsr zag64_module_activate_dependency_row1",
-        "jsr $a000",
+        "jsr $6000",
         "sta zag64_module_registry_active_row_aux",
         "zag64_module_registry_row1_reu_cache = $030800",
     });
+
+    const too_large = [_]module_sidecars.DependencyModule{.{
+        .id = "math_core",
+        .payload_start = 0x2400,
+        .jump_table_bytes = 3,
+        .load_window_addr = 0xc000,
+        .load_window_size = 0x0800,
+        .payload_length = 0x0900,
+        .exports = &exports,
+        .relocations = &.{},
+    }};
+    try std.testing.expectError(error.Zag64ModulePayloadTooLarge, emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &too_large }));
 }
 
 test "low-level graph node calls dispatch through transitive registry rows" {

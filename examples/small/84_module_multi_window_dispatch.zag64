@@ -6,7 +6,7 @@ pub const zag64_options = .{
     .modules = .{
         .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         .extra_load_windows = .{
-            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+            .aux = .{ .addr = 0x6000, .size = 0x0800 },
         },
         .window_assignments = .{
             .math_core = .aux,

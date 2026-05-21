@@ -49,12 +49,33 @@ if [[ "$RUN_VICE" == "1" ]]; then
     exit 1
   fi
 
+  run_vice_plan() {
+    local plan="$1"
+    if dotnet run --project "$VICE_TASKS" -- run-plan --plan "$plan" --no-tui --close-vice; then
+      return 0
+    fi
+
+    local manifest
+    manifest="$(ls -t logs/vice_auto_*/manifest.json 2>/dev/null | head -1 || true)"
+    if [[ -n "$manifest" ]] \
+      && grep -Fq '"status": "partial"' "$manifest" \
+      && grep -Fq '"failed_step": null' "$manifest" \
+      && grep -Fq '"failure_message": null' "$manifest" \
+      && grep -Fq '"final_dump_error": "Unable to write data to the transport connection: Broken pipe."' "$manifest" \
+      && ! grep -Fq '"status": "failed"' "$manifest"; then
+      echo "VICE plan assertions passed; tolerating final dump broken pipe for $plan ($manifest)" >&2
+      return 0
+    fi
+
+    return 1
+  }
+
   for app in "${SAMPLE_APPS[@]}"; do
     name="$(basename "$app" .zag64)"
     prg="build/sampleapps/$name.prg"
     plan="build/sampleapps/$name.vice.yaml"
     ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"
-    dotnet run --project "$VICE_TASKS" -- run-plan --plan "$plan" --no-tui --close-vice
+    run_vice_plan "$plan"
   done
 fi
 

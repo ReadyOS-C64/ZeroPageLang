@@ -502,6 +502,8 @@ fn validateModuleExtraLoadWindows(program: ast.Program, modules: ast.ModuleLoade
         if (std.mem.eql(u8, entry.name, "main")) return error.InvalidZag64ModuleLoadWindow;
         try validateModuleLoadWindow(program, entry.window);
         const window_end = @as(u32, entry.window.addr) + @as(u32, entry.window.size);
+        if (rangesOverlap(entry.window.addr, window_end, 0xa000, 0xc000)) return error.InvalidZag64ModuleLoadWindow;
+        if (rangesOverlap(entry.window.addr, window_end, 0xe000, 0x10000)) return error.InvalidZag64ModuleLoadWindow;
         if (rangesOverlap(entry.window.addr, window_end, modules.load_window.addr, main_end)) return error.InvalidZag64ModuleLoadWindow;
         if (modules.disk_staging) |staging| {
             const staging_end = @as(u32, staging.addr) + @as(u32, staging.size);

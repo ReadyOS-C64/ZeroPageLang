@@ -2293,7 +2293,7 @@ test "emits module multi-window metadata in json and binary sidecars" {
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .extra_load_windows = .{
-        \\            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+        \\            .aux = .{ .addr = 0x6000, .size = 0x0800 },
         \\        },
         \\        .window_assignments = .{
         \\            .math_core = .aux,
@@ -2337,7 +2337,7 @@ test "emits module multi-window metadata in json and binary sidecars" {
     const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
     defer std.testing.allocator.free(json);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"load_windows\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"aux\", \"addr\": 40960, \"size\": 2048") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"aux\", \"addr\": 24576, \"size\": 2048") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"window_assignments\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math_core\", \"window\": \"aux\", \"row\": 1") != null);
 
