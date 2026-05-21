@@ -195,6 +195,8 @@ pub const Zag64Options = struct {
 
 pub const ModuleLoaderOptions = struct {
     load_window: ModuleLoadWindowOptions,
+    extra_load_windows: []ModuleNamedLoadWindow = &.{},
+    window_assignments: []ModuleWindowAssignment = &.{},
     reu_cache: ModuleReuCacheOptions,
     disk_staging: ?ModuleLoadWindowOptions = null,
     policy: ?ModulePolicyOptions = null,
@@ -204,11 +206,23 @@ pub const ModuleLoaderOptions = struct {
     state: ?ModuleStateOptions = null,
 
     pub fn deinit(self: ModuleLoaderOptions, allocator: std.mem.Allocator) void {
+        if (self.extra_load_windows.len != 0) allocator.free(self.extra_load_windows);
+        if (self.window_assignments.len != 0) allocator.free(self.window_assignments);
         if (self.policy) |policy| policy.deinit(allocator);
         if (self.disk_manifest) |manifest| manifest.deinit(allocator);
         if (self.dependency_graph) |graph| graph.deinit(allocator);
         if (self.state) |state| state.deinit(allocator);
     }
+};
+
+pub const ModuleNamedLoadWindow = struct {
+    name: []const u8,
+    window: ModuleLoadWindowOptions,
+};
+
+pub const ModuleWindowAssignment = struct {
+    id: []const u8,
+    window_name: []const u8,
 };
 
 pub const ModuleRegistryOptions = struct {

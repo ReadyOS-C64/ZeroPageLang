@@ -584,3 +584,7 @@ Graph-node callability should begin with compile-time sidecar acceptance, not ru
 Low-level graph-node calls should be explicit and cold-path honest. A transitive row can be dispatched only when source names it, compile-time sidecars validate its scalar export ABI, and some earlier residency path has loaded the row into REU. The runtime still only checks the row loaded byte, activates the row into the shared window when needed, patches known relocation bytes, and jumps by ordinal; it should not autoload transitive rows or inspect graph metadata on target.
 
 Typed graph-node bindings are just compile-time sugar over explicit graph-node calls. Allowing `FixedMath.bias(value)` improves source readability, but the binding must still be module-scope, sidecar-validated, and row/ordinal-known; lifecycle roots stay on direct dependencies so transitive-only bindings cannot secretly become loaders, graph owners, or target-side reflection points.
+
+## Multi-Window Metadata Is Residency Planning, Not Banking
+
+Extra load windows should land first as validated, sidecar-visible C64 RAM contracts. `.main` stays the compatibility window and current-module home, while dependency rows can be assigned to named ordinary RAM windows before runtime activation uses them. Keep the mental model clean: this is compile-time row/window planning for future relocation and dispatch, not target-side window names, reflection, ROM banking, or automatic allocation heuristics.

@@ -497,6 +497,7 @@ Implementation slices:
 42. Done: add graph-node dependency sidecar validation, where compile-time sidecars may describe transitive dependency graph rows before those rows become callable, while unknown graph-node ids and invalid sidecar ABI/window/signature data are rejected.
 43. Done: add low-level graph-node dependency calls, where explicit `z64.module.call("graph_node", "export", .{...})` uses compile-time sidecars to resolve the transitive row, export ordinal, scalar frame, and relocation bytes; runtime only checks loaded/active state and never parses graph metadata.
 44. Done: add typed graph-node module bindings, where module-scope imports for transitive graph rows validate against compile-time sidecars and lower dotted calls to the same row/ordinal dispatch path, while lifecycle and graph ownership methods remain direct-root-only.
+45. Done: add multi-window metadata, where `.extra_load_windows` and `.window_assignments` validate ordinary C64 RAM windows and expose row-to-window planning in sidecars before runtime activation uses more than `.main`.
 
 First `.z64mod` implementation should avoid:
 

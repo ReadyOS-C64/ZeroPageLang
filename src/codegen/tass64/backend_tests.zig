@@ -274,6 +274,7 @@ test "colocates function static frames after each function code section" {
 test "emits leaf main on Zag64 software stack" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\const c64 = @import("c64");
+        \\const z64 = @import("z64");
         \\pub const zag64_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
         \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
@@ -1659,7 +1660,8 @@ test "far REU struct views materialize and flush ranges through near arena heaps
 
 test "far REU struct view metadata-only programs keep assembly identical" {
     const no_options = try parser.parseSource(std.testing.allocator,
-        \\export fn main() void {}
+        \\export fn main() void {
+        \\}
     );
     defer no_options.deinit(std.testing.allocator);
     const with_reu_heap = try parser.parseSource(std.testing.allocator,
@@ -3645,6 +3647,72 @@ test "graph node dependency sidecars validate without making transitive nodes ca
         .relocations = &.{},
     }};
     try std.testing.expectError(error.UnknownZag64Module, emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &ghost }));
+}
+
+test "assigned dependency sidecars may target an extra load window" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .extra_load_windows = .{
+        \\            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+        \\        },
+        \\        .window_assignments = .{
+        \\            .math_core = .aux,
+        \\        },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x001000 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{
+        \\            .current = "enemyrt",
+        \\            .deps = .{ .math_core = "mathcore" },
+        \\        },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_window_sidecar",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    if (z64.module.call("math_core", "add", .{3})) |value| {
+        \\        _ = value;
+        \\    }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const params = [_]module_sidecars.DependencyParam{.{ .ty = .u8, .offset = 0 }};
+    const exports = [_]module_sidecars.DependencyExport{.{
+        .name = "add",
+        .ordinal = 0,
+        .target_original = 0x2400,
+        .return_type = .u8,
+        .params = &params,
+        .frame_size = 3,
+    }};
+    const deps = [_]module_sidecars.DependencyModule{.{
+        .id = "math_core",
+        .payload_start = 0x2400,
+        .jump_table_bytes = 3,
+        .load_window_addr = 0xc000,
+        .load_window_size = 0x0800,
+        .payload_length = 0x0100,
+        .exports = &exports,
+        .relocations = &.{},
+    }};
+
+    const asm_text = try emitProgramWithOptions(std.testing.allocator, parsed.program, .{ .dependency_modules = &deps });
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_activate_dependency_row1",
+        "zag64_module_registry_row1_reu_cache = $030800",
+    });
 }
 
 test "low-level graph node calls dispatch through transitive registry rows" {

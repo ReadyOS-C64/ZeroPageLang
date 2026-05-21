@@ -84,6 +84,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "80_module_graph_node_sidecars") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_graph_node_sidecars_smoke", "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK");
     if (std.mem.indexOf(u8, prg_path, "81_module_graph_node_call") != null) return emitModuleGraphNodeCallPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "82_module_typed_graph_node_binding") != null) return emitModuleTypedGraphNodeBindingPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "83_module_multi_window_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_multi_window_metadata_smoke", "MODULE MULTI WINDOW", "WINDOW METADATA OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan

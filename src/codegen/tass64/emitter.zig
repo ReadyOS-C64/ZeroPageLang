@@ -3007,8 +3007,7 @@ const Emitter = struct {
             }
             if (binding.methods.len == 0) continue;
             const dependency = self.findDependencySidecar(binding.module_id) orelse return error.MissingZag64DependencySidecar;
-            if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
-            if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+            try self.validateDependencySidecarShape(loader, dependency);
             for (binding.methods) |method| {
                 const export_decl = dependency.findExport(method.name) orelse return error.UnknownZag64ModuleExport;
                 if (!typesEqual(method.return_type, export_decl.return_type)) return error.InvalidZag64DependencySidecar;
@@ -3034,12 +3033,32 @@ const Emitter = struct {
     }
 
     fn validateDependencySidecarShape(self: *Emitter, loader: ast.ModuleLoaderOptions, dependency: module_sidecars.DependencyModule) !void {
-        if (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size) return error.InvalidZag64DependencySidecar;
-        if (dependency.payload_length > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
+        const assignment = self.moduleWindowAssignmentForId(dependency.id);
+        const assigned_window = self.moduleLoadWindowForName(loader, if (assignment) |entry| entry.window_name else "main") orelse return error.InvalidZag64ModuleLoadWindow;
+        if (assignment == null and (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size)) return error.InvalidZag64DependencySidecar;
+        if (assignment != null and dependency.load_window_size > assigned_window.size) return error.InvalidZag64DependencySidecar;
+        if (dependency.payload_length > assigned_window.size) return error.Zag64ModulePayloadTooLarge;
         for (dependency.exports) |export_decl| {
             try self.validateModuleDynamicCallType(export_decl.return_type);
             for (export_decl.params) |param| try self.validateModuleDynamicCallType(param.ty);
         }
+    }
+
+    fn moduleWindowAssignmentForId(self: *Emitter, id: []const u8) ?ast.ModuleWindowAssignment {
+        const loader = self.program.zag64_options.modules orelse return null;
+        for (loader.window_assignments) |assignment| {
+            if (std.mem.eql(u8, assignment.id, id)) return assignment;
+        }
+        return null;
+    }
+
+    fn moduleLoadWindowForName(self: *Emitter, loader: ast.ModuleLoaderOptions, name: []const u8) ?ast.ModuleLoadWindowOptions {
+        _ = self;
+        if (std.mem.eql(u8, name, "main")) return loader.load_window;
+        for (loader.extra_load_windows) |entry| {
+            if (std.mem.eql(u8, entry.name, name)) return entry.window;
+        }
+        return null;
     }
 
     fn validateCurrentModuleBinding(self: *Emitter, module: ast.Zag64Module, binding: ast.ModuleBinding) !void {

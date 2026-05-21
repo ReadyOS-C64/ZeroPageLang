@@ -773,6 +773,8 @@ const Parser = struct {
         try self.expect(.period);
         try self.expect(.l_brace);
         var load_window: ?ast.ModuleLoadWindowOptions = null;
+        var extra_load_windows: ?[]ast.ModuleNamedLoadWindow = null;
+        var window_assignments: ?[]ast.ModuleWindowAssignment = null;
         var reu_cache: ?ast.ModuleReuCacheOptions = null;
         var disk_staging: ?ast.ModuleLoadWindowOptions = null;
         var policy: ?ast.ModulePolicyOptions = null;
@@ -780,6 +782,8 @@ const Parser = struct {
         var disk_manifest: ?ast.ModuleDiskManifestOptions = null;
         var dependency_graph: ?ast.ModuleDependencyGraphOptions = null;
         var state: ?ast.ModuleStateOptions = null;
+        errdefer if (extra_load_windows) |windows| self.allocator.free(windows);
+        errdefer if (window_assignments) |assignments| self.allocator.free(assignments);
         errdefer if (disk_manifest) |manifest| manifest.deinit(self.allocator);
         errdefer if (dependency_graph) |graph| graph.deinit(self.allocator);
         errdefer if (state) |module_state| module_state.deinit(self.allocator);
@@ -789,6 +793,12 @@ const Parser = struct {
             if (std.mem.eql(u8, field, "load_window")) {
                 if (load_window != null) return error.UnsupportedZag64Options;
                 load_window = try self.parseZag64ModuleLoadWindow();
+            } else if (std.mem.eql(u8, field, "extra_load_windows")) {
+                if (extra_load_windows != null) return error.UnsupportedZag64Options;
+                extra_load_windows = try self.parseZag64ModuleExtraLoadWindows();
+            } else if (std.mem.eql(u8, field, "window_assignments")) {
+                if (window_assignments != null) return error.UnsupportedZag64Options;
+                window_assignments = try self.parseZag64ModuleWindowAssignments();
             } else if (std.mem.eql(u8, field, "reu_cache")) {
                 if (reu_cache != null) return error.UnsupportedZag64Options;
                 reu_cache = try self.parseZag64ModuleReuCache();
@@ -818,6 +828,8 @@ const Parser = struct {
         try self.expect(.r_brace);
         return .{
             .load_window = load_window orelse return error.UnsupportedZag64Options,
+            .extra_load_windows = extra_load_windows orelse &.{},
+            .window_assignments = window_assignments orelse &.{},
             .reu_cache = reu_cache orelse return error.UnsupportedZag64Options,
             .disk_staging = disk_staging,
             .policy = policy,
@@ -826,6 +838,48 @@ const Parser = struct {
             .dependency_graph = dependency_graph,
             .state = state,
         };
+    }
+
+    fn parseZag64ModuleExtraLoadWindows(self: *Parser) ParseError![]ast.ModuleNamedLoadWindow {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var windows: std.ArrayList(ast.ModuleNamedLoadWindow) = .empty;
+        errdefer windows.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const name = try self.parseMetadataFieldName();
+            for (windows.items) |existing| {
+                if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZag64Options;
+            }
+            if (std.mem.eql(u8, name, "main")) return error.UnsupportedZag64Options;
+            try windows.append(self.allocator, .{
+                .name = name,
+                .window = try self.parseZag64ModuleLoadWindow(),
+            });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try windows.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZag64ModuleWindowAssignments(self: *Parser) ParseError![]ast.ModuleWindowAssignment {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var assignments: std.ArrayList(ast.ModuleWindowAssignment) = .empty;
+        errdefer assignments.deinit(self.allocator);
+
+        while (!self.peek(.r_brace)) {
+            const id = try self.parseMetadataFieldName();
+            for (assignments.items) |existing| {
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+            }
+            try self.expect(.period);
+            const window_name = try self.expectIdent();
+            try assignments.append(self.allocator, .{ .id = id, .window_name = window_name });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try assignments.toOwnedSlice(self.allocator);
     }
 
     fn parseZag64ModuleDependencyGraph(self: *Parser) ParseError!ast.ModuleDependencyGraphOptions {

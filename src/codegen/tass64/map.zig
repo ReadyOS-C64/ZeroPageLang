@@ -276,6 +276,39 @@ pub fn emitModuleMetadataJson(
         try w.writeAll(", \"size\": ");
         try w.print("{d}", .{loader.reu_cache.size});
         try w.writeAll(", \"alignment\": 256 }");
+        if (hasModuleMultiWindowMetadata(loader)) {
+            try w.writeAll(",\n    \"load_windows\": [\n      { \"name\": \"main\", \"addr\": ");
+            try w.print("{d}", .{loader.load_window.addr});
+            try w.writeAll(", \"size\": ");
+            try w.print("{d}", .{loader.load_window.size});
+            try w.writeAll(", \"alignment\": 256 }");
+            for (loader.extra_load_windows) |entry| {
+                try w.writeAll(",\n      { \"name\": ");
+                try writeJsonString(w, entry.name);
+                try w.writeAll(", \"addr\": ");
+                try w.print("{d}", .{entry.window.addr});
+                try w.writeAll(", \"size\": ");
+                try w.print("{d}", .{entry.window.size});
+                try w.writeAll(", \"alignment\": 256 }");
+            }
+            try w.writeAll("\n    ]");
+            if (loader.window_assignments.len != 0) {
+                try w.writeAll(",\n    \"window_assignments\": [");
+                for (loader.window_assignments, 0..) |assignment, index| {
+                    if (index != 0) try w.writeAll(",");
+                    try w.writeAll("\n      { \"id\": ");
+                    try writeJsonString(w, assignment.id);
+                    try w.writeAll(", \"window\": ");
+                    try writeJsonString(w, assignment.window_name);
+                    if (moduleWindowAssignmentRow(module, loader, assignment.id)) |row| {
+                        try w.writeAll(", \"row\": ");
+                        try w.print("{d}", .{row});
+                    }
+                    try w.writeAll(" }");
+                }
+                try w.writeAll("\n    ]");
+            }
+        }
         if (loader.policy) |policy| {
             try w.writeAll(",\n    \"policy\": { \"current\": { \"mode\": ");
             try writeJsonString(w, moduleLoadModeName(policy.current.mode));
@@ -374,6 +407,7 @@ const module_binary_flag_registry_requirements: u16 = 0x0002;
 const module_binary_flag_disk_manifest: u16 = 0x0004;
 const module_binary_flag_state_snapshot: u16 = 0x0008;
 const module_binary_flag_dependency_graph: u16 = 0x0010;
+const module_binary_flag_multi_window: u16 = 0x0020;
 const module_binary_checksum_offset: usize = 14;
 const module_binary_total_size_offset: usize = 10;
 const module_binary_jump_table_offset_offset: usize = 26;
@@ -477,6 +511,7 @@ pub fn emitModuleBinary(
     }
     if (program.zag64_options.modules) |loader| {
         try appendModuleLoaderRecord(allocator, &out, loader);
+        if (hasModuleMultiWindowMetadata(loader)) try appendModuleMultiWindowRecord(allocator, &out, module, loader);
         if (loader.registry) |registry| try appendModuleRegistryRecord(allocator, &out, module, registry);
         if (loader.disk_manifest) |manifest| try appendModuleDiskManifestRecord(allocator, &out, module, loader, manifest);
         if (loader.dependency_graph) |graph| try appendModuleDependencyGraphRecord(allocator, &out, module, graph);
@@ -724,6 +759,27 @@ fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8
     try appendLe16(allocator, out, 0x0100);
 }
 
+fn appendModuleMultiWindowRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions) !void {
+    const window_count = 1 + loader.extra_load_windows.len;
+    if (window_count > 255 or loader.window_assignments.len > 255) return error.InvalidZag64ModuleLoadWindow;
+    try out.append(allocator, @intCast(window_count));
+    try appendString(allocator, out, "main");
+    try appendLe16(allocator, out, loader.load_window.addr);
+    try appendLe16(allocator, out, loader.load_window.size);
+    for (loader.extra_load_windows) |entry| {
+        try appendString(allocator, out, entry.name);
+        try appendLe16(allocator, out, entry.window.addr);
+        try appendLe16(allocator, out, entry.window.size);
+    }
+    try out.append(allocator, @intCast(loader.window_assignments.len));
+    for (loader.window_assignments) |assignment| {
+        const row = moduleWindowAssignmentRow(module, loader, assignment.id) orelse return error.InvalidZag64ModuleLoadWindow;
+        const window_index = moduleWindowIndex(loader, assignment.window_name) orelse return error.InvalidZag64ModuleLoadWindow;
+        try appendLe16(allocator, out, @intCast(row));
+        try out.append(allocator, @intCast(window_index));
+    }
+}
+
 fn moduleBinaryFlags(program: ast.Program) u16 {
     const loader = program.zag64_options.modules orelse return 0;
     var flags: u16 = module_binary_flag_loader_requirements;
@@ -731,7 +787,12 @@ fn moduleBinaryFlags(program: ast.Program) u16 {
     if (loader.disk_manifest != null) flags |= module_binary_flag_disk_manifest;
     if (loader.state != null) flags |= module_binary_flag_state_snapshot;
     if (loader.dependency_graph != null) flags |= module_binary_flag_dependency_graph;
+    if (hasModuleMultiWindowMetadata(loader)) flags |= module_binary_flag_multi_window;
     return flags;
+}
+
+fn hasModuleMultiWindowMetadata(loader: ast.ModuleLoaderOptions) bool {
+    return loader.extra_load_windows.len != 0 or loader.window_assignments.len != 0;
 }
 
 fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
@@ -897,6 +958,21 @@ fn graphRowForId(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOption
         if (findDependencyOrdinal(module, node.id) != null) continue;
         if (std.mem.eql(u8, node.id, id)) return row;
         row += 1;
+    }
+    return null;
+}
+
+fn moduleWindowAssignmentRow(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, id: []const u8) ?usize {
+    if (std.mem.eql(u8, id, module.id)) return 0;
+    if (loader.dependency_graph) |graph| return graphRowForId(module, graph, id);
+    if (findDependencyOrdinal(module, id)) |ordinal| return ordinal + 1;
+    return null;
+}
+
+fn moduleWindowIndex(loader: ast.ModuleLoaderOptions, name: []const u8) ?usize {
+    if (std.mem.eql(u8, name, "main")) return 0;
+    for (loader.extra_load_windows, 0..) |entry, index| {
+        if (std.mem.eql(u8, entry.name, name)) return index + 1;
     }
     return null;
 }
@@ -2207,6 +2283,68 @@ test "emits module loader requirements in json and binary sidecars" {
     try std.testing.expectEqual(@as(u32, 0x010000), readLe32(record, 8));
     try std.testing.expectEqual(@as(u16, 0x0100), readLe16(record, 12));
     try validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, prg_bytes.len);
+}
+
+test "emits module multi-window metadata in json and binary sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .extra_load_windows = .{
+        \\            .aux = .{ .addr = 0xa000, .size = 0x0800 },
+        \\        },
+        \\        .window_assignments = .{
+        \\            .math_core = .aux,
+        \\        },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{ .current = "enemy", .deps = .{ .math_core = "mathcore" } },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_multi_window",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"load_windows\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"aux\", \"addr\": 40960, \"size\": 2048") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"window_assignments\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math_core\", \"window\": \"aux\", \"row\": 1") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements | module_binary_flag_disk_manifest | module_binary_flag_multi_window), readLe16(binary, 6));
+    try std.testing.expect(std.mem.indexOf(u8, binary, "aux") != null);
 }
 
 test "emits module state snapshot plan in json and binary sidecars" {

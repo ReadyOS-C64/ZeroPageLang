@@ -83,6 +83,7 @@ SOURCES=(
   "examples/small/80_module_graph_node_sidecars.zag64"
   "examples/small/81_module_graph_node_call.zag64"
   "examples/small/82_module_typed_graph_node_binding.zag64"
+  "examples/small/83_module_multi_window_metadata.zag64"
 )
 
 check_contains() {

@@ -487,10 +487,65 @@ fn validateModuleLoaderOptions(program: ast.Program) !void {
     try validateModuleLoadWindow(program, modules.load_window);
     try validateModuleReuCache(program, modules.reu_cache);
     if (modules.disk_staging) |staging| try validateModuleDiskStaging(program, modules.load_window, staging);
+    try validateModuleExtraLoadWindows(program, modules);
+    try validateModuleWindowAssignments(program, modules);
     if (modules.policy) |policy| try validateModuleLoadPolicy(program, modules, policy);
     if (modules.disk_manifest) |manifest| try validateModuleDiskManifest(program, manifest);
     if (modules.state) |state| try validateModuleState(program, modules, state);
     try validateModuleRegistryRuntimePlan(program, modules);
+}
+
+fn validateModuleExtraLoadWindows(program: ast.Program, modules: ast.ModuleLoaderOptions) !void {
+    const main_end = @as(u32, modules.load_window.addr) + @as(u32, modules.load_window.size);
+    for (modules.extra_load_windows, 0..) |entry, index| {
+        if (!isValidModuleId(entry.name)) return error.InvalidZag64ModuleLoadWindow;
+        if (std.mem.eql(u8, entry.name, "main")) return error.InvalidZag64ModuleLoadWindow;
+        try validateModuleLoadWindow(program, entry.window);
+        const window_end = @as(u32, entry.window.addr) + @as(u32, entry.window.size);
+        if (rangesOverlap(entry.window.addr, window_end, modules.load_window.addr, main_end)) return error.InvalidZag64ModuleLoadWindow;
+        if (modules.disk_staging) |staging| {
+            const staging_end = @as(u32, staging.addr) + @as(u32, staging.size);
+            if (rangesOverlap(entry.window.addr, window_end, staging.addr, staging_end)) return error.InvalidZag64ModuleLoadWindow;
+        }
+        for (modules.extra_load_windows[index + 1 ..]) |other| {
+            if (std.mem.eql(u8, entry.name, other.name)) return error.InvalidZag64ModuleLoadWindow;
+            const other_end = @as(u32, other.window.addr) + @as(u32, other.window.size);
+            if (rangesOverlap(entry.window.addr, window_end, other.window.addr, other_end)) return error.InvalidZag64ModuleLoadWindow;
+        }
+    }
+}
+
+fn validateModuleWindowAssignments(program: ast.Program, modules: ast.ModuleLoaderOptions) !void {
+    const module = program.zag64_module orelse {
+        if (modules.window_assignments.len != 0) return error.UnknownZag64Module;
+        return;
+    };
+    for (modules.window_assignments, 0..) |assignment, index| {
+        if (!isValidModuleId(assignment.id)) return error.InvalidZag64ModuleLoadWindow;
+        if (std.mem.eql(u8, assignment.id, module.id)) {
+            if (!std.mem.eql(u8, assignment.window_name, "main")) return error.InvalidZag64ModuleLoadWindow;
+        } else if (!moduleRowIdExists(module, modules.dependency_graph, assignment.id)) {
+            return error.UnknownZag64Module;
+        }
+        if (!moduleWindowNameExists(modules, assignment.window_name)) return error.InvalidZag64ModuleLoadWindow;
+        for (modules.window_assignments[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.id, assignment.id)) return error.InvalidZag64ModuleLoadWindow;
+        }
+    }
+}
+
+fn moduleRowIdExists(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions, id: []const u8) bool {
+    if (findModuleDependencyOrdinal(module, id) != null) return true;
+    if (graph) |resolved| return findModuleGraphNode(resolved, id) != null;
+    return false;
+}
+
+fn moduleWindowNameExists(modules: ast.ModuleLoaderOptions, name: []const u8) bool {
+    if (std.mem.eql(u8, name, "main")) return true;
+    for (modules.extra_load_windows) |entry| {
+        if (std.mem.eql(u8, entry.name, name)) return true;
+    }
+    return false;
 }
 
 fn validateModuleRegistryRuntimePlan(program: ast.Program, modules: ast.ModuleLoaderOptions) !void {
@@ -1981,6 +2036,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/72_module_dependency_graph_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/80_module_graph_node_sidecars.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/83_module_multi_window_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {
