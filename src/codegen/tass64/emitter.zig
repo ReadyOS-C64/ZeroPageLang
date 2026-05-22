@@ -2676,7 +2676,8 @@ const Emitter = struct {
                 \\    jsr zag64_module_load_from_disk_current
                 \\    lda zag64_module_registry_loaded
                 \\    cmp #0
-                \\    beq module_call_{d}_unloaded
+                \\    bne module_call_{d}_loaded
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_loaded:
                 \\    lda zag64_module_registry_active_row
                 \\    cmp #0
@@ -2684,33 +2685,37 @@ const Emitter = struct {
                 \\    jsr zag64_module_activate_current
                 \\    lda zag64_module_registry_active_row
                 \\    cmp #0
-                \\    bne module_call_{d}_unloaded
+                \\    beq module_call_{d}_active
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ id, id, id, id, id, id });
+            , .{ id, id, id, id, id, id, id, id });
         } else {
             try w.print(
                 \\    lda zag64_module_registry_loaded
                 \\    cmp #0
-                \\    beq module_call_{d}_unloaded
+                \\    bne module_call_{d}_loaded
+                \\    jmp module_call_{d}_unloaded
+                \\module_call_{d}_loaded:
                 \\    lda zag64_module_registry_active_row
                 \\    cmp #0
                 \\    beq module_call_{d}_active
                 \\    jsr zag64_module_activate_current
                 \\    lda zag64_module_registry_active_row
                 \\    cmp #0
-                \\    bne module_call_{d}_unloaded
+                \\    beq module_call_{d}_active
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ id, id, id, id });
+            , .{ id, id, id, id, id, id, id });
         }
         try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
 
@@ -2796,7 +2801,8 @@ const Emitter = struct {
             try w.print(
                 \\    lda zag64_module_registry_row{d}_loaded
                 \\    cmp #0
-                \\    beq module_call_{d}_unloaded
+                \\    bne module_call_{d}_loaded
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_loaded:
                 \\    lda {s}
                 \\    cmp #{d}
@@ -2804,33 +2810,37 @@ const Emitter = struct {
                 \\    jsr zag64_module_activate_dependency_row{d}
                 \\    lda {s}
                 \\    cmp #{d}
-                \\    bne module_call_{d}_unloaded
+                \\    beq module_call_{d}_active
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ target.row, id, id, active_label, target.row, id, target.row, active_label, target.row, id, id });
+            , .{ target.row, id, id, id, active_label, target.row, id, target.row, active_label, target.row, id, id, id });
         } else {
             try w.print(
                 \\    lda zag64_module_registry_row{d}_loaded
                 \\    cmp #0
-                \\    beq module_call_{d}_unloaded
+                \\    bne module_call_{d}_loaded
+                \\    jmp module_call_{d}_unloaded
+                \\module_call_{d}_loaded:
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    beq module_call_{d}_active
                 \\    jsr zag64_module_activate_dependency_row{d}
                 \\    lda {s}
                 \\    cmp #{d}
-                \\    bne module_call_{d}_unloaded
+                \\    beq module_call_{d}_active
+                \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
                 \\    lda zag64_stack_sp
                 \\    sta zag64_stack_fp
                 \\    lda zag64_stack_sp+1
                 \\    sta zag64_stack_fp+1
                 \\
-            , .{ target.row, id, active_label, target.row, id, target.row, active_label, target.row, id, id });
+            , .{ target.row, id, id, id, active_label, target.row, id, target.row, active_label, target.row, id, id, id });
         }
         try self.emitSoftwareStackEnsureAvailable(target.export_decl.frame_size);
 
@@ -3082,33 +3092,54 @@ const Emitter = struct {
         return self.moduleLoadWindowForName(loader, self.moduleWindowNameForId(id)) orelse error.InvalidZag64ModuleLoadWindow;
     }
 
-    fn moduleWindowIsBasicBanked(_: *Emitter, window: ast.ModuleLoadWindowOptions) bool {
-        return window.bank == .ram_under_basic;
+    fn moduleWindowIsBanked(_: *Emitter, window: ast.ModuleLoadWindowOptions) bool {
+        return window.bank != .visible;
     }
 
-    fn emitModuleBasicBankBegin(self: *Emitter) !void {
+    fn emitModuleBankBegin(self: *Emitter, window: ast.ModuleLoadWindowOptions) !void {
         self.uses_module_bank_runtime = true;
-        try self.out.writer.writeAll(
-            \\    lda $0001
-            \\    sta zag64_module_bank_saved_port
-            \\    and #$fe
-            \\    sta $0001
-            \\
-        );
+        switch (window.bank) {
+            .visible => {},
+            .ram_under_basic => try self.out.writer.writeAll(
+                \\    lda $0001
+                \\    sta zag64_module_bank_saved_port
+                \\    and #$fe
+                \\    sta $0001
+                \\
+            ),
+            .ram_under_kernal => try self.out.writer.writeAll(
+                \\    php
+                \\    sei
+                \\    lda $0001
+                \\    sta zag64_module_bank_saved_port
+                \\    and #$fd
+                \\    sta $0001
+                \\
+            ),
+        }
     }
 
-    fn emitModuleBasicBankEnd(self: *Emitter) !void {
+    fn emitModuleBankEnd(self: *Emitter, window: ast.ModuleLoadWindowOptions) !void {
         self.uses_module_bank_runtime = true;
-        try self.out.writer.writeAll(
-            \\    lda zag64_module_bank_saved_port
-            \\    sta $0001
-            \\
-        );
+        switch (window.bank) {
+            .visible => {},
+            .ram_under_basic => try self.out.writer.writeAll(
+                \\    lda zag64_module_bank_saved_port
+                \\    sta $0001
+                \\
+            ),
+            .ram_under_kernal => try self.out.writer.writeAll(
+                \\    lda zag64_module_bank_saved_port
+                \\    sta $0001
+                \\    plp
+                \\
+            ),
+        }
     }
 
     fn emitModuleOrdinalDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
         const w = &self.out.writer;
-        if (!self.moduleWindowIsBasicBanked(window)) {
+        if (!self.moduleWindowIsBanked(window)) {
             try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{ordinal * 3});
             return;
         }
@@ -3116,7 +3147,7 @@ const Emitter = struct {
     }
 
     fn emitModuleAssignedWindowDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
-        if (!self.moduleWindowIsBasicBanked(window)) {
+        if (!self.moduleWindowIsBanked(window)) {
             try self.out.writer.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
             return;
         }
@@ -3125,19 +3156,17 @@ const Emitter = struct {
 
     fn emitModuleDirectWindowDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
         const w = &self.out.writer;
-        try self.emitModuleBasicBankBegin();
+        try self.emitModuleBankBegin(window);
         try w.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
         try w.writeAll(
-            \\    pha
-            \\    txa
-            \\    pha
+            \\    sta zag64_module_bank_saved_a
+            \\    stx zag64_module_bank_saved_x
             \\
         );
-        try self.emitModuleBasicBankEnd();
+        try self.emitModuleBankEnd(window);
         try w.writeAll(
-            \\    pla
-            \\    tax
-            \\    pla
+            \\    ldx zag64_module_bank_saved_x
+            \\    lda zag64_module_bank_saved_a
             \\
         );
     }
@@ -8437,14 +8466,14 @@ const Emitter = struct {
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
         try self.emitModuleLoaderCopySetup("zag64_module_payload_range_start", cache_body_addr, "zag64_module_payload_range_end-zag64_module_payload_range_start");
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #1
             \\    sta zag64_module_registry_loaded
@@ -8496,14 +8525,14 @@ const Emitter = struct {
         , .{ @as(u8, @truncate(staging.addr)), @as(u8, @truncate(staging.addr >> 8)) });
         try self.emitModuleLoaderCopySetupImmediate(staging.addr, loader.reu_cache.addr, "zag64_module_registry_payload_size");
         try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #1
             \\    sta zag64_module_registry_loaded
@@ -8659,14 +8688,14 @@ const Emitter = struct {
         try w.writeAll(
             \\
         );
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
         if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
         try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
         if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
-        if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
+        if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #0
             \\    sta zag64_module_registry_active_row
@@ -8688,7 +8717,7 @@ const Emitter = struct {
         const window = try self.moduleWindowForRow(row);
         const active_label = try self.moduleActiveRowLabelForRow(row);
         defer self.allocator.free(active_label);
-        const banked_window = self.moduleWindowIsBasicBanked(window);
+        const banked_window = self.moduleWindowIsBanked(window);
         const w = &self.out.writer;
         try w.print(
             \\zag64_module_activate_dependency_row{d}:
@@ -8699,7 +8728,7 @@ const Emitter = struct {
             \\zag64_module_activate_dependency_row{d}_loaded:
             \\
         , .{ row, row, row, row });
-        if (banked_window) try self.emitModuleBasicBankBegin();
+        if (banked_window) try self.emitModuleBankBegin(window);
         if (self.currentModuleState() != null and window.addr == loader.load_window.addr) {
             try w.print(
                 \\    lda zag64_module_registry_active_row
@@ -8759,7 +8788,7 @@ const Emitter = struct {
             }
         }
         if (self.dependencyModuleState(row) != null) try w.print("    jsr zag64_module_state_restore_dependency_row{d}\n", .{row});
-        if (banked_window) try self.emitModuleBasicBankEnd();
+        if (banked_window) try self.emitModuleBankEnd(window);
         try w.print(
             \\    lda #{d}
             \\    sta {s}
@@ -8821,12 +8850,12 @@ const Emitter = struct {
                 \\    cmp #0
                 \\    bne zag64_module_unload_current_clear
             );
-            if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankBegin();
+            if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
             try w.writeAll(
                 \\
                 \\    jsr zag64_module_state_save_current
             );
-            if (self.moduleWindowIsBasicBanked(loader.load_window)) try self.emitModuleBasicBankEnd();
+            if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
             try w.writeAll(
                 \\
                 \\zag64_module_unload_current_clear:
@@ -9008,9 +9037,9 @@ const Emitter = struct {
                 \\    bne zag64_module_unload_dependency_row{d}_skip_state_save
                 \\
             , .{ active_label, row, row });
-            if (self.moduleWindowIsBasicBanked(window)) try self.emitModuleBasicBankBegin();
+            if (self.moduleWindowIsBanked(window)) try self.emitModuleBankBegin(window);
             try w.print("    jsr zag64_module_state_save_dependency_row{d}\n", .{row});
-            if (self.moduleWindowIsBasicBanked(window)) try self.emitModuleBasicBankEnd();
+            if (self.moduleWindowIsBanked(window)) try self.emitModuleBankEnd(window);
             try w.print(
                 \\zag64_module_unload_dependency_row{d}_skip_state_save:
                 \\

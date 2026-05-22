@@ -504,6 +504,7 @@ Implementation slices:
 49. Done: add current-module BASIC-bank runtime, where row `0` load, disk-load, reactivation, unload state-save, and ordinal dispatch locally save/restore `$0001` while executing from RAM under BASIC.
 50. Done: add dependency BASIC-bank module windows, where dependency and graph-node activation, persistent-state save/restore, typed bindings, and ordinal dispatch use the assigned window's bank mode without target-side names or reflection.
 51. Done: add KERNAL-under-RAM module window metadata, where `.bank = .ram_under_kernal` is parsed, validated for `$e000-$ffff`, recorded in JSON/binary sidecars, and covered by demo `89` before executable HIRAM wrappers land.
+52. Done: add current-module KERNAL-bank runtime, where row `0` load, disk-load, reactivation, unload state-save, and ordinal dispatch locally save/restore `$0001` and processor status while executing from RAM under KERNAL.
 
 First `.z64mod` implementation should avoid:
 

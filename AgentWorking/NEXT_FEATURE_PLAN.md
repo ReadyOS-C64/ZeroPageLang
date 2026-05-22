@@ -1,17 +1,17 @@
-# Next Feature Plan: Current-Module KERNAL-Bank Runtime
+# Next Feature Plan: Dependency KERNAL-Bank Windows
 
 ## Recommendation
 
-KERNAL-bank window metadata is now explicit and sidecar-visible. The next slice should make row `0` executable from `$e000-$ffff` by adding small HIRAM wrappers around the existing current-module copy, relocation, state, and dispatch paths.
+Current-module row `0` can now execute from `$e000-$ffff` through explicit HIRAM wrappers. The next slice should extend the same bank-mode machinery to dependency and graph-node assigned windows while preserving per-window active-row ownership.
 
 ## Preferred Next Slice
 
-Implement current-module `.load_window = .{ .bank = .ram_under_kernal }` runtime support:
+Implement dependency and typed binding `.ram_under_kernal` window support:
 
-- save processor status with `php`, disable interrupts, save `$0001`, clear HIRAM, perform CPU-visible `$e000` copy/patch/state/dispatch work, restore `$0001`, and restore processor status;
-- preserve returned `A`/`X` across bank restoration without corrupting the hardware stack;
-- keep KERNAL-bank wrappers local to the affected operation and avoid changing dependency or graph-node activation until the following slice;
-- add host EMU and VICE proofs that `$0001` returns to `$37` and row `0` can dispatch from underlying `$e000` RAM.
+- allow dependency and graph-node rows assigned to `.ram_under_kernal` windows to activate, patch, save/restore state, and dispatch through `$e000-$ffff`;
+- keep current-module `.main` and each extra window independently active;
+- preserve returned `A`/`X`, `$0001`, and processor status around every dependency call path;
+- add host EMU and VICE proofs for typed direct and graph-node calls from underlying `$e000` RAM.
 
 ## Tests To Preserve
 
@@ -28,5 +28,5 @@ Implement current-module `.load_window = .{ .bank = .ram_under_kernal }` runtime
 - No target-side JSON/binary parsing or graph metadata walking.
 - No ordinary dotted-call autoload beyond explicit typed module bindings.
 - No UCI or disk search changes until banking/window ownership is stable.
-- No dependency KERNAL-bank activation until row `0` proves the HIRAM wrapper discipline.
+- No KERNAL-call trampoline from module code executing under `$e000` until there is a separate ABI for temporarily restoring KERNAL ROM.
 - No automatic window allocation until the ABI shape for explicit windows has proven itself in real demos.

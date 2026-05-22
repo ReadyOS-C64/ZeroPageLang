@@ -90,6 +90,7 @@ SOURCES=(
   "examples/small/87_module_current_basic_bank.zag64"
   "examples/small/88_module_typed_basic_bank_window.zag64"
   "examples/small/89_module_kernal_bank_metadata.zag64"
+  "examples/small/90_module_current_kernal_bank.zag64"
 )
 
 check_contains() {
@@ -758,6 +759,13 @@ check_contains "$OUT_DIR/87_module_current_basic_bank.asm" "zag64_module_bank_sa
 check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'and #$fe'
 check_contains "$OUT_DIR/87_module_current_basic_bank.asm" 'jsr $a000'
 check_contains "$OUT_DIR/87_module_current_basic_bank.cli.prg.z64mod.json" '"name": "main", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" "zag64_module_bank_saved_port"
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" 'php'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" 'sei'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" 'and #$fd'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" 'plp'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.asm" 'jsr $e000'
+check_contains "$OUT_DIR/90_module_current_kernal_bank.cli.prg.z64mod.json" '"name": "main", "addr": 57344, "size": 2048, "alignment": 256, "bank": "ram_under_kernal"'
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" "zag64_module_registry_active_row_basic:"
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" "zag64_module_bank_saved_port"
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'and #$fe'

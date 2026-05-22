@@ -1994,14 +1994,12 @@ test "current module BASIC bank window wraps load and dispatch" {
         "and #$fe",
         "sta $0001",
         "jsr $a000",
-        "pha",
-        "txa",
-        "pha",
+        "sta zag64_module_bank_saved_a",
+        "stx zag64_module_bank_saved_x",
         "lda zag64_module_bank_saved_port",
         "sta $0001",
-        "pla",
-        "tax",
-        "pla",
+        "ldx zag64_module_bank_saved_x",
+        "lda zag64_module_bank_saved_a",
         "zag64_module_load_current:",
         "jsr zag64_reu_copy_reu_to_c64",
         "sta $a001",
@@ -2010,6 +2008,65 @@ test "current module BASIC bank window wraps load and dispatch" {
         "sta $0001",
     });
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_port:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_a:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_x:\n    .byte 0") != null);
+}
+
+test "current module KERNAL bank window wraps load and dispatch" {
+    const parsed = try parser.parseSource(std.testing.allocator,
+        \\const z64 = @import("z64");
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xe000, .size = 0x0800, .bank = .ram_under_kernal },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_kernal_current",
+        \\    .abi = 1,
+        \\    .flags = .{},
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn tick(v: u8) u8 { return v + 1; }
+        \\export fn main() void {
+        \\    _ = z64.module.load("enemy_kernal_current");
+        \\    if (z64.module.call("enemy_kernal_current", "tick", .{4})) |value| { _ = value; }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(asm_text);
+    try expectContainsInOrder(asm_text, &.{
+        "jsr zag64_module_load_current",
+        "php",
+        "sei",
+        "lda $0001",
+        "sta zag64_module_bank_saved_port",
+        "and #$fd",
+        "sta $0001",
+        "jsr $e000",
+        "sta zag64_module_bank_saved_a",
+        "stx zag64_module_bank_saved_x",
+        "lda zag64_module_bank_saved_port",
+        "sta $0001",
+        "plp",
+        "ldx zag64_module_bank_saved_x",
+        "lda zag64_module_bank_saved_a",
+        "zag64_module_load_current:",
+        "jsr zag64_reu_copy_reu_to_c64",
+        "sta $e001",
+        "sta $e002",
+        "lda zag64_module_bank_saved_port",
+        "sta $0001",
+        "plp",
+    });
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_port:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_a:\n    .byte 0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "zag64_module_bank_saved_x:\n    .byte 0") != null);
 }
 
 test "module isLoaded emits registry state without loader payload seed" {
