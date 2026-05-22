@@ -90,6 +90,7 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "86_module_basic_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_basic_bank_metadata_smoke", "MODULE BASIC BANK", "BANK METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "87_module_current_basic_bank") != null) return emitModuleCurrentBasicBankPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "88_module_typed_basic_bank_window") != null) return emitModuleTypedBasicBankWindowPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "89_module_kernal_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_kernal_bank_metadata_smoke", "MODULE KERNAL BANK", "BANK METADATA OK");
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan

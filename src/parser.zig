@@ -1284,6 +1284,7 @@ const Parser = struct {
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "visible")) return .visible;
         if (std.mem.eql(u8, name, "ram_under_basic")) return .ram_under_basic;
+        if (std.mem.eql(u8, name, "ram_under_kernal")) return .ram_under_kernal;
         return error.UnsupportedZag64Options;
     }
 
@@ -5164,6 +5165,24 @@ test "parser accepts Zag64 module loader window metadata" {
     try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_basic, modules.load_window.bank);
     try std.testing.expectEqual(@as(u32, 0x020000), modules.reu_cache.addr);
     try std.testing.expectEqual(@as(u32, 0x010000), modules.reu_cache.size);
+}
+
+test "parser accepts Zag64 KERNAL-bank module window metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xe000, .size = 0x1000, .bank = .ram_under_kernal },
+        \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const modules = parsed.program.zag64_options.modules.?;
+    try std.testing.expectEqual(@as(u16, 0xe000), modules.load_window.addr);
+    try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
+    try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_kernal, modules.load_window.bank);
 }
 
 test "parser accepts Zag64 module registry plan metadata" {

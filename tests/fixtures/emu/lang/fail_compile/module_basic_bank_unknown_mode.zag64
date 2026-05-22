@@ -3,7 +3,7 @@ pub const zag64_options = .{
     .modules = .{
         .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         .extra_load_windows = .{
-            .bad = .{ .addr = 0xa000, .size = 0x0800, .bank = .ram_under_kernal },
+            .bad = .{ .addr = 0xa000, .size = 0x0800, .bank = .ram_under_io },
         },
         .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
     },

@@ -510,6 +510,9 @@ fn validateModuleExtraLoadWindows(program: ast.Program, modules: ast.ModuleLoade
             .ram_under_basic => {
                 if (entry.window.addr < 0xa000 or window_end > 0xc000) return error.InvalidZag64ModuleLoadWindow;
             },
+            .ram_under_kernal => {
+                if (entry.window.addr < 0xe000 or window_end > 0x10000) return error.InvalidZag64ModuleLoadWindow;
+            },
         }
         if (rangesOverlap(entry.window.addr, window_end, modules.load_window.addr, main_end)) return error.InvalidZag64ModuleLoadWindow;
         if (modules.disk_staging) |staging| {
@@ -733,7 +736,11 @@ fn validateModuleLoadWindow(program: ast.Program, window: ast.ModuleLoadWindowOp
     if (!isPageAligned16(window.addr) or !isPageAligned16(window.size) or window.size == 0) return error.InvalidZag64ModuleLoadWindow;
     const window_end = @as(u32, window.addr) + @as(u32, window.size);
     if (window_end > 0x10000) return error.InvalidZag64ModuleLoadWindow;
-    if (window.bank == .ram_under_basic and (window.addr < 0xa000 or window_end > 0xc000)) return error.InvalidZag64ModuleLoadWindow;
+    switch (window.bank) {
+        .visible => {},
+        .ram_under_basic => if (window.addr < 0xa000 or window_end > 0xc000) return error.InvalidZag64ModuleLoadWindow,
+        .ram_under_kernal => if (window.addr < 0xe000 or window_end > 0x10000) return error.InvalidZag64ModuleLoadWindow,
+    }
     if (rangesOverlap(window.addr, window_end, 0x0000, 0x0800)) return error.InvalidZag64ModuleLoadWindow;
     if (rangesOverlap(window.addr, window_end, 0xd000, 0xe000)) return error.InvalidZag64ModuleLoadWindow;
     if (program.zag64_options.stack) |stack| {
@@ -2047,6 +2054,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/72_module_dependency_graph_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/80_module_graph_node_sidecars.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
         .{ .path = "examples/small/83_module_multi_window_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
+        .{ .path = "examples/small/89_module_kernal_bank_metadata.zag64", .expected = &.{ "tick:", "owner=function:tick", "consolePutChar", "sta $d020" } },
     };
 
     for (cases) |case| {

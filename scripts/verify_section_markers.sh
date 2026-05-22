@@ -89,6 +89,7 @@ SOURCES=(
   "examples/small/86_module_basic_bank_metadata.zag64"
   "examples/small/87_module_current_basic_bank.zag64"
   "examples/small/88_module_typed_basic_bank_window.zag64"
+  "examples/small/89_module_kernal_bank_metadata.zag64"
 )
 
 check_contains() {
@@ -764,5 +765,7 @@ check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'jsr zag64_modul
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'jsr $a000'
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.asm" 'sta $a001'
 check_contains "$OUT_DIR/88_module_typed_basic_bank_window.cli.prg.z64mod.json" '"name": "basic", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"'
+check_contains "$OUT_DIR/89_module_kernal_bank_metadata.cli.prg.z64mod.json" '"name": "kernal", "addr": 57344, "size": 4096, "alignment": 256, "bank": "ram_under_kernal"'
+check_contains "$OUT_DIR/89_module_kernal_bank_metadata.cli.prg.z64mod.json" '"id": "math_core", "window": "kernal", "row": 1'
 
 echo "section marker verification passed: $checked fixtures, PRG bytes identical after stripping section comments"

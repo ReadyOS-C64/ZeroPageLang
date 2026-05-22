@@ -116,6 +116,7 @@ DEMOS=(
   "examples/small/86_module_basic_bank_metadata.zag64"
   "examples/small/87_module_current_basic_bank.zag64"
   "examples/small/88_module_typed_basic_bank_window.zag64"
+  "examples/small/89_module_kernal_bank_metadata.zag64"
 )
 
 cd "$ROOT_DIR"
@@ -887,12 +888,20 @@ grep -Fq 'jsr $6000' "$module_multi_window_dispatch_asm" || { echo "multi-window
 grep -Fq 'sta $6001' "$module_multi_window_dispatch_asm" || { echo "multi-window dispatch asm missing aux relocation patch" >&2; exit 1; }
 module_basic_bank_json="build/small/86_module_basic_bank_metadata.prg.z64mod.json"
 module_basic_bank_bin="build/small/86_module_basic_bank_metadata.prg.z64mod"
+module_kernal_bank_json="build/small/89_module_kernal_bank_metadata.prg.z64mod.json"
+module_kernal_bank_bin="build/small/89_module_kernal_bank_metadata.prg.z64mod"
 if [[ ! -f "$module_basic_bank_json" || ! -f "$module_basic_bank_bin" ]]; then
   echo "missing BASIC-bank metadata sidecars" >&2
   exit 1
 fi
 grep -Fq '"name": "basic", "addr": 40960, "size": 2048, "alignment": 256, "bank": "ram_under_basic"' "$module_basic_bank_json" || { echo "BASIC-bank metadata JSON missing banked window" >&2; exit 1; }
 grep -Fq '"id": "math_core", "window": "basic", "row": 1' "$module_basic_bank_json" || { echo "BASIC-bank metadata JSON missing row assignment" >&2; exit 1; }
+if [[ ! -f "$module_kernal_bank_json" || ! -f "$module_kernal_bank_bin" ]]; then
+  echo "missing KERNAL-bank metadata sidecars" >&2
+  exit 1
+fi
+grep -Fq '"name": "kernal", "addr": 57344, "size": 4096, "alignment": 256, "bank": "ram_under_kernal"' "$module_kernal_bank_json" || { echo "KERNAL-bank metadata JSON missing banked window" >&2; exit 1; }
+grep -Fq '"id": "math_core", "window": "kernal", "row": 1' "$module_kernal_bank_json" || { echo "KERNAL-bank metadata JSON missing row assignment" >&2; exit 1; }
 module_current_basic_asm="build/small/87_module_current_basic_bank.prg.asm"
 module_current_basic_json="build/small/87_module_current_basic_bank.prg.z64mod.json"
 if [[ ! -f "$module_current_basic_asm" || ! -f "$module_current_basic_json" ]]; then

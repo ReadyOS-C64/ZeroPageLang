@@ -1,16 +1,17 @@
-# Next Feature Plan: KERNAL Banking Or Window Placement
+# Next Feature Plan: Current-Module KERNAL-Bank Runtime
 
 ## Recommendation
 
-Current, dependency, graph-node, and typed binding paths can now use explicit `.ram_under_basic` windows in `$a000-$bfff`. The next slice should avoid more binding syntax and choose between the next banking/memory-placement layers.
+KERNAL-bank window metadata is now explicit and sidecar-visible. The next slice should make row `0` executable from `$e000-$ffff` by adding small HIRAM wrappers around the existing current-module copy, relocation, state, and dispatch paths.
 
 ## Preferred Next Slice
 
-Prefer a design slice before executable code for one of these:
+Implement current-module `.load_window = .{ .bank = .ram_under_kernal }` runtime support:
 
-- KERNAL-under-RAM / high-ROM windows, including interrupt and KERNAL-call safety rules.
-- Compiler window-placement heuristics, where source asks for capacity/classes and Zag64 assigns rows to explicit visible or BASIC-bank windows.
-- A compact size/performance audit of the current module loader helpers, now that banking wrappers and multi-window activation have landed.
+- save processor status with `php`, disable interrupts, save `$0001`, clear HIRAM, perform CPU-visible `$e000` copy/patch/state/dispatch work, restore `$0001`, and restore processor status;
+- preserve returned `A`/`X` across bank restoration without corrupting the hardware stack;
+- keep KERNAL-bank wrappers local to the affected operation and avoid changing dependency or graph-node activation until the following slice;
+- add host EMU and VICE proofs that `$0001` returns to `$37` and row `0` can dispatch from underlying `$e000` RAM.
 
 ## Tests To Preserve
 
@@ -27,5 +28,5 @@ Prefer a design slice before executable code for one of these:
 - No target-side JSON/binary parsing or graph metadata walking.
 - No ordinary dotted-call autoload beyond explicit typed module bindings.
 - No UCI or disk search changes until banking/window ownership is stable.
-- No KERNAL-under-RAM banking until interrupt/KERNAL-call safety has its own design.
+- No dependency KERNAL-bank activation until row `0` proves the HIRAM wrapper discipline.
 - No automatic window allocation until the ABI shape for explicit windows has proven itself in real demos.

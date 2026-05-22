@@ -801,6 +801,7 @@ fn moduleWindowBankName(bank: ast.ModuleWindowBank) []const u8 {
     return switch (bank) {
         .visible => "visible",
         .ram_under_basic => "ram_under_basic",
+        .ram_under_kernal => "ram_under_kernal",
     };
 }
 
@@ -808,6 +809,7 @@ fn moduleWindowBankByte(bank: ast.ModuleWindowBank) u8 {
     return switch (bank) {
         .visible => 0,
         .ram_under_basic => 1,
+        .ram_under_kernal => 2,
     };
 }
 
@@ -2367,6 +2369,64 @@ test "emits module multi-window metadata in json and binary sidecars" {
     defer std.testing.allocator.free(binary);
     try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements | module_binary_flag_disk_manifest | module_binary_flag_multi_window), readLe16(binary, 6));
     try std.testing.expect(std.mem.indexOf(u8, binary, "aux") != null);
+}
+
+test "emits KERNAL-bank module window metadata in sidecars" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zag64_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .modules = .{
+        \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .extra_load_windows = .{
+        \\            .kernal = .{ .addr = 0xe000, .size = 0x1000, .bank = .ram_under_kernal },
+        \\        },
+        \\        .window_assignments = .{ .math_core = .kernal },
+        \\        .reu_cache = .{ .addr = 0x030000, .size = 0x002000 },
+        \\        .registry = .{ .capacity = 2 },
+        \\        .disk_manifest = .{ .current = "enemy", .deps = .{ .math_core = "mathcore" } },
+        \\    },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
+        \\};
+        \\pub const zag64_module = .{
+        \\    .id = "enemy_kernal_bank",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{ "math_core" },
+        \\};
+        \\fn tick(value: u8) u8 { return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zag64_section_end owner=function:tick kind=code
+        \\main:
+        \\    rts
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .main
+        \\
+    ;
+    var prg_bytes = [_]u8{0} ** 32;
+    prg_bytes[0] = 0x01;
+    prg_bytes[1] = 0x08;
+
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"kernal\", \"addr\": 57344, \"size\": 4096, \"alignment\": 256, \"bank\": \"ram_under_kernal\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"id\": \"math_core\", \"window\": \"kernal\", \"row\": 1") != null);
+
+    const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
+    defer std.testing.allocator.free(binary);
+    try std.testing.expectEqual(@as(u16, module_binary_flag_loader_requirements | module_binary_flag_registry_requirements | module_binary_flag_disk_manifest | module_binary_flag_multi_window), readLe16(binary, 6));
+    try std.testing.expect(std.mem.indexOf(u8, binary, "kernal") != null);
 }
 
 test "emits module state snapshot plan in json and binary sidecars" {
