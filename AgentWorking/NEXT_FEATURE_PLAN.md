@@ -1,27 +1,26 @@
-# Next Feature Plan: Dependency KERNAL-Bank Windows
+# Next Feature Plan: Banked Module Runtime Hardening
 
 ## Recommendation
 
-Current-module row `0` can now execute from `$e000-$ffff` through explicit HIRAM wrappers. The next slice should extend the same bank-mode machinery to dependency and graph-node assigned windows while preserving per-window active-row ownership.
+KERNAL-under-RAM windows now work for row `0`, direct dependencies, graph nodes, and typed bindings. The next slice should not add another syntax layer. It should harden the banked runtime around safety and size: KERNAL-call boundaries, wrapper deduplication, and clear diagnostics for module exports that cannot safely execute while ROM is hidden.
 
 ## Preferred Next Slice
 
-Implement dependency and typed binding `.ram_under_kernal` window support:
+Add a banked-module runtime hardening pass:
 
-- allow dependency and graph-node rows assigned to `.ram_under_kernal` windows to activate, patch, save/restore state, and dispatch through `$e000-$ffff`;
-- keep current-module `.main` and each extra window independently active;
-- preserve returned `A`/`X`, `$0001`, and processor status around every dependency call path;
-- add host EMU and VICE proofs for typed direct and graph-node calls from underlying `$e000` RAM.
+- reject or gate module exports assigned to `.ram_under_kernal` when their reachable call graph uses KERNAL/console helpers, until a trampoline ABI exists;
+- measure and reduce duplicated bank wrappers across load, activation, state save/restore, and dispatch paths;
+- keep `$0001`, processor status, `A`, and `X` preservation tests for every success and failure path;
+- add focused host EMU fixtures that intentionally fail if KERNAL ROM remains hidden after a banked operation.
 
 ## Tests To Preserve
 
 - Dependency and graph-node calls remain compile-time sidecar-known, never runtime reflection.
-- Assigned windows use per-window active-row bytes and `assigned_window.addr + ordinal * 3` dispatch, even when the assigned window is RAM under BASIC.
-- `$0001` is restored after every success/failure path, with return `A`/`X` preserved across bank restoration.
+- Assigned windows use per-window active-row bytes and `assigned_window.addr + ordinal * 3` dispatch.
+- `$0001` and processor status are restored after every BASIC-bank and KERNAL-bank path, with return `A`/`X` preserved across bank restoration.
 - Typed bindings emit no target-side binding names, method names, signature tables, or window names.
 - Persistent state saves/restores only for the row active in the window being overwritten.
 - Host EMU and VICE continue proving REU-cache residency, assigned C64 window residency, relocation patching, and stale-window non-callability.
-- BASIC-bank wrappers stay local and restore `$0001`; no helper should leave the program in BASIC-out mode.
 
 ## Boundaries
 
