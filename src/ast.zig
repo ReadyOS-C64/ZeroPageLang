@@ -1,8 +1,8 @@
 const std = @import("std");
 
 pub const Program = struct {
-    zag64_options: Zag64Options = .{},
-    zag64_module: ?Zag64Module = null,
+    zeropage_options: ZeroPageOptions = .{},
+    zeropage_module: ?ZeroPageModule = null,
     module_bindings: []ModuleBinding = &.{},
     type_decls: []TypeDecl = &.{},
     string_constants: []StringConstant = &.{},
@@ -10,8 +10,8 @@ pub const Program = struct {
     functions: []Function,
 
     pub fn deinit(self: Program, allocator: std.mem.Allocator) void {
-        self.zag64_options.deinit(allocator);
-        if (self.zag64_module) |module| module.deinit(allocator);
+        self.zeropage_options.deinit(allocator);
+        if (self.zeropage_module) |module| module.deinit(allocator);
         for (self.module_bindings) |binding| binding.deinit(allocator);
         if (self.module_bindings.len != 0) allocator.free(self.module_bindings);
         for (self.type_decls) |decl| decl.deinit(allocator);
@@ -74,14 +74,26 @@ pub const Program = struct {
     }
 
     pub fn findHeap(self: Program, name: []const u8) ?HeapOptions {
-        for (self.zag64_options.heaps) |heap| {
+        for (self.zeropage_options.heaps) |heap| {
             if (std.mem.eql(u8, heap.name, name)) return heap;
         }
         return null;
     }
 
+    pub fn findMemoryRegion(self: Program, name: []const u8) ?MemoryRegion {
+        return self.zeropage_options.memory.findRegion(name);
+    }
+
+    pub fn findFunctionPlacement(self: Program, name: []const u8) ?MemoryPlacement {
+        return self.zeropage_options.memory.findFunctionPlacement(name);
+    }
+
+    pub fn findConstantPlacement(self: Program, name: []const u8) ?MemoryPlacement {
+        return self.zeropage_options.memory.findConstantPlacement(name);
+    }
+
     pub fn findReuHeap(self: Program, name: []const u8) ?ReuHeapOptions {
-        for (self.zag64_options.reu.heaps) |heap| {
+        for (self.zeropage_options.reu.heaps) |heap| {
             if (std.mem.eql(u8, heap.name, name)) return heap;
         }
         return null;
@@ -123,13 +135,13 @@ pub const ModuleBindingMethod = struct {
     }
 };
 
-pub const Zag64Module = struct {
+pub const ZeroPageModule = struct {
     id: []const u8,
     abi: u16,
     exports: []ModuleExport = &.{},
     deps: []const []const u8 = &.{},
 
-    pub fn deinit(self: Zag64Module, allocator: std.mem.Allocator) void {
+    pub fn deinit(self: ZeroPageModule, allocator: std.mem.Allocator) void {
         if (self.exports.len != 0) allocator.free(self.exports);
         if (self.deps.len != 0) allocator.free(self.deps);
     }
@@ -155,6 +167,7 @@ pub const FramePolicy = enum {
 pub const StackOptions = struct {
     base: u16,
     size: u16,
+    region_name: ?[]const u8 = null,
     zp: StackZeroPageOptions = .{},
 };
 
@@ -177,20 +190,106 @@ pub const AbiOptions = struct {
     }
 };
 
-pub const Zag64Options = struct {
+pub const ZeroPageOptions = struct {
     declared: bool = false,
+    zero_page: @import("zero_page.zig").Options = .{},
+    image: ImageOptions = .{},
+    memory: MemoryOptions = .{},
     stack: ?StackOptions = null,
     abi: AbiOptions = .{},
     heaps: []HeapOptions = &.{},
     reu: ReuOptions = .{},
     modules: ?ModuleLoaderOptions = null,
 
-    pub fn deinit(self: Zag64Options, allocator: std.mem.Allocator) void {
+    pub fn deinit(self: ZeroPageOptions, allocator: std.mem.Allocator) void {
+        self.zero_page.deinit(allocator);
+        self.memory.deinit(allocator);
         self.abi.deinit(allocator);
         if (self.heaps.len != 0) allocator.free(self.heaps);
         self.reu.deinit(allocator);
         if (self.modules) |modules| modules.deinit(allocator);
     }
+};
+
+pub const MemoryAddressSpace = enum {
+    c64,
+    reu,
+};
+
+pub const MemoryOptions = struct {
+    regions: []MemoryRegion = &.{},
+    placements: []MemoryPlacement = &.{},
+
+    pub fn deinit(self: MemoryOptions, allocator: std.mem.Allocator) void {
+        if (self.regions.len != 0) allocator.free(self.regions);
+        for (self.placements) |placement| placement.deinit(allocator);
+        if (self.placements.len != 0) allocator.free(self.placements);
+    }
+
+    pub fn findRegion(self: MemoryOptions, name: []const u8) ?MemoryRegion {
+        for (self.regions) |region| {
+            if (std.mem.eql(u8, region.name, name)) return region;
+        }
+        return null;
+    }
+
+    pub fn findFunctionPlacement(self: MemoryOptions, name: []const u8) ?MemoryPlacement {
+        for (self.placements) |placement| {
+            for (placement.functions) |function_name| {
+                if (std.mem.eql(u8, function_name, name)) return placement;
+            }
+        }
+        return null;
+    }
+
+    pub fn findConstantPlacement(self: MemoryOptions, name: []const u8) ?MemoryPlacement {
+        for (self.placements) |placement| {
+            for (placement.constants) |constant_name| {
+                if (std.mem.eql(u8, constant_name, name)) return placement;
+            }
+        }
+        return null;
+    }
+};
+
+pub const MemoryRegion = struct {
+    name: []const u8,
+    addr: u32,
+    size: u32,
+    space: MemoryAddressSpace = .c64,
+    bank: ModuleWindowBank = .visible,
+};
+
+pub const MemoryPlacementLoad = enum {
+    direct,
+    startup_copy,
+};
+
+pub const MemoryPlacement = struct {
+    name: []const u8,
+    region_name: []const u8,
+    load: MemoryPlacementLoad = .direct,
+    functions: []const []const u8 = &.{},
+    constants: []const []const u8 = &.{},
+
+    pub fn deinit(self: MemoryPlacement, allocator: std.mem.Allocator) void {
+        if (self.functions.len != 0) allocator.free(self.functions);
+        if (self.constants.len != 0) allocator.free(self.constants);
+    }
+};
+
+pub const ImageFormat = enum {
+    prg,
+};
+
+pub const ImageOptions = struct {
+    format: ImageFormat = .prg,
+    load_addr: u16 = 0x0801,
+    entry_addr: u16 = 0x080d,
+    basic_stub: bool = true,
+    /// Exclusive upper bound for every byte carried by the resident PRG.
+    /// u32 is intentional so $10000 can represent the end of C64 memory.
+    address_limit: u32 = 0x10000,
 };
 
 pub const ModuleLoaderOptions = struct {
@@ -326,11 +425,13 @@ pub const ModuleLoadWindowOptions = struct {
     addr: u16,
     size: u16,
     bank: ModuleWindowBank = .visible,
+    region_name: ?[]const u8 = null,
 };
 
 pub const ModuleReuCacheOptions = struct {
     addr: u32,
     size: u32,
+    region_name: ?[]const u8 = null,
 };
 
 pub const HeapKind = enum { arena, fixed };
@@ -339,6 +440,7 @@ pub const HeapOptions = struct {
     name: []const u8,
     addr: u16,
     size: u16,
+    region_name: ?[]const u8 = null,
     kind: HeapKind,
     block: ?u16 = null,
 };
@@ -355,6 +457,7 @@ pub const ReuHeapOptions = struct {
     name: []const u8,
     addr: u32,
     size: u32,
+    region_name: ?[]const u8 = null,
     kind: HeapKind,
 };
 

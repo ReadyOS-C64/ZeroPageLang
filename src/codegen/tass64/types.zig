@@ -177,7 +177,7 @@ pub fn exprIntLiteral(expr: ast.Expr) ?u16 {
 
 pub fn shiftRoutineName(op: anytype) []const u8 {
     return switch (op) {
-        .shl => "zag64_shl16",
-        .shr => "zag64_shr16",
+        .shl => "zeropage_shl16",
+        .shr => "zeropage_shr16",
     };
 }

@@ -1,0 +1,36 @@
+{
+  "status": "complete-source-frozen",
+  "scope": "Error-path ownership repair only: unsupported bare return remains rejected with UnexpectedToken. R31 measured compiler399... immutable; later valid-program pin will include this cleanup.",
+  "before_rejection_test": {
+    "exit_code": 1,
+    "allocator_leaks": 10,
+    "expected_error": "UnexpectedToken",
+    "log": "build/parser-if-ownership-agent/before.log"
+  },
+  "after_tests": {
+    "focused_nested_if_tests": 2,
+    "parser_and_imported_tests": 84,
+    "all_passed": true,
+    "includes_existing_OOM_tests": true,
+    "new_OOM_scope": "Nested simple-value conditions and completed branches/else-if wrapper only; no broad language matrix"
+  },
+  "sha256": {
+    "build/parser-if-ownership-agent/parser-before.zig": "9b0d59245c9ff76777cebb7ec3bcb72146ca78e4861d67e6dce31e6dbb7cd834",
+    "src/parser.zig": "e769b4a8ad2a6630356e61a1ce3379746262ebac42e77d02d9a5e40dc83ca25a",
+    "build/parser-if-ownership-agent/parser.diff": "566b6792f7783227b5d791f5a6aefe8cbdcd3db9390034d19406ba1fd23653f3",
+    "build/parser-if-ownership-agent/before.log": "8af8099c3eab938102b9be8440b8255f8ed48620972440f931f05522dbb58384",
+    "build/parser-if-ownership-agent/nested-after.log": "ef94c8ea57584a411153e83a67fdb6b493d2f033f508660ac77acb0606beb82e",
+    "build/parser-if-ownership-agent/parser-all.log": "40913ff441f6a009d8b5057dfcc98981f5e593a0d8dadc33df77f11a6243324f",
+    "build/opt-after/round31/zp64c": "399fbe175432d40e8c9c2c317eaef2fa3d623560688060f6571307153fe7af1c"
+  },
+  "commands": [
+    "../zeropage-tooling/bin/zig test src/parser.zig --test-filter nested if rejection releases --cache-dir build/parser-if-ownership-agent/cache -femit-bin=build/parser-if-ownership-agent/rejection-before",
+    "../zeropage-tooling/bin/zig test src/parser.zig --test-filter nested if --cache-dir build/parser-if-ownership-agent/cache -femit-bin=build/parser-if-ownership-agent/nested-after",
+    "../zeropage-tooling/bin/zig test src/parser.zig --cache-dir build/parser-if-ownership-agent/cache -femit-bin=build/parser-if-ownership-agent/parser-all"
+  ],
+  "combined_unit_log": {
+    "path": "build/parser-if-ownership-agent/combined-unit.log",
+    "sha256": "63c705d899e5edc1cfe5de9f1bac5d7c4d66637e5c8a676c8d0d15b6e9fc011a",
+    "passed": 620
+  }
+}

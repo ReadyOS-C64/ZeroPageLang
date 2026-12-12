@@ -1,0 +1,10 @@
+const test6502 = @import("test6502");
+memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
+fn nested_word(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - c; }
+fn nested_byte(a: u8, b: u8, c: u8) callconv(.stack) u8 { return (a + b) - c; }
+export fn main() void {
+    test6502.expectEqualU16(1, 0x005a, widen(0x5a, 0x81));
+    test6502.expectEqualU16(2, 0x8002, nested_word(0x8000, 3, 1));
+    test6502.expectEqualU8(3, 0x82, nested_byte(0x80, 3, 1));
+}

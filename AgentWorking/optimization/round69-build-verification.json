@@ -1,0 +1,60 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "1ca77bc1c533ee888b2b5a638998b5c572c479717175b675a0dad5ef89fc0887",
+  "baseline_sha256": "544aa9f0f4c3b43ae650054ebeed54d1249df8c83bdf1e8a214bc5a61b95a884",
+  "units": 909,
+  "host": {
+    "language": 186,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "calibration_cases": 313,
+  "native": {
+    "images": 13,
+    "sites": 44,
+    "bytes_saved": 100,
+    "cycles_saved": 25530,
+    "synthetic_pairs": 20480
+  },
+  "vice": {
+    "fresh_and_refreshed_steps": 10,
+    "exact_standard_inputs": 97,
+    "exact_prior_focused_inputs": 17,
+    "refreshed_prior_focused_inputs": 1
+  },
+  "artifacts": {
+    "AgentWorking/optimization/round69-native-verification.json": "b1595cb881e1648df330826d2e61038c42f371a566580cd8cfa8a41b5de8ec78",
+    "AgentWorking/optimization/round69-core-memory.json": "a84c42175d36187bf21d7a9f79c6d775730e665c8b6a4c28dba885be8307f03f",
+    "AgentWorking/optimization/round69-calibration.json": "c4654b180b4d9c404d1d3d919bd27eaebbf3b28205ece5a6ff5ec9825a81b7ff",
+    "build/opt-after/round69/next-boolean-not/replay.json": "10da57aca61182052077f0bf8c39f3af0e313fb9c17412cff050d424fb0fa796",
+    "AgentWorking/COUNTED_LOOP_LATCH.md": "00aa2918089bc0094312a0c5c58ad4f995d35e42bd1a422bb62178b8102ab3bb",
+    "build/opt-after/round69/accept.py": "063b0614d2c11eb354029f8fc8f1777632a87b85dcdc14846e7a9ba7db7f311b",
+    "build/opt-after/round69/gates-before-expectations.log": "c0b60d1c77fd8d4151a10d8ffd6049a8e59bd12a31a5a7b83af262c64d308708",
+    "build/opt-after/round69/corpus-freeze.log": "4b2e4541525edb3a282d8c1236f1b01948d85dd26c8fc30d75f439abc644a4cb",
+    "build/opt-after/round69/calibration/proof.json": "c4654b180b4d9c404d1d3d919bd27eaebbf3b28205ece5a6ff5ec9825a81b7ff",
+    "build/opt-after/round69/calibration/measurements.json": "8b388cd2882a26a42cde9d9caa5c387a69cb00e15d4b193b1589fd24a59252e3",
+    "build/opt-after/round69/vice-verification.log": "69bdf347718dec3f49a0aa3cba47bc06ccadaf48b516adef3f307119628bede7",
+    "build/opt-after/round69/host-with-summary-overwrite.log": "acb8131997ec3de56ea41f96db99065bff73484daea7ed171528fefd20c26f72",
+    "build/opt-after/round69/host-abi-targeted.log": "cdc5d9bf808289ca8b641b627d72dec0dd7350e91595cc53c2765123f1a90234",
+    "build/opt-after/round69/native-verification.log": "508e5c8fee762ad8ce167c3ae825eb7cc3d4184f4e44500ea6a0e489f94db810",
+    "build/opt-after/round69/gates.log": "f103799ffa68967a2346788b3f20cd96c2973d19856c9074b44e010cb92f9ac0",
+    "build/opt-after/round69/host.log": "9280481778127edfe1138e973cb82eec5daa90e4c797096027f71c2b12de8759",
+    "build/opt-after/round69/tdd-final.log": "fd7488dcb723df18a189b92c7543536f963ad8bba1181d43bcd6b4000795333d",
+    "build/opt-after/round69/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "AgentWorking/optimization/round69-before.jsonl": "1e25cb2c136e870ecdc8b1249851d5d2efe8a10b5f1cc65d338eb3b6ec14f8df",
+    "AgentWorking/optimization/round69-after.jsonl": "92bd3e5ac38e1cc277a5f1933e06fa36817f2e5a927f0b79b28df72cca582c96",
+    "AgentWorking/optimization/round3-before-to-round69.md": "e0a284ebc5f61b309aec234066e8fce3e99ed86994b428ef63cee1cb72952ba7",
+    "AgentWorking/optimization/round69-corpus-invariants.json": "4b2e4541525edb3a282d8c1236f1b01948d85dd26c8fc30d75f439abc644a4cb",
+    "AgentWorking/optimization/round69-cumulative-summary.json": "dee54fc903e2c10a0278891f0bc802d92d115e7afc71771906835ec5265d18a2",
+    "AgentWorking/optimization/round69-source-freeze.json": "b6430af2eb58c9ee7829097e6b459aab24269b86f57a38746dfe0839844de21a",
+    "AgentWorking/optimization/round69-vice-verification.json": "be6f5fe7e061912187706d01155055f458c439f0007464053a36f07c978ed0e1",
+    "AgentWorking/optimization/round69-vice-counted-latch.json": "a636f4f7601d0861416c73147aebf9b7ef2053526d3730162eddb25f191c8060",
+    "AgentWorking/optimization/round69-comparison.md": "214cb7104cfad6575674644baa35c1de2d57ae9fe855578410d86e14dc1335ae",
+    "AgentWorking/optimization/round70-before.jsonl": "e359ccd65eb608f3b29ed8d5e186570255f73f9b73147f102825caf0efcaea59"
+  }
+}

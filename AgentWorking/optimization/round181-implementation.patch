@@ -1,0 +1,328 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -695,6 +695,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const path_loads = private_entry_loads.rewriteWithPaths(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (path_loads) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+     }
+     return optimized;
+ }
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -143,6 +143,10 @@
+         laid_out = forwarded;
+     }
+     if (try @import("private_entry_loads.zig").rewrite(allocator, program, laid_out)) |forwarded| {
++        allocator.free(laid_out);
++        laid_out = forwarded;
++    }
++    if (try @import("private_entry_loads.zig").rewriteWithPaths(allocator, program, laid_out)) |forwarded| {
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+--- a/src/codegen/tass64/private_entry_loads.zig
++++ b/src/codegen/tass64/private_entry_loads.zig
+@@ -68,9 +68,120 @@
+     return false;
+ }
+ 
++const Predecessors = struct {
++    const absent = std.math.maxInt(usize);
++    const Edge = struct { from: usize, next: usize };
++    heads: []usize,
++    edges: std.ArrayList(Edge) = .empty,
++    seen: []bool,
++    pending: std.ArrayList(usize) = .empty,
++
++    fn init(a: std.mem.Allocator, graph: layout.Analysis) !Predecessors {
++        const heads = try a.alloc(usize, graph.nodes.items.len);
++        errdefer a.free(heads);
++        @memset(heads, absent);
++        const seen = try a.alloc(bool, heads.len);
++        errdefer a.free(seen);
++        var result: Predecessors = .{ .heads = heads, .seen = seen };
++        errdefer result.edges.deinit(a);
++        for (graph.nodes.items, 0..) |node, i| {
++            if (node.zone != .code) continue;
++            const inst = machine.Instruction.parse(node.text);
++            if (inst) |op| {
++                if (op.op == .rts or op.op == .rti or op.op == .brk) continue;
++                if (op.op == .jmp or op.op == .jsr or layout.conditional(op.op)) {
++                    if (op.operand == .direct and op.operand.direct.offset == 0) {
++                        if (graph.target(op.operand.direct.name)) |target| try result.add(a, i, target);
++                    }
++                    // External calls still return through the next node. A
++                    // path through that call must reach preserves and fail,
++                    // rather than silently disappearing from a later meet.
++                    if (op.op == .jmp) continue;
++                }
++            }
++            if (i + 1 < heads.len and graph.nodes.items[i + 1].zone == .code and graph.nodes.items[i + 1].scope == node.scope)
++                try result.add(a, i, i + 1);
++        }
++        return result;
++    }
++    fn deinit(self: *Predecessors, a: std.mem.Allocator) void {
++        a.free(self.heads);
++        a.free(self.seen);
++        self.edges.deinit(a);
++        self.pending.deinit(a);
++    }
++    fn add(self: *Predecessors, a: std.mem.Allocator, from: usize, to: usize) !void {
++        try self.edges.append(a, .{ .from = from, .next = self.heads[to] });
++        self.heads[to] = self.edges.items.len - 1;
++    }
++
++    // A strict decreasing predecessor order proves this walk is acyclic.
++    // Never mistake a previously visited loop node for an entry proof. All
++    // predecessors are checked, including calls/jumps into interior labels.
++    fn holdsFromEntry(self: *Predecessors, a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, entry: usize, candidate: usize, load: machine.Instruction) !bool {
++        @memset(self.seen, false);
++        self.pending.clearRetainingCapacity();
++        try self.pending.append(a, candidate);
++        self.seen[candidate] = true;
++        while (self.pending.pop()) |node| {
++            var edge = self.heads[node];
++            if (edge == absent) return false;
++            while (edge != absent) {
++                const p = self.edges.items[edge].from;
++                edge = self.edges.items[edge].next;
++                if (p == entry) continue; // Every actual incoming JSR is proved separately.
++                if (p >= node or p < entry or graph.nodes.items[p].zone != .code or graph.nodes.items[p].runtime or
++                    graph.nodes.items[p].scope != graph.nodes.items[entry].scope) return false;
++                if (!preserves(graph.nodes.items[p].text, model, load)) return false;
++                if (!self.seen[p]) {
++                    self.seen[p] = true;
++                    try self.pending.append(a, p);
++                }
++            }
++        }
++        return true;
++    }
++};
++
++fn preserves(text: []const u8, model: storage.Model, load: machine.Instruction) bool {
++    if (layout.label(text) != null) return true;
++    const inst = machine.Instruction.parse(text) orelse return false;
++    if (layout.conditional(inst.op) or inst.op == .jmp) return inst.operand == .direct and inst.operand.direct.offset == 0;
++    const effect = inst.effects();
++    const reg = register(load.op) orelse return false;
++    // Reloading the very same value preserves the predicate; it is not a
++    // new definition on which the proof depends. The walk still reaches every
++    // caller and checks all intervening writes, even if this load disappears.
++    if (inst.op == load.op) {
++        if (load.operand == .direct and sameByte(model, inst, load)) return true;
++        if (load.operand == .immediate and inst.operand == .immediate and
++            machine.integer(load.operand.immediate) == machine.integer(inst.operand.immediate)) return true;
++    }
++    if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & reg != 0) return false;
++    if (effect.memory != .none) {
++        const touched = owned(model, inst) orelse return false;
++        if (load.operand == .direct and (effect.memory == .write or effect.memory == .read_write)) {
++            const target = owned(model, load) orelse return false;
++            if (!model.disjoint(touched, 1, target, 1)) return false;
++        }
++    }
++    return true;
++}
++
+ /// All-static closed programs only. No public ABI or cross-call
+ /// register promise is added; all actual incoming sites prove each removal.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, false);
++}
++
++/// Extend caller facts only through complete, acyclic private CFG paths.
++/// Keep the existing entry-only pass separate so a conservative simultaneous
++/// flag-demand check cannot undo its already-proved removals.
++pub fn rewriteWithPaths(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, true);
++}
++
++fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, body_paths: bool) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or options.abi.default_frame != .static) return null;
+     for (options.abi.functions) |policy| if (policy.frame != .static) return null;
+@@ -82,10 +193,14 @@
+     var model = storage.Model.init(a);
+     defer model.deinit();
+     try model.collect(assembly);
++    var predecessors: ?Predecessors = if (body_paths) try Predecessors.init(a, graph) else null;
++    defer if (predecessors) |*p| p.deinit(a);
+     const removed = try a.alloc(bool, graph.raw.items.len);
+     defer a.free(removed);
+     @memset(removed, false);
+     var candidates: usize = 0;
++    var calls: std.ArrayList(usize) = .empty;
++    defer calls.deinit(a);
+     for (program.functions) |f| {
+         if (reachability.rootReason(program, f) != null) continue;
+         const entry = graph.target(f.name) orelse continue;
+@@ -93,16 +208,7 @@
+         if (head.zone != .code or head.runtime or head.index == 0 or entry + 1 >= graph.nodes.items.len or !noFallthrough(graph.nodes.items[0..entry])) continue;
+         const owner = storage.sectionOwner(std.mem.trim(u8, graph.raw.items[head.index - 1], " \t\r"), "code") orelse continue;
+         if (!std.mem.eql(u8, owner, f.name)) continue;
+-        const node = graph.nodes.items[entry + 1];
+-        if (node.scope != head.scope or node.zone != .code or node.runtime) continue;
+-        const load = machine.Instruction.parse(node.text) orelse continue;
+-        if (load.op != .lda and load.op != .ldx and load.op != .ldy) continue;
+-        switch (load.operand) {
+-            .immediate => |text| if ((machine.integer(text) orelse continue) > 255) continue,
+-            .direct => if (owned(model, load) == null) continue,
+-            else => continue,
+-        }
+-        var calls: usize = 0;
++        calls.clearRetainingCapacity();
+         var valid = true;
+         for (graph.nodes.items, 0..) |incoming, index| {
+             if (!layout.tokenPresent(incoming.text, f.name) or index == entry) continue;
+@@ -110,13 +216,31 @@
+                 valid = false;
+                 break;
+             };
+-            if (incoming.zone != .code or incoming.runtime or incoming.scope == head.scope or inst.op != .jsr or inst.operand != .direct or inst.operand.direct.offset != 0 or !std.mem.eql(u8, inst.operand.direct.name, f.name) or !matchesIncoming(graph, model, index, load)) {
++            if (incoming.zone != .code or incoming.runtime or incoming.scope == head.scope or inst.op != .jsr or inst.operand != .direct or inst.operand.direct.offset != 0 or !std.mem.eql(u8, inst.operand.direct.name, f.name)) {
+                 valid = false;
+                 break;
+             }
+-            calls += 1;
+-        }
+-        if (valid and calls != 0) {
++            try calls.append(a, index);
++        }
++        if (!valid or calls.items.len == 0) continue;
++        var index = entry + 1;
++        while (index < graph.nodes.items.len and graph.nodes.items[index].scope == head.scope) : (index += 1) {
++            if (!body_paths and index != entry + 1) break;
++            const node = graph.nodes.items[index];
++            if (node.zone != .code or node.runtime) continue;
++            const load = machine.Instruction.parse(node.text) orelse continue;
++            if (load.op != .lda and load.op != .ldx and load.op != .ldy) continue;
++            switch (load.operand) {
++                .immediate => |text| if ((machine.integer(text) orelse continue) > 255) continue,
++                .direct => if (owned(model, load) == null) continue,
++                else => continue,
++            }
++            valid = true;
++            for (calls.items) |call| if (!matchesIncoming(graph, model, call, load)) {
++                valid = false;
++                break;
++            };
++            if (!valid or (body_paths and !try predecessors.?.holdsFromEntry(a, graph, model, entry, index, load))) continue;
+             removed[node.index] = true;
+             candidates += 1;
+         }
+@@ -222,3 +346,105 @@
+     defer a.free(input);
+     try std.testing.expect((try rewrite(a, parsed.program, input)) == null);
+ }
++
++fn checkPaths(text: []const u8, callers: []const u8, body: []const u8, want: ?[]const u8) !void {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ prefix, callers, between, body, suffix });
++    defer a.free(input);
++    const result = try rewriteWithPaths(a, parsed.program, input);
++    defer if (result) |r| a.free(r);
++    if (want) |expected| {
++        const full = try std.mem.concat(a, u8, &.{ prefix, callers, between, expected, suffix });
++        defer a.free(full);
++        try std.testing.expectEqualStrings(full, result orelse return error.ExpectedPrivatePathLoadRemoval);
++    } else try std.testing.expect(result == null);
++}
++const path_caller = "    ldx $c100\n    stx f_p\n    jsr f\n";
++test "private path loads use caller X through every actual branch arm" {
++    const body = "    cmp #64\n    bcs middle\n    ldx f_p\n    lda #1\n    rts\nmiddle:\n    cmp #160\n    bcs high\n    ldx f_p\n    lda #2\n    rts\nhigh:\n    ldx f_p\n    lda #3\n";
++    const want = "    cmp #64\n    bcs middle\n    lda #1\n    rts\nmiddle:\n    cmp #160\n    bcs high\n    lda #2\n    rts\nhigh:\n    lda #3\n";
++    try checkPaths(source, path_caller, body, want);
++}
++test "private path loads require every join predecessor to preserve the byte" {
++    const before = "    cmp #0\n    beq other\n    nop\n    jmp join\nother:\n";
++    const after = "join:\n    ldx f_p\n    lda #1\n";
++    try checkPaths(source, path_caller, before ++ "    clc\n" ++ after, before ++ "    clc\njoin:\n    lda #1\n");
++    try checkPaths(source, path_caller, before ++ "    inx\n" ++ after, null);
++    try checkPaths(source, path_caller, before ++ "    inc f_p\n" ++ after, null);
++}
++test "private path loads distinguish disjoint storage from aliased writes" {
++    const start = "    lda #3\n    sta f_other\n    cmp #0\n    beq join\n    nop\njoin:\n";
++    try checkPaths(source, path_caller, start ++ "    ldx f_p\n    lda #1\n", start ++ "    lda #1\n");
++    try checkPaths(source, path_caller, "    stx f_p\n    cmp #0\n    ldx f_p\n    lda #1\n", null);
++}
++test "private path loads reject alternate internal calls and jumps" {
++    const body = "    cmp #0\njoin:\n    ldx f_p\n    lda #1\n";
++    try checkPaths(source, path_caller ++ "    jsr join\n", body, null);
++    try checkPaths(source, path_caller ++ "    jmp join\n", body, null);
++    try checkPaths(source, path_caller, "    jsr join\n" ++ body, null);
++}
++test "private path loads do not accept visited backedges as entry proofs" {
++    try checkPaths(source, path_caller, "top:\n    cmp #0\n    bne top\n    ldx f_p\n    lda #1\n", null);
++    try checkPaths(source, path_caller, "    jmp later\nback:\n    ldx f_p\n    lda #1\n    rts\nlater:\n    jmp back\n", null);
++}
++test "private path loads preserve demanded NZ on either continuation" {
++    try checkPaths(source, path_caller, "    cmp #0\n    ldx f_p\n    beq done\n    lda #1\ndone:\n", null);
++    try checkPaths(source, path_caller, "    cmp #0\n    ldx f_p\n    php\n    pla\n", null);
++}
++test "private path loads mark all tentative NZ definitions before demand queries" {
++    const caller = "    stx f_p\n    sty f_other\n    jsr f\n";
++    const body = "    ldx f_p\n    ldy f_other\n";
++    try checkPaths(source, caller, body, null);
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = prefix ++ caller ++ between ++ body ++ suffix;
++    const old = (try rewrite(a, parsed.program, input)) orelse return error.ExpectedOriginalEntryRemoval;
++    defer a.free(old);
++    // The production composition retains the old pass before the path pass.
++    try std.testing.expect((try rewriteWithPaths(a, parsed.program, old)) == null);
++    try std.testing.expect(std.mem.indexOf(u8, old, "    ldx f_p\n") == null);
++}
++test "private path loads cross a retained same-value reload without depending on it" {
++    const before = "    ldx f_p\n    beq join\n    nop\njoin:\n";
++    try checkPaths(source, path_caller, before ++ "    ldx f_p\n    lda #1\n", before ++ "    lda #1\n");
++    // A local reload can establish the value, but this pass requires the
++    // original incoming equivalence too, including through that definition.
++    try checkPaths(source, "    stx f_p\n    ldx #9\n    jsr f\n", before ++ "    ldx f_p\n    lda #1\n", null);
++}
++test "private path loads can elide repeated preserved definitions with one final NZ kill" {
++    try checkPaths(source, path_caller, "    ldx f_p\n    cmp #0\n    bcs join\n    ldx f_p\njoin:\n    ldx f_p\n    lda #1\n", "    cmp #0\n    bcs join\njoin:\n    lda #1\n");
++    try checkPaths(source, "    ldx #0\n    jsr f\n", "    ldx #$00\n    cmp #0\n    ldx #0\n    lda #1\n", "    cmp #0\n    lda #1\n");
++}
++test "private path loads retain all caller ABI roots and source observers" {
++    const body = "    cmp #0\n    ldx f_p\n    lda #1\n";
++    try checkPaths("export fn f(p:u8)u8{return p;} export fn main()void{_=f(7);}", path_caller, body, null);
++    try checkPaths("fn f(p:u8)callconv(.static)u8{return p;} export fn main()void{_=f(7);}", path_caller, body, null);
++    try checkPaths("fn f(p:u8)callconv(.stack)u8{return p;} export fn main()void{_=f(7);}", path_caller, body, null);
++    try checkPaths("fn f(p:u8)u8{return p;} export fn main()void{const p:*volatile u8=@ptrFromInt(0x2000);_=p.*;_=f(7);}", path_caller, body, null);
++}
++test "private path loads stop at unknown effects calls and stack events" {
++    for ([_][]const u8{ "    lda (ptr),y\n", "    sta $c100\n", "    pha\n    pla\n", "    tsx\n", "    jsr helper\n" }) |effect| {
++        const body = try std.mem.concat(std.testing.allocator, u8, &.{ effect, "    ldx f_p\n    lda #1\n" });
++        defer std.testing.allocator.free(body);
++        try checkPaths(source, path_caller, body, null);
++    }
++}
++
++test "private CFG keeps call fallthrough even when its target is external" {
++    const a = std.testing.allocator;
++    var graph = try layout.parseForSize(a, prefix ++ "    jsr $ffd2\n    nop\n    rts\n; zeropage_section_end owner=function:main kind=code\n");
++    defer graph.deinit(a);
++    var predecessors = try Predecessors.init(a, graph);
++    defer predecessors.deinit(a);
++    const entry = graph.target("main") orelse return error.ExpectedEntry;
++    const call = entry + 1;
++    var edge = predecessors.heads[call + 1];
++    while (edge != Predecessors.absent) {
++        if (predecessors.edges.items[edge].from == call) return;
++        edge = predecessors.edges.items[edge].next;
++    }
++    return error.MissingExternalCallFallthrough;
++}

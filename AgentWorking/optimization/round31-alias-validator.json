@@ -1,0 +1,148 @@
+{
+  "format": "zeropage-r31-independent-word-validator-mocks-v1",
+  "status": "success",
+  "rejected_cases": 28,
+  "rows": [
+    {
+      "name": "void_flags_live",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "php_one_path",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "one_path_return",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "z_observer",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "n_observer",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "header_entry_label",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "low_entry_label",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "join_extra_entry",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "join_alias_reference",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "nonzero_low",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "equality_consumer",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "nonliteral_high",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "low_memory_read",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "global_asm",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "unknown_code",
+      "rejected": true,
+      "reason": "('unknown code', '.byte $ea')"
+    },
+    {
+      "name": "numeric_control",
+      "rejected": true,
+      "reason": "('numeric/offset/indirect control', 'jmp $2000')"
+    },
+    {
+      "name": "offset_control",
+      "rejected": true,
+      "reason": "('numeric/offset/indirect control', 'jmp f+1')"
+    },
+    {
+      "name": "indirect_control",
+      "rejected": true,
+      "reason": "('numeric/offset/indirect control', 'jmp (pointer)')"
+    },
+    {
+      "name": "rawdata_control",
+      "rejected": true,
+      "reason": "('raw-data control target', '.byte $ea')"
+    },
+    {
+      "name": "join_address_exposed",
+      "rejected": true,
+      "reason": "('observed symbolic code address', 'lda #<cmp_word_1_done', 'cmp_word_1_done')"
+    },
+    {
+      "name": "code_offset_exposed",
+      "rejected": true,
+      "reason": "('observed symbolic code address', '.word f+2', 'f')"
+    },
+    {
+      "name": "call_before_kill",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "mode_before_kill",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "unreachable_live_cycle",
+      "rejected": true,
+      "reason": "(6, 'NZ live on final surviving graph', 'cmp_word_1_done')"
+    },
+    {
+      "name": "remove_high_compare",
+      "rejected": true,
+      "reason": "(5, 'not compiler word BNE', 'cpx #128')"
+    },
+    {
+      "name": "remove_source_store",
+      "rejected": true,
+      "reason": "(12, 'not compiler word BNE', 'sta output')"
+    },
+    {
+      "name": "change_consumer",
+      "rejected": true,
+      "reason": "('nondeletion change', 'replace', ['    bcc yes'], ['    bcs yes'])"
+    },
+    {
+      "name": "remove_join",
+      "rejected": true,
+      "reason": "(8, 'not compiler word BNE', 'cmp_word_1_done:')"
+    }
+  ],
+  "scope": "Counterfactualtextonlynotnativepairs. FalseBNE/CMPdeletioninNZlive/void/PHP/onepath/headerentry/alias/equality/nonzerolow/memory/ASM/control/rawdata/codeaddressconditionsmustreject. Highcompare/sourceformalstore/join/consumerchangesreject. All37actualgraphbefore/afterselectionsindependentlyreplayed."
+}

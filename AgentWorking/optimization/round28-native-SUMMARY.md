@@ -1,0 +1,15 @@
+# Round 28 independent native and actual-stage proof
+
+Accepted after compiler `a02737bf4a94318621187647c2a7cbd7e8036d2d1d94f6ccb95d9685d370e40b`; before `11c63d92a8b47e8142dce5a19c4beca9d53ad6712dbdd3b0b5bfb176e712062d`. Sources are unchanged from accepted R27.
+
+- 46,208 real-source paired calls, including 22,624 D-set cases; complete physical pre-JSR and native-return A/X/Y/P/SP, every typed source/formal object, necessary private capture bytes, explicit pointer-object identities, application RAM and live caller stack pass. No targeted kernel slowdown.
+- 13 complete source entry pairs (26 runs), with entry/body/leave timing partitions, actual wrapper and normal cleanup, source/formals checked before release, raw final CPU and 142 BASIC caller bytes checked (reserved `$20=A5` app mutation: other 141 unchanged). Native final top RTS is not executed: its 6 cycles are excluded. ROM fixture main is not run in Peddle.
+- 22 separately generated production-pass assembly graphs: 22,528 pairs, 11,264 D-set. Exact CPU, all ZP, live caller stack, full C000–C2FF RAM and explicit frame bytes; alias/stale-A/RMW/domain/volatile/ASM/ROM-shadow controls. ROM-shadow controls prove decline with the Peddle RAM model, not actual ROM behavior.
+- Combined native pairs: **68,736**, including **33,888 D-set**. The 17 rejected unsafe text mutations are separate validator mocks, not native pairs.
+- Triple complete-PRG identity binds real pipeline stages to the pinned compiler: 14 native sources (41 forwards) and 288 corpus programs (1,303 forwards). Independent assembler byte-free extent labels prove storage aliases/bounds; independent symbolic byte versions prove X equals each removed memory read. ASM bodies and every other line remain unchanged by X.
+- Actual pre-DSE→pre-ZP stages independently allow only globally unread private byte stores and unreferenced canonical words. Native incremental final-to-final: 4 stores, 1 words; corpus incremental: 0 stores, 0 words. These differ from full current-pipeline DSE totals, recorded explicitly in JSON.
+- Pre-ZP→final allows only explicitly verified typed claims, known runtime pointer alias bindings, and independently executed lifecycle. Lifecycle component executions: 52 native, 88 corpus. All 103 module/placement guarded corpus binaries are unchanged.
+
+The post-X→pre-DSE bool/CFG interval uses those passes' prior proofs plus these native/full-corpus composition checks; this bundle does not claim a fresh independent static composer proof for that interval. Physical code/layout addresses can relink; CPU flags and source bytes are not masked. The official R28 corpus +250-cycle layout regression is retained in `round28-regressions.json`; targeted kernel timings are a separate scope.
+
+No R28 VICE run. The last actual stock-ROM, IRQ, SYS/RTS and BASIC restoration gate is R25. Raw commands, exact sources/compiler/PRG/stage hashes and verifier identities are in `round28-native-provenance.json` and its trace manifests. Private raw artifacts: `build/x-forward-qa-agent/` and `build/x-trace-agent/`.

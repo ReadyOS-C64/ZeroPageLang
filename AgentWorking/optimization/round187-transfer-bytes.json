@@ -1,0 +1,272 @@
+{
+  "status": "green",
+  "programs": 9,
+  "transfers": 13,
+  "corpus_saved_bytes": 5,
+  "benchmark_saved_bytes": 8,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+      "kind": "corpus",
+      "deleted": [
+        {
+          "pc": 2113,
+          "opcode": 168,
+          "width": 1,
+          "line": 68
+        }
+      ],
+      "saved_bytes": 1
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "kind": "corpus",
+      "deleted": [
+        {
+          "pc": 2229,
+          "opcode": 168,
+          "width": 1,
+          "line": 121
+        },
+        {
+          "pc": 2261,
+          "opcode": 168,
+          "width": 1,
+          "line": 139
+        },
+        {
+          "pc": 2329,
+          "opcode": 168,
+          "width": 1,
+          "line": 181
+        }
+      ],
+      "saved_bytes": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_byte_conditions.zp64",
+      "kind": "corpus",
+      "deleted": [
+        {
+          "pc": 2241,
+          "opcode": 168,
+          "width": 1,
+          "line": 108
+        }
+      ],
+      "saved_bytes": 1
+    },
+    {
+      "source": "primary-zeropage-static-leaf",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2122,
+          "opcode": 138,
+          "width": 1,
+          "line": 69
+        },
+        {
+          "pc": 2123,
+          "opcode": 152,
+          "width": 1,
+          "line": 72
+        }
+      ],
+      "saved_bytes": 2
+    },
+    {
+      "source": "primary-zeropage-static-nested",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2073,
+          "opcode": 168,
+          "width": 1,
+          "line": 43
+        },
+        {
+          "pc": 2117,
+          "opcode": 138,
+          "width": 1,
+          "line": 72
+        }
+      ],
+      "saved_bytes": 2
+    },
+    {
+      "source": "primary-zeropage-stack-nested",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2110,
+          "opcode": 168,
+          "width": 1,
+          "line": 68
+        }
+      ],
+      "saved_bytes": 1
+    },
+    {
+      "source": "default-zeropage-default-static-nested",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2079,
+          "opcode": 168,
+          "width": 1,
+          "line": 43
+        }
+      ],
+      "saved_bytes": 1
+    },
+    {
+      "source": "default-zeropage-default-stack-nested",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2110,
+          "opcode": 168,
+          "width": 1,
+          "line": 68
+        }
+      ],
+      "saved_bytes": 1
+    },
+    {
+      "source": "expression-zeropage-expression-static-leaf",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2121,
+          "opcode": 138,
+          "width": 1,
+          "line": 60
+        }
+      ],
+      "saved_bytes": 1
+    }
+  ],
+  "method": "Add test-only labels at every omitted transfer, reassemble byte-identically, decode actual AA/8A/A8/98 opcodes. Each one-byte width sum must match the actual PRG delta. Exact raw edit grammar retains all labels, loads, stores, markers and other instructions. Corpus and benchmark totals remain separate.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/transfer-bytes.py": "34166151d4027bd81725efdad63a5f39309fa07a74ed89feb4f026f5a812a325",
+    "build/opt-after/round187/native/entry_audit.py": "eeaaee7046c93b674cdd8f571c6169c53a4e94066de4ba8593eb8e34bda03f72",
+    "build/opt-after/round187/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "build/opt-after/round187/corpus-before.json": "ee95a7b3852d1806ca014ef32b1d09bbcbeb305c40689151901d9e9cfae2837f",
+    "build/opt-after/round187/corpus-after.json": "8d49edeb9beab5a7686c20ff0004ea1fbba1b98c44f6c3034bbeffa17c8ef79f",
+    "build/opt-after/round186/calls/zeropage-builds.json": "8fff0e9c2b3003345149f32280b67ba5786f27d5ce93368b536cf83373209b85",
+    "build/opt-after/round187/calls/zeropage-builds.json": "c0155f0e69556d3529b79b65a8b4cd3e4f7922a79c93506491f5e9f6436a8abf",
+    "build/opt-after/round187/controls-before-builds.json": "1ff27f7978563aa185f1b22350fb4c5eae3c8d826d1476596e8fb40de65c6fad",
+    "build/opt-after/round187/controls-after-builds.json": "95cbee291b7e0abfc6999a61b39149a8bea9063b48bcc2007526d0fd2778ffc5",
+    "build/opt-after/round186/expressions-after/expression-builds.json": "921c2d5ba37dae190a57da64ea9e691fadc727a477a862f93a6e3519b06bdd23",
+    "build/opt-after/round187/expressions-after/expression-builds.json": "2d41fc7d60548199940e95872e995fa77e14e95b9f578d0928564a8d038102e2",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg": "926b5a97bf1e6ed3778a96f7afcae9f69d536f3ac22d8372a02c81d26e53036a",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg": "989058b5851fad0ea8d1244d23228f9af567b10b07b143ecf471c9effb11635e",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.asm": "ebefea2b5b42de6628e9484d6da3513517035d10ed0f8e5339f4086efffd67ec",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.labels": "06f36ef379399dc5489967c6ef67e0feeaea7301854f119372828c80e7c231ce",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.zpmap.json": "e72660a95f62f84eb892a032289b77f955e26639c8950e43953557bce44cd232",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.asm": "bdaf003557114c33946a8fb137c6501747c9f7d76517ca6ebb1be1a8b50f3995",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.labels": "c886d234375b28ae51a4806b797b43276d516fc51d010ebb4ce60ce7e6cf9c3a",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.zpmap.json": "67aacb35bd6e93a85fd54ca1cab57af549158b6b6db82294c5e30e5666e4df57",
+    "build/opt-after/round187/transfer-bytes/0.asm": "fc2592956400b167deea0e99357877e23902fc90bfeaf9acac58b2c6bfa3289f",
+    "build/opt-after/round187/transfer-bytes/0.prg": "926b5a97bf1e6ed3778a96f7afcae9f69d536f3ac22d8372a02c81d26e53036a",
+    "build/opt-after/round187/transfer-bytes/0.prg.labels": "0289a659f44d2ed512675105de3fd0527401c7fc8fe4773702de7fe7e1298e1a",
+    "build/opt-after/round187/transfer-bytes/0.log": "1d07422825dda87644f7f778e59a3b7a517c31477d7c62e84b498f6bdc8bb953",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg": "ebc566149c9fea13e1fd05e17d73c0d3e7653c9d38ba58ac597ff34dc2f96e7a",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg": "dce607f85d4b879b51559e408fba3016e0029a51797ab7381385be1c7a6808cb",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.asm": "260e19eb830f46e66697c68b1bb3e80512ac9845785cddb6d07b6f95afc68f4c",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.labels": "9f8f4575c31156eaaa288e82e2a29969352e1138bced6ab3df4e35fe9266b088",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.zpmap.json": "c291f0b3de64abee8f6ed7b17127d9cf067aab908b0aace08e9b1bd2fb1fbc06",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.asm": "f75f7ff2b98708d6c084ee21189931a7f164822741df4b33b4624ea3d642eec3",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.labels": "c3971bee9357a734c92a53cd42ccd2a215894fc1319ca768582b2e6752e49a7f",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.zpmap.json": "6819c2e8089ec5cf1fa80c86a7d8219a4168d54f6f6784b7ca4e82d47e04dd62",
+    "build/opt-after/round187/transfer-bytes/1.asm": "806549317b2092cdb778ce81e1ff07b747d9d2dbf13329809afd3b3ea78a126f",
+    "build/opt-after/round187/transfer-bytes/1.prg": "ebc566149c9fea13e1fd05e17d73c0d3e7653c9d38ba58ac597ff34dc2f96e7a",
+    "build/opt-after/round187/transfer-bytes/1.prg.labels": "064e1974632e8b278ab008a985313fb5f9d63438227ebbba3f0f30cd99c2f784",
+    "build/opt-after/round187/transfer-bytes/1.log": "fd856e107754acdac3a0e2f45f266ada31f0239233ad75fddd68a32b20b26523",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg": "2b2e35080ad66309ede64c70b09d7bfbb856a7b16316be27257f3c42c9a9bb1f",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg": "e13a7735637cf6b8b985079959cd8d046a5a385cf5bc1c92997fb969604987c4",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.asm": "c97118bd414c8cc5cfbc7cd7708ece246fcd8a919f116502d593c3bba63ae6cf",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.labels": "a8baea3faabbcef8c63dace639a22ec20b7945deede86ec7f13a31ad41887767",
+    "build/opt-after/round186/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.zpmap.json": "a5cce4808e3a184dd06fffdb5cf7a4ec39208dcb6b32d083c05b5db6a3d6a186",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.asm": "6b572a4428c781d9b8d4c5c2ba2928436d75de1a9d567c852269ba6c63a9298d",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.labels": "83e5c4387b73f556299b4c1648afecca687a6dfde6a5760561dbc33caeec9a12",
+    "build/opt-after/round187/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.zpmap.json": "c19b1c81b9ef4fbda13c43938187a85d3f0ee6bd2c4f52cc6b0282bb5590937d",
+    "build/opt-after/round187/transfer-bytes/2.asm": "459b05d0b7cbcb78c40df01021bd1b45df3c37dd16d994abf7d752f5d11d1292",
+    "build/opt-after/round187/transfer-bytes/2.prg": "2b2e35080ad66309ede64c70b09d7bfbb856a7b16316be27257f3c42c9a9bb1f",
+    "build/opt-after/round187/transfer-bytes/2.prg.labels": "7ad6db18e4e4ec140edd4752c756ce8df3b3dd99ad9124d6dd319035717cc777",
+    "build/opt-after/round187/transfer-bytes/2.log": "d384a889614466e739718692758d01659ac1ef886e6c87fb0c08946e8b03c5bc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg": "dc0b6c1951f0402217508aa0fba685395a64ec50cb74f46dc13dbcfc5797b408",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg": "c167f1745d65b13affe691371a5e91ad5c303a57fc17866eb9066634246329e8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "46310bbdd5ef1b91b651b8ac25eac3dfd48f21cd4c58cffee8169a2529b4eb58",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "8f41cb7137610b4512ea25ef4486667cb525db95484230c329f672042897b2cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "41ccd4a1a046cb29468219b2985524f083883ab261ad8344ee81d2614a53c0e4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "3dfe64a1459058540bb5fe350774187692b35f259892ee03156103702711efbc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "1d08e6be21c422e197a75d489ba2a682e10c5774032ba65ace663eaa20483474",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "efcc8eb1b8dbc214890e79ab959ad37346c32c4e8ccd5b8958ba22cfd08d8baf",
+    "build/opt-after/round187/transfer-bytes/3.asm": "202160dc9fefa731cb3bd7cbe67c3cbc61aa2462b6025da7751ae305ad692106",
+    "build/opt-after/round187/transfer-bytes/3.prg": "dc0b6c1951f0402217508aa0fba685395a64ec50cb74f46dc13dbcfc5797b408",
+    "build/opt-after/round187/transfer-bytes/3.prg.labels": "d09475695a3e2a5f4c011a2a18719f65f5fec9c94a06f0daeecf38a8a6c5758b",
+    "build/opt-after/round187/transfer-bytes/3.log": "c46f8b448cc865aa3f24319d7724f70fffb902e2531d1e36bb5e16d68fbfff64",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/nested/workload.prg": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/nested/workload.prg": "5fcf9be557b07c41370fa2a62395a97f97bdd942fb94bbbe6156af4a0d62ab7c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/nested/workload.prg.asm": "ecb65c73f85b09daa19748ebfd1f9bfab638827fb6d87df11739716d55ec5daa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/nested/workload.prg.labels": "e9475828cba3b8fc3069f449dcd3683cf325df44484ad18263307f108b298aaa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "3022d4191b3829cff9e91d29882ceaf7b31b43b4e249f97daa1aebc037724d56",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/nested/workload.prg.asm": "c7841f2bf9f434a6bd6e7aff79c102f2287103abfffc5ee671e01a1ecb78890b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/nested/workload.prg.labels": "054db8df0b26e6a53e41df3d249f3b7730598034ffd8edac71cb3d1d27eff00d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "1b193f5ba7d444bb386ec4eddad2b9827d3520cbdec874dc7a941421828d2c8c",
+    "build/opt-after/round187/transfer-bytes/4.asm": "9945002a2e507e5358aaf3ace610873927881dfaaa4bfaff3675b8b224a03fda",
+    "build/opt-after/round187/transfer-bytes/4.prg": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d",
+    "build/opt-after/round187/transfer-bytes/4.prg.labels": "f789d0d47f301c60955e4160d571fa8c5fec9cdac2b42f5ad48720782d85f8ed",
+    "build/opt-after/round187/transfer-bytes/4.log": "2c45a80b7fc4e689ccd8943cb11643df48278c04ccb38acbeadd9fc5e2e84691",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-stack/nested/workload.prg": "e9b2ae2db8d13bf73c9eec417baff5ba7bc05c789d3cd38a6c905ac9c8c9c905",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-stack/nested/workload.prg": "6e632ce00487a6c20c5f7778f0ba396bd9143f59b5a78c66b791fd6a01e78c0a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "40ca84b082c49327a4e91c71ba708dd6e9cd62173091b8e01bd21c03179f3eb2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "820a14133260e469a7cd97d6c7c1828f8885e60decbe790b42afe0be3dd933c6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "92a343de9141e8c40eb4a4685cbe32d56c0aa641f166231c9964e965410bf5ee",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "769b34a2708bf01c2d243f1fc955e85fe59c6f736489cf798fa7a0b9b0b5815c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "e4fe373ab304c0ea303e029cc5e8b6b981be97e54feefbfb02ddfe77bbd2d2a7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "8434a0ab766630fcaff9c31b21e5dc70a828126fbc118933ca33a4083a32536a",
+    "build/opt-after/round187/transfer-bytes/5.asm": "692dbac3ded558677c436a8c9784e2b02c216ab49273f006432309835b2b6536",
+    "build/opt-after/round187/transfer-bytes/5.prg": "e9b2ae2db8d13bf73c9eec417baff5ba7bc05c789d3cd38a6c905ac9c8c9c905",
+    "build/opt-after/round187/transfer-bytes/5.prg.labels": "a9e8a5899b9d25c4f0c7561ac35c3b1d451f42396a27a2207d0cc11acd4a405c",
+    "build/opt-after/round187/transfer-bytes/5.log": "53715bcdf8650c19928c9495bdafe1c8e57c9240b22d426f35cfbb69d05489a7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-static/nested.prg": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-static/nested.prg": "1a9dbdb35813b4b6acbf99722f66e779644278384d11df8c7e439c7b23fc742e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-static/nested.prg.asm": "ffda36cb2e53f386d8af852a58a9fb575419c3998865c3ba893c307ac5d9bc40",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-static/nested.prg.labels": "4850b95ef07439f8438014b8ae719a429ff3fba6aaac77d7dfb41369577a4b84",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-static/nested.prg.zpmap.json": "6e614338a860e77f582ce4e0c59828ee661f7192e3a614a4a86b6cd766b34517",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-static/nested.prg.asm": "9e91c6f52d00031016b62c96464d0f3b03dae2a009fa1f361e8375fbf646fe45",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-static/nested.prg.labels": "0dd215d3daa97b2da1621446983cec00f73a92f918fae7b3db59f395f39bbb3d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-static/nested.prg.zpmap.json": "d4ef9a8a332152038383c462a56cc76960aa6359aaf5acce9782b293e9cae97b",
+    "build/opt-after/round187/transfer-bytes/6.asm": "38de158c63a0b3e054d0d787a7dba30fe719072a618f45c70d6e4f8c377c90d4",
+    "build/opt-after/round187/transfer-bytes/6.prg": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d",
+    "build/opt-after/round187/transfer-bytes/6.prg.labels": "c93c6cf36ba6712e9de265f4cf9b8fad10af98427ae26b87a2a443f4c05aad56",
+    "build/opt-after/round187/transfer-bytes/6.log": "3b57a905cdf3dee7b8be95e3d8231b195b6d66363df49a9392bd977e131a7294",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-stack/nested.prg": "e9b2ae2db8d13bf73c9eec417baff5ba7bc05c789d3cd38a6c905ac9c8c9c905",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-stack/nested.prg": "6e632ce00487a6c20c5f7778f0ba396bd9143f59b5a78c66b791fd6a01e78c0a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-stack/nested.prg.asm": "40ca84b082c49327a4e91c71ba708dd6e9cd62173091b8e01bd21c03179f3eb2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-stack/nested.prg.labels": "820a14133260e469a7cd97d6c7c1828f8885e60decbe790b42afe0be3dd933c6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-before/zeropage-default-stack/nested.prg.zpmap.json": "1a0c8084432f1c147e70766179aac5b24df47e700fa466162bbb8dcd22a2b192",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-stack/nested.prg.asm": "769b34a2708bf01c2d243f1fc955e85fe59c6f736489cf798fa7a0b9b0b5815c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-stack/nested.prg.labels": "e4fe373ab304c0ea303e029cc5e8b6b981be97e54feefbfb02ddfe77bbd2d2a7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/controls-after/zeropage-default-stack/nested.prg.zpmap.json": "a686a4cb0e4a7836a6c264615716d7bbfabe37b189262e5dc9d66bc32a3f6755",
+    "build/opt-after/round187/transfer-bytes/7.asm": "692dbac3ded558677c436a8c9784e2b02c216ab49273f006432309835b2b6536",
+    "build/opt-after/round187/transfer-bytes/7.prg": "e9b2ae2db8d13bf73c9eec417baff5ba7bc05c789d3cd38a6c905ac9c8c9c905",
+    "build/opt-after/round187/transfer-bytes/7.prg.labels": "a9e8a5899b9d25c4f0c7561ac35c3b1d451f42396a27a2207d0cc11acd4a405c",
+    "build/opt-after/round187/transfer-bytes/7.log": "6600fc933afc9417c44a0f2756c929dc53f42bd69343cfe04b31217dfdaf2967",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/expressions-after/static/workload.prg": "11009716b56865a1c41d7c0498ebcc1e834af23c3c48d15829435b0703f303d1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/expressions-after/static/workload.prg": "25bbf35c840fe76535c7173c14e0a0b661cddbf08e93f3e1e40755e01dcb3369",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/expressions-after/static/workload.prg.asm": "abe9f22af8934fff7e66226328025913acf816c4c4ba0c57f46c8187e1c1b606",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/expressions-after/static/workload.prg.labels": "58b2aaf102c3b6f363ab65f379e733452b78aea1b47f276d07125a177f403448",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/expressions-after/static/workload.prg.zpmap.json": "623aff04a53a76e726047eedaf93f12de639ba59988056ee4774ee711c12df89",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/expressions-after/static/workload.prg.asm": "9fb1a725c85dc78187d02487a6aa022099cf29e25dc6e8d93a582eb0a006a27e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/expressions-after/static/workload.prg.labels": "bfc23758151c6d1eca7f833a2d0526ff04265c654e42a4b034449645155b049b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/expressions-after/static/workload.prg.zpmap.json": "262fbc8c8fc7e408cd939c5c3a9457dd8727a6d7fc80bc554ba729c558581dda",
+    "build/opt-after/round187/transfer-bytes/8.asm": "15b0b1df1d8bbab44a1a70d6b941204572312d95dedc30a889bf5a070428698f",
+    "build/opt-after/round187/transfer-bytes/8.prg": "11009716b56865a1c41d7c0498ebcc1e834af23c3c48d15829435b0703f303d1",
+    "build/opt-after/round187/transfer-bytes/8.prg.labels": "ccf2d983cda301f6dcdb4374deaf8a2c4cace9594724ceb539d94f659d638049",
+    "build/opt-after/round187/transfer-bytes/8.log": "0c40b50101ef69bb8b6d85c58a47763c43bfb7cd47c21d1802ea822ffbeb6946"
+  }
+}

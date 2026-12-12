@@ -1,0 +1,43 @@
+{
+  "status": "green",
+  "proof": "build/unreachable-code-agent/core-page-proof.json",
+  "proof_sha256": "1cf73ba480cd4cce78a6d6281623bf9aed056bdcd3092f7368109b053709b046",
+  "binding": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "phase": "before",
+      "sha256": "3c8e1218341b594e61c5d4d973a0de48ad8f5364e6d98f33156cb3ad3f5759d6",
+      "frozen_artifact": "build/opt-after/round42/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "phase": "candidate",
+      "sha256": "fa70587010dc0f0b59728419e5fa187db928bbff1cf040a8d20849a78c3cfff0",
+      "frozen_artifact": "build/opt-after/round43/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "phase": "before",
+      "sha256": "dd8e55b715e74b82862f3ac81b39eff590723aba40f45f56e5d9034bda7f410d",
+      "frozen_artifact": "build/opt-after/round42/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "phase": "candidate",
+      "sha256": "378321b5b7a2e00a76125d4f99350e6c3494ac08232cc1fec6f5f1aafb39d262",
+      "frozen_artifact": "build/opt-after/round43/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "phase": "before",
+      "sha256": "b96842126ecc82ecc577e76c0c1f21233ffd781ff1c98137fadadf321272e81c",
+      "frozen_artifact": "build/opt-after/round42/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "phase": "candidate",
+      "sha256": "e2217cd2188d7d16a15497c910a7a66dceba80c159cbb19284c704d63f99eefb",
+      "frozen_artifact": "build/opt-after/round43/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg"
+    }
+  ]
+}

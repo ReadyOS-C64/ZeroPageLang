@@ -1,0 +1,167 @@
+{
+  "format": "zeropage-r30-rom-source-native-v1",
+  "status": "success",
+  "fold_pairs": 512,
+  "decimal_pairs": 0,
+  "fold_cycles": {
+    "before_cycles": 332800,
+    "after_cycles": 323584
+  },
+  "modeled_entry_pairs": 1,
+  "modeled_entry_runs": 2,
+  "entries": [
+    {
+      "phase": "before",
+      "cycles": 2803,
+      "instructions": 828,
+      "source_result": "a85b5a00070800",
+      "rom_output": "5a50205343414c41525320524f4d0d4b45524e414c2052455455524e204d41524b45520d",
+      "tick_visits": 2,
+      "raw_endpoint": [
+        21,
+        193,
+        20,
+        35,
+        249
+      ],
+      "active_source_objects": {
+        "main_complete": "02c1",
+        "main_output": "00c1",
+        "fold_total": "a85b",
+        "fold_for_0_index": "0900",
+        "fold_index": "0800",
+        "liveAcrossRom_key": "00",
+        "liveAcrossRom_observed_key": "06c1",
+        "liveAcrossRom_tick": "a200",
+        "liveAcrossRom_before": "07",
+        "liveAcrossRom_tick_before": "04c1",
+        "liveAcrossRom_tick_after": "05c1",
+        "fold_value": "a05b",
+        "consume_value": "a85b",
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "actual_user_callee_events": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ]
+        ],
+        [
+          "liveAcrossRom",
+          [
+            218,
+            218,
+            0,
+            160,
+            247
+          ]
+        ],
+        [
+          "fold",
+          [
+            91,
+            91,
+            0,
+            33,
+            245
+          ]
+        ],
+        [
+          "consume",
+          [
+            91,
+            91,
+            0,
+            33,
+            245
+          ]
+        ]
+      ],
+      "all_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf186173bc3c851861d61f57a084cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b08bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "phase": "after",
+      "cycles": 2783,
+      "instructions": 819,
+      "source_result": "a85b5a00070800",
+      "rom_output": "5a50205343414c41525320524f4d0d4b45524e414c2052455455524e204d41524b45520d",
+      "tick_visits": 2,
+      "raw_endpoint": [
+        21,
+        193,
+        20,
+        35,
+        249
+      ],
+      "active_source_objects": {
+        "main_complete": "02c1",
+        "main_output": "00c1",
+        "fold_total": "a85b",
+        "fold_for_0_index": "0900",
+        "fold_index": "0800",
+        "liveAcrossRom_key": "00",
+        "liveAcrossRom_observed_key": "06c1",
+        "liveAcrossRom_tick": "a200",
+        "liveAcrossRom_before": "07",
+        "liveAcrossRom_tick_before": "04c1",
+        "liveAcrossRom_tick_after": "05c1",
+        "fold_value": "a05b",
+        "consume_value": "a85b",
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "actual_user_callee_events": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ]
+        ],
+        [
+          "liveAcrossRom",
+          [
+            218,
+            218,
+            0,
+            160,
+            247
+          ]
+        ],
+        [
+          "fold",
+          [
+            91,
+            91,
+            0,
+            33,
+            245
+          ]
+        ],
+        [
+          "consume",
+          [
+            91,
+            91,
+            0,
+            33,
+            245
+          ]
+        ]
+      ],
+      "all_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf186173bc3c851861d61f57a084cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b08bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    }
+  ],
+  "scope": "PinnedidenticalROMsourcefold:16wordedges\u00d732D0statuscombinations, independentwordXOR8oracle, exactAXYP/SP/allsourcebytes/allZP/livecaller/applicationguards. OnefullapppairMODELSCHROUTbytecollection, GETINA0andonejiffytick7\u21928; notactualROM/IRQevidence. Independent5BA8/result/tick/key/serialoracles, actualusercalleeCPU, sourcebytesandBASIC142restore. SourcecontainsnumericKERNALJSRs, soR29branchproducerdeclinesglobally; actualnewbenefitisonlyR30EOR0deletionnineiterations. RealVICEgate separate. FinaltopRTSexcluded6cycles."
+}

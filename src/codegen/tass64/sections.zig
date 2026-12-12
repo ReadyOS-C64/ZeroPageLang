@@ -30,13 +30,13 @@ pub const Address = enum {
 };
 
 pub fn emitBegin(writer: anytype, owner: Owner, kind: Kind, lifetime: Lifetime, address: Address) !void {
-    try writer.writeAll("; zag64_section_begin owner=");
+    try writer.writeAll("; zeropage_section_begin owner=");
     try writeOwner(writer, owner);
     try writer.print(" kind={s} lifetime={s} address={s}\n", .{ @tagName(kind), @tagName(lifetime), @tagName(address) });
 }
 
 pub fn emitEnd(writer: anytype, owner: Owner, kind: Kind) !void {
-    try writer.writeAll("; zag64_section_end owner=");
+    try writer.writeAll("; zeropage_section_end owner=");
     try writeOwner(writer, owner);
     try writer.print(" kind={s}\n", .{@tagName(kind)});
 }
@@ -58,8 +58,8 @@ test "emits stable section marker comments" {
     try emitEnd(&out.writer, .{ .function = "main" }, .code);
 
     try std.testing.expectEqualStrings(
-        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
-        \\; zag64_section_end owner=function:main kind=code
+        \\; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:main kind=code
         \\
     , out.written());
 }

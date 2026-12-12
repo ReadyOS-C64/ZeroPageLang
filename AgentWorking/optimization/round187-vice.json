@@ -1,0 +1,103 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_203732/manifest.json",
+  "expected": 125,
+  "contract": {
+    "parameter_evidence": {
+      "build/opt-after/round187/corpus-parameters/2757f746ed029222.evidence.json": "90c34d77597061bc560d3a30c8573d32fca0bea31321a5998936369da4aca668",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/parameter_inventory.py": "ac079226b6e9a7d38434d7e4d8c401eff5fcf2458f2d5b7ebe0ab96d4aec6c16",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/zp64c-after": "48f62451cfff88f6571212ade242e854beec2762d0731b030b4f610f3751a55a",
+      "build/opt-after/round187/corpus-parameters/2757f746ed029222.generator.zig": "07f72580d95a9aafb8b1ec17dd6d76f1ca9bb13919166ec1508deed9765986e3",
+      "build/opt-after/round187/corpus-parameters/2757f746ed029222.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/cli.zig": "8afcd60152fb1d2610af6d0719491b7185460e288296e395e928fbc4711d9e0f",
+      "build/opt-after/round187/corpus-parameters/2757f746ed029222.json": "65e39820d958a66149b9fdbdf858b870739658a080afbc5c485b8a62ffeaaf40",
+      "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+      "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+      "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+      "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+      "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc"
+    },
+    "entry_certificate": {
+      "removed_loads": 0,
+      "replaced_loads": 0,
+      "pointer_stores": 0,
+      "register_transfers": 2,
+      "edges": 0,
+      "transfer_proofs": [
+        {
+          "owner": "function:workload_run",
+          "old_line": 136,
+          "op": "tya",
+          "dead_outputs": true,
+          "mask": 97,
+          "proved_against_retained_reader_graph": true
+        },
+        {
+          "owner": "function:workload_run",
+          "old_line": 133,
+          "op": "txa",
+          "dead_outputs": true,
+          "mask": 97,
+          "proved_against_retained_reader_graph": true
+        }
+      ],
+      "dead_output_transfers": 2,
+      "idempotent_transfers": 0,
+      "all_deletions_staged_and_source_aware": true,
+      "all_idempotent_bytes_and_nz_proved_from_retained_operations": true,
+      "actual_assembler_addresses_used": true,
+      "all_loads_stores_source_markers_retained": true,
+      "production_value_ids_not_used": true
+    },
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "parameters": {
+        "parameters": 1,
+        "removed_stores": 0,
+        "reclaimed_bytes": 0,
+        "private_typed_complete_inline_arguments": true,
+        "all_actual_source_reads_and_aliases_absent": true
+      },
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 0,
+        "bounded_packet_rewrites": 0,
+        "stack_packet_rewrites": 0,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "entry_load_removals": 0,
+        "idempotent_transfer_removals": 2,
+        "exact_transfer_only_edits": true,
+        "all_loads_source_markers_stores_and_other_raw_lines_retained": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 2,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Original static leaf source with self-initialized FFFF seed and255 iterations. Independent integer recurrence determines output; status byte5 checks the result with normal interrupts enabled. R186/R187 differ only by two source-unobserved dead copies. Independent def-use and source-event register reads certify every deletion before fresh byte/NZ analysis; every load, store, source marker and hardware event remains. Full source/RAM/hardware proofs are separate Peddle matrices.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/vice/private-entry.py": "d340f945b596c0006a24df116990eb9e730a197970ad5f56abdab048006d2b35",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_203732/manifest.json": "438333a1cf693bf1f70e7b48422b633ea9cdb3e2b8c8083b9608246f9576a273",
+    "build/opt-after/round187/vice/after.prg": "bcffcf555deac576506338501c2284488cd83370ca2501c7b4508c66f2f84e1f",
+    "build/opt-after/round187/vice/after.prg.asm": "17abd5e3e7f80b412e0f4ae50938b8779a90e889fd888e70cf8d2b87845285fa",
+    "build/opt-after/round187/vice/after.prg.labels": "65be290f030d8ec10b6051970f7204c491f91d2d77a2c37e49df4f6fbd05d02c",
+    "build/opt-after/round187/vice/after.prg.zpmap.json": "38b1ad9e5a29dea839f1137a1038f9fdfb5ee1a997848dc788573daf961fc1a9",
+    "build/opt-after/round187/vice/before.prg": "e687cb2faa99a058ff9df76d166eb4cb2cae9b60dd6df3328194e646da922bda",
+    "build/opt-after/round187/vice/before.prg.asm": "b77ef81b8e5710e78e90bacf50217d94611237f8a680bec6698aa50c1922562b",
+    "build/opt-after/round187/vice/before.prg.labels": "ba47e38d9b2da20c06150167f35fbc4205bc1ac5bfdeb7dc9a162f826e7a65b6",
+    "build/opt-after/round187/vice/before.prg.zpmap.json": "d84867a10f8251d7ca6fdc2c8dbe265c3352310f5d590297ba40af872eeea921",
+    "build/opt-after/round187/vice/leaf-static.zp64": "7c2336559e57a8cd42a8fe058aeece7b7d7634f243c2bb3333ac3a6f5da8e13a",
+    "build/opt-after/round187/vice/register-transfers.vice.yaml": "36d899b0d4e09af0fe0eb9d317a5ad7fd16a885ff93ba652aebe1323f2504937",
+    "build/opt-after/round187/zp64c-after": "48f62451cfff88f6571212ade242e854beec2762d0731b030b4f610f3751a55a",
+    "build/opt-after/round187/zp64c-before": "0fe42a19eca823dd6ba4309949bd2b298096ef40aa37eb0a83a9a9ad858d12f2",
+    "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946"
+  }
+}

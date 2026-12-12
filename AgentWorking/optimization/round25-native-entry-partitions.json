@@ -1,0 +1,976 @@
+{
+  "status": "success",
+  "rows": [
+    {
+      "family": "focused",
+      "variant": "values",
+      "phase": "before",
+      "cycles": 1467,
+      "instructions": 466,
+      "assertion_hooks": 5,
+      "enter_cycles": 598,
+      "body_cycles": 523,
+      "leave_cycles": 346,
+      "endpoint_registers": [
+        255,
+        129,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "singleWord_value": "17c3",
+        "singleSize_value": "9ac3",
+        "singleSigned_value": "19c0",
+        "singlePointer_location": [
+          "absolute",
+          50694
+        ],
+        "wordCase_location": [
+          "absolute",
+          50696
+        ],
+        "sizeCase_location": [
+          "absolute",
+          50698
+        ],
+        "signedCase_location": [
+          "absolute",
+          50700
+        ],
+        "pointerCase_location": [
+          "absolute",
+          50702
+        ],
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_size": [
+          "absolute",
+          49663
+        ],
+        "main_signed": [
+          "absolute",
+          49663
+        ],
+        "main_byte": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "values",
+      "phase": "after",
+      "cycles": 1335,
+      "instructions": 422,
+      "assertion_hooks": 5,
+      "enter_cycles": 544,
+      "body_cycles": 475,
+      "leave_cycles": 316,
+      "endpoint_registers": [
+        255,
+        129,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "singleWord_value": "17c3",
+        "singleSize_value": "9ac3",
+        "singleSigned_value": "19c0",
+        "singlePointer_location": [
+          "absolute",
+          50694
+        ],
+        "wordCase_location": [
+          "absolute",
+          50696
+        ],
+        "sizeCase_location": [
+          "absolute",
+          50698
+        ],
+        "signedCase_location": [
+          "absolute",
+          50700
+        ],
+        "pointerCase_location": [
+          "absolute",
+          50702
+        ],
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_size": [
+          "absolute",
+          49663
+        ],
+        "main_signed": [
+          "absolute",
+          49663
+        ],
+        "main_byte": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "mixed",
+      "phase": "before",
+      "cycles": 1991,
+      "instructions": 648,
+      "assertion_hooks": 4,
+      "enter_cycles": 787,
+      "body_cycles": 753,
+      "leave_cycles": 451,
+      "endpoint_registers": [
+        255,
+        150,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "mixed_byte": "17",
+        "mixed_word": "9ac3",
+        "identity_value": "19c0",
+        "mixedCase_location": [
+          "absolute",
+          50694
+        ],
+        "mixedCase_byte": "23",
+        "twoPointers_first": [
+          "absolute",
+          50698
+        ],
+        "twoPointers_second": [
+          "absolute",
+          50700
+        ],
+        "nestedCase_location": [
+          "absolute",
+          50702
+        ],
+        "nestedCase_byte": "2f",
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_byte": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "mixed",
+      "phase": "after",
+      "cycles": 1868,
+      "instructions": 607,
+      "assertion_hooks": 4,
+      "enter_cycles": 733,
+      "body_cycles": 714,
+      "leave_cycles": 421,
+      "endpoint_registers": [
+        255,
+        150,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "mixed_byte": "17",
+        "mixed_word": "9ac3",
+        "identity_value": "19c0",
+        "mixedCase_location": [
+          "absolute",
+          50694
+        ],
+        "mixedCase_byte": "23",
+        "twoPointers_first": [
+          "absolute",
+          50698
+        ],
+        "twoPointers_second": [
+          "absolute",
+          50700
+        ],
+        "nestedCase_location": [
+          "absolute",
+          50702
+        ],
+        "nestedCase_byte": "2f",
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_byte": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "reserved",
+      "phase": "before",
+      "cycles": 816,
+      "instructions": 261,
+      "assertion_hooks": 3,
+      "enter_cycles": 338,
+      "body_cycles": 252,
+      "leave_cycles": 226,
+      "endpoint_registers": [
+        165,
+        0,
+        0,
+        160,
+        249
+      ],
+      "named_objects": {
+        "reservedWord_value": "17c3",
+        "reservedWord_application": [
+          "absolute",
+          32
+        ],
+        "reservedCase_location": [
+          "absolute",
+          50692
+        ],
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_application": [
+          "absolute",
+          32
+        ]
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "reserved",
+      "phase": "after",
+      "cycles": 729,
+      "instructions": 229,
+      "assertion_hooks": 3,
+      "enter_cycles": 284,
+      "body_cycles": 240,
+      "leave_cycles": 205,
+      "endpoint_registers": [
+        165,
+        0,
+        0,
+        160,
+        249
+      ],
+      "named_objects": {
+        "reservedWord_value": "17c3",
+        "reservedWord_application": [
+          "absolute",
+          32
+        ],
+        "reservedCase_location": [
+          "absolute",
+          50692
+        ],
+        "main_word": [
+          "absolute",
+          49663
+        ],
+        "main_application": [
+          "absolute",
+          32
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "values",
+      "phase": "before",
+      "cycles": 2520,
+      "instructions": 823,
+      "assertion_hooks": 5,
+      "enter_cycles": 1111,
+      "body_cycles": 778,
+      "leave_cycles": 631,
+      "endpoint_registers": [
+        232,
+        0,
+        0,
+        161,
+        249
+      ],
+      "named_objects": {
+        "byteFold_value": "17",
+        "byteFold_mask": "9a",
+        "byteFold_tail": "19",
+        "wordFold_value": "9cc0",
+        "wordFold_mask": "23c1",
+        "wordFold_tail": "a6",
+        "enumFold_value": "25",
+        "enumFold_state": "a8",
+        "enumFold_mask": "2f",
+        "pointerFold_value": "b2",
+        "pointerFold_location": [
+          "absolute",
+          50708
+        ],
+        "pointerFold_mask": "b4",
+        "byteCase_location": [
+          "absolute",
+          50712
+        ],
+        "byteCase_mask": "be",
+        "byteCase_saved": "17",
+        "wordCase_location": [
+          "absolute",
+          50718
+        ],
+        "wordCase_mask": "c7cb",
+        "wordCase_saved": "aaf7",
+        "enumCase_location": [
+          "absolute",
+          50724
+        ],
+        "enumCase_state": "4c",
+        "enumCase_mask": "d3",
+        "pointerCase_location": [
+          "absolute",
+          50730
+        ],
+        "pointerCase_other": [
+          "absolute",
+          50732
+        ],
+        "pointerCase_mask": "58",
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_byte_location": [
+          "absolute",
+          49663
+        ],
+        "main_other": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "values",
+      "phase": "after",
+      "cycles": 2514,
+      "instructions": 821,
+      "assertion_hooks": 5,
+      "enter_cycles": 1111,
+      "body_cycles": 772,
+      "leave_cycles": 631,
+      "endpoint_registers": [
+        232,
+        0,
+        0,
+        161,
+        249
+      ],
+      "named_objects": {
+        "byteFold_value": "17",
+        "byteFold_mask": "9a",
+        "byteFold_tail": "19",
+        "wordFold_value": "9cc0",
+        "wordFold_mask": "23c1",
+        "wordFold_tail": "a6",
+        "enumFold_value": "25",
+        "enumFold_state": "a8",
+        "enumFold_mask": "2f",
+        "pointerFold_value": "b2",
+        "pointerFold_location": [
+          "absolute",
+          50708
+        ],
+        "pointerFold_mask": "b4",
+        "byteCase_location": [
+          "absolute",
+          50712
+        ],
+        "byteCase_mask": "be",
+        "byteCase_saved": "17",
+        "wordCase_location": [
+          "absolute",
+          50718
+        ],
+        "wordCase_mask": "c7cb",
+        "wordCase_saved": "aaf7",
+        "enumCase_location": [
+          "absolute",
+          50724
+        ],
+        "enumCase_state": "4c",
+        "enumCase_mask": "d3",
+        "pointerCase_location": [
+          "absolute",
+          50730
+        ],
+        "pointerCase_other": [
+          "absolute",
+          50732
+        ],
+        "pointerCase_mask": "58",
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_byte_location": [
+          "absolute",
+          49663
+        ],
+        "main_other": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "resident",
+      "phase": "before",
+      "cycles": 1280,
+      "instructions": 389,
+      "assertion_hooks": 5,
+      "enter_cycles": 274,
+      "body_cycles": 840,
+      "leave_cycles": 166,
+      "endpoint_registers": [
+        232,
+        0,
+        0,
+        161,
+        249
+      ],
+      "named_objects": {
+        "byteFold_value": "ff",
+        "byteFold_mask": "17",
+        "byteFold_tail": "81",
+        "wordFold_value": "ff81",
+        "wordFold_mask": "aaf7",
+        "wordFold_tail": "81",
+        "enumFold_value": "ff",
+        "enumFold_state": "02",
+        "enumFold_mask": "42",
+        "pointerFold_value": "ff",
+        "pointerFold_location": [
+          "absolute",
+          50176
+        ],
+        "pointerFold_mask": "55",
+        "byteCase_location": [
+          "absolute",
+          49663
+        ],
+        "byteCase_mask": "42",
+        "byteCase_saved": "17",
+        "wordCase_location": [
+          "absolute",
+          49663
+        ],
+        "wordCase_mask": "f052",
+        "wordCase_saved": "aaf7",
+        "enumCase_location": [
+          "absolute",
+          49663
+        ],
+        "enumCase_state": "02",
+        "enumCase_mask": "42",
+        "pointerCase_location": [
+          "absolute",
+          49663
+        ],
+        "pointerCase_other": [
+          "absolute",
+          50176
+        ],
+        "pointerCase_mask": "55",
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_byte_location": [
+          "absolute",
+          49663
+        ],
+        "main_other": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "resident",
+      "phase": "after",
+      "cycles": 1275,
+      "instructions": 387,
+      "assertion_hooks": 5,
+      "enter_cycles": 274,
+      "body_cycles": 835,
+      "leave_cycles": 166,
+      "endpoint_registers": [
+        232,
+        0,
+        0,
+        161,
+        249
+      ],
+      "named_objects": {
+        "byteFold_value": "ff",
+        "byteFold_mask": "17",
+        "byteFold_tail": "81",
+        "wordFold_value": "ff81",
+        "wordFold_mask": "aaf7",
+        "wordFold_tail": "81",
+        "enumFold_value": "ff",
+        "enumFold_state": "02",
+        "enumFold_mask": "42",
+        "pointerFold_value": "ff",
+        "pointerFold_location": [
+          "absolute",
+          50176
+        ],
+        "pointerFold_mask": "55",
+        "byteCase_location": [
+          "absolute",
+          49663
+        ],
+        "byteCase_mask": "42",
+        "byteCase_saved": "17",
+        "wordCase_location": [
+          "absolute",
+          49663
+        ],
+        "wordCase_mask": "f052",
+        "wordCase_saved": "aaf7",
+        "enumCase_location": [
+          "absolute",
+          49663
+        ],
+        "enumCase_state": "02",
+        "enumCase_mask": "42",
+        "pointerCase_location": [
+          "absolute",
+          49663
+        ],
+        "pointerCase_other": [
+          "absolute",
+          50176
+        ],
+        "pointerCase_mask": "55",
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_byte_location": [
+          "absolute",
+          49663
+        ],
+        "main_other": [
+          "absolute",
+          50176
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "nested",
+      "phase": "before",
+      "cycles": 1821,
+      "instructions": 590,
+      "assertion_hooks": 3,
+      "enter_cycles": 814,
+      "body_cycles": 541,
+      "leave_cycles": 466,
+      "endpoint_registers": [
+        251,
+        129,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "combine_value": "17c3",
+        "combine_mask": "9ac3",
+        "inner_value": "19c0",
+        "inner_mask": "9cc0",
+        "nested_location": [
+          "absolute",
+          50696
+        ],
+        "nested_mask": "a6c1",
+        "rotate_left": "0200",
+        "rotate_right": "ff81",
+        "rotate_depth": "00",
+        "swapCase_left": "b2c7",
+        "swapCase_right": "31c4",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "nested",
+      "phase": "after",
+      "cycles": 1710,
+      "instructions": 553,
+      "assertion_hooks": 3,
+      "enter_cycles": 760,
+      "body_cycles": 514,
+      "leave_cycles": 436,
+      "endpoint_registers": [
+        251,
+        129,
+        1,
+        160,
+        249
+      ],
+      "named_objects": {
+        "combine_value": "17c3",
+        "combine_mask": "9ac3",
+        "inner_value": "19c0",
+        "inner_mask": "9cc0",
+        "nested_location": [
+          "absolute",
+          50696
+        ],
+        "nested_mask": "a6c1",
+        "rotate_left": "0200",
+        "rotate_right": "ff81",
+        "rotate_depth": "00",
+        "swapCase_left": "b2c7",
+        "swapCase_right": "31c4",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "alias",
+      "phase": "before",
+      "cycles": 1894,
+      "instructions": 603,
+      "assertion_hooks": 4,
+      "enter_cycles": 652,
+      "body_cycles": 866,
+      "leave_cycles": 376,
+      "endpoint_registers": [
+        195,
+        0,
+        0,
+        160,
+        249
+      ],
+      "named_objects": {
+        "pair_value": "17c3",
+        "pair_mask": "9ac3",
+        "mutate_location": [
+          "absolute",
+          50692
+        ],
+        "aliasCase_location": [
+          "absolute",
+          50694
+        ],
+        "escapedCase_value": "55d4",
+        "escapedCase_location": [
+          "source_object",
+          "escapedCase_value",
+          0
+        ],
+        "volatilePair_value": "25",
+        "volatilePair_mask": "a8",
+        "volatileCase_location": [
+          "absolute",
+          50704
+        ],
+        "volatileCase_other": [
+          "absolute",
+          50706
+        ],
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_first": [
+          "absolute",
+          50432
+        ],
+        "main_second": [
+          "absolute",
+          50433
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "alias",
+      "phase": "after",
+      "cycles": 1768,
+      "instructions": 561,
+      "assertion_hooks": 4,
+      "enter_cycles": 598,
+      "body_cycles": 824,
+      "leave_cycles": 346,
+      "endpoint_registers": [
+        195,
+        0,
+        0,
+        160,
+        249
+      ],
+      "named_objects": {
+        "pair_value": "17c3",
+        "pair_mask": "9ac3",
+        "mutate_location": [
+          "absolute",
+          50692
+        ],
+        "aliasCase_location": [
+          "absolute",
+          50694
+        ],
+        "escapedCase_value": "55d4",
+        "escapedCase_location": [
+          "source_object",
+          "escapedCase_value",
+          0
+        ],
+        "volatilePair_value": "25",
+        "volatilePair_mask": "a8",
+        "volatileCase_location": [
+          "absolute",
+          50704
+        ],
+        "volatileCase_other": [
+          "absolute",
+          50706
+        ],
+        "main_location": [
+          "absolute",
+          49663
+        ],
+        "main_first": [
+          "absolute",
+          50432
+        ],
+        "main_second": [
+          "absolute",
+          50433
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "asm",
+      "phase": "before",
+      "cycles": 605,
+      "instructions": 189,
+      "assertion_hooks": 2,
+      "enter_cycles": 220,
+      "body_cycles": 249,
+      "leave_cycles": 136,
+      "endpoint_registers": [
+        15,
+        211,
+        1,
+        32,
+        249
+      ],
+      "named_objects": {
+        "opaqueLeaf_value": "ff81",
+        "opaqueLeaf_mask": "f052",
+        "asmCase_location": [
+          "absolute",
+          49663
+        ],
+        "asmCase_mask": "f052",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "asm",
+      "phase": "after",
+      "cycles": 605,
+      "instructions": 189,
+      "assertion_hooks": 2,
+      "enter_cycles": 220,
+      "body_cycles": 249,
+      "leave_cycles": 136,
+      "endpoint_registers": [
+        15,
+        211,
+        1,
+        32,
+        249
+      ],
+      "named_objects": {
+        "opaqueLeaf_value": "ff81",
+        "opaqueLeaf_mask": "f052",
+        "asmCase_location": [
+          "absolute",
+          49663
+        ],
+        "asmCase_mask": "f052",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "boundaries",
+      "phase": "before",
+      "cycles": 1496,
+      "instructions": 481,
+      "assertion_hooks": 3,
+      "enter_cycles": 555,
+      "body_cycles": 594,
+      "leave_cycles": 347,
+      "endpoint_registers": [
+        239,
+        212,
+        4,
+        160,
+        249
+      ],
+      "named_objects": {
+        "publicLeaf_value": "ff81",
+        "publicLeaf_mask": "f052",
+        "publicCase_location": [
+          "absolute",
+          50692
+        ],
+        "publicCase_mask": "9cc0",
+        "stackCase_location": [
+          "absolute",
+          50696
+        ],
+        "stackCase_mask": "a6c1",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "boundaries",
+      "phase": "after",
+      "cycles": 1484,
+      "instructions": 477,
+      "assertion_hooks": 3,
+      "enter_cycles": 555,
+      "body_cycles": 582,
+      "leave_cycles": 347,
+      "endpoint_registers": [
+        239,
+        212,
+        4,
+        160,
+        249
+      ],
+      "named_objects": {
+        "publicLeaf_value": "ff81",
+        "publicLeaf_mask": "f052",
+        "publicCase_location": [
+          "absolute",
+          50692
+        ],
+        "publicCase_mask": "9cc0",
+        "stackCase_location": [
+          "absolute",
+          50696
+        ],
+        "stackCase_mask": "a6c1",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "module",
+      "phase": "before",
+      "cycles": 467,
+      "instructions": 139,
+      "assertion_hooks": 2,
+      "enter_cycles": 0,
+      "body_cycles": 467,
+      "leave_cycles": 0,
+      "endpoint_registers": [
+        239,
+        212,
+        4,
+        160,
+        249
+      ],
+      "named_objects": {
+        "moduleCase_location": [
+          "absolute",
+          49663
+        ],
+        "moduleCase_mask": "f052",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "module",
+      "phase": "after",
+      "cycles": 467,
+      "instructions": 139,
+      "assertion_hooks": 2,
+      "enter_cycles": 0,
+      "body_cycles": 467,
+      "leave_cycles": 0,
+      "endpoint_registers": [
+        239,
+        212,
+        4,
+        160,
+        249
+      ],
+      "named_objects": {
+        "moduleCase_location": [
+          "absolute",
+          49663
+        ],
+        "moduleCase_mask": "f052",
+        "main_location": [
+          "absolute",
+          49663
+        ]
+      }
+    }
+  ],
+  "scope": "Ten non-ROM programs before/after. Complete endpointAXYP/SP and all named objects compare exactly; timings from entry through nested mainRTS+cleanup to final topRTS boundary. Assertion hooks checked/intercepted; final topRTS not executed."
+}

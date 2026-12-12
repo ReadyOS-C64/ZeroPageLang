@@ -1,0 +1,1058 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 279,
+  "changed_prior_sources": [
+    "examples/small/39_far_reu_materialize_range.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_flush.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/far_reu_struct_view.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64"
+  ],
+  "full_prior_label_sequences_equal": 282,
+  "prior_source_label_sequences_equal": 291,
+  "runtime_label_changes": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ],
+      "after": [
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ],
+      "after": [
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ],
+      "after": [
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_zero_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ],
+      "after": [
+        "zeropage_zp_enter",
+        "zeropage_zp_save_2",
+        "zeropage_zp_leave",
+        "zeropage_zp_restore_2",
+        "zeropage_zp_snapshot"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_flush.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_stride_mul_4",
+        "zeropage_mul_lhs",
+        "zeropage_mul_result"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_stride_mul_4",
+        "zeropage_mul_lhs",
+        "zeropage_mul_result"
+      ]
+    },
+    {
+      "source": "examples/small/39_far_reu_materialize_range.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_stride_mul_4",
+        "zeropage_mul_lhs",
+        "zeropage_mul_result"
+      ]
+    }
+  ],
+  "prior_declared_zero_page_policy_equal": 291,
+  "zero_page_layout_changes": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+      "differences": {
+        "claims": [
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 112
+            },
+            {
+              "label": "grouped_count",
+              "addr": 4,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "grouped_seed",
+              "addr": 5,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 34
+            },
+            {
+              "label": "rolled_count",
+              "addr": 7,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 9
+            },
+            {
+              "label": "rolled_seed",
+              "addr": 8,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 10,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 14
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 12,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 12
+            },
+            {
+              "label": "exits_count",
+              "addr": 14,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 4
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 15,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ],
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 112
+            },
+            {
+              "label": "grouped_count",
+              "addr": 4,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "grouped_seed",
+              "addr": 5,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 34
+            },
+            {
+              "label": "rolled_count",
+              "addr": 7,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 9
+            },
+            {
+              "label": "rolled_seed",
+              "addr": 8,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "exits_count",
+              "addr": 10,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 4
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 11,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ]
+        ],
+        "owned_bytes": [
+          19,
+          15
+        ],
+        "restored_bytes": [
+          15,
+          11
+        ],
+        "restored_ranges": [
+          [
+            {
+              "addr": 2,
+              "size": 15,
+              "end": 17
+            }
+          ],
+          [
+            {
+              "addr": 2,
+              "size": 11,
+              "end": 13
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+      "differences": {
+        "claims": [
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 256
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 20
+            },
+            {
+              "label": "times10_value",
+              "addr": 6,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "times3_value",
+              "addr": 8,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "times5_value",
+              "addr": 10,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "times7_value",
+              "addr": 12,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "times9_value",
+              "addr": 14,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 16,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 18
+            },
+            {
+              "label": "masked_value",
+              "addr": 18,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 10
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 20,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ],
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 256
+            },
+            {
+              "label": "times10_value",
+              "addr": 4,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "times3_value",
+              "addr": 6,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "times5_value",
+              "addr": 8,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "times7_value",
+              "addr": 10,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "times9_value",
+              "addr": 12,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 14,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 12
+            },
+            {
+              "label": "masked_value",
+              "addr": 16,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 10
+            }
+          ]
+        ],
+        "owned_bytes": [
+          24,
+          20
+        ],
+        "restored_bytes": [
+          20,
+          16
+        ],
+        "restored_ranges": [
+          [
+            {
+              "addr": 2,
+              "size": 20,
+              "end": 22
+            }
+          ],
+          [
+            {
+              "addr": 2,
+              "size": 16,
+              "end": 18
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+      "differences": {
+        "claims": [
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "adjust_value",
+              "addr": 2,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "adjust_delta",
+              "addr": 4,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 8
+            },
+            {
+              "label": "adjust_mode",
+              "addr": 5,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 8
+            },
+            {
+              "label": "adjust_enabled",
+              "addr": 6,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 7
+            },
+            {
+              "label": "relay_delta",
+              "addr": 7,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 7
+            },
+            {
+              "label": "zeropage_call_arg_0",
+              "addr": 8,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 13
+            },
+            {
+              "label": "relay_mode",
+              "addr": 10,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 5
+            },
+            {
+              "label": "relay_value",
+              "addr": 11,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 10
+            },
+            {
+              "label": "zeropage_call_arg_3",
+              "addr": 13,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 9
+            },
+            {
+              "label": "zeropage_call_arg_2",
+              "addr": 15,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 17,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 19,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            },
+            {
+              "label": "chooseMode_add",
+              "addr": 21,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 3
+            },
+            {
+              "label": "zeropage_call_arg_1",
+              "addr": 22,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 6
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 24,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 6
+            },
+            {
+              "label": "signedByte_value",
+              "addr": 26,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 2
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 27,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 4
+            }
+          ],
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "adjust_value",
+              "addr": 2,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "adjust_delta",
+              "addr": 4,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 8
+            },
+            {
+              "label": "adjust_mode",
+              "addr": 5,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 8
+            },
+            {
+              "label": "adjust_enabled",
+              "addr": 6,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 7
+            },
+            {
+              "label": "relay_delta",
+              "addr": 7,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 7
+            },
+            {
+              "label": "zeropage_call_arg_0",
+              "addr": 8,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 13
+            },
+            {
+              "label": "relay_mode",
+              "addr": 10,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 5
+            },
+            {
+              "label": "relay_value",
+              "addr": 11,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 10
+            },
+            {
+              "label": "zeropage_call_arg_3",
+              "addr": 13,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 9
+            },
+            {
+              "label": "zeropage_call_arg_2",
+              "addr": 15,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 17,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            },
+            {
+              "label": "chooseMode_add",
+              "addr": 19,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 3
+            },
+            {
+              "label": "zeropage_call_arg_1",
+              "addr": 20,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 6
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 22,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 6
+            },
+            {
+              "label": "signedByte_value",
+              "addr": 24,
+              "size": 1,
+              "kind": "parameter",
+              "benefit": 2
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 25,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 4
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 27,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 4
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "differences": {
+        "claims": [
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 112
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 14
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 6,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 12
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 8,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ],
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 112
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ]
+        ],
+        "owned_bytes": [
+          12,
+          8
+        ],
+        "restored_bytes": [
+          8,
+          4
+        ],
+        "restored_ranges": [
+          [
+            {
+              "addr": 2,
+              "size": 8,
+              "end": 10
+            }
+          ],
+          [
+            {
+              "addr": 2,
+              "size": 4,
+              "end": 6
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "differences": {
+        "claims": [
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 256
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 20
+            },
+            {
+              "label": "zeropage_mul_rhs",
+              "addr": 6,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 18
+            },
+            {
+              "label": "zeropage_mul_result",
+              "addr": 8,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 8
+            }
+          ],
+          [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 256
+            },
+            {
+              "label": "zeropage_mul_lhs",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 12
+            }
+          ]
+        ],
+        "owned_bytes": [
+          12,
+          8
+        ],
+        "restored_bytes": [
+          8,
+          4
+        ],
+        "restored_ranges": [
+          [
+            {
+              "addr": 2,
+              "size": 8,
+              "end": 10
+            }
+          ],
+          [
+            {
+              "addr": 2,
+              "size": 4,
+              "end": 6
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "prior_zero_page_policy_records_equal": 286,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 337501,
+    "after_bytes": 337047,
+    "smaller": 11,
+    "same": 279,
+    "larger": 1,
+    "timed": 285,
+    "faster": 12,
+    "same_cycles": 273,
+    "slower": 0
+  }
+}

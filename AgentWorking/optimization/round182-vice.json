@@ -1,0 +1,127 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_180913/manifest.json",
+  "expected": 8127,
+  "contract": {
+    "parameter_evidence": {
+      "build/opt-after/round182/corpus-parameters/e9e9e75948eb40ab.evidence.json": "fe34c2f4d64a94ad19025b01e8ce466fbab1f84c0a08c4e2b3417b1c0f077f2f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round182/native/parameter_inventory.py": "8f69c868c54be96fd055485d6e2eacf00f1b358b02ba2894668654303d37aa14",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round182/zp64c-after": "60c46f1f15bcd52586ee3ff5f992367aa6ceace8afd877106e2ee35e4adb922c",
+      "build/opt-after/round182/corpus-parameters/e9e9e75948eb40ab.generator.zig": "9c2b38df4d7a5a67fead6be492f0b05cc0050b9559cd762b379ebdafb88a0033",
+      "build/opt-after/round182/corpus-parameters/e9e9e75948eb40ab.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/cli.zig": "8afcd60152fb1d2610af6d0719491b7185460e288296e395e928fbc4711d9e0f",
+      "build/opt-after/round182/corpus-parameters/e9e9e75948eb40ab.json": "bfc9e20f5c241bdc0f020a3c7950e1ec49d91f7738e7d69858e975fd7513e6a9",
+      "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+      "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+      "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+      "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+      "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc"
+    },
+    "entry_certificate": {
+      "removed_loads": 0,
+      "replaced_loads": 3,
+      "identical_transfer_dest_and_NZ": true,
+      "edges": 3,
+      "incoming_edges": [
+        {
+          "owner": "workload_charge",
+          "caller": "function:workload_run",
+          "call_line": 155,
+          "register": "x",
+          "source": "owned_byte"
+        },
+        {
+          "owner": "workload_charge",
+          "caller": "function:workload_run",
+          "call_line": 155,
+          "register": "x",
+          "source": "owned_byte"
+        },
+        {
+          "owner": "workload_charge",
+          "caller": "function:workload_run",
+          "call_line": 155,
+          "register": "x",
+          "source": "owned_byte"
+        }
+      ],
+      "path_proofs": [
+        {
+          "nodes": 9,
+          "edges": 8,
+          "all_predecessor_values_agree": true,
+          "original_instruction_values_proved": true,
+          "exact_transfer_equivalence_checked_separately": true
+        },
+        {
+          "nodes": 12,
+          "edges": 11,
+          "all_predecessor_values_agree": true,
+          "original_instruction_values_proved": true,
+          "exact_transfer_equivalence_checked_separately": true
+        },
+        {
+          "nodes": 13,
+          "edges": 12,
+          "all_predecessor_values_agree": true,
+          "original_instruction_values_proved": true,
+          "exact_transfer_equivalence_checked_separately": true
+        }
+      ],
+      "all_internal_predecessors_agree": true,
+      "private_roots_from_actual_frontend": true,
+      "forward_byte_values_agree": true,
+      "visible_owned_RAM": true,
+      "all_source_storage_retained": true
+    },
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "parameters": {
+        "parameters": 0,
+        "removed_stores": 0,
+        "reclaimed_bytes": 0
+      },
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 0,
+        "bounded_packet_rewrites": 0,
+        "stack_packet_rewrites": 0,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "entry_load_removals": 0,
+        "private_cfg_transfer_rewrites": 3,
+        "exact_legal_transfer_edits": true,
+        "identical_NZ_definitions": true,
+        "all_other_raw_lines_retained": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 0,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Original default-entry static branch source with self-initialized FFFF seed, sample159 and255 iterations. Independent integer recurrence determines output; status byte5 checks the result with normal interrupts enabled. R181/R182 differ only by three caller-proved LDA-to-TXA replacements; exact edits, all callers, private roots and identical byte/NZ results are certified. Full source/RAM/hardware proofs are separate Peddle matrices.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round182/vice/private-entry.py": "7c08df5ddc69ac76f1489f24c69140ddf53a81b773f5178f9710b711b4a3de45",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_180913/manifest.json": "e657a2b642482cdb38c4cd9d631ffececb1041b129c52467dfb05f758a109e87",
+    "build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+    "build/opt-after/round182/vice/after.prg": "4f9f97ae5d869142f9f61e5617724e4c2de4bd13393a196f8c84c83773eef1a3",
+    "build/opt-after/round182/vice/after.prg.asm": "2ceb37bfdbfc014b88df68ad6c279daf4cf77740f2c394dee4c70439f146869a",
+    "build/opt-after/round182/vice/after.prg.labels": "81845095af40da3e3d574ff64a4c4a3d7da4ba0ecbe63f37bc6ce66745696321",
+    "build/opt-after/round182/vice/after.prg.zpmap.json": "a3fd34bf2d67f8f299de3b566048f9da0696826ad4e6b6b7bec4ac269a78f37e",
+    "build/opt-after/round182/vice/before.prg": "05960ee76d156ac1f29c272ddb46e891de527a43a090b7db687436c9c9ad8f60",
+    "build/opt-after/round182/vice/before.prg.asm": "d6cdfdfd3ba8ed045cc61aaee7ace8553f9b28a174c9acd87fd1e8433ab2b4f5",
+    "build/opt-after/round182/vice/before.prg.labels": "c467494ef05886681a7b7b173e2bc0ef3a4a586a13ab32e400ede26bce314929",
+    "build/opt-after/round182/vice/before.prg.zpmap.json": "1e41020c945951cb1ac8332f04b5acd33064472eb526456a8b8b449751e52853",
+    "build/opt-after/round182/vice/private-stores.vice.yaml": "22e327636ad5771283fe2190817dbfbb74fb68c62393b867ade787d92daa6270",
+    "build/opt-after/round182/vice/public-stack.zp64": "b51dace2ceb3f8d1c2254f380a30835b99c5e8cf54d8e38755076869d4f5b8c2",
+    "build/opt-after/round182/zp64c-after": "60c46f1f15bcd52586ee3ff5f992367aa6ceace8afd877106e2ee35e4adb922c",
+    "build/opt-after/round182/zp64c-before": "ea912099d655ecd081117a3ad99167342cddb6308f26822e70e4a2db9a04782f"
+  }
+}

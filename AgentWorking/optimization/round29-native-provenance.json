@@ -1,0 +1,635 @@
+{
+  "format": "zeropage-round29-native-provenance-v1",
+  "status": "success",
+  "round": 29,
+  "compilers": {
+    "before": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/zp64c-before",
+      "sha256": "a02737bf4a94318621187647c2a7cbd7e8036d2d1d94f6ccb95d9685d370e40b"
+    },
+    "after": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/zp64c-after",
+      "sha256": "90951b5f8a84a39ff17bb1c670f593487f7505e27784a44af5d6c94104aa738d"
+    }
+  },
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "default",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_default.zp64",
+      "source_sha256": "46d9b1214efb4e0035d68a3d0a566ad58a0a1203804d835be5f37b1188ddef0e",
+      "before": "build/branch-a-qa-agent/before/branch_loop_default.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_default.prg",
+            "sha256": "2b6aa0d2e18c2efe8c9e2523435a911945197c62b1ac6f0e85a0a7c855160b6f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_default.prg.asm",
+            "sha256": "04d0b599a82796047fd6270e8f45c29b1272cd0dc87abd6ecff23840c0dd80a7"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_default.prg.labels",
+            "sha256": "7ee9cc61d5aea9a4e35d3a6d7fbb1ef0d3d7cefc5a3b1c0df720b397a9f69e19"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_default.prg.zpmap.json",
+            "sha256": "b7f02dba8024ed8135ad54e502871e14739b6cd516fa5dde71de861c6d19ac61"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_default.prg",
+            "sha256": "2a9fd0db2d9df550f995faec3bc27148f0370c0fb14b7ddbfb5b4f88803db138"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_default.prg.asm",
+            "sha256": "cd9a84c4c112b873ba458f8facc58b9ac785d4f7c3086f45772cbda469f9d577"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_default.prg.labels",
+            "sha256": "c2ac33f71055c4d3c00f4d93648f047d9c24d06baf7c566c71b6e2f764492c6a"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_default.prg.zpmap.json",
+            "sha256": "99834c9ca5c8543a834c25c0e6aa51d2c4ce389a20628a4aeea06e16c4c569b0"
+          }
+        }
+      },
+      "source_text": "const test6502 = @import(\"test6502\");\nconst table = [_]u8{ 0,1,2,3,7,15,31,63,127,128,129,170,204,253,254,255 };\nfn fold(seed: u8) usize {\n    var total: usize = 0;\n    for (0..9) |index| {\n        total ^= seed ^ index;\n    }\n    return total;\n}\nfn search(wanted: u8) usize {\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == wanted) { return index; }\n    }\n    return 255;\n}\nfn filtered(seed: u8) usize {\n    var total: usize = 0;\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == 170) { break; }\n        if (value >= seed) { continue; }\n        total ^= index;\n    }\n    return total;\n}\nexport fn main() void {\n    test6502.expectEqualU16(1,49,fold(57));\n    test6502.expectEqualU16(2,10,search(129));\n    test6502.expectEqualU16(3,255,search(42));\n    test6502.expectEqualU16(4,11,filtered(255));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "focused",
+      "variant": "scratch",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_scratch.zp64",
+      "source_sha256": "bc1229150f2d34488eca2e68878b38964e1645494c3e3df21a928d3397ed2af5",
+      "before": "build/branch-a-qa-agent/before/branch_loop_scratch.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scratch.prg",
+            "sha256": "2b6aa0d2e18c2efe8c9e2523435a911945197c62b1ac6f0e85a0a7c855160b6f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scratch.prg.asm",
+            "sha256": "53d2d191f056922983ae6a38c00701ef3d6d1c59f6f677f4d54b830039039b86"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scratch.prg.labels",
+            "sha256": "579c4c04304cc37c2ca2ca8b28c0fb308143ff46a106adb6f1dad7d25aa1a1ab"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scratch.prg.zpmap.json",
+            "sha256": "9da96bdef60de80f098a908b0e88909efd5b7d38654ad0727e06a55fe782b1e6"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scratch.prg",
+            "sha256": "2a9fd0db2d9df550f995faec3bc27148f0370c0fb14b7ddbfb5b4f88803db138"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scratch.prg.asm",
+            "sha256": "55a3aa5484c3ef7e6bd352c720a42fd0d87ad83a9ddc827f510edea864223a1c"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scratch.prg.labels",
+            "sha256": "c1121e6e4b9371cecfcf9f079ceefb64f1d8fa8553a3367927a9a37fd8534b15"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scratch.prg.zpmap.json",
+            "sha256": "29fddf9480cd0f0e5b32a9fd2ac4eceb3f4aae46d73063fc4bd4117b6d722881"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scratch } };\nconst test6502 = @import(\"test6502\");\nconst table = [_]u8{ 0,1,2,3,7,15,31,63,127,128,129,170,204,253,254,255 };\nfn fold(seed: u8) usize {\n    var total: usize = 0;\n    for (0..9) |index| {\n        total ^= seed ^ index;\n    }\n    return total;\n}\nfn search(wanted: u8) usize {\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == wanted) { return index; }\n    }\n    return 255;\n}\nfn filtered(seed: u8) usize {\n    var total: usize = 0;\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == 170) { break; }\n        if (value >= seed) { continue; }\n        total ^= index;\n    }\n    return total;\n}\nexport fn main() void {\n    test6502.expectEqualU16(1,49,fold(57));\n    test6502.expectEqualU16(2,10,search(129));\n    test6502.expectEqualU16(3,255,search(42));\n    test6502.expectEqualU16(4,11,filtered(255));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "focused",
+      "variant": "scalars",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_scalars.zp64",
+      "source_sha256": "669c2585860cd2a8b56783424c84d0294ff5c0f5725656e87070c36d87f20dbe",
+      "before": "build/branch-a-qa-agent/before/branch_loop_scalars.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scalars.prg",
+            "sha256": "b23a3453ee900ef6b883abd0ad97d7a7af7c0937b1f2f7cc49f7804581bdc9cd"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scalars.prg.asm",
+            "sha256": "9c2873a54e2037ef35cbc63bb9441faac372a27787bc6aa47f9ee364e826c6ac"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scalars.prg.labels",
+            "sha256": "86209865ab1a68be9cef8e06e587352f67ec2f0aca669b2d5ae14051ebdcf5be"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/branch_loop_scalars.prg.zpmap.json",
+            "sha256": "340046bc7caf191c9e3ae316db024b60522a3b529461de5e2b3d794d686457f1"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scalars.prg",
+            "sha256": "3cef10ffe07b51d8c6c476a7573fef230c01c1a61da79fe45397554c7e2e2b14"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scalars.prg.asm",
+            "sha256": "606b2c7f5330cb091f763a0fc668b2e7d4c9073a6fbef1ca2192094532749a3a"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scalars.prg.labels",
+            "sha256": "d843e873d0a3794deb304f68d9c2f740de433f95d348d6aadce787f481686d25"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/branch_loop_scalars.prg.zpmap.json",
+            "sha256": "1ddd498851b4e7d3f1efcd66672a170a33a7513747e26b3bfe28b20472ac536e"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nconst test6502 = @import(\"test6502\");\nconst table = [_]u8{ 0,1,2,3,7,15,31,63,127,128,129,170,204,253,254,255 };\nfn fold(seed: u8) usize {\n    var total: usize = 0;\n    for (0..9) |index| {\n        total ^= seed ^ index;\n    }\n    return total;\n}\nfn search(wanted: u8) usize {\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == wanted) { return index; }\n    }\n    return 255;\n}\nfn filtered(seed: u8) usize {\n    var total: usize = 0;\n    for (0..table.len) |index| {\n        const value: u8 = table[index];\n        if (value == 170) { break; }\n        if (value >= seed) { continue; }\n        total ^= index;\n    }\n    return total;\n}\nexport fn main() void {\n    test6502.expectEqualU16(1,49,fold(57));\n    test6502.expectEqualU16(2,10,search(129));\n    test6502.expectEqualU16(3,255,search(42));\n    test6502.expectEqualU16(4,11,filtered(255));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "core",
+      "variant": "core_default",
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "source_sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+      "before": "build/branch-a-qa-agent/before/tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/tictactoe_core.prg",
+            "sha256": "833f48df03bb68a5f248e56954eeebb47e93ffd064118a8d8038ece1b2e41a64"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/tictactoe_core.prg.asm",
+            "sha256": "55e16491ed8f42822ec4b624914c49b12b98d047e47c49a9293133a61c5ffaf3"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/tictactoe_core.prg.labels",
+            "sha256": "dbe544c3c41da977ca55b547e3aeb4f8307cd80e49cb968fcc24c39a57809b7c"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/tictactoe_core.prg.zpmap.json",
+            "sha256": "e73370c45e987ce3418acdeebaaff3d4b9b77c00b9ed9fb452e92bf5bda1bea2"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/tictactoe_core.prg",
+            "sha256": "ed3f84cfd6ac36a312468f2f6ad7325859c46e00d620086638caf4704856f48c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/tictactoe_core.prg.asm",
+            "sha256": "806cde2765bf45766cdb6ebc43edc0e046bfb99dff2a7719abf4f28dee95232e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/tictactoe_core.prg.labels",
+            "sha256": "55be0aa88bcd01ff4f385bd30e670e3fa08af9df7fc02b560ad04ab30cea96c0"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/tictactoe_core.prg.zpmap.json",
+            "sha256": "e3cb09c405c8910ad2e05b3622df7b7116c223648ec2dbd747507d464cb4c03c"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scalars",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "source_sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6",
+      "before": "build/branch-a-qa-agent/before/scalars_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/scalars_tictactoe_core.prg",
+            "sha256": "13098c46666f2049a13f6957e6bcfb590babd597838343c59b09bf01ee061b19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/scalars_tictactoe_core.prg.asm",
+            "sha256": "0aed8889f22fafa5c0c9b6f3e8494d97f863b522f43c94ac11f5eccf50255154"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/scalars_tictactoe_core.prg.labels",
+            "sha256": "bc779a98a9d6ef84e8d9c2dc78fce68c4b5c5a680f21eda21524f25956a2640a"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "31c8fbafb2de4e26a6ccd7e276b49cbf203bdc07d2ad4eed2770cf2066e541be"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/scalars_tictactoe_core.prg",
+            "sha256": "79b01a1c5cfe3c211bf91b1b697005498fa400273ed8d482440983a11c15a627"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/scalars_tictactoe_core.prg.asm",
+            "sha256": "da8447b6246cae3e60dcefc25d15921b3c75fa4027a7706200d69f30622f9a60"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/scalars_tictactoe_core.prg.labels",
+            "sha256": "a856a9b36bce8f8b91439a57d25c732334adea5c7c2cb15821a13a874ece3cc2"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "c89f430277483d7bd7dd5470f6298528aa76bd326764e8be1955b493cc3f66cf"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scratch",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "source_sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c",
+      "before": "build/branch-a-qa-agent/before/zero_page_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/zero_page_tictactoe_core.prg",
+            "sha256": "1bcca39931d728d1ba5c65f8dc947ad17cce8d99550e50fb8183720beef03bec"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/zero_page_tictactoe_core.prg.asm",
+            "sha256": "741a4ccbc21b26e7e20855f0087ef4582e5aac46abd57426de1887b991626190"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/zero_page_tictactoe_core.prg.labels",
+            "sha256": "ea5ad245005bebb2d6a4fb3dbfe115615d00d341c2e366c958188ab6dc100767"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/before/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "04efdcd3bdb5d5147aa20b4b55de7dcc3154e2a5f7d80cc131ba271a37631b83"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/zero_page_tictactoe_core.prg",
+            "sha256": "77aca659b3183d4f2e898d9f597af5d01de673ff0f1c5bd2e74eb70b9a7a3ab2"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/zero_page_tictactoe_core.prg.asm",
+            "sha256": "9b0f75dde02220597efb6982a9395b641abec31f0ffdc518d0dfdb79736d6313"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/zero_page_tictactoe_core.prg.labels",
+            "sha256": "f319fe8e1e91905027398ea4df86d0fe4448654001f1b651aec2debb53b763ea"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/after/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "a2e469c48c2f0ce132f7436e0d5c3f13dce2415b505cb96ae331ef7034cc8aea"
+          }
+        }
+      }
+    }
+  ],
+  "source_count": 6,
+  "source_function_pairs": 147456,
+  "source_decimal_pairs": 73728,
+  "synthetic_graphs": 42,
+  "synthetic_pairs": 688128,
+  "synthetic_decimal_pairs": 344064,
+  "total_pairs": 835584,
+  "total_decimal_pairs": 417792,
+  "source_entry_pairs": 6,
+  "source_entry_runs": 12,
+  "unsafe_text_mocks": 27,
+  "proofs": {
+    "sources": {
+      "path": "AgentWorking/optimization/round29-native-sources.json",
+      "sha256": "cfa8a59010722c9e57ec08a34baef0134b52cc8f2460052af6d25279b3c826ee"
+    },
+    "graphs": {
+      "path": "AgentWorking/optimization/round29-native-graphs.json",
+      "sha256": "ea00992dcc01b6ff3157e5e33c053d78e22b7c03295bbde8d7bf45d68bb19b28"
+    },
+    "mocks": {
+      "path": "AgentWorking/optimization/round29-alias-validator.json",
+      "sha256": "95091c2fda4e287b23c748aad3f49d22ea87a049872c8a13713cf6274f3deb08"
+    },
+    "entry-partitions": {
+      "path": "AgentWorking/optimization/round29-native-entry-partitions.json",
+      "sha256": "1f11d9c790cff5b6c97f8c65189d92b3d545fd43005dad4cba290c076843afe9"
+    },
+    "stages": {
+      "path": "AgentWorking/optimization/round29-branch-proof.json",
+      "sha256": "5e908ea4ae6a72c13aee207ef98ea2f3c829bffc5d9230abd68dba72b5faa6fb"
+    }
+  },
+  "verifiers": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/freeze-proofs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/freeze-proofs.py",
+      "sha256": "354f0c80060435d900221bd131180b0029c831eb9a302d8746e5c8a7866db1a9"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/run-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/run-graphs.py",
+      "sha256": "c1b5cad5940083a6f6fd557bc4701331fddd091c43cb19d11fdab78249de513f"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-branch-stages.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-branch-stages.py",
+      "sha256": "aff2ac2f3ef5ffa63493d6deb55bcdc3936b7e96246a068457d40f531562c453"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-cli-stages.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-cli-stages.py",
+      "sha256": "330b2cdee1176b9959c2b01fc5d4c0a6c8b26af87f9327a253a27cad1d4b1d5a"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-validator-mocks.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-validator-mocks.py",
+      "sha256": "79a5ecf899589ab42ddec974084d5f69ec02f06e1c1b7a754427a4304c94fa79"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-sources.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/verify-sources.py",
+      "sha256": "1651057fee11dbf540c47c6889c2d523e49c2fcb6f6f66fb64742538ee6e4006"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/make-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/make-graphs.py",
+      "sha256": "b3612f91a039d57e9ac9d52ec9a0b48f4314295e9a269105afd8f851d519efb0"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/generate-graphs.zig": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/generate-graphs.zig",
+      "sha256": "a722cb0b5f41f667a81b39ff97d56b95850aa65b0b3a6f924547984cf84137f6"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/read-bulk.c": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/read-bulk.c",
+      "sha256": "132fed23cb10d8e15c358bd1c3108c6560085ab049243a037208fc3974e7c879"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/read-bulk.dylib": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/read-bulk.dylib",
+      "sha256": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c"
+    },
+    "scripts/verify_x_value_forwarding.py": {
+      "path": "scripts/verify_x_value_forwarding.py",
+      "sha256": "9797729b55d89081645033c922a746b0d55bf23e05898ac0bfd05afd77fd4bd0"
+    },
+    "scripts/verify_pointer_reuse.py": {
+      "path": "scripts/verify_pointer_reuse.py",
+      "sha256": "22b0e9a841ea70d6831923b81879786157e627f6250ff7da38610e2d43960c18"
+    },
+    "scripts/verify_runtime_loop_pages.py": {
+      "path": "scripts/verify_runtime_loop_pages.py",
+      "sha256": "5bb79f8b0288f3db12c93db3574fc65c64922c251674839d70532d3db317784e"
+    }
+  },
+  "peddle_library": {
+    "path": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  },
+  "graph_generation": {
+    "status": "success",
+    "pass_source": "src/codegen/tass64/branch_a_forwarding.zig",
+    "pass_sha256": "e1893d7d149f1e33ba6b45a32a03b6ff1c6b6ace309cd331c7dc549047f21490",
+    "generator_source": "build/branch-a-qa-agent/generate-graphs.zig",
+    "generator_sha256": "a722cb0b5f41f667a81b39ff97d56b95850aa65b0b3a6f924547984cf84137f6",
+    "all42_after_asm_identical_to_executed_native_graphs": true,
+    "after_asm_hashes": {
+      "build/branch-a-qa-agent/graphs/bvc_forward-after.asm": "cae7b346b0dafadf687447018024666d2bd52488c77ce064e209da0a9f6b9a7e",
+      "build/branch-a-qa-agent/graphs/bvc_backward-after.asm": "c33bdcd40efab2bdd7071ce811cff87a573a40ee8cbd9f3d290be096b84269b5",
+      "build/branch-a-qa-agent/graphs/frame_cross_io-after.asm": "c49932514a83ded0422b3edf515f09618416695cf10283fac21dc419c16ca949",
+      "build/branch-a-qa-agent/graphs/body_fallthrough-after.asm": "fe5cdc5e75a8da31d335c38ed4357eb7c83eb2c5c5888f2469068ad3c6760797",
+      "build/branch-a-qa-agent/graphs/bcc_backward-after.asm": "a9ce57790231bf3fbfac8ce3b30885e1d1b8df1052b714626e5744e0a39baa52",
+      "build/branch-a-qa-agent/graphs/bne_backward-after.asm": "dcb14b92e647fdbf5a5b8515f14a1a139f498103821a2640dfe72dc810faad4f",
+      "build/branch-a-qa-agent/graphs/ordinary_body-after.asm": "f2d28dd5f0d7d8764b79a163f2d12ce78342af6d95a158fc45442933c476ca1b",
+      "build/branch-a-qa-agent/graphs/branch_bypass-after.asm": "efff114298eff3fa0fb5ed018bbf2555fff3c4bd161e46687f4ab15dbd5e67a9",
+      "build/branch-a-qa-agent/graphs/basic_rom-after.asm": "cc7d805615483f1a333e8db8b748d914aa5474bb8f3be03c6862fdf68e64493d",
+      "build/branch-a-qa-agent/graphs/beq_forward-after.asm": "515cced2109a12a3f87afab46b5fc8bd6d841c41994206148f9d3d5ac638edab",
+      "build/branch-a-qa-agent/graphs/beq_backward-after.asm": "d4a09aade638325c07643db170274aeb46737a056571076dd221d565ec51c496",
+      "build/branch-a-qa-agent/graphs/nonliteral_compare-after.asm": "fc4d7b2ee47f6a1cc318abb96fca94b477be13fcfe23bb17f6792dfcca7876af",
+      "build/branch-a-qa-agent/graphs/body_data_reference-after.asm": "8db6cbc0bcd9312166fc7462ccc6a60d78b0b5a52ceba0877062702d5cc0406d",
+      "build/branch-a-qa-agent/graphs/header_bypass-after.asm": "38e1baa5432db8825f07ad304a8c8535a9b3b5da0e7fcfd4637a0decf7c1e0e9",
+      "build/branch-a-qa-agent/graphs/same_byte_alias-after.asm": "c833177e1689e67b3fc363f840cfdaa2fb16da6a6bc78333671acb4d3e4658dc",
+      "build/branch-a-qa-agent/graphs/cmp_zero-after.asm": "cad25e6cdfc473f9f957764cde86581367cc6cb3cd9431fa282c218fa328b272",
+      "build/branch-a-qa-agent/graphs/offset_control-after.asm": "98c97a99b2574a41a9fc393e1770e43aba1ae09d68331a3279c44f8f5181b6b8",
+      "build/branch-a-qa-agent/graphs/indirect_control-after.asm": "bcd60b4d0a52ffecd0b14f933d25deb41fa72f5443bdf53a34f22cd46a87f69b",
+      "build/branch-a-qa-agent/graphs/colabel_address-after.asm": "971708a1ae0d30ecf090ecd2946198c390192caab44b9909a4aeb2c5332295bd",
+      "build/branch-a-qa-agent/graphs/bmi_forward-after.asm": "02cdb6c0357638c82d3824f99000545860cb42bd2c0d3db63e9b642e8da8c5ac",
+      "build/branch-a-qa-agent/graphs/bcs_forward-after.asm": "7ca406514e875e6f7741d5820199e4dc204ec5fa1d1851f2fa02cda849120e9c",
+      "build/branch-a-qa-agent/graphs/bvs_backward-after.asm": "07e9ba48efa21b3d91c44f3a71fea953cd05094ecdcbf08c4395b0b6dc99a2f4",
+      "build/branch-a-qa-agent/graphs/body_first_operation-after.asm": "e81beb199cdc50d111d5dd76b684343b165c2110cea2b021bf15edab0e09904f",
+      "build/branch-a-qa-agent/graphs/bne_forward-after.asm": "69a9525943e14c1f30b19dd764186957543a385db70c20ef35c73adebd8707ff",
+      "build/branch-a-qa-agent/graphs/bvs_forward-after.asm": "9ac4f2d2c281c9cb4120f72b86150cc673b6ec37301a4d1641bcd1ddaf5a5bae",
+      "build/branch-a-qa-agent/graphs/body_control_alias-after.asm": "cc4af0aa218200081b101934663c372a4ff170c0420a5560082b1091389c61da",
+      "build/branch-a-qa-agent/graphs/colabel_incoming-after.asm": "e9e4f14993a1f44eddad314ddaee49818600962d7d38eeefe664c4eef1a213a4",
+      "build/branch-a-qa-agent/graphs/body_extra_jump-after.asm": "f97c445385ad3ad1b9c5ebb15985bd47fdc0d58197dc66f03d72272557d5099f",
+      "build/branch-a-qa-agent/graphs/kernal_rom-after.asm": "93b30cea9238e40654a31af9687472f30d5e541038dfda1b96dc6126bf427f98",
+      "build/branch-a-qa-agent/graphs/bcs_backward-after.asm": "f9cffe3a4a52a147b417fc50586bbd672bc4de67f450a24d8300ec9a24c427a5",
+      "build/branch-a-qa-agent/graphs/body_extra_call-after.asm": "481efe1022797f16f4dd6b7e0818c20188c75208366c9d319e7d88767ab175d6",
+      "build/branch-a-qa-agent/graphs/numeric_control-after.asm": "3373f68fa17ea9efd18fc4f41a5ecf1b6c29bfebf181ee427b2d81fe40123448",
+      "build/branch-a-qa-agent/graphs/unused_colabels-after.asm": "8ed361d60d0682fc213847043b8ab0a7ea99195e263beccac963cc11f0d679e5",
+      "build/branch-a-qa-agent/graphs/bcc_forward-after.asm": "c833177e1689e67b3fc363f840cfdaa2fb16da6a6bc78333671acb4d3e4658dc",
+      "build/branch-a-qa-agent/graphs/bmi_backward-after.asm": "b43771d134b813258053344e821ff741c482f773a05efffbc5bfc1399d1304c8",
+      "build/branch-a-qa-agent/graphs/unknown_code_directive-after.asm": "eb5b3e51132d1173c7fd7689848b6b26a5dcac8ceef6ccf4591e018927b8ec21",
+      "build/branch-a-qa-agent/graphs/wrong_byte-after.asm": "94470b1420b37a9ab7df02300f84f5c78183857bd494dc2d3ca10f14ab00ac76",
+      "build/branch-a-qa-agent/graphs/bpl_backward-after.asm": "4420e31c565c3ede506560a2e1037cdd7d4b0114980c2c4fcc1ea8621c194249",
+      "build/branch-a-qa-agent/graphs/ordinary_counter-after.asm": "fb2ff41f669051547f88e8d336e6b6307182fdc76ce1f2e7515336b5e54d8891",
+      "build/branch-a-qa-agent/graphs/bpl_forward-after.asm": "d1b46b8829e7bde6a463801e836b3cfd76e126abfcb5d5060638d3e1611ce8ac",
+      "build/branch-a-qa-agent/graphs/body_address_reference-after.asm": "3f543b57ca5f00e11d5ded8b6a3599a46f0d308eb4a26e1f72b79a66ae7ff26a",
+      "build/branch-a-qa-agent/graphs/global_asm-after.asm": "be938582db72f79b2fba1e63a042693a02064f80c42783ee7102e595786a9091"
+    }
+  },
+  "final_graph_checker_replay": {
+    "status": "success",
+    "graphs": 42,
+    "rows": [
+      {
+        "name": "bcc_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bcc_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bcs_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bcs_backward",
+        "replacements": 1
+      },
+      {
+        "name": "beq_forward",
+        "replacements": 1
+      },
+      {
+        "name": "beq_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bne_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bne_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bmi_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bmi_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bpl_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bpl_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bvc_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bvc_backward",
+        "replacements": 1
+      },
+      {
+        "name": "bvs_forward",
+        "replacements": 1
+      },
+      {
+        "name": "bvs_backward",
+        "replacements": 1
+      },
+      {
+        "name": "cmp_zero",
+        "replacements": 1
+      },
+      {
+        "name": "same_byte_alias",
+        "replacements": 1
+      },
+      {
+        "name": "unused_colabels",
+        "replacements": 1
+      },
+      {
+        "name": "body_fallthrough",
+        "replacements": 0
+      },
+      {
+        "name": "header_bypass",
+        "replacements": 0
+      },
+      {
+        "name": "branch_bypass",
+        "replacements": 0
+      },
+      {
+        "name": "body_extra_jump",
+        "replacements": 0
+      },
+      {
+        "name": "body_extra_call",
+        "replacements": 0
+      },
+      {
+        "name": "body_address_reference",
+        "replacements": 0
+      },
+      {
+        "name": "body_data_reference",
+        "replacements": 0
+      },
+      {
+        "name": "body_control_alias",
+        "replacements": 0
+      },
+      {
+        "name": "colabel_incoming",
+        "replacements": 0
+      },
+      {
+        "name": "colabel_address",
+        "replacements": 0
+      },
+      {
+        "name": "body_first_operation",
+        "replacements": 0
+      },
+      {
+        "name": "wrong_byte",
+        "replacements": 0
+      },
+      {
+        "name": "nonliteral_compare",
+        "replacements": 0
+      },
+      {
+        "name": "numeric_control",
+        "replacements": 0
+      },
+      {
+        "name": "offset_control",
+        "replacements": 0
+      },
+      {
+        "name": "indirect_control",
+        "replacements": 0
+      },
+      {
+        "name": "unknown_code_directive",
+        "replacements": 0
+      },
+      {
+        "name": "global_asm",
+        "replacements": 0
+      },
+      {
+        "name": "ordinary_counter",
+        "replacements": 0
+      },
+      {
+        "name": "ordinary_body",
+        "replacements": 0
+      },
+      {
+        "name": "basic_rom",
+        "replacements": 0
+      },
+      {
+        "name": "kernal_rom",
+        "replacements": 0
+      },
+      {
+        "name": "frame_cross_io",
+        "replacements": 0
+      }
+    ]
+  },
+  "production_pass": {
+    "path": "src/codegen/tass64/branch_a_forwarding.zig",
+    "sha256": "e1893d7d149f1e33ba6b45a32a03b6ff1c6b6ace309cd331c7dc549047f21490"
+  },
+  "trace_artifacts": {
+    "build/x-trace-agent/round29/native-manifest.json": {
+      "path": "build/x-trace-agent/round29/native-manifest.json",
+      "sha256": "78f8d6949fc669948b9b3d234d80d833d472ffb9cbdf772a1deaf5f9447c3af7"
+    },
+    "build/x-trace-agent/round29/corpus-manifest.json": {
+      "path": "build/x-trace-agent/round29/corpus-manifest.json",
+      "sha256": "8515b726017af563d02e66b6e77fda1f4cfa9fa477bf0b3c4cbae8606b44b34d"
+    },
+    "build/x-trace-agent/round29/build-provenance.json": {
+      "path": "build/x-trace-agent/round29/build-provenance.json",
+      "sha256": "2a48c9fed2e0447eae89b7ffb6b312e1767136d0b8e55381dad2c5b3bdbaf70b"
+    },
+    "build/x-trace-agent/round29/pipeline-trace.diff": {
+      "path": "build/x-trace-agent/round29/pipeline-trace.diff",
+      "sha256": "874357b9734411ea4216abd3d521cfd4551ae9e9d6ef2d605e6a4fab7c95f73b"
+    }
+  },
+  "native_scope": "Graphall256bytes\u00d7all64physicalflagsandexactAXYP/SP/all256ZP/fullframes/result/livecallerstack. FocusedCLIall256parameters\u00d764flags\u00d73functions\u00d73allocationprofiles; independentXOR/search/filteroracles, everylogicalsourcebyte/rawCPU/allZP/livecaller/appguards. WholeentriesD0only; pointertypedsourceparamsaloneusecanonicalnamedobjectidentity.",
+  "static_scope": "Actualpre/postbranchstagesonly; eachtracecompletePRG==freshpinnedcompile==frozenactualoutput. Independentassemblercanonicalframe/aliasbounds, strictuniqueallincomingedge/no-fallthrough/headerloadcomparecontinuity. Finalbefore/afterallsignificantassembly differsONLYstage-selectedLDA\u2192ORA0; alllabelorder/data/claims/parameterfacts/lifecycleplanidentical. Noopaquegeneratedtextnormalization.",
+  "composition_scope": "Old14callfixturesomitted: noneexercisenewcountedloopproducer. Strongfinalsignificantassemblyauditrequiresnoadditionaldownstreamchanges, ratherthanrelyingonunprovencomposerrelaxation.",
+  "decimal_scope": "All42graphsandthreefocusedCLIvariantsuseall64flagsincludingD; focusedwholeassemblyhasnoADC/SBC. Corepointer/frameaddressentryarithmeticD0only. NoCPUflagmasks.",
+  "vice_scope": "NoR29VICE; lastactualstockROM/SYS/RTSgateR25, separatelyrecorded. ROMshadowgraphstestdeclineunderPeddleRAMmodel, notactualROM.",
+  "frozen_utc": "2026-11-10T14:04:47.628861+00:00"
+}

@@ -1,0 +1,42 @@
+# R267: unread saved-FP writes in bridges to static helpers
+
+R267 expands the existing saved-frame-link optimizer to a stack caller's bridge to a static helper. The original complete caller frame, anonymous two-byte reservation, scalar parameters, actual FP/SP at every source entry, guards, actual calls and return state remain. It removes only two globally unread link writes. Both direct and still-relative `(SP),Y` packets use the original native pointer certificate; static calling convention alone never grants permission.
+
+## Measured changes against R266
+
+| Original protocol | Cases | Before cycles | R267 cycles | Reduction | PRG bytes |
+|---|---:|---:|---:|---:|---:|
+| XOR stack | 225 | 2,380,102 | 2,249,170 | 5.501109% | 370 → 366 |
+| Stack-parameter division | 5,879 | 42,783,883 | 42,642,787 | 0.329788% | 568 → 564 |
+
+Each removed indirect store costs six cycles in the measured trace. XOR executes the pair once per actual inner call; division executes it twice per case, saving 24 cycles. Both examples save **four** PRG/loaded bytes. An intermediate progress message incorrectly said six bytes for division; independently assembled normal images confirm four.
+
+Resident working storage stays 20/23 bytes, reserved arenas stay 256 bytes, actual allocated high-water stays 9/8 bytes, normal hardware peaks stay 10/8 bytes and lifecycle zero-page usage stays six bytes each. Timed write high-water falls 9→4 and 8→4, because the last written cells disappear; this is not a five/four-byte allocation reduction. Exactly two link cells stop receiving writes: `$C807–$C808` and `$C8FF–$C900`. Full original frames and reservation extents remain. The latter pair crosses a page boundary in an actual benchmark, with no special compiler case or flag.
+
+The static division control remains byte-exact: 504 bytes, 29 resident working bytes and 41,808,699 cycles over the original 5,879 cases. Both division examples keep the same static source engine; only wrapper parameter conventions differ. All other static/stack and real-call examples, including affine and mixed pairs, retain their original source domains, timings, footprints and regressions by freshly checked image identity. No competitor rerun.
+
+## Source and native permission
+
+The pass binds an original structural source call, full declared source caller frame size/offset and actual saved FP payload. The original source/arena/interface/image/hardware-observer gates remain. Both stores must address the caller's actual frame end and the immediately following byte, within the reserved arena; relative stores additionally require exact certified native effective addresses. Every actual callee entry must have the required FP/SP. A whole-program read scan, including unresolved and unreached paths, must exclude both cells. Unknown bounds/readers, frame conflicts, public/module interfaces and observed code/arena/hardware retain fallback.
+
+`knownFrameOffsets` intentionally returns offsets only for stack functions. A static callee has no software frame, so it cannot supply that source offset. Its contract is instead bound to the original typed caller frame/source call and the complete actual native callee-entry FP/SP bounds. Never add resident static locals to its software SP. The rewritten full native input is rechecked, including every retained function's FP/SP entry bounds. No source types, parameters or allocations are projected out.
+
+The late consumer runs before literal guard selection makes code fill deliberately opaque to general CFG analysis. It does not strip fill, pretend cold jumps are source calls, or relax original control/observer gates. The earlier stack-to-stack consumer keeps its original scope. [ABI documentation](../docs/abi.md) records this coverage.
+
+## Verification and evidence
+
+Four substantive new tests cover the actual original program, typed AST identity, renamed functions, a cross-page arena, real and transitive readers, changed payload/index/pointer context, public interfaces, code/arena/hardware observers and insufficient capacity. All 1,690 root tests, 15 runner tests, seven filtered Debug entries, the separately filtered original backend test, reporting/protocol tests, 74 section checks and complete host suite (241 pass / 571 compile-fail / 9 runtime-fail / 109 smoke) pass.
+
+The independent Peddle checker executes 80,346 real image pairs: the original 225 XOR cases, 74,240 full-width seed/count/status/SP supplemental cases, all original 5,879 division cases and two quick cases. The supplemental XOR protocol covers all 65,536 seeds at count one, all 256 counts on 16 edge seeds and 32 D-clear status combinations over the retained count grid, rotating hardware SP contexts 16/127/241/249. It is not an arbitrary-state Cartesian theorem. Original division status/SP duplicates remain intact. Separately, 5,687 canonical division input-grid calls per phase measure complete resources; the additional 192 original status/SP cases stay in the exact native proof.
+
+All retained instructions compare full AXYP/SP, corresponding actual PCs, value-carrying reads, ordered writes and MMIO. Complete typed parameter bytes, source value carriers and source-entry/return FP/SP are checked. Each omitted old store executes on the real old CPU and must have the exact opcode, effective address, payload, pointer-byte reads, unchanged CPU and expected execution count. New link cells must retain their initial contents; only those two certified cells can differ in final RAM. All other mutable objects/external RAM compare. Each real JSR/RTS validates its own actual return address; every changed surviving hardware byte requires exact callsite/serial/byte provenance and its real payload. All 256 hardware bytes are checked, with no idle-slot exemption, CPU repair or comparison memory feeding execution.
+
+Six actual opcode/operand faults reject: equal-value reads of freed cells (first raw CPU still equal), wrong old write pointers and intermediate guard flag faults whose outputs are later killed. A separate provenance-metadata fault rejects final hardware attribution without changing actual execution. None contributes timing evidence. One settled four-image, 36-case, eight-step normal-IRQ/KERNAL VICE batch passes. Full applications remain exact R266, so their 46 interactive VICE steps transfer explicitly by identity; there is no new full-application gain in this round.
+
+The original 356-input corpus has two improved private ABI fixtures: −24 bytes/−72 host cycles total. Original 321 contributes −20/−60 this round and reaches cumulative −6,682 bytes/−126,442 host cycles; additive 35 contributes −4/−12 separately. All 117 source archives, 103 module PRGs and 818 sidecars remain exact. Of 34 original profiles/pairs, 33 remain exact; the original 225-case XOR profile is freshly measured. The prior 6,845 other profile cases and recorded paired case executions remain explicitly tied to exact current images. Both newer division conventions also remain in analysis.
+
+One backend test expected now-unread link writes to remain. Its final expectation was updated to the intended result while its original pre-optimization checkpoint still verifies the complete old bridge, reservation, calls and returns. After this test-only change, the checked CLI was rebuilt; its binary hash changed, so all 38 benchmark/control images and full normalized maps were freshly reproduced and the full host suite rerun. Native timings transfer by exact final-image identity. Failed setup diagnostics (static-offset lookup, old-only instruction identity, qualified call naming and a fault-target name) remain separate from successful evidence.
+
+Host compile medians over five alternating CLI+assembler calls were 18.32→18.75 ms (XOR), 24.70→26.33 ms (division) and 18.43→18.43 ms (unchanged byte-nested control). VICE ran concurrently; these local host timings are separate from target cycles, with no host speed claim.
+
+The installed compiler, source snapshots, complete per-protocol results and evidence hashes are recorded in `optimization/round267-static-bridge-links.json`. Main thread only, no git mutation; the overall optimization goal remains active. Next examine measured word-return staging (87,288 current XOR read cycles before proof/refresh costs), then broader recurrences and application coverage. R265's 201-byte application compaction remains an unaccepted prototype.

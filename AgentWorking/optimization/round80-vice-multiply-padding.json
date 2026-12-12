@@ -1,0 +1,37 @@
+{
+  "status": "green",
+  "compiler_sha256": "853c46d043949ae67ef9b369a9e77f7a53d54fbedb79743c0f53f3732a9c9d0d",
+  "source": "build/opt-after/round80/vice/padded/tail_calls.zp64",
+  "executed_prg": "build/opt-after/round80/vice/padded/tail_calls.prg",
+  "steps": 5,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_210312/manifest.json",
+  "padding": {
+    "jump": 2553,
+    "loop": 2560,
+    "bytes": "4c000a00000000",
+    "opcode_changes": [
+      [
+        2500,
+        32,
+        76
+      ],
+      [
+        2534,
+        32,
+        76
+      ]
+    ]
+  },
+  "files": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_210312/manifest.json": "324d7117fecac15008e917f9b5acf2088c3226ada0c23fc2502c3aceac38ec6f",
+    "build/opt-after/round80/vice/padded/rebind/tail_calls.prg": "fe01eb0781b2e8df5d55e4c9e9b242c89cc51165d1f5018864d4eec16b712ad5",
+    "build/opt-after/round80/vice/padded/tail_calls.zp64": "153d8351b468dbbbbb1a9c8a3dc1e843ac673f1e3e448d691af848b1ab935330",
+    "build/opt-after/round80/vice/padded/tail_calls.prg": "fe01eb0781b2e8df5d55e4c9e9b242c89cc51165d1f5018864d4eec16b712ad5",
+    "build/opt-after/round80/vice/padded/tail_calls.prg.asm": "c911dcda812a15558294de1c40e897ca865105862394e4f1747126f9d80e4564",
+    "build/opt-after/round80/vice/padded/tail_calls.prg.labels": "195d9d2135f24e422f66744ea9c652640672f24423853c552928ebd0f2a65b38",
+    "build/opt-after/round80/vice/padded/tail_calls.vice.yaml": "1914df421d1b0584f1d9e5434154c037046cab0a176145fdec1dd322637b0160",
+    "build/opt-after/round80/vice/padded/baseline.prg": "2e56cf50a3520081e28083bbcabb06bc869840bc8c48e3233d5978eb399af7e0",
+    "build/opt-after/round80/vice/padded/padding.json": "d4db20795ba31142fa429c580fac5ce01b2b57acaf1451573cf5ec5e27d6ad96",
+    "build/opt-after/round80/vice/padded/run.log": "87070f39ec614236578c2145b28ca0590cfc139409316894391e59ac3e05b0ac"
+  }
+}

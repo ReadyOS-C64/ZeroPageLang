@@ -1,0 +1,21 @@
+{
+  "status": "integrated-unit-green",
+  "before": {
+    "expected_failed_recovery_groups": 2,
+    "passing_control_groups": 2,
+    "driver_passed": true
+  },
+  "after": {
+    "backend_groups_passed": 4,
+    "driver_passed": true,
+    "integrated_units": 661
+  },
+  "scope": "Before acceptedR33 source; private integration uses exactc82 production module. Actual parser/emitter/pipeline sources cover4policies, remapped tight4Bpool, volatile reads/writes, ASM/ROM/module/placement guards. Integrated CLI measurement/stage acceptance pending.",
+  "sha256": {
+    "build/pointer-add-backend-agent/before.log": "34dc9de4b0ca997ef4a46f98adcc782818b3cdc2013d7af3873e15a03a10d603",
+    "build/pointer-add-backend-agent/after.log": "4850f2e3d343c894c81bf26e43aff1e7990d9a8d3df39be64eb3b6296d29c865",
+    "build/pointer-add-backend-agent/src/codegen/tass64/pointer_add_backend_tests.zig": "a90f11305653c9f497c8e12121cecb4c072762505b1d139d4060f0999edd112d",
+    "src/codegen/tass64/pointer_add_backend_tests.zig": "a90f11305653c9f497c8e12121cecb4c072762505b1d139d4060f0999edd112d",
+    "src/codegen/tass64/pipeline.zig": "4b7143c19f14e85f03c90ce1de57023be68443643e1805f1b0a9cca7957a14a3"
+  }
+}

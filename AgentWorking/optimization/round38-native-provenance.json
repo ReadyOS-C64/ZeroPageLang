@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "native_graph_pairs": 65536,
+  "native_graph_D_pairs": 32768,
+  "actual_cli_source_pairs": 49152,
+  "actual_cli_source_D_pairs": 24576,
+  "scope": "Graph and actualCLI source proof counts separate. Standalonegraph proof reused after finalguard ASM/PRG identity. ActualCLIsource bodies explicittypedformal/internalcontrolrelocations only; exactCPU/all64K/no masks. IndependentQA symbolic65536cases is not extraCPU coverage. v1slowerinverse andcasefoldcounterexample excluded. NoVICE; latestR30.",
+  "sha256": {
+    "build/zero-test-implementation/proof.json": "bdfcc47330b3678a57c6970d1751e809256a41a2f415970aa8af1f3c93d14aef",
+    "build/zero-test-qa-agent/REVIEW.md": "a09353f920a3b084dade5e5e9a14ef709fcb0ed882335772ab10e6a949650dd5",
+    "build/zero-test-qa-agent/review-provenance.json": "c80719f6991c38c333ecb28ebceec6044ba5d9a5dafec1a68d53c4977b79bb9c",
+    "build/zero-test-qa-agent/symbolic-proof.json": "9769b7229c1234b0cad1da936ce82d9ddb8d07772a126b3e77379314f0bd9410",
+    "build/zero-test-implementation/native-proof-v2.json": "79d0e7150136d2df8e52d7804d8e157983169a2e4aaec167a6e2c24f907a5482",
+    "build/opt-after/round38/native-source-manifest.json": "2713a4d2f589fa0c84c8f965d0dc42e7bd6a2bcdd340a975b546e0a4926b7f3c",
+    "build/opt-after/round38/native-source-proof.json": "feb913cfda070eece22d1c3f325b2dcb45c5c17149dcf1a28d7a8c27e00c6896",
+    "build/opt-after/round38/native-source-combined.prg": "ae219b5595c6771d97174dc2a4429015a7176c159ed76bee436ac7a5b717e9bf",
+    "build/opt-after/round38/prepare-native-source.py": "a287691b7654f38b3d779d7d6f460944dd5cae22f6cb2df3993e5b83ddd559ad",
+    "build/opt-after/round38/native_source.cpp": "489da5a715601c79e5e5658e3589a4b52d2292d79d0741282e264ef379a2b48a",
+    "build/opt-after/round38/native-source-runner": "7103d001c565e081a73f6b73764f950b29c6394067dd5491fb2cb674b8bdbf6b"
+  }
+}

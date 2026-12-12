@@ -6,12 +6,23 @@ const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const frame_layout = @import("frame_layout.zig");
+const stack_states = @import("stack_states.zig");
 const module_sidecars = @import("module_sidecars.zig");
+const placement_domains = @import("placement_domains.zig");
 const runtime = @import("runtime.zig");
 const sections = @import("sections.zig");
+const reachability = @import("reachability.zig");
 const storage = @import("storage.zig");
+const static_local_facts = @import("static_local_facts.zig");
+const shift_selection = @import("shift_selection.zig");
+const stride_selection = @import("stride_selection.zig");
+const stride_rewrite = @import("stride_rewrite.zig");
+const switch_lookup = @import("switch_lookup.zig");
+const machine = @import("instruction.zig");
 const test6502_emit = @import("test6502_emit.zig");
 const types = @import("types.zig");
+const word_multiply = @import("word_multiply.zig");
+const stream_copy = @import("stream_copy.zig");
 
 const AddressTarget = bindings.AddressTarget;
 const ArrayRef = bindings.ArrayRef;
@@ -49,15 +60,56 @@ const switchSelectorIsBool = types.switchSelectorIsBool;
 const switchSelectorLiteral = types.switchSelectorLiteral;
 const switchStmtElseIndex = types.switchStmtElseIndex;
 
+const KernalExportPolicy = enum {
+    none,
+    trampoline_safe,
+    unsupported,
+
+    fn combine(lhs: KernalExportPolicy, rhs: KernalExportPolicy) KernalExportPolicy {
+        if (lhs == .unsupported or rhs == .unsupported) return .unsupported;
+        if (lhs == .trampoline_safe or rhs == .trampoline_safe) return .trampoline_safe;
+        return .none;
+    }
+
+    fn requiresKernalRom(self: KernalExportPolicy) bool {
+        return self != .none;
+    }
+
+    fn isUnsupported(self: KernalExportPolicy) bool {
+        return self == .unsupported;
+    }
+};
+
 pub fn emitProgram(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     return emitProgramWithOptions(allocator, program, .{});
 }
 
+pub const Emission = struct {
+    assembly: []u8,
+    inventory: static_local_facts.Inventory,
+    pub fn deinit(self: *Emission, allocator: std.mem.Allocator) void {
+        allocator.free(self.assembly);
+        self.inventory.deinit(allocator);
+    }
+};
+pub fn emitProgramWithFacts(allocator: std.mem.Allocator, program: ast.Program, options: module_sidecars.EmitOptions) !Emission {
+    var inventory: static_local_facts.Inventory = .{};
+    errdefer inventory.deinit(allocator);
+    const assembly = try emitProgramInternal(allocator, program, options, &inventory);
+    return .{ .assembly = assembly, .inventory = inventory };
+}
 pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program, options: module_sidecars.EmitOptions) ![]u8 {
+    return emitProgramInternal(allocator, program, options, null);
+}
+fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, options: module_sidecars.EmitOptions, inventory: ?*static_local_facts.Inventory) ![]u8 {
     var emitter = Emitter{
         .allocator = allocator,
         .program = program,
         .options = options,
+        .static_facts = inventory,
+        .switch_dispatch_pinned = switch_lookup.referencesDispatch(program.functions),
+        .multiply_pinned = inline_asm.referencesText(program.functions, referencesMultiplyRuntime),
+        .stream_copy_allowed = stream_copy.allowed(program),
         .out = .init(allocator),
         .test_hook_labels = .init(allocator),
         .heap_alloc_names = .init(allocator),
@@ -71,7 +123,10 @@ pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program
         .module_dependency_unload_rows = .init(allocator),
     };
     errdefer emitter.out.deinit();
+    defer if (emitter.known_stack_bases) |known| allocator.free(known);
+    defer if (emitter.known_stack_frames) |known| allocator.free(known);
     defer emitter.loop_stack.deinit(allocator);
+    defer emitter.switch_tables.deinit(allocator);
     defer emitter.block_stack.deinit(allocator);
     defer emitter.deinitModuleRelocations();
     defer emitter.deinitTestHooks();
@@ -89,8 +144,21 @@ pub fn emitProgramWithOptions(allocator: std.mem.Allocator, program: ast.Program
     return try emitter.out.toOwnedSlice();
 }
 
+fn referencesMultiplyRuntime(source: []const u8) bool {
+    const prefix = "zeropage_mul";
+    if (source.len < prefix.len) return false;
+    for (0..source.len - prefix.len + 1) |start| {
+        if (std.ascii.eqlIgnoreCase(source[start..][0..prefix.len], prefix)) return true;
+    }
+    return false;
+}
+
+fn anyAssemblyText(_: []const u8) bool {
+    return true;
+}
+
 const LoopLabels = struct {
-    kind: enum { while_loop, for_loop },
+    kind: enum { while_loop, stack_while, for_loop },
     id: usize,
 };
 
@@ -121,6 +189,11 @@ const ReuViewCall = struct {
     view: ast.FarViewType,
 };
 
+const PreparedMemoryPlacement = struct {
+    placement: ast.MemoryPlacement,
+    assembly: []u8,
+};
+
 const PointerStructPath = struct {
     pointer_label: []const u8,
     pointer_label_owned: bool = false,
@@ -144,12 +217,18 @@ const PointerStructArrayPath = struct {
 };
 
 const Emitter = struct {
+    static_facts: ?*static_local_facts.Inventory = null,
     allocator: std.mem.Allocator,
     program: ast.Program,
+    private_stack_layout: ?bool = null,
+    private_stack_bridge: ?bool = null,
+    word_low_zero_allowed: ?bool = null,
+    private_nested_stack_return: ?bool = null,
     options: module_sidecars.EmitOptions,
     out: std.Io.Writer.Allocating,
     label_id: usize = 0,
     control_label_id: usize = 0,
+    condition_label_id: usize = 0,
     uses_hex: bool = false,
     uses_console_hex: bool = false,
     uses_clear_screen: bool = false,
@@ -161,8 +240,16 @@ const Emitter = struct {
     uses_sleep_frames: bool = false,
     uses_screen_tmp: bool = false,
     uses_multiply: bool = false,
+    uses_multiply_lhs: bool = false,
+    multiply_pinned: bool = false,
+    stream_copy_allowed: bool = false,
+    used_stream_copy: bool = false,
+    stride_usage: stride_selection.Usage = .{},
     uses_shift: bool = false,
+    shift_usage: shift_selection.Usage = .{},
     uses_switch: bool = false,
+    switch_dispatch_pinned: bool = false,
+    switch_tables: std.ArrayList(struct { id: usize, plan: switch_lookup.Plan }) = .empty,
     uses_union_switch: bool = false,
     uses_pointer: bool = false,
     uses_optional_tmp: bool = false,
@@ -185,11 +272,21 @@ const Emitter = struct {
     uses_module_dependency_unload_runtime: bool = false,
     uses_module_state_runtime: bool = false,
     uses_module_bank_runtime: bool = false,
+    uses_module_kernal_console_trampoline: bool = false,
+    uses_module_kernal_console_clear_trampoline: bool = false,
+    uses_module_kernal_console_newline_trampoline: bool = false,
+    uses_module_kernal_console_put_char_trampoline: bool = false,
+    uses_module_kernal_console_put_string_trampoline: bool = false,
+    uses_module_kernal_console_put_hex_byte_trampoline: bool = false,
     uses_keyboard_wait: bool = false,
     inline_asm_id: usize = 0,
     call_arg_depth: usize = 0,
+    scalar_call_site_id: usize = 0,
     max_call_arg_temps: usize = 0,
+    field_value_temp_count: usize = 0,
     stack_guard_id: usize = 0,
+    known_stack_bases: ?[]bool = null,
+    known_stack_frames: ?[]?u16 = null,
     module_relocation_id: usize = 0,
     module_graph_load_id: usize = 0,
     module_graph_load_scratch: std.ArrayList(ModuleGraphLoadScratch) = .empty,
@@ -233,6 +330,7 @@ const Emitter = struct {
 
     fn emit(self: *Emitter) !void {
         try self.validateDependencySidecars();
+        try self.validateCurrentKernalBankExports();
         try self.validateModuleBindings();
         const w = &self.out.writer;
         const program_uses_stack = self.programUsesSoftwareStack();
@@ -240,6 +338,7 @@ const Emitter = struct {
         self.uses_module_disk_load_runtime = self.programUsesModuleDiskLoader();
         self.uses_module_registry_runtime = self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.programUsesModuleRegistry();
         self.uses_module_state_runtime = self.programUsesModuleStateRuntime();
+        if (self.programHasBankedModuleWindow()) self.uses_module_bank_runtime = true;
         try self.prepareModuleDependencyPreloadRuntime();
         if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime or self.uses_module_dependency_load_runtime or self.uses_module_dependency_activation_runtime or self.uses_module_current_activation_runtime) {
             self.uses_reu_present = true;
@@ -251,34 +350,49 @@ const Emitter = struct {
             self.uses_reu_copy_reu_to_c64 = true;
         }
         const module_payload_start = if (self.usesModulePayloadRuntime()) try self.modulePayloadStartFunctionName() else null;
-        const module_payload_end_after_function = if (self.usesModulePayloadRuntime() and !self.modulePayloadHasRodata()) try self.modulePayloadEndFunctionName() else null;
-        try emitBasicStub(w);
-        try w.writeAll("\nzag64_console_ptr = $fb\nzag64_string_dst_ptr = $fb\nzag64_ptr_tmp = $fb\nzag64_string_ptr = $fd\nzag64_string_src_ptr = $fd\nzag64_kernal_ptr = zag64_string_src_ptr\n");
-        if (program_uses_stack) {
-            const stack = self.program.zag64_options.stack.?;
-            try w.print("zag64_stack_sp = ${x:0>2}\nzag64_stack_fp = ${x:0>2}\n", .{ stack.zp.sp, stack.zp.fp });
+        const module_payload_tail_end = self.usesModulePayloadRuntime() and (self.modulePayloadHasRodata() or (self.program.zeropage_options.modules != null and self.program.zeropage_options.modules.?.load_window.bank == .ram_under_kernal));
+        const module_payload_end_after_function = if (self.usesModulePayloadRuntime() and !module_payload_tail_end) try self.modulePayloadEndFunctionName() else null;
+        var prepared_placements = try self.prepareMemoryPlacements();
+        defer {
+            for (prepared_placements.items) |prepared| self.allocator.free(prepared.assembly);
+            prepared_placements.deinit(self.allocator);
         }
-        try w.writeAll("* = $080d\n");
+        const image = self.program.zeropage_options.image;
+        if (image.basic_stub) {
+            try emitBasicStub(w, image.load_addr, image.entry_addr);
+        } else {
+            try w.print("; generated by zp64c\n* = ${x:0>4}\n", .{image.load_addr});
+            if (image.entry_addr > image.load_addr) {
+                try w.print("    .fill ${x:0>4},0\n", .{image.entry_addr - image.load_addr});
+            }
+        }
+        try w.writeAll("\nzeropage_console_ptr = $fb\nzeropage_string_dst_ptr = $fb\nzeropage_ptr_tmp = $fb\nzeropage_string_ptr = $fd\nzeropage_string_src_ptr = $fd\nzeropage_kernal_ptr = zeropage_string_src_ptr\n");
+        if (program_uses_stack) {
+            const stack = self.program.zeropage_options.stack.?;
+            try w.print("zeropage_stack_sp = ${x:0>2}\nzeropage_stack_fp = ${x:0>2}\n", .{ stack.zp.sp, stack.zp.fp });
+        }
+        try w.print("* = ${x:0>4}\nzeropage_entry:\n", .{image.entry_addr});
+        if (self.hasStartupCopyPlacements()) try w.writeAll("    jsr zeropage_memory_init\n");
         if (self.programUsesModuleDiskPreload()) {
             try sections.emitBegin(w, .runtime, .code, .static, .near);
             try w.writeAll(
-                \\zag64_module_preload_start:
-                \\    jsr zag64_module_load_from_disk_current
+                \\zeropage_module_preload_start:
+                \\    jsr zeropage_module_load_from_disk_current
                 \\
             );
             try sections.emitEnd(w, .runtime, .code);
         }
         if (self.programUsesDependencyModulePreload()) {
             try sections.emitBegin(w, .runtime, .code, .static, .near);
-            try w.writeAll("zag64_module_dependency_preload_start:\n");
-            const module = self.program.zag64_module.?;
+            try w.writeAll("zeropage_module_dependency_preload_start:\n");
+            const module = self.program.zeropage_module.?;
             for (module.deps, 0..) |dep, index| {
                 if (self.dependencyModulePolicy(dep)) |policy| {
                     if (policy.mode == .preload) {
                         if (policy.graph) {
                             try self.emitModuleDependencyGraphLoad(.{ .id = dep });
                         } else {
-                            try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{index + 1});
+                            try w.print("    jsr zeropage_module_load_dependency_row{d}\n", .{index + 1});
                         }
                     }
                 }
@@ -287,30 +401,61 @@ const Emitter = struct {
         }
 
         const main = self.program.findFunction("main") orelse return error.MissingMain;
-        if (module_payload_start) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zag64_module_payload_range_start:\n");
+        if (module_payload_start) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zeropage_module_payload_range_start:\n");
         if (self.functionUsesSoftwareStack(main.name)) {
             try self.emitSoftwareStackMain(main);
         } else {
             try self.emitFunction(main);
             try self.emitFunctionStaticFrame(main);
         }
-        if (module_payload_end_after_function) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zag64_module_payload_range_end:\n");
+        if (module_payload_end_after_function) |name| if (std.mem.eql(u8, main.name, name)) try w.writeAll("zeropage_module_payload_range_end:\n");
         for (self.program.functions) |function| {
             if (!std.mem.eql(u8, function.name, "main")) {
-                if (module_payload_start) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zag64_module_payload_range_start:\n");
+                if (self.functionHasMemoryPlacement(function.name)) continue;
+                if (module_payload_start) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zeropage_module_payload_range_start:\n");
                 if (self.functionUsesSoftwareStack(function.name)) {
                     try self.emitSoftwareStackHelper(function);
                 } else {
                     try self.emitFunction(function);
                     try self.emitFunctionStaticFrame(function);
                 }
-                if (module_payload_end_after_function) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zag64_module_payload_range_end:\n");
+                if (module_payload_end_after_function) |name| if (std.mem.eql(u8, function.name, name)) try w.writeAll("zeropage_module_payload_range_end:\n");
             }
         }
 
+        if (self.program.zeropage_module == null and self.uses_multiply) {
+            var keep_generic = false;
+            var pinned_names = false;
+            for (prepared_placements.items) |prepared| {
+                if (std.mem.indexOf(u8, prepared.assembly, "zeropage_mul16") != null) keep_generic = true;
+                if (std.mem.indexOf(u8, prepared.assembly, "zeropage_stride_mul_") != null) pinned_names = true;
+            }
+            // Prepared function labels/references are not in the resident
+            // prefix inspected by the rewrite. Preserve their source meaning.
+            for (self.program.functions) |function| {
+                if (std.mem.startsWith(u8, function.name, "zeropage_stride_mul_")) pinned_names = true;
+            }
+            if (!pinned_names) {
+                var rewritten = try stride_rewrite.rewrite(self.allocator, self.out.written(), keep_generic);
+                defer rewritten.deinit(self.allocator);
+                if (rewritten.stats.replacements != 0) {
+                    self.out.deinit();
+                    self.out = .init(self.allocator);
+                    try self.out.writer.writeAll(rewritten.assembly);
+                    self.stride_usage = rewritten.usage;
+                    self.uses_multiply = rewritten.generic_needed;
+                }
+            }
+        }
+        if (self.stride_usage.usesLhs()) {
+            try sections.emitBegin(w, .runtime, .code, .static, .near);
+            try self.stride_usage.emitHelpers(w);
+            try sections.emitEnd(w, .runtime, .code);
+        }
         if (self.uses_clear_screen) try self.emitClearScreenRoutine();
         if (self.uses_console) try self.emitConsoleRoutines();
         if (self.uses_console_hex) try self.emitConsoleHexRoutine();
+        if (self.uses_module_kernal_console_trampoline) try self.emitModuleKernalConsoleTrampolines();
         if (self.uses_string_runtime) try self.emitStringRuntimeRoutine();
         if (self.uses_kernal_string) try self.emitKernalStringRoutine();
         if (self.uses_hex) try self.emitHexNibbleRoutine();
@@ -323,9 +468,49 @@ const Emitter = struct {
         if (self.uses_stack_overflow_trap) try self.emitSoftwareStackOverflowTrap();
         if (self.usesReuRuntime()) try self.emitReuRoutines();
         if (self.usesHeapRuntime()) try self.emitHeapRoutines();
+        try self.emitMemoryPlacementGateways();
+        try self.emitMemoryPlacementStartupRoutines();
         try self.emitVarSlots();
+        try self.emitMemoryPlacementRuntimeData();
         try self.emitRoDataConstants();
-        if (self.usesModulePayloadRuntime() and self.modulePayloadHasRodata()) try w.writeAll("zag64_module_payload_range_end:\n");
+        if (self.switch_tables.items.len != 0) {
+            try sections.emitBegin(w, .compiler, .rodata, .static, .near);
+            for (self.switch_tables.items) |table| try switch_lookup.emitData(w, table.plan, table.id);
+            try sections.emitEnd(w, .compiler, .rodata);
+        }
+        if (module_payload_tail_end) try w.writeAll("zeropage_module_payload_range_end:\n");
+        try w.writeAll("; zeropage_zero_page_runtime_anchor\n");
+        try self.validateBankedMemoryPlacementReferences(prepared_placements.items);
+        try self.emitPreparedMemoryPlacements(prepared_placements.items);
+        if (self.used_stream_copy) try w.writeAll("zeropage_stream_copy_image_end:\n");
+    }
+
+    fn prepareMemoryPlacements(self: *Emitter) !std.ArrayList(PreparedMemoryPlacement) {
+        var prepared: std.ArrayList(PreparedMemoryPlacement) = .empty;
+        errdefer {
+            for (prepared.items) |item| self.allocator.free(item.assembly);
+            prepared.deinit(self.allocator);
+        }
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            const resident_out = self.out;
+            self.out = .init(self.allocator);
+            var restored = false;
+            errdefer if (!restored) {
+                self.out.deinit();
+                self.out = resident_out;
+            };
+            for (placement.functions) |name| {
+                const function = self.program.findFunction(name) orelse return error.UnknownZeroPageMemoryPlacementDeclaration;
+                try self.emitFunction(function);
+                try self.emitFunctionStaticFrame(function);
+            }
+            for (placement.constants) |name| try storage.emitNamedRoDataConstant(self, name);
+            const bytes = try self.out.toOwnedSlice();
+            self.out = resident_out;
+            restored = true;
+            try prepared.append(self.allocator, .{ .placement = placement, .assembly = bytes });
+        }
+        return prepared;
     }
 
     fn programUsesSoftwareStack(self: *Emitter) bool {
@@ -333,6 +518,176 @@ const Emitter = struct {
             if (self.functionUsesSoftwareStack(function.name)) return true;
         }
         return false;
+    }
+
+    fn functionHasMemoryPlacement(self: *Emitter, name: []const u8) bool {
+        return self.program.findFunctionPlacement(name) != null;
+    }
+
+    pub fn constantHasMemoryPlacement(self: *Emitter, name: []const u8) bool {
+        return self.program.findConstantPlacement(name) != null;
+    }
+
+    fn hasStartupCopyPlacements(self: *Emitter) bool {
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            if (placement.load == .startup_copy) return true;
+        }
+        return false;
+    }
+
+    fn memoryPlacementRegion(self: *Emitter, placement: ast.MemoryPlacement) !ast.MemoryRegion {
+        return self.program.findMemoryRegion(placement.region_name) orelse error.UnknownZeroPageMemoryRegion;
+    }
+
+    fn functionCallNeedsMemoryGateway(self: *Emitter, caller_name: []const u8, callee_name: []const u8) !bool {
+        const callee_placement = self.program.findFunctionPlacement(callee_name) orelse return false;
+        const region = try self.memoryPlacementRegion(callee_placement);
+        if (region.bank == .visible) return false;
+        if (self.program.findFunctionPlacement(caller_name)) |caller_placement| {
+            if (std.mem.eql(u8, caller_placement.region_name, callee_placement.region_name)) return false;
+        }
+        return true;
+    }
+
+    fn emitUserFunctionJsr(self: *Emitter, caller_name: []const u8, callee_name: []const u8) !void {
+        if (try self.functionCallNeedsMemoryGateway(caller_name, callee_name)) {
+            const gateway = try std.fmt.allocPrint(self.allocator, "zeropage_placement_gateway_{s}", .{callee_name});
+            defer self.allocator.free(gateway);
+            try self.emitModuleRelocationAnchor(gateway);
+            try self.out.writer.print("    jsr {s}\n", .{gateway});
+        } else {
+            try self.emitModuleRelocationAnchor(callee_name);
+            try self.out.writer.print("    jsr {s}\n", .{callee_name});
+        }
+    }
+
+    fn emitMemoryPlacementGateways(self: *Emitter) !void {
+        const w = &self.out.writer;
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            const region = try self.memoryPlacementRegion(placement);
+            if (region.bank == .visible) continue;
+            for (placement.functions) |name| {
+                try sections.emitBegin(w, .runtime, .code, .static, .near);
+                try w.print(
+                    "zeropage_placement_gateway_{s}:\n    php\n    pla\n    sta zeropage_placement_{s}_status\n    sei\n    lda $01\n    sta zeropage_placement_{s}_port\n",
+                    .{ name, name, name },
+                );
+                switch (region.bank) {
+                    .visible => unreachable,
+                    .ram_under_basic => try w.writeAll("    and #$fe\n"),
+                    .ram_under_kernal => try w.writeAll("    and #$fd\n"),
+                }
+                try w.print(
+                    "    sta $01\n    jsr {s}\n    sta zeropage_placement_{s}_return_a\n    stx zeropage_placement_{s}_return_x\n    lda zeropage_placement_{s}_port\n    sta $01\n    lda zeropage_placement_{s}_status\n    pha\n    lda zeropage_placement_{s}_return_a\n    ldx zeropage_placement_{s}_return_x\n    plp\n    rts\n",
+                    .{ name, name, name, name, name, name, name },
+                );
+                try sections.emitEnd(w, .runtime, .code);
+            }
+        }
+    }
+
+    fn emitMemoryPlacementStartupRoutines(self: *Emitter) !void {
+        if (!self.hasStartupCopyPlacements()) return;
+        const w = &self.out.writer;
+        try sections.emitBegin(w, .runtime, .code, .static, .near);
+        try w.writeAll("zeropage_memory_init:\n");
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            if (placement.load == .startup_copy) try w.print("    jsr zeropage_placement_copy_{s}\n", .{placement.name});
+        }
+        try w.writeAll("    rts\n");
+        try sections.emitEnd(w, .runtime, .code);
+
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            if (placement.load != .startup_copy) continue;
+            const region = try self.memoryPlacementRegion(placement);
+            try sections.emitBegin(w, .runtime, .code, .static, .near);
+            try w.print(
+                "zeropage_placement_copy_{s}:\n    php\n    pla\n    sta zeropage_placement_{s}_copy_status\n    sei\n    lda $01\n    sta zeropage_placement_{s}_copy_port\n",
+                .{ placement.name, placement.name, placement.name },
+            );
+            switch (region.bank) {
+                .visible => {},
+                .ram_under_basic => try w.writeAll("    and #$fe\n    sta $01\n"),
+                .ram_under_kernal => try w.writeAll("    and #$fd\n    sta $01\n"),
+            }
+            try w.print(
+                "    lda #<zeropage_placement_{s}_load_start\n    sta zeropage_ptr_tmp\n    lda #>zeropage_placement_{s}_load_start\n    sta zeropage_ptr_tmp+1\n    lda #<zeropage_placement_{s}_run_start\n    sta zeropage_string_ptr\n    lda #>zeropage_placement_{s}_run_start\n    sta zeropage_string_ptr+1\n    lda #<(zeropage_placement_{s}_run_end-zeropage_placement_{s}_run_start)\n    sta zeropage_placement_{s}_copy_len\n    lda #>(zeropage_placement_{s}_run_end-zeropage_placement_{s}_run_start)\n    sta zeropage_placement_{s}_copy_len+1\n    ldy #0\nzeropage_placement_{s}_copy_loop:\n    lda (zeropage_ptr_tmp),y\n    sta (zeropage_string_ptr),y\n    lda zeropage_placement_{s}_copy_len\n    bne zeropage_placement_{s}_copy_dec_low\n    dec zeropage_placement_{s}_copy_len+1\nzeropage_placement_{s}_copy_dec_low:\n    dec zeropage_placement_{s}_copy_len\n    lda zeropage_placement_{s}_copy_len\n    ora zeropage_placement_{s}_copy_len+1\n    beq zeropage_placement_{s}_copy_done\n    inc zeropage_ptr_tmp\n    bne zeropage_placement_{s}_copy_src_ok\n    inc zeropage_ptr_tmp+1\nzeropage_placement_{s}_copy_src_ok:\n    inc zeropage_string_ptr\n    bne zeropage_placement_{s}_copy_loop\n    inc zeropage_string_ptr+1\n    jmp zeropage_placement_{s}_copy_loop\nzeropage_placement_{s}_copy_done:\n    lda zeropage_placement_{s}_copy_port\n    sta $01\n    lda zeropage_placement_{s}_copy_status\n    pha\n    plp\n    rts\n",
+                .{ placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name, placement.name },
+            );
+            try sections.emitEnd(w, .runtime, .code);
+        }
+    }
+
+    fn emitMemoryPlacementRuntimeData(self: *Emitter) !void {
+        const w = &self.out.writer;
+        var emitted = false;
+        for (self.program.zeropage_options.memory.placements) |placement| {
+            const region = try self.memoryPlacementRegion(placement);
+            if (placement.load == .startup_copy) {
+                if (!emitted) try sections.emitBegin(w, .runtime, .data, .static, .near);
+                emitted = true;
+                try w.print("zeropage_placement_{s}_copy_status:\n    .byte 0\nzeropage_placement_{s}_copy_port:\n    .byte 0\nzeropage_placement_{s}_copy_len:\n    .word 0\n", .{ placement.name, placement.name, placement.name });
+            }
+            if (region.bank != .visible) {
+                if (!emitted) try sections.emitBegin(w, .runtime, .data, .static, .near);
+                emitted = true;
+                for (placement.functions) |name| {
+                    try w.print("zeropage_placement_{s}_status:\n    .byte 0\nzeropage_placement_{s}_port:\n    .byte 0\nzeropage_placement_{s}_return_a:\n    .byte 0\nzeropage_placement_{s}_return_x:\n    .byte 0\n", .{ name, name, name, name });
+                }
+            }
+        }
+        if (emitted) try sections.emitEnd(w, .runtime, .data);
+    }
+
+    fn emitPreparedMemoryPlacements(self: *Emitter, prepared: []const PreparedMemoryPlacement) !void {
+        for (prepared) |item| {
+            if (item.placement.load != .startup_copy) continue;
+            try self.emitPreparedMemoryPlacement(item);
+        }
+        for (prepared) |item| {
+            if (item.placement.load != .direct) continue;
+            try self.emitPreparedMemoryPlacement(item);
+        }
+    }
+
+    fn validateBankedMemoryPlacementReferences(self: *Emitter, prepared: []const PreparedMemoryPlacement) !void {
+        const resident_assembly = self.out.written();
+        for (prepared) |item| {
+            const region = try self.memoryPlacementRegion(item.placement);
+            if (region.bank == .visible) continue;
+            for (item.placement.constants) |name| {
+                const label = if (self.program.findString(name) != null)
+                    try std.fmt.allocPrint(self.allocator, "zeropage_str_{s}", .{name})
+                else
+                    try std.fmt.allocPrint(self.allocator, "zeropage_arr_{s}", .{name});
+                defer self.allocator.free(label);
+                if (std.mem.indexOf(u8, resident_assembly, label) != null) return error.UnsafeBankedMemoryPlacementReference;
+            }
+            if (region.bank == .ram_under_kernal) {
+                if (std.mem.indexOf(u8, item.assembly, "$ffd2") != null or
+                    std.mem.indexOf(u8, item.assembly, "$ffe4") != null or
+                    std.mem.indexOf(u8, item.assembly, "kernal") != null or
+                    std.mem.indexOf(u8, item.assembly, "keyboard") != null or
+                    std.mem.indexOf(u8, item.assembly, "module_load_from_disk") != null)
+                {
+                    return error.UnsafeKernalBankMemoryPlacement;
+                }
+            }
+        }
+    }
+
+    fn emitPreparedMemoryPlacement(self: *Emitter, item: PreparedMemoryPlacement) !void {
+        const w = &self.out.writer;
+        const region = try self.memoryPlacementRegion(item.placement);
+        try w.print("\n; memory placement {s} in region {s}\n", .{ item.placement.name, item.placement.region_name });
+        switch (item.placement.load) {
+            .startup_copy => try w.print("zeropage_placement_{s}_load_start:\n    .logical ${x:0>4}\nzeropage_placement_{s}_run_start:\n", .{ item.placement.name, region.addr, item.placement.name }),
+            .direct => try w.print("* = ${x:0>4}\nzeropage_placement_{s}_load_start:\nzeropage_placement_{s}_run_start:\n", .{ region.addr, item.placement.name, item.placement.name }),
+        }
+        try w.writeAll(item.assembly);
+        try w.print("zeropage_placement_{s}_run_end:\n", .{item.placement.name});
+        if (item.placement.load == .startup_copy) try w.writeAll("    .here\n");
+        try w.print("zeropage_placement_{s}_load_end:\n    .cerror (zeropage_placement_{s}_run_end-zeropage_placement_{s}_run_start) > ${x:0>4}, \"ZeroPage memory placement exceeds region\"\n", .{ item.placement.name, item.placement.name, item.placement.name, region.size });
     }
 
     fn programUsesModuleLoader(self: *Emitter) bool {
@@ -352,13 +707,13 @@ const Emitter = struct {
     }
 
     fn programUsesModuleDiskPreload(self: *Emitter) bool {
-        const modules = self.program.zag64_options.modules orelse return false;
+        const modules = self.program.zeropage_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         return policy.current.mode == .preload;
     }
 
     fn programUsesDependencyModulePreload(self: *Emitter) bool {
-        const modules = self.program.zag64_options.modules orelse return false;
+        const modules = self.program.zeropage_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         for (policy.deps) |dep_policy| {
             if (dep_policy.policy.mode == .preload) return true;
@@ -368,7 +723,7 @@ const Emitter = struct {
 
     fn prepareModuleDependencyPreloadRuntime(self: *Emitter) !void {
         if (!self.programUsesDependencyModulePreload()) return;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         for (module.deps, 0..) |dep, index| {
             if (self.dependencyModulePolicy(dep)) |policy| {
                 if (policy.mode == .preload) {
@@ -383,7 +738,7 @@ const Emitter = struct {
     }
 
     fn dependencyModulePolicy(self: *Emitter, id: []const u8) ?ast.CurrentModulePolicy {
-        const modules = self.program.zag64_options.modules orelse return null;
+        const modules = self.program.zeropage_options.modules orelse return null;
         const policy = modules.policy orelse return null;
         for (policy.deps) |dep_policy| {
             if (std.mem.eql(u8, dep_policy.id, id)) return dep_policy.policy;
@@ -392,7 +747,7 @@ const Emitter = struct {
     }
 
     fn programUsesModuleOnDemandCalls(self: *Emitter) bool {
-        const modules = self.program.zag64_options.modules orelse return false;
+        const modules = self.program.zeropage_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         if (policy.current.mode != .on_demand) return false;
         for (self.program.functions) |function| {
@@ -402,7 +757,7 @@ const Emitter = struct {
     }
 
     fn programUsesModuleOnDemandPolicy(self: *Emitter) bool {
-        const modules = self.program.zag64_options.modules orelse return false;
+        const modules = self.program.zeropage_options.modules orelse return false;
         const policy = modules.policy orelse return false;
         return policy.current.mode == .on_demand;
     }
@@ -412,7 +767,7 @@ const Emitter = struct {
     }
 
     fn programUsesModuleStateRuntime(self: *Emitter) bool {
-        const modules = self.program.zag64_options.modules orelse return false;
+        const modules = self.program.zeropage_options.modules orelse return false;
         const state = modules.state orelse return false;
         const uses_lifecycle = self.programUsesModuleLoader() or
             self.programUsesModuleDiskLoader() or
@@ -460,97 +815,146 @@ const Emitter = struct {
     }
 
     fn collectReachableModuleFunctions(self: *Emitter) !std.StringHashMap(void) {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        var reachable = std.StringHashMap(void).init(self.allocator);
-        errdefer reachable.deinit();
-        var queue: std.ArrayList([]const u8) = .empty;
-        defer queue.deinit(self.allocator);
-
-        for (module.exports) |export_decl| {
-            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-            if (!reachable.contains(function.name)) {
-                try reachable.put(function.name, {});
-                try queue.append(self.allocator, function.name);
-            }
-        }
-
-        var index: usize = 0;
-        while (index < queue.items.len) : (index += 1) {
-            const function = self.program.findFunction(queue.items[index]) orelse continue;
-            try self.collectReachableCallsFromStmts(function.body, &reachable, &queue);
-        }
-        return reachable;
+        return reachability.collectModule(self.allocator, self.program, self.program.zeropage_module orelse return error.UnknownZeroPageModule);
     }
 
-    fn collectReachableCallsFromStmts(self: *Emitter, statements: []const ast.Stmt, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) anyerror!void {
-        for (statements) |stmt| switch (stmt) {
-            .var_decl => |decl| try self.collectReachableCallsFromExpr(decl.init, reachable, queue),
-            .assign => |assign| try self.collectReachableCallsFromExpr(assign.value, reachable, queue),
-            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try self.collectReachableCallsFromExpr(assign.value, reachable, queue),
-            .if_stmt => |if_stmt| {
-                try self.collectReachableCallsFromExpr(if_stmt.condition, reachable, queue);
-                try self.collectReachableCallsFromStmts(if_stmt.then_body, reachable, queue);
-                try self.collectReachableCallsFromStmts(if_stmt.else_body, reachable, queue);
+    fn functionKernalExportPolicy(self: *Emitter, function: ast.Function, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        if (visited.contains(function.name)) return .none;
+        try visited.put(function.name, {});
+        return try self.stmtsKernalExportPolicy(function.body, visited);
+    }
+
+    fn stmtsKernalExportPolicy(self: *Emitter, statements: []const ast.Stmt, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        var policy: KernalExportPolicy = .none;
+        for (statements) |stmt| {
+            policy = policy.combine(try self.stmtKernalExportPolicy(stmt, visited));
+            if (policy == .unsupported) return policy;
+        }
+        return policy;
+    }
+
+    fn stmtKernalExportPolicy(self: *Emitter, stmt: ast.Stmt, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        return switch (stmt) {
+            .builtin => |builtin| try self.builtinKernalExportPolicy(builtin, visited),
+            .var_decl => |decl| try self.exprKernalExportPolicy(decl.init, visited),
+            .assign => |assign| try self.exprKernalExportPolicy(assign.value, visited),
+            inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try self.exprKernalExportPolicy(assign.value, visited),
+            .deref_assign => |assign| (try self.exprKernalExportPolicy(assign.target, visited)).combine(try self.exprKernalExportPolicy(assign.value, visited)),
+            .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| (try self.exprKernalExportPolicy(assign.index, visited)).combine(try self.exprKernalExportPolicy(assign.value, visited)),
+            .array_field_assign => |assign| (try self.exprKernalExportPolicy(assign.index, visited)).combine(try self.exprKernalExportPolicy(assign.value, visited)),
+            .if_stmt => |if_stmt| (try self.exprKernalExportPolicy(if_stmt.condition, visited)).combine(try self.stmtsKernalExportPolicy(if_stmt.then_body, visited)).combine(try self.stmtsKernalExportPolicy(if_stmt.else_body, visited)),
+            .while_stmt => |while_stmt| (try self.exprKernalExportPolicy(while_stmt.condition, visited)).combine(try self.stmtsKernalExportPolicy(while_stmt.body, visited)),
+            .for_stmt => |for_stmt| try self.stmtsKernalExportPolicy(for_stmt.body, visited),
+            .switch_stmt => |switch_stmt| blk: {
+                var policy = try self.exprKernalExportPolicy(switch_stmt.operand, visited);
+                for (switch_stmt.prongs) |prong| {
+                    policy = policy.combine(try self.stmtsKernalExportPolicy(prong.body, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .while_stmt => |while_stmt| {
-                try self.collectReachableCallsFromExpr(while_stmt.condition, reachable, queue);
-                try self.collectReachableCallsFromStmts(while_stmt.body, reachable, queue);
+            .call => |call| try self.callKernalExportPolicy(call, visited),
+            .discard, .return_expr => |expr| try self.exprKernalExportPolicy(expr, visited),
+            .break_expr => |break_expr| try self.exprKernalExportPolicy(break_expr.value, visited),
+            .field_assign => |field| try self.exprKernalExportPolicy(field.value, visited),
+            .heap_free => |free| try self.exprKernalExportPolicy(free.ptr.*, visited),
+            .struct_var => |struct_var| blk: {
+                var policy: KernalExportPolicy = .none;
+                for (struct_var.fields) |field| {
+                    policy = policy.combine(try self.exprKernalExportPolicy(field.value, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .for_stmt => |for_stmt| try self.collectReachableCallsFromStmts(for_stmt.body, reachable, queue),
-            .switch_stmt => |switch_stmt| {
-                try self.collectReachableCallsFromExpr(switch_stmt.operand, reachable, queue);
-                for (switch_stmt.prongs) |prong| try self.collectReachableCallsFromStmts(prong.body, reachable, queue);
-            },
-            .call => |call| try self.collectReachableCall(call, reachable, queue),
-            .discard, .return_expr => |expr| try self.collectReachableCallsFromExpr(expr, reachable, queue),
-            .break_expr => |break_expr| try self.collectReachableCallsFromExpr(break_expr.value, reachable, queue),
-            .field_assign => |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
-            .builtin, .test6502, .reu, .heap_free, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .struct_var => {},
-            else => {},
+            .inline_asm => .unsupported,
+            .test6502, .reu, .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .break_stmt, .continue_stmt => .none,
         };
     }
 
-    fn collectReachableCallsFromExpr(self: *Emitter, expr: ast.Expr, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) anyerror!void {
-        switch (expr) {
-            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
-                try self.collectReachableCallsFromExpr(binary.lhs.*, reachable, queue);
-                try self.collectReachableCallsFromExpr(binary.rhs.*, reachable, queue);
+    fn exprKernalExportPolicy(self: *Emitter, expr: ast.Expr, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        return switch (expr) {
+            .c64_read_petscii, .c64_wait_petscii, .module_disk_load => .unsupported,
+            inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| (try self.exprKernalExportPolicy(binary.lhs.*, visited)).combine(try self.exprKernalExportPolicy(binary.rhs.*, visited)),
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.exprKernalExportPolicy(child.*, visited),
+            .as_cast => |cast| try self.exprKernalExportPolicy(cast.expr.*, visited),
+            .if_expr => |if_expr| (try self.exprKernalExportPolicy(if_expr.condition.*, visited)).combine(try self.exprKernalExportPolicy(if_expr.then_expr.*, visited)).combine(try self.exprKernalExportPolicy(if_expr.else_expr.*, visited)),
+            .switch_expr => |switch_expr| blk: {
+                var policy = try self.exprKernalExportPolicy(switch_expr.operand.*, visited);
+                for (switch_expr.prongs) |prong| {
+                    policy = policy.combine(try self.exprKernalExportPolicy(prong.value, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try self.collectReachableCallsFromExpr(child.*, reachable, queue),
-            .as_cast => |cast| try self.collectReachableCallsFromExpr(cast.expr.*, reachable, queue),
-            .if_expr => |if_expr| {
-                try self.collectReachableCallsFromExpr(if_expr.condition.*, reachable, queue);
-                try self.collectReachableCallsFromExpr(if_expr.then_expr.*, reachable, queue);
-                try self.collectReachableCallsFromExpr(if_expr.else_expr.*, reachable, queue);
+            .block_expr => |block_expr| try self.stmtsKernalExportPolicy(block_expr.body, visited),
+            .call => |call| try self.callKernalExportPolicy(call, visited),
+            .array_literal => |literal| blk: {
+                var policy: KernalExportPolicy = .none;
+                for (literal.values) |value| {
+                    policy = policy.combine(try self.exprKernalExportPolicy(value, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .switch_expr => |switch_expr| {
-                try self.collectReachableCallsFromExpr(switch_expr.operand.*, reachable, queue);
-                for (switch_expr.prongs) |prong| try self.collectReachableCallsFromExpr(prong.value, reachable, queue);
+            .struct_literal => |literal| blk: {
+                var policy: KernalExportPolicy = .none;
+                for (literal.fields) |field| {
+                    policy = policy.combine(try self.exprKernalExportPolicy(field.value, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .block_expr => |block_expr| try self.collectReachableCallsFromStmts(block_expr.body, reachable, queue),
-            .call => |call| try self.collectReachableCall(call, reachable, queue),
-            .array_literal => |literal| for (literal.values) |value| try self.collectReachableCallsFromExpr(value, reachable, queue),
-            .struct_literal => |literal| for (literal.fields) |field| try self.collectReachableCallsFromExpr(field.value, reachable, queue),
-            .array_index => |index| try self.collectReachableCallsFromExpr(index.index.*, reachable, queue),
-            .array_field_index => |index| try self.collectReachableCallsFromExpr(index.index.*, reachable, queue),
-            .reu_compare => |transfer| {
-                try self.collectReachableCallsFromExpr(transfer.c64_addr.*, reachable, queue);
-                try self.collectReachableCallsFromExpr(transfer.len.*, reachable, queue);
+            .array_index => |index| try self.exprKernalExportPolicy(index.index.*, visited),
+            .array_field_index => |index| try self.exprKernalExportPolicy(index.index.*, visited),
+            .reu_compare => |transfer| (try self.exprKernalExportPolicy(transfer.c64_addr.*, visited)).combine(try self.exprKernalExportPolicy(transfer.len.*, visited)),
+            .reu_heap_alloc => |alloc| try self.exprKernalExportPolicy(alloc.len.*, visited),
+            .reu_view => |view| try self.exprKernalExportPolicy(view.far.*, visited),
+            .far_view_materialize_range => |range| try self.exprKernalExportPolicy(range.start.*, visited),
+            .module_call => |call| blk: {
+                var policy: KernalExportPolicy = .none;
+                for (call.args) |arg| {
+                    policy = policy.combine(try self.exprKernalExportPolicy(arg, visited));
+                    if (policy == .unsupported) break;
+                }
+                break :blk policy;
             },
-            .reu_heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
-            .reu_view => |view| try self.collectReachableCallsFromExpr(view.far.*, reachable, queue),
-            .far_view_materialize_range => |range| try self.collectReachableCallsFromExpr(range.start.*, reachable, queue),
-            .module_call => |call| for (call.args) |arg| try self.collectReachableCallsFromExpr(arg, reachable, queue),
-            .heap_alloc => |alloc| try self.collectReachableCallsFromExpr(alloc.len.*, reachable, queue),
-            else => {},
-        }
+            .heap_alloc => |alloc| try self.exprKernalExportPolicy(alloc.len.*, visited),
+            else => .none,
+        };
     }
 
-    fn collectReachableCall(self: *Emitter, call: ast.CallExpr, reachable: *std.StringHashMap(void), queue: *std.ArrayList([]const u8)) !void {
-        const target = self.functionForCall(call) catch return;
-        if (reachable.contains(target.name)) return;
-        try reachable.put(target.name, {});
-        try queue.append(self.allocator, target.name);
+    fn callKernalExportPolicy(self: *Emitter, call: ast.CallExpr, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        var policy: KernalExportPolicy = .none;
+        const target = self.functionForCall(call) catch null;
+        if (target) |function| {
+            policy = policy.combine(try self.functionKernalExportPolicy(function, visited));
+            if (policy == .unsupported) return policy;
+        }
+        for (call.args) |arg| {
+            policy = policy.combine(try self.exprKernalExportPolicy(arg, visited));
+            if (policy == .unsupported) return policy;
+        }
+        return policy;
+    }
+
+    fn builtinKernalExportPolicy(self: *Emitter, builtin: ast.BuiltinCall, visited: *std.StringHashMap(void)) anyerror!KernalExportPolicy {
+        return switch (builtin) {
+            .console_clear => .trampoline_safe,
+            .console_print => |print| blk: {
+                var policy: KernalExportPolicy = .trampoline_safe;
+                for (print.args) |arg| switch (arg) {
+                    .string => {},
+                    .value => |expr| {
+                        policy = policy.combine(try self.exprKernalExportPolicy(expr, visited));
+                        if (policy == .unsupported) break :blk policy;
+                    },
+                };
+                break :blk policy;
+            },
+            .console_puts => .trampoline_safe,
+            .kernal_puts, .kernal_set_name => .unsupported,
+            .screen_clear, .puts_at, .put_at, .hex_at, .hex16_at, .string_append, .string_clear, .sleep_ticks, .sleep_frames => .none,
+        };
     }
 
     fn stmtsContainModuleLoad(statements: []const ast.Stmt) bool {
@@ -927,7 +1331,7 @@ const Emitter = struct {
     }
 
     fn currentModuleState(self: *Emitter) ?ast.CurrentModuleState {
-        const modules = self.program.zag64_options.modules orelse return null;
+        const modules = self.program.zeropage_options.modules orelse return null;
         const state = modules.state orelse return null;
         if (state.current.mode != .persist_in_reu) return null;
         return state.current;
@@ -935,9 +1339,9 @@ const Emitter = struct {
 
     fn dependencyModuleState(self: *Emitter, row: usize) ?ast.CurrentModuleState {
         if (row == 0) return null;
-        const module = self.program.zag64_module orelse return null;
+        const module = self.program.zeropage_module orelse return null;
         if (row > module.deps.len) return null;
-        const modules = self.program.zag64_options.modules orelse return null;
+        const modules = self.program.zeropage_options.modules orelse return null;
         const state = modules.state orelse return null;
         const dep_id = module.deps[row - 1];
         for (state.deps) |dep_state| {
@@ -950,7 +1354,7 @@ const Emitter = struct {
     }
 
     fn hasPersistentDependencyModuleState(self: *Emitter) bool {
-        const module = self.program.zag64_module orelse return false;
+        const module = self.program.zeropage_module orelse return false;
         for (1..module.deps.len + 1) |row| {
             if (self.dependencyModuleState(row) != null) return true;
         }
@@ -958,20 +1362,20 @@ const Emitter = struct {
     }
 
     fn moduleStateRegistryRows(self: *Emitter) u32 {
-        const modules = self.program.zag64_options.modules.?;
-        return if (modules.registry != null and modules.disk_manifest != null and self.program.zag64_module != null)
+        const modules = self.program.zeropage_options.modules.?;
+        return if (modules.registry != null and modules.disk_manifest != null and self.program.zeropage_module != null)
             modules.registry.?.capacity
         else
             1;
     }
 
     fn moduleStateSnapshotReuAddr(self: *Emitter) u32 {
-        const modules = self.program.zag64_options.modules.?;
+        const modules = self.program.zeropage_options.modules.?;
         return modules.reu_cache.addr + self.moduleStateRegistryRows() * @as(u32, modules.load_window.size);
     }
 
     fn moduleDependencyStateSnapshotReuAddr(self: *Emitter, row: usize) u32 {
-        const modules = self.program.zag64_options.modules.?;
+        const modules = self.program.zeropage_options.modules.?;
         const dep_index: u32 = @intCast(row - 1);
         return modules.reu_cache.addr +
             (self.moduleStateRegistryRows() + 1 + dep_index) * @as(u32, modules.load_window.size);
@@ -1041,7 +1445,7 @@ const Emitter = struct {
             try self.emitSoftwareStackInit();
         }
         try self.emitStmtList(function.name, function.body);
-        if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zag64_test_exit:\n");
+        if (std.mem.eql(u8, function.name, "main")) try w.writeAll("zeropage_test_exit:\n");
         try w.writeAll("    rts\n\n");
         try sections.emitEnd(w, .{ .function = function.name }, .code);
     }
@@ -1054,11 +1458,25 @@ const Emitter = struct {
         const w = &self.out.writer;
         try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
         try w.print("{s}:\n", .{function.name});
-        try self.emitSoftwareStackInit();
-        try self.emitSoftwareStackPrologue(layout);
+        const stack = self.program.zeropage_options.stack.?;
+        if (layout.byte_size <= stack.size and try self.canRewritePrivateStackBridge()) {
+            // Preserve the old prologue's guard ID for subsequent nested calls.
+            if (layout.byte_size != 0 or layout.had_reservation) _ = self.nextStackGuardLabel();
+            const top = stack.base + layout.byte_size;
+            for ([_][]const u8{ "", "+1" }, [_]u4{ 0, 8 }) |suffix, shift| {
+                const sp_byte: u8 = @truncate(top >> shift);
+                const fp_byte: u8 = @truncate(stack.base >> shift);
+                try w.print("    lda #${x:0>2}\n    sta zeropage_stack_sp{s}\n", .{ sp_byte, suffix });
+                if (fp_byte != sp_byte) try w.print("    lda #${x:0>2}\n", .{fp_byte});
+                try w.print("    sta zeropage_stack_fp{s}\n", .{suffix});
+            }
+        } else {
+            try self.emitSoftwareStackInit();
+            try self.emitSoftwareStackPrologue(layout);
+        }
         try self.emitSoftwareStackStmtList(function.name, layout, function.body, true);
         try self.emitSoftwareStackEpilogue();
-        try w.writeAll("zag64_test_exit:\n    rts\n\n");
+        try w.writeAll("zeropage_test_exit:\n    rts\n\n");
         try sections.emitEnd(w, .{ .function = function.name }, .code);
     }
 
@@ -1077,14 +1495,14 @@ const Emitter = struct {
 
     fn emitSoftwareStackInit(self: *Emitter) !void {
         const w = &self.out.writer;
-        const stack = self.program.zag64_options.stack.?;
+        const stack = self.program.zeropage_options.stack.?;
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_stack_sp
-            \\    sta zag64_stack_fp
+            \\    sta zeropage_stack_sp
+            \\    sta zeropage_stack_fp
             \\    lda #${x:0>2}
-            \\    sta zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
+            \\    sta zeropage_stack_sp+1
+            \\    sta zeropage_stack_fp+1
             \\
         , .{ @as(u8, @truncate(stack.base)), @as(u8, @truncate(stack.base >> 8)) });
     }
@@ -1092,10 +1510,10 @@ const Emitter = struct {
     fn emitSoftwareStackPrologue(self: *Emitter, layout: frame_layout.FrameLayout) !void {
         const w = &self.out.writer;
         try w.writeAll(
-            \\    lda zag64_stack_sp
-            \\    sta zag64_stack_fp
-            \\    lda zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
+            \\    lda zeropage_stack_sp
+            \\    sta zeropage_stack_fp
+            \\    lda zeropage_stack_sp+1
+            \\    sta zeropage_stack_fp+1
             \\
         );
         try self.emitSoftwareStackAdvanceStackPointer(layout.byte_size);
@@ -1103,16 +1521,82 @@ const Emitter = struct {
 
     fn emitSoftwareStackEpilogue(self: *Emitter) !void {
         try self.out.writer.writeAll(
-            \\    lda zag64_stack_fp
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_fp+1
-            \\    sta zag64_stack_sp+1
+            \\    lda zeropage_stack_fp
+            \\    sta zeropage_stack_sp
+            \\    lda zeropage_stack_fp+1
+            \\    sta zeropage_stack_sp+1
             \\
         );
     }
 
     fn emitSoftwareStackStmtList(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, statements: []const ast.Stmt, release_stack_on_return: bool) anyerror!void {
-        for (statements) |stmt| try self.emitSoftwareStackStmt(function_name, layout, stmt, release_stack_on_return);
+        var index: usize = 0;
+        while (index < statements.len) {
+            if (index + 1 < statements.len and
+                try self.tryEmitSoftwareStackForwardedReturn(function_name, layout, statements[index], statements[index + 1], release_stack_on_return))
+            {
+                index += 2;
+                continue;
+            }
+            try self.emitSoftwareStackStmt(function_name, layout, statements[index], release_stack_on_return);
+            index += 1;
+        }
+    }
+
+    fn stackResultNeedsNZ(self: *Emitter, expr: ast.Expr, expected_ty: ast.Type) bool {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int, .ident => false,
+                // These word values zero-extend with a final LDX #0.
+                .bool, .char, .enum_literal => self.stackTyIsWide(expected_ty),
+                else => true,
+            },
+            .add, .sub, .size_of, .align_of, .offset_of => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => self.stackTyIsWide(expected_ty),
+            .as_cast => |cast| self.stackResultNeedsNZ(cast.expr.*, cast.ty),
+            // Calls and other producers promise a value, not N/Z derived
+            // from A. The omitted reload established those flags for return.
+            else => true,
+        };
+    }
+
+    fn tryEmitSoftwareStackForwardedReturn(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, producer: ast.Stmt, next: ast.Stmt, release_stack_on_return: bool) !bool {
+        if (next != .return_expr or next.return_expr != .value or next.return_expr.value != .ident) return false;
+        const name = next.return_expr.value.ident;
+        const slot = layout.findSlot(name) orelse return false;
+        if (slot.kind != .param and slot.kind != .local) return false;
+        switch (slot.ty) {
+            .bool, .u8, .i8, .u16, .i16, .usize => {},
+            else => return false,
+        }
+        const function = self.program.findFunction(function_name) orelse return false;
+        if (!typesEqual(function.return_type, slot.ty) or
+            !typesEqual(try self.exprType(function_name, next.return_expr), slot.ty)) return false;
+        const value: ast.Expr = switch (producer) {
+            .var_decl => |decl| blk: {
+                if (!std.mem.eql(u8, decl.name, name) or
+                    !typesEqual(decl.ty orelse try self.exprType(function_name, decl.init), slot.ty)) return false;
+                break :blk decl.init;
+            },
+            inline .assign, .add_assign, .sub_assign => |assign| blk: {
+                if (!std.mem.eql(u8, assign.name, name)) return false;
+                break :blk assign.value;
+            },
+            else => return false,
+        };
+        if (!try self.canRewritePrivateStackBridge()) return false;
+
+        switch (producer) {
+            .add_assign => |assign| try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, .add),
+            .sub_assign => |assign| try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, .sub),
+            else => try self.emitSoftwareStackExprExpected(function_name, layout, value, slot.ty),
+        }
+        // Compound arithmetic already establishes flags from its low result.
+        if ((producer == .var_decl or producer == .assign) and self.stackResultNeedsNZ(value, slot.ty))
+            try self.out.writer.writeAll("    ora #0\n");
+        if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
+        try self.out.writer.writeAll("    rts\n");
+        return true;
     }
 
     fn emitSoftwareStackStmt(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, stmt: ast.Stmt, release_stack_on_return: bool) anyerror!void {
@@ -1135,8 +1619,8 @@ const Emitter = struct {
             .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt, release_stack_on_return),
             .discard => |expr| try self.emitSoftwareStackExpr(function_name, layout, expr),
             .return_expr => |expr| {
-                const return_ty = try self.exprType(function_name, expr);
-                try self.emitSoftwareStackExprExpected(function_name, layout, expr, return_ty);
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                try self.emitSoftwareStackExprExpected(function_name, layout, expr, function.return_type);
                 if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
                 try self.out.writer.writeAll("    rts\n");
             },
@@ -1164,42 +1648,72 @@ const Emitter = struct {
             .string_var, .string_assign => return error.UnsupportedStackFrameString,
             .struct_var, .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => return error.UnsupportedStackFrameAggregate,
             .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
-            .deref_assign, .builtin => return error.UnsupportedStackFrameCall,
+            .builtin => |builtin| try self.emitSoftwareStackBuiltin(function_name, builtin),
+            .deref_assign => return error.UnsupportedStackFrameCall,
             .break_expr, .inline_asm => return error.UnsupportedStackFrameType,
         }
     }
 
-    const StackMathOp = enum { add, sub };
+    fn emitSoftwareStackBuiltin(self: *Emitter, function_name: []const u8, builtin: ast.BuiltinCall) !void {
+        switch (builtin) {
+            .console_clear => try self.emitBuiltin(function_name, builtin),
+            .console_print => |print| {
+                for (print.args) |arg| switch (arg) {
+                    .string => {},
+                    .value => return error.UnsupportedStackFrameCall,
+                };
+                try self.emitBuiltin(function_name, builtin);
+            },
+            .console_puts => try self.emitBuiltin(function_name, builtin),
+            else => return error.UnsupportedStackFrameCall,
+        }
+    }
+
+    const StackMathOp = frame_layout.MathOp;
 
     fn emitSoftwareStackAddSubAssign(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, assign: ast.AddAssign, op: StackMathOp) !void {
         const slot = layout.findSlot(assign.name) orelse return error.UnknownVariable;
+        try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, op);
+        try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
+    }
+
+    fn emitSoftwareStackAddSubResult(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, assign: ast.AddAssign, op: StackMathOp) !void {
+        if (try self.tryEmitSoftwareStackDirectWord(layout, assign.name, assign.value, op) or
+            try self.tryEmitSoftwareStackDirectByte(layout, assign.name, assign.value, op))
+            return;
         try self.emitSoftwareStackExprExpected(function_name, layout, assign.value, slot.ty);
         if (self.stackTyIsWide(slot.ty)) {
-            try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
+            if (op == .add) if (frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, .{ .value = .{ .ident = assign.name } }, true)) |operand| {
+                if (try self.canSpillNestedStackReturn()) {
+                    // The original compound path evaluates RHS first, then
+                    // reads the destination. Keep that order and use the same
+                    // commutative low/high ADCs with the computed RHS in A/X.
+                    try self.out.writer.print("; zeropage_stack_word_accumulate owner={s} lhs={s} mode={s}\n", .{ function_name, assign.name, if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
+                    try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+                    return;
+                }
+            };
+            try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp");
             try self.loadSoftwareStackSlotAX(layout, assign.name);
-            switch (op) {
-                .add => try self.emitSoftwareStackAddScratchWord(layout),
-                .sub => try self.emitSoftwareStackSubScratchWord(layout),
-            }
+            try self.emitSoftwareStackMathScratchWord(layout, op, false);
         } else {
-            try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
+            try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
             try self.loadSoftwareStackSlotA(layout, assign.name);
-            const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+            const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
             try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
             switch (op) {
-                .add => try self.out.writer.writeAll("    clc\n    adc (zag64_stack_fp),y\n"),
-                .sub => try self.out.writer.writeAll("    sec\n    sbc (zag64_stack_fp),y\n"),
+                .add => try self.out.writer.writeAll("    clc\n    adc (zeropage_stack_fp),y\n"),
+                .sub => try self.out.writer.writeAll("    sec\n    sbc (zeropage_stack_fp),y\n"),
             }
         }
-        try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
     }
 
     fn emitSoftwareStackWhile(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, while_stmt: ast.WhileStmt, release_stack_on_return: bool) !void {
         const id = self.nextLabel();
         try self.out.writer.print("while_{d}_start:\n", .{id});
-        try self.emitSoftwareStackExpr(function_name, layout, while_stmt.condition);
-        try self.out.writer.print("    cmp #0\n    beq while_{d}_end\n", .{id});
-        try self.loop_stack.append(self.allocator, .{ .kind = .while_loop, .id = id });
+        var target: [64]u8 = undefined;
+        try self.emitSoftwareStackCondition(function_name, layout, while_stmt.condition, try std.fmt.bufPrint(&target, "while_{d}_end", .{id}));
+        try self.loop_stack.append(self.allocator, .{ .kind = .stack_while, .id = id });
         defer _ = self.loop_stack.pop();
         try self.emitSoftwareStackStmtList(function_name, layout, while_stmt.body, release_stack_on_return);
         try self.out.writer.print("    jmp while_{d}_start\nwhile_{d}_end:\n", .{ id, id });
@@ -1208,12 +1722,63 @@ const Emitter = struct {
     fn emitSoftwareStackIf(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, if_stmt: ast.IfStmt, release_stack_on_return: bool) !void {
         if (if_stmt.payload_name != null) return error.UnsupportedStackFrameOptional;
         const id = self.nextLabel();
-        try self.emitSoftwareStackExpr(function_name, layout, if_stmt.condition);
-        try self.out.writer.print("    cmp #0\n    beq if_{d}_else\n", .{id});
+        var target: [64]u8 = undefined;
+        try self.emitSoftwareStackCondition(function_name, layout, if_stmt.condition, try std.fmt.bufPrint(&target, "if_{d}_else", .{id}));
         try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.then_body, release_stack_on_return);
         try self.out.writer.print("    jmp if_{d}_end\nif_{d}_else:\n", .{ id, id });
         try self.emitSoftwareStackStmtList(function_name, layout, if_stmt.else_body, release_stack_on_return);
         try self.out.writer.print("if_{d}_end:\n", .{id});
+    }
+
+    fn emitSoftwareStackCondition(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !void {
+        if (try self.tryEmitSoftwareStackCompareBranch(function_name, layout, expr, no)) return;
+        try self.emitSoftwareStackExpr(function_name, layout, expr);
+        try self.out.writer.writeAll("    cmp #0\n");
+        try self.emitSoftwareStackConditionFlags(.ne, no);
+    }
+
+    // Source bodies may exceed the signed branch range. Keep the predicate
+    // adjacent and let the existing range-proved late pass shorten safe cases.
+    // This counter is independent of source while/if/for label numbering.
+    fn emitSoftwareStackConditionFlags(self: *Emitter, op: CompareOp, no: []const u8) !void {
+        const id = self.condition_label_id;
+        self.condition_label_id += 1;
+        var label: [64]u8 = undefined;
+        const yes = try std.fmt.bufPrint(&label, "zeropage_stack_cond_{d}_body", .{id});
+        try self.emitConditionFlags(op, yes, no, true);
+        try self.out.writer.print("{s}:\n", .{yes});
+    }
+
+    fn tryEmitSoftwareStackCompareBranch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
+        const selected = frame_layout.selectDirectCondition(layout.slots, layout.byte_size, expr) orelse return false;
+        const op: CompareOp = switch (expr) {
+            inline .eq, .ne, .lt, .lte, .gt, .gte => |_, tag| @field(CompareOp, @tagName(tag)),
+            else => unreachable,
+        };
+        const binary = switch (expr) {
+            .eq, .ne, .lt, .lte, .gt, .gte => |binary| binary,
+            else => unreachable,
+        };
+        try self.validateComparison(function_name, binary, op);
+        if (!try self.hasPrivateStackLayout()) return false;
+
+        // Preserve the expression label sequence used by the fallback.
+        _ = self.nextLabel();
+        const id = self.condition_label_id;
+        self.condition_label_id += 1;
+        var label: [64]u8 = undefined;
+        const yes = try std.fmt.bufPrint(&label, "zeropage_stack_cond_{d}_body", .{id});
+        const w = &self.out.writer;
+        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{selected.lhs});
+        if (selected.rhs == .slot) {
+            const offset = selected.rhs.slot;
+            try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{offset});
+        } else {
+            try w.print("    cmp #${x:0>2}\n", .{@as(u8, @intCast(selected.rhs.literal))});
+        }
+        try self.emitConditionFlags(op, yes, no, true);
+        try w.print("{s}:\n", .{yes});
+        return true;
     }
 
     fn emitSoftwareStackFor(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, for_stmt: ast.ForStmt, release_stack_on_return: bool) !void {
@@ -1231,7 +1796,9 @@ const Emitter = struct {
         try self.storeSoftwareStackSlot(layout, index_name, .usize);
         try self.out.writer.print("for_{d}_start:\n", .{for_stmt.id});
         try self.loadSoftwareStackSlotA(layout, index_name);
-        try self.out.writer.print("    cmp #${x:0>2}\n    bcs for_{d}_end\n", .{ @as(u8, @truncate(range_end)), for_stmt.id });
+        try self.out.writer.print("    cmp #${x:0>2}\n", .{@as(u8, @truncate(range_end))});
+        var target: [64]u8 = undefined;
+        try self.emitSoftwareStackConditionFlags(.lt, try std.fmt.bufPrint(&target, "for_{d}_end", .{for_stmt.id}));
         if (for_stmt.item_name) |name| {
             try self.loadSoftwareStackSlotAX(layout, index_name);
             try self.storeSoftwareStackSlot(layout, name, .usize);
@@ -1252,13 +1819,13 @@ const Emitter = struct {
     fn emitSoftwareStackSwitch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, switch_stmt: ast.SwitchStmt, release_stack_on_return: bool) !void {
         const id = self.nextLabel();
         try self.emitSoftwareStackExpr(function_name, layout, switch_stmt.operand);
-        try self.storeSoftwareStackScratchA(layout, "zag64_switch_value");
+        try self.storeSoftwareStackScratchA(layout, "zeropage_switch_value");
         var else_index: ?usize = null;
         for (switch_stmt.prongs, 0..) |prong, prong_index| {
             for (prong.selectors) |selector| switch (selector) {
                 .scalar => |value| {
                     if (prong.payload_name != null) return error.UnsupportedStackFrameType;
-                    try self.loadSoftwareStackScratchA(layout, "zag64_switch_value");
+                    try self.loadSoftwareStackScratchA(layout, "zeropage_switch_value");
                     try self.out.writer.print("    cmp #${x:0>2}\n    beq stack_switch_{d}_prong_{d}\n", .{ try self.stackSelectorByte(value), id, prong_index });
                 },
                 .else_prong => else_index = prong_index,
@@ -1298,7 +1865,11 @@ const Emitter = struct {
         switch (expr) {
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
-                return try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (!self.canUseTypedValueAs(as_cast.ty, expected_ty)) return error.UnsupportedCast;
+                try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (self.stackTyIsWide(expected_ty) and !self.stackTyIsWide(as_cast.ty))
+                    try self.emitSoftwareStackZeroExtendA();
+                return;
             },
             else => {},
         }
@@ -1360,17 +1931,19 @@ const Emitter = struct {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitSoftwareStackValueAX(layout, value),
-            .add => |binary| {
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*);
-                try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
-                try self.emitSoftwareStackAddScratchWord(layout);
-            },
-            .sub => |binary| {
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*);
-                try self.storeSoftwareStackScratchAX(layout, "zag64_math_tmp");
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
-                try self.emitSoftwareStackSubScratchWord(layout);
+            inline .add, .sub => |binary, tag| {
+                const op: StackMathOp = if (tag == .add) .add else .sub;
+                if (binary.lhs.* == .value and binary.lhs.value == .ident and
+                    try self.tryEmitSoftwareStackDirectWord(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
+                if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, true)) return;
+                if (try self.tryEmitSoftwareStackWordOperand(function_name, layout, binary, op)) return;
+                const zero_low = if (exprIntLiteral(binary.rhs.*)) |literal|
+                    @as(u8, @truncate(literal)) == 0 and try self.canRewritePrivateStackBridge()
+                else
+                    false;
+                if (zero_low) try w.print("; zeropage_word_low_zero scratch={s} op={s}\n", .{ layout.function_name, @tagName(op) });
+                try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, true);
+                try self.emitSoftwareStackMathScratchWord(layout, op, zero_low);
             },
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -1379,6 +1952,7 @@ const Emitter = struct {
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
                 try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (!self.stackTyIsWide(as_cast.ty)) try self.emitSoftwareStackZeroExtendA();
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => {
                 try self.emitSoftwareStackExpr(function_name, layout, expr);
@@ -1392,7 +1966,11 @@ const Emitter = struct {
                 if (child.* != .address_of or !self.addressOfTargetsModuleRoData(child.*.address_of)) return error.UnsupportedStackFrameType;
                 try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*));
             },
-            .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
+            .call => |call| {
+                try self.emitSoftwareStackCall(function_name, layout, call);
+                if (!self.stackTyIsWide(try self.exprType(function_name, expr)))
+                    try self.emitSoftwareStackZeroExtendA();
+            },
             else => return error.UnsupportedStackFrameType,
         }
     }
@@ -1425,25 +2003,118 @@ const Emitter = struct {
         }
     }
 
+    fn emitSoftwareStackZeroExtendA(self: *Emitter) !void {
+        // Byte-return calls need not preserve X. Keep N/Z derived from A for
+        // scalar return forwarding after establishing the high result byte.
+        try self.out.writer.writeAll("    ldx #0\n    ora #0\n");
+    }
+
+    fn stackOperandCanBeDelayed(expr: ast.Expr) bool {
+        return switch (expr) {
+            .value, .size_of, .align_of, .offset_of => true,
+            .as_cast => |cast| stackOperandCanBeDelayed(cast.expr.*),
+            else => false,
+        };
+    }
+
+    fn emitSoftwareStackBinaryOperands(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, wide: bool) anyerror!void {
+        const w = &self.out.writer;
+        if (stackOperandCanBeDelayed(binary.lhs.*) and !frame_layout.exprContainsCall(binary.rhs.*)) {
+            // Pure leaf loads neither consume scratch nor change while this
+            // call-free RHS runs. Keep the original short staging path.
+            if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+            if (wide) try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp") else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+            if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+            return;
+        }
+        // Recursive evaluation can reuse the frame's arithmetic scratch.
+        // Evaluate left first and keep it on the hardware stack until RHS
+        // evaluation has finished; only then publish the pending RHS.
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+        try w.writeAll("    pha\n");
+        if (wide) try w.writeAll("    txa\n    pha\n");
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+        if (wide) try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp") else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+        if (wide) try w.writeAll("    pla\n    tax\n");
+        try w.writeAll("    pla\n");
+    }
+
     fn emitSoftwareStackBinaryMathA(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !void {
-        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
-        try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
-        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
-        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
+        if (binary.lhs.* == .value and binary.lhs.value == .ident and
+            try self.tryEmitSoftwareStackDirectByte(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
+        if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, false)) return;
+        try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, false);
+        const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
         try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
         switch (op) {
-            .add => try self.out.writer.writeAll("    clc\n    adc (zag64_stack_fp),y\n"),
-            .sub => try self.out.writer.writeAll("    sec\n    sbc (zag64_stack_fp),y\n"),
+            .add => try self.out.writer.writeAll("    clc\n    adc (zeropage_stack_fp),y\n"),
+            .sub => try self.out.writer.writeAll("    sec\n    sbc (zeropage_stack_fp),y\n"),
         }
     }
 
     fn emitSoftwareStackCompare(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: CompareOp) !void {
+        try self.validateComparison(function_name, binary, op);
         const id = self.nextLabel();
-        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
-        try self.storeSoftwareStackScratchA(layout, "zag64_math_tmp");
-        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
-        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
-        try self.out.writer.print("    ldy #${x:0>2}\n    cmp (zag64_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+        const wide = try self.comparisonNeedsWord(function_name, binary);
+        const direct = if (wide) frame_layout.selectDirectWordCompare(layout.slots, layout.byte_size, binary) else null;
+        if (direct != null and try self.canRewritePrivateStackBridge() and
+            // Mixed comparisons previously used general staging, including a
+            // possible low-byte hardware spill. Share its observer guard with
+            // planning before omitting that storage or its native effects.
+            ((!direct.?.lhs_is_byte and !direct.?.rhs_is_byte) or try self.canSpillNestedStackReturn()))
+        {
+            // Compare high first, then low only on equality. No pending value
+            // or RHS scratch survives either read, even when FP is unknown.
+            if (direct.?.lhs_is_byte or direct.?.rhs_is_byte) try self.out.writer.print("; zeropage_stack_compare_width owner={s} lhs={d} rhs={d} high=implicit_zero\n", .{
+                function_name, @as(u8, if (direct.?.lhs_is_byte) 1 else 2), @as(u8, if (direct.?.rhs_is_byte) 1 else 2),
+            });
+            if (direct.?.lhs_is_byte)
+                try self.out.writer.writeAll("    lda #$00\n")
+            else
+                try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 1, "lda");
+            if (direct.?.rhs_is_byte)
+                try self.out.writer.writeAll("    cmp #$00\n")
+            else
+                try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 1, "cmp");
+            try self.out.writer.print("    bne stack_cmp_{d}_flags\n", .{id});
+            try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 0, "lda");
+            try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 0, "cmp");
+            try self.out.writer.print("stack_cmp_{d}_flags:\n", .{id});
+        } else {
+            try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, wide);
+            const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+            const w = &self.out.writer;
+            if (wide) {
+                if (scratch.size < 2) return error.MissingStackScratch;
+                if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+                    try w.print("    cpx ${x:0>4}\n    bne stack_cmp_{d}_flags\n    cmp ${x:0>4}\n", .{ address + 1, id, address });
+                } else {
+                    // CMP is independent of decimal mode. Keep the low byte while
+                    // comparing high bytes through (FP),Y. On a high difference,
+                    // discard it and restore Z=0 without changing CMP's carry.
+                    try w.print(
+                        \\    pha
+                        \\    txa
+                        \\    ldy #${x:0>2}
+                        \\    cmp (zeropage_stack_fp),y
+                        \\    bne stack_cmp_{d}_word_high
+                        \\    pla
+                        \\    dey
+                        \\    cmp (zeropage_stack_fp),y
+                        \\    jmp stack_cmp_{d}_flags
+                        \\stack_cmp_{d}_word_high:
+                        \\    pla
+                        \\    ora #1
+                        \\
+                    , .{ @as(u8, @intCast(scratch.offset + 1)), id, id, id });
+                }
+                // Reuse the comparison ID; adding this internal join must not
+                // perturb subsequent if/while/helper label numbering.
+                try w.print("stack_cmp_{d}_flags:\n", .{id});
+            } else {
+                try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+            }
+        }
         switch (op) {
             .eq => try self.out.writer.print("    beq stack_cmp_{d}_true\n", .{id}),
             .ne => try self.out.writer.print("    bne stack_cmp_{d}_true\n", .{id}),
@@ -1455,14 +2126,86 @@ const Emitter = struct {
         try self.out.writer.print("stack_cmp_{d}_false:\n    lda #0\n    jmp stack_cmp_{d}_done\nstack_cmp_{d}_true:\n    lda #1\nstack_cmp_{d}_done:\n", .{ id, id, id, id });
     }
 
+    fn emitSoftwareStackOperandByte(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, byte: u1, mnemonic: []const u8) !void {
+        switch (operand) {
+            .literal => |value| try self.out.writer.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(value >> (@as(u4, byte) * 8))) }),
+            .slot => |offset| {
+                if (try self.knownSoftwareStackOperandAddress(layout, operand, @as(u16, byte) + 1)) |address| {
+                    try self.out.writer.print("    {s} ${x:0>4}\n", .{ mnemonic, address + byte });
+                    return;
+                }
+                try self.out.writer.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ offset + @as(u8, byte), mnemonic });
+            },
+        }
+    }
+
+    fn knownSoftwareStackOperandAddress(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, width: u16) !?u16 {
+        if (operand != .slot) return null;
+        for (layout.slots) |slot| {
+            if (slot.offset == operand.slot) return self.knownStackSlotAddress(layout, slot, width);
+        }
+        return null;
+    }
+
+    fn knownStackSlotAddress(self: *Emitter, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, width: u16) !?u16 {
+        if (layout.policy != .stack or width == 0 or width > slot.size or
+            @as(u32, slot.offset) + width > layout.byte_size) return null;
+        const base = try self.knownStackFrameAddress(layout) orelse return null;
+        return base + slot.offset;
+    }
+
+    fn knownStackFrameAddress(self: *Emitter, layout: frame_layout.FrameLayout) !?u16 {
+        if (layout.policy != .stack) return null;
+        if (self.known_stack_frames == null)
+            self.known_stack_frames = try stack_states.knownFrameOffsets(self.allocator, self.program);
+        const stack = self.program.zeropage_options.stack.?;
+        for (self.program.functions, 0..) |function, index| {
+            if (!std.mem.eql(u8, function.name, layout.function_name)) continue;
+            const frame = self.known_stack_frames.?[index] orelse return null;
+            if (@as(u32, frame) + layout.byte_size > stack.size) return null;
+            return @intCast(@as(u32, stack.base) + frame);
+        }
+        return null;
+    }
+
     fn loadSoftwareStackSlotA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
-        try self.out.writer.print("    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
+            try self.out.writer.print("    lda ${x:0>4}\n", .{address});
+            return;
+        }
+        try self.out.writer.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+    }
+
+    fn optimizeSoftwareStack(self: *const Emitter) bool {
+        const options = self.program.zeropage_options;
+        const stack = options.stack orelse return false;
+        return self.program.zeropage_module == null and options.modules == null and
+            options.memory.placements.len == 0 and stack.base >= 0x0200;
     }
 
     fn loadSoftwareStackSlotAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
-        try self.out.writer.print("    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n    tax\n    ldy #${x:0>2}\n    lda (zag64_stack_fp),y\n    pha\n    txa\n    tax\n    pla\n", .{ @as(u8, @truncate(slot.offset + 1)), @as(u8, @truncate(slot.offset)) });
+        const w = &self.out.writer;
+        if (slot.size == 1) {
+            if (slot.ty != .u8) return error.UnsupportedCast;
+            // Read only the declared byte. Loading A last keeps low-result N/Z.
+            try w.writeAll("    ldx #0\n");
+            return self.loadSoftwareStackSlotA(layout, name);
+        }
+        if (slot.size < 2) return error.UnsupportedStackFrameType;
+        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
+            // The final low-byte load establishes the original A and N/Z.
+            try w.print("    ldx ${x:0>4}\n    lda ${x:0>4}\n", .{ address + 1, address });
+            return;
+        }
+        // TAX already captures the high byte. Loading the low byte
+        // establishes the same A and N/Z that the old PLA restored.
+        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{
+            @as(u8, @truncate(slot.offset + 1)),
+            @as(u8, @truncate(slot.offset)),
+        });
+        if (!self.optimizeSoftwareStack()) try w.writeAll("    pha\n    txa\n    tax\n    pla\n");
     }
 
     fn storeSoftwareStackSlot(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8, ty: ast.Type) !void {
@@ -1475,12 +2218,23 @@ const Emitter = struct {
 
     fn storeSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
-        try self.out.writer.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
+            try self.out.writer.print("    sta ${x:0>4}\n", .{address});
+            return;
+        }
+        try self.out.writer.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
     }
 
     fn storeSoftwareStackScratchAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
-        try self.out.writer.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{ @as(u8, @truncate(slot.offset)), @as(u8, @truncate(slot.offset + 1)) });
+        if (std.mem.eql(u8, name, "zeropage_math_tmp") and slot.size < 2) return error.MissingStackScratch;
+        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
+            // Later producers establish their own A/Y; X and low/high write
+            // order are retained. Keep the general pointer helper unchanged.
+            try self.out.writer.print("    sta ${x:0>4}\n    stx ${x:0>4}\n", .{ address, address + 1 });
+            return;
+        }
+        try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
     }
 
     fn storeSoftwareStackPointerA(self: *Emitter, pointer_label: []const u8, offset: u16) !void {
@@ -1488,50 +2242,189 @@ const Emitter = struct {
     }
 
     fn storeSoftwareStackPointerAX(self: *Emitter, pointer_label: []const u8, offset: u16) !void {
-        try self.out.writer.print("    ldy #${x:0>2}\n    sta ({s}),y\n    txa\n    ldy #${x:0>2}\n    sta ({s}),y\n", .{
-            @as(u8, @truncate(offset)),
-            pointer_label,
-            @as(u8, @truncate(offset + 1)),
-            pointer_label,
-        });
+        const w = &self.out.writer;
+        try self.storeSoftwareStackPointerA(pointer_label, offset);
+        try w.writeAll("    txa\n");
+        if (self.optimizeSoftwareStack()) {
+            // The preceding store leaves Y at the low-byte offset.
+            // INY sets the same flags as loading the high-byte offset.
+            try w.print("    iny\n    sta ({s}),y\n", .{pointer_label});
+        } else {
+            try self.storeSoftwareStackPointerA(pointer_label, offset + 1);
+        }
     }
 
     fn loadSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         try self.loadSoftwareStackSlotA(layout, name);
     }
 
-    fn emitSoftwareStackAddScratchWord(self: *Emitter, layout: frame_layout.FrameLayout) !void {
-        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
-        try self.out.writer.print(
-            \\    ldy #${x:0>2}
-            \\    clc
-            \\    adc (zag64_stack_fp),y
-            \\    sta (zag64_stack_fp),y
-            \\    txa
-            \\    ldy #${x:0>2}
-            \\    adc (zag64_stack_fp),y
-            \\    tax
-            \\    ldy #${x:0>2}
-            \\    lda (zag64_stack_fp),y
-            \\
-        , .{ @as(u8, @truncate(scratch.offset)), @as(u8, @truncate(scratch.offset + 1)), @as(u8, @truncate(scratch.offset)) });
+    fn tryEmitSoftwareStackLiteralMath(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp, wide: bool) !bool {
+        const selected = frame_layout.selectLiteralMath(binary, op) orelse return false;
+        const literal = selected.literal;
+        const offset = layout.math_result_offset orelse return false;
+        const width: u16 = if (wide) 2 else 1;
+        if (offset > 255 or !try self.canSpillNestedStackReturn()) return false;
+        // This operation never accesses math scratch. Its offset only retains
+        // the relative recipe's Y convention. Inner expressions independently
+        // reserve their actual storage through the shared selection/planner.
+        const absolute = try self.knownStackFrameAddress(layout) != null;
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, selected.value) else try self.emitSoftwareStackExpr(function_name, layout, selected.value);
+        const w = &self.out.writer;
+        try w.print("; zeropage_stack_literal owner={s} offset={d} size={d} op={s} literal={d} mode={s}\n", .{ function_name, offset, width, if (selected.reverse) "rsub" else @tagName(op), literal, if (absolute) "absolute" else "relative" });
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", if (selected.reverse) "adc" else "sbc" },
+        };
+        if (!wide and (!absolute or selected.reverse)) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
+        try w.print("    {s}\n", .{carry});
+        // K - value = K + ~value + 1. EOR preserves carry, including the
+        // low-byte carry into the high ADC. Do not omit a zero low literal:
+        // the complemented value still needs the +1 established by SEC.
+        if (selected.reverse) try w.writeAll("    eor #$ff\n");
+        const low: u8 = @truncate(literal);
+        if (!wide or low != 0 or selected.reverse) try w.print("    {s} #${x:0>2}\n", .{ mnemonic, low });
+        if (wide) {
+            // Match the old scratch math's Y result as well as A/X/flags.
+            // Absolute scratch used Y for the low result; relative scratch
+            // returned its low offset in Y. PHA/PLA avoids losing that offset.
+            const low_in_y = absolute or selected.reverse;
+            try w.writeAll(if (low_in_y) "    tay\n    txa\n" else "    pha\n    txa\n");
+            if (!low_in_y) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
+            if (selected.reverse) try w.writeAll("    eor #$ff\n");
+            try w.print("    {s} #${x:0>2}\n    tax\n", .{ mnemonic, @as(u8, @truncate(literal >> 8)) });
+            try w.writeAll(if (low_in_y) "    tya\n" else "    pla\n");
+            if (selected.reverse and !absolute) {
+                // Literal-LHS fallback needed no pending hardware save.
+                // Restore its Y offset after returning low from Y, then
+                // restore low N/Z without changing the high ADC's C/V.
+                try w.print("    ldy #${x:0>2}\n    ora #$00\n", .{@as(u8, @intCast(offset))});
+            }
+        }
+        return true;
     }
 
-    fn emitSoftwareStackSubScratchWord(self: *Emitter, layout: frame_layout.FrameLayout) !void {
-        const scratch = layout.findSlot("zag64_math_tmp") orelse return error.MissingStackScratch;
-        try self.out.writer.print(
-            \\    ldy #${x:0>2}
-            \\    sec
-            \\    sbc (zag64_stack_fp),y
-            \\    sta (zag64_stack_fp),y
-            \\    txa
-            \\    ldy #${x:0>2}
-            \\    sbc (zag64_stack_fp),y
-            \\    tax
-            \\    ldy #${x:0>2}
-            \\    lda (zag64_stack_fp),y
-            \\
-        , .{ @as(u8, @truncate(scratch.offset)), @as(u8, @truncate(scratch.offset + 1)), @as(u8, @truncate(scratch.offset)) });
+    fn tryEmitSoftwareStackDirectByte(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMath(layout.slots, layout.byte_size, lhs, rhs, false) orelse return false;
+        if (!try self.canRewritePrivateStackBridge()) return false;
+
+        // Literal and private scalar operands cannot change between these reads.
+        // Omit the RHS scratch write without adding hardware-stack traffic.
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        try self.loadSoftwareStackSlotA(layout, lhs);
+        try w.print("    {s}\n", .{carry});
+        try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
+        return true;
+    }
+
+    fn tryEmitSoftwareStackDirectWord(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMath(layout.slots, layout.byte_size, lhs, rhs, true) orelse return false;
+        const lhs_slot = layout.findSlot(lhs).?;
+        const offset: ?u8 = if (operand == .slot) operand.slot else null;
+        if (!try self.hasPrivateStackLayout()) return false;
+
+        // Both operands are stable across the operation. A relative high
+        // operand needs Y; absolute/immediate operands can leave the low
+        // result there without extra memory or hardware-stack traffic.
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        if (offset == null and @as(u8, @truncate(operand.literal)) == 0 and
+            try self.canRewritePrivateStackBridge())
+        {
+            // With a zero low literal, binary addition/subtraction leaves the
+            // low byte unchanged and supplies a known carry/borrow to the high.
+            try self.emitSoftwareStackOperandByte(layout, .{ .slot = @intCast(lhs_slot.offset) }, 1, "lda");
+            try w.print("    {s}\n    {s} #${x:0>2}\n    tax\n", .{ carry, mnemonic, @as(u8, @truncate(operand.literal >> 8)) });
+            try self.loadSoftwareStackSlotA(layout, lhs);
+            return true;
+        }
+        try self.loadSoftwareStackSlotAX(layout, lhs);
+        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+        return true;
+    }
+
+    fn tryEmitSoftwareStackWordOperand(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, binary.rhs.*, true) orelse return false;
+        if (operand != .slot or !try self.canSpillNestedStackReturn()) return false;
+        // Preserve left-before-right evaluation, including real calls. The RHS
+        // is a full private source word, never a shared arithmetic scratch cell.
+        // Frame planning deliberately retains its established scratch reserve;
+        // relative FP still needs a low-result byte and children may need more.
+        try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
+        try self.out.writer.print("; zeropage_stack_word_operand owner={s} rhs={s} op={s} mode={s}\n", .{ function_name, binary.rhs.value.ident, @tagName(op), if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
+        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+        return true;
+    }
+
+    fn emitSoftwareStackDirectWordResult(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, op: StackMathOp) !void {
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        try w.print("    {s}\n", .{carry});
+        try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
+        const low_in_y = try self.canRewritePrivateStackBridge() and
+            (operand == .literal or try self.knownSoftwareStackOperandAddress(layout, operand, 2) != null);
+        if (low_in_y) {
+            try w.writeAll("    tay\n");
+        } else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+        try w.writeAll("    txa\n");
+        try self.emitSoftwareStackOperandByte(layout, operand, 1, mnemonic);
+        try w.writeAll("    tax\n");
+        if (low_in_y) {
+            try w.writeAll("    tya\n");
+        } else try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
+    }
+
+    fn hasPrivateStackLayout(self: *Emitter) !bool {
+        if (self.private_stack_layout) |allowed| return allowed;
+        const allowed = try frame_layout.hasPrivateStackLayout(self.allocator, self.program);
+        self.private_stack_layout = allowed;
+        return allowed;
+    }
+
+    fn emitSoftwareStackMathScratchWord(self: *Emitter, layout: frame_layout.FrameLayout, op: StackMathOp, zero_low: bool) !void {
+        const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+        if (scratch.size < 2) return error.MissingStackScratch;
+        const offset: u8 = @truncate(scratch.offset);
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+            // Proven absolute scratch never consumes Y between these two
+            // transfers. Keep the RHS intact and return low-result N/Z.
+            try w.print("    {s}\n", .{carry});
+            if (!zero_low) try w.print("    {s} ${x:0>4}\n", .{ mnemonic, address });
+            try w.print("    tay\n    txa\n    {s} ${x:0>4}\n    tax\n    tya\n", .{ mnemonic, address + 1 });
+            return;
+        }
+        try w.print("    ldy #${x:0>2}\n    {s}\n", .{ offset, carry });
+        if (!zero_low) try w.print("    {s} (zeropage_stack_fp),y\n", .{mnemonic});
+        // RHS publication and the low-result scratch store remain identical.
+        // Only a proved zero low read/arithmetic is omitted in binary mode.
+        try w.writeAll("    sta (zeropage_stack_fp),y\n    txa\n");
+        const compact = self.optimizeSoftwareStack();
+        if (compact) {
+            try w.writeAll("    iny\n");
+        } else {
+            try w.print("    ldy #${x:0>2}\n", .{offset +% 1});
+        }
+        try w.print("    {s} (zeropage_stack_fp),y\n    tax\n", .{mnemonic});
+        if (compact) {
+            try w.writeAll("    dey\n");
+        } else {
+            try w.print("    ldy #${x:0>2}\n", .{offset});
+        }
+        try w.writeAll("    lda (zeropage_stack_fp),y\n");
     }
 
     fn stackTyIsWide(self: *Emitter, ty: ast.Type) bool {
@@ -1577,20 +2470,19 @@ const Emitter = struct {
         }
 
         try self.emitSoftwareStackPushFramePointer();
-        try self.emitModuleRelocationAnchor(callee.name);
-        try w.print("    jsr {s}\n", .{callee.name});
+        try self.emitUserFunctionJsr(function_name, callee.name);
 
         if (callee.return_type == .void) {
-            try self.emitSoftwareStackPopFramePointer();
+            try self.emitSoftwareStackPopFramePointer(.stack);
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
             try self.emitRelocatableStackReturnStoreAX();
-            try self.emitSoftwareStackPopFramePointer();
+            try self.emitSoftwareStackPopFramePointer(.stack);
             try self.emitRelocatableStackReturnLoadAX();
         } else {
             self.uses_stack_bridge_return = true;
             try self.emitRelocatableStackReturnStoreA();
-            try self.emitSoftwareStackPopFramePointer();
+            try self.emitSoftwareStackPopFramePointer(.stack);
             try self.emitRelocatableStackReturnLoadA();
         }
     }
@@ -1602,30 +2494,60 @@ const Emitter = struct {
         if (callee.exported) return error.UnsupportedStackFrameBridge;
         try self.validateSoftwareStackBridgeType(callee.return_type);
 
+        const forward_args = frame_layout.canForwardArguments(self.program, caller_layout.slots, caller_layout.byte_size, callee.params, call.args);
+        var last_forwarded_word: ?usize = null;
+        if (forward_args) {
+            for (callee.params, 0..) |param, index| {
+                if (isWideValueType(param.ty)) last_forwarded_word = index;
+            }
+        }
+        const copy_words = if (last_forwarded_word) |last| blk: {
+            for (callee.params[0..last]) |param| {
+                if (isWideValueType(param.ty)) break :blk try self.canRewritePrivateStackBridge();
+            }
+            break :blk false;
+        } else false;
         const w = &self.out.writer;
         for (callee.params, 0..) |param, index| {
             try self.validateSoftwareStackBridgeType(param.ty);
             const arg = call.args[index];
             if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
-            const scratch_name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
+            if (forward_args) continue;
+            const scratch_name = try std.fmt.allocPrint(self.allocator, "zeropage_call_arg_{d}", .{index});
             defer self.allocator.free(scratch_name);
             try self.emitSoftwareStackExprExpected(function_name, caller_layout, arg, param.ty);
             try self.storeSoftwareStackSlot(caller_layout, scratch_name, param.ty);
         }
 
-        try self.emitSoftwareStackPushFramePointer();
-        try self.emitSoftwareStackEnsureAvailable(callee_layout.byte_size);
+        if (self.optimizeSoftwareStack() and callee_layout.byte_size != 0) {
+            // Both reservations grow the same stack. Check the full
+            // extent before publishing the caller's frame pointer.
+            try self.emitSoftwareStackReservationCheck(2 + callee_layout.byte_size);
+            try self.emitSoftwareStackPushFramePointerUnchecked();
+        } else {
+            try self.emitSoftwareStackPushFramePointer();
+            try self.emitSoftwareStackEnsureAvailable(callee_layout.byte_size);
+        }
 
         for (callee.params, 0..) |param, index| {
-            const scratch_name = try std.fmt.allocPrint(self.allocator, "zag64_call_arg_{d}", .{index});
-            defer self.allocator.free(scratch_name);
+            // FP still addresses the caller. The checked link and every
+            // destination slot start at or above the caller's previous SP.
+            const scratch_name = if (forward_args) null else try std.fmt.allocPrint(self.allocator, "zeropage_call_arg_{d}", .{index});
+            defer if (scratch_name) |name| self.allocator.free(name);
+            const source = scratch_name orelse call.args[index].value.ident;
             const slot = callee_layout.findSlot(param.name) orelse return error.UnknownVariable;
             if (isWideValueType(param.ty)) {
-                try self.loadSoftwareStackSlotAX(caller_layout, scratch_name);
-                try self.storeSoftwareStackPointerAX("zag64_stack_sp", slot.offset);
+                if (copy_words and index != last_forwarded_word.?) {
+                    // Only the final wide copy needs to leave its high byte in X.
+                    const caller_slot = caller_layout.findSlot(source) orelse return error.UnknownVariable;
+                    try self.copySoftwareStackWord(caller_slot.offset, slot.offset);
+                } else {
+                    try self.loadSoftwareStackSlotAX(caller_layout, source);
+                    try self.storeSoftwareStackPointerAX("zeropage_stack_sp", slot.offset);
+                }
             } else {
-                try self.loadSoftwareStackSlotA(caller_layout, scratch_name);
-                try self.storeSoftwareStackPointerA("zag64_stack_sp", slot.offset);
+                try self.loadSoftwareStackSlotA(caller_layout, source);
+                try self.storeSoftwareStackPointerA("zeropage_stack_sp", slot.offset);
             }
         }
 
@@ -1636,6 +2558,12 @@ const Emitter = struct {
 
         if (callee.return_type == .void) {
             try self.emitSoftwareStackReleaseNestedFrame();
+        } else if (try self.canSpillNestedStackReturn()) {
+            // Cleanup uses A and Y but leaves X intact. The one-byte spill
+            // sits above the low-water mark already reached by the callee JSR.
+            try w.writeAll("    pha\n");
+            try self.emitSoftwareStackReleaseNestedFrame();
+            try w.writeAll("    pla\n");
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
             try self.emitRelocatableStackReturnStoreAX();
@@ -1649,32 +2577,44 @@ const Emitter = struct {
         }
     }
 
+    fn copySoftwareStackWord(self: *Emitter, source: u16, dest: u16) !void {
+        const w = &self.out.writer;
+        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{source});
+        try self.storeSoftwareStackPointerA("zeropage_stack_sp", dest);
+        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{source + 1});
+        try self.storeSoftwareStackPointerA("zeropage_stack_sp", dest + 1);
+    }
+
     fn emitSoftwareStackPushFramePointer(self: *Emitter) !void {
         try self.emitSoftwareStackEnsureAvailable(2);
+        try self.emitSoftwareStackPushFramePointerUnchecked();
+    }
+
+    fn emitSoftwareStackPushFramePointerUnchecked(self: *Emitter) !void {
         try self.out.writer.writeAll(
             \\    ldy #$00
-            \\    lda zag64_stack_fp
-            \\    sta (zag64_stack_sp),y
+            \\    lda zeropage_stack_fp
+            \\    sta (zeropage_stack_sp),y
             \\    iny
-            \\    lda zag64_stack_fp+1
-            \\    sta (zag64_stack_sp),y
+            \\    lda zeropage_stack_fp+1
+            \\    sta (zeropage_stack_sp),y
             \\    clc
-            \\    lda zag64_stack_sp
+            \\    lda zeropage_stack_sp
             \\    adc #$02
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_sp+1
+            \\    sta zeropage_stack_sp
+            \\    lda zeropage_stack_sp+1
             \\    adc #0
-            \\    sta zag64_stack_sp+1
+            \\    sta zeropage_stack_sp+1
             \\
         );
     }
 
     fn emitSoftwareStackSetFramePointerToStackPointer(self: *Emitter) !void {
         try self.out.writer.writeAll(
-            \\    lda zag64_stack_sp
-            \\    sta zag64_stack_fp
-            \\    lda zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
+            \\    lda zeropage_stack_sp
+            \\    sta zeropage_stack_fp
+            \\    lda zeropage_stack_sp+1
+            \\    sta zeropage_stack_fp+1
             \\
         );
     }
@@ -1683,46 +2623,68 @@ const Emitter = struct {
         try self.emitModuleRelocationAnchorKind(.abs16, target, 0);
     }
 
+    fn emitRelocatableAbsInstruction(self: *Emitter, mnemonic: []const u8, target: []const u8) !void {
+        try self.emitModuleRelocationAnchor(target);
+        try self.out.writer.print("    {s} {s}\n", .{ mnemonic, target });
+    }
+
+    fn emitRelocatableAbsInstructionSuffix(self: *Emitter, mnemonic: []const u8, target: []const u8, suffix: []const u8) !void {
+        try self.emitModuleRelocationAnchor(target);
+        try self.out.writer.print("    {s} {s}{s}\n", .{ mnemonic, target, suffix });
+    }
+
+    fn emitRelocatableJsr(self: *Emitter, target: []const u8) !void {
+        try self.emitRelocatableAbsInstruction("jsr", target);
+    }
+
+    fn emitRelocatableJmp(self: *Emitter, target: []const u8) !void {
+        try self.emitRelocatableAbsInstruction("jmp", target);
+    }
+
     const ModuleRelocationKind = enum { abs16, lo8, hi8 };
 
     fn emitModuleRelocationAnchorKind(self: *Emitter, kind: ModuleRelocationKind, target: []const u8, addend: i16) !void {
-        if (self.program.zag64_module == null) return;
+        if (self.program.zeropage_module == null) return;
         const id = self.module_relocation_id;
         self.module_relocation_id += 1;
-        try self.module_relocations.append(self.allocator, .{
+        const owned_target = try self.allocator.dupe(u8, target);
+        self.module_relocations.append(self.allocator, .{
             .id = id,
             .kind = kind,
-            .target = try self.allocator.dupe(u8, target),
+            .target = owned_target,
             .addend = addend,
-        });
+        }) catch |err| {
+            self.allocator.free(owned_target);
+            return err;
+        };
         try self.out.writer.print(
-            "zag64_module_reloc_{d}:\n; zag64_relocation kind={s} anchor=zag64_module_reloc_{d} target={s} addend={d}\n",
+            "zeropage_module_reloc_{d}:\n; zeropage_relocation kind={s} anchor=zeropage_module_reloc_{d} target={s} addend={d}\n",
             .{ id, @tagName(kind), id, target, addend },
         );
     }
 
     fn emitRelocatableStackReturnStoreA(self: *Emitter) !void {
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
-        try self.out.writer.writeAll("    sta zag64_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_lo");
+        try self.out.writer.writeAll("    sta zeropage_stack_ret_lo\n");
     }
 
     fn emitRelocatableStackReturnStoreAX(self: *Emitter) !void {
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
-        try self.out.writer.writeAll("    sta zag64_stack_ret_lo\n");
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
-        try self.out.writer.writeAll("    stx zag64_stack_ret_hi\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_lo");
+        try self.out.writer.writeAll("    sta zeropage_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_hi");
+        try self.out.writer.writeAll("    stx zeropage_stack_ret_hi\n");
     }
 
     fn emitRelocatableStackReturnLoadA(self: *Emitter) !void {
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
-        try self.out.writer.writeAll("    lda zag64_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_lo");
+        try self.out.writer.writeAll("    lda zeropage_stack_ret_lo\n");
     }
 
     fn emitRelocatableStackReturnLoadAX(self: *Emitter) !void {
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_lo");
-        try self.out.writer.writeAll("    lda zag64_stack_ret_lo\n");
-        try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
-        try self.out.writer.writeAll("    ldx zag64_stack_ret_hi\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_lo");
+        try self.out.writer.writeAll("    lda zeropage_stack_ret_lo\n");
+        try self.emitModuleRelocationAnchor("zeropage_stack_ret_hi");
+        try self.out.writer.writeAll("    ldx zeropage_stack_ret_hi\n");
     }
 
     fn emitSoftwareStackAdvanceStackPointer(self: *Emitter, amount: u16) !void {
@@ -1732,13 +2694,13 @@ const Emitter = struct {
 
     fn emitSoftwareStackAdvanceStackPointerUnchecked(self: *Emitter, amount: u16) !void {
         if (amount == 0) return;
-        try self.out.writer.writeAll("    clc\n    lda zag64_stack_sp\n");
+        try self.out.writer.writeAll("    clc\n    lda zeropage_stack_sp\n");
         try self.out.writer.print("    adc #${x:0>2}\n", .{@as(u8, @truncate(amount))});
         try self.out.writer.writeAll(
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_sp+1
+            \\    sta zeropage_stack_sp
+            \\    lda zeropage_stack_sp+1
             \\    adc #0
-            \\    sta zag64_stack_sp+1
+            \\    sta zeropage_stack_sp+1
             \\
         );
     }
@@ -1746,43 +2708,55 @@ const Emitter = struct {
     fn emitSoftwareStackEnsureAvailable(self: *Emitter, amount: u16) !void {
         if (amount == 0) return;
         if (amount > 255) return error.UnsupportedStackFrameTooLarge;
+        try self.emitSoftwareStackReservationCheck(amount);
+    }
 
-        const stack = self.program.zag64_options.stack.?;
+    fn emitSoftwareStackReservationCheck(self: *Emitter, amount: u16) !void {
+        const stack = self.program.zeropage_options.stack.?;
         const stack_end_u32 = @as(u32, stack.base) + @as(u32, stack.size);
         const stack_end: u16 = if (stack_end_u32 > 0xffff) 0xffff else @intCast(stack_end_u32);
         const ok_id = self.nextStackGuardLabel();
         self.uses_stack_overflow_trap = true;
 
-        try self.out.writer.print(
-            \\    lda zag64_stack_sp
+        // A private stack starts at its base, publishes only checked
+        // reservations, and restores previously valid frame boundaries.
+        const omit_carry = stack_end_u32 + amount <= 0xffff and try self.canRewritePrivateStackBridge();
+        const w = &self.out.writer;
+        try w.print(
+            \\    lda zeropage_stack_sp
             \\    clc
             \\    adc #${x:0>2}
             \\    tax
-            \\    lda zag64_stack_sp+1
-            \\    adc #0
-            \\    bcs zag64_stack_guard_{d}_overflow
+            \\    lda zeropage_stack_sp+1
+            \\    adc #{d}
+            \\
+        , .{ @as(u8, @truncate(amount)), @as(u8, @truncate(amount >> 8)) });
+        if (!omit_carry) try w.print("    bcs zeropage_stack_guard_{d}_overflow\n", .{ok_id});
+        try w.print(
             \\    cmp #${x:0>2}
-            \\    bcc zag64_stack_guard_{d}_ok
-            \\    bne zag64_stack_guard_{d}_overflow
+            \\    bcc zeropage_stack_guard_{d}_ok
+            \\    bne zeropage_stack_guard_{d}_overflow
             \\    cpx #${x:0>2}
-            \\    beq zag64_stack_guard_{d}_ok
-            \\    bcc zag64_stack_guard_{d}_ok
-            \\zag64_stack_guard_{d}_overflow:
-            \\    jmp zag64_stack_overflow_trap
-            \\zag64_stack_guard_{d}_ok:
+            \\    beq zeropage_stack_guard_{d}_ok
             \\
         , .{
-            @as(u8, @truncate(amount)),
-            ok_id,
             @as(u8, @truncate(stack_end >> 8)),
             ok_id,
             ok_id,
             @as(u8, @truncate(stack_end)),
             ok_id,
-            ok_id,
-            ok_id,
-            ok_id,
         });
+        // The low byte cannot compare below zero. On equality the preceding
+        // BEQ preserves the exact-fit path and its original status flags.
+        if (!self.optimizeSoftwareStack() or @as(u8, @truncate(stack_end)) != 0) {
+            try self.out.writer.print("    bcc zeropage_stack_guard_{d}_ok\n", .{ok_id});
+        }
+        try self.out.writer.print(
+            \\zeropage_stack_guard_{d}_overflow:
+            \\    jmp zeropage_stack_overflow_trap
+            \\zeropage_stack_guard_{d}_ok:
+            \\
+        , .{ ok_id, ok_id });
     }
 
     fn nextStackGuardLabel(self: *Emitter) usize {
@@ -1795,36 +2769,45 @@ const Emitter = struct {
         const w = &self.out.writer;
         try sections.emitBegin(w, .runtime, .code, .static, .near);
         try w.writeAll(
-            \\zag64_stack_overflow_trap:
+            \\zeropage_stack_overflow_trap:
             \\    brk
-            \\    jmp zag64_stack_overflow_trap
+            \\    jmp zeropage_stack_overflow_trap
             \\
         );
         try sections.emitEnd(w, .runtime, .code);
     }
 
     fn emitSoftwareStackReleaseNestedFrame(self: *Emitter) !void {
-        try self.emitSoftwareStackEpilogue();
-        try self.emitSoftwareStackPopFramePointer();
+        if (self.optimizeSoftwareStack()) {
+            // The link starts two bytes below the callee frame pointer.
+            try self.emitSoftwareStackPopFramePointer(.frame);
+        } else {
+            try self.emitSoftwareStackEpilogue();
+            try self.emitSoftwareStackPopFramePointer(.stack);
+        }
     }
 
-    fn emitSoftwareStackPopFramePointer(self: *Emitter) !void {
-        try self.out.writer.writeAll(
+    fn emitSoftwareStackPopFramePointer(self: *Emitter, top: enum { stack, frame }) !void {
+        const pointer = switch (top) {
+            .stack => "zeropage_stack_sp",
+            .frame => "zeropage_stack_fp",
+        };
+        try self.out.writer.print(
             \\    sec
-            \\    lda zag64_stack_sp
+            \\    lda {s}
             \\    sbc #$02
-            \\    sta zag64_stack_sp
-            \\    lda zag64_stack_sp+1
+            \\    sta zeropage_stack_sp
+            \\    lda {s}+1
             \\    sbc #0
-            \\    sta zag64_stack_sp+1
+            \\    sta zeropage_stack_sp+1
             \\    ldy #$00
-            \\    lda (zag64_stack_sp),y
-            \\    sta zag64_stack_fp
+            \\    lda (zeropage_stack_sp),y
+            \\    sta zeropage_stack_fp
             \\    iny
-            \\    lda (zag64_stack_sp),y
-            \\    sta zag64_stack_fp+1
+            \\    lda (zeropage_stack_sp),y
+            \\    sta zeropage_stack_fp+1
             \\
-        );
+        , .{ pointer, pointer });
     }
 
     fn validateSoftwareStackBridgeType(self: *Emitter, ty: ast.Type) !void {
@@ -1889,26 +2872,29 @@ const Emitter = struct {
                     self.uses_math_tmp = true;
                     if (isWordType(path.ty)) {
                         try self.emitExprToAX(function_name, add.value);
-                        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                        try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
                         try self.emitPointerStructPathToAX(function_name, add.name);
-                        try w.writeAll("    clc\n    adc zag64_math_tmp\n    pha\n    txa\n    adc zag64_math_tmp+1\n    tax\n    pla\n");
+                        try w.writeAll("    clc\n    adc zeropage_math_tmp\n    pha\n    txa\n    adc zeropage_math_tmp+1\n    tax\n    pla\n");
                     } else {
                         try self.emitExprToA(function_name, add.value);
-                        try w.writeAll("    sta zag64_math_tmp\n");
+                        try w.writeAll("    sta zeropage_math_tmp\n");
                         try self.emitPointerStructPathToA(function_name, add.name);
-                        try w.writeAll("    clc\n    adc zag64_math_tmp\n");
+                        try w.writeAll("    clc\n    adc zeropage_math_tmp\n");
                     }
                     try self.emitStorePointerStructPathFromResult(function_name, add.name, path.ty);
                     return;
                 }
                 const binding = try self.expectBinding(function_name, add.name);
                 if (!binding.mutable) return error.ImmutableLocalMutation;
-                if (isWordType(binding.ty)) {
+                if (isWordType(binding.ty) and self.program.zeropage_module == null) {
+                    try self.emitExprToAX(function_name, add.value);
+                    try w.print("    clc\n    adc {s}_{s}\n    sta {s}_{s}\n    txa\n    adc {s}_{s}+1\n    sta {s}_{s}+1\n", .{ function_name, add.name, function_name, add.name, function_name, add.name, function_name, add.name });
+                } else if (isWordType(binding.ty)) {
                     self.uses_math_tmp = true;
                     try self.emitExprToAX(function_name, add.value);
-                    try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                    try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
                     try w.print(
-                        "    lda {s}_{s}\n    clc\n    adc zag64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zag64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        "    lda {s}_{s}\n    clc\n    adc zeropage_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    adc zeropage_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, add.name, function_name, add.name, function_name, add.name, function_name, add.name },
                     );
                 } else {
@@ -1923,14 +2909,14 @@ const Emitter = struct {
                     self.uses_math_tmp = true;
                     if (isWordType(path.ty)) {
                         try self.emitExprToAX(function_name, sub.value);
-                        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                        try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
                         try self.emitPointerStructPathToAX(function_name, sub.name);
-                        try w.writeAll("    sec\n    sbc zag64_math_tmp\n    pha\n    txa\n    sbc zag64_math_tmp+1\n    tax\n    pla\n");
+                        try w.writeAll("    sec\n    sbc zeropage_math_tmp\n    pha\n    txa\n    sbc zeropage_math_tmp+1\n    tax\n    pla\n");
                     } else {
                         try self.emitExprToA(function_name, sub.value);
-                        try w.writeAll("    sta zag64_math_tmp\n");
+                        try w.writeAll("    sta zeropage_math_tmp\n");
                         try self.emitPointerStructPathToA(function_name, sub.name);
-                        try w.writeAll("    sec\n    sbc zag64_math_tmp\n");
+                        try w.writeAll("    sec\n    sbc zeropage_math_tmp\n");
                     }
                     try self.emitStorePointerStructPathFromResult(function_name, sub.name, path.ty);
                     return;
@@ -1940,14 +2926,14 @@ const Emitter = struct {
                 self.uses_math_tmp = true;
                 if (isWordType(binding.ty)) {
                     try self.emitExprToAX(function_name, sub.value);
-                    try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+                    try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
                     try w.print(
-                        "    lda {s}_{s}\n    sec\n    sbc zag64_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zag64_math_tmp+1\n    sta {s}_{s}+1\n",
+                        "    lda {s}_{s}\n    sec\n    sbc zeropage_math_tmp\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sbc zeropage_math_tmp+1\n    sta {s}_{s}+1\n",
                         .{ function_name, sub.name, function_name, sub.name, function_name, sub.name, function_name, sub.name },
                     );
                 } else {
                     try self.emitExprToA(function_name, sub.value);
-                    try w.print("    sta zag64_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zag64_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
+                    try w.print("    sta zeropage_math_tmp\n    lda {s}_{s}\n    sec\n    sbc zeropage_math_tmp\n    sta {s}_{s}\n", .{ function_name, sub.name, function_name, sub.name });
                 }
             },
             .mul_assign => |mul| {
@@ -1957,9 +2943,9 @@ const Emitter = struct {
                     try self.validateMultiplicationTypes(path.ty, try self.exprType(function_name, mul.value));
                     self.uses_multiply = true;
                     try self.emitExprToAX(function_name, mul.value);
-                    try w.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n");
+                    try w.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n");
                     try self.emitPointerStructPathToAX(function_name, mul.name);
-                    try w.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n    jsr zag64_mul16\n");
+                    try w.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n    jsr zeropage_mul16\n");
                     try self.emitStorePointerStructPathFromResult(function_name, mul.name, path.ty);
                     return;
                 }
@@ -1979,22 +2965,38 @@ const Emitter = struct {
             .shl_assign => |assign| try self.emitShiftAssign(function_name, assign, .shl),
             .shr_assign => |assign| try self.emitShiftAssign(function_name, assign, .shr),
             .array_assign => |assign| try self.emitArrayAssign(function_name, assign),
-            .array_add_assign => |assign| try self.emitArrayMathAssign(function_name, assign, .add),
-            .array_sub_assign => |assign| try self.emitArrayMathAssign(function_name, assign, .sub),
-            .array_mul_assign => |assign| try self.emitArrayMulAssign(function_name, assign),
-            .array_bit_and_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_and),
-            .array_bit_or_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_or),
-            .array_bit_xor_assign => |assign| try self.emitArrayBitwiseAssign(function_name, assign, .bit_xor),
-            .array_shl_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shl),
-            .array_shr_assign => |assign| try self.emitArrayShiftAssign(function_name, assign, .shr),
+            .array_add_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .add),
+            .array_sub_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .sub),
+            .array_mul_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .mul),
+            .array_bit_and_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .bit_and),
+            .array_bit_or_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .bit_or),
+            .array_bit_xor_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .bit_xor),
+            .array_shl_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .shl),
+            .array_shr_assign => |assign| try self.emitCompoundIndexed(function_name, assign, .shr),
             .array_field_assign => |assign| try self.emitArrayFieldAssign(function_name, assign),
             .while_stmt => |while_stmt| {
                 const id = self.nextControlLabel();
+                if (self.stream_copy_allowed) {
+                    if (self.findFunction(function_name)) |function| {
+                        if (stream_copy.classify(function, while_stmt)) |shape| {
+                            try stream_copy.emitGuarded(self.allocator, w, function_name, shape, id);
+                            self.used_stream_copy = true;
+                        }
+                    }
+                }
                 try w.print("while_{d}_top:\n", .{id});
                 try self.expectBoolExpr(function_name, while_stmt.condition);
-                try self.emitExprToA(function_name, while_stmt.condition);
-                try w.print("    cmp #0\n    bne while_{d}_body\n", .{id});
-                try w.print("    jmp while_{d}_done\nwhile_{d}_body:\n", .{ id, id });
+                if (self.program.zeropage_module == null) {
+                    const yes = try std.fmt.allocPrint(self.allocator, "while_{d}_body", .{id});
+                    defer self.allocator.free(yes);
+                    const no = try std.fmt.allocPrint(self.allocator, "while_{d}_done", .{id});
+                    defer self.allocator.free(no);
+                    try self.emitConditionBranch(function_name, while_stmt.condition, yes, no, true);
+                } else {
+                    try self.emitExprToA(function_name, while_stmt.condition);
+                    try w.print("    cmp #0\n    bne while_{d}_body\n    jmp while_{d}_done\n", .{ id, id });
+                }
+                try w.print("while_{d}_body:\n", .{id});
                 try self.loop_stack.append(self.allocator, .{ .kind = .while_loop, .id = id });
                 defer _ = self.loop_stack.pop();
                 try self.emitStmtList(function_name, while_stmt.body);
@@ -2007,15 +3009,23 @@ const Emitter = struct {
                 if (if_stmt.payload_name) |payload_name| {
                     const optional_ty = try self.expectOptionalExpr(function_name, if_stmt.condition);
                     try self.emitOptionalExprToTemp(function_name, if_stmt.condition, optional_ty);
-                    try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+                    try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional_ty);
                     try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
                     try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
-                    try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+                    try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", optional_ty, function_name, payload_name);
                 } else {
                     try self.expectBoolExpr(function_name, if_stmt.condition);
-                    try self.emitExprToA(function_name, if_stmt.condition);
-                    try w.print("    cmp #0\n    bne if_{d}_then\n", .{id});
-                    try w.print("    jmp if_{d}_else\nif_{d}_then:\n", .{ id, id });
+                    if (self.program.zeropage_module == null) {
+                        const yes = try std.fmt.allocPrint(self.allocator, "if_{d}_then", .{id});
+                        defer self.allocator.free(yes);
+                        const no = try std.fmt.allocPrint(self.allocator, "if_{d}_else", .{id});
+                        defer self.allocator.free(no);
+                        try self.emitConditionBranch(function_name, if_stmt.condition, yes, no, true);
+                    } else {
+                        try self.emitExprToA(function_name, if_stmt.condition);
+                        try w.print("    cmp #0\n    bne if_{d}_then\n    jmp if_{d}_else\n", .{ id, id });
+                    }
+                    try w.print("if_{d}_then:\n", .{id});
                 }
                 try self.emitStmtList(function_name, if_stmt.then_body);
                 try w.print("    jmp if_{d}_done\nif_{d}_else:\n", .{ id, id });
@@ -2156,6 +3166,7 @@ const Emitter = struct {
         const elem_ty = arrayElemToType(array_ref.ty.elem);
 
         try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ index_label, index_label });
+        if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_begin id={d} count={d}\n", .{ for_stmt.id, array_ref.ty.len });
         try self.out.writer.print("for_{d}_top:\n", .{for_stmt.id});
         try self.out.writer.print("    lda {s}\n    cmp #{d}\n    bcc for_{d}_body\n    jmp for_{d}_done\nfor_{d}_body:\n", .{ index_label, @as(u8, @truncate(array_ref.ty.len)), for_stmt.id, for_stmt.id, for_stmt.id });
 
@@ -2168,6 +3179,7 @@ const Emitter = struct {
         }
         if (indexed) {
             if (for_stmt.index_name) |index_name| {
+                if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_capture source={s}_{s}\n", .{ function_name, index_name });
                 try self.out.writer.print("    lda {s}\n    sta {s}_{s}\n    lda #0\n    sta {s}_{s}+1\n", .{ index_label, function_name, index_name, function_name, index_name });
             }
         }
@@ -2176,6 +3188,7 @@ const Emitter = struct {
         defer _ = self.loop_stack.pop();
         try self.emitStmtList(function_name, for_stmt.body);
         try self.out.writer.print("for_{d}_next:\n    inc {s}\n    jmp for_{d}_top\nfor_{d}_done:\n", .{ for_stmt.id, index_label, for_stmt.id, for_stmt.id });
+        if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_end id={d}\n", .{for_stmt.id});
     }
 
     fn emitRangeForStmt(self: *Emitter, function_name: []const u8, for_stmt: ast.ForStmt, range: ast.ForRangeEnd) !void {
@@ -2184,9 +3197,11 @@ const Emitter = struct {
         defer self.allocator.free(index_label);
 
         try self.out.writer.print("    lda #0\n    sta {s}\n    sta {s}+1\n", .{ index_label, index_label });
+        if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_begin id={d} count={d}\n", .{ for_stmt.id, end });
         try self.out.writer.print("for_{d}_top:\n", .{for_stmt.id});
         try self.out.writer.print("    lda {s}\n    cmp #{d}\n    bcc for_{d}_body\n    jmp for_{d}_done\nfor_{d}_body:\n", .{ index_label, end, for_stmt.id, for_stmt.id, for_stmt.id });
         if (for_stmt.item_name) |item_name| {
+            if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_capture source={s}_{s}\n", .{ function_name, item_name });
             try self.out.writer.print("    lda {s}\n    sta {s}_{s}\n    lda #0\n    sta {s}_{s}+1\n", .{ index_label, function_name, item_name, function_name, item_name });
         }
 
@@ -2194,6 +3209,7 @@ const Emitter = struct {
         defer _ = self.loop_stack.pop();
         try self.emitStmtList(function_name, for_stmt.body);
         try self.out.writer.print("for_{d}_next:\n    inc {s}\n    jmp for_{d}_top\nfor_{d}_done:\n", .{ for_stmt.id, index_label, for_stmt.id, for_stmt.id });
+        if (self.program.zeropage_module == null) try self.out.writer.print("; zeropage_loop_end id={d}\n", .{for_stmt.id});
     }
 
     fn forRangeEndValue(self: *Emitter, function_name: []const u8, range: ast.ForRangeEnd) !u8 {
@@ -2236,18 +3252,18 @@ const Emitter = struct {
 
     fn emitSwitchPayloadToSlot(self: *Emitter, function_name: []const u8, payload_name: []const u8, operand_ty: ast.Type, selectors: []const ast.SwitchSelector) !void {
         if (operand_ty == .optional) {
-            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", operand_ty.optional, function_name, payload_name);
+            try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", operand_ty.optional, function_name, payload_name);
         } else if (self.isUnionType(operand_ty)) {
             const payload_ty = (try self.switchPayloadTypeForSelectors(operand_ty, selectors)) orelse return error.UnsupportedSwitchPayload;
             if (isWordType(payload_ty) or isPointerType(payload_ty)) {
-                try self.out.writer.print("    lda zag64_union_switch_payload\n    sta {s}_{s}\n    lda zag64_union_switch_payload+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
+                try self.out.writer.print("    lda zeropage_union_switch_payload\n    sta {s}_{s}\n    lda zeropage_union_switch_payload+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
             } else {
-                try self.out.writer.print("    lda zag64_union_switch_payload\n    sta {s}_{s}\n", .{ function_name, payload_name });
+                try self.out.writer.print("    lda zeropage_union_switch_payload\n    sta {s}_{s}\n", .{ function_name, payload_name });
             }
         } else if (isWordType(operand_ty)) {
-            try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n    lda zag64_switch_value+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
+            try self.out.writer.print("    lda zeropage_switch_value\n    sta {s}_{s}\n    lda zeropage_switch_value+1\n    sta {s}_{s}+1\n", .{ function_name, payload_name, function_name, payload_name });
         } else {
-            try self.out.writer.print("    lda zag64_switch_value\n    sta {s}_{s}\n", .{ function_name, payload_name });
+            try self.out.writer.print("    lda zeropage_switch_value\n    sta {s}_{s}\n", .{ function_name, payload_name });
         }
     }
 
@@ -2256,8 +3272,8 @@ const Emitter = struct {
         const operand_ty = try self.exprType(function_name, operand);
         if (operand_ty == .optional) {
             try self.emitOptionalExprToTemp(function_name, operand, operand_ty.optional);
-            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", operand_ty.optional);
-            try self.out.writer.writeAll("    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n");
+            try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", operand_ty.optional);
+            try self.out.writer.writeAll("    sta zeropage_switch_value\n    lda #0\n    sta zeropage_switch_value+1\n");
             return operand_ty;
         } else if (self.isUnionType(operand_ty)) {
             self.uses_union_switch = true;
@@ -2268,10 +3284,10 @@ const Emitter = struct {
         if (operand_ty == .custom and !self.isEnumType(operand_ty)) return error.UnsupportedSwitchType;
         if (isWordType(operand_ty)) {
             try self.emitExprToAX(function_name, operand);
-            try self.out.writer.writeAll("    sta zag64_switch_value\n    stx zag64_switch_value+1\n");
+            try self.out.writer.writeAll("    sta zeropage_switch_value\n    stx zeropage_switch_value+1\n");
         } else {
             try self.emitExprToA(function_name, operand);
-            try self.out.writer.writeAll("    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n");
+            try self.out.writer.writeAll("    sta zeropage_switch_value\n    lda #0\n    sta zeropage_switch_value+1\n");
         }
         return operand_ty;
     }
@@ -2304,32 +3320,32 @@ const Emitter = struct {
             .copy_c64_to_reu => |transfer| {
                 self.uses_reu_copy_c64_to_reu = true;
                 try self.emitReuTransferSetup(function_name, transfer);
-                try self.out.writer.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
             },
             .copy_reu_to_c64 => |transfer| {
                 self.uses_reu_copy_reu_to_c64 = true;
                 try self.emitReuTransferSetup(function_name, transfer);
-                try self.out.writer.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
             },
             .swap => |transfer| {
                 self.uses_reu_swap = true;
                 try self.emitReuTransferSetup(function_name, transfer);
-                try self.out.writer.writeAll("    jsr zag64_reu_swap\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_swap\n");
             },
             .fill => |fill| {
                 self.uses_reu_fill = true;
                 try self.emitReuFillSetup(function_name, fill);
-                try self.out.writer.writeAll("    jsr zag64_reu_fill\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_fill\n");
             },
             .copy_from_c64 => |copy| {
                 self.uses_reu_copy_c64_to_reu = true;
                 try self.emitReuFarCopySetup(function_name, copy);
-                try self.out.writer.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
             },
             .copy_to_c64 => |copy| {
                 self.uses_reu_copy_reu_to_c64 = true;
                 try self.emitReuFarCopySetup(function_name, copy);
-                try self.out.writer.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+                try self.out.writer.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
             },
         }
     }
@@ -2337,15 +3353,15 @@ const Emitter = struct {
     fn emitReuHeapReset(self: *Emitter, name: []const u8) !void {
         _ = self.program.findReuHeap(name) orelse return error.UnknownHeap;
         try self.reu_heap_reset_names.put(name, {});
-        try self.out.writer.print("    jsr zag64_reu_heap_{s}_reset\n", .{name});
+        try self.out.writer.print("    jsr zeropage_reu_heap_{s}_reset\n", .{name});
     }
 
     fn emitReuHeapAlloc(self: *Emitter, function_name: []const u8, alloc: ast.ReuHeapAlloc) !void {
         _ = self.program.findReuHeap(alloc.name) orelse return error.UnknownHeap;
         try self.reu_heap_alloc_names.put(alloc.name, {});
         try self.emitExprToAX(function_name, alloc.len.*);
-        try self.out.writer.writeAll("    sta zag64_reu_heap_len\n    stx zag64_reu_heap_len+1\n");
-        try self.out.writer.print("    jsr zag64_reu_heap_{s}_alloc_bytes\n", .{alloc.name});
+        try self.out.writer.writeAll("    sta zeropage_reu_heap_len\n    stx zeropage_reu_heap_len+1\n");
+        try self.out.writer.print("    jsr zeropage_reu_heap_{s}_alloc_bytes\n", .{alloc.name});
     }
 
     fn emitReuViewToSlot(self: *Emitter, function_name: []const u8, view: ast.ReuView, dest_name: []const u8) !void {
@@ -2379,14 +3395,14 @@ const Emitter = struct {
     fn emitHeapReset(self: *Emitter, name: []const u8) !void {
         _ = self.program.findHeap(name) orelse return error.UnknownHeap;
         try self.heap_reset_names.put(name, {});
-        try self.out.writer.print("    jsr zag64_heap_{s}_reset\n", .{name});
+        try self.out.writer.print("    jsr zeropage_heap_{s}_reset\n", .{name});
     }
 
     fn emitHeapAllocToAX(self: *Emitter, function_name: []const u8, alloc: ast.HeapAlloc) !void {
         _ = self.program.findHeap(alloc.name) orelse return error.UnknownHeap;
         try self.heap_alloc_names.put(alloc.name, {});
         try self.emitExprToAX(function_name, alloc.len.*);
-        try self.out.writer.print("    jsr zag64_heap_{s}_alloc_bytes\n", .{alloc.name});
+        try self.out.writer.print("    jsr zeropage_heap_{s}_alloc_bytes\n", .{alloc.name});
     }
 
     fn emitHeapFree(self: *Emitter, function_name: []const u8, free: ast.HeapFree) !void {
@@ -2396,12 +3412,12 @@ const Emitter = struct {
         if (ptr_ty != .pointer) return error.UnsupportedPointerType;
         try self.heap_free_names.put(free.name, {});
         try self.emitExprToAXExpected(function_name, free.ptr.*, ptr_ty);
-        try self.out.writer.print("    jsr zag64_heap_{s}_free\n", .{free.name});
+        try self.out.writer.print("    jsr zeropage_heap_{s}_free\n", .{free.name});
     }
 
     fn emitReuPresent(self: *Emitter) !void {
         self.uses_reu_present = true;
-        try self.out.writer.writeAll("    jsr zag64_reu_present\n");
+        try self.out.writer.writeAll("    jsr zeropage_reu_present\n");
     }
 
     fn emitModuleLoad(self: *Emitter, load: ast.ModuleLoad) !void {
@@ -2412,7 +3428,7 @@ const Emitter = struct {
         self.uses_reu_copy_c64_to_reu = true;
         self.uses_reu_copy_reu_to_c64 = true;
         self.uses_module_current_activation_runtime = true;
-        try self.out.writer.writeAll("    jsr zag64_module_load_current\n");
+        try self.out.writer.writeAll("    jsr zeropage_module_load_current\n");
     }
 
     fn emitModuleDiskLoad(self: *Emitter, load: ast.ModuleDiskLoad) !void {
@@ -2423,12 +3439,12 @@ const Emitter = struct {
         self.uses_reu_copy_c64_to_reu = true;
         self.uses_reu_copy_reu_to_c64 = true;
         self.uses_module_current_activation_runtime = true;
-        try self.out.writer.writeAll("    jsr zag64_module_load_from_disk_current\n");
+        try self.out.writer.writeAll("    jsr zeropage_module_load_from_disk_current\n");
     }
 
     fn emitModuleDependencyLoad(self: *Emitter, load: ast.ModuleLoad) !void {
         if (load.from_binding) {
-            if (self.program.zag64_module) |module| {
+            if (self.program.zeropage_module) |module| {
                 if (std.mem.eql(u8, module.id, load.id)) return try self.emitModuleLoad(load);
             }
         }
@@ -2438,12 +3454,12 @@ const Emitter = struct {
         self.uses_reu_present = true;
         self.uses_reu_copy_c64_to_reu = true;
         try self.module_dependency_load_rows.put(row, {});
-        try self.out.writer.print("    jsr zag64_module_load_dependency_row{d}\n", .{row});
+        try self.out.writer.print("    jsr zeropage_module_load_dependency_row{d}\n", .{row});
     }
 
     fn emitModuleDependencyAcquire(self: *Emitter, load: ast.ModuleLoad) !void {
         if (load.from_binding) {
-            if (self.program.zag64_module) |module| {
+            if (self.program.zeropage_module) |module| {
                 if (std.mem.eql(u8, module.id, load.id)) return try self.emitModuleLoad(load);
             }
         }
@@ -2454,7 +3470,7 @@ const Emitter = struct {
         self.uses_reu_copy_c64_to_reu = true;
         try self.module_dependency_load_rows.put(row, {});
         try self.module_dependency_acquire_rows.put(row, {});
-        try self.out.writer.print("    jsr zag64_module_acquire_dependency_row{d}\n", .{row});
+        try self.out.writer.print("    jsr zeropage_module_acquire_dependency_row{d}\n", .{row});
     }
 
     fn emitModuleDependencyGraphLoad(self: *Emitter, load: ast.ModuleLoad) !void {
@@ -2476,14 +3492,14 @@ const Emitter = struct {
         for (rows, 0..) |row, index| {
             try w.print(
                 \\    lda #0
-                \\    sta zag64_module_graph_load_{d}_row{d}_new
-                \\    lda zag64_module_registry_row{d}_loaded
+                \\    sta zeropage_module_graph_load_{d}_row{d}_new
+                \\    lda zeropage_module_registry_row{d}_loaded
                 \\    bne module_dependency_graph_load_{d}_row_{d}_already_loaded
-                \\    jsr zag64_module_load_dependency_row{d}
+                \\    jsr zeropage_module_load_dependency_row{d}
                 \\    cmp #0
                 \\    beq module_dependency_graph_load_{d}_fail_{d}
                 \\    lda #1
-                \\    sta zag64_module_graph_load_{d}_row{d}_new
+                \\    sta zeropage_module_graph_load_{d}_row{d}_new
                 \\    jmp module_dependency_graph_load_{d}_row_{d}_done
                 \\module_dependency_graph_load_{d}_row_{d}_already_loaded:
                 \\    lda #1
@@ -2521,9 +3537,9 @@ const Emitter = struct {
             while (rollback_index > 0) {
                 rollback_index -= 1;
                 try w.print(
-                    \\    lda zag64_module_graph_load_{d}_row{d}_new
+                    \\    lda zeropage_module_graph_load_{d}_row{d}_new
                     \\    beq module_dependency_graph_load_{d}_skip_rollback_{d}
-                    \\    jsr zag64_module_unload_dependency_row{d}
+                    \\    jsr zeropage_module_unload_dependency_row{d}
                     \\module_dependency_graph_load_{d}_skip_rollback_{d}:
                     \\
                 , .{ id, rollback_index, id, rollback_index, rows[rollback_index], id, rollback_index });
@@ -2557,12 +3573,12 @@ const Emitter = struct {
         for (rows, 0..) |row, index| {
             try w.print(
                 \\    lda #0
-                \\    sta zag64_module_graph_load_{d}_row{d}_new
-                \\    jsr zag64_module_acquire_dependency_row{d}
+                \\    sta zeropage_module_graph_load_{d}_row{d}_new
+                \\    jsr zeropage_module_acquire_dependency_row{d}
                 \\    cmp #0
                 \\    beq module_dependency_graph_acquire_{d}_fail_{d}
                 \\    lda #1
-                \\    sta zag64_module_graph_load_{d}_row{d}_new
+                \\    sta zeropage_module_graph_load_{d}_row{d}_new
                 \\
             , .{ id, index, row, id, index, id, index });
         }
@@ -2579,9 +3595,9 @@ const Emitter = struct {
             while (rollback_index > 0) {
                 rollback_index -= 1;
                 try w.print(
-                    \\    lda zag64_module_graph_load_{d}_row{d}_new
+                    \\    lda zeropage_module_graph_load_{d}_row{d}_new
                     \\    beq module_dependency_graph_acquire_{d}_skip_rollback_{d}
-                    \\    jsr zag64_module_unload_dependency_row{d}
+                    \\    jsr zeropage_module_unload_dependency_row{d}
                     \\module_dependency_graph_acquire_{d}_skip_rollback_{d}:
                     \\
                 , .{ id, rollback_index, id, rollback_index, rows[rollback_index], id, rollback_index });
@@ -2605,13 +3621,13 @@ const Emitter = struct {
             index -= 1;
             const row = rows[index];
             try self.module_dependency_unload_rows.put(row, {});
-            try self.out.writer.print("    jsr zag64_module_unload_dependency_row{d}\n", .{row});
+            try self.out.writer.print("    jsr zeropage_module_unload_dependency_row{d}\n", .{row});
         }
     }
 
     fn emitModuleDependencyUnload(self: *Emitter, unload: ast.ModuleLoad) !void {
         if (unload.from_binding) {
-            if (self.program.zag64_module) |module| {
+            if (self.program.zeropage_module) |module| {
                 if (std.mem.eql(u8, module.id, unload.id)) return try self.emitModuleUnload(unload);
             }
         }
@@ -2619,16 +3635,16 @@ const Emitter = struct {
         self.uses_module_dependency_unload_runtime = true;
         self.uses_module_registry_runtime = true;
         try self.module_dependency_unload_rows.put(row, {});
-        try self.out.writer.print("    jsr zag64_module_unload_dependency_row{d}\n", .{row});
+        try self.out.writer.print("    jsr zeropage_module_unload_dependency_row{d}\n", .{row});
     }
 
     fn emitModuleIsLoaded(self: *Emitter, load: ast.ModuleLoad) !void {
         const row = try self.validateModuleIsLoadedAccess(load);
         self.uses_module_registry_runtime = true;
         if (row == 0) {
-            try self.out.writer.writeAll("    jsr zag64_module_is_loaded_current\n");
+            try self.out.writer.writeAll("    jsr zeropage_module_is_loaded_current\n");
         } else {
-            try self.out.writer.print("    lda zag64_module_registry_row{d}_loaded\n", .{row});
+            try self.out.writer.print("    lda zeropage_module_registry_row{d}_loaded\n", .{row});
         }
     }
 
@@ -2636,12 +3652,12 @@ const Emitter = struct {
         try self.validateModuleRegistryAccess(unload);
         self.uses_module_registry_runtime = true;
         self.uses_module_unload_runtime = true;
-        try self.out.writer.writeAll("    jsr zag64_module_unload_current\n");
+        try self.out.writer.writeAll("    jsr zeropage_module_unload_current\n");
     }
 
     fn emitModuleCallToOptional(self: *Emitter, function_name: []const u8, call: ast.ModuleCall, dest_label: []const u8, optional: ast.OptionalType) !void {
         const target = try self.validateModuleCall(call);
-        if (!optionalChildTypesEqual(optional.child, moduleCallOptional(target).child)) return error.UnsupportedZag64ModuleExport;
+        if (!optionalChildTypesEqual(optional.child, moduleCallOptional(target).child)) return error.UnsupportedZeroPageModuleExport;
 
         switch (target) {
             .current => |current| try self.emitCurrentModuleCallToOptional(function_name, call, dest_label, optional, current),
@@ -2653,14 +3669,14 @@ const Emitter = struct {
         var layout = try frame_layout.planFunction(self.allocator, self.program, target.function, .stack);
         defer layout.deinit(self.allocator);
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
 
         self.uses_module_registry_runtime = true;
         self.uses_module_current_activation_runtime = true;
         self.uses_reu_copy_reu_to_c64 = true;
         const on_demand = self.programUsesModuleOnDemandPolicy();
         if (on_demand) {
-            _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
+            _ = self.program.zeropage_options.modules.?.disk_staging orelse return error.MissingZeroPageModuleLoader;
             self.uses_module_disk_load_runtime = true;
             self.uses_reu_present = true;
             self.uses_reu_copy_c64_to_reu = true;
@@ -2670,50 +3686,50 @@ const Emitter = struct {
         const w = &self.out.writer;
         if (on_demand) {
             try w.print(
-                \\    lda zag64_module_registry_loaded
+                \\    lda zeropage_module_registry_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
-                \\    jsr zag64_module_load_from_disk_current
-                \\    lda zag64_module_registry_loaded
+                \\    jsr zeropage_module_load_from_disk_current
+                \\    lda zeropage_module_registry_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_loaded:
-                \\    lda zag64_module_registry_active_row
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
                 \\    beq module_call_{d}_active
-                \\    jsr zag64_module_activate_current
-                \\    lda zag64_module_registry_active_row
+                \\    jsr zeropage_module_activate_current
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
                 \\    beq module_call_{d}_active
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
-                \\    lda zag64_stack_sp
-                \\    sta zag64_stack_fp
-                \\    lda zag64_stack_sp+1
-                \\    sta zag64_stack_fp+1
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
                 \\
             , .{ id, id, id, id, id, id, id, id });
         } else {
             try w.print(
-                \\    lda zag64_module_registry_loaded
+                \\    lda zeropage_module_registry_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_loaded:
-                \\    lda zag64_module_registry_active_row
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
                 \\    beq module_call_{d}_active
-                \\    jsr zag64_module_activate_current
-                \\    lda zag64_module_registry_active_row
+                \\    jsr zeropage_module_activate_current
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
                 \\    beq module_call_{d}_active
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
-                \\    lda zag64_stack_sp
-                \\    sta zag64_stack_fp
-                \\    lda zag64_stack_sp+1
-                \\    sta zag64_stack_fp+1
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
                 \\
             , .{ id, id, id, id, id, id, id });
         }
@@ -2725,13 +3741,13 @@ const Emitter = struct {
             const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
             if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
+                try w.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{
                     @as(u8, @truncate(slot.offset)),
                     @as(u8, @truncate(slot.offset + 1)),
                 });
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+                try w.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
             }
         }
 
@@ -2744,8 +3760,8 @@ const Emitter = struct {
             try w.print("    lda #1\n    sta {s}\n", .{dest_label});
             try self.emitRelocatableStackReturnLoadA();
             try w.print("    sta {s}+1\n", .{dest_label});
-            try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
-            try w.print("    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
+            try self.emitModuleRelocationAnchor("zeropage_stack_ret_hi");
+            try w.print("    lda zeropage_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
         } else {
             try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackEpilogue();
@@ -2772,7 +3788,7 @@ const Emitter = struct {
         const on_demand = if (policy) |resolved| resolved.mode == .on_demand else false;
         const graph_on_demand = if (policy) |resolved| resolved.mode == .on_demand and resolved.graph else false;
         if (on_demand) {
-            _ = self.program.zag64_options.modules.?.disk_staging orelse return error.MissingZag64ModuleLoader;
+            _ = self.program.zeropage_options.modules.?.disk_staging orelse return error.MissingZeroPageModuleLoader;
             if (!graph_on_demand) {
                 self.uses_module_dependency_load_runtime = true;
                 self.uses_reu_present = true;
@@ -2788,7 +3804,7 @@ const Emitter = struct {
         const w = &self.out.writer;
         if (on_demand) {
             try w.print(
-                \\    lda zag64_module_registry_row{d}_loaded
+                \\    lda zeropage_module_registry_row{d}_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
                 \\
@@ -2796,10 +3812,10 @@ const Emitter = struct {
             if (graph_on_demand) {
                 try self.emitModuleDependencyGraphLoad(.{ .id = target.module.id });
             } else {
-                try w.print("    jsr zag64_module_load_dependency_row{d}\n", .{target.row});
+                try w.print("    jsr zeropage_module_load_dependency_row{d}\n", .{target.row});
             }
             try w.print(
-                \\    lda zag64_module_registry_row{d}_loaded
+                \\    lda zeropage_module_registry_row{d}_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
                 \\    jmp module_call_{d}_unloaded
@@ -2807,21 +3823,21 @@ const Emitter = struct {
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    beq module_call_{d}_active
-                \\    jsr zag64_module_activate_dependency_row{d}
+                \\    jsr zeropage_module_activate_dependency_row{d}
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    beq module_call_{d}_active
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
-                \\    lda zag64_stack_sp
-                \\    sta zag64_stack_fp
-                \\    lda zag64_stack_sp+1
-                \\    sta zag64_stack_fp+1
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
                 \\
             , .{ target.row, id, id, id, active_label, target.row, id, target.row, active_label, target.row, id, id, id });
         } else {
             try w.print(
-                \\    lda zag64_module_registry_row{d}_loaded
+                \\    lda zeropage_module_registry_row{d}_loaded
                 \\    cmp #0
                 \\    bne module_call_{d}_loaded
                 \\    jmp module_call_{d}_unloaded
@@ -2829,16 +3845,16 @@ const Emitter = struct {
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    beq module_call_{d}_active
-                \\    jsr zag64_module_activate_dependency_row{d}
+                \\    jsr zeropage_module_activate_dependency_row{d}
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    beq module_call_{d}_active
                 \\    jmp module_call_{d}_unloaded
                 \\module_call_{d}_active:
-                \\    lda zag64_stack_sp
-                \\    sta zag64_stack_fp
-                \\    lda zag64_stack_sp+1
-                \\    sta zag64_stack_fp+1
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
                 \\
             , .{ target.row, id, id, id, active_label, target.row, id, target.row, active_label, target.row, id, id, id });
         }
@@ -2849,18 +3865,18 @@ const Emitter = struct {
             if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
             if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
+                try w.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{
                     @as(u8, @truncate(param.offset)),
                     @as(u8, @truncate(param.offset + 1)),
                 });
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(param.offset))});
+                try w.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{@as(u8, @truncate(param.offset))});
             }
         }
 
         try self.emitSoftwareStackAdvanceStackPointerUnchecked(target.export_decl.frame_size);
-        if (window.addr == self.program.zag64_options.modules.?.load_window.addr) {
+        if (window.addr == self.program.zeropage_options.modules.?.load_window.addr) {
             try self.emitModuleOrdinalDispatch(window, target.export_decl.ordinal);
         } else {
             try self.emitModuleAssignedWindowDispatch(window, target.export_decl.ordinal);
@@ -2872,8 +3888,8 @@ const Emitter = struct {
             try w.print("    lda #1\n    sta {s}\n", .{dest_label});
             try self.emitRelocatableStackReturnLoadA();
             try w.print("    sta {s}+1\n", .{dest_label});
-            try self.emitModuleRelocationAnchor("zag64_stack_ret_hi");
-            try w.print("    lda zag64_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
+            try self.emitModuleRelocationAnchor("zeropage_stack_ret_hi");
+            try w.print("    lda zeropage_stack_ret_hi\n    sta {s}+2\n", .{dest_label});
         } else {
             try self.emitRelocatableStackReturnStoreA();
             try self.emitSoftwareStackEpilogue();
@@ -2892,62 +3908,62 @@ const Emitter = struct {
     }
 
     fn validateModuleRegistryAccess(self: *Emitter, load: ast.ModuleLoad) !void {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
-        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
-        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZeroPageModule;
+        if (module.deps.len != 0) return error.UnsupportedZeroPageModuleDependencyLoad;
+        if (self.program.zeropage_options.modules == null) return error.MissingZeroPageModuleLoader;
     }
 
     fn validateModuleIsLoadedAccess(self: *Emitter, load: ast.ModuleLoad) !usize {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        _ = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        _ = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         if (std.mem.eql(u8, module.id, load.id)) return 0;
         for (module.deps, 0..) |dep, index| {
             if (std.mem.eql(u8, dep, load.id)) {
-                const modules = self.program.zag64_options.modules.?;
-                _ = modules.registry orelse return error.MissingZag64ModuleLoader;
-                _ = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+                const modules = self.program.zeropage_options.modules.?;
+                _ = modules.registry orelse return error.MissingZeroPageModuleLoader;
+                _ = modules.disk_manifest orelse return error.MissingZeroPageModuleLoader;
                 return index + 1;
             }
         }
-        const modules = self.program.zag64_options.modules.?;
+        const modules = self.program.zeropage_options.modules.?;
         if (modules.dependency_graph != null) {
-            _ = modules.registry orelse return error.MissingZag64ModuleLoader;
-            _ = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+            _ = modules.registry orelse return error.MissingZeroPageModuleLoader;
+            _ = modules.disk_manifest orelse return error.MissingZeroPageModuleLoader;
             return try self.moduleRegistryRowForId(load.id);
         }
-        return error.UnknownZag64Module;
+        return error.UnknownZeroPageModule;
     }
 
     fn validateModuleDiskLoadAccess(self: *Emitter, load: ast.ModuleDiskLoad) !void {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZag64Module;
-        if (module.deps.len != 0) return error.UnsupportedZag64ModuleDependencyLoad;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        if (loader.disk_staging == null) return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        if (!std.mem.eql(u8, module.id, load.id)) return error.UnknownZeroPageModule;
+        if (module.deps.len != 0) return error.UnsupportedZeroPageModuleDependencyLoad;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        if (loader.disk_staging == null) return error.MissingZeroPageModuleLoader;
     }
 
     fn validateModuleDependencyLoadAccess(self: *Emitter, load: ast.ModuleLoad) !usize {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (std.mem.eql(u8, module.id, load.id)) return error.UnsupportedZag64ModuleDependencyLoad;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        _ = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
-        _ = loader.registry orelse return error.MissingZag64ModuleLoader;
-        _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        if (std.mem.eql(u8, module.id, load.id)) return error.UnsupportedZeroPageModuleDependencyLoad;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.disk_staging orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.registry orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.disk_manifest orelse return error.MissingZeroPageModuleLoader;
         for (module.deps, 0..) |dep, index| {
             if (std.mem.eql(u8, dep, load.id)) return index + 1;
         }
-        return error.UnknownZag64Module;
+        return error.UnknownZeroPageModule;
     }
 
     fn dependencyGraphLoadRows(self: *Emitter, id: []const u8) ![]usize {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (std.mem.eql(u8, module.id, id)) return error.UnsupportedZag64ModuleDependencyLoad;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        _ = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
-        _ = loader.registry orelse return error.MissingZag64ModuleLoader;
-        _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
-        const graph = loader.dependency_graph orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        if (std.mem.eql(u8, module.id, id)) return error.UnsupportedZeroPageModuleDependencyLoad;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.disk_staging orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.registry orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.disk_manifest orelse return error.MissingZeroPageModuleLoader;
+        const graph = loader.dependency_graph orelse return error.MissingZeroPageModuleLoader;
         var direct = false;
         for (module.deps) |dep| {
             if (std.mem.eql(u8, dep, id)) {
@@ -2955,7 +3971,7 @@ const Emitter = struct {
                 break;
             }
         }
-        if (!direct) return error.UnknownZag64Module;
+        if (!direct) return error.UnknownZeroPageModule;
         var rows: std.ArrayList(usize) = .empty;
         errdefer rows.deinit(self.allocator);
         try self.appendDependencyGraphLoadRows(graph, id, &rows);
@@ -2963,7 +3979,7 @@ const Emitter = struct {
     }
 
     fn appendDependencyGraphLoadRows(self: *Emitter, graph: ast.ModuleDependencyGraphOptions, id: []const u8, rows: *std.ArrayList(usize)) !void {
-        const node = findModuleGraphNode(graph, id) orelse return error.UnknownZag64Module;
+        const node = findModuleGraphNode(graph, id) orelse return error.UnknownZeroPageModule;
         for (node.deps) |dep| try self.appendDependencyGraphLoadRows(graph, dep, rows);
         const row = try self.moduleRegistryRowForId(id);
         for (rows.items) |existing| {
@@ -2973,40 +3989,40 @@ const Emitter = struct {
     }
 
     fn moduleRegistryRowForId(self: *Emitter, id: []const u8) !usize {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         for (module.deps, 0..) |dep, index| {
             if (std.mem.eql(u8, dep, id)) return index + 1;
         }
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const graph = loader.dependency_graph orelse return error.UnknownZeroPageModule;
         var row: usize = 1 + module.deps.len;
         for (graph.nodes) |node| {
             if (findModuleDependencyOrdinal(module, node.id) != null) continue;
             if (std.mem.eql(u8, node.id, id)) return row;
             row += 1;
         }
-        return error.UnknownZag64Module;
+        return error.UnknownZeroPageModule;
     }
 
     fn moduleRegistryIdForRow(self: *Emitter, row: usize) ![]const u8 {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         if (row == 0) return module.id;
         if (row <= module.deps.len) return module.deps[row - 1];
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const graph = loader.dependency_graph orelse return error.UnknownZeroPageModule;
         var current_row: usize = 1 + module.deps.len;
         for (graph.nodes) |node| {
             if (findModuleDependencyOrdinal(module, node.id) != null) continue;
             if (current_row == row) return node.id;
             current_row += 1;
         }
-        return error.UnknownZag64Module;
+        return error.UnknownZeroPageModule;
     }
 
     fn validateModuleBindings(self: *Emitter) !void {
         if (self.program.module_bindings.len == 0) return;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         for (self.program.module_bindings) |binding| {
             if (std.mem.eql(u8, binding.module_id, module.id)) {
                 try self.validateCurrentModuleBinding(module, binding);
@@ -3020,19 +4036,19 @@ const Emitter = struct {
                 }
             }
             if (!binding_id_known) {
-                const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
-                _ = findModuleGraphNode(graph, binding.module_id) orelse return error.UnknownZag64Module;
+                const graph = loader.dependency_graph orelse return error.UnknownZeroPageModule;
+                _ = findModuleGraphNode(graph, binding.module_id) orelse return error.UnknownZeroPageModule;
                 binding_id_known = true;
             }
             if (binding.methods.len == 0) continue;
-            const dependency = self.findDependencySidecar(binding.module_id) orelse return error.MissingZag64DependencySidecar;
+            const dependency = self.findDependencySidecar(binding.module_id) orelse return error.MissingZeroPageDependencySidecar;
             try self.validateDependencySidecarShape(loader, dependency);
             for (binding.methods) |method| {
-                const export_decl = dependency.findExport(method.name) orelse return error.UnknownZag64ModuleExport;
-                if (!typesEqual(method.return_type, export_decl.return_type)) return error.InvalidZag64DependencySidecar;
-                if (method.params.len != export_decl.params.len) return error.InvalidZag64DependencySidecar;
+                const export_decl = dependency.findExport(method.name) orelse return error.UnknownZeroPageModuleExport;
+                if (!typesEqual(method.return_type, export_decl.return_type)) return error.InvalidZeroPageDependencySidecar;
+                if (method.params.len != export_decl.params.len) return error.InvalidZeroPageDependencySidecar;
                 for (method.params, 0..) |param_ty, index| {
-                    if (!typesEqual(param_ty, export_decl.params[index].ty)) return error.InvalidZag64DependencySidecar;
+                    if (!typesEqual(param_ty, export_decl.params[index].ty)) return error.InvalidZeroPageDependencySidecar;
                 }
             }
         }
@@ -3040,12 +4056,12 @@ const Emitter = struct {
 
     fn validateDependencySidecars(self: *Emitter) !void {
         if (self.options.dependency_modules.len == 0) return;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         for (self.options.dependency_modules) |dependency| {
             if (findModuleDependencyOrdinal(module, dependency.id) == null) {
                 const graph = loader.dependency_graph orelse continue;
-                _ = findModuleGraphNode(graph, dependency.id) orelse return error.UnknownZag64Module;
+                _ = findModuleGraphNode(graph, dependency.id) orelse return error.UnknownZeroPageModule;
             }
             try self.validateDependencySidecarShape(loader, dependency);
         }
@@ -3053,18 +4069,32 @@ const Emitter = struct {
 
     fn validateDependencySidecarShape(self: *Emitter, loader: ast.ModuleLoaderOptions, dependency: module_sidecars.DependencyModule) !void {
         const assignment = self.moduleWindowAssignmentForId(dependency.id);
-        const assigned_window = self.moduleLoadWindowForName(loader, if (assignment) |entry| entry.window_name else "main") orelse return error.InvalidZag64ModuleLoadWindow;
-        if (assignment == null and (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size)) return error.InvalidZag64DependencySidecar;
-        if (assignment != null and dependency.load_window_size > assigned_window.size) return error.InvalidZag64DependencySidecar;
-        if (dependency.payload_length > assigned_window.size) return error.Zag64ModulePayloadTooLarge;
+        const assigned_window = self.moduleLoadWindowForName(loader, if (assignment) |entry| entry.window_name else "main") orelse return error.InvalidZeroPageModuleLoadWindow;
+        if (assignment == null and (dependency.load_window_addr != loader.load_window.addr or dependency.load_window_size != loader.load_window.size)) return error.InvalidZeroPageDependencySidecar;
+        if (assignment != null and dependency.load_window_size > assigned_window.size) return error.InvalidZeroPageDependencySidecar;
+        if (dependency.payload_length > assigned_window.size) return error.ZeroPageModulePayloadTooLarge;
         for (dependency.exports) |export_decl| {
+            if (assigned_window.bank == .ram_under_kernal and export_decl.requires_kernal_rom and !export_decl.kernal_trampoline_safe) return error.UnsafeKernalBankModuleExport;
             try self.validateModuleDynamicCallType(export_decl.return_type);
             for (export_decl.params) |param| try self.validateModuleDynamicCallType(param.ty);
         }
     }
 
+    fn validateCurrentKernalBankExports(self: *Emitter) !void {
+        const module = self.program.zeropage_module orelse return;
+        const loader = self.program.zeropage_options.modules orelse return;
+        if (loader.load_window.bank != .ram_under_kernal) return;
+        var visited = std.StringHashMap(void).init(self.allocator);
+        defer visited.deinit();
+        for (module.exports) |export_decl| {
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
+            visited.clearRetainingCapacity();
+            if ((try self.functionKernalExportPolicy(function, &visited)).isUnsupported()) return error.UnsafeKernalBankModuleExport;
+        }
+    }
+
     fn moduleWindowAssignmentForId(self: *Emitter, id: []const u8) ?ast.ModuleWindowAssignment {
-        const loader = self.program.zag64_options.modules orelse return null;
+        const loader = self.program.zeropage_options.modules orelse return null;
         for (loader.window_assignments) |assignment| {
             if (std.mem.eql(u8, assignment.id, id)) return assignment;
         }
@@ -3086,36 +4116,31 @@ const Emitter = struct {
     }
 
     fn moduleWindowForRow(self: *Emitter, row: usize) !ast.ModuleLoadWindowOptions {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         if (row == 0) return loader.load_window;
         const id = try self.moduleRegistryIdForRow(row);
-        return self.moduleLoadWindowForName(loader, self.moduleWindowNameForId(id)) orelse error.InvalidZag64ModuleLoadWindow;
+        return self.moduleLoadWindowForName(loader, self.moduleWindowNameForId(id)) orelse error.InvalidZeroPageModuleLoadWindow;
     }
 
     fn moduleWindowIsBanked(_: *Emitter, window: ast.ModuleLoadWindowOptions) bool {
         return window.bank != .visible;
     }
 
+    fn programHasBankedModuleWindow(self: *Emitter) bool {
+        const loader = self.program.zeropage_options.modules orelse return false;
+        if (loader.load_window.bank != .visible) return true;
+        for (loader.extra_load_windows) |entry| {
+            if (entry.window.bank != .visible) return true;
+        }
+        return false;
+    }
+
     fn emitModuleBankBegin(self: *Emitter, window: ast.ModuleLoadWindowOptions) !void {
         self.uses_module_bank_runtime = true;
         switch (window.bank) {
             .visible => {},
-            .ram_under_basic => try self.out.writer.writeAll(
-                \\    lda $0001
-                \\    sta zag64_module_bank_saved_port
-                \\    and #$fe
-                \\    sta $0001
-                \\
-            ),
-            .ram_under_kernal => try self.out.writer.writeAll(
-                \\    php
-                \\    sei
-                \\    lda $0001
-                \\    sta zag64_module_bank_saved_port
-                \\    and #$fd
-                \\    sta $0001
-                \\
-            ),
+            .ram_under_basic => try self.out.writer.writeAll("    jsr zeropage_module_bank_enter_basic\n"),
+            .ram_under_kernal => try self.out.writer.writeAll("    jsr zeropage_module_bank_enter_kernal\n"),
         }
     }
 
@@ -3123,24 +4148,15 @@ const Emitter = struct {
         self.uses_module_bank_runtime = true;
         switch (window.bank) {
             .visible => {},
-            .ram_under_basic => try self.out.writer.writeAll(
-                \\    lda zag64_module_bank_saved_port
-                \\    sta $0001
-                \\
-            ),
-            .ram_under_kernal => try self.out.writer.writeAll(
-                \\    lda zag64_module_bank_saved_port
-                \\    sta $0001
-                \\    plp
-                \\
-            ),
+            .ram_under_basic => try self.out.writer.writeAll("    jsr zeropage_module_bank_exit_basic\n"),
+            .ram_under_kernal => try self.out.writer.writeAll("    jsr zeropage_module_bank_exit_kernal\n"),
         }
     }
 
     fn emitModuleOrdinalDispatch(self: *Emitter, window: ast.ModuleLoadWindowOptions, ordinal: usize) !void {
         const w = &self.out.writer;
         if (!self.moduleWindowIsBanked(window)) {
-            try w.print("    jsr zag64_module_registry_jump_table+{d}\n", .{ordinal * 3});
+            try w.print("    jsr zeropage_module_registry_jump_table+{d}\n", .{ordinal * 3});
             return;
         }
         try self.emitModuleDirectWindowDispatch(window, ordinal);
@@ -3159,21 +4175,21 @@ const Emitter = struct {
         try self.emitModuleBankBegin(window);
         try w.print("    jsr ${x:0>4}\n", .{@as(u16, @intCast(@as(usize, window.addr) + ordinal * 3))});
         try w.writeAll(
-            \\    sta zag64_module_bank_saved_a
-            \\    stx zag64_module_bank_saved_x
+            \\    sta zeropage_module_bank_saved_a
+            \\    stx zeropage_module_bank_saved_x
             \\
         );
         try self.emitModuleBankEnd(window);
         try w.writeAll(
-            \\    ldx zag64_module_bank_saved_x
-            \\    lda zag64_module_bank_saved_a
+            \\    ldx zeropage_module_bank_saved_x
+            \\    lda zeropage_module_bank_saved_a
             \\
         );
     }
 
     fn moduleActiveRowLabelForWindowName(self: *Emitter, window_name: []const u8) ![]const u8 {
-        if (std.mem.eql(u8, window_name, "main")) return self.allocator.dupe(u8, "zag64_module_registry_active_row");
-        return std.fmt.allocPrint(self.allocator, "zag64_module_registry_active_row_{s}", .{window_name});
+        if (std.mem.eql(u8, window_name, "main")) return self.allocator.dupe(u8, "zeropage_module_registry_active_row");
+        return std.fmt.allocPrint(self.allocator, "zeropage_module_registry_active_row_{s}", .{window_name});
     }
 
     fn moduleActiveRowLabelForRow(self: *Emitter, row: usize) ![]const u8 {
@@ -3183,8 +4199,8 @@ const Emitter = struct {
     }
 
     fn moduleStateSaveActiveDependencyLabelForWindowName(self: *Emitter, window_name: []const u8) ![]const u8 {
-        if (std.mem.eql(u8, window_name, "main")) return self.allocator.dupe(u8, "zag64_module_state_save_active_dependency");
-        return std.fmt.allocPrint(self.allocator, "zag64_module_state_save_active_dependency_{s}", .{window_name});
+        if (std.mem.eql(u8, window_name, "main")) return self.allocator.dupe(u8, "zeropage_module_state_save_active_dependency");
+        return std.fmt.allocPrint(self.allocator, "zeropage_module_state_save_active_dependency_{s}", .{window_name});
     }
 
     fn moduleStateSaveActiveDependencyLabelForRow(self: *Emitter, row: usize) ![]const u8 {
@@ -3193,7 +4209,7 @@ const Emitter = struct {
         return self.moduleStateSaveActiveDependencyLabelForWindowName(self.moduleWindowNameForId(id));
     }
 
-    fn validateCurrentModuleBinding(self: *Emitter, module: ast.Zag64Module, binding: ast.ModuleBinding) !void {
+    fn validateCurrentModuleBinding(self: *Emitter, module: ast.ZeroPageModule, binding: ast.ModuleBinding) !void {
         for (binding.methods) |method| {
             var matched_export: ?ast.ModuleExport = null;
             for (module.exports) |export_decl| {
@@ -3202,14 +4218,14 @@ const Emitter = struct {
                     break;
                 }
             }
-            const export_decl = matched_export orelse return error.UnknownZag64ModuleExport;
-            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+            const export_decl = matched_export orelse return error.UnknownZeroPageModuleExport;
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
             try self.validateModuleDynamicCallType(function.return_type);
-            if (!typesEqual(method.return_type, function.return_type)) return error.UnsupportedZag64ModuleExport;
-            if (method.params.len != function.params.len) return error.UnsupportedZag64ModuleExport;
+            if (!typesEqual(method.return_type, function.return_type)) return error.UnsupportedZeroPageModuleExport;
+            if (method.params.len != function.params.len) return error.UnsupportedZeroPageModuleExport;
             for (method.params, 0..) |param_ty, index| {
                 try self.validateModuleDynamicCallType(function.params[index].ty);
-                if (!typesEqual(param_ty, function.params[index].ty)) return error.UnsupportedZag64ModuleExport;
+                if (!typesEqual(param_ty, function.params[index].ty)) return error.UnsupportedZeroPageModuleExport;
             }
         }
     }
@@ -3240,14 +4256,14 @@ const Emitter = struct {
     }
 
     fn validateModuleCall(self: *Emitter, call: ast.ModuleCall) !ModuleCallTarget {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-        if (self.program.zag64_options.modules == null) return error.MissingZag64ModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+        if (self.program.zeropage_options.modules == null) return error.MissingZeroPageModuleLoader;
 
         if (!std.mem.eql(u8, module.id, call.id)) return try self.validateDependencyModuleCall(module, call);
         for (module.exports, 0..) |export_decl, ordinal| {
             if (!std.mem.eql(u8, export_decl.name, call.export_name)) continue;
-            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-            if (function.return_type == .void) return error.UnsupportedZag64ModuleExport;
+            const function = self.program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
+            if (function.return_type == .void) return error.UnsupportedZeroPageModuleExport;
             try self.validateModuleDynamicCallType(function.return_type);
             for (function.params) |param| try self.validateModuleDynamicCallType(param.ty);
             if (function.params.len != call.args.len) return error.ArgumentCountMismatch;
@@ -3260,28 +4276,28 @@ const Emitter = struct {
                 .i16 => .{ .scalar = .i16 },
                 .usize => .{ .scalar = .usize },
                 .custom => |name| .{ .custom = name },
-                else => return error.UnsupportedZag64ModuleExport,
+                else => return error.UnsupportedZeroPageModuleExport,
             };
             return .{ .current = .{ .function = function, .ordinal = ordinal, .optional = optional } };
         }
-        return error.UnknownZag64ModuleExport;
+        return error.UnknownZeroPageModuleExport;
     }
 
-    fn validateDependencyModuleCall(self: *Emitter, module: ast.Zag64Module, call: ast.ModuleCall) !ModuleCallTarget {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    fn validateDependencyModuleCall(self: *Emitter, module: ast.ZeroPageModule, call: ast.ModuleCall) !ModuleCallTarget {
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         const direct = findModuleDependencyOrdinal(module, call.id) != null;
         if (!direct) {
-            const graph = loader.dependency_graph orelse return error.UnknownZag64Module;
-            _ = findModuleGraphNode(graph, call.id) orelse return error.UnknownZag64Module;
+            const graph = loader.dependency_graph orelse return error.UnknownZeroPageModule;
+            _ = findModuleGraphNode(graph, call.id) orelse return error.UnknownZeroPageModule;
         }
 
-        _ = loader.registry orelse return error.MissingZag64ModuleLoader;
-        _ = loader.disk_manifest orelse return error.MissingZag64ModuleLoader;
+        _ = loader.registry orelse return error.MissingZeroPageModuleLoader;
+        _ = loader.disk_manifest orelse return error.MissingZeroPageModuleLoader;
 
         const row = try self.moduleRegistryRowForId(call.id);
-        const dependency = self.findDependencySidecar(call.id) orelse return error.MissingZag64DependencySidecar;
+        const dependency = self.findDependencySidecar(call.id) orelse return error.MissingZeroPageDependencySidecar;
         try self.validateDependencySidecarShape(loader, dependency);
-        const export_decl = dependency.findExport(call.export_name) orelse return error.UnknownZag64ModuleExport;
+        const export_decl = dependency.findExport(call.export_name) orelse return error.UnknownZeroPageModuleExport;
         if (export_decl.params.len != call.args.len) return error.ArgumentCountMismatch;
         var optional: ast.OptionalType = undefined;
         optional.child = switch (export_decl.return_type) {
@@ -3291,7 +4307,7 @@ const Emitter = struct {
             .u16 => .{ .scalar = .u16 },
             .i16 => .{ .scalar = .i16 },
             .usize => .{ .scalar = .usize },
-            else => return error.UnsupportedZag64ModuleExport,
+            else => return error.UnsupportedZeroPageModuleExport,
         };
         return .{ .dependency = .{ .row = row, .module = dependency, .export_decl = export_decl, .optional = optional } };
     }
@@ -3307,40 +4323,40 @@ const Emitter = struct {
         return switch (ty) {
             .bool, .u8, .i8, .u16, .i16, .usize => {},
             .custom => |name| {
-                if (self.program.findEnum(name) == null) return error.UnsupportedZag64ModuleExport;
+                if (self.program.findEnum(name) == null) return error.UnsupportedZeroPageModuleExport;
             },
-            else => error.UnsupportedZag64ModuleExport,
+            else => error.UnsupportedZeroPageModuleExport,
         };
     }
 
     fn emitReuCompare(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
         self.uses_reu_compare = true;
         try self.emitReuTransferSetup(function_name, transfer);
-        try self.out.writer.writeAll("    jsr zag64_reu_compare\n");
+        try self.out.writer.writeAll("    jsr zeropage_reu_compare\n");
     }
 
     fn emitReuTransferSetup(self: *Emitter, function_name: []const u8, transfer: ast.ReuTransfer) !void {
         try self.emitExprToAXExpected(function_name, transfer.c64_addr.*, .u16);
-        try self.out.writer.writeAll("    sta zag64_reu_c64_addr\n    stx zag64_reu_c64_addr+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_c64_addr\n    stx zeropage_reu_c64_addr+1\n");
         try self.emitReuAddrImmediate(transfer.reu_addr);
         try self.emitExprToAXExpected(function_name, transfer.len.*, .u16);
-        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_len\n    stx zeropage_reu_len+1\n");
     }
 
     fn emitReuFillSetup(self: *Emitter, function_name: []const u8, fill: ast.ReuFill) !void {
         try self.emitReuAddrImmediate(fill.reu_addr);
         try self.emitExprToAExpected(function_name, fill.value.*, .u8);
-        try self.out.writer.writeAll("    sta zag64_reu_fill_byte\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_fill_byte\n");
         try self.emitExprToAXExpected(function_name, fill.len.*, .u16);
-        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_len\n    stx zeropage_reu_len+1\n");
     }
 
     fn emitReuFarCopySetup(self: *Emitter, function_name: []const u8, copy: ast.ReuFarCopy) !void {
         try self.emitFarHandleAddrToReuAddr(function_name, copy.far.*);
         try self.emitExprToAXExpected(function_name, copy.c64_addr.*, .u16);
-        try self.out.writer.writeAll("    sta zag64_reu_c64_addr\n    stx zag64_reu_c64_addr+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_c64_addr\n    stx zeropage_reu_c64_addr+1\n");
         try self.emitExprToAXExpected(function_name, copy.len.*, .u16);
-        try self.out.writer.writeAll("    sta zag64_reu_len\n    stx zag64_reu_len+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_len\n    stx zeropage_reu_len+1\n");
     }
 
     fn emitFarHandleAddrToReuAddr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
@@ -3350,7 +4366,7 @@ const Emitter = struct {
             .value => |value| switch (value) {
                 .ident => |ident| {
                     try self.out.writer.print(
-                        "    lda {s}_{s}\n    sta zag64_reu_addr\n    lda {s}_{s}+1\n    sta zag64_reu_addr+1\n    lda {s}_{s}+2\n    sta zag64_reu_addr+2\n",
+                        "    lda {s}_{s}\n    sta zeropage_reu_addr\n    lda {s}_{s}+1\n    sta zeropage_reu_addr+1\n    lda {s}_{s}+2\n    sta zeropage_reu_addr+2\n",
                         .{ function_name, ident, function_name, ident, function_name, ident },
                     );
                     return;
@@ -3365,11 +4381,11 @@ const Emitter = struct {
     fn emitReuAddrImmediate(self: *Emitter, reu_addr: u32) !void {
         try self.out.writer.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_addr
+            \\    sta zeropage_reu_addr
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_addr+1
+            \\    sta zeropage_reu_addr+1
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_addr+2
+            \\    sta zeropage_reu_addr+2
             \\
         , .{
             @as(u8, @truncate(reu_addr)),
@@ -3397,7 +4413,7 @@ const Emitter = struct {
     pub fn emitTest6502ExpectNull(self: *Emitter, function_name: []const u8, expect: ast.ExpectOptional) !void {
         const optional = try self.expectOptionalExpr(function_name, expect.actual);
         try self.emitOptionalPresentToA(function_name, expect.actual, optional);
-        const label = try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0000", .{expect.id});
+        const label = try std.fmt.allocPrint(self.allocator, "zeropage_test6502_expect_equal_bool_{x:0>4}_0000", .{expect.id});
         const stable_label = try self.ensureTest6502Hook(label);
         try self.out.writer.print("    jsr {s}\n", .{stable_label});
     }
@@ -3421,7 +4437,7 @@ const Emitter = struct {
         }
 
         try self.emitOptionalExprToTemp(function_name, expect.actual, optional);
-        try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional);
+        try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional);
         if (optional.child == .pointer) {
             const id = self.nextLabel();
             try self.out.writer.print(
@@ -3435,15 +4451,15 @@ const Emitter = struct {
                 \\
             , .{ id, id, id, id });
         }
-        const present_label = try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_0001", .{expect.id});
+        const present_label = try std.fmt.allocPrint(self.allocator, "zeropage_test6502_expect_equal_bool_{x:0>4}_0001", .{expect.id});
         const stable_present_label = try self.ensureTest6502Hook(present_label);
         try self.out.writer.print("    jsr {s}\n", .{stable_present_label});
 
-        try self.emitOptionalPayloadFromLabelToAOrAX("zag64_optional_tmp", optional);
+        try self.emitOptionalPayloadFromLabelToAOrAX("zeropage_optional_tmp", optional);
         const value_label = switch (expected_kind) {
-            .bool => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .u8 => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
-            .u16, .usize => try std.fmt.allocPrint(self.allocator, "zag64_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .bool => try std.fmt.allocPrint(self.allocator, "zeropage_test6502_expect_equal_bool_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .u8 => try std.fmt.allocPrint(self.allocator, "zeropage_test6502_expect_equal_u8_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
+            .u16, .usize => try std.fmt.allocPrint(self.allocator, "zeropage_test6502_expect_equal_u16_{x:0>4}_{x:0>4}", .{ expect.id, expect.expected }),
             else => unreachable,
         };
         const stable_value_label = try self.ensureTest6502Hook(value_label);
@@ -4290,6 +5306,48 @@ const Emitter = struct {
         try self.emitStructLiteralFieldsFrom(function_name, function_name, prefix, type_name, fields);
     }
 
+    // Preserve the existing untyped pointer-construction boundary in field/
+    // block VALUE contexts; nested calls keep their own typed argument rules.
+    fn validatePointerValueOnlyContext(expr: ast.Expr) anyerror!void {
+        switch (expr) {
+            .ptr_from_int, .address_of => return error.UnsupportedPointerCast,
+            .heap_alloc => return error.UnsupportedOptional,
+            .as_cast => |cast| try validatePointerValueOnlyContext(cast.expr.*),
+            .if_expr => |branch| {
+                try validatePointerValueOnlyContext(branch.then_expr.*);
+                try validatePointerValueOnlyContext(branch.else_expr.*);
+            },
+            .switch_expr => |selection| for (selection.prongs) |prong| try validatePointerValueOnlyContext(prong.value),
+            .block_expr => |block| try validatePointerValueOnlyBreaks(block.body, block.label),
+            else => {}, // Call arguments/ordinary statements keep their own typed contexts.
+        }
+    }
+
+    fn validatePointerValueOnlyBreaks(body: []const ast.Stmt, label: []const u8) anyerror!void {
+        for (body) |stmt| switch (stmt) {
+            .break_expr => |result| if (std.mem.eql(u8, result.label, label)) {
+                try validatePointerValueOnlyContext(result.value);
+            },
+            .if_stmt => |branch| {
+                try validatePointerValueOnlyBreaks(branch.then_body, label);
+                try validatePointerValueOnlyBreaks(branch.else_body, label);
+            },
+            .while_stmt => |loop| try validatePointerValueOnlyBreaks(loop.body, label),
+            .for_stmt => |loop| try validatePointerValueOnlyBreaks(loop.body, label),
+            .switch_stmt => |selection| for (selection.prongs) |prong| try validatePointerValueOnlyBreaks(prong.body, label),
+            else => {},
+        };
+    }
+
+    fn emitTypedFieldValueToAX(self: *Emitter, function_name: []const u8, expr: ast.Expr, ty: ast.Type) !void {
+        if (isPointerType(ty) or isOptionalPointerType(ty)) {
+            try validatePointerValueOnlyContext(expr);
+            const actual = try self.exprTypeAllowContext(function_name, expr, ty);
+            if (!typesEqual(actual, ty)) return error.UnsupportedPointerType;
+        }
+        try self.emitExprToAXExpected(function_name, expr, ty);
+    }
+
     fn emitStructLiteralFieldsFrom(self: *Emitter, dest_function: []const u8, eval_function: []const u8, prefix: []const u8, type_name: []const u8, fields: []const ast.StructFieldInit) anyerror!void {
         const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
         for (decl.fields) |field_decl| {
@@ -4320,6 +5378,19 @@ const Emitter = struct {
                     } else {
                         return error.UnsupportedStruct;
                     }
+                },
+                .optional => |optional| {
+                    if (optional.child == .pointer) {
+                        try self.emitTypedFieldValueToAX(eval_function, init.value, field_decl.ty);
+                        try self.out.writer.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ dest_function, field_name, dest_function, field_name });
+                    } else {
+                        try self.emitExprToAExpected(eval_function, init.value, field_decl.ty);
+                        try self.out.writer.print("    sta {s}_{s}\n", .{ dest_function, field_name });
+                    }
+                },
+                .pointer => {
+                    try self.emitTypedFieldValueToAX(eval_function, init.value, field_decl.ty);
+                    try self.out.writer.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ dest_function, field_name, dest_function, field_name });
                 },
                 .u16, .i16, .usize => {
                     try self.emitExprToAX(eval_function, init.value);
@@ -4458,7 +5529,7 @@ const Emitter = struct {
                     const binding = try self.expectBinding(function_name, ident);
                     if (!typesEqual(binding.ty, .{ .custom = type_name })) return error.UnsupportedStruct;
                     try self.out.writer.print(
-                        "    lda {s}_{s}\n    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n    lda {s}_{s}+1\n    sta zag64_union_switch_payload\n    lda {s}_{s}+2\n    sta zag64_union_switch_payload+1\n",
+                        "    lda {s}_{s}\n    sta zeropage_switch_value\n    lda #0\n    sta zeropage_switch_value+1\n    lda {s}_{s}+1\n    sta zeropage_union_switch_payload\n    lda {s}_{s}+2\n    sta zeropage_union_switch_payload+1\n",
                         .{ function_name, ident, function_name, ident, function_name, ident },
                     );
                 },
@@ -4469,7 +5540,7 @@ const Emitter = struct {
                 if (!typesEqual(callee.return_type, .{ .custom = type_name })) return error.UnsupportedStruct;
                 try self.emitCall(function_name, call);
                 try self.out.writer.print(
-                    "    lda {s}_return\n    sta zag64_switch_value\n    lda #0\n    sta zag64_switch_value+1\n    lda {s}_return+1\n    sta zag64_union_switch_payload\n    lda {s}_return+2\n    sta zag64_union_switch_payload+1\n",
+                    "    lda {s}_return\n    sta zeropage_switch_value\n    lda #0\n    sta zeropage_switch_value+1\n    lda {s}_return+1\n    sta zeropage_union_switch_payload\n    lda {s}_return+2\n    sta zeropage_union_switch_payload+1\n",
                     .{ callee.name, callee.name, callee.name },
                 );
             },
@@ -4531,7 +5602,7 @@ const Emitter = struct {
         try self.emitReuViewRecordTransfer(record_size, false);
         const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_prefix });
         defer self.allocator.free(dest_label);
-        try storage.emitCopyRangeInline(self, dest_label, "zag64_reu_view_record", record_size);
+        try storage.emitCopyRangeInline(self, dest_label, "zeropage_reu_view_record", record_size);
     }
 
     fn emitReuViewSet(self: *Emitter, function_name: []const u8, view_call: ReuViewCall, call: ast.CallExpr) !void {
@@ -4539,7 +5610,7 @@ const Emitter = struct {
         const record_size = try self.validateFarViewStruct(view_call.view.type_name, view_call.view.count);
         try self.validateReuViewIndexLiteral(view_call.view, call.args[0]);
         _ = try self.exprTypeAllowContext(function_name, call.args[1], .{ .custom = view_call.view.type_name });
-        try self.emitStructExprToLabel(function_name, "zag64_reu_view_record", view_call.view.type_name, call.args[1]);
+        try self.emitStructExprToLabel(function_name, "zeropage_reu_view_record", view_call.view.type_name, call.args[1]);
         try self.emitReuViewAddressSetup(function_name, view_call.name, view_call.view, call.args[0], record_size);
         self.uses_reu_copy_c64_to_reu = true;
         try self.emitReuViewRecordTransfer(record_size, true);
@@ -4585,18 +5656,18 @@ const Emitter = struct {
             try self.emitExprToAX(function_name, index);
         } else if (record_size == 2) {
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    asl\n    sta zag64_reu_view_offset\n    txa\n    rol\n    tax\n    lda zag64_reu_view_offset\n");
+            try self.out.writer.writeAll("    asl\n    sta zeropage_reu_view_offset\n    txa\n    rol\n    tax\n    lda zeropage_reu_view_offset\n");
         } else {
             self.uses_multiply = true;
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n");
             try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(record_size))});
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n    jsr zeropage_mul16\n");
         }
-        try self.out.writer.writeAll("    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_view_offset\n    stx zeropage_reu_view_offset+1\n");
         _ = view;
         try self.out.writer.print(
-            "    clc\n    lda {s}\n    adc zag64_reu_view_offset\n    sta zag64_reu_addr\n    lda {s}+1\n    adc zag64_reu_view_offset+1\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zag64_reu_addr+2\n",
+            "    clc\n    lda {s}\n    adc zeropage_reu_view_offset\n    sta zeropage_reu_addr\n    lda {s}+1\n    adc zeropage_reu_view_offset+1\n    sta zeropage_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zeropage_reu_addr+2\n",
             .{ label, label, label },
         );
     }
@@ -4604,35 +5675,35 @@ const Emitter = struct {
     fn emitReuViewAddressFromIndexScratch(self: *Emitter, label: []const u8, record_size: u16) !void {
         self.uses_reu_view_runtime = true;
         if (record_size == 1) {
-            try self.out.writer.writeAll("    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n");
+            try self.out.writer.writeAll("    lda zeropage_reu_view_offset\n    ldx zeropage_reu_view_offset+1\n");
         } else if (record_size == 2) {
-            try self.out.writer.writeAll("    asl zag64_reu_view_offset\n    rol zag64_reu_view_offset+1\n    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n");
+            try self.out.writer.writeAll("    asl zeropage_reu_view_offset\n    rol zeropage_reu_view_offset+1\n    lda zeropage_reu_view_offset\n    ldx zeropage_reu_view_offset+1\n");
         } else {
             self.uses_multiply = true;
-            try self.out.writer.writeAll("    lda zag64_reu_view_offset\n    ldx zag64_reu_view_offset+1\n    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.writeAll("    lda zeropage_reu_view_offset\n    ldx zeropage_reu_view_offset+1\n    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n");
             try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(record_size))});
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n    jsr zeropage_mul16\n");
         }
-        try self.out.writer.writeAll("    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n");
+        try self.out.writer.writeAll("    sta zeropage_reu_view_offset\n    stx zeropage_reu_view_offset+1\n");
         try self.out.writer.print(
-            "    clc\n    lda {s}\n    adc zag64_reu_view_offset\n    sta zag64_reu_addr\n    lda {s}+1\n    adc zag64_reu_view_offset+1\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zag64_reu_addr+2\n",
+            "    clc\n    lda {s}\n    adc zeropage_reu_view_offset\n    sta zeropage_reu_addr\n    lda {s}+1\n    adc zeropage_reu_view_offset+1\n    sta zeropage_reu_addr+1\n    lda {s}+2\n    adc #0\n    sta zeropage_reu_addr+2\n",
             .{ label, label, label },
         );
     }
 
     fn emitReuViewAddressFromOffsetLabel(self: *Emitter, label: []const u8, offset: u32) !void {
         try self.out.writer.print(
-            "    clc\n    lda {s}\n    adc #${x:0>2}\n    sta zag64_reu_addr\n    lda {s}+1\n    adc #${x:0>2}\n    sta zag64_reu_addr+1\n    lda {s}+2\n    adc #${x:0>2}\n    sta zag64_reu_addr+2\n",
+            "    clc\n    lda {s}\n    adc #${x:0>2}\n    sta zeropage_reu_addr\n    lda {s}+1\n    adc #${x:0>2}\n    sta zeropage_reu_addr+1\n    lda {s}+2\n    adc #${x:0>2}\n    sta zeropage_reu_addr+2\n",
             .{ label, @as(u8, @truncate(offset)), label, @as(u8, @truncate(offset >> 8)), label, @as(u8, @truncate(offset >> 16)) },
         );
     }
 
     fn emitReuViewRecordTransfer(self: *Emitter, record_size: u16, to_reu: bool) !void {
         try self.out.writer.print(
-            "    lda #<zag64_reu_view_record\n    sta zag64_reu_c64_addr\n    lda #>zag64_reu_view_record\n    sta zag64_reu_c64_addr+1\n    lda #{d}\n    sta zag64_reu_len\n    lda #0\n    sta zag64_reu_len+1\n",
+            "    lda #<zeropage_reu_view_record\n    sta zeropage_reu_c64_addr\n    lda #>zeropage_reu_view_record\n    sta zeropage_reu_c64_addr+1\n    lda #{d}\n    sta zeropage_reu_len\n    lda #0\n    sta zeropage_reu_len+1\n",
             .{@as(u8, @truncate(record_size))},
         );
-        try self.out.writer.writeAll(if (to_reu) "    jsr zag64_reu_copy_c64_to_reu\n" else "    jsr zag64_reu_copy_reu_to_c64\n");
+        try self.out.writer.writeAll(if (to_reu) "    jsr zeropage_reu_copy_c64_to_reu\n" else "    jsr zeropage_reu_copy_reu_to_c64\n");
     }
 
     fn emitFarViewMaterializeToOptional(self: *Emitter, function_name: []const u8, mat: ast.FarViewMaterialize, dest_label: []const u8) !void {
@@ -4644,14 +5715,14 @@ const Emitter = struct {
         const id = self.nextLabel();
 
         try self.out.writer.print(
-            "    lda #<{d}\n    ldx #>{d}\n    jsr zag64_heap_{s}_alloc_bytes\n    sta {s}+1\n    stx {s}+2\n    ora {s}+2\n    beq far_materialize_{d}_null\n    lda #1\n    sta {s}\n",
+            "    lda #<{d}\n    ldx #>{d}\n    jsr zeropage_heap_{s}_alloc_bytes\n    sta {s}+1\n    stx {s}+2\n    ora {s}+2\n    beq far_materialize_{d}_null\n    lda #1\n    sta {s}\n",
             .{ total, total, mat.heap_name, dest_label, dest_label, dest_label, id, dest_label },
         );
         const view_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, mat.view_name });
         defer self.allocator.free(view_label);
         try self.emitReuViewAddressFromOffsetLabel(view_label, 0);
         try self.out.writer.print(
-            "    lda {s}+1\n    sta zag64_reu_c64_addr\n    lda {s}+2\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_reu_to_c64\n    jmp far_materialize_{d}_done\nfar_materialize_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_{d}_done:\n",
+            "    lda {s}+1\n    sta zeropage_reu_c64_addr\n    lda {s}+2\n    sta zeropage_reu_c64_addr+1\n    lda #<{d}\n    sta zeropage_reu_len\n    lda #>{d}\n    sta zeropage_reu_len+1\n    jsr zeropage_reu_copy_reu_to_c64\n    jmp far_materialize_{d}_done\nfar_materialize_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_{d}_done:\n",
             .{ dest_label, dest_label, total, total, id, id, dest_label, id },
         );
     }
@@ -4672,13 +5743,13 @@ const Emitter = struct {
         } else {
             try self.emitExprToAX(function_name, range.start.*);
             try self.out.writer.print(
-                "    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n    cpx #0\n    bne far_materialize_range_{d}_null\n    lda zag64_reu_view_offset\n    cmp #{d}\n    bcs far_materialize_range_{d}_null\n",
+                "    sta zeropage_reu_view_offset\n    stx zeropage_reu_view_offset+1\n    cpx #0\n    bne far_materialize_range_{d}_null\n    lda zeropage_reu_view_offset\n    cmp #{d}\n    bcs far_materialize_range_{d}_null\n",
                 .{ id, @as(u8, @truncate(max_start + 1)), id },
             );
         }
 
         try self.out.writer.print(
-            "    lda #<{d}\n    ldx #>{d}\n    jsr zag64_heap_{s}_alloc_bytes\n    sta {s}+1\n    stx {s}+2\n    ora {s}+2\n    beq far_materialize_range_{d}_null\n    lda #1\n    sta {s}\n",
+            "    lda #<{d}\n    ldx #>{d}\n    jsr zeropage_heap_{s}_alloc_bytes\n    sta {s}+1\n    stx {s}+2\n    ora {s}+2\n    beq far_materialize_range_{d}_null\n    lda #1\n    sta {s}\n",
             .{ total, total, range.heap_name, dest_label, dest_label, dest_label, id, dest_label },
         );
         const view_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, range.view_name });
@@ -4689,7 +5760,7 @@ const Emitter = struct {
             try self.emitReuViewAddressFromIndexScratch(view_label, record_size);
         }
         try self.out.writer.print(
-            "    lda {s}+1\n    sta zag64_reu_c64_addr\n    lda {s}+2\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_reu_to_c64\n    jmp far_materialize_range_{d}_done\nfar_materialize_range_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_range_{d}_done:\n",
+            "    lda {s}+1\n    sta zeropage_reu_c64_addr\n    lda {s}+2\n    sta zeropage_reu_c64_addr+1\n    lda #<{d}\n    sta zeropage_reu_len\n    lda #>{d}\n    sta zeropage_reu_len+1\n    jsr zeropage_reu_copy_reu_to_c64\n    jmp far_materialize_range_{d}_done\nfar_materialize_range_{d}_null:\n    lda #0\n    sta {s}\nfar_materialize_range_{d}_done:\n",
             .{ dest_label, dest_label, total, total, id, id, dest_label, id },
         );
     }
@@ -4700,7 +5771,7 @@ const Emitter = struct {
         defer self.allocator.free(label);
         try self.validateReuViewIndexLiteral(view, index);
         if (exprIntLiteral(index)) |literal| {
-            try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ label, label });
+            try self.out.writer.print("    lda {s}\n    sta zeropage_ptr_tmp\n    lda {s}+1\n    sta zeropage_ptr_tmp+1\n", .{ label, label });
             try self.emitAddConstantToPtrTmp(literal * record_size);
             return;
         }
@@ -4709,16 +5780,16 @@ const Emitter = struct {
             try self.emitExprToAX(function_name, index);
         } else if (record_size == 2) {
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    asl\n    sta zag64_reu_view_offset\n    txa\n    rol\n    tax\n    lda zag64_reu_view_offset\n");
+            try self.out.writer.writeAll("    asl\n    sta zeropage_reu_view_offset\n    txa\n    rol\n    tax\n    lda zeropage_reu_view_offset\n");
         } else {
             self.uses_multiply = true;
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n");
             try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(record_size))});
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n    jsr zeropage_mul16\n");
         }
-        try self.out.writer.print("    sta zag64_reu_view_offset\n    stx zag64_reu_view_offset+1\n    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ label, label });
-        try self.out.writer.writeAll("    clc\n    lda zag64_ptr_tmp\n    adc zag64_reu_view_offset\n    sta zag64_ptr_tmp\n    lda zag64_ptr_tmp+1\n    adc zag64_reu_view_offset+1\n    sta zag64_ptr_tmp+1\n");
+        try self.out.writer.print("    sta zeropage_reu_view_offset\n    stx zeropage_reu_view_offset+1\n    lda {s}\n    sta zeropage_ptr_tmp\n    lda {s}+1\n    sta zeropage_ptr_tmp+1\n", .{ label, label });
+        try self.out.writer.writeAll("    clc\n    lda zeropage_ptr_tmp\n    adc zeropage_reu_view_offset\n    sta zeropage_ptr_tmp\n    lda zeropage_ptr_tmp+1\n    adc zeropage_reu_view_offset+1\n    sta zeropage_ptr_tmp+1\n");
     }
 
     fn emitNearViewGetToStorage(self: *Emitter, dest_function: []const u8, dest_prefix: []const u8, source_function: []const u8, view_call: ReuViewCall, call: ast.CallExpr) !void {
@@ -4728,7 +5799,7 @@ const Emitter = struct {
         const dest_label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ dest_function, dest_prefix });
         defer self.allocator.free(dest_label);
         for (0..record_size) |offset| {
-            try self.out.writer.print("    ldy #{d}\n    lda (zag64_ptr_tmp),y\n    sta {s}+{d}\n", .{ offset, dest_label, offset });
+            try self.out.writer.print("    ldy #{d}\n    lda (zeropage_ptr_tmp),y\n    sta {s}+{d}\n", .{ offset, dest_label, offset });
         }
     }
 
@@ -4737,10 +5808,10 @@ const Emitter = struct {
         const record_size = try self.validateFarViewStruct(view_call.view.type_name, view_call.view.count);
         _ = try self.exprTypeAllowContext(function_name, call.args[1], .{ .custom = view_call.view.type_name });
         self.uses_reu_view_runtime = true;
-        try self.emitStructExprToLabel(function_name, "zag64_reu_view_record", view_call.view.type_name, call.args[1]);
+        try self.emitStructExprToLabel(function_name, "zeropage_reu_view_record", view_call.view.type_name, call.args[1]);
         try self.emitNearViewPointerSetup(function_name, view_call.name, view_call.view, call.args[0], record_size);
         for (0..record_size) |offset| {
-            try self.out.writer.print("    ldy #{d}\n    lda zag64_reu_view_record+{d}\n    sta (zag64_ptr_tmp),y\n", .{ offset, offset });
+            try self.out.writer.print("    ldy #{d}\n    lda zeropage_reu_view_record+{d}\n    sta (zeropage_ptr_tmp),y\n", .{ offset, offset });
         }
     }
 
@@ -4762,7 +5833,7 @@ const Emitter = struct {
         defer self.allocator.free(view_label);
         try self.emitReuViewAddressFromOffsetLabel(view_label, 0);
         try self.out.writer.print(
-            "    lda {s}_{s}\n    sta zag64_reu_c64_addr\n    lda {s}_{s}+1\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_c64_to_reu\n",
+            "    lda {s}_{s}\n    sta zeropage_reu_c64_addr\n    lda {s}_{s}+1\n    sta zeropage_reu_c64_addr+1\n    lda #<{d}\n    sta zeropage_reu_len\n    lda #>{d}\n    sta zeropage_reu_len+1\n    jsr zeropage_reu_copy_c64_to_reu\n",
             .{ function_name, local_name, function_name, local_name, total, total },
         );
     }
@@ -4789,7 +5860,7 @@ const Emitter = struct {
         self.uses_reu_copy_c64_to_reu = true;
         try self.emitReuViewAddressSetup(function_name, view_call.name, view_call.view, call.args[0], record_size);
         try self.out.writer.print(
-            "    lda {s}_{s}\n    sta zag64_reu_c64_addr\n    lda {s}_{s}+1\n    sta zag64_reu_c64_addr+1\n    lda #<{d}\n    sta zag64_reu_len\n    lda #>{d}\n    sta zag64_reu_len+1\n    jsr zag64_reu_copy_c64_to_reu\n",
+            "    lda {s}_{s}\n    sta zeropage_reu_c64_addr\n    lda {s}_{s}+1\n    sta zeropage_reu_c64_addr+1\n    lda #<{d}\n    sta zeropage_reu_len\n    lda #>{d}\n    sta zeropage_reu_len+1\n    jsr zeropage_reu_copy_c64_to_reu\n",
             .{ function_name, local_name, function_name, local_name, total, total },
         );
     }
@@ -4834,8 +5905,8 @@ const Emitter = struct {
         const field_ref = try self.resolveArrayFieldRef(function_name, assign.name, assign.field_path);
         defer field_ref.deinit(self.allocator);
         if (!field_ref.array_ref.mutable) return error.ImmutableLocalMutation;
-        if (isWordType(field_ref.field_ty)) {
-            try self.emitExprToAXExpected(function_name, assign.value, field_ref.field_ty);
+        if (isWideValueType(field_ref.field_ty)) {
+            try self.emitTypedFieldValueToAX(function_name, assign.value, field_ref.field_ty);
         } else {
             try self.emitExprToAExpected(function_name, assign.value, field_ref.field_ty);
         }
@@ -4853,287 +5924,326 @@ const Emitter = struct {
         self.uses_pointer = true;
         if (isWordType(child_ty)) {
             try self.emitExprToAX(function_name, assign.value);
-            try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+            try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
         } else {
             try self.emitExprToAExpected(function_name, assign.value, child_ty);
-            try self.out.writer.writeAll("    sta zag64_ptr_value\n");
+            try self.out.writer.writeAll("    sta zeropage_ptr_value\n");
         }
         try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
-        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n");
+        try self.out.writer.writeAll("    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n    ldy #0\n");
         if (isWordType(child_ty)) {
-            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zeropage_ptr_value\n    sta (zeropage_ptr_tmp),y\n    iny\n    lda zeropage_ptr_value+1\n    sta (zeropage_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zeropage_ptr_value\n    sta (zeropage_ptr_tmp),y\n");
         }
     }
 
-    fn emitArrayMathAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: MathOp) !void {
-        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
-            try self.validatePointerElementValue(function_name, elem_ty, assign.value);
-            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-            defer {
-                ast.freeExpr(self.allocator, lhs.index.*);
-                self.allocator.destroy(lhs.index);
-            }
-            const value_node = try self.allocator.create(ast.Expr);
-            value_node.* = try self.cloneExpr(assign.value);
-            defer {
-                ast.freeExpr(self.allocator, value_node.*);
-                self.allocator.destroy(value_node);
-            }
-            const lhs_node = try self.allocator.create(ast.Expr);
-            lhs_node.* = .{ .array_index = lhs };
-            defer self.allocator.destroy(lhs_node);
-            const combined = switch (op) {
-                .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
-                .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
+    const CompoundOp = enum {
+        add,
+        sub,
+        mul,
+        bit_and,
+        bit_or,
+        bit_xor,
+        shl,
+        shr,
+
+        fn alu(op: CompoundOp) ?[]const u8 {
+            return switch (op) {
+                .add => "adc",
+                .sub => "sbc",
+                .bit_and => "and",
+                .bit_or => "ora",
+                .bit_xor => "eor",
+                .mul, .shl, .shr => null,
             };
-            if (isWordType(elem_ty)) {
-                try self.emitExprToAX(function_name, combined);
-            } else {
-                try self.emitExprToA(function_name, combined);
-            }
-            lhs_node.* = .{ .value = .{ .int = 0 } };
-            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
+        }
+
+        fn shift(op: CompoundOp) ShiftOp {
+            return if (op == .shl) .shl else .shr;
+        }
+    };
+
+    // An address mode, plus its already evaluated index or pointer registers.
+    // The label names are borrowed from the resolved target for this statement.
+    const CompoundLocation = union(enum) {
+        absolute: struct { label: []const u8, offset: u16 },
+        indexed: []const u8, // compiler's existing scaled 8-bit Y index
+        indirect, // ptr_tmp + Y=0
+        indirect_indexed, // ptr_tmp + captured Y (including byte wrapping)
+    };
+
+    fn emitCompoundIndexed(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: CompoundOp) !void {
+        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |ty| {
+            try self.validateCompoundIndexed(function_name, assign, op, ty, null, true);
+            // For a direct many-pointer binding, evaluate the index before
+            // fetching the pointer value. An index call may change the binding.
+            try self.emitCompoundScaledOffset(function_name, assign.index, isWordType(ty));
+            const resolved = try self.expectManyPointerIndex(function_name, assign.name, assign.index);
+            try self.emitExprToAXExpected(function_name, .{ .value = .{ .ident = assign.name } }, resolved.ptr_ty);
+            try self.out.writer.writeAll("    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n");
+            try self.emitCompoundAddPointerOffset();
+            try self.emitCompoundAt(function_name, assign.value, op, ty, .indirect);
             return;
         }
         if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
             defer path.deinit(self.allocator);
-            const elem_ty = arrayElemToType(path.ty.elem);
-            try self.validateArrayElementValue(function_name, path.ty, assign.value);
-            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-            defer {
-                ast.freeExpr(self.allocator, lhs.index.*);
-                self.allocator.destroy(lhs.index);
-            }
-            const value_node = try self.allocator.create(ast.Expr);
-            value_node.* = try self.cloneExpr(assign.value);
-            defer {
-                ast.freeExpr(self.allocator, value_node.*);
-                self.allocator.destroy(value_node);
-            }
-            const lhs_node = try self.allocator.create(ast.Expr);
-            lhs_node.* = .{ .array_index = lhs };
-            defer self.allocator.destroy(lhs_node);
-            const combined = switch (op) {
-                .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
-                .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
-            };
-            if (isWordType(elem_ty)) {
-                try self.emitExprToAX(function_name, combined);
-            } else {
-                try self.emitExprToA(function_name, combined);
-            }
-            lhs_node.* = .{ .value = .{ .int = 0 } };
-            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
+            const ty = arrayElemToType(path.ty.elem);
+            try self.validateCompoundIndexed(function_name, assign, op, ty, path.ty, false);
+            const location = try self.emitCompoundPointerArrayLocation(function_name, path, assign.index);
+            try self.emitCompoundAt(function_name, assign.value, op, ty, location);
             return;
         }
         const array_ref = try self.resolveArray(function_name, assign.name);
         defer array_ref.deinit(self.allocator);
         if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = arrayElemToType(array_ref.ty.elem);
-        try self.validateArrayElementValue(function_name, array_ref.ty, assign.value);
-        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
-        const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-        defer {
-            ast.freeExpr(self.allocator, lhs.index.*);
-            self.allocator.destroy(lhs.index);
-        }
-        const value_node = try self.allocator.create(ast.Expr);
-        value_node.* = try self.cloneExpr(assign.value);
-        defer {
-            ast.freeExpr(self.allocator, value_node.*);
-            self.allocator.destroy(value_node);
-        }
-        const lhs_node = try self.allocator.create(ast.Expr);
-        lhs_node.* = .{ .array_index = lhs };
-        defer self.allocator.destroy(lhs_node);
-        const combined = switch (op) {
-            .add => ast.Expr{ .add = .{ .lhs = lhs_node, .rhs = value_node } },
-            .sub => ast.Expr{ .sub = .{ .lhs = lhs_node, .rhs = value_node } },
+        const ty = arrayElemToType(array_ref.ty.elem);
+        try self.validateCompoundIndexed(function_name, assign, op, ty, array_ref.ty, false);
+        const location: CompoundLocation = if (arrayOffsetLiteral(array_ref.ty, assign.index)) |offset|
+            .{ .absolute = .{ .label = array_ref.label, .offset = offset } }
+        else blk: {
+            try self.emitExprToA(function_name, assign.index);
+            if (isWordType(ty)) try self.out.writer.writeAll("    asl\n");
+            try self.out.writer.writeAll("    tay\n");
+            break :blk .{ .indexed = array_ref.label };
         };
-        if (isWordType(elem_ty)) {
-            try self.emitExprToAX(function_name, combined);
-        } else {
-            try self.emitExprToA(function_name, combined);
-        }
-        lhs_node.* = .{ .value = .{ .int = 0 } };
-        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+        try self.emitCompoundAt(function_name, assign.value, op, ty, location);
     }
 
-    fn emitArrayMulAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign) !void {
-        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
-            try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
-            var index_copy = assign.index;
-            try self.emitPointerIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
-            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
-            try self.emitExprToAX(function_name, assign.value);
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
-            self.uses_multiply = true;
-            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
+    fn validateCompoundIndexed(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: CompoundOp, ty: ast.Type, array_ty: ?ast.ArrayType, many: bool) !void {
+        if (array_ty) |array| try self.validateArrayIndexLiteral(array, assign.index);
+        switch (op) {
+            .add, .sub => {
+                if (many) try self.validatePointerElementValue(function_name, ty, assign.value) else try self.validateArrayElementValue(function_name, array_ty.?, assign.value);
+                if (isPointerType(ty) or isPointerType(try self.exprType(function_name, assign.value))) return error.UnsupportedPointerCast;
+                try validateCompoundExpression(assign.index);
+                try validateCompoundExpression(assign.value);
+            },
+            .bit_and, .bit_or, .bit_xor => {
+                try self.validateBitwiseTypes(ty, try self.exprType(function_name, assign.value));
+                try validateCompoundExpression(assign.index);
+                try validateCompoundExpression(assign.value);
+            },
+            .mul => try self.validateMultiplicationTypes(ty, try self.exprType(function_name, assign.value)),
+            .shl, .shr => try self.validateShiftTypes(ty, try self.exprType(function_name, assign.value), assign.value),
         }
-        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
-            defer path.deinit(self.allocator);
-            const elem_ty = arrayElemToType(path.ty.elem);
-            try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
-            var index_copy = assign.index;
-            try self.emitPointerStructArrayIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
-            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
-            try self.emitExprToAX(function_name, assign.value);
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
-            self.uses_multiply = true;
-            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
-        }
-        const array_ref = try self.resolveArray(function_name, assign.name);
-        defer array_ref.deinit(self.allocator);
-        if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = arrayElemToType(array_ref.ty.elem);
-        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
-        try self.validateMultiplicationTypes(elem_ty, try self.exprType(function_name, assign.value));
-        try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
-        try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
-        try self.emitExprToAX(function_name, assign.value);
-        try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
-        self.uses_multiply = true;
-        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
     }
 
-    fn emitArrayBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: BitwiseOp) !void {
-        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
-            try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
-            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-            defer {
-                ast.freeExpr(self.allocator, lhs.index.*);
-                self.allocator.destroy(lhs.index);
-            }
-            const value_node = try self.allocator.create(ast.Expr);
-            value_node.* = try self.cloneExpr(assign.value);
-            defer {
-                ast.freeExpr(self.allocator, value_node.*);
-                self.allocator.destroy(value_node);
-            }
-            const lhs_node = try self.allocator.create(ast.Expr);
-            lhs_node.* = .{ .array_index = lhs };
-            defer self.allocator.destroy(lhs_node);
-            const combined = switch (op) {
-                .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
-                .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
-                .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
-            };
-            if (isWordType(elem_ty)) {
-                try self.emitExprToAX(function_name, combined);
-            } else {
-                try self.emitExprToA(function_name, combined);
-            }
-            lhs_node.* = .{ .value = .{ .int = 0 } };
-            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
+    // These compound ALU paths historically rejected the following expression
+    // forms in their AST clone. Dropping that clone is not a grammar expansion.
+    fn validateCompoundExpression(expr: ast.Expr) !void {
+        switch (expr) {
+            .switch_expr, .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
+            .struct_literal => return error.UnsupportedStruct,
+            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
+                try validateCompoundExpression(binary.lhs.*);
+                try validateCompoundExpression(binary.rhs.*);
+            },
+            .not, .bit_not, .deref, .ptr_from_int, .int_from_ptr => |child| try validateCompoundExpression(child.*),
+            .as_cast => |cast| try validateCompoundExpression(cast.expr.*),
+            .array_index => |index| try validateCompoundExpression(index.index.*),
+            .array_field_index => |index| try validateCompoundExpression(index.index.*),
+            .if_expr => |cond| {
+                try validateCompoundExpression(cond.condition.*);
+                try validateCompoundExpression(cond.then_expr.*);
+                try validateCompoundExpression(cond.else_expr.*);
+            },
+            .call => |call| for (call.args) |arg| try validateCompoundExpression(arg),
+            .module_call => |call| for (call.args) |arg| try validateCompoundExpression(arg),
+            .reu_compare => |transfer| {
+                try validateCompoundExpression(transfer.c64_addr.*);
+                try validateCompoundExpression(transfer.len.*);
+            },
+            .reu_heap_alloc => |alloc| try validateCompoundExpression(alloc.len.*),
+            .heap_alloc => |alloc| try validateCompoundExpression(alloc.len.*),
+            .reu_view => |view| try validateCompoundExpression(view.far.*),
+            .far_view_materialize_range => |range| try validateCompoundExpression(range.start.*),
+            .value, .address_of, .size_of, .align_of, .offset_of, .c64_read_petscii, .c64_wait_petscii, .reu_present, .far_view_materialize, .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => {},
         }
-        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
-            defer path.deinit(self.allocator);
-            const elem_ty = arrayElemToType(path.ty.elem);
-            try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
-            const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-            defer {
-                ast.freeExpr(self.allocator, lhs.index.*);
-                self.allocator.destroy(lhs.index);
-            }
-            const value_node = try self.allocator.create(ast.Expr);
-            value_node.* = try self.cloneExpr(assign.value);
-            defer {
-                ast.freeExpr(self.allocator, value_node.*);
-                self.allocator.destroy(value_node);
-            }
-            const lhs_node = try self.allocator.create(ast.Expr);
-            lhs_node.* = .{ .array_index = lhs };
-            defer self.allocator.destroy(lhs_node);
-            const combined = switch (op) {
-                .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
-                .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
-                .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
-            };
-            if (isWordType(elem_ty)) {
-                try self.emitExprToAX(function_name, combined);
-            } else {
-                try self.emitExprToA(function_name, combined);
-            }
-            lhs_node.* = .{ .value = .{ .int = 0 } };
-            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
+    }
+
+    fn emitCompoundScaledOffset(self: *Emitter, function_name: []const u8, index: ast.Expr, word: bool) !void {
+        self.uses_pointer = true;
+        try self.emitExprToAX(function_name, index);
+        if (word) try self.out.writer.writeAll("    asl\n    sta zeropage_ptr_value\n    txa\n    rol\n    tax\n    lda zeropage_ptr_value\n");
+        try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
+    }
+
+    fn emitCompoundAddPointerOffset(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            "    clc\n    lda zeropage_ptr_tmp\n    adc zeropage_ptr_value\n    sta zeropage_ptr_tmp\n" ++
+                "    lda zeropage_ptr_tmp+1\n    adc zeropage_ptr_value+1\n    sta zeropage_ptr_tmp+1\n    ldy #0\n",
+        );
+    }
+
+    fn emitCompoundPointerArrayLocation(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr) !CompoundLocation {
+        const w = &self.out.writer;
+        const hold_base = try self.indexNeedsPointerBaseHold(function_name, index);
+        // A pointed struct member captures its enclosing pointer before index
+        // evaluation. The indirect read marker is intentionally absent: this
+        // setup owns the later write address as well as the read.
+        self.uses_pointer = true;
+        if (hold_base) {
+            try w.print("    lda {s}\n    pha\n    lda {s}+1\n    pha\n", .{ path.pointer_label, path.pointer_label });
+        } else try self.emitPointerStructBaseToTmp(path.pointer_label, null);
+        const use_y = pointerStructArrayOffsetFitsY(path);
+        if (use_y) {
+            try self.emitExprToA(function_name, index);
+            if (arrayElemIsWord(path.ty.elem)) try w.writeAll("    asl\n");
+            if (path.offset != 0) try w.print("    clc\n    adc #{d}\n", .{path.offset});
+            try w.writeAll("    tay\n");
+        } else try self.emitCompoundScaledOffset(function_name, index, arrayElemIsWord(path.ty.elem));
+        if (hold_base) try self.emitCompoundRestorePointer();
+        if (use_y) return .indirect_indexed;
+        try self.emitAddConstantToPtrTmp(path.offset);
+        try self.emitCompoundAddPointerOffset();
+        return .indirect;
+    }
+
+    fn emitCompoundRestorePointer(self: *Emitter) !void {
+        try self.out.writer.writeAll("    pla\n    sta zeropage_ptr_tmp+1\n    pla\n    sta zeropage_ptr_tmp\n");
+    }
+
+    fn emitCompoundHoldLocation(self: *Emitter, location: CompoundLocation) !void {
+        const w = &self.out.writer;
+        if (location == .indirect or location == .indirect_indexed) {
+            try w.writeAll("    lda zeropage_ptr_tmp\n    pha\n    lda zeropage_ptr_tmp+1\n    pha\n");
         }
-        const array_ref = try self.resolveArray(function_name, assign.name);
-        defer array_ref.deinit(self.allocator);
-        if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = arrayElemToType(array_ref.ty.elem);
-        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
-        try self.validateBitwiseTypes(elem_ty, try self.exprType(function_name, assign.value));
-        const lhs = try self.arrayIndexExpr(assign.name, assign.index);
-        defer {
-            ast.freeExpr(self.allocator, lhs.index.*);
-            self.allocator.destroy(lhs.index);
+        if (location == .indexed or location == .indirect_indexed) try w.writeAll("    tya\n    pha\n");
+    }
+
+    fn emitCompoundLoad(self: *Emitter, location: CompoundLocation, word: bool, hold: bool) !void {
+        const w = &self.out.writer;
+        switch (location) {
+            .absolute => |slot| {
+                if (word) try w.print("    ldx {s}+{d}\n", .{ slot.label, slot.offset + 1 });
+                try w.print("    lda {s}+{d}\n", .{ slot.label, slot.offset });
+            },
+            .indexed => |label| {
+                try w.print("    lda {s},y\n", .{label});
+                if (word) {
+                    // Keep the same indexed instruction and bus addresses on
+                    // both bytes, including any NMOS indexed dummy read.
+                    try w.print("    pha\n    iny\n    lda {s},y\n    tax\n    pla\n", .{label});
+                    if (!hold) try w.writeAll("    dey\n");
+                }
+            },
+            .indirect, .indirect_indexed => {
+                try w.writeAll("    lda (zeropage_ptr_tmp),y\n");
+                if (word) {
+                    try w.writeAll("    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
+                    if (!hold) try w.writeAll("    dey\n");
+                }
+            },
         }
-        const value_node = try self.allocator.create(ast.Expr);
-        value_node.* = try self.cloneExpr(assign.value);
-        defer {
-            ast.freeExpr(self.allocator, value_node.*);
-            self.allocator.destroy(value_node);
-        }
-        const lhs_node = try self.allocator.create(ast.Expr);
-        lhs_node.* = .{ .array_index = lhs };
-        defer self.allocator.destroy(lhs_node);
-        const combined = switch (op) {
-            .bit_and => ast.Expr{ .bit_and = .{ .lhs = lhs_node, .rhs = value_node } },
-            .bit_or => ast.Expr{ .bit_or = .{ .lhs = lhs_node, .rhs = value_node } },
-            .bit_xor => ast.Expr{ .bit_xor = .{ .lhs = lhs_node, .rhs = value_node } },
+    }
+
+    fn emitCompoundStore(self: *Emitter, location: CompoundLocation, word: bool, hold: bool) !void {
+        const w = &self.out.writer;
+        if (hold) switch (location) {
+            .absolute => {},
+            .indexed, .indirect_indexed => {
+                // Restore Y with A and X already holding the result. Only a
+                // word needs a scratch byte, and only after all nested effects.
+                if (word) {
+                    self.uses_math_tmp = true;
+                    try w.writeAll("    sta zeropage_math_tmp\n");
+                } else try w.writeAll("    tax\n");
+                try w.writeAll("    pla\n    tay\n");
+                if (location == .indirect_indexed) try self.emitCompoundRestorePointer();
+                try w.writeAll(if (word) "    lda zeropage_math_tmp\n" else "    txa\n");
+            },
+            .indirect => {
+                try w.writeAll("    tay\n");
+                try self.emitCompoundRestorePointer();
+                try w.writeAll("    tya\n    ldy #0\n");
+            },
         };
-        if (isWordType(elem_ty)) {
-            try self.emitExprToAX(function_name, combined);
-        } else {
-            try self.emitExprToA(function_name, combined);
+        switch (location) {
+            .absolute => |slot| {
+                try w.print("    sta {s}+{d}\n", .{ slot.label, slot.offset });
+                if (word) try w.print("    stx {s}+{d}\n", .{ slot.label, slot.offset + 1 });
+            },
+            .indexed => |label| {
+                try w.print("    sta {s},y\n", .{label});
+                if (word) try w.print("    iny\n    txa\n    sta {s},y\n", .{label});
+            },
+            .indirect, .indirect_indexed => {
+                try w.writeAll("    sta (zeropage_ptr_tmp),y\n");
+                if (word) try w.writeAll("    iny\n    txa\n    sta (zeropage_ptr_tmp),y\n");
+            },
         }
-        lhs_node.* = .{ .value = .{ .int = 0 } };
-        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
     }
 
-    fn emitArrayShiftAssign(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, op: ShiftOp) !void {
-        if (try self.maybeManyPointerIndexChildType(function_name, assign.name, assign.index)) |elem_ty| {
-            try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
-            self.uses_shift = true;
-            try self.emitExprToA(function_name, assign.value);
-            try self.out.writer.writeAll("    sta zag64_shift_count\n");
-            var index_copy = assign.index;
-            try self.emitPointerIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
-            try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
-            try self.emitStorePointerIndexElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
+    fn emitCompoundAt(self: *Emitter, function_name: []const u8, rhs: ast.Expr, op: CompoundOp, ty: ast.Type, location: CompoundLocation) !void {
+        const w = &self.out.writer;
+        const word = isWordType(ty);
+        const bitwise = op == .bit_and or op == .bit_or or op == .bit_xor;
+        const mnemonic = op.alu();
+        const direct: ?DirectOperand = if (mnemonic != null) blk: {
+            if (exprIntLiteral(rhs)) |n| break :blk .{ .immediate = n };
+            break :blk try self.directScalarOperand(function_name, rhs, ty);
+        } else null;
+        const shift_literal = (op == .shl or op == .shr) and self.program.zeropage_module == null and exprIntLiteral(rhs) != null;
+        const multiply = if (op == .mul) self.indexedMultiplyPlan(rhs, word) else null;
+        const hold = direct == null and !shift_literal and multiply == null;
+        if (hold) try self.emitCompoundHoldLocation(location);
+        try self.emitCompoundLoad(location, word, hold);
+
+        if (direct) |operand| {
+            if (op == .add or op == .sub) try w.writeAll(if (op == .add) "    clc\n" else "    sec\n");
+            try self.emitDirectScalarInstruction(function_name, mnemonic.?, operand, false);
+            // A wide direct RHS in the legacy bitwise path reads both bytes,
+            // even when the final target is a byte. Preserve that observation.
+            const wide_operand = operand == .slot and operand.slot.wide;
+            if (word or (bitwise and wide_operand)) {
+                if (!word) try w.writeAll("    ldx #0\n");
+                try w.writeAll("    pha\n    txa\n");
+                try self.emitDirectScalarInstruction(function_name, mnemonic.?, operand, true);
+                try w.writeAll("    tax\n    pla\n");
+            }
+        } else if (shift_literal) {
+            if (!word) try w.writeAll("    ldx #0\n");
+            const count = try self.prepareShiftCount(function_name, rhs, op.shift());
+            // Constant shift lowering and its helper only use A/X and shift
+            // cells. Y and both pointer bytes still name the original target.
+            try self.finishShift(op.shift(), count);
+        } else if (multiply) |plan| {
+            switch (plan) {
+                .byte => |byte| try self.emitByteMultiplyResult(byte),
+                .word => |wide| try self.emitWordMultiplyResult(wide),
+                .word_recipe => |recipe| try self.emitWordMultiplyRecipe(function_name, recipe, null),
+            }
+        } else {
+            if (word) try self.emitHoldWordResult() else try w.writeAll("    pha\n");
+            switch (op) {
+                .mul => {
+                    self.uses_multiply = true;
+                    try self.emitExprToAX(function_name, rhs);
+                    try w.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n");
+                    if (word) try self.emitRestoreWordResult() else try w.writeAll("    pla\n    ldx #0\n");
+                    try w.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n    jsr zeropage_mul16\n");
+                },
+                .shl, .shr => {
+                    const count = try self.prepareShiftCount(function_name, rhs, op.shift());
+                    if (word) try self.emitRestoreWordResult() else try w.writeAll("    pla\n    ldx #0\n");
+                    try self.finishShift(op.shift(), count);
+                },
+                else => {
+                    self.uses_math_tmp = true;
+                    if (word or bitwise) try self.emitExprToAX(function_name, rhs) else try self.emitExprToA(function_name, rhs);
+                    try w.writeAll("    sta zeropage_math_tmp\n");
+                    if (word) {
+                        try w.writeAll("    stx zeropage_math_tmp+1\n");
+                        try self.emitRestoreWordResult();
+                    } else try w.writeAll("    pla\n");
+                    if (op == .add or op == .sub) try w.writeAll(if (op == .add) "    clc\n" else "    sec\n");
+                    try w.print("    {s} zeropage_math_tmp\n", .{mnemonic.?});
+                    if (word) try w.print("    pha\n    txa\n    {s} zeropage_math_tmp+1\n    tax\n    pla\n", .{mnemonic.?});
+                },
+            }
         }
-        if (try self.resolvePointerStructArrayPath(function_name, assign.name)) |path| {
-            defer path.deinit(self.allocator);
-            const elem_ty = arrayElemToType(path.ty.elem);
-            try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
-            self.uses_shift = true;
-            try self.emitExprToA(function_name, assign.value);
-            try self.out.writer.writeAll("    sta zag64_shift_count\n");
-            var index_copy = assign.index;
-            try self.emitPointerStructArrayIndexToAX(function_name, .{ .name = assign.name, .index = &index_copy });
-            try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
-            try self.emitStorePointerStructArrayElementFromResult(function_name, assign.name, assign.index, elem_ty);
-            return;
-        }
-        const array_ref = try self.resolveArray(function_name, assign.name);
-        defer array_ref.deinit(self.allocator);
-        if (!array_ref.mutable) return error.ImmutableLocalMutation;
-        const elem_ty = arrayElemToType(array_ref.ty.elem);
-        try self.validateArrayIndexLiteral(array_ref.ty, assign.index);
-        try self.validateShiftTypes(elem_ty, try self.exprType(function_name, assign.value), assign.value);
-        self.uses_shift = true;
-        try self.emitExprToA(function_name, assign.value);
-        try self.out.writer.writeAll("    sta zag64_shift_count\n");
-        try self.emitArrayIndexToAX(function_name, array_ref, assign.index);
-        try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
-        try self.emitStoreArrayElementFromResult(function_name, array_ref, assign.index, elem_ty);
+        try self.emitCompoundStore(location, word, hold);
     }
 
     fn emitArrayIndexToAOwned(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
@@ -5223,11 +6333,11 @@ const Emitter = struct {
             return;
         }
         try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+        try self.out.writer.writeAll("    ldy #0\n    lda (zeropage_ptr_tmp),y\n");
     }
 
     fn emitArrayFieldIndexToAX(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
-        if (!isWordType(field_ref.field_ty)) {
+        if (!isWideValueType(field_ref.field_ty)) {
             try self.emitArrayFieldIndexToA(function_name, field_ref, index);
             try self.out.writer.writeAll("    ldx #0\n");
             return;
@@ -5238,7 +6348,7 @@ const Emitter = struct {
             return;
         }
         try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    ldy #0\n    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
     }
 
     fn emitArrayFieldAddressToTmp(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
@@ -5247,47 +6357,163 @@ const Emitter = struct {
             try self.emitExprToAX(function_name, index);
         } else if (field_ref.elem_size == 2) {
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+            try self.out.writer.writeAll("    asl\n    sta zeropage_ptr_value\n    txa\n    rol\n    tax\n    lda zeropage_ptr_value\n");
         } else {
             self.uses_multiply = true;
             try self.emitExprToAX(function_name, index);
-            try self.out.writer.writeAll("    sta zag64_mul_lhs\n    stx zag64_mul_lhs+1\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n");
             try self.out.writer.print("    lda #{d}\n    ldx #0\n", .{@as(u8, @truncate(field_ref.elem_size))});
-            try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    jsr zag64_mul16\n");
+            try self.out.writer.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n    jsr zeropage_mul16\n");
         }
-        try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
         try self.emitModuleRelocationAnchorKind(.lo8, field_ref.array_ref.label, 0);
         try self.out.writer.print("    lda #<{s}\n", .{field_ref.array_ref.label});
-        try self.out.writer.writeAll("    clc\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n");
+        try self.out.writer.writeAll("    clc\n    adc zeropage_ptr_value\n    sta zeropage_ptr_tmp\n");
         try self.emitModuleRelocationAnchorKind(.hi8, field_ref.array_ref.label, 0);
         try self.out.writer.print(
-            "    lda #>{s}\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+            "    lda #>{s}\n    adc zeropage_ptr_value+1\n    sta zeropage_ptr_tmp+1\n",
             .{field_ref.array_ref.label},
         );
         try self.emitAddConstantToPtrTmp(field_ref.field_offset);
     }
 
+    fn emitPendingPointerFieldStore(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
+        // Index evaluation can call source functions and arbitrary compiler
+        // helpers. Neither shared math scratch nor a lexical call-arg depth
+        // protects this pending value from separately emitted callee bodies.
+        // Give every store site a distinct resident word; no stack change,
+        // overlay or source-frame/noalias assertion is introduced.
+        const id = self.field_value_temp_count;
+        self.field_value_temp_count += 1;
+        const label = try std.fmt.allocPrint(self.allocator, "zeropage_field_value_{d}", .{id});
+        defer self.allocator.free(label);
+        try self.emitRelocatableAbsInstruction("sta", label);
+        try self.emitModuleRelocationAnchorKind(.abs16, label, 1);
+        try self.out.writer.print("    stx {s}+1\n", .{label});
+        try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
+        try self.out.writer.writeAll("    ldy #0\n");
+        try self.emitRelocatableAbsInstruction("lda", label);
+        try self.out.writer.writeAll("    sta (zeropage_ptr_tmp),y\n    iny\n");
+        try self.emitModuleRelocationAnchorKind(.abs16, label, 1);
+        try self.out.writer.print("    lda {s}+1\n    sta (zeropage_ptr_tmp),y\n", .{label});
+    }
+
+    fn indexNeedsWordHold(self: *Emitter, function_name: []const u8, index: ast.Expr) !bool {
+        return switch (index) {
+            .value => false,
+            .as_cast => |cast| blk: {
+                // Cast validation and value emission still take the ordinary
+                // lowering path. Supported casts add loads/widening, not math
+                // scratch effects; retain the actual child's clobber boundary.
+                _ = try self.validateAsCast(function_name, cast);
+                if (!isUnsignedIntegerType(cast.ty)) break :blk true;
+                // Exposing math_tmp can change the mixed ZP plan, including
+                // startup/restore cost. Preserve the stack route when optional
+                // scratch placement is enabled; an emission flag cannot prove
+                // the final claim set or its cost.
+                const zp = self.program.zeropage_options.zero_page;
+                if (zp.declared and zp.allocation != .off) break :blk true;
+                break :blk try self.indexNeedsWordHold(function_name, cast.expr.*);
+            },
+            else => true,
+        };
+    }
+
+    fn indexNeedsPointerBaseHold(self: *Emitter, function_name: []const u8, index: ast.Expr) !bool {
+        return switch (index) {
+            .as_cast => |cast| blk: {
+                _ = try self.validateAsCast(function_name, cast);
+                if (!isUnsignedIntegerType(cast.ty)) break :blk true;
+                break :blk try self.indexNeedsPointerBaseHold(function_name, cast.expr.*);
+            },
+            .value => |value| switch (value) {
+                .int, .bool, .char, .ident => false,
+                .field => |field| blk: {
+                    // Match emitValueToAX/emitFieldToAX's actual path selection.
+                    // A Field value can be immediate, direct, or indirect; its
+                    // source type alone does not prove pointer scratch effects.
+                    if (self.program.findEnum(field.base) != null) break :blk false;
+                    if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+                        error.UnknownVariable => null,
+                        else => return err,
+                    }) |binding| {
+                        if (self.isUnionType(binding.ty)) return error.UnsupportedStruct;
+                    }
+                    if (std.mem.eql(u8, field.field, "len")) {
+                        if (self.findBinding(function_name, field.base) catch |err| switch (err) {
+                            error.UnknownVariable => null,
+                            else => return err,
+                        }) |binding| {
+                            if (binding.ty == .far_view or binding.ty == .near_view) break :blk false;
+                        }
+                        if (try self.resolvePointerStructArrayPath(function_name, field.base)) |path| {
+                            defer path.deinit(self.allocator);
+                            break :blk false;
+                        }
+                        const array_ref = self.resolveArray(function_name, field.base) catch |err| switch (err) {
+                            error.UnknownVariable => null,
+                            else => return err,
+                        };
+                        if (array_ref) |ref| {
+                            defer ref.deinit(self.allocator);
+                            break :blk false;
+                        }
+                    }
+                    const flat_name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ field.base, field.field });
+                    defer self.allocator.free(flat_name);
+                    if (try self.resolvePointerStructPath(function_name, flat_name)) |path| {
+                        defer path.deinit(self.allocator);
+                        if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
+                        break :blk true;
+                    }
+                    break :blk false;
+                },
+                else => true,
+            },
+            else => true,
+        };
+    }
+
+    fn emitHoldWordResult(self: *Emitter) !void {
+        try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
+    }
+    fn emitRestoreWordResult(self: *Emitter) !void {
+        try self.out.writer.writeAll("    pla\n    tax\n    pla\n");
+    }
+
     fn emitStoreArrayFieldFromResult(self: *Emitter, function_name: []const u8, field_ref: ArrayFieldRef, index: ast.Expr) !void {
         try self.validateArrayIndexLiteral(field_ref.array_ref.ty, index);
-        if (isWordType(field_ref.field_ty)) {
+        if ((isPointerType(field_ref.field_ty) or isOptionalPointerType(field_ref.field_ty)) and exprIntLiteral(index) == null) {
+            try self.emitPendingPointerFieldStore(function_name, field_ref, index);
+            return;
+        }
+        if (isWordType(field_ref.field_ty) and try self.indexNeedsWordHold(function_name, index)) {
+            try self.emitHoldWordResult();
+            try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
+            try self.out.writer.writeAll("    ldy #0\n");
+            try self.emitRestoreWordResult();
+            try self.out.writer.writeAll("    sta (zeropage_ptr_tmp),y\n    iny\n    txa\n    sta (zeropage_ptr_tmp),y\n");
+            return;
+        }
+        if (isWideValueType(field_ref.field_ty)) {
             self.uses_math_tmp = true;
-            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
         } else {
             try self.out.writer.writeAll("    pha\n");
         }
         if (self.arrayFieldOffsetLiteral(field_ref, index)) |literal_offset| {
-            if (isWordType(field_ref.field_ty)) {
-                try self.out.writer.print("    lda zag64_math_tmp\n    sta {s}+{d}\n    lda zag64_math_tmp+1\n    sta {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset, field_ref.array_ref.label, literal_offset + 1 });
+            if (isWideValueType(field_ref.field_ty)) {
+                try self.out.writer.print("    lda zeropage_math_tmp\n    sta {s}+{d}\n    lda zeropage_math_tmp+1\n    sta {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset, field_ref.array_ref.label, literal_offset + 1 });
             } else {
                 try self.out.writer.print("    pla\n    sta {s}+{d}\n", .{ field_ref.array_ref.label, literal_offset });
             }
             return;
         }
         try self.emitArrayFieldAddressToTmp(function_name, field_ref, index);
-        if (isWordType(field_ref.field_ty)) {
-            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+        if (isWideValueType(field_ref.field_ty)) {
+            try self.out.writer.writeAll("    ldy #0\n    lda zeropage_math_tmp\n    sta (zeropage_ptr_tmp),y\n    iny\n    lda zeropage_math_tmp+1\n    sta (zeropage_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zeropage_ptr_tmp),y\n");
         }
     }
 
@@ -5364,6 +6590,19 @@ const Emitter = struct {
                     try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
                 }
             },
+            .optional => |optional| {
+                if (optional.child == .pointer) {
+                    try self.emitTypedFieldValueToAX(function_name, value, ty);
+                    try self.out.writer.print("    sta {s}+{d}\n    stx {s}+{d}\n", .{ label, offset, label, offset + 1 });
+                } else {
+                    try self.emitExprToAExpected(function_name, value, ty);
+                    try self.out.writer.print("    sta {s}+{d}\n", .{ label, offset });
+                }
+            },
+            .pointer => {
+                try self.emitTypedFieldValueToAX(function_name, value, ty);
+                try self.out.writer.print("    sta {s}+{d}\n    stx {s}+{d}\n", .{ label, offset, label, offset + 1 });
+            },
             .u16, .i16, .usize => {
                 try self.emitExprToAXExpected(function_name, value, ty);
                 try self.out.writer.print("    sta {s}+{d}\n    stx {s}+{d}\n", .{ label, offset, label, offset + 1 });
@@ -5377,16 +6616,24 @@ const Emitter = struct {
 
     fn emitStoreArrayElementFromResult(self: *Emitter, function_name: []const u8, array_ref: ArrayRef, index: ast.Expr, elem_ty: ast.Type) !void {
         try self.validateArrayIndexLiteral(array_ref.ty, index);
+        if (isWordType(elem_ty) and try self.indexNeedsWordHold(function_name, index)) {
+            try self.emitHoldWordResult();
+            try self.emitExprToA(function_name, index);
+            try self.out.writer.writeAll("    asl\n    tay\n");
+            try self.emitRestoreWordResult();
+            try self.out.writer.print("    sta {s},y\n    iny\n    txa\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
+            return;
+        }
         if (isWordType(elem_ty)) {
             self.uses_math_tmp = true;
-            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
         } else {
             try self.out.writer.writeAll("    pha\n");
         }
         const offset = arrayOffsetLiteral(array_ref.ty, index);
         if (offset) |literal_offset| {
             if (isWordType(elem_ty)) {
-                try self.out.writer.print("    lda zag64_math_tmp\n    sta {s}+{d}\n    lda zag64_math_tmp+1\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset, array_ref.label, literal_offset + 1 });
+                try self.out.writer.print("    lda zeropage_math_tmp\n    sta {s}+{d}\n    lda zeropage_math_tmp+1\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset, array_ref.label, literal_offset + 1 });
             } else {
                 try self.out.writer.print("    pla\n    sta {s}+{d}\n", .{ array_ref.label, literal_offset });
             }
@@ -5394,7 +6641,7 @@ const Emitter = struct {
         }
         try self.emitExprToA(function_name, index);
         if (isWordType(elem_ty)) {
-            try self.out.writer.print("    asl\n    tay\n    lda zag64_math_tmp\n    sta {s},y\n    iny\n    lda zag64_math_tmp+1\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
+            try self.out.writer.print("    asl\n    tay\n    lda zeropage_math_tmp\n    sta {s},y\n    iny\n    lda zeropage_math_tmp+1\n    sta {s},y\n", .{ array_ref.label, array_ref.label });
         } else {
             try self.out.writer.print("    tay\n    pla\n    sta {s},y\n", .{array_ref.label});
         }
@@ -5408,7 +6655,7 @@ const Emitter = struct {
             }
         }
         if (self.program.findArray(name)) |constant| {
-            const label = try std.fmt.allocPrint(self.allocator, "zag64_arr_{s}", .{constant.name});
+            const label = try std.fmt.allocPrint(self.allocator, "zeropage_arr_{s}", .{constant.name});
             return .{ .ty = constant.ty, .mutable = false, .label = label, .label_owned = true };
         }
         return error.UnknownVariable;
@@ -5454,7 +6701,7 @@ const Emitter = struct {
                 },
                 else => return err,
             };
-            if (!array_ref.mutable and !std.mem.startsWith(u8, array_ref.label, "zag64_arr_")) {
+            if (!array_ref.mutable and !std.mem.startsWith(u8, array_ref.label, "zeropage_arr_")) {
                 array_ref.deinit(self.allocator);
                 return error.UnsupportedPointerTarget;
             }
@@ -5521,145 +6768,16 @@ const Emitter = struct {
         };
     }
 
-    fn arrayIndexExpr(self: *Emitter, name: []const u8, index: ast.Expr) !ast.ArrayIndex {
-        const index_node = try self.allocator.create(ast.Expr);
-        index_node.* = try self.cloneExpr(index);
-        return .{ .name = name, .index = index_node };
-    }
-
-    fn cloneExpr(self: *Emitter, expr: ast.Expr) anyerror!ast.Expr {
-        return switch (expr) {
-            .value => |value| .{ .value = value },
-            .c64_read_petscii => .c64_read_petscii,
-            .c64_wait_petscii => .c64_wait_petscii,
-            .reu_present => .reu_present,
-            .reu_compare => |transfer| .{ .reu_compare = .{
-                .c64_addr = try self.cloneExprPtr(transfer.c64_addr.*),
-                .reu_addr = transfer.reu_addr,
-                .len = try self.cloneExprPtr(transfer.len.*),
-            } },
-            .reu_heap_alloc => |alloc| .{ .reu_heap_alloc = .{
-                .name = alloc.name,
-                .len = try self.cloneExprPtr(alloc.len.*),
-            } },
-            .reu_view => |view| .{ .reu_view = .{
-                .type_name = view.type_name,
-                .far = try self.cloneExprPtr(view.far.*),
-                .count = view.count,
-            } },
-            .far_view_materialize => |mat| .{ .far_view_materialize = mat },
-            .far_view_materialize_range => |range| .{ .far_view_materialize_range = .{
-                .view_name = range.view_name,
-                .heap_name = range.heap_name,
-                .start = try self.cloneExprPtr(range.start.*),
-                .count = range.count,
-            } },
-            .module_load => |load| .{ .module_load = load },
-            .module_disk_load => |load| .{ .module_disk_load = load },
-            .module_load_dependency => |load| .{ .module_load_dependency = load },
-            .module_acquire_dependency => |load| .{ .module_acquire_dependency = load },
-            .module_load_dependency_graph => |load| .{ .module_load_dependency_graph = load },
-            .module_acquire_dependency_graph => |load| .{ .module_acquire_dependency_graph = load },
-            .module_is_loaded => |load| .{ .module_is_loaded = load },
-            .module_call => |call| blk: {
-                var args: std.ArrayList(ast.Expr) = .empty;
-                errdefer {
-                    for (args.items) |arg| ast.freeExpr(self.allocator, arg);
-                    args.deinit(self.allocator);
-                }
-                for (call.args) |arg| try args.append(self.allocator, try self.cloneExpr(arg));
-                break :blk .{ .module_call = .{ .id = call.id, .export_name = call.export_name, .args = try args.toOwnedSlice(self.allocator) } };
-            },
-            .heap_alloc => |alloc| .{ .heap_alloc = .{
-                .name = alloc.name,
-                .len = try self.cloneExprPtr(alloc.len.*),
-            } },
-            .not => |child| .{ .not = try self.cloneExprPtr(child.*) },
-            .bit_not => |child| .{ .bit_not = try self.cloneExprPtr(child.*) },
-            .deref => |child| .{ .deref = try self.cloneExprPtr(child.*) },
-            .ptr_from_int => |child| .{ .ptr_from_int = try self.cloneExprPtr(child.*) },
-            .int_from_ptr => |child| .{ .int_from_ptr = try self.cloneExprPtr(child.*) },
-            .as_cast => |as_cast| .{ .as_cast = .{ .ty = as_cast.ty, .expr = try self.cloneExprPtr(as_cast.expr.*) } },
-            .size_of => |ty| .{ .size_of = ty },
-            .align_of => |ty| .{ .align_of = ty },
-            .offset_of => |offset| .{ .offset_of = offset },
-            .address_of => |address| .{ .address_of = .{
-                .name = if (address.name_owned) try self.allocator.dupe(u8, address.name) else address.name,
-                .name_owned = address.name_owned,
-                .index = address.index,
-            } },
-            .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| try self.cloneBinaryExpr(expr, binary),
-            .if_expr => |if_expr| .{ .if_expr = .{
-                .condition = try self.cloneExprPtr(if_expr.condition.*),
-                .payload_name = if_expr.payload_name,
-                .then_expr = try self.cloneExprPtr(if_expr.then_expr.*),
-                .else_expr = try self.cloneExprPtr(if_expr.else_expr.*),
-            } },
-            .switch_expr, .block_expr, .array_literal => return error.UnsupportedArrayLiteral,
-            .struct_literal => return error.UnsupportedStruct,
-            .call => |call| blk: {
-                var args: std.ArrayList(ast.Expr) = .empty;
-                errdefer {
-                    for (args.items) |arg| ast.freeExpr(self.allocator, arg);
-                    args.deinit(self.allocator);
-                }
-                for (call.args) |arg| try args.append(self.allocator, try self.cloneExpr(arg));
-                break :blk .{ .call = .{ .target = call.target, .args = try args.toOwnedSlice(self.allocator) } };
-            },
-            .array_index => |index| .{ .array_index = .{
-                .name = if (index.name_owned) try self.allocator.dupe(u8, index.name) else index.name,
-                .name_owned = index.name_owned,
-                .index = try self.cloneExprPtr(index.index.*),
-            } },
-            .array_field_index => |index| .{ .array_field_index = .{
-                .name = if (index.name_owned) try self.allocator.dupe(u8, index.name) else index.name,
-                .name_owned = index.name_owned,
-                .index = try self.cloneExprPtr(index.index.*),
-                .field_path = if (index.field_owned) try self.allocator.dupe(u8, index.field_path) else index.field_path,
-                .field_owned = index.field_owned,
-            } },
-        };
-    }
-
-    fn cloneExprPtr(self: *Emitter, expr: ast.Expr) !*ast.Expr {
-        const ptr = try self.allocator.create(ast.Expr);
-        ptr.* = try self.cloneExpr(expr);
-        return ptr;
-    }
-
-    fn cloneBinaryExpr(self: *Emitter, original: ast.Expr, binary: ast.BinaryExpr) !ast.Expr {
-        const cloned = ast.BinaryExpr{
-            .lhs = try self.cloneExprPtr(binary.lhs.*),
-            .rhs = try self.cloneExprPtr(binary.rhs.*),
-        };
-        return switch (original) {
-            .add => .{ .add = cloned },
-            .sub => .{ .sub = cloned },
-            .mul => .{ .mul = cloned },
-            .bit_and => .{ .bit_and = cloned },
-            .bit_or => .{ .bit_or = cloned },
-            .bit_xor => .{ .bit_xor = cloned },
-            .shl => .{ .shl = cloned },
-            .shr => .{ .shr = cloned },
-            .eq => .{ .eq = cloned },
-            .ne => .{ .ne = cloned },
-            .lt => .{ .lt = cloned },
-            .lte => .{ .lte = cloned },
-            .gt => .{ .gt = cloned },
-            .gte => .{ .gte = cloned },
-            .bool_and => .{ .bool_and = cloned },
-            .bool_or => .{ .bool_or = cloned },
-            else => unreachable,
-        };
-    }
-
     pub fn emitExprToA(self: *Emitter, function_name: []const u8, expr: ast.Expr) anyerror!void {
         const w = &self.out.writer;
         switch (expr) {
             .value => |value| try self.emitValueToA(function_name, value),
             .add => |add| try self.emitByteBinaryMath(function_name, add, .add),
             .sub => |sub| try self.emitByteBinaryMath(function_name, sub, .sub),
-            .mul => |mul| try self.emitMulToAX(function_name, mul),
+            .mul => |mul| {
+                try self.validateMultiplication(function_name, mul);
+                if (!try self.emitConstantByteMultiply(function_name, mul)) try self.emitMulToAX(function_name, mul);
+            },
             .bit_and => |bit_and| try self.emitBitwiseToAX(function_name, bit_and, .bit_and),
             .bit_or => |bit_or| try self.emitBitwiseToAX(function_name, bit_or, .bit_or),
             .bit_xor => |bit_xor| try self.emitBitwiseToAX(function_name, bit_xor, .bit_xor),
@@ -5808,38 +6926,264 @@ const Emitter = struct {
     }
 
     fn emitByteBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp) !void {
-        self.uses_math_tmp = true;
         try self.validateAddSub(function_name, binary);
+        if (try self.emitImmediateBinaryMath(function_name, binary, op, false)) return;
+        if (try self.emitDirectBinaryMath(function_name, binary, op, false)) return;
+        self.uses_math_tmp = true;
         try self.emitExprToA(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n");
         try self.emitExprToA(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zag64_math_tmp\n    pla\n");
+        try self.out.writer.writeAll("    sta zeropage_math_tmp\n    pla\n");
         switch (op) {
-            .add => try self.out.writer.writeAll("    clc\n    adc zag64_math_tmp\n"),
-            .sub => try self.out.writer.writeAll("    sec\n    sbc zag64_math_tmp\n"),
+            .add => try self.out.writer.writeAll("    clc\n    adc zeropage_math_tmp\n"),
+            .sub => try self.out.writer.writeAll("    sec\n    sbc zeropage_math_tmp\n"),
         }
+    }
+
+    fn canSimplifyWordLowZero(self: *Emitter) !bool {
+        if (self.word_low_zero_allowed) |allowed| return allowed;
+        const options = self.program.zeropage_options;
+        const allowed = self.program.zeropage_module == null and options.modules == null and
+            options.memory.placements.len == 0 and options.image.load_addr >= 0x0200 and
+            !inline_asm.referencesText(self.program.functions, anyAssemblyText) and
+            !try placement_domains.observesMovableImage(self.allocator, self.program, .{ .start = options.image.load_addr, .end = options.image.address_limit });
+        self.word_low_zero_allowed = allowed;
+        return allowed;
+    }
+
+    fn emitImmediateBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp, word: bool) !bool {
+        // A literal has no effects. Addition can select it on either side;
+        // subtraction must preserve the original operand order.
+        const literal = exprIntLiteral(binary.rhs.*) orelse
+            (if (op == .add) exprIntLiteral(binary.lhs.*) else null) orelse return false;
+        const value = if (exprIntLiteral(binary.rhs.*) != null) binary.lhs.* else binary.rhs.*;
+        const w = &self.out.writer;
+        const zero_low = word and @as(u8, @truncate(literal)) == 0 and try self.canSimplifyWordLowZero();
+        if (zero_low) try w.print("; zeropage_word_low_zero immediate={d} op={s}\n", .{ literal, @tagName(op) });
+        if (word) {
+            try self.emitExprToAX(function_name, value);
+        } else {
+            try self.emitExprToA(function_name, value);
+        }
+        const carry = if (op == .add) "clc" else "sec";
+        const instruction = if (op == .add) "adc" else "sbc";
+        try w.print("    {s}\n", .{carry});
+        // Under the source D-clear ABI, adding/subtracting zero neither
+        // changes the low value nor propagates carry/borrow to the high byte.
+        // The high operation still defines C/V and PLA supplies final low NZ.
+        if (!zero_low) try w.print("    {s} #{d}\n", .{ instruction, @as(u8, @truncate(literal)) });
+        if (word) {
+            // PHA/TXA preserve carry/borrow between the low and high bytes.
+            // Save the low result on the hardware stack, avoiding global scratch
+            // and making nested expressions safe without allocating new labels.
+            try w.print("    pha\n    txa\n    {s} #{d}\n    tax\n    pla\n", .{ instruction, @as(u8, @truncate(literal >> 8)) });
+        }
+        return true;
+    }
+
+    fn emitDirectBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp, word: bool) !bool {
+        const operand = try self.directScalarOperand(function_name, binary.rhs.*, try self.exprType(function_name, binary.lhs.*)) orelse return false;
+        // Evaluate lhs first: calls/indirect stores may change the RHS slot.
+        if (word) try self.emitExprToAX(function_name, binary.lhs.*) else try self.emitExprToA(function_name, binary.lhs.*);
+        try self.out.writer.print("    {s}\n", .{if (op == .add) "clc" else "sec"});
+        const mnemonic = if (op == .add) "adc" else "sbc";
+        try self.emitDirectScalarInstruction(function_name, mnemonic, operand, false);
+        if (word) {
+            try self.out.writer.writeAll("    pha\n    txa\n");
+            try self.emitDirectScalarInstruction(function_name, mnemonic, operand, true);
+            try self.out.writer.writeAll("    tax\n    pla\n");
+        }
+        return true;
+    }
+
+    fn emitDirectBitwise(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: BitwiseOp) !bool {
+        const operand = try self.directScalarOperand(function_name, binary.rhs.*, try self.exprType(function_name, binary.lhs.*)) orelse return false;
+        try self.emitExprToAX(function_name, binary.lhs.*);
+        const mnemonic = switch (op) {
+            .bit_and => "and",
+            .bit_or => "ora",
+            .bit_xor => "eor",
+        };
+        try self.emitDirectScalarInstruction(function_name, mnemonic, operand, false);
+        try self.out.writer.writeAll("    pha\n    txa\n");
+        try self.emitDirectScalarInstruction(function_name, mnemonic, operand, true);
+        try self.out.writer.writeAll("    tax\n    pla\n");
+        return true;
     }
 
     fn emitMulAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, binding: Binding) !void {
         const w = &self.out.writer;
+        if (isWordType(binding.ty) and self.canSpecializeWordMultiply()) {
+            if (exprIntLiteral(assign.value)) |factor| {
+                if (word_multiply.choose(factor, false)) |plan| {
+                    const value: ast.Expr = .{ .value = .{ .ident = assign.name } };
+                    try self.emitExprToAX(function_name, value);
+                    try self.emitWordMultiplyRecipe(function_name, plan, .{ .slot = .{ .name = assign.name, .wide = true } });
+                    return;
+                }
+            }
+        }
         self.uses_multiply = true;
         try self.emitExprToAX(function_name, assign.value);
-        try w.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n");
+        try w.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n");
         if (isWordType(binding.ty)) {
-            try w.print("    lda {s}_{s}\n    sta zag64_mul_lhs\n    lda {s}_{s}+1\n    sta zag64_mul_lhs+1\n", .{ function_name, assign.name, function_name, assign.name });
+            try w.print("    lda {s}_{s}\n    sta zeropage_mul_lhs\n    lda {s}_{s}+1\n    sta zeropage_mul_lhs+1\n", .{ function_name, assign.name, function_name, assign.name });
         } else {
-            try w.print("    lda {s}_{s}\n    sta zag64_mul_lhs\n    lda #0\n    sta zag64_mul_lhs+1\n", .{ function_name, assign.name });
+            try w.print("    lda {s}_{s}\n    sta zeropage_mul_lhs\n    lda #0\n    sta zeropage_mul_lhs+1\n", .{ function_name, assign.name });
         }
-        try w.writeAll("    jsr zag64_mul16\n");
+        try w.writeAll("    jsr zeropage_mul16\n");
     }
 
     fn emitMulToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
-        self.uses_multiply = true;
         try self.validateMultiplication(function_name, binary);
+        if (try self.emitConstantWordMultiply(function_name, binary)) return;
+        self.uses_multiply = true;
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zag64_mul_rhs\n    stx zag64_mul_rhs+1\n    pla\n    sta zag64_mul_lhs+1\n    pla\n    sta zag64_mul_lhs\n    jsr zag64_mul16\n");
+        try self.out.writer.writeAll("    sta zeropage_mul_rhs\n    stx zeropage_mul_rhs+1\n    pla\n    sta zeropage_mul_lhs+1\n    pla\n    sta zeropage_mul_lhs\n    jsr zeropage_mul16\n");
+    }
+
+    const ConstantMultiply = struct { value: ast.Expr, factor: u16 };
+    const ByteMultiplyPlan = struct { factor: u8, shifts: u8, adds: u8 };
+    const WordMultiplyPlan = struct { factor: u16, shifts: u16 };
+    const MultiplyPlan = union(enum) { byte: ByteMultiplyPlan, word: WordMultiplyPlan, word_recipe: word_multiply.Plan };
+
+    fn constantMultiply(binary: ast.BinaryExpr) ?ConstantMultiply {
+        if (exprIntLiteral(binary.rhs.*)) |factor| return .{ .value = binary.lhs.*, .factor = factor };
+        if (exprIntLiteral(binary.lhs.*)) |factor| return .{ .value = binary.rhs.*, .factor = factor };
+        return null;
+    }
+
+    fn byteMultiplyPlan(factor: u8) ?ByteMultiplyPlan {
+        const shifts: u8 = if (factor == 0) 0 else 7 - @clz(factor);
+        const adds: u8 = if (factor == 0) 0 else @popCount(factor) - 1;
+        // Absolute scratch operands: STA=3, ASL A=1, CLC+ADC=4 bytes.
+        // The old generic literal-operand setup costs at least 24 bytes.
+        const bytes: u16 = @as(u16, shifts) + @as(u16, adds) * 4 + (if (adds != 0) @as(u16, 3) else 0);
+        if (bytes > 24) return null;
+        return .{ .factor = factor, .shifts = shifts, .adds = adds };
+    }
+
+    fn wordMultiplyPlan(factor: u16) ?WordMultiplyPlan {
+        if (factor > 1 and !std.math.isPowerOfTwo(factor)) return null;
+        const shifts: u16 = if (factor <= 1) 0 else @ctz(factor);
+        // Four A/X shifts fit the 24-byte generic operand setup. Shifts >=8
+        // discard the old high byte and need at most seven byte ASLs instead.
+        if (shifts > 4 and shifts < 8) return null;
+        return .{ .factor = factor, .shifts = shifts };
+    }
+
+    fn indexedMultiplyPlan(self: *Emitter, rhs: ast.Expr, word: bool) ?MultiplyPlan {
+        if (self.program.zeropage_module != null or self.multiply_pinned) return null;
+        const factor = exprIntLiteral(rhs) orelse return null;
+        if (word) {
+            if (wordMultiplyPlan(factor)) |plan| return .{ .word = plan };
+            if (!self.canSpecializeWordMultiply()) return null;
+            return .{ .word_recipe = word_multiply.choose(factor, true) orelse return null };
+        }
+        const plan = byteMultiplyPlan(@truncate(factor)) orelse return null;
+        // An added arithmetic cell can change the managed snapshot and its
+        // startup/return cost. Admit only scratch-free plans in those modes.
+        const allocation = self.program.zeropage_options.zero_page.allocation;
+        if (plan.adds != 0 and (allocation == .scratch or allocation == .scalars)) return null;
+        return .{ .byte = plan };
+    }
+
+    fn emitConstantByteMultiply(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !bool {
+        const constant = constantMultiply(binary) orelse return false;
+        // Keep typed volatile word loads at their original width. This path is
+        // for a byte-valued operand and an A-only consumer, never an A/X result.
+        if (try self.exprType(function_name, constant.value) != .u8) return false;
+        const plan = byteMultiplyPlan(@truncate(constant.factor)) orelse return false;
+        try self.emitExprToA(function_name, constant.value);
+        try self.emitByteMultiplyResult(plan);
+        return true;
+    }
+
+    // These result operations preserve Y and ptr_tmp, including when a source
+    // symbol is named `a`. Bare shifts select the accumulator unambiguously.
+    fn emitByteMultiplyResult(self: *Emitter, plan: ByteMultiplyPlan) !void {
+        if (plan.factor == 0) {
+            try self.out.writer.writeAll("    lda #0\n");
+            return;
+        }
+        if (plan.adds != 0) {
+            self.uses_math_tmp = true;
+            try self.out.writer.writeAll("    sta zeropage_math_tmp\n");
+        }
+        var bit = plan.shifts;
+        while (bit != 0) {
+            bit -= 1;
+            try self.out.writer.writeAll("    asl\n");
+            if ((plan.factor & (@as(u8, 1) << @intCast(bit))) != 0) try self.out.writer.writeAll("    clc\n    adc zeropage_math_tmp\n");
+        }
+    }
+
+    fn emitConstantWordMultiply(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !bool {
+        const constant = constantMultiply(binary) orelse return false;
+        if (wordMultiplyPlan(constant.factor)) |plan| {
+            try self.emitExprToAX(function_name, constant.value);
+            try self.emitWordMultiplyResult(plan);
+            return true;
+        }
+        if (!self.canSpecializeWordMultiply()) return false;
+        const direct = try self.directScalarOperand(function_name, constant.value, .u16);
+        const plan = word_multiply.choose(constant.factor, direct == null) orelse return false;
+        try self.emitExprToAX(function_name, constant.value);
+        try self.emitWordMultiplyRecipe(function_name, plan, direct);
+        return true;
+    }
+
+    fn canSpecializeWordMultiply(self: *const Emitter) bool {
+        return self.program.zeropage_module == null and !self.multiply_pinned and
+            self.program.zeropage_options.memory.placements.len == 0;
+    }
+
+    fn emitWordMultiplyRecipe(self: *Emitter, function_name: []const u8, plan: word_multiply.Plan, direct: ?DirectOperand) !void {
+        const w = &self.out.writer;
+        if (direct == null) {
+            // Reuse the general multiplier's input word. The source operand
+            // is fully evaluated before this store, and the recipe calls out
+            // to no other code that could replace the pending input.
+            self.uses_multiply_lhs = true;
+            try w.writeAll("    sta zeropage_mul_lhs\n    stx zeropage_mul_lhs+1\n");
+        }
+        var bit = plan.shifts;
+        while (bit != 0) {
+            bit -= 1;
+            try self.emitWordMultiplyShift();
+            const mask = @as(u16, 1) << bit;
+            if ((plan.adds | plan.subtracts) & mask == 0) continue;
+            const subtract = plan.subtracts & mask != 0;
+            const op = if (subtract) "sbc" else "adc";
+            try w.writeAll(if (subtract) "    sec\n" else "    clc\n");
+            if (direct) |operand| {
+                try self.emitDirectScalarInstruction(function_name, op, operand, false);
+                try w.writeAll("    pha\n    txa\n");
+                try self.emitDirectScalarInstruction(function_name, op, operand, true);
+            } else {
+                try w.print("    {s} zeropage_mul_lhs\n    pha\n    txa\n    {s} zeropage_mul_lhs+1\n", .{ op, op });
+            }
+            try w.writeAll("    tax\n    pla\n");
+        }
+    }
+
+    fn emitWordMultiplyShift(self: *Emitter) !void {
+        // The balanced stack preserves the low byte and leaves Y available
+        // to a caller retaining an indexed destination.
+        try self.out.writer.writeAll("    asl\n    pha\n    txa\n    rol\n    tax\n    pla\n");
+    }
+
+    fn emitWordMultiplyResult(self: *Emitter, plan: WordMultiplyPlan) !void {
+        if (plan.factor == 0) {
+            try self.out.writer.writeAll("    lda #0\n    ldx #0\n");
+        } else if (plan.shifts >= 8) {
+            for (0..plan.shifts - 8) |_| try self.out.writer.writeAll("    asl\n");
+            try self.out.writer.writeAll("    tax\n    lda #0\n");
+        } else {
+            for (0..plan.shifts) |_| try self.emitWordMultiplyShift();
+        }
     }
 
     fn emitBitwiseAssign(self: *Emitter, function_name: []const u8, assign: ast.AddAssign, op: BitwiseOp) !void {
@@ -5850,7 +7194,7 @@ const Emitter = struct {
             try self.validateBitwiseTypes(path.ty, try self.exprType(function_name, assign.value));
             self.uses_math_tmp = true;
             try self.emitExprToAX(function_name, assign.value);
-            try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
             if (isWordType(path.ty)) {
                 try self.emitPointerStructPathToAX(function_name, assign.name);
                 try self.emitBitwiseAccumulatorWithTmp(op, false);
@@ -5867,9 +7211,22 @@ const Emitter = struct {
         const binding = try self.expectBinding(function_name, assign.name);
         if (!binding.mutable) return error.ImmutableLocalMutation;
         try self.validateBitwiseTypes(binding.ty, try self.exprType(function_name, assign.value));
+        if (self.program.zeropage_module == null) {
+            // These operators commute. Keep RHS effects before reading the
+            // destination, then use the destination itself as the ALU operand.
+            try self.emitExprToAX(function_name, assign.value);
+            const mnemonic = switch (op) {
+                .bit_and => "and",
+                .bit_or => "ora",
+                .bit_xor => "eor",
+            };
+            try w.print("    {s} {s}_{s}\n    sta {s}_{s}\n", .{ mnemonic, function_name, assign.name, function_name, assign.name });
+            if (isWordType(binding.ty)) try w.print("    txa\n    {s} {s}_{s}+1\n    sta {s}_{s}+1\n", .{ mnemonic, function_name, assign.name, function_name, assign.name });
+            return;
+        }
         self.uses_math_tmp = true;
         try self.emitExprToAX(function_name, assign.value);
-        try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+        try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
         if (isWordType(binding.ty)) {
             try w.print("    lda {s}_{s}\n", .{ function_name, assign.name });
             try self.emitBitwiseAccumulatorWithTmp(op, false);
@@ -5889,26 +7246,22 @@ const Emitter = struct {
             defer path.deinit(self.allocator);
             if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
             try self.validateShiftTypes(path.ty, try self.exprType(function_name, assign.value), assign.value);
-            self.uses_shift = true;
-            try self.emitExprToA(function_name, assign.value);
-            try w.writeAll("    sta zag64_shift_count\n");
+            const count = try self.prepareShiftCount(function_name, assign.value, op);
             try self.emitPointerStructPathToAX(function_name, assign.name);
-            try w.print("    jsr {s}\n", .{shiftRoutineName(op)});
+            try self.finishShift(op, count);
             try self.emitStorePointerStructPathFromResult(function_name, assign.name, path.ty);
             return;
         }
         const binding = try self.expectBinding(function_name, assign.name);
         if (!binding.mutable) return error.ImmutableLocalMutation;
         try self.validateShiftTypes(binding.ty, try self.exprType(function_name, assign.value), assign.value);
-        self.uses_shift = true;
-        try self.emitExprToA(function_name, assign.value);
-        try w.writeAll("    sta zag64_shift_count\n");
+        const count = try self.prepareShiftCount(function_name, assign.value, op);
         if (isWordType(binding.ty)) {
             try w.print("    lda {s}_{s}\n    ldx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
         } else {
             try w.print("    lda {s}_{s}\n    ldx #0\n", .{ function_name, assign.name });
         }
-        try w.print("    jsr {s}\n", .{shiftRoutineName(op)});
+        try self.finishShift(op, count);
         if (isWordType(binding.ty)) {
             try w.print("    sta {s}_{s}\n    stx {s}_{s}+1\n", .{ function_name, assign.name, function_name, assign.name });
         } else {
@@ -5917,12 +7270,13 @@ const Emitter = struct {
     }
 
     fn emitBitwiseToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: BitwiseOp) !void {
-        self.uses_math_tmp = true;
         try self.validateBitwise(function_name, binary);
+        if (try self.emitDirectBitwise(function_name, binary, op)) return;
+        self.uses_math_tmp = true;
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n    pla\n    tax\n    pla\n");
         try self.emitBitwiseAccumulatorWithTmp(op, false);
         try self.out.writer.writeAll("    pha\n    txa\n");
         try self.emitBitwiseAccumulatorWithTmp(op, true);
@@ -5940,30 +7294,135 @@ const Emitter = struct {
         }
     }
 
-    fn emitShiftToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: ShiftOp) !void {
+    fn prepareShiftCount(self: *Emitter, function_name: []const u8, count_expr: ast.Expr, op: ShiftOp) !?u16 {
         self.uses_shift = true;
+        if (self.program.zeropage_module == null) {
+            if (exprIntLiteral(count_expr)) |count| return count;
+            self.shift_usage.dynamic(op);
+        }
+        try self.emitExprToA(function_name, count_expr);
+        try self.out.writer.writeAll("    sta zeropage_shift_count\n");
+        return null;
+    }
+
+    fn finishShift(self: *Emitter, op: ShiftOp, count: ?u16) !void {
+        if (count) |literal| {
+            try self.shift_usage.emitConstant(&self.out.writer, op, literal);
+        } else try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+    }
+
+    fn emitShiftToAX(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: ShiftOp) !void {
         try self.validateShift(function_name, binary);
         try self.emitExprToAX(function_name, binary.lhs.*);
+        if (self.program.zeropage_module == null) {
+            if (exprIntLiteral(binary.rhs.*)) |count| {
+                self.uses_shift = true;
+                try self.finishShift(op, count);
+                return;
+            }
+        }
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
-        try self.emitExprToA(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zag64_shift_count\n    pla\n    tax\n    pla\n");
-        try self.out.writer.print("    jsr {s}\n", .{shiftRoutineName(op)});
+        const count = try self.prepareShiftCount(function_name, binary.rhs.*, op);
+        try self.out.writer.writeAll("    pla\n    tax\n    pla\n");
+        try self.finishShift(op, count);
     }
 
     fn emitBitwiseAccumulatorWithTmp(self: *Emitter, op: BitwiseOp, high: bool) !void {
         const suffix = if (high) "+1" else "";
         switch (op) {
-            .bit_and => try self.out.writer.print("    and zag64_math_tmp{s}\n", .{suffix}),
-            .bit_or => try self.out.writer.print("    ora zag64_math_tmp{s}\n", .{suffix}),
-            .bit_xor => try self.out.writer.print("    eor zag64_math_tmp{s}\n", .{suffix}),
+            .bit_and => try self.out.writer.print("    and zeropage_math_tmp{s}\n", .{suffix}),
+            .bit_or => try self.out.writer.print("    ora zeropage_math_tmp{s}\n", .{suffix}),
+            .bit_xor => try self.out.writer.print("    eor zeropage_math_tmp{s}\n", .{suffix}),
         }
     }
 
-    fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
+    /// The selected fallthrough label must follow the emitted condition
+    /// immediately. Only that nearby target uses relative branches; the other
+    /// target uses JMP, so arbitrarily large RHS/statement bodies stay in range.
+    fn emitConditionBranch(self: *Emitter, function_name: []const u8, expr: ast.Expr, yes: []const u8, no: []const u8, true_next: bool) anyerror!void {
+        try self.expectBoolExpr(function_name, expr);
         const w = &self.out.writer;
-        if (try self.emitOptionalNullCompareToA(function_name, binary, op)) return;
-        try self.validateComparison(function_name, binary, op);
-        const id = self.nextLabel();
+        switch (expr) {
+            .bool_and, .bool_or => |binary| {
+                // Reserve the old materialization ID so later helper/source
+                // labels retain their sequences. Scratch branches have their
+                // own counter and namespace.
+                _ = self.nextLabel();
+                const id = self.condition_label_id;
+                self.condition_label_id += 1;
+                const rhs = try std.fmt.allocPrint(self.allocator, "zeropage_cond_{d}_rhs", .{id});
+                defer self.allocator.free(rhs);
+                if (expr == .bool_and) {
+                    try self.emitConditionBranch(function_name, binary.lhs.*, rhs, no, true);
+                } else {
+                    try self.emitConditionBranch(function_name, binary.lhs.*, yes, rhs, false);
+                }
+                try w.print("{s}:\n", .{rhs});
+                try self.emitConditionBranch(function_name, binary.rhs.*, yes, no, true_next);
+            },
+            .not => |child| {
+                _ = self.nextLabel();
+                try self.emitConditionBranch(function_name, child.*, no, yes, !true_next);
+            },
+            .eq, .ne, .lt, .lte, .gt, .gte => |binary| {
+                const op: CompareOp = switch (expr) {
+                    .eq => .eq,
+                    .ne => .ne,
+                    .lt => .lt,
+                    .lte => .lte,
+                    .gt => .gt,
+                    .gte => .gte,
+                    else => unreachable,
+                };
+                if ((op == .eq or op == .ne) and (exprIsNull(binary.lhs.*) or exprIsNull(binary.rhs.*))) {
+                    // Optional presence uses its established storage/ABI path.
+                    try self.emitExprToA(function_name, expr);
+                    try w.writeAll("    cmp #0\n");
+                    try self.emitConditionFlags(.ne, yes, no, true_next);
+                    return;
+                }
+                try self.validateComparison(function_name, binary, op);
+                _ = self.nextLabel();
+                try self.emitComparisonFlags(function_name, binary);
+                try self.emitConditionFlags(op, yes, no, true_next);
+            },
+            else => {
+                try self.emitExprToA(function_name, expr);
+                try w.writeAll("    cmp #0\n");
+                try self.emitConditionFlags(.ne, yes, no, true_next);
+            },
+        }
+    }
+
+    fn emitConditionFlags(self: *Emitter, op: CompareOp, yes: []const u8, no: []const u8, true_next: bool) !void {
+        const predicate: CompareOp = if (true_next) op else switch (op) {
+            .eq => .ne,
+            .ne => .eq,
+            .lt => .gte,
+            .lte => .gt,
+            .gt => .lte,
+            .gte => .lt,
+        };
+        const nearby = if (true_next) yes else no;
+        const distant = if (true_next) no else yes;
+        const w = &self.out.writer;
+        switch (predicate) {
+            .eq => try w.print("    beq {s}\n", .{nearby}),
+            .ne => try w.print("    bne {s}\n", .{nearby}),
+            .lt => try w.print("    bcc {s}\n", .{nearby}),
+            .gte => try w.print("    bcs {s}\n", .{nearby}),
+            .lte => try w.print("    beq {s}\n    bcc {s}\n", .{ nearby, nearby }),
+            .gt => {
+                const id = self.condition_label_id;
+                self.condition_label_id += 1;
+                try w.print("    beq zeropage_cond_{d}_reject\n    bcs {s}\nzeropage_cond_{d}_reject:\n", .{ id, nearby, id });
+            },
+        }
+        try w.print("    jmp {s}\n", .{distant});
+    }
+
+    fn emitComparisonFlags(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        const w = &self.out.writer;
         if (try self.comparisonNeedsWord(function_name, binary)) {
             try self.emitWordCompare(function_name, binary);
         } else {
@@ -5985,12 +7444,67 @@ const Emitter = struct {
                 ty
             else
                 try self.exprTypeAllowContext(function_name, binary.rhs.*, lhs_ty);
+            if (try self.directScalarOperand(function_name, binary.rhs.*, lhs_ty)) |operand| {
+                // Evaluate the LHS first: a call may mutate the RHS static slot.
+                try self.emitExprToAExpected(function_name, binary.lhs.*, rhs_ty);
+                try self.emitDirectOperand(function_name, operand, false);
+                return;
+            }
             self.uses_math_tmp = true;
             try self.emitExprToAExpected(function_name, binary.lhs.*, rhs_ty);
             try w.writeAll("    pha\n");
             try self.emitExprToAExpected(function_name, binary.rhs.*, lhs_ty);
-            try w.writeAll("    sta zag64_math_tmp\n    pla\n    cmp zag64_math_tmp\n");
+            try w.writeAll("    sta zeropage_math_tmp\n    pla\n    cmp zeropage_math_tmp\n");
         }
+    }
+
+    const DirectOperand = union(enum) {
+        immediate: u16,
+        slot: struct { name: []const u8, wide: bool },
+    };
+
+    fn directScalarOperand(self: *Emitter, function_name: []const u8, expr: ast.Expr, expected_ty: ast.Type) !?DirectOperand {
+        // DLL operands require relocation anchors. Keep their established path.
+        if (self.program.zeropage_module != null) return null;
+        if (expr != .value) return null;
+        return switch (expr.value) {
+            .int => |n| .{ .immediate = @truncate(n) },
+            .bool => |b| .{ .immediate = @intFromBool(b) },
+            .char => |ch| .{ .immediate = screenCode(ch) },
+            .enum_literal => |literal| .{ .immediate = try self.enumLiteralValue(expected_ty, literal) },
+            .field => |field| if (self.program.findEnum(field.base) != null)
+                .{ .immediate = try self.enumTagValue(field.base, field.field) }
+            else
+                null,
+            .ident => |ident| blk: {
+                const ty = (try self.expectBinding(function_name, ident)).ty;
+                if (!isNumericScalarType(ty) and !isBoolType(ty) and !self.isEnumType(ty)) break :blk null;
+                break :blk .{ .slot = .{ .name = ident, .wide = isWordType(ty) } };
+            },
+            .null => null,
+        };
+    }
+
+    fn emitDirectOperand(self: *Emitter, function_name: []const u8, operand: DirectOperand, high: bool) !void {
+        try self.emitDirectScalarInstruction(function_name, if (high) "cpx" else "cmp", operand, high);
+    }
+
+    fn emitDirectScalarInstruction(self: *Emitter, function_name: []const u8, mnemonic: []const u8, operand: DirectOperand, high: bool) !void {
+        switch (operand) {
+            .immediate => |n| try self.out.writer.print("    {s} #{d}\n", .{ mnemonic, @as(u8, @truncate(if (high) n >> 8 else n)) }),
+            .slot => |slot| if (high and !slot.wide)
+                try self.out.writer.print("    {s} #0\n", .{mnemonic})
+            else
+                try self.out.writer.print("    {s} {s}_{s}{s}\n", .{ mnemonic, function_name, slot.name, if (high) "+1" else "" }),
+        }
+    }
+
+    fn emitCompareToA(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: CompareOp) !void {
+        const w = &self.out.writer;
+        if (try self.emitOptionalNullCompareToA(function_name, binary, op)) return;
+        try self.validateComparison(function_name, binary, op);
+        const id = self.nextLabel();
+        try self.emitComparisonFlags(function_name, binary);
         switch (op) {
             .eq => try w.print("    beq cmp_{d}_true\n", .{id}),
             .ne => try w.print("    bne cmp_{d}_true\n", .{id}),
@@ -6058,9 +7572,9 @@ const Emitter = struct {
         if (if_expr.payload_name) |payload_name| {
             const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
             try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
-            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional_ty);
             try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
-            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+            try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", optional_ty, function_name, payload_name);
         } else {
             try self.expectBoolExpr(function_name, if_expr.condition.*);
             try self.emitExprToA(function_name, if_expr.condition.*);
@@ -6081,9 +7595,9 @@ const Emitter = struct {
         if (if_expr.payload_name) |payload_name| {
             const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
             try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
-            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional_ty);
             try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
-            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+            try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", optional_ty, function_name, payload_name);
         } else {
             try self.emitExprToA(function_name, if_expr.condition.*);
             try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
@@ -6096,6 +7610,7 @@ const Emitter = struct {
 
     fn emitBlockExprToA(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr) anyerror!void {
         const result_ty = try self.blockExprType(function_name, block_expr);
+        if (isPointerType(result_ty) or isOptionalPointerType(result_ty)) try validatePointerValueOnlyBreaks(block_expr.body, block_expr.label);
         const id = self.nextLabel();
         try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = result_ty });
         defer _ = self.block_stack.pop();
@@ -6105,6 +7620,7 @@ const Emitter = struct {
 
     fn emitBlockExprToAExpected(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr, expected_ty: ast.Type) anyerror!void {
         _ = try self.blockExprTypeExpected(function_name, block_expr, expected_ty);
+        if (isPointerType(expected_ty) or isOptionalPointerType(expected_ty)) try validatePointerValueOnlyBreaks(block_expr.body, block_expr.label);
         const id = self.nextLabel();
         try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = expected_ty });
         defer _ = self.block_stack.pop();
@@ -6119,9 +7635,9 @@ const Emitter = struct {
         const offset = target.offset;
         if (target.indirect) {
             self.uses_pointer = true;
-            try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ target.label, target.label });
+            try self.out.writer.print("    lda {s}\n    sta zeropage_ptr_tmp\n    lda {s}+1\n    sta zeropage_ptr_tmp+1\n", .{ target.label, target.label });
             try self.emitAddConstantToPtrTmp(offset);
-            try self.out.writer.writeAll("    ldx zag64_ptr_tmp+1\n    lda zag64_ptr_tmp\n");
+            try self.out.writer.writeAll("    ldx zeropage_ptr_tmp+1\n    lda zeropage_ptr_tmp\n");
         } else {
             try self.emitModuleRelocationAnchorKind(.hi8, target.label, @intCast(offset));
             try self.out.writer.print("    ldx #>{s}+{d}\n", .{ target.label, offset });
@@ -6141,7 +7657,7 @@ const Emitter = struct {
     fn emitAddConstantToPtrTmp(self: *Emitter, offset: u16) !void {
         if (offset == 0) return;
         try self.out.writer.print(
-            "    clc\n    lda zag64_ptr_tmp\n    adc #{d}\n    sta zag64_ptr_tmp\n    lda zag64_ptr_tmp+1\n    adc #{d}\n    sta zag64_ptr_tmp+1\n",
+            "    clc\n    lda zeropage_ptr_tmp\n    adc #{d}\n    sta zeropage_ptr_tmp\n    lda zeropage_ptr_tmp+1\n    adc #{d}\n    sta zeropage_ptr_tmp+1\n",
             .{ @as(u8, @truncate(offset)), @as(u8, @truncate(offset >> 8)) },
         );
     }
@@ -6251,7 +7767,7 @@ const Emitter = struct {
                 try self.emitReuHeapAlloc(function_name, alloc);
                 try self.out.writer.print("    sta {s}\n", .{dest_label});
                 for (0..5) |offset| {
-                    try self.out.writer.print("    lda zag64_reu_heap_result+{d}\n    sta {s}+{d}\n", .{ offset, dest_label, offset + 1 });
+                    try self.out.writer.print("    lda zeropage_reu_heap_result+{d}\n    sta {s}+{d}\n", .{ offset, dest_label, offset + 1 });
                 }
                 return;
             },
@@ -6294,9 +7810,9 @@ const Emitter = struct {
         if (if_expr.payload_name) |payload_name| {
             const condition_optional = try self.expectOptionalExpr(function_name, if_expr.condition.*);
             try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, condition_optional);
-            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", condition_optional);
+            try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", condition_optional);
             try self.out.writer.print("    cmp #0\n    beq optional_if_{d}_else\n", .{id});
-            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", condition_optional, function_name, payload_name);
+            try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", condition_optional, function_name, payload_name);
         } else {
             try self.expectBoolExpr(function_name, if_expr.condition.*);
             try self.emitExprToA(function_name, if_expr.condition.*);
@@ -6335,7 +7851,7 @@ const Emitter = struct {
             },
             .module_call => {
                 try self.emitOptionalExprToTemp(function_name, expr, optional);
-                try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional);
+                try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional);
                 return;
             },
             else => {},
@@ -6345,7 +7861,7 @@ const Emitter = struct {
 
     fn emitOptionalExprToTemp(self: *Emitter, function_name: []const u8, expr: ast.Expr, optional: ast.OptionalType) anyerror!void {
         self.uses_optional_tmp = true;
-        try self.emitOptionalExprToStorageByLabel(function_name, expr, "zag64_optional_tmp", optional);
+        try self.emitOptionalExprToStorageByLabel(function_name, expr, "zeropage_optional_tmp", optional);
     }
 
     fn emitOptionalPresentFromLabelToA(self: *Emitter, label: []const u8, optional: ast.OptionalType) !void {
@@ -6422,17 +7938,22 @@ const Emitter = struct {
 
     fn emitPointerStructPathAddressToTmp(self: *Emitter, path: PointerStructPath) !void {
         self.uses_pointer = true;
-        try self.emitPointerStructBaseToTmp(path.pointer_label);
+        try self.emitPointerStructBaseToTmp(path.pointer_label, null);
         try self.emitAddConstantToPtrTmp(path.offset);
     }
 
-    fn emitPointerStructBaseToTmp(self: *Emitter, pointer_label: []const u8) !void {
+    fn emitPointerStructBaseToTmp(self: *Emitter, pointer_label: []const u8, read_bytes: ?u8) !void {
         self.uses_pointer = true;
-        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ pointer_label, pointer_label });
+        // Struct pointers are nonvolatile in the supported subset. This marker
+        // identifies a typed read; it does not license arbitrary indirect loads.
+        if (self.program.zeropage_module == null) {
+            if (read_bytes) |width| try self.out.writer.print("    ; zeropage_pointer_read source={s} bytes={d}\n", .{ pointer_label, width });
+        }
+        try self.out.writer.print("    lda {s}\n    sta zeropage_ptr_tmp\n    lda {s}+1\n    sta zeropage_ptr_tmp+1\n", .{ pointer_label, pointer_label });
     }
 
     fn pointerStructScalarOffsetFitsY(path: PointerStructPath) bool {
-        return if (isWordType(path.ty)) path.offset <= 254 else path.offset <= 255;
+        return if (isWideValueType(path.ty)) path.offset <= 254 else path.offset <= 255;
     }
 
     fn pointerStructArrayOffsetFitsY(path: PointerStructArrayPath) bool {
@@ -6441,14 +7962,14 @@ const Emitter = struct {
         return path.offset <= 255 and path.offset + bytes - 1 <= 255;
     }
 
-    fn emitPointerStructPathBaseAndY(self: *Emitter, path: PointerStructPath) !bool {
+    fn emitPointerStructPathBaseAndY(self: *Emitter, path: PointerStructPath, read_bytes: ?u8) !bool {
         if (!pointerStructScalarOffsetFitsY(path)) return false;
-        try self.emitPointerStructBaseToTmp(path.pointer_label);
+        try self.emitPointerStructBaseToTmp(path.pointer_label, read_bytes);
         try self.out.writer.print("    ldy #{d}\n", .{path.offset});
         return true;
     }
 
-    fn emitPointerStructArrayBaseAndY(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr) !bool {
+    fn emitPointerStructArrayBaseAndY(self: *Emitter, function_name: []const u8, path: PointerStructArrayPath, index: ast.Expr, read_bytes: ?u8) !bool {
         if (!pointerStructArrayOffsetFitsY(path)) return false;
         try self.emitExprToA(function_name, index);
         if (arrayElemIsWord(path.ty.elem)) try self.out.writer.writeAll("    asl\n");
@@ -6456,7 +7977,7 @@ const Emitter = struct {
             try self.out.writer.print("    clc\n    adc #{d}\n", .{path.offset});
         }
         try self.out.writer.writeAll("    tay\n");
-        try self.emitPointerStructBaseToTmp(path.pointer_label);
+        try self.emitPointerStructBaseToTmp(path.pointer_label, read_bytes);
         return true;
     }
 
@@ -6464,14 +7985,14 @@ const Emitter = struct {
         self.uses_pointer = true;
         try self.emitExprToAX(function_name, index);
         if (arrayElemIsWord(path.ty.elem)) {
-            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+            try self.out.writer.writeAll("    asl\n    sta zeropage_ptr_value\n    txa\n    rol\n    tax\n    lda zeropage_ptr_value\n");
         }
-        try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
-        try self.out.writer.print("    lda {s}\n    sta zag64_ptr_tmp\n    lda {s}+1\n    sta zag64_ptr_tmp+1\n", .{ path.pointer_label, path.pointer_label });
+        try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
+        try self.out.writer.print("    lda {s}\n    sta zeropage_ptr_tmp\n    lda {s}+1\n    sta zeropage_ptr_tmp+1\n", .{ path.pointer_label, path.pointer_label });
         try self.emitAddConstantToPtrTmp(path.offset);
         try self.out.writer.writeAll(
-            "    clc\n    lda zag64_ptr_tmp\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n" ++
-                "    lda zag64_ptr_tmp+1\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+            "    clc\n    lda zeropage_ptr_tmp\n    adc zeropage_ptr_value\n    sta zeropage_ptr_tmp\n" ++
+                "    lda zeropage_ptr_tmp+1\n    adc zeropage_ptr_value+1\n    sta zeropage_ptr_tmp+1\n",
         );
     }
 
@@ -6479,26 +8000,26 @@ const Emitter = struct {
         const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        if (!try self.emitPointerStructPathBaseAndY(path)) {
+        if (!try self.emitPointerStructPathBaseAndY(path, 1)) {
             try self.emitPointerStructPathAddressToTmp(path);
             try self.out.writer.writeAll("    ldy #0\n");
         }
-        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n");
+        try self.out.writer.writeAll("    lda (zeropage_ptr_tmp),y\n");
     }
 
     fn emitPointerStructPathToAX(self: *Emitter, function_name: []const u8, flat_name: []const u8) !void {
         const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        const y_ready = try self.emitPointerStructPathBaseAndY(path);
+        const y_ready = try self.emitPointerStructPathBaseAndY(path, if (isWideValueType(path.ty)) 2 else 1);
         if (!y_ready) {
             try self.emitPointerStructPathAddressToTmp(path);
             try self.out.writer.writeAll("    ldy #0\n");
         }
-        if (isWordType(path.ty)) {
-            try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        if (isWideValueType(path.ty)) {
+            try self.out.writer.writeAll("    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
         } else {
-            try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    ldx #0\n");
+            try self.out.writer.writeAll("    lda (zeropage_ptr_tmp),y\n    ldx #0\n");
         }
     }
 
@@ -6506,8 +8027,8 @@ const Emitter = struct {
         const path = (try self.resolvePointerStructPath(function_name, flat_name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        if (isWordType(path.ty)) {
-            try self.emitExprToAXExpected(function_name, value, path.ty);
+        if (isWideValueType(path.ty)) {
+            try self.emitTypedFieldValueToAX(function_name, value, path.ty);
         } else {
             try self.emitExprToAExpected(function_name, value, path.ty);
         }
@@ -6519,20 +8040,20 @@ const Emitter = struct {
         defer path.deinit(self.allocator);
         if (!typesEqual(path.ty, ty)) return error.UnsupportedPointerTarget;
         if (isArrayType(path.ty) or self.isStructType(path.ty)) return error.UnsupportedPointerTarget;
-        if (isWordType(path.ty)) {
-            try self.out.writer.writeAll("    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n");
+        if (isWideValueType(path.ty)) {
+            try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
         } else {
-            try self.out.writer.writeAll("    sta zag64_ptr_value\n");
+            try self.out.writer.writeAll("    sta zeropage_ptr_value\n");
         }
-        const y_ready = try self.emitPointerStructPathBaseAndY(path);
+        const y_ready = try self.emitPointerStructPathBaseAndY(path, null);
         if (!y_ready) {
             try self.emitPointerStructPathAddressToTmp(path);
             try self.out.writer.writeAll("    ldy #0\n");
         }
-        if (isWordType(path.ty)) {
-            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_ptr_value+1\n    sta (zag64_ptr_tmp),y\n");
+        if (isWideValueType(path.ty)) {
+            try self.out.writer.writeAll("    lda zeropage_ptr_value\n    sta (zeropage_ptr_tmp),y\n    iny\n    lda zeropage_ptr_value+1\n    sta (zeropage_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    lda zag64_ptr_value\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zeropage_ptr_value\n    sta (zeropage_ptr_tmp),y\n");
         }
     }
 
@@ -6542,7 +8063,7 @@ const Emitter = struct {
         _ = try self.validatePointerChildType(ptr_ty.pointer.child);
         self.uses_pointer = true;
         try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
-        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+        try self.out.writer.writeAll("    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n    ldy #0\n    lda (zeropage_ptr_tmp),y\n");
     }
 
     fn emitDerefToAX(self: *Emitter, function_name: []const u8, ptr_expr: ast.Expr) !void {
@@ -6556,28 +8077,32 @@ const Emitter = struct {
         }
         self.uses_pointer = true;
         try self.emitExprToAXExpected(function_name, ptr_expr, ptr_ty);
-        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n    ldy #0\n    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
     }
 
     fn emitPointerIndexAddressToTmp(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr, ptr_ty: ast.Type, child_ty: ast.Type) !void {
         self.uses_pointer = true;
         try self.emitExprToAXExpected(function_name, .{ .value = .{ .ident = name } }, ptr_ty);
-        try self.out.writer.writeAll("    sta zag64_ptr_tmp\n    stx zag64_ptr_tmp+1\n");
+        const hold_base = try self.indexNeedsPointerBaseHold(function_name, index);
+        if (hold_base) try self.emitHoldWordResult() else try self.out.writer.writeAll("    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n");
         try self.emitExprToAX(function_name, index);
         if (isWordType(child_ty)) {
-            try self.out.writer.writeAll("    asl\n    sta zag64_ptr_value\n    txa\n    rol\n    tax\n    lda zag64_ptr_value\n");
+            try self.out.writer.writeAll("    asl\n    sta zeropage_ptr_value\n    txa\n    rol\n    tax\n    lda zeropage_ptr_value\n");
+        }
+        try self.out.writer.writeAll("    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1\n");
+        if (hold_base) {
+            try self.out.writer.writeAll("    pla\n    sta zeropage_ptr_tmp+1\n    pla\n    sta zeropage_ptr_tmp\n");
         }
         try self.out.writer.writeAll(
-            "    sta zag64_ptr_value\n    stx zag64_ptr_value+1\n" ++
-                "    clc\n    lda zag64_ptr_tmp\n    adc zag64_ptr_value\n    sta zag64_ptr_tmp\n" ++
-                "    lda zag64_ptr_tmp+1\n    adc zag64_ptr_value+1\n    sta zag64_ptr_tmp+1\n",
+            "    clc\n    lda zeropage_ptr_tmp\n    adc zeropage_ptr_value\n    sta zeropage_ptr_tmp\n" ++
+                "    lda zeropage_ptr_tmp+1\n    adc zeropage_ptr_value+1\n    sta zeropage_ptr_tmp+1\n",
         );
     }
 
     fn emitPointerIndexToA(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
         const resolved = try self.expectManyPointerIndex(function_name, index.name, index.index.*);
         try self.emitPointerIndexAddressToTmp(function_name, index.name, index.index.*, resolved.ptr_ty, resolved.child_ty);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n");
+        try self.out.writer.writeAll("    ldy #0\n    lda (zeropage_ptr_tmp),y\n");
     }
 
     fn emitPointerIndexToAX(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
@@ -6588,18 +8113,18 @@ const Emitter = struct {
             return;
         }
         try self.emitPointerIndexAddressToTmp(function_name, index.name, index.index.*, resolved.ptr_ty, resolved.child_ty);
-        try self.out.writer.writeAll("    ldy #0\n    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    ldy #0\n    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
     }
 
     fn emitPointerStructArrayIndexToA(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
         const path = (try self.resolvePointerStructArrayPath(function_name, index.name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         try self.validateArrayIndexLiteral(path.ty, index.index.*);
-        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*)) {
+        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*, 1)) {
             try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
             try self.out.writer.writeAll("    ldy #0\n");
         }
-        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n");
+        try self.out.writer.writeAll("    lda (zeropage_ptr_tmp),y\n");
     }
 
     fn emitPointerStructArrayIndexToAX(self: *Emitter, function_name: []const u8, index: ast.ArrayIndex) !void {
@@ -6611,11 +8136,11 @@ const Emitter = struct {
             try self.out.writer.writeAll("    ldx #0\n");
             return;
         }
-        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*)) {
+        if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index.index.*, 2)) {
             try self.emitPointerStructArrayAddressToTmp(function_name, path, index.index.*);
             try self.out.writer.writeAll("    ldy #0\n");
         }
-        try self.out.writer.writeAll("    lda (zag64_ptr_tmp),y\n    pha\n    iny\n    lda (zag64_ptr_tmp),y\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n");
     }
 
     fn emitStorePointerStructArrayElement(self: *Emitter, function_name: []const u8, assign: ast.ArrayAssign, elem_ty: ast.Type) !void {
@@ -6631,22 +8156,33 @@ const Emitter = struct {
         const path = (try self.resolvePointerStructArrayPath(function_name, name)) orelse return error.UnknownVariable;
         defer path.deinit(self.allocator);
         if (!typesEqual(elem_ty, arrayElemToType(path.ty.elem))) return error.UnsupportedPointerTarget;
+        if (isWordType(elem_ty) and try self.indexNeedsWordHold(function_name, index)) {
+            try self.validateArrayIndexLiteral(path.ty, index);
+            try self.emitHoldWordResult();
+            if (!try self.emitPointerStructArrayBaseAndY(function_name, path, index, null)) {
+                try self.emitPointerStructArrayAddressToTmp(function_name, path, index);
+                try self.out.writer.writeAll("    ldy #0\n");
+            }
+            try self.emitRestoreWordResult();
+            try self.out.writer.writeAll("    sta (zeropage_ptr_tmp),y\n    iny\n    txa\n    sta (zeropage_ptr_tmp),y\n");
+            return;
+        }
         if (isWordType(elem_ty)) {
             self.uses_math_tmp = true;
-            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
         } else {
             try self.out.writer.writeAll("    pha\n");
         }
         try self.validateArrayIndexLiteral(path.ty, index);
-        const y_ready = try self.emitPointerStructArrayBaseAndY(function_name, path, index);
+        const y_ready = try self.emitPointerStructArrayBaseAndY(function_name, path, index, null);
         if (!y_ready) {
             try self.emitPointerStructArrayAddressToTmp(function_name, path, index);
             try self.out.writer.writeAll("    ldy #0\n");
         }
         if (isWordType(elem_ty)) {
-            try self.out.writer.writeAll("    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    lda zeropage_math_tmp\n    sta (zeropage_ptr_tmp),y\n    iny\n    lda zeropage_math_tmp+1\n    sta (zeropage_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    pla\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    pla\n    sta (zeropage_ptr_tmp),y\n");
         }
     }
 
@@ -6663,17 +8199,25 @@ const Emitter = struct {
     fn emitStorePointerIndexElementFromResult(self: *Emitter, function_name: []const u8, name: []const u8, index: ast.Expr, elem_ty: ast.Type) !void {
         const resolved = try self.expectManyPointerIndex(function_name, name, index);
         if (!typesEqual(elem_ty, resolved.child_ty)) return error.UnsupportedPointerTarget;
+        if (isWordType(elem_ty) and try self.indexNeedsWordHold(function_name, index)) {
+            try self.emitHoldWordResult();
+            try self.emitPointerIndexAddressToTmp(function_name, name, index, resolved.ptr_ty, resolved.child_ty);
+            try self.out.writer.writeAll("    ldy #0\n");
+            try self.emitRestoreWordResult();
+            try self.out.writer.writeAll("    sta (zeropage_ptr_tmp),y\n    iny\n    txa\n    sta (zeropage_ptr_tmp),y\n");
+            return;
+        }
         if (isWordType(elem_ty)) {
             self.uses_math_tmp = true;
-            try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n");
+            try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n");
         } else {
             try self.out.writer.writeAll("    pha\n");
         }
         try self.emitPointerIndexAddressToTmp(function_name, name, index, resolved.ptr_ty, resolved.child_ty);
         if (isWordType(elem_ty)) {
-            try self.out.writer.writeAll("    ldy #0\n    lda zag64_math_tmp\n    sta (zag64_ptr_tmp),y\n    iny\n    lda zag64_math_tmp+1\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    ldy #0\n    lda zeropage_math_tmp\n    sta (zeropage_ptr_tmp),y\n    iny\n    lda zeropage_math_tmp+1\n    sta (zeropage_ptr_tmp),y\n");
         } else {
-            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zag64_ptr_tmp),y\n");
+            try self.out.writer.writeAll("    ldy #0\n    pla\n    sta (zeropage_ptr_tmp),y\n");
         }
     }
 
@@ -6682,20 +8226,22 @@ const Emitter = struct {
         switch (expr) {
             .value => |value| try self.emitValueToAX(function_name, value),
             .add => |add| {
-                self.uses_math_tmp = true;
                 try self.validateAddSub(function_name, add);
+                if (try self.emitImmediateBinaryMath(function_name, add, .add, true)) return;
+                if (try self.emitDirectBinaryMath(function_name, add, .add, true)) return;
+                self.uses_math_tmp = true;
                 try self.emitExprToAX(function_name, add.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, add.rhs.*);
-                try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
+                try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    clc
-                    \\    adc zag64_math_tmp
-                    \\    sta zag64_math_tmp
+                    \\    adc zeropage_math_tmp
+                    \\    sta zeropage_math_tmp
                     \\    txa
-                    \\    adc zag64_math_tmp+1
+                    \\    adc zeropage_math_tmp+1
                     \\    tax
-                    \\    lda zag64_math_tmp
+                    \\    lda zeropage_math_tmp
                     \\
                 );
             },
@@ -6706,20 +8252,22 @@ const Emitter = struct {
             .shl => |shl| try self.emitShiftToAX(function_name, shl, .shl),
             .shr => |shr| try self.emitShiftToAX(function_name, shr, .shr),
             .sub => |sub| {
-                self.uses_math_tmp = true;
                 try self.validateAddSub(function_name, sub);
+                if (try self.emitImmediateBinaryMath(function_name, sub, .sub, true)) return;
+                if (try self.emitDirectBinaryMath(function_name, sub, .sub, true)) return;
+                self.uses_math_tmp = true;
                 try self.emitExprToAX(function_name, sub.lhs.*);
                 try w.writeAll("    pha\n    txa\n    pha\n");
                 try self.emitExprToAX(function_name, sub.rhs.*);
-                try w.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
+                try w.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n    pla\n    tax\n    pla\n");
                 try w.writeAll(
                     \\    sec
-                    \\    sbc zag64_math_tmp
-                    \\    sta zag64_math_tmp
+                    \\    sbc zeropage_math_tmp
+                    \\    sta zeropage_math_tmp
                     \\    txa
-                    \\    sbc zag64_math_tmp+1
+                    \\    sbc zeropage_math_tmp+1
                     \\    tax
-                    \\    lda zag64_math_tmp
+                    \\    lda zeropage_math_tmp
                     \\
                 );
             },
@@ -6834,7 +8382,12 @@ const Emitter = struct {
             .if_expr => |if_expr| try self.emitIfExprToAX(function_name, if_expr),
             .switch_expr => |switch_expr| try self.emitSwitchExprToAX(function_name, switch_expr),
             .block_expr => |block_expr| try self.emitBlockExprToAX(function_name, block_expr),
-            .call => |call| try self.emitCall(function_name, call),
+            .call => |call| {
+                try self.emitCall(function_name, call);
+                // Byte-return ABI leaves X unconstrained. Widening needs zero,
+                // just as loading an ordinary byte binding into A/X does.
+                if (!isWideValueType(try self.exprType(function_name, expr))) try w.writeAll("    ldx #0\n");
+            },
             .array_index => |index| try self.emitArrayIndexToAXOwned(function_name, index),
             .array_field_index => |index| try self.emitArrayFieldIndexToAXOwned(function_name, index),
             .array_literal => return error.UnsupportedArrayByValue,
@@ -6849,9 +8402,9 @@ const Emitter = struct {
         if (if_expr.payload_name) |payload_name| {
             const optional_ty = try self.expectOptionalExpr(function_name, if_expr.condition.*);
             try self.emitOptionalExprToTemp(function_name, if_expr.condition.*, optional_ty);
-            try self.emitOptionalPresentFromLabelToA("zag64_optional_tmp", optional_ty);
+            try self.emitOptionalPresentFromLabelToA("zeropage_optional_tmp", optional_ty);
             try w.print("    cmp #0\n    beq if_expr_{d}_else\n", .{id});
-            try self.emitOptionalPayloadFromLabelToSlot("zag64_optional_tmp", optional_ty, function_name, payload_name);
+            try self.emitOptionalPayloadFromLabelToSlot("zeropage_optional_tmp", optional_ty, function_name, payload_name);
         } else {
             try self.expectBoolExpr(function_name, if_expr.condition.*);
             try self.emitExprToA(function_name, if_expr.condition.*);
@@ -6865,17 +8418,113 @@ const Emitter = struct {
 
     fn emitBlockExprToAX(self: *Emitter, function_name: []const u8, block_expr: ast.BlockExpr) anyerror!void {
         const result_ty = try self.blockExprType(function_name, block_expr);
+        if (isPointerType(result_ty) or isOptionalPointerType(result_ty)) try validatePointerValueOnlyBreaks(block_expr.body, block_expr.label);
         const id = self.nextLabel();
         try self.block_stack.append(self.allocator, .{ .label = block_expr.label, .id = id, .result_ty = result_ty });
         defer _ = self.block_stack.pop();
         try self.emitStmtList(function_name, block_expr.body);
         try self.out.writer.print("block_expr_{d}_done:\n", .{id});
-        if (!isWordType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+        if (!isWideValueType(result_ty)) try self.out.writer.writeAll("    ldx #0\n");
+    }
+
+    fn simpleSwitchConstant(self: *Emitter, expr: ast.Expr) bool {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int, .bool, .char, .enum_literal => true,
+                .field => |field| self.program.findEnum(field.base) != null,
+                else => false,
+            },
+            .as_cast => |cast| self.simpleSwitchConstant(cast.expr.*),
+            else => false,
+        };
+    }
+
+    // Reuse ordinary constant lowering for type/cast/enum diagnostics. These
+    // shapes allocate no source labels and cannot mutate runtime-use flags.
+    fn switchConstant(self: *Emitter, function_name: []const u8, expr: ast.Expr, ty: ast.Type) !?struct { value: u16, bytes: u32 } {
+        if (!self.simpleSwitchConstant(expr)) return null;
+        const saved = self.out;
+        self.out = .init(self.allocator);
+        defer {
+            self.out.deinit();
+            self.out = saved;
+        }
+        const wide = isWordType(ty);
+        if (wide) try self.emitExprToAX(function_name, expr) else try self.emitExprToAExpected(function_name, expr, ty);
+        var lo: ?u8 = null;
+        var hi: ?u8 = if (wide) null else 0;
+        var bytes: u32 = 0;
+        var lines = std.mem.tokenizeScalar(u8, self.out.written(), '\n');
+        while (lines.next()) |line| {
+            const inst = machine.Instruction.parse(line) orelse return null;
+            if (inst.operand != .immediate) return null;
+            const value = machine.integer(inst.operand.immediate) orelse return null;
+            if (value > 255) return null;
+            if (inst.op == .lda) lo = @intCast(value) else if (inst.op == .ldx) hi = @intCast(value) else return null;
+            bytes += 2;
+        }
+        if (lo == null or hi == null) return null;
+        return .{ .value = @as(u16, lo.?) | (@as(u16, hi.?) << 8), .bytes = bytes };
+    }
+
+    fn emitConstantResultSwitch(self: *Emitter, function_name: []const u8, expression: ast.SwitchExpr, result_ty: ast.Type, id: usize) anyerror!bool {
+        if (self.program.zeropage_module != null or self.switch_dispatch_pinned) return false;
+        const operand_ty = try self.exprType(function_name, expression.operand.*);
+        if (!isScalarSwitchType(operand_ty) or (operand_ty == .custom and !self.isEnumType(operand_ty))) return false;
+        if (!isNumericScalarType(result_ty) and !isBoolType(result_ty) and !self.isEnumType(result_ty)) return false;
+        try self.validateSwitchProngs(function_name, operand_ty, null, expression.prongs);
+        var intervals: std.ArrayList(switch_lookup.Interval) = .empty;
+        defer intervals.deinit(self.allocator);
+        var fallback: ?u16 = null;
+        var legacy: u32 = if (isWordType(operand_ty)) 4 else 6;
+        legacy += 3; // final default dispatch
+        for (expression.prongs) |prong| {
+            if (prong.payload_name != null) return false;
+            _ = try self.exprTypeAllowContext(function_name, prong.value, result_ty);
+            const constant = (try self.switchConstant(function_name, prong.value, result_ty)) orelse return false;
+            legacy += constant.bytes + 3;
+            for (prong.selectors) |selector| switch (selector) {
+                .else_prong => fallback = constant.value,
+                .scalar => |value| {
+                    const key = try self.validateSwitchSelectorValue(operand_ty, value);
+                    try intervals.append(self.allocator, .{ .first = key, .last = key, .value = constant.value });
+                    legacy += if (isWordType(operand_ty)) @as(u32, 15) else 6;
+                },
+                .range => |range| {
+                    const first = try switchSelectorLiteral(range.first);
+                    const last = try switchSelectorLiteral(range.last);
+                    try intervals.append(self.allocator, .{ .first = first, .last = last, .value = constant.value });
+                    legacy += if (isWordType(operand_ty)) @as(u32, 36) else 12;
+                },
+            };
+        }
+        const default = fallback orelse return false;
+        const selector_value = try self.switchConstant(function_name, expression.operand.*, operand_ty);
+        const plan = switch_lookup.chooseWithLayout(intervals.items, default, isWordType(operand_ty), isWordType(result_ty), legacy, if (selector_value) |value| value.value else null, self.program.zeropage_options.image.entry_addr >= 0x0200) orelse return false;
+        // Exactly one selector evaluation; no subtraction, so decimal mode
+        // cannot change the table index. Absolute operands are biased instead.
+        if (isWordType(operand_ty)) try self.emitExprToAX(function_name, expression.operand.*) else try self.emitExprToA(function_name, expression.operand.*);
+        try self.out.writer.writeAll("    ; switch dispatch/case anchors coalesced by constant-result optimization\n");
+        for (expression.prongs, 0..) |prong, prong_index| {
+            if (prongHasElse(prong.selectors)) continue;
+            for (prong.selectors, 0..) |selector, selector_index| {
+                if (selector == .range) {
+                    try self.out.writer.print("switch_expr_{d}_test_{d}_{d}_next_low_ok:\n", .{ id, prong_index, selector_index });
+                    if (isWordType(operand_ty)) try self.out.writer.print("switch_expr_{d}_test_{d}_{d}_next_high_check:\n", .{ id, prong_index, selector_index });
+                }
+                try self.out.writer.print("switch_expr_{d}_test_{d}_{d}_next:\n", .{ id, prong_index, selector_index });
+            }
+        }
+        for (expression.prongs, 0..) |_, prong_index| try self.out.writer.print("switch_expr_{d}_case_{d}:\n", .{ id, prong_index });
+        try switch_lookup.emitCode(&self.out.writer, plan, id);
+        if (plan.kind == .lookup) try self.switch_tables.append(self.allocator, .{ .id = id, .plan = plan });
+        return true;
     }
 
     fn emitSwitchExprToA(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr) anyerror!void {
         const result_ty = try self.switchExprType(function_name, switch_expr);
         const id = self.nextLabel();
+        if (try self.emitConstantResultSwitch(function_name, switch_expr, result_ty, id)) return;
         const operand_ty = try self.prepareSwitchOperand(function_name, switch_expr.operand.*);
         try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
         const else_index = switchExprElseIndex(switch_expr.prongs);
@@ -6903,6 +8552,7 @@ const Emitter = struct {
 
     fn emitSwitchExprToAExpected(self: *Emitter, function_name: []const u8, switch_expr: ast.SwitchExpr, expected_ty: ast.Type) anyerror!void {
         const id = self.nextLabel();
+        if (try self.emitConstantResultSwitch(function_name, switch_expr, expected_ty, id)) return;
         const operand_ty = try self.prepareSwitchOperand(function_name, switch_expr.operand.*);
         try self.validateSwitchProngs(function_name, operand_ty, null, switch_expr.prongs);
         for (switch_expr.prongs) |prong| _ = try self.exprTypeAllowContext(function_name, prong.value, expected_ty);
@@ -6954,7 +8604,7 @@ const Emitter = struct {
         if (operand_ty == .optional) {
             if (value != .null) return error.UnsupportedSwitchSelector;
             try self.out.writer.print(
-                "    lda zag64_switch_value\n    cmp #0\n    beq {s}\n",
+                "    lda zeropage_switch_value\n    cmp #0\n    beq {s}\n",
                 .{target_label},
             );
             return;
@@ -6962,12 +8612,12 @@ const Emitter = struct {
         const literal = try self.validateSwitchSelectorValue(operand_ty, value);
         if (isWordType(operand_ty)) {
             try self.out.writer.print(
-                "    lda zag64_switch_value+1\n    cmp #{d}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n    jmp {s}\n",
+                "    lda zeropage_switch_value+1\n    cmp #{d}\n    bne {s}\n    lda zeropage_switch_value\n    cmp #{d}\n    beq {s}\n    jmp {s}\n",
                 .{ @as(u8, @truncate(literal >> 8)), next_label, @as(u8, @truncate(literal)), target_label, next_label },
             );
         } else {
             try self.out.writer.print(
-                "    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n",
+                "    lda zeropage_switch_value\n    cmp #{d}\n    beq {s}\n",
                 .{ @as(u8, @truncate(literal)), target_label },
             );
         }
@@ -7014,7 +8664,7 @@ const Emitter = struct {
             const high_check = try std.fmt.allocPrint(self.allocator, "{s}_high_check", .{next_label});
             defer self.allocator.free(high_check);
             try self.out.writer.print(
-                "    lda zag64_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    lda zag64_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zag64_switch_value\n    cmp #{d}\n    beq {s}\n    bcc {s}\n    jmp {s}\n{s}:\n    jmp {s}\n",
+                "    lda zeropage_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zeropage_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    lda zeropage_switch_value+1\n    cmp #{d}\n    bcc {s}\n    bne {s}\n    lda zeropage_switch_value\n    cmp #{d}\n    beq {s}\n    bcc {s}\n    jmp {s}\n{s}:\n    jmp {s}\n",
                 .{
                     @as(u8, @truncate(first >> 8)), next_label,   low_ok,
                     @as(u8, @truncate(first)),      next_label,   low_ok,
@@ -7027,7 +8677,7 @@ const Emitter = struct {
             const low_ok = try std.fmt.allocPrint(self.allocator, "{s}_low_ok", .{next_label});
             defer self.allocator.free(low_ok);
             try self.out.writer.print(
-                "    lda zag64_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    cmp #{d}\n    beq {s}\n    bcc {s}\n",
+                "    lda zeropage_switch_value\n    cmp #{d}\n    bcc {s}\n{s}:\n    cmp #{d}\n    beq {s}\n    bcc {s}\n",
                 .{ @as(u8, @truncate(first)), next_label, low_ok, @as(u8, @truncate(last)), target_label, target_label },
             );
         }
@@ -7035,7 +8685,7 @@ const Emitter = struct {
 
     fn emitBlockBreakExpr(self: *Emitter, function_name: []const u8, break_expr: ast.BreakExpr) anyerror!void {
         const block = self.currentBlockExpr(break_expr.label) orelse return error.UnsupportedBlockExpressionBreak;
-        if (isWordType(block.result_ty)) {
+        if (isWideValueType(block.result_ty)) {
             try self.emitExprToAX(function_name, break_expr.value);
         } else {
             try self.emitExprToAExpected(function_name, break_expr.value, block.result_ty);
@@ -7073,6 +8723,18 @@ const Emitter = struct {
         if (self.call_arg_depth > self.max_call_arg_temps) self.max_call_arg_temps = self.call_arg_depth;
         defer self.call_arg_depth = base;
 
+        const site = self.scalar_call_site_id;
+        self.scalar_call_site_id += 1;
+        var annotate = self.program.zeropage_module == null and
+            self.program.zeropage_options.memory.placements.len == 0 and
+            !self.functionUsesSoftwareStack(function_name) and call.args.len > 0;
+        for (callee.params) |param| {
+            if (self.isStructType(param.ty) or self.isUnionType(param.ty) or isOptionalType(param.ty) or
+                !(param.ty == .bool or param.ty == .u8 or param.ty == .i8 or param.ty == .u16 or
+                    param.ty == .i16 or param.ty == .usize or param.ty == .pointer or
+                    (param.ty == .custom and self.program.findEnum(param.ty.custom) != null))) annotate = false;
+        }
+        if (annotate) try w.print("; zeropage_scalar_call_begin id={d} callee={s} count={d}\n", .{ site, callee.name, callee.params.len });
         for (call.args, 0..) |arg, index| {
             const param = callee.params[index];
             if (self.isStructType(param.ty)) {
@@ -7083,13 +8745,16 @@ const Emitter = struct {
                 continue;
             } else if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
-                try w.print("    sta zag64_call_arg_{d}\n    stx zag64_call_arg_{d}+1\n", .{ base + index, base + index });
+                if (annotate) try w.print("; zeropage_scalar_call_store id={d} index={d} width=2 temp=zeropage_call_arg_{d} target={s}_{s}\n", .{ site, index, base + index, callee.name, param.name });
+                try w.print("    sta zeropage_call_arg_{d}\n    stx zeropage_call_arg_{d}+1\n", .{ base + index, base + index });
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
-                try w.print("    sta zag64_call_arg_{d}\n", .{base + index});
+                if (annotate) try w.print("; zeropage_scalar_call_store id={d} index={d} width=1 temp=zeropage_call_arg_{d} target={s}_{s}\n", .{ site, index, base + index, callee.name, param.name });
+                try w.print("    sta zeropage_call_arg_{d}\n", .{base + index});
             }
         }
         for (callee.params, 0..) |param, index| {
+            if (annotate) try w.print("; zeropage_scalar_call_copy id={d} index={d} width={d} temp=zeropage_call_arg_{d} target={s}_{s}\n", .{ site, index, @as(u8, if (isWideValueType(param.ty)) 2 else 1), base + index, callee.name, param.name });
             if (self.isStructType(param.ty)) {
                 try self.emitStructExprToFunctionStorage(callee.name, param.name, function_name, param.ty.custom, call.args[index]);
             } else if (self.isUnionType(param.ty)) {
@@ -7097,13 +8762,13 @@ const Emitter = struct {
             } else if (isOptionalType(param.ty)) {
                 try self.emitOptionalExprToStorage(function_name, call.args[index], callee.name, param.name, param.ty.optional);
             } else if (isWideValueType(param.ty)) {
-                try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n    lda zag64_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
+                try w.print("    lda zeropage_call_arg_{d}\n    sta {s}_{s}\n    lda zeropage_call_arg_{d}+1\n    sta {s}_{s}+1\n", .{ base + index, callee.name, param.name, base + index, callee.name, param.name });
             } else {
-                try w.print("    lda zag64_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
+                try w.print("    lda zeropage_call_arg_{d}\n    sta {s}_{s}\n", .{ base + index, callee.name, param.name });
             }
         }
-        try self.emitModuleRelocationAnchor(target_label);
-        try w.print("    jsr {s}\n", .{target_label});
+        if (annotate) try w.print("; zeropage_scalar_call_end id={d}\n", .{site});
+        try self.emitUserFunctionJsr(function_name, target_label);
     }
 
     fn emitStaticToStackCall(self: *Emitter, function_name: []const u8, callee: ast.Function, call: ast.CallExpr) anyerror!void {
@@ -7112,37 +8777,71 @@ const Emitter = struct {
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
 
         const w = &self.out.writer;
-        try w.writeAll(
-            \\    lda zag64_stack_sp
-            \\    sta zag64_stack_fp
-            \\    lda zag64_stack_sp+1
-            \\    sta zag64_stack_fp+1
-            \\
-        );
-        try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
+        const stack = self.program.zeropage_options.stack.?;
+        const known_base = layout.byte_size <= stack.size and try self.staticCallerHasBasePointers(function_name);
+        const publish_checked_end = layout.byte_size != 0 and
+            canPublishStackBeforeArguments(callee.params, call.args) and try self.hasPrivateStackLayout();
+        if (known_base) {
+            // Keep subsequent dynamic guard IDs stable even when this check
+            // has a compile-time result. Undersized reservations stay general.
+            if (layout.byte_size != 0 or layout.had_reservation) _ = self.nextStackGuardLabel();
+            if (publish_checked_end) try self.emitKnownStackBaseEnd(layout.byte_size);
+        } else {
+            try w.writeAll(
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
+                \\
+            );
+            if (layout.byte_size == 0 and layout.had_reservation) _ = self.nextStackGuardLabel();
+            try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
+            if (publish_checked_end) try w.writeAll("    stx zeropage_stack_sp\n    sta zeropage_stack_sp+1\n");
+        }
 
         for (callee.params, 0..) |param, index| {
             const arg = call.args[index];
             if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
             const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
+            const width: u16 = if (isWideValueType(param.ty)) 2 else 1;
+            const slot_end = @as(u32, slot.offset) + width;
+            const direct_address: ?u16 = if (known_base and slot.kind == .param and
+                slot.size == width and slot_end <= layout.byte_size and slot_end <= stack.size)
+                stack.base + slot.offset
+            else
+                null;
             if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n    txa\n    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{
-                    @as(u8, @truncate(slot.offset)),
-                    @as(u8, @truncate(slot.offset + 1)),
-                });
+                if (direct_address) |address| {
+                    // The private parameter ABI is in memory. Keep X and the
+                    // low/high write order; no continuation needs the indirect
+                    // copy's high byte in A or its offset in Y.
+                    try w.print("    sta ${x:0>4}\n    stx ${x:0>4}\n", .{ address, address + 1 });
+                } else try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
-                try w.print("    ldy #${x:0>2}\n    sta (zag64_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+                if (direct_address) |address| {
+                    try w.print("    sta ${x:0>4}\n", .{address});
+                } else try self.storeSoftwareStackPointerA("zeropage_stack_fp", slot.offset);
             }
         }
 
-        try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        if (!publish_checked_end) {
+            if (known_base) try self.emitKnownStackBaseEnd(layout.byte_size) else try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        }
         try self.emitModuleRelocationAnchor(callee.name);
         try w.print("    jsr {s}\n", .{callee.name});
 
         if (callee.return_type == .void) {
             try self.emitSoftwareStackEpilogue();
+        } else if (try self.canRewritePrivateStackBridge()) {
+            try w.writeAll(
+                \\    ldy zeropage_stack_fp
+                \\    sty zeropage_stack_sp
+                \\    ldy zeropage_stack_fp+1
+                \\    sty zeropage_stack_sp+1
+                \\
+            );
         } else if (isWideValueType(callee.return_type)) {
             self.uses_stack_bridge_return = true;
             try self.emitRelocatableStackReturnStoreAX();
@@ -7154,6 +8853,62 @@ const Emitter = struct {
             try self.emitSoftwareStackEpilogue();
             try self.emitRelocatableStackReturnLoadA();
         }
+    }
+
+    fn staticCallerHasBasePointers(self: *Emitter, name: []const u8) !bool {
+        if (self.known_stack_bases == null)
+            self.known_stack_bases = try stack_states.knownBaseFunctions(self.allocator, self.program);
+        for (self.program.functions, 0..) |function, index| {
+            if (std.mem.eql(u8, function.name, name)) return self.known_stack_bases.?[index];
+        }
+        return false;
+    }
+
+    fn emitKnownStackBaseEnd(self: *Emitter, size: u16) !void {
+        const base = self.program.zeropage_options.stack.?.base;
+        const top = base + size;
+        for ([_][]const u8{ "", "+1" }, [_]u4{ 0, 8 }) |suffix, shift| {
+            const old_byte: u8 = @truncate(base >> shift);
+            const new_byte: u8 = @truncate(top >> shift);
+            if (old_byte != new_byte)
+                try self.out.writer.print("    lda #${x:0>2}\n    sta zeropage_stack_sp{s}\n", .{ new_byte, suffix });
+        }
+    }
+
+    fn canRewritePrivateStackBridge(self: *Emitter) !bool {
+        if (self.private_stack_bridge) |allowed| return allowed;
+        const allowed = try frame_layout.canRewritePrivateStack(self.allocator, self.program);
+        self.private_stack_bridge = allowed;
+        return allowed;
+    }
+
+    fn canSpillNestedStackReturn(self: *Emitter) !bool {
+        if (self.private_nested_stack_return) |allowed| return allowed;
+        const allowed = try frame_layout.canElideLiteralMathScratch(self.allocator, self.program);
+        self.private_nested_stack_return = allowed;
+        return allowed;
+    }
+
+    fn canPublishStackBeforeArguments(params: []const ast.Param, args: []const ast.Expr) bool {
+        for (params, args) |param, arg| {
+            switch (param.ty) {
+                .u8, .i8, .u16, .i16, .usize, .bool => {},
+                else => return false,
+            }
+            if (!isPureStackBridgeArgument(arg)) return false;
+        }
+        return true;
+    }
+
+    fn isPureStackBridgeArgument(expr: ast.Expr) bool {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int, .bool, .char, .ident => true,
+                else => false,
+            },
+            .add, .sub => |binary| isPureStackBridgeArgument(binary.lhs.*) and isPureStackBridgeArgument(binary.rhs.*),
+            else => false,
+        };
     }
 
     pub fn emitValueToA(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
@@ -7300,7 +9055,7 @@ const Emitter = struct {
             return;
         }
         const ty = try self.valueType(function_name, .{ .field = field });
-        if (isWordType(ty)) {
+        if (isWideValueType(ty)) {
             try self.out.writer.print("    ldx {s}_{s}_{s}+1\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field, function_name, field.base, field.field });
         } else {
             try self.out.writer.print("    ldx #0\n    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
@@ -7308,14 +9063,23 @@ const Emitter = struct {
     }
 
     fn emitWordCompare(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr) !void {
+        if (try self.directScalarOperand(function_name, binary.rhs.*, try self.exprType(function_name, binary.lhs.*))) |operand| {
+            try self.emitExprToAX(function_name, binary.lhs.*);
+            const id = self.nextLabel();
+            try self.emitDirectOperand(function_name, operand, true);
+            try self.out.writer.print("    bne cmp_word_{d}_done\n", .{id});
+            try self.emitDirectOperand(function_name, operand, false);
+            try self.out.writer.print("cmp_word_{d}_done:\n", .{id});
+            return;
+        }
         self.uses_math_tmp = true;
         try self.emitExprToAX(function_name, binary.lhs.*);
         try self.out.writer.writeAll("    pha\n    txa\n    pha\n");
         try self.emitExprToAX(function_name, binary.rhs.*);
-        try self.out.writer.writeAll("    sta zag64_math_tmp\n    stx zag64_math_tmp+1\n    pla\n    tax\n    pla\n");
+        try self.out.writer.writeAll("    sta zeropage_math_tmp\n    stx zeropage_math_tmp+1\n    pla\n    tax\n    pla\n");
         const id = self.nextLabel();
         try self.out.writer.print(
-            "    cpx zag64_math_tmp+1\n    bne cmp_word_{d}_done\n    cmp zag64_math_tmp\ncmp_word_{d}_done:\n",
+            "    cpx zeropage_math_tmp+1\n    bne cmp_word_{d}_done\n    cmp zeropage_math_tmp\ncmp_word_{d}_done:\n",
             .{ id, id },
         );
     }
@@ -8126,7 +9890,7 @@ const Emitter = struct {
                     self.uses_math_tmp = true;
                     try w.writeAll("    pha\n");
                     try self.emitPointerStructPathToA(function_name, flat_name);
-                    try w.writeAll("    sta zag64_math_tmp\n    pla\n    cmp zag64_math_tmp\n");
+                    try w.writeAll("    sta zeropage_math_tmp\n    pla\n    cmp zeropage_math_tmp\n");
                 } else {
                     try w.print("    cmp {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
                 }
@@ -8151,7 +9915,7 @@ const Emitter = struct {
                     self.uses_math_tmp = true;
                     try w.writeAll("    pha\n");
                     try self.emitPointerStructPathToA(function_name, flat_name);
-                    try w.writeAll("    sta zag64_math_tmp\n    pla\n    adc zag64_math_tmp\n");
+                    try w.writeAll("    sta zeropage_math_tmp\n    pla\n    adc zeropage_math_tmp\n");
                 } else {
                     try w.print("    adc {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
                 }
@@ -8164,20 +9928,20 @@ const Emitter = struct {
         try c64_emit.emitBuiltin(self, function_name, builtin);
     }
 
-    fn emitConsoleClear(self: *Emitter) !void {
-        try c64_emit.emitConsoleClear(self);
+    fn emitConsoleClear(self: *Emitter, function_name: []const u8) !void {
+        try c64_emit.emitConsoleClear(self, function_name);
     }
 
     fn emitConsolePrint(self: *Emitter, function_name: []const u8, print: ast.ConsolePrint) !void {
         try c64_emit.emitConsolePrint(self, function_name, print);
     }
 
-    fn emitConsoleLiteral(self: *Emitter, text: []const u8) !void {
-        try c64_emit.emitConsoleLiteral(self, text);
+    fn emitConsoleLiteral(self: *Emitter, function_name: []const u8, text: []const u8) !void {
+        try c64_emit.emitConsoleLiteral(self, function_name, text);
     }
 
-    fn emitConsoleChar(self: *Emitter, ch: u8) !void {
-        try c64_emit.emitConsoleChar(self, ch);
+    fn emitConsoleChar(self: *Emitter, function_name: []const u8, ch: u8) !void {
+        try c64_emit.emitConsoleChar(self, function_name, ch);
     }
 
     fn emitConsolePuts(self: *Emitter, function_name: []const u8, value: ast.Value) !void {
@@ -8186,6 +9950,60 @@ const Emitter = struct {
 
     fn emitConsoleStringExpr(self: *Emitter, function_name: []const u8, expr: ast.Expr) !void {
         try c64_emit.emitConsoleStringExpr(self, function_name, expr);
+    }
+
+    pub fn emitConsoleRuntimeCall(self: *Emitter, function_name: []const u8, routine: []const u8) !void {
+        const label = try self.consoleRuntimeLabel(function_name, routine);
+        if (try self.functionIsReachableModuleFunction(function_name)) {
+            try self.emitRelocatableJsr(label);
+            return;
+        }
+        try self.out.writer.print("    jsr {s}\n", .{label});
+    }
+
+    fn consoleRuntimeLabel(self: *Emitter, function_name: []const u8, routine: []const u8) ![]const u8 {
+        if (!try self.functionUsesKernalConsoleTrampoline(function_name)) return routine;
+        self.uses_module_bank_runtime = true;
+        self.uses_module_kernal_console_trampoline = true;
+        self.uses_clear_screen = true;
+        if (std.mem.eql(u8, routine, "consolePutHexByte")) {
+            self.uses_hex = true;
+            self.uses_console_hex = true;
+        }
+        if (std.mem.eql(u8, routine, "consoleClear")) {
+            self.uses_module_kernal_console_clear_trampoline = true;
+            return "zeropage_module_kernal_trampoline_console_clear";
+        }
+        if (std.mem.eql(u8, routine, "consoleNewline")) {
+            self.uses_module_kernal_console_newline_trampoline = true;
+            return "zeropage_module_kernal_trampoline_console_newline";
+        }
+        if (std.mem.eql(u8, routine, "consolePutChar")) {
+            self.uses_module_kernal_console_put_char_trampoline = true;
+            return "zeropage_module_kernal_trampoline_console_put_char";
+        }
+        if (std.mem.eql(u8, routine, "consolePutString")) {
+            self.uses_module_kernal_console_put_string_trampoline = true;
+            return "zeropage_module_kernal_trampoline_console_put_string";
+        }
+        if (std.mem.eql(u8, routine, "consolePutHexByte")) {
+            self.uses_module_kernal_console_put_hex_byte_trampoline = true;
+            return "zeropage_module_kernal_trampoline_console_put_hex_byte";
+        }
+        return routine;
+    }
+
+    fn functionUsesKernalConsoleTrampoline(self: *Emitter, function_name: []const u8) !bool {
+        const loader = self.program.zeropage_options.modules orelse return false;
+        if (loader.load_window.bank != .ram_under_kernal) return false;
+        return try self.functionIsReachableModuleFunction(function_name);
+    }
+
+    fn functionIsReachableModuleFunction(self: *Emitter, function_name: []const u8) !bool {
+        _ = self.program.zeropage_module orelse return false;
+        var reachable = try self.collectReachableModuleFunctions();
+        defer reachable.deinit();
+        return reachable.contains(function_name);
     }
 
     fn emitStringAppend(self: *Emitter, function_name: []const u8, append: ast.StringAppend) !void {
@@ -8281,11 +10099,171 @@ const Emitter = struct {
     }
 
     fn emitConsoleRoutines(self: *Emitter) !void {
+        if (self.uses_module_kernal_console_trampoline) return self.emitRelocatableConsoleRoutines();
         try runtime.emitConsoleRoutines(&self.out.writer);
     }
 
     fn emitConsoleHexRoutine(self: *Emitter) !void {
+        if (self.uses_module_kernal_console_trampoline) return self.emitRelocatableConsoleHexRoutine();
         try runtime.emitConsoleHexRoutine(&self.out.writer);
+    }
+
+    fn emitRelocatableConsoleRoutines(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try w.writeAll("consoleClear:\n");
+        try self.emitRelocatableJsr("clearScreen");
+        try w.writeAll("    lda #0\n");
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_x");
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_y");
+        try w.writeAll(
+            \\    rts
+            \\
+            \\consolePutChar:
+            \\
+        );
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_char_tmp");
+        try self.emitRelocatableAbsInstruction("ldy", "zeropage_console_y");
+        try self.emitRelocatableAbsInstructionSuffix("lda", "consoleScreenRowLo", ",y");
+        try w.writeAll("    sta zeropage_console_ptr\n");
+        try self.emitRelocatableAbsInstructionSuffix("lda", "consoleScreenRowHi", ",y");
+        try w.writeAll("    sta zeropage_console_ptr+1\n");
+        try self.emitRelocatableAbsInstruction("ldy", "zeropage_console_x");
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_console_char_tmp");
+        try w.writeAll("    sta (zeropage_console_ptr),y\n");
+        try self.emitRelocatableAbsInstruction("ldy", "zeropage_console_y");
+        try self.emitRelocatableAbsInstructionSuffix("lda", "consoleColorRowLo", ",y");
+        try w.writeAll("    sta zeropage_console_ptr\n");
+        try self.emitRelocatableAbsInstructionSuffix("lda", "consoleColorRowHi", ",y");
+        try w.writeAll("    sta zeropage_console_ptr+1\n");
+        try self.emitRelocatableAbsInstruction("ldy", "zeropage_console_x");
+        try w.writeAll("    lda #1\n    sta (zeropage_console_ptr),y\n");
+        try self.emitRelocatableAbsInstruction("inc", "zeropage_console_x");
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_console_x");
+        try w.writeAll("    cmp #40\n    bcc consolePutCharDone\n");
+        try self.emitRelocatableJsr("consoleNewline");
+        try w.writeAll(
+            \\consolePutCharDone:
+            \\    rts
+            \\
+            \\consoleNewline:
+            \\    lda #0
+            \\
+        );
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_x");
+        try self.emitRelocatableAbsInstruction("inc", "zeropage_console_y");
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_console_y");
+        try w.writeAll("    cmp #25\n    bcc consoleNewlineDone\n    lda #24\n");
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_y");
+        try self.emitRelocatableJsr("consoleScroll");
+        try w.writeAll(
+            \\consoleNewlineDone:
+            \\    rts
+            \\
+            \\consolePutString:
+            \\
+        );
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_string_len");
+        try w.writeAll("    lda #0\n");
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_console_string_index");
+        try w.writeAll("consolePutStringLoop:\n");
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_console_string_index");
+        try self.emitRelocatableAbsInstruction("cmp", "zeropage_console_string_len");
+        try w.writeAll("    beq consolePutStringDone\n    tay\n    lda (zeropage_string_ptr),y\n    cmp #10\n    beq consolePutStringNewline\n    cmp #13\n    beq consolePutStringNewline\n");
+        try self.emitRelocatableJsr("petsciiToScreen");
+        try self.emitRelocatableJsr("consolePutChar");
+        try self.emitRelocatableJmp("consolePutStringNext");
+        try w.writeAll("consolePutStringNewline:\n");
+        try self.emitRelocatableJsr("consoleNewline");
+        try w.writeAll("consolePutStringNext:\n");
+        try self.emitRelocatableAbsInstruction("inc", "zeropage_console_string_index");
+        try self.emitRelocatableJmp("consolePutStringLoop");
+        try w.writeAll(
+            \\consolePutStringDone:
+            \\    rts
+            \\
+            \\petsciiToScreen:
+            \\    cmp #65
+            \\    bcc petsciiToScreenMaybeLower
+            \\    cmp #91
+            \\    bcs petsciiToScreenMaybeLower
+            \\    sec
+            \\    sbc #64
+            \\    rts
+            \\petsciiToScreenMaybeLower:
+            \\    cmp #97
+            \\    bcc petsciiToScreenDone
+            \\    cmp #123
+            \\    bcs petsciiToScreenDone
+            \\    sec
+            \\    sbc #96
+            \\petsciiToScreenDone:
+            \\    rts
+            \\
+            \\consoleScroll:
+            \\    ldx #0
+            \\consoleScrollPage:
+            \\    lda $0428,x
+            \\    sta $0400,x
+            \\    lda $0528,x
+            \\    sta $0500,x
+            \\    lda $0628,x
+            \\    sta $0600,x
+            \\    lda $d828,x
+            \\    sta $d800,x
+            \\    lda $d928,x
+            \\    sta $d900,x
+            \\    lda $da28,x
+            \\    sta $da00,x
+            \\    inx
+            \\    bne consoleScrollPage
+            \\    ldx #0
+            \\consoleScrollTail:
+            \\    lda $0728,x
+            \\    sta $0700,x
+            \\    lda $db28,x
+            \\    sta $db00,x
+            \\    inx
+            \\    cpx #192
+            \\    bne consoleScrollTail
+            \\    ldx #0
+            \\    lda #32
+            \\consoleClearLastLine:
+            \\    sta $07c0,x
+            \\    inx
+            \\    cpx #40
+            \\    bne consoleClearLastLine
+            \\    ldx #0
+            \\    lda #1
+            \\consoleColorLastLine:
+            \\    sta $dbc0,x
+            \\    inx
+            \\    cpx #40
+            \\    bne consoleColorLastLine
+            \\    rts
+            \\
+            \\consoleScreenRowLo:
+            \\    .byte <$0400,<$0428,<$0450,<$0478,<$04a0,<$04c8,<$04f0,<$0518,<$0540,<$0568,<$0590,<$05b8,<$05e0,<$0608,<$0630,<$0658,<$0680,<$06a8,<$06d0,<$06f8,<$0720,<$0748,<$0770,<$0798,<$07c0
+            \\consoleScreenRowHi:
+            \\    .byte >$0400,>$0428,>$0450,>$0478,>$04a0,>$04c8,>$04f0,>$0518,>$0540,>$0568,>$0590,>$05b8,>$05e0,>$0608,>$0630,>$0658,>$0680,>$06a8,>$06d0,>$06f8,>$0720,>$0748,>$0770,>$0798,>$07c0
+            \\consoleColorRowLo:
+            \\    .byte <$d800,<$d828,<$d850,<$d878,<$d8a0,<$d8c8,<$d8f0,<$d918,<$d940,<$d968,<$d990,<$d9b8,<$d9e0,<$da08,<$da30,<$da58,<$da80,<$daa8,<$dad0,<$daf8,<$db20,<$db48,<$db70,<$db98,<$dbc0
+            \\consoleColorRowHi:
+            \\    .byte >$d800,>$d828,>$d850,>$d878,>$d8a0,>$d8c8,>$d8f0,>$d918,>$d940,>$d968,>$d990,>$d9b8,>$d9e0,>$da08,>$da30,>$da58,>$da80,>$daa8,>$dad0,>$daf8,>$db20,>$db48,>$db70,>$db98,>$dbc0
+            \\
+        );
+    }
+
+    fn emitRelocatableConsoleHexRoutine(self: *Emitter) !void {
+        const w = &self.out.writer;
+        try w.writeAll("consolePutHexByte:\n");
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_hex_tmp");
+        try w.writeAll("    lsr\n    lsr\n    lsr\n    lsr\n");
+        try self.emitRelocatableJsr("hexNibbleToScreen");
+        try self.emitRelocatableJsr("consolePutChar");
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_hex_tmp");
+        try self.emitRelocatableJsr("hexNibbleToScreen");
+        try self.emitRelocatableJsr("consolePutChar");
+        try w.writeAll("    rts\n\n");
     }
 
     fn emitKernalStringRoutine(self: *Emitter) !void {
@@ -8309,7 +10287,9 @@ const Emitter = struct {
     }
 
     fn emitShiftRoutines(self: *Emitter) !void {
-        try runtime.emitShiftRoutines(&self.out.writer);
+        if (self.program.zeropage_module != null) {
+            try runtime.emitShiftRoutines(&self.out.writer);
+        } else try self.shift_usage.emitHelpers(&self.out.writer);
     }
 
     fn emitSleepRoutine(self: *Emitter) !void {
@@ -8325,13 +10305,13 @@ const Emitter = struct {
         try sections.emitBegin(w, .runtime, .code, .static, .near);
         if (self.uses_reu_present) {
             try w.writeAll(
-                \\zag64_reu_present:
+                \\zeropage_reu_present:
                 \\    lda $df00
                 \\    cmp #$ff
-                \\    beq zag64_reu_present_no
+                \\    beq zeropage_reu_present_no
                 \\    lda #1
                 \\    rts
-                \\zag64_reu_present_no:
+                \\zeropage_reu_present_no:
                 \\    lda #0
                 \\    rts
                 \\
@@ -8339,8 +10319,8 @@ const Emitter = struct {
         }
         if (self.uses_reu_copy_c64_to_reu) {
             try w.writeAll(
-                \\zag64_reu_copy_c64_to_reu:
-                \\    jsr zag64_reu_setup_increment
+                \\zeropage_reu_copy_c64_to_reu:
+                \\    jsr zeropage_reu_setup_increment
                 \\    lda #$90
                 \\    sta $df01
                 \\    rts
@@ -8349,8 +10329,8 @@ const Emitter = struct {
         }
         if (self.uses_reu_copy_reu_to_c64) {
             try w.writeAll(
-                \\zag64_reu_copy_reu_to_c64:
-                \\    jsr zag64_reu_setup_increment
+                \\zeropage_reu_copy_reu_to_c64:
+                \\    jsr zeropage_reu_setup_increment
                 \\    lda #$91
                 \\    sta $df01
                 \\    rts
@@ -8359,8 +10339,8 @@ const Emitter = struct {
         }
         if (self.uses_reu_swap) {
             try w.writeAll(
-                \\zag64_reu_swap:
-                \\    jsr zag64_reu_setup_increment
+                \\zeropage_reu_swap:
+                \\    jsr zeropage_reu_setup_increment
                 \\    lda #$92
                 \\    sta $df01
                 \\    rts
@@ -8369,16 +10349,16 @@ const Emitter = struct {
         }
         if (self.uses_reu_compare) {
             try w.writeAll(
-                \\zag64_reu_compare:
-                \\    jsr zag64_reu_setup_increment
+                \\zeropage_reu_compare:
+                \\    jsr zeropage_reu_setup_increment
                 \\    lda #$93
                 \\    sta $df01
                 \\    lda $df00
                 \\    and #$20
-                \\    beq zag64_reu_compare_equal
+                \\    beq zeropage_reu_compare_equal
                 \\    lda #0
                 \\    rts
-                \\zag64_reu_compare_equal:
+                \\zeropage_reu_compare_equal:
                 \\    lda #1
                 \\    rts
                 \\
@@ -8386,12 +10366,12 @@ const Emitter = struct {
         }
         if (self.uses_reu_fill) {
             try w.writeAll(
-                \\zag64_reu_fill:
-                \\    lda #<zag64_reu_fill_byte
-                \\    sta zag64_reu_c64_addr
-                \\    lda #>zag64_reu_fill_byte
-                \\    sta zag64_reu_c64_addr+1
-                \\    jsr zag64_reu_setup_fixed_c64
+                \\zeropage_reu_fill:
+                \\    lda #<zeropage_reu_fill_byte
+                \\    sta zeropage_reu_c64_addr
+                \\    lda #>zeropage_reu_fill_byte
+                \\    sta zeropage_reu_c64_addr+1
+                \\    jsr zeropage_reu_setup_fixed_c64
                 \\    lda #$90
                 \\    sta $df01
                 \\    rts
@@ -8400,27 +10380,27 @@ const Emitter = struct {
         }
         if (self.usesReuTransferRuntime()) {
             try w.writeAll(
-                \\zag64_reu_setup_increment:
+                \\zeropage_reu_setup_increment:
                 \\    lda #$00
                 \\    sta $df0a
-                \\    jmp zag64_reu_setup_common
-                \\zag64_reu_setup_fixed_c64:
+                \\    jmp zeropage_reu_setup_common
+                \\zeropage_reu_setup_fixed_c64:
                 \\    lda #$80
                 \\    sta $df0a
-                \\zag64_reu_setup_common:
-                \\    lda zag64_reu_c64_addr
+                \\zeropage_reu_setup_common:
+                \\    lda zeropage_reu_c64_addr
                 \\    sta $df02
-                \\    lda zag64_reu_c64_addr+1
+                \\    lda zeropage_reu_c64_addr+1
                 \\    sta $df03
-                \\    lda zag64_reu_addr
+                \\    lda zeropage_reu_addr
                 \\    sta $df04
-                \\    lda zag64_reu_addr+1
+                \\    lda zeropage_reu_addr+1
                 \\    sta $df05
-                \\    lda zag64_reu_addr+2
+                \\    lda zeropage_reu_addr+2
                 \\    sta $df06
-                \\    lda zag64_reu_len
+                \\    lda zeropage_reu_len
                 \\    sta $df07
-                \\    lda zag64_reu_len+1
+                \\    lda zeropage_reu_len+1
                 \\    sta $df08
                 \\    lda #$00
                 \\    sta $df09
@@ -8428,6 +10408,7 @@ const Emitter = struct {
                 \\
             );
         }
+        if (self.uses_module_bank_runtime) try self.emitModuleBankRoutines();
         if (self.uses_module_load_runtime) try self.emitModuleLoaderRoutine();
         if (self.uses_module_disk_load_runtime) try self.emitModuleDiskLoaderRoutine();
         if (self.uses_module_dependency_load_runtime) try self.emitModuleDependencyLoaderRoutines();
@@ -8441,45 +10422,142 @@ const Emitter = struct {
         try sections.emitEnd(w, .runtime, .code);
     }
 
+    fn emitModuleBankRoutines(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zeropage_module_bank_enter_basic:
+            \\    lda $0001
+            \\    sta zeropage_module_bank_saved_port
+            \\    and #$fe
+            \\    sta $0001
+            \\    rts
+            \\zeropage_module_bank_exit_basic:
+            \\    lda zeropage_module_bank_saved_port
+            \\    sta $0001
+            \\    rts
+            \\zeropage_module_bank_enter_kernal:
+            \\    php
+            \\    pla
+            \\    sta zeropage_module_bank_saved_status
+            \\    sei
+            \\    lda $0001
+            \\    sta zeropage_module_bank_saved_port
+            \\    and #$fd
+            \\    sta $0001
+            \\    rts
+            \\zeropage_module_bank_exit_kernal:
+            \\    lda zeropage_module_bank_saved_port
+            \\    sta $0001
+            \\    lda zeropage_module_bank_saved_status
+            \\    pha
+            \\    plp
+            \\    rts
+            \\
+        );
+    }
+
+    fn emitModuleKernalConsoleTrampolines(self: *Emitter) !void {
+        try self.out.writer.writeAll(
+            \\zeropage_module_kernal_trampoline_enter:
+            \\    php
+            \\    pla
+            \\
+        );
+        try self.emitRelocatableAbsInstruction("sta", "zeropage_module_kernal_trampoline_saved_status");
+        try self.out.writer.writeAll(
+            \\    rts
+            \\zeropage_module_kernal_trampoline_exit:
+            \\
+        );
+        try self.emitRelocatableAbsInstruction("lda", "zeropage_module_kernal_trampoline_saved_status");
+        try self.out.writer.writeAll(
+            \\    pha
+            \\    plp
+            \\    rts
+            \\
+        );
+        if (self.uses_module_kernal_console_clear_trampoline) {
+            try self.out.writer.writeAll("zeropage_module_kernal_trampoline_console_clear:\n");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_enter");
+            try self.emitRelocatableJsr("consoleClear");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_exit");
+            try self.out.writer.writeAll("    rts\n");
+        }
+        if (self.uses_module_kernal_console_newline_trampoline) {
+            try self.out.writer.writeAll("zeropage_module_kernal_trampoline_console_newline:\n");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_enter");
+            try self.emitRelocatableJsr("consoleNewline");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_exit");
+            try self.out.writer.writeAll("    rts\n");
+        }
+        if (self.uses_module_kernal_console_put_char_trampoline) {
+            try self.out.writer.writeAll("zeropage_module_kernal_trampoline_console_put_char:\n");
+            try self.emitRelocatableAbsInstruction("sta", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_enter");
+            try self.emitRelocatableAbsInstruction("lda", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("consolePutChar");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_exit");
+            try self.out.writer.writeAll("    rts\n");
+        }
+        if (self.uses_module_kernal_console_put_string_trampoline) {
+            try self.out.writer.writeAll("zeropage_module_kernal_trampoline_console_put_string:\n");
+            try self.emitRelocatableAbsInstruction("sta", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_enter");
+            try self.emitRelocatableAbsInstruction("lda", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("consolePutString");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_exit");
+            try self.out.writer.writeAll("    rts\n");
+        }
+        if (self.uses_module_kernal_console_put_hex_byte_trampoline) {
+            try self.out.writer.writeAll("zeropage_module_kernal_trampoline_console_put_hex_byte:\n");
+            try self.emitRelocatableAbsInstruction("sta", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_enter");
+            try self.emitRelocatableAbsInstruction("lda", "zeropage_module_bank_saved_a");
+            try self.emitRelocatableJsr("consolePutHexByte");
+            try self.emitRelocatableJsr("zeropage_module_kernal_trampoline_exit");
+            try self.out.writer.writeAll("    rts\n");
+        }
+        try self.out.writer.writeAll("\n");
+    }
+
     fn emitModuleLoaderRoutine(self: *Emitter) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         const jump_table_len: u16 = @intCast(module.exports.len * 3);
         const cache_body_addr = loader.reu_cache.addr + jump_table_len;
         const w = &self.out.writer;
         try w.writeAll(
-            \\zag64_module_load_current:
-            \\    lda zag64_module_registry_loaded
-            \\    beq zag64_module_load_current_not_loaded
-            \\    jsr zag64_module_activate_current
+            \\zeropage_module_load_current:
+            \\    lda zeropage_module_registry_loaded
+            \\    beq zeropage_module_load_current_not_loaded
+            \\    jsr zeropage_module_activate_current
             \\    rts
-            \\zag64_module_load_current_not_loaded:
-            \\    jsr zag64_reu_present
+            \\zeropage_module_load_current_not_loaded:
+            \\    jsr zeropage_reu_present
             \\    cmp #0
-            \\    bne zag64_module_load_current_present
+            \\    bne zeropage_module_load_current_present
             \\    lda #0
             \\    rts
-            \\zag64_module_load_current_present:
+            \\zeropage_module_load_current_present:
             \\
         );
-        try self.emitModuleLoaderCopySetup("zag64_module_payload_jump_table", loader.reu_cache.addr, "zag64_module_payload_jump_table_end-zag64_module_payload_jump_table");
-        try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
-        try self.emitModuleLoaderCopySetup("zag64_module_payload_range_start", cache_body_addr, "zag64_module_payload_range_end-zag64_module_payload_range_start");
-        try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        try self.emitModuleLoaderCopySetup("zeropage_module_payload_jump_table", loader.reu_cache.addr, "zeropage_module_payload_jump_table_end-zeropage_module_payload_jump_table");
+        try w.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
+        try self.emitModuleLoaderCopySetup("zeropage_module_payload_range_start", cache_body_addr, "zeropage_module_payload_range_end-zeropage_module_payload_range_start");
+        try w.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
-        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
+        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zeropage_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
-        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
-        if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.currentModuleState() != null) try w.writeAll("    jsr zeropage_module_state_restore_current\n");
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #1
-            \\    sta zag64_module_registry_loaded
-            \\    sta zag64_module_registry_refcount
+            \\    sta zeropage_module_registry_loaded
+            \\    sta zeropage_module_registry_refcount
             \\    lda #0
-            \\    sta zag64_module_registry_active_row
+            \\    sta zeropage_module_registry_active_row
             \\    lda #1
             \\    rts
             \\
@@ -8487,27 +10565,27 @@ const Emitter = struct {
     }
 
     fn emitModuleDiskLoaderRoutine(self: *Emitter) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const staging = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const staging = loader.disk_staging orelse return error.MissingZeroPageModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         const jump_table_len: u16 = @intCast(module.exports.len * 3);
         const w = &self.out.writer;
         try w.print(
-            \\zag64_module_load_from_disk_current:
-            \\    lda zag64_module_registry_loaded
-            \\    beq zag64_module_load_from_disk_not_loaded
-            \\    jsr zag64_module_activate_current
+            \\zeropage_module_load_from_disk_current:
+            \\    lda zeropage_module_registry_loaded
+            \\    beq zeropage_module_load_from_disk_not_loaded
+            \\    jsr zeropage_module_activate_current
             \\    rts
-            \\zag64_module_load_from_disk_not_loaded:
-            \\    jsr zag64_reu_present
+            \\zeropage_module_load_from_disk_not_loaded:
+            \\    jsr zeropage_reu_present
             \\    cmp #0
-            \\    bne zag64_module_load_from_disk_present
+            \\    bne zeropage_module_load_from_disk_present
             \\    lda #0
             \\    rts
-            \\zag64_module_load_from_disk_present:
-            \\    lda #<(zag64_module_disk_filename_end-zag64_module_disk_filename)
-            \\    ldx #<zag64_module_disk_filename
-            \\    ldy #>zag64_module_disk_filename
+            \\zeropage_module_load_from_disk_present:
+            \\    lda #<(zeropage_module_disk_filename_end-zeropage_module_disk_filename)
+            \\    ldx #<zeropage_module_disk_filename
+            \\    ldy #>zeropage_module_disk_filename
             \\    jsr $ffbd
             \\    lda #1
             \\    ldx #8
@@ -8517,28 +10595,28 @@ const Emitter = struct {
             \\    ldx #${x:0>2}
             \\    ldy #${x:0>2}
             \\    jsr $ffd5
-            \\    bcc zag64_module_load_from_disk_loaded
+            \\    bcc zeropage_module_load_from_disk_loaded
             \\    lda #0
             \\    rts
-            \\zag64_module_load_from_disk_loaded:
+            \\zeropage_module_load_from_disk_loaded:
             \\
         , .{ @as(u8, @truncate(staging.addr)), @as(u8, @truncate(staging.addr >> 8)) });
-        try self.emitModuleLoaderCopySetupImmediate(staging.addr, loader.reu_cache.addr, "zag64_module_registry_payload_size");
-        try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+        try self.emitModuleLoaderCopySetupImmediate(staging.addr, loader.reu_cache.addr, "zeropage_module_registry_payload_size");
+        try w.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
-        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
+        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zeropage_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
-        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
-        if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.currentModuleState() != null) try w.writeAll("    jsr zeropage_module_state_restore_current\n");
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #1
-            \\    sta zag64_module_registry_loaded
-            \\    sta zag64_module_registry_refcount
+            \\    sta zeropage_module_registry_loaded
+            \\    sta zeropage_module_registry_refcount
             \\    lda #0
-            \\    sta zag64_module_registry_active_row
+            \\    sta zeropage_module_registry_active_row
             \\    lda #1
             \\    rts
             \\
@@ -8553,32 +10631,32 @@ const Emitter = struct {
     }
 
     fn emitModuleDependencyLoaderRoutine(self: *Emitter, row: usize) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const staging = loader.disk_staging orelse return error.MissingZag64ModuleLoader;
-        if (row == 0) return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const staging = loader.disk_staging orelse return error.MissingZeroPageModuleLoader;
+        if (row == 0) return error.UnknownZeroPageModule;
         _ = try self.moduleRegistryIdForRow(row);
         const max_len = loader.load_window.size;
         const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
         const w = &self.out.writer;
-        try w.print("zag64_module_load_dependency_row{d}:\n", .{row});
+        try w.print("zeropage_module_load_dependency_row{d}:\n", .{row});
         try w.print(
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    beq zag64_module_load_dependency_row{d}_not_loaded
+            \\    lda zeropage_module_registry_row{d}_loaded
+            \\    beq zeropage_module_load_dependency_row{d}_not_loaded
             \\    lda #1
             \\    rts
-            \\zag64_module_load_dependency_row{d}_not_loaded:
-            \\    jsr zag64_reu_present
+            \\zeropage_module_load_dependency_row{d}_not_loaded:
+            \\    jsr zeropage_reu_present
             \\    cmp #0
-            \\    bne zag64_module_load_dependency_row{d}_present
+            \\    bne zeropage_module_load_dependency_row{d}_present
             \\    lda #0
             \\    rts
-            \\zag64_module_load_dependency_row{d}_present:
+            \\zeropage_module_load_dependency_row{d}_present:
             \\
         , .{ row, row, row, row, row });
         try w.print(
-            \\    lda #<(zag64_module_dependency_row{d}_filename_end-zag64_module_dependency_row{d}_filename)
-            \\    ldx #<zag64_module_dependency_row{d}_filename
-            \\    ldy #>zag64_module_dependency_row{d}_filename
+            \\    lda #<(zeropage_module_dependency_row{d}_filename_end-zeropage_module_dependency_row{d}_filename)
+            \\    ldx #<zeropage_module_dependency_row{d}_filename
+            \\    ldy #>zeropage_module_dependency_row{d}_filename
             \\    jsr $ffbd
             \\    lda #1
             \\    ldx #8
@@ -8588,72 +10666,72 @@ const Emitter = struct {
             \\    ldx #${x:0>2}
             \\    ldy #${x:0>2}
             \\    jsr $ffd5
-            \\    bcc zag64_module_load_dependency_row{d}_loaded
+            \\    bcc zeropage_module_load_dependency_row{d}_loaded
             \\    lda #0
             \\    rts
-            \\zag64_module_load_dependency_row{d}_loaded:
+            \\zeropage_module_load_dependency_row{d}_loaded:
             \\
         , .{ row, row, row, row, @as(u8, @truncate(staging.addr)), @as(u8, @truncate(staging.addr >> 8)), row, row });
         try w.print(
             \\    txa
             \\    sec
             \\    sbc #${x:0>2}
-            \\    sta zag64_reu_len
+            \\    sta zeropage_reu_len
             \\    tya
             \\    sbc #${x:0>2}
-            \\    sta zag64_reu_len+1
-            \\    lda zag64_reu_len
-            \\    ora zag64_reu_len+1
-            \\    bne zag64_module_load_dependency_row{d}_nonzero
+            \\    sta zeropage_reu_len+1
+            \\    lda zeropage_reu_len
+            \\    ora zeropage_reu_len+1
+            \\    bne zeropage_module_load_dependency_row{d}_nonzero
             \\    lda #0
             \\    rts
-            \\zag64_module_load_dependency_row{d}_nonzero:
+            \\zeropage_module_load_dependency_row{d}_nonzero:
             \\
         , .{ @as(u8, @truncate(staging.addr)), @as(u8, @truncate(staging.addr >> 8)), row, row });
         try w.print(
-            \\    lda zag64_reu_len+1
+            \\    lda zeropage_reu_len+1
             \\    cmp #${x:0>2}
-            \\    bcc zag64_module_load_dependency_row{d}_len_ok
-            \\    bne zag64_module_load_dependency_row{d}_len_fail
-            \\    lda zag64_reu_len
+            \\    bcc zeropage_module_load_dependency_row{d}_len_ok
+            \\    bne zeropage_module_load_dependency_row{d}_len_fail
+            \\    lda zeropage_reu_len
             \\    cmp #${x:0>2}
-            \\    beq zag64_module_load_dependency_row{d}_len_ok
-            \\    bcc zag64_module_load_dependency_row{d}_len_ok
-            \\zag64_module_load_dependency_row{d}_len_fail:
+            \\    beq zeropage_module_load_dependency_row{d}_len_ok
+            \\    bcc zeropage_module_load_dependency_row{d}_len_ok
+            \\zeropage_module_load_dependency_row{d}_len_fail:
             \\    lda #0
             \\    rts
-            \\zag64_module_load_dependency_row{d}_len_ok:
+            \\zeropage_module_load_dependency_row{d}_len_ok:
             \\
         , .{ @as(u8, @truncate(max_len >> 8)), row, row, @as(u8, @truncate(max_len)), row, row, row, row });
         try self.emitModuleLoaderCopyAddressSetupImmediate(staging.addr, reu_cache_addr);
         try w.print(
-            \\    jsr zag64_reu_copy_c64_to_reu
+            \\    jsr zeropage_reu_copy_c64_to_reu
             \\    lda #1
-            \\    sta zag64_module_registry_row{d}_loaded
-            \\    sta zag64_module_registry_row{d}_refcount
+            \\    sta zeropage_module_registry_row{d}_loaded
+            \\    sta zeropage_module_registry_row{d}_refcount
             \\    rts
             \\
         , .{ row, row });
     }
 
     fn emitModuleDependencyAcquireRoutine(self: *Emitter, row: usize) !void {
-        if (row == 0) return error.UnknownZag64Module;
+        if (row == 0) return error.UnknownZeroPageModule;
         _ = try self.moduleRegistryIdForRow(row);
         const w = &self.out.writer;
-        try w.print("zag64_module_acquire_dependency_row{d}:\n", .{row});
+        try w.print("zeropage_module_acquire_dependency_row{d}:\n", .{row});
         try w.print(
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    bne zag64_module_acquire_dependency_row{d}_loaded
-            \\    jsr zag64_module_load_dependency_row{d}
+            \\    lda zeropage_module_registry_row{d}_loaded
+            \\    bne zeropage_module_acquire_dependency_row{d}_loaded
+            \\    jsr zeropage_module_load_dependency_row{d}
             \\    rts
-            \\zag64_module_acquire_dependency_row{d}_loaded:
-            \\    lda zag64_module_registry_row{d}_refcount
+            \\zeropage_module_acquire_dependency_row{d}_loaded:
+            \\    lda zeropage_module_registry_row{d}_refcount
             \\    cmp #$ff
-            \\    bne zag64_module_acquire_dependency_row{d}_inc
+            \\    bne zeropage_module_acquire_dependency_row{d}_inc
             \\    lda #0
             \\    rts
-            \\zag64_module_acquire_dependency_row{d}_inc:
-            \\    inc zag64_module_registry_row{d}_refcount
+            \\zeropage_module_acquire_dependency_row{d}_inc:
+            \\    inc zeropage_module_registry_row{d}_refcount
             \\    lda #1
             \\    rts
             \\
@@ -8661,27 +10739,27 @@ const Emitter = struct {
     }
 
     fn emitModuleCurrentActivationRoutine(self: *Emitter) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         const jump_table_len: u16 = @intCast(module.exports.len * 3);
         const w = &self.out.writer;
         try w.writeAll(
-            \\zag64_module_activate_current:
-            \\    lda zag64_module_registry_loaded
-            \\    bne zag64_module_activate_current_loaded
+            \\zeropage_module_activate_current:
+            \\    lda zeropage_module_registry_loaded
+            \\    bne zeropage_module_activate_current_loaded
             \\    lda #0
             \\    rts
-            \\zag64_module_activate_current_loaded:
+            \\zeropage_module_activate_current_loaded:
             \\
         );
         if (self.currentModuleState() != null) {
             try w.writeAll(
-                \\    lda zag64_module_registry_active_row
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
-                \\    bne zag64_module_activate_current_fetch
+                \\    bne zeropage_module_activate_current_fetch
                 \\    lda #1
                 \\    rts
-                \\zag64_module_activate_current_fetch:
+                \\zeropage_module_activate_current_fetch:
                 \\
             );
         }
@@ -8689,16 +10767,16 @@ const Emitter = struct {
             \\
         );
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
-        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zag64_module_state_save_active_dependency\n");
+        if (self.hasPersistentDependencyModuleState()) try w.writeAll("    jsr zeropage_module_state_save_active_dependency\n");
         try self.emitModuleLoaderFetchSetup(loader.load_window.addr, loader.reu_cache.addr, jump_table_len);
-        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
         try self.emitModuleLoaderJumpTablePatches(loader.load_window.addr, jump_table_len);
         for (self.module_relocations.items) |relocation| try self.emitModuleLoaderRelocationPatch(loader.load_window.addr, jump_table_len, relocation);
-        if (self.currentModuleState() != null) try w.writeAll("    jsr zag64_module_state_restore_current\n");
+        if (self.currentModuleState() != null) try w.writeAll("    jsr zeropage_module_state_restore_current\n");
         if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
         try w.writeAll(
             \\    lda #0
-            \\    sta zag64_module_registry_active_row
+            \\    sta zeropage_module_registry_active_row
             \\    lda #1
             \\    rts
             \\
@@ -8711,8 +10789,8 @@ const Emitter = struct {
     }
 
     fn emitModuleDependencyActivationRoutine(self: *Emitter, row: usize) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-        const dependency = self.dependencySidecarForRow(row) orelse return error.MissingZag64DependencySidecar;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+        const dependency = self.dependencySidecarForRow(row) orelse return error.MissingZeroPageDependencySidecar;
         const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
         const window = try self.moduleWindowForRow(row);
         const active_label = try self.moduleActiveRowLabelForRow(row);
@@ -8720,22 +10798,22 @@ const Emitter = struct {
         const banked_window = self.moduleWindowIsBanked(window);
         const w = &self.out.writer;
         try w.print(
-            \\zag64_module_activate_dependency_row{d}:
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    bne zag64_module_activate_dependency_row{d}_loaded
+            \\zeropage_module_activate_dependency_row{d}:
+            \\    lda zeropage_module_registry_row{d}_loaded
+            \\    bne zeropage_module_activate_dependency_row{d}_loaded
             \\    lda #0
             \\    rts
-            \\zag64_module_activate_dependency_row{d}_loaded:
+            \\zeropage_module_activate_dependency_row{d}_loaded:
             \\
         , .{ row, row, row, row });
         if (banked_window) try self.emitModuleBankBegin(window);
         if (self.currentModuleState() != null and window.addr == loader.load_window.addr) {
             try w.print(
-                \\    lda zag64_module_registry_active_row
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
-                \\    bne zag64_module_activate_dependency_row{d}_skip_state_save
-                \\    jsr zag64_module_state_save_current
-                \\zag64_module_activate_dependency_row{d}_skip_state_save:
+                \\    bne zeropage_module_activate_dependency_row{d}_skip_state_save
+                \\    jsr zeropage_module_state_save_current
+                \\zeropage_module_activate_dependency_row{d}_skip_state_save:
                 \\
             , .{ row, row });
         }
@@ -8745,12 +10823,12 @@ const Emitter = struct {
             try w.print("    jsr {s}\n", .{save_label});
         }
         try self.emitModuleLoaderFetchSetupFixedLength(window.addr, reu_cache_addr, dependency.payload_length);
-        try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+        try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
         for (dependency.exports) |export_decl| {
             const operand = window.addr + @as(u16, @intCast(export_decl.ordinal * 3)) + 1;
             const relative = @as(i64, export_decl.target_original) - @as(i64, dependency.payload_start);
             const runtime_addr_i64 = @as(i64, window.addr) + @as(i64, dependency.jump_table_bytes) + relative;
-            if (runtime_addr_i64 < 0 or runtime_addr_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+            if (runtime_addr_i64 < 0 or runtime_addr_i64 > 0xffff) return error.InvalidZeroPageModuleRelocation;
             const runtime_addr: u16 = @intCast(runtime_addr_i64);
             try w.print(
                 \\    lda #${x:0>2}
@@ -8774,7 +10852,7 @@ const Emitter = struct {
             }
             const relative = @as(i64, patch.target_original) - @as(i64, dependency.payload_start) + @as(i64, patch.addend);
             const runtime_addr_i64 = @as(i64, window.addr) + @as(i64, dependency.jump_table_bytes) + relative;
-            if (runtime_addr_i64 < 0 or runtime_addr_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+            if (runtime_addr_i64 < 0 or runtime_addr_i64 > 0xffff) return error.InvalidZeroPageModuleRelocation;
             const runtime_addr: u16 = @intCast(runtime_addr_i64);
             const low: u8 = @truncate(runtime_addr);
             const high: u8 = @truncate(runtime_addr >> 8);
@@ -8787,7 +10865,7 @@ const Emitter = struct {
                 .hi8 => try w.print("    lda #${x:0>2}\n    sta ${x:0>4}\n", .{ high, @as(u16, @intCast(addr)) }),
             }
         }
-        if (self.dependencyModuleState(row) != null) try w.print("    jsr zag64_module_state_restore_dependency_row{d}\n", .{row});
+        if (self.dependencyModuleState(row) != null) try w.print("    jsr zeropage_module_state_restore_dependency_row{d}\n", .{row});
         if (banked_window) try self.emitModuleBankEnd(window);
         try w.print(
             \\    lda #{d}
@@ -8805,14 +10883,14 @@ const Emitter = struct {
     }
 
     fn emitModuleLoaderJumpTablePatches(self: *Emitter, load_window_addr: u16, jump_table_len: u16) !void {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         const w = &self.out.writer;
         for (module.exports, 0..) |export_decl, ordinal| {
             const operand_addr = @as(u16, @intCast(load_window_addr + @as(u16, @intCast(ordinal * 3)) + 1));
             try w.print(
-                \\    lda #<(zag64_module_registry_jump_table+{d}+{s}-zag64_module_payload_range_start)
+                \\    lda #<(zeropage_module_registry_jump_table+{d}+{s}-zeropage_module_payload_range_start)
                 \\    sta ${x:0>4}
-                \\    lda #>(zag64_module_registry_jump_table+{d}+{s}-zag64_module_payload_range_start)
+                \\    lda #>(zeropage_module_registry_jump_table+{d}+{s}-zeropage_module_payload_range_start)
                 \\    sta ${x:0>4}
                 \\
             , .{
@@ -8828,101 +10906,101 @@ const Emitter = struct {
 
     fn emitModuleIsLoadedRoutine(self: *Emitter) !void {
         try self.out.writer.writeAll(
-            \\zag64_module_is_loaded_current:
-            \\    lda zag64_module_registry_loaded
+            \\zeropage_module_is_loaded_current:
+            \\    lda zeropage_module_registry_loaded
             \\    rts
             \\
         );
     }
 
     fn emitModuleUnloadRoutine(self: *Emitter) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         const w = &self.out.writer;
         try w.writeAll(
-            \\zag64_module_unload_current:
+            \\zeropage_module_unload_current:
             \\
         );
         if (self.currentModuleState() != null) {
             try w.writeAll(
-                \\    lda zag64_module_registry_loaded
-                \\    beq zag64_module_unload_current_clear
-                \\    lda zag64_module_registry_active_row
+                \\    lda zeropage_module_registry_loaded
+                \\    beq zeropage_module_unload_current_clear
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
-                \\    bne zag64_module_unload_current_clear
+                \\    bne zeropage_module_unload_current_clear
             );
             if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankBegin(loader.load_window);
             try w.writeAll(
                 \\
-                \\    jsr zag64_module_state_save_current
+                \\    jsr zeropage_module_state_save_current
             );
             if (self.moduleWindowIsBanked(loader.load_window)) try self.emitModuleBankEnd(loader.load_window);
             try w.writeAll(
                 \\
-                \\zag64_module_unload_current_clear:
+                \\zeropage_module_unload_current_clear:
                 \\
             );
         }
         try w.writeAll(
             \\
             \\    lda #0
-            \\    sta zag64_module_registry_loaded
-            \\    sta zag64_module_registry_refcount
-            \\    lda zag64_module_registry_active_row
+            \\    sta zeropage_module_registry_loaded
+            \\    sta zeropage_module_registry_refcount
+            \\    lda zeropage_module_registry_active_row
             \\    cmp #0
-            \\    bne zag64_module_unload_current_done
+            \\    bne zeropage_module_unload_current_done
             \\    lda #$ff
-            \\    sta zag64_module_registry_active_row
-            \\zag64_module_unload_current_done:
+            \\    sta zeropage_module_registry_active_row
+            \\zeropage_module_unload_current_done:
             \\    rts
             \\
         );
     }
 
     fn emitModuleStateRoutines(self: *Emitter) !void {
-        const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+        const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
         const w = &self.out.writer;
         if (self.currentModuleState()) |state| {
             const snapshot = self.moduleStateSnapshotReuAddr();
             try w.writeAll(
-                \\zag64_module_state_save_current:
-                \\    lda zag64_module_registry_loaded
-                \\    beq zag64_module_state_save_current_done
-                \\    lda zag64_module_registry_active_row
+                \\zeropage_module_state_save_current:
+                \\    lda zeropage_module_registry_loaded
+                \\    beq zeropage_module_state_save_current_done
+                \\    lda zeropage_module_registry_active_row
                 \\    cmp #0
-                \\    bne zag64_module_state_save_current_done
+                \\    bne zeropage_module_state_save_current_done
                 \\
             );
             for (state.ranges) |range| {
                 const c64_addr: u16 = @intCast(loader.load_window.addr + range.offset);
                 const reu_addr = snapshot + range.offset;
                 try self.emitModuleLoaderCopySetupImmediateFixedLength(c64_addr, reu_addr, range.size);
-                try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+                try w.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
             }
             try w.writeAll(
                 \\    lda #1
-                \\    sta zag64_module_state_current_saved
-                \\zag64_module_state_save_current_done:
+                \\    sta zeropage_module_state_current_saved
+                \\zeropage_module_state_save_current_done:
                 \\    rts
                 \\
-                \\zag64_module_state_restore_current:
-                \\    lda zag64_module_state_current_saved
-                \\    beq zag64_module_state_restore_current_done
+                \\zeropage_module_state_restore_current:
+                \\    lda zeropage_module_state_current_saved
+                \\    beq zeropage_module_state_restore_current_done
                 \\
             );
             for (state.ranges) |range| {
                 const c64_addr: u16 = @intCast(loader.load_window.addr + range.offset);
                 const reu_addr = snapshot + range.offset;
                 try self.emitModuleLoaderFetchSetupFixedLength(c64_addr, reu_addr, range.size);
-                try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+                try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
             }
             try w.writeAll(
-                \\zag64_module_state_restore_current_done:
+                \\zeropage_module_state_restore_current_done:
                 \\    rts
                 \\
             );
         }
         if (self.hasPersistentDependencyModuleState()) {
-            const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+            const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
             try self.emitModuleStateSaveActiveDependencyForWindow("main");
             for (loader.extra_load_windows) |entry| try self.emitModuleStateSaveActiveDependencyForWindow(entry.name);
             for (1..module.deps.len + 1) |row| {
@@ -8933,7 +11011,7 @@ const Emitter = struct {
     }
 
     fn emitModuleStateSaveActiveDependencyForWindow(self: *Emitter, window_name: []const u8) !void {
-        const module = self.program.zag64_module orelse return error.UnknownZag64Module;
+        const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
         const w = &self.out.writer;
         const routine_label = try self.moduleStateSaveActiveDependencyLabelForWindowName(window_name);
         defer self.allocator.free(routine_label);
@@ -8948,7 +11026,7 @@ const Emitter = struct {
                 \\    lda {s}
                 \\    cmp #{d}
                 \\    bne {s}_not_row{d}
-                \\    jsr zag64_module_state_save_dependency_row{d}
+                \\    jsr zeropage_module_state_save_dependency_row{d}
                 \\    rts
                 \\{s}_not_row{d}:
                 \\
@@ -8964,39 +11042,39 @@ const Emitter = struct {
         defer self.allocator.free(active_label);
         const w = &self.out.writer;
         try w.print(
-            \\zag64_module_state_save_dependency_row{d}:
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    beq zag64_module_state_save_dependency_row{d}_done
+            \\zeropage_module_state_save_dependency_row{d}:
+            \\    lda zeropage_module_registry_row{d}_loaded
+            \\    beq zeropage_module_state_save_dependency_row{d}_done
             \\    lda {s}
             \\    cmp #{d}
-            \\    bne zag64_module_state_save_dependency_row{d}_done
+            \\    bne zeropage_module_state_save_dependency_row{d}_done
             \\
         , .{ row, row, row, active_label, row, row });
         for (state.ranges) |range| {
             const c64_addr: u16 = @intCast(window.addr + range.offset);
             const reu_addr = snapshot + range.offset;
             try self.emitModuleLoaderCopySetupImmediateFixedLength(c64_addr, reu_addr, range.size);
-            try w.writeAll("    jsr zag64_reu_copy_c64_to_reu\n");
+            try w.writeAll("    jsr zeropage_reu_copy_c64_to_reu\n");
         }
         try w.print(
             \\    lda #1
-            \\    sta zag64_module_state_dep{d}_saved
-            \\zag64_module_state_save_dependency_row{d}_done:
+            \\    sta zeropage_module_state_dep{d}_saved
+            \\zeropage_module_state_save_dependency_row{d}_done:
             \\    rts
             \\
-            \\zag64_module_state_restore_dependency_row{d}:
-            \\    lda zag64_module_state_dep{d}_saved
-            \\    beq zag64_module_state_restore_dependency_row{d}_done
+            \\zeropage_module_state_restore_dependency_row{d}:
+            \\    lda zeropage_module_state_dep{d}_saved
+            \\    beq zeropage_module_state_restore_dependency_row{d}_done
             \\
         , .{ row, row, row, row, row });
         for (state.ranges) |range| {
             const c64_addr: u16 = @intCast(window.addr + range.offset);
             const reu_addr = snapshot + range.offset;
             try self.emitModuleLoaderFetchSetupFixedLength(c64_addr, reu_addr, range.size);
-            try w.writeAll("    jsr zag64_reu_copy_reu_to_c64\n");
+            try w.writeAll("    jsr zeropage_reu_copy_reu_to_c64\n");
         }
         try w.print(
-            \\zag64_module_state_restore_dependency_row{d}_done:
+            \\zeropage_module_state_restore_dependency_row{d}_done:
             \\    rts
             \\
         , .{row});
@@ -9012,49 +11090,49 @@ const Emitter = struct {
 
     fn emitModuleDependencyUnloadRoutine(self: *Emitter, row: usize) !void {
         const w = &self.out.writer;
-        if (row == 0) return error.UnknownZag64Module;
+        if (row == 0) return error.UnknownZeroPageModule;
         _ = try self.moduleRegistryIdForRow(row);
         const window = try self.moduleWindowForRow(row);
         const active_label = try self.moduleActiveRowLabelForRow(row);
         defer self.allocator.free(active_label);
-        try w.print("zag64_module_unload_dependency_row{d}:\n", .{row});
+        try w.print("zeropage_module_unload_dependency_row{d}:\n", .{row});
         try w.print(
-            \\    lda zag64_module_registry_row{d}_loaded
-            \\    beq zag64_module_unload_dependency_row{d}_done
-            \\    lda zag64_module_registry_row{d}_refcount
-            \\    beq zag64_module_unload_dependency_row{d}_final_release
+            \\    lda zeropage_module_registry_row{d}_loaded
+            \\    beq zeropage_module_unload_dependency_row{d}_done
+            \\    lda zeropage_module_registry_row{d}_refcount
+            \\    beq zeropage_module_unload_dependency_row{d}_final_release
             \\    cmp #1
-            \\    beq zag64_module_unload_dependency_row{d}_final_release
-            \\    dec zag64_module_registry_row{d}_refcount
+            \\    beq zeropage_module_unload_dependency_row{d}_final_release
+            \\    dec zeropage_module_registry_row{d}_refcount
             \\    rts
-            \\zag64_module_unload_dependency_row{d}_final_release:
+            \\zeropage_module_unload_dependency_row{d}_final_release:
             \\
         , .{ row, row, row, row, row, row, row });
         if (self.dependencyModuleState(row) != null) {
             try w.print(
                 \\    lda {s}
                 \\    cmp #{d}
-                \\    bne zag64_module_unload_dependency_row{d}_skip_state_save
+                \\    bne zeropage_module_unload_dependency_row{d}_skip_state_save
                 \\
             , .{ active_label, row, row });
             if (self.moduleWindowIsBanked(window)) try self.emitModuleBankBegin(window);
-            try w.print("    jsr zag64_module_state_save_dependency_row{d}\n", .{row});
+            try w.print("    jsr zeropage_module_state_save_dependency_row{d}\n", .{row});
             if (self.moduleWindowIsBanked(window)) try self.emitModuleBankEnd(window);
             try w.print(
-                \\zag64_module_unload_dependency_row{d}_skip_state_save:
+                \\zeropage_module_unload_dependency_row{d}_skip_state_save:
                 \\
             , .{row});
         }
         try w.print(
             \\    lda #0
-            \\    sta zag64_module_registry_row{d}_loaded
-            \\    sta zag64_module_registry_row{d}_refcount
+            \\    sta zeropage_module_registry_row{d}_loaded
+            \\    sta zeropage_module_registry_row{d}_refcount
             \\    lda {s}
             \\    cmp #{d}
-            \\    bne zag64_module_unload_dependency_row{d}_done
+            \\    bne zeropage_module_unload_dependency_row{d}_done
             \\    lda #$ff
             \\    sta {s}
-            \\zag64_module_unload_dependency_row{d}_done:
+            \\zeropage_module_unload_dependency_row{d}_done:
             \\    rts
             \\
         , .{ row, row, active_label, row, row, active_label, row });
@@ -9064,17 +11142,17 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.print(
             \\    lda #<{s}
-            \\    sta zag64_reu_c64_addr
+            \\    sta zeropage_reu_c64_addr
             \\    lda #>{s}
-            \\    sta zag64_reu_c64_addr+1
+            \\    sta zeropage_reu_c64_addr+1
             \\
         , .{ c64_label, c64_label });
         try self.emitReuAddrImmediate(reu_addr);
         try w.print(
             \\    lda #<({s})
-            \\    sta zag64_reu_len
+            \\    sta zeropage_reu_len
             \\    lda #>({s})
-            \\    sta zag64_reu_len+1
+            \\    sta zeropage_reu_len+1
             \\
         , .{ len_expr, len_expr });
     }
@@ -9084,9 +11162,9 @@ const Emitter = struct {
         try self.emitModuleLoaderCopyAddressSetupImmediate(c64_addr, reu_addr);
         try w.print(
             \\    lda #<({s})
-            \\    sta zag64_reu_len
+            \\    sta zeropage_reu_len
             \\    lda #>({s})
-            \\    sta zag64_reu_len+1
+            \\    sta zeropage_reu_len+1
             \\
         , .{ len_expr, len_expr });
     }
@@ -9096,9 +11174,9 @@ const Emitter = struct {
         try self.emitModuleLoaderCopyAddressSetupImmediate(c64_addr, reu_addr);
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_len
+            \\    sta zeropage_reu_len
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_len+1
+            \\    sta zeropage_reu_len+1
             \\
         , .{ @as(u8, @truncate(len)), @as(u8, @truncate(len >> 8)) });
     }
@@ -9107,9 +11185,9 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr
+            \\    sta zeropage_reu_c64_addr
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr+1
+            \\    sta zeropage_reu_c64_addr+1
             \\
         , .{ @as(u8, @truncate(c64_addr)), @as(u8, @truncate(c64_addr >> 8)) });
         try self.emitReuAddrImmediate(reu_addr);
@@ -9119,17 +11197,17 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr
+            \\    sta zeropage_reu_c64_addr
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr+1
+            \\    sta zeropage_reu_c64_addr+1
             \\
         , .{ @as(u8, @truncate(load_window)), @as(u8, @truncate(load_window >> 8)) });
         try self.emitReuAddrImmediate(reu_addr);
         try w.print(
-            \\    lda #<({d}+(zag64_module_payload_range_end-zag64_module_payload_range_start))
-            \\    sta zag64_reu_len
-            \\    lda #>({d}+(zag64_module_payload_range_end-zag64_module_payload_range_start))
-            \\    sta zag64_reu_len+1
+            \\    lda #<({d}+(zeropage_module_payload_range_end-zeropage_module_payload_range_start))
+            \\    sta zeropage_reu_len
+            \\    lda #>({d}+(zeropage_module_payload_range_end-zeropage_module_payload_range_start))
+            \\    sta zeropage_reu_len+1
             \\
         , .{ jump_table_len, jump_table_len });
     }
@@ -9138,27 +11216,32 @@ const Emitter = struct {
         const w = &self.out.writer;
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr
+            \\    sta zeropage_reu_c64_addr
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_c64_addr+1
+            \\    sta zeropage_reu_c64_addr+1
             \\
         , .{ @as(u8, @truncate(load_window)), @as(u8, @truncate(load_window >> 8)) });
         try self.emitReuAddrImmediate(reu_addr);
         try w.print(
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_len
+            \\    sta zeropage_reu_len
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_len+1
+            \\    sta zeropage_reu_len+1
             \\
         , .{ @as(u8, @truncate(len)), @as(u8, @truncate(len >> 8)) });
     }
 
     fn emitModuleLoaderRelocationPatch(self: *Emitter, load_window: u16, jump_table_len: u16, relocation: EmittedModuleRelocation) !void {
         const w = &self.out.writer;
-        const operand_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+(zag64_module_reloc_{d}+1-zag64_module_payload_range_start)", .{ load_window, jump_table_len, relocation.id });
+        const operand_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+(zeropage_module_reloc_{d}+1-zeropage_module_payload_range_start)", .{ load_window, jump_table_len, relocation.id });
         defer self.allocator.free(operand_expr);
-        const target_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+({s}-zag64_module_payload_range_start)+{d}", .{ load_window, jump_table_len, relocation.target, relocation.addend });
+        const target_expr = try std.fmt.allocPrint(self.allocator, "${x:0>4}+{d}+({s}-zeropage_module_payload_range_start)+{d}", .{ load_window, jump_table_len, relocation.target, relocation.addend });
         defer self.allocator.free(target_expr);
+        try w.print(
+            \\.if zeropage_module_reloc_{d} >= zeropage_module_payload_range_start
+            \\.if zeropage_module_reloc_{d}+2 <= zeropage_module_payload_range_end
+            \\
+        , .{ relocation.id, relocation.id });
         switch (relocation.kind) {
             .abs16 => try w.print(
                 \\    lda #<({s})
@@ -9178,10 +11261,15 @@ const Emitter = struct {
                 \\
             , .{ target_expr, operand_expr }),
         }
+        try w.writeAll(
+            \\.endif
+            \\.endif
+            \\
+        );
     }
 
     fn emitReuHeapRoutines(self: *Emitter) !void {
-        for (self.program.zag64_options.reu.heaps) |heap| {
+        for (self.program.zeropage_options.reu.heaps) |heap| {
             if (self.reuHeapUsesAllocRuntime(heap.name)) try self.emitReuHeapAllocRoutine(heap);
             if (self.reuHeapUsesResetRuntime(heap.name)) try self.emitReuHeapResetRoutine(heap);
         }
@@ -9192,69 +11280,69 @@ const Emitter = struct {
         const name = heap.name;
         const heap_end = heap.addr + heap.size;
         try w.print(
-            \\zag64_reu_heap_{s}_alloc_bytes:
-            \\    lda zag64_reu_heap_len
-            \\    ora zag64_reu_heap_len+1
-            \\    bne zag64_reu_heap_{s}_len_ok
-            \\    jmp zag64_reu_heap_{s}_oom
-            \\zag64_reu_heap_{s}_len_ok:
-            \\    lda zag64_reu_heap_{s}_cursor
-            \\    sta zag64_reu_heap_result
-            \\    lda zag64_reu_heap_{s}_cursor+1
-            \\    sta zag64_reu_heap_result+1
-            \\    lda zag64_reu_heap_{s}_cursor+2
-            \\    sta zag64_reu_heap_result+2
-            \\    lda zag64_reu_heap_len
-            \\    sta zag64_reu_heap_result+3
-            \\    lda zag64_reu_heap_len+1
-            \\    sta zag64_reu_heap_result+4
+            \\zeropage_reu_heap_{s}_alloc_bytes:
+            \\    lda zeropage_reu_heap_len
+            \\    ora zeropage_reu_heap_len+1
+            \\    bne zeropage_reu_heap_{s}_len_ok
+            \\    jmp zeropage_reu_heap_{s}_oom
+            \\zeropage_reu_heap_{s}_len_ok:
+            \\    lda zeropage_reu_heap_{s}_cursor
+            \\    sta zeropage_reu_heap_result
+            \\    lda zeropage_reu_heap_{s}_cursor+1
+            \\    sta zeropage_reu_heap_result+1
+            \\    lda zeropage_reu_heap_{s}_cursor+2
+            \\    sta zeropage_reu_heap_result+2
+            \\    lda zeropage_reu_heap_len
+            \\    sta zeropage_reu_heap_result+3
+            \\    lda zeropage_reu_heap_len+1
+            \\    sta zeropage_reu_heap_result+4
             \\    clc
-            \\    lda zag64_reu_heap_{s}_cursor
-            \\    adc zag64_reu_heap_len
-            \\    sta zag64_reu_heap_new_cursor
-            \\    lda zag64_reu_heap_{s}_cursor+1
-            \\    adc zag64_reu_heap_len+1
-            \\    sta zag64_reu_heap_new_cursor+1
-            \\    lda zag64_reu_heap_{s}_cursor+2
+            \\    lda zeropage_reu_heap_{s}_cursor
+            \\    adc zeropage_reu_heap_len
+            \\    sta zeropage_reu_heap_new_cursor
+            \\    lda zeropage_reu_heap_{s}_cursor+1
+            \\    adc zeropage_reu_heap_len+1
+            \\    sta zeropage_reu_heap_new_cursor+1
+            \\    lda zeropage_reu_heap_{s}_cursor+2
             \\    adc #0
-            \\    sta zag64_reu_heap_new_cursor+2
-            \\    lda zag64_reu_heap_{s}_cursor+3
+            \\    sta zeropage_reu_heap_new_cursor+2
+            \\    lda zeropage_reu_heap_{s}_cursor+3
             \\    adc #0
-            \\    sta zag64_reu_heap_new_cursor+3
+            \\    sta zeropage_reu_heap_new_cursor+3
             \\    cmp #${x:0>2}
-            \\    bcc zag64_reu_heap_{s}_ok
-            \\    bne zag64_reu_heap_{s}_oom
-            \\    lda zag64_reu_heap_new_cursor+2
+            \\    bcc zeropage_reu_heap_{s}_ok
+            \\    bne zeropage_reu_heap_{s}_oom
+            \\    lda zeropage_reu_heap_new_cursor+2
             \\    cmp #${x:0>2}
-            \\    bcc zag64_reu_heap_{s}_ok
-            \\    bne zag64_reu_heap_{s}_oom
-            \\    lda zag64_reu_heap_new_cursor+1
+            \\    bcc zeropage_reu_heap_{s}_ok
+            \\    bne zeropage_reu_heap_{s}_oom
+            \\    lda zeropage_reu_heap_new_cursor+1
             \\    cmp #${x:0>2}
-            \\    bcc zag64_reu_heap_{s}_ok
-            \\    bne zag64_reu_heap_{s}_oom
-            \\    lda zag64_reu_heap_new_cursor
+            \\    bcc zeropage_reu_heap_{s}_ok
+            \\    bne zeropage_reu_heap_{s}_oom
+            \\    lda zeropage_reu_heap_new_cursor
             \\    cmp #${x:0>2}
-            \\    bcc zag64_reu_heap_{s}_ok
-            \\    beq zag64_reu_heap_{s}_ok
-            \\    jmp zag64_reu_heap_{s}_oom
-            \\zag64_reu_heap_{s}_ok:
-            \\    lda zag64_reu_heap_new_cursor
-            \\    sta zag64_reu_heap_{s}_cursor
-            \\    lda zag64_reu_heap_new_cursor+1
-            \\    sta zag64_reu_heap_{s}_cursor+1
-            \\    lda zag64_reu_heap_new_cursor+2
-            \\    sta zag64_reu_heap_{s}_cursor+2
-            \\    lda zag64_reu_heap_new_cursor+3
-            \\    sta zag64_reu_heap_{s}_cursor+3
+            \\    bcc zeropage_reu_heap_{s}_ok
+            \\    beq zeropage_reu_heap_{s}_ok
+            \\    jmp zeropage_reu_heap_{s}_oom
+            \\zeropage_reu_heap_{s}_ok:
+            \\    lda zeropage_reu_heap_new_cursor
+            \\    sta zeropage_reu_heap_{s}_cursor
+            \\    lda zeropage_reu_heap_new_cursor+1
+            \\    sta zeropage_reu_heap_{s}_cursor+1
+            \\    lda zeropage_reu_heap_new_cursor+2
+            \\    sta zeropage_reu_heap_{s}_cursor+2
+            \\    lda zeropage_reu_heap_new_cursor+3
+            \\    sta zeropage_reu_heap_{s}_cursor+3
             \\    lda #1
             \\    rts
-            \\zag64_reu_heap_{s}_oom:
+            \\zeropage_reu_heap_{s}_oom:
             \\    lda #0
-            \\    sta zag64_reu_heap_result
-            \\    sta zag64_reu_heap_result+1
-            \\    sta zag64_reu_heap_result+2
-            \\    sta zag64_reu_heap_result+3
-            \\    sta zag64_reu_heap_result+4
+            \\    sta zeropage_reu_heap_result
+            \\    sta zeropage_reu_heap_result+1
+            \\    sta zeropage_reu_heap_result+2
+            \\    sta zeropage_reu_heap_result+3
+            \\    sta zeropage_reu_heap_result+4
             \\    rts
             \\
         , .{
@@ -9293,15 +11381,15 @@ const Emitter = struct {
 
     fn emitReuHeapResetRoutine(self: *Emitter, heap: ast.ReuHeapOptions) !void {
         try self.out.writer.print(
-            \\zag64_reu_heap_{s}_reset:
+            \\zeropage_reu_heap_{s}_reset:
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_heap_{s}_cursor
+            \\    sta zeropage_reu_heap_{s}_cursor
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_heap_{s}_cursor+1
+            \\    sta zeropage_reu_heap_{s}_cursor+1
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_heap_{s}_cursor+2
+            \\    sta zeropage_reu_heap_{s}_cursor+2
             \\    lda #${x:0>2}
-            \\    sta zag64_reu_heap_{s}_cursor+3
+            \\    sta zeropage_reu_heap_{s}_cursor+3
             \\    rts
             \\
         , .{
@@ -9320,7 +11408,7 @@ const Emitter = struct {
     fn emitHeapRoutines(self: *Emitter) !void {
         const w = &self.out.writer;
         try sections.emitBegin(w, .runtime, .code, .static, .near);
-        for (self.program.zag64_options.heaps) |heap| {
+        for (self.program.zeropage_options.heaps) |heap| {
             if (self.heapUsesAllocRuntime(heap.name)) try self.emitHeapAllocRoutine(heap);
             if (self.heapUsesResetRuntime(heap.name)) try self.emitHeapResetRoutine(heap);
             if (self.heapUsesFreeRuntime(heap.name)) try self.emitHeapFreeRoutine(heap);
@@ -9339,41 +11427,41 @@ const Emitter = struct {
         const w = &self.out.writer;
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         try w.print(
-            \\zag64_heap_{s}_alloc_bytes:
-            \\    sta zag64_heap_len
-            \\    stx zag64_heap_len+1
-            \\    lda zag64_heap_len
-            \\    ora zag64_heap_len+1
-            \\    beq zag64_heap_{s}_oom
-            \\    lda zag64_heap_{s}_cursor
-            \\    sta zag64_heap_result
-            \\    lda zag64_heap_{s}_cursor+1
-            \\    sta zag64_heap_result+1
+            \\zeropage_heap_{s}_alloc_bytes:
+            \\    sta zeropage_heap_len
+            \\    stx zeropage_heap_len+1
+            \\    lda zeropage_heap_len
+            \\    ora zeropage_heap_len+1
+            \\    beq zeropage_heap_{s}_oom
+            \\    lda zeropage_heap_{s}_cursor
+            \\    sta zeropage_heap_result
+            \\    lda zeropage_heap_{s}_cursor+1
+            \\    sta zeropage_heap_result+1
             \\    clc
-            \\    lda zag64_heap_{s}_cursor
-            \\    adc zag64_heap_len
-            \\    sta zag64_heap_new_cursor
-            \\    lda zag64_heap_{s}_cursor+1
-            \\    adc zag64_heap_len+1
-            \\    bcs zag64_heap_{s}_oom
-            \\    sta zag64_heap_new_cursor+1
+            \\    lda zeropage_heap_{s}_cursor
+            \\    adc zeropage_heap_len
+            \\    sta zeropage_heap_new_cursor
+            \\    lda zeropage_heap_{s}_cursor+1
+            \\    adc zeropage_heap_len+1
+            \\    bcs zeropage_heap_{s}_oom
+            \\    sta zeropage_heap_new_cursor+1
             \\    cmp #${x:0>2}
-            \\    bcc zag64_heap_{s}_ok
-            \\    bne zag64_heap_{s}_oom
-            \\    lda zag64_heap_new_cursor
+            \\    bcc zeropage_heap_{s}_ok
+            \\    bne zeropage_heap_{s}_oom
+            \\    lda zeropage_heap_new_cursor
             \\    cmp #${x:0>2}
-            \\    bcc zag64_heap_{s}_ok
-            \\    beq zag64_heap_{s}_ok
-            \\    jmp zag64_heap_{s}_oom
-            \\zag64_heap_{s}_ok:
-            \\    lda zag64_heap_new_cursor
-            \\    sta zag64_heap_{s}_cursor
-            \\    lda zag64_heap_new_cursor+1
-            \\    sta zag64_heap_{s}_cursor+1
-            \\    ldx zag64_heap_result+1
-            \\    lda zag64_heap_result
+            \\    bcc zeropage_heap_{s}_ok
+            \\    beq zeropage_heap_{s}_ok
+            \\    jmp zeropage_heap_{s}_oom
+            \\zeropage_heap_{s}_ok:
+            \\    lda zeropage_heap_new_cursor
+            \\    sta zeropage_heap_{s}_cursor
+            \\    lda zeropage_heap_new_cursor+1
+            \\    sta zeropage_heap_{s}_cursor+1
+            \\    ldx zeropage_heap_result+1
+            \\    lda zeropage_heap_result
             \\    rts
-            \\zag64_heap_{s}_oom:
+            \\zeropage_heap_{s}_oom:
             \\    lda #0
             \\    tax
             \\    rts
@@ -9409,11 +11497,11 @@ const Emitter = struct {
 
     fn emitArenaHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
         try self.out.writer.print(
-            \\zag64_heap_{s}_reset:
+            \\zeropage_heap_{s}_reset:
             \\    lda #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor
+            \\    sta zeropage_heap_{s}_cursor
             \\    lda #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor+1
+            \\    sta zeropage_heap_{s}_cursor+1
             \\    rts
             \\
         , .{ heap.name, @as(u8, @truncate(heap.addr)), heap.name, @as(u8, @truncate(heap.addr >> 8)), heap.name });
@@ -9425,22 +11513,22 @@ const Emitter = struct {
         const heap_end = @as(u32, heap.addr) + @as(u32, heap.size);
         const block = heap.block.?;
         try w.print(
-            \\zag64_heap_{s}_alloc_bytes:
-            \\    sta zag64_heap_len
-            \\    stx zag64_heap_len+1
-            \\    lda zag64_heap_len
-            \\    ora zag64_heap_len+1
-            \\    beq zag64_heap_{s}_oom
-            \\    lda zag64_heap_len+1
+            \\zeropage_heap_{s}_alloc_bytes:
+            \\    sta zeropage_heap_len
+            \\    stx zeropage_heap_len+1
+            \\    lda zeropage_heap_len
+            \\    ora zeropage_heap_len+1
+            \\    beq zeropage_heap_{s}_oom
+            \\    lda zeropage_heap_len+1
             \\    cmp #${x:0>2}
-            \\    bcc zag64_heap_{s}_len_ok
-            \\    bne zag64_heap_{s}_oom
-            \\    lda zag64_heap_len
+            \\    bcc zeropage_heap_{s}_len_ok
+            \\    bne zeropage_heap_{s}_oom
+            \\    lda zeropage_heap_len
             \\    cmp #${x:0>2}
-            \\    beq zag64_heap_{s}_len_ok
-            \\    bcc zag64_heap_{s}_len_ok
-            \\    jmp zag64_heap_{s}_oom
-            \\zag64_heap_{s}_len_ok:
+            \\    beq zeropage_heap_{s}_len_ok
+            \\    bcc zeropage_heap_{s}_len_ok
+            \\    jmp zeropage_heap_{s}_oom
+            \\zeropage_heap_{s}_len_ok:
             \\
         , .{
             name,
@@ -9455,23 +11543,23 @@ const Emitter = struct {
             name,
         });
         try w.print(
-            \\    lda zag64_heap_{s}_free_head
-            \\    ora zag64_heap_{s}_free_head+1
-            \\    beq zag64_heap_{s}_fresh
-            \\    lda zag64_heap_{s}_free_head
-            \\    sta zag64_heap_result
-            \\    sta zag64_ptr_tmp
-            \\    lda zag64_heap_{s}_free_head+1
-            \\    sta zag64_heap_result+1
-            \\    sta zag64_ptr_tmp+1
+            \\    lda zeropage_heap_{s}_free_head
+            \\    ora zeropage_heap_{s}_free_head+1
+            \\    beq zeropage_heap_{s}_fresh
+            \\    lda zeropage_heap_{s}_free_head
+            \\    sta zeropage_heap_result
+            \\    sta zeropage_ptr_tmp
+            \\    lda zeropage_heap_{s}_free_head+1
+            \\    sta zeropage_heap_result+1
+            \\    sta zeropage_ptr_tmp+1
             \\    ldy #0
-            \\    lda (zag64_ptr_tmp),y
-            \\    sta zag64_heap_{s}_free_head
+            \\    lda (zeropage_ptr_tmp),y
+            \\    sta zeropage_heap_{s}_free_head
             \\    iny
-            \\    lda (zag64_ptr_tmp),y
-            \\    sta zag64_heap_{s}_free_head+1
-            \\    ldx zag64_heap_result+1
-            \\    lda zag64_heap_result
+            \\    lda (zeropage_ptr_tmp),y
+            \\    sta zeropage_heap_{s}_free_head+1
+            \\    ldx zeropage_heap_result+1
+            \\    lda zeropage_heap_result
             \\    rts
             \\
         , .{
@@ -9484,31 +11572,31 @@ const Emitter = struct {
             name,
         });
         try w.print(
-            \\zag64_heap_{s}_fresh:
-            \\    lda zag64_heap_{s}_cursor+1
+            \\zeropage_heap_{s}_fresh:
+            \\    lda zeropage_heap_{s}_cursor+1
             \\    cmp #${x:0>2}
-            \\    bcc zag64_heap_{s}_fresh_ok
-            \\    bne zag64_heap_{s}_oom
-            \\    lda zag64_heap_{s}_cursor
+            \\    bcc zeropage_heap_{s}_fresh_ok
+            \\    bne zeropage_heap_{s}_oom
+            \\    lda zeropage_heap_{s}_cursor
             \\    cmp #${x:0>2}
-            \\    bcc zag64_heap_{s}_fresh_ok
-            \\    jmp zag64_heap_{s}_oom
-            \\zag64_heap_{s}_fresh_ok:
-            \\    lda zag64_heap_{s}_cursor
-            \\    sta zag64_heap_result
-            \\    lda zag64_heap_{s}_cursor+1
-            \\    sta zag64_heap_result+1
+            \\    bcc zeropage_heap_{s}_fresh_ok
+            \\    jmp zeropage_heap_{s}_oom
+            \\zeropage_heap_{s}_fresh_ok:
+            \\    lda zeropage_heap_{s}_cursor
+            \\    sta zeropage_heap_result
+            \\    lda zeropage_heap_{s}_cursor+1
+            \\    sta zeropage_heap_result+1
             \\    clc
-            \\    lda zag64_heap_{s}_cursor
+            \\    lda zeropage_heap_{s}_cursor
             \\    adc #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor
-            \\    lda zag64_heap_{s}_cursor+1
+            \\    sta zeropage_heap_{s}_cursor
+            \\    lda zeropage_heap_{s}_cursor+1
             \\    adc #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor+1
-            \\    ldx zag64_heap_result+1
-            \\    lda zag64_heap_result
+            \\    sta zeropage_heap_{s}_cursor+1
+            \\    ldx zeropage_heap_result+1
+            \\    lda zeropage_heap_result
             \\    rts
-            \\zag64_heap_{s}_oom:
+            \\zeropage_heap_{s}_oom:
             \\    lda #0
             \\    tax
             \\    rts
@@ -9538,14 +11626,14 @@ const Emitter = struct {
 
     fn emitFixedHeapResetRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
         try self.out.writer.print(
-            \\zag64_heap_{s}_reset:
+            \\zeropage_heap_{s}_reset:
             \\    lda #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor
+            \\    sta zeropage_heap_{s}_cursor
             \\    lda #${x:0>2}
-            \\    sta zag64_heap_{s}_cursor+1
+            \\    sta zeropage_heap_{s}_cursor+1
             \\    lda #0
-            \\    sta zag64_heap_{s}_free_head
-            \\    sta zag64_heap_{s}_free_head+1
+            \\    sta zeropage_heap_{s}_free_head
+            \\    sta zeropage_heap_{s}_free_head+1
             \\    rts
             \\
         , .{ heap.name, @as(u8, @truncate(heap.addr)), heap.name, @as(u8, @truncate(heap.addr >> 8)), heap.name, heap.name, heap.name });
@@ -9554,21 +11642,21 @@ const Emitter = struct {
     fn emitHeapFreeRoutine(self: *Emitter, heap: ast.HeapOptions) !void {
         if (heap.kind != .fixed) return;
         try self.out.writer.print(
-            \\zag64_heap_{s}_free:
-            \\    sta zag64_heap_result
-            \\    sta zag64_ptr_tmp
-            \\    stx zag64_heap_result+1
-            \\    stx zag64_ptr_tmp+1
+            \\zeropage_heap_{s}_free:
+            \\    sta zeropage_heap_result
+            \\    sta zeropage_ptr_tmp
+            \\    stx zeropage_heap_result+1
+            \\    stx zeropage_ptr_tmp+1
             \\    ldy #0
-            \\    lda zag64_heap_{s}_free_head
-            \\    sta (zag64_ptr_tmp),y
+            \\    lda zeropage_heap_{s}_free_head
+            \\    sta (zeropage_ptr_tmp),y
             \\    iny
-            \\    lda zag64_heap_{s}_free_head+1
-            \\    sta (zag64_ptr_tmp),y
-            \\    lda zag64_heap_result
-            \\    sta zag64_heap_{s}_free_head
-            \\    lda zag64_heap_result+1
-            \\    sta zag64_heap_{s}_free_head+1
+            \\    lda zeropage_heap_{s}_free_head+1
+            \\    sta (zeropage_ptr_tmp),y
+            \\    lda zeropage_heap_result
+            \\    sta zeropage_heap_{s}_free_head
+            \\    lda zeropage_heap_result+1
+            \\    sta zeropage_heap_{s}_free_head+1
             \\    rts
             \\
         , .{ heap.name, heap.name, heap.name, heap.name, heap.name });
@@ -9576,6 +11664,13 @@ const Emitter = struct {
 
     pub fn emitVarSlots(self: *Emitter) !void {
         try storage.emitVarSlots(self);
+        if (self.field_value_temp_count != 0) {
+            // Resident runtime data is intentionally outside automatic ZP and
+            // call-capture optimizers. It belongs in DLL runtime payloads too.
+            try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
+            for (0..self.field_value_temp_count) |id| try self.out.writer.print("zeropage_field_value_{d}:\n    .word 0\n", .{id});
+            try sections.emitEnd(&self.out.writer, .runtime, .data);
+        }
     }
 
     pub fn emitFunctionStaticFrame(self: *Emitter, function: ast.Function) !void {
@@ -9695,6 +11790,7 @@ const Emitter = struct {
     fn emitLoopBreak(self: *Emitter, loop: LoopLabels) !void {
         switch (loop.kind) {
             .while_loop => try self.out.writer.print("    jmp while_{d}_done\n", .{loop.id}),
+            .stack_while => try self.out.writer.print("    jmp while_{d}_end\n", .{loop.id}),
             .for_loop => try self.out.writer.print("    jmp for_{d}_done\n", .{loop.id}),
         }
     }
@@ -9702,6 +11798,7 @@ const Emitter = struct {
     fn emitLoopContinue(self: *Emitter, loop: LoopLabels) !void {
         switch (loop.kind) {
             .while_loop => try self.out.writer.print("    jmp while_{d}_top\n", .{loop.id}),
+            .stack_while => try self.out.writer.print("    jmp while_{d}_start\n", .{loop.id}),
             .for_loop => try self.out.writer.print("    jmp for_{d}_next\n", .{loop.id}),
         }
     }
@@ -9716,7 +11813,7 @@ const Emitter = struct {
         return null;
     }
 
-    fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+    fn findModuleDependencyOrdinal(module: ast.ZeroPageModule, id: []const u8) ?usize {
         for (module.deps, 0..) |dep, index| {
             if (std.mem.eql(u8, dep, id)) return index;
         }

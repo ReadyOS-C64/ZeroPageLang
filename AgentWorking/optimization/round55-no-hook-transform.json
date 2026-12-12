@@ -1,0 +1,40 @@
+{
+  "status": "green",
+  "compiler_sha256": "dd2c513340a904fea64334c4d968a761e3565d1637982e62c1d0cb9bb7309ad0",
+  "r54_sha256": "c63984bdd9ea0ff4d5d48686578900e3a9e95a84357e6e13a086f6c4475c43ae",
+  "oracle": "build/wide-index-read-strategy-agent/proof.json",
+  "oracle_sha256": "37031b1c5ba9f5be098df90449cf59379fca8694007351cf782ccbb2c258a522",
+  "oracle_provenance_sha256": "236182f288548e65ec32b5fdac08b16041096709582756e5362974b617e464a4",
+  "rows": [
+    {
+      "policy": "default",
+      "source": "build/wide-index-read-strategy-agent/default/control.zp64",
+      "source_sha256": "9e8e850637887ea334b14380a5a3c7cb9abfe5425bbb3afb266248920110809f",
+      "prg": "build/opt-after/round55/read-transform/default.prg",
+      "prg_sha256": "f78329f6ac92f2529bf0d880436938f72729f0868463794a94f9919c7f010004",
+      "bytes": [
+        323,
+        265
+      ],
+      "cycles": [
+        361813,
+        319829
+      ]
+    },
+    {
+      "policy": "managed",
+      "source": "build/wide-index-read-strategy-agent/managed/control.zp64",
+      "source_sha256": "52f544f74fcd57cd5d11f3d36d9930ec203c73c9420655c788a52179927fc200",
+      "prg": "build/opt-after/round55/read-transform/managed.prg",
+      "prg_sha256": "962d92a98ca957466857273258bdf158d16dd7afce33427a691437cf9ee45800",
+      "bytes": [
+        376,
+        318
+      ],
+      "cycles": [
+        351708,
+        309724
+      ]
+    }
+  ]
+}

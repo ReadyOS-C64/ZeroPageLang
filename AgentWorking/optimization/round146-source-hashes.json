@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "path": "src/codegen/tass64/emitter.zig",
+      "before_sha256": "42c99342524c36efbbb3552139d377ba8f83022f1f44c1479a41387b50e3f4d1",
+      "after_sha256": "ff48dd45ff62b7c6c40fd2622c5fae65cf7c465016d6c2307be22b0b57857f79"
+    },
+    {
+      "path": "src/codegen/tass64/frame_layout.zig",
+      "before_sha256": "a42e4bf9e492c5cf4dda6633bdaa4b25b58ff3a79c5b1ae9edac689d4f503288",
+      "after_sha256": "cd77059f999929132d03be6de43ae61c4c2683d66a5b786814f7ed159ec0d116"
+    },
+    {
+      "path": "src/codegen/tass64/backend_tests.zig",
+      "before_sha256": "66eb0b2f4262dc86ea20db73f01dd87663d4fd27c62c07a92a0c91d0776b32e2",
+      "after_sha256": "ea3ecaf364a01bdb16f553aa74ddf13d6e343eb889a327562e6def42b7b707d1"
+    },
+    {
+      "path": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "before_sha256": null,
+      "after_sha256": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86"
+    },
+    {
+      "path": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_contexts.zp64",
+      "before_sha256": null,
+      "after_sha256": "f85e39575158b0745d6851e4d9976502cd8ed221f0d7f0af48f85c0b21f28f97"
+    },
+    {
+      "path": "tests/fixtures/emu/lang/fail_compile/stack_bool_ordered_compare.zp64",
+      "before_sha256": null,
+      "after_sha256": "97350be1d59e3033658d91c47b8d5f7dbaa602df355c57eecc1219aba3b953df"
+    },
+    {
+      "path": "tests/fixtures/emu/lang/fail_compile/stack_i16_ordered_condition.zp64",
+      "before_sha256": null,
+      "after_sha256": "4e6815e0ab2de25a8cd5bd1eb7179dd9c1669553444605750e6f532644e94cf8"
+    },
+    {
+      "path": "tests/fixtures/emu/lang/fail_compile/stack_i8_ordered_compare.zp64",
+      "before_sha256": null,
+      "after_sha256": "2764f1eb2eafdc426c28012be9cb6870af3906f68d7010ad7b137c2992925f67"
+    }
+  ],
+  "patch_sha256": "58ec5cbb4b68ad743c7a4c9970574f39e111b96da5d78ce444212d4ac1b4c643"
+}

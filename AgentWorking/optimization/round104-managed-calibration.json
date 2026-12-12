@@ -1,0 +1,359 @@
+{
+  "status": "green",
+  "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/workload.zp64",
+  "source_sha256": "e780afca239d023966e63406d09a712fb5a5e17a78e3a86ca937918b48025fd6",
+  "summary": [
+    {
+      "prg_bytes": 353,
+      "cycles": 106241,
+      "restored_bytes": 10,
+      "timed_zp_bytes": [
+        [
+          36,
+          38
+        ],
+        [
+          40,
+          46
+        ]
+      ],
+      "resident_working_bytes": 12,
+      "peak_stack": 6,
+      "cases": 262,
+      "startup_cycles": 75980,
+      "teardown_cycles": 52924
+    },
+    {
+      "prg_bytes": 353,
+      "cycles": 103621,
+      "restored_bytes": 10,
+      "timed_zp_bytes": [
+        [
+          36,
+          38
+        ],
+        [
+          40,
+          46
+        ]
+      ],
+      "resident_working_bytes": 12,
+      "peak_stack": 6,
+      "cases": 262,
+      "startup_cycles": 75980,
+      "teardown_cycles": 52924
+    }
+  ],
+  "rows": [
+    {
+      "compiler": "zeropage-r103",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r103/workload.prg",
+      "prg_sha256": "a557302e491170cb035b8467c70b2603198311f4838ceb52d1850fd6fe5507a2",
+      "sys_entry": 2061,
+      "benchmark_entry": 2074,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 24366,
+        "startup_cycles": 75980,
+        "instructions": 36287,
+        "cycles": 106241,
+        "teardown_instructions": 17292,
+        "teardown_cycles": 52924,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2400,
+        "prg_bytes": 353,
+        "loaded_ram_bytes": 351,
+        "timed_loaded_bytes_touched": 256,
+        "timed_loaded_bytes_written": 2,
+        "timed_zp_bytes": [
+          [
+            36,
+            38
+          ],
+          [
+            40,
+            46
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            36,
+            46
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            36,
+            46
+          ]
+        ],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            498,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 12,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": {
+            "profile": "kernal",
+            "allocation": "scratch",
+            "interrupts": "system",
+            "restore_basic": true,
+            "restoration_scope": "normal_exit",
+            "async_basic_restore": false,
+            "general_pointer": 36,
+            "string_pointer": 38,
+            "owned_bytes": 10,
+            "restored_bytes": 10,
+            "entry_lifecycle": true,
+            "candidate_ranges": [
+              {
+                "addr": 36,
+                "size": 16,
+                "end": 52
+              }
+            ],
+            "reserved_ranges": [],
+            "restored_ranges": [
+              {
+                "addr": 36,
+                "size": 10,
+                "end": 46
+              }
+            ],
+            "claims": [
+              {
+                "label": "zeropage_ptr_tmp",
+                "addr": 36,
+                "size": 2,
+                "kind": "pointer",
+                "benefit": 0
+              },
+              {
+                "label": "zeropage_string_ptr",
+                "addr": 38,
+                "size": 2,
+                "kind": "string_pointer",
+                "benefit": 0
+              },
+              {
+                "label": "zeropage_ptr_value",
+                "addr": 40,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 24
+              },
+              {
+                "label": "zeropage_math_tmp",
+                "addr": 42,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 12
+              },
+              {
+                "label": "zeropage_mul_lhs",
+                "addr": 44,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 12
+              }
+            ],
+            "spills": []
+          }
+        }
+      },
+      "restoration_cases": 262,
+      "compiler_sha256": "ed375ba95cb9b5c1e04623cc0ef79d573000826ddd1530cac83d40628a1060e0",
+      "evidence": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r103/workload.prg": "a557302e491170cb035b8467c70b2603198311f4838ceb52d1850fd6fe5507a2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r103/workload.prg.asm": "134db0355d68ec464b8f01ced5883ab577358132f3d938baad994d2637b8a636",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r103/workload.prg.labels": "93aacdc1a9cc376adda37f9b8adf72426d5e890ff9e3e40d752d1c6f78d4ddc6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r103/workload.prg.zpmap.json": "d3e1e6a07023eaf248cc5808bcb9954c23daca8741b775dc451d2d03b8ac8472"
+      }
+    },
+    {
+      "compiler": "zeropage-r104",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r104/workload.prg",
+      "prg_sha256": "e9d13781ab3739621d282265c80ba410e2aeae1a10084f4da9f407ce1babe9ca",
+      "sys_entry": 2061,
+      "benchmark_entry": 2074,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 24366,
+        "startup_cycles": 75980,
+        "instructions": 36287,
+        "cycles": 103621,
+        "teardown_instructions": 17292,
+        "teardown_cycles": 52924,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2400,
+        "prg_bytes": 353,
+        "loaded_ram_bytes": 351,
+        "timed_loaded_bytes_touched": 256,
+        "timed_loaded_bytes_written": 2,
+        "timed_zp_bytes": [
+          [
+            36,
+            38
+          ],
+          [
+            40,
+            46
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            36,
+            46
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            36,
+            46
+          ]
+        ],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            498,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 12,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": {
+            "profile": "kernal",
+            "allocation": "scratch",
+            "interrupts": "system",
+            "restore_basic": true,
+            "restoration_scope": "normal_exit",
+            "async_basic_restore": false,
+            "general_pointer": 36,
+            "string_pointer": 38,
+            "owned_bytes": 10,
+            "restored_bytes": 10,
+            "entry_lifecycle": true,
+            "candidate_ranges": [
+              {
+                "addr": 36,
+                "size": 16,
+                "end": 52
+              }
+            ],
+            "reserved_ranges": [],
+            "restored_ranges": [
+              {
+                "addr": 36,
+                "size": 10,
+                "end": 46
+              }
+            ],
+            "claims": [
+              {
+                "label": "zeropage_ptr_tmp",
+                "addr": 36,
+                "size": 2,
+                "kind": "pointer",
+                "benefit": 0
+              },
+              {
+                "label": "zeropage_string_ptr",
+                "addr": 38,
+                "size": 2,
+                "kind": "string_pointer",
+                "benefit": 0
+              },
+              {
+                "label": "zeropage_ptr_value",
+                "addr": 40,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 24
+              },
+              {
+                "label": "zeropage_math_tmp",
+                "addr": 42,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 12
+              },
+              {
+                "label": "zeropage_mul_lhs",
+                "addr": 44,
+                "size": 2,
+                "kind": "scratch",
+                "benefit": 12
+              }
+            ],
+            "spills": []
+          }
+        }
+      },
+      "restoration_cases": 262,
+      "compiler_sha256": "f083e2d24520e96633aca628a7aa01b396951462c7923b4c8e08c30318d8e718",
+      "evidence": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r104/workload.prg": "e9d13781ab3739621d282265c80ba410e2aeae1a10084f4da9f407ce1babe9ca",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r104/workload.prg.asm": "54d33ad59d58fe299b8d33bf7a20117b80fc81b91b13c76de876fa3d0448122f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r104/workload.prg.labels": "93aacdc1a9cc376adda37f9b8adf72426d5e890ff9e3e40d752d1c6f78d4ddc6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round104/managed-calibration/r104/workload.prg.zpmap.json": "991bd1b465142f67c9d94f145006cec53e5b52a5ffcdb99eadcf25ec14ceff14"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1023 @@
+{
+  "compiler_sha256": "e08548ebad6703634845793bec19cc758fc13ba9ee6a77e95e0a92d624c7153d",
+  "word_store_sha256": "41672dc80d429b90cbdb3c127f27a3894e51365a748b059278936798f55bd5c7",
+  "word_y_sha256": "764c72c73d20fcf30d6c156de91a52fab977018977936553134a8aa4a8fcad8f",
+  "word_store": {
+    "status": "prototype",
+    "compiler_sha256": "e08548ebad6703634845793bec19cc758fc13ba9ee6a77e95e0a92d624c7153d",
+    "profiles": [
+      {
+        "profile": "resident",
+        "sites": [
+          {
+            "port": "$c110",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times3"
+          },
+          {
+            "port": "$c112",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times5"
+          },
+          {
+            "port": "$c114",
+            "alu": "sbc",
+            "high": "sbc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times7"
+          },
+          {
+            "port": "$c116",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times9"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          462,
+          446
+        ],
+        "cycles": [
+          198334,
+          186806
+        ],
+        "ordered_port_ops": 6812,
+        "artifacts": {
+          "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+          "build/opt-after/round76/next-word-store/resident.prg": "7d1ba33aa0acfff7712013f76cbcd369d31a4a8e3fd54d742263486e9c78784b",
+          "build/opt-after/round76/next-word-store/resident.prg.asm": "bfee37142488a2b6c891e98e3faed93712d694aa6cf48c33d951b92f013c9d1f"
+        }
+      },
+      {
+        "profile": "managed",
+        "sites": [
+          {
+            "port": "$c110",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times3"
+          },
+          {
+            "port": "$c112",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times5"
+          },
+          {
+            "port": "$c114",
+            "alu": "sbc",
+            "high": "sbc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times7"
+          },
+          {
+            "port": "$c116",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times9"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          488,
+          476
+        ],
+        "cycles": [
+          181566,
+          171086
+        ],
+        "ordered_port_ops": 6812,
+        "artifacts": {
+          "build/opt-after/round76/managed-calibration/r76/workload.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+          "build/opt-after/round76/next-word-store/managed.prg": "757a316e90c41041e2bb5033b0ab713283f51b49de6c4391fe5288ee1f60aa07",
+          "build/opt-after/round76/next-word-store/managed.prg.asm": "a5bf5d44c09e31404f729f8de07afd8f06b0765b4d912702ec19703a32709108"
+        }
+      }
+    ],
+    "corpus": [],
+    "scope": "Identical calibrated source inputs and output port transfers, including indexed dummy reads. Production must prove high operands and scratch disjoint from the volatile destination."
+  },
+  "word_y": {
+    "status": "prototype",
+    "compiler_sha256": "e08548ebad6703634845793bec19cc758fc13ba9ee6a77e95e0a92d624c7153d",
+    "profiles": [
+      {
+        "profile": "resident",
+        "sites": [
+          {
+            "line": 60,
+            "body": "lda benchmark_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 67,
+            "body": "txa\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 83,
+            "body": "lda benchmark_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 89,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 96,
+            "body": "txa\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 121,
+            "body": "lda zeropage_math_tmp+1\n    sbc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 146,
+            "body": "lda zeropage_math_tmp+1\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 162,
+            "body": "lda benchmark_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 168,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 175,
+            "body": "txa\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 181,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 197,
+            "body": "ldx #0"
+          },
+          {
+            "line": 211,
+            "body": "ldx #0"
+          },
+          {
+            "line": 219,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 226,
+            "body": "txa\n    sbc #0\n    tax"
+          },
+          {
+            "line": 248,
+            "body": "ldx #0"
+          },
+          {
+            "line": 255,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 261,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 268,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          462,
+          462
+        ],
+        "cycles": [
+          198334,
+          183400
+        ],
+        "artifacts": {
+          "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+          "build/opt-after/round76/next-word-y/resident.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+          "build/opt-after/round76/next-word-y/resident.prg.asm": "c5b447f9dd9141423cd626ecbad782523e40b169610dc2c2a7907b7f1b66a433"
+        }
+      },
+      {
+        "profile": "managed",
+        "sites": [
+          {
+            "line": 65,
+            "body": "lda benchmark_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 72,
+            "body": "txa\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 95,
+            "body": "lda zeropage_math_tmp+1\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 120,
+            "body": "lda zeropage_math_tmp+1\n    sbc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 145,
+            "body": "lda zeropage_math_tmp+1\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 168,
+            "body": "lda zeropage_math_tmp+1\n    adc benchmark_value+1\n    tax"
+          },
+          {
+            "line": 174,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 190,
+            "body": "ldx #0"
+          },
+          {
+            "line": 204,
+            "body": "ldx #0"
+          },
+          {
+            "line": 212,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 219,
+            "body": "txa\n    sbc #0\n    tax"
+          },
+          {
+            "line": 241,
+            "body": "ldx #0"
+          },
+          {
+            "line": 248,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 254,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 261,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          488,
+          488
+        ],
+        "cycles": [
+          181566,
+          169776
+        ],
+        "artifacts": {
+          "build/opt-after/round76/managed-calibration/r76/workload.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+          "build/opt-after/round76/next-word-y/managed.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+          "build/opt-after/round76/next-word-y/managed.prg.asm": "4db7fd65eb6524e2bbe233424e36e316869df4419753eb5a5ea928ce86a4c72d"
+        }
+      }
+    ],
+    "summary": {
+      "images": 25,
+      "sites": 67,
+      "assembled": 25,
+      "paired": 19,
+      "cycles_saved": 3348,
+      "slower": []
+    },
+    "corpus": [
+      {
+        "source": "examples/small/38_far_reu_materialize_flush.zp64",
+        "sites": [
+          {
+            "line": 239,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/examples_small_38_far_reu_materialize_flush_zp64.prg": "65d528cb1c5559d0463ef1bd7f3a29eea9a4f277fd736e1a20924e57b8be75b5",
+          "build/opt-after/round76/next-word-y/corpus/examples_small_38_far_reu_materialize_flush_zp64.prg": "e4a00e0edaf18fb402641c9f22ecb2ea703ce19cd8dbff93b13ca8eef4ed1edf"
+        },
+        "sizes": [
+          1983,
+          1983
+        ],
+        "limits": [
+          "no test pass hook",
+          "no test pass hook"
+        ]
+      },
+      {
+        "source": "examples/small/39_far_reu_materialize_range.zp64",
+        "sites": [
+          {
+            "line": 348,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/examples_small_39_far_reu_materialize_range_zp64.prg": "8f4341fe2668a05360f95bce34a74c197902ade2847a03375a1feebc2c01c8ef",
+          "build/opt-after/round76/next-word-y/corpus/examples_small_39_far_reu_materialize_range_zp64.prg": "5bff1217aaa961619ca04f58950c5182568436b935783490e46074f48095504b"
+        },
+        "sizes": [
+          2314,
+          2314
+        ],
+        "limits": [
+          "no test pass hook",
+          "no test pass hook"
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+        "sites": [
+          {
+            "line": 37,
+            "body": "lda main_word+1\n    rol\n    tax"
+          },
+          {
+            "line": 43,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 49,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 56,
+            "body": "txa\n    sbc main_word+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "63ba73cbc00e4cbc6e0d2b5015a3ed64112d4d6200f8b10fa8da7e723c95b879",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "f00d420fe2d85b063db26f5dbab2e1f834c646049ea9d80e6531dc8330f814f9"
+        },
+        "sizes": [
+          189,
+          189
+        ],
+        "cycles": [
+          285,
+          273
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+        "sites": [
+          {
+            "line": 70,
+            "body": "lda main_value+1\n    adc #1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "45a56b3f7e235aef48e67e404ca3cdac33fed0a40091def39b7096de3b3efc25",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "31e54090bd977436115b30759d5860ef139f8bfecd4ac0637dae571e693c5950"
+        },
+        "sizes": [
+          243,
+          243
+        ],
+        "cycles": [
+          355,
+          352
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 346,
+            "body": "lda times3_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 353,
+            "body": "txa\n    adc times3_value+1\n    tax"
+          },
+          {
+            "line": 396,
+            "body": "lda times5_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 402,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 409,
+            "body": "txa\n    adc times5_value+1\n    tax"
+          },
+          {
+            "line": 461,
+            "body": "lda zeropage_math_tmp+1\n    sbc times7_value+1\n    tax"
+          },
+          {
+            "line": 513,
+            "body": "lda zeropage_math_tmp+1\n    adc times9_value+1\n    tax"
+          },
+          {
+            "line": 556,
+            "body": "lda times10_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 562,
+            "body": "txa\n    rol\n    tax"
+          },
+          {
+            "line": 569,
+            "body": "txa\n    adc times10_value+1\n    tax"
+          },
+          {
+            "line": 575,
+            "body": "txa\n    rol\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "c7e815602c6cb88c5a5da64608c7a6af135d19392e9f70209e48f9d95b6dbd97",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "7a93c56ec004a896d23070eb55bf5aac1bf3e511d96ddaa531eeb17ffc1eb747"
+        },
+        "sizes": [
+          1557,
+          1557
+        ],
+        "cycles": [
+          7537,
+          7306
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+        "sites": [
+          {
+            "line": 315,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          },
+          {
+            "line": 357,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg": "3d19abf259f4bee89a40a80dcc7ff4dde40a8af283898a00d88ff5952d776c2b",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg": "e5c91a7ef83256d15c9025ea2c80001f6382e918944c201cc447175792ad7272"
+        },
+        "sizes": [
+          1446,
+          1446
+        ],
+        "cycles": [
+          11367,
+          11223
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 412,
+            "body": "txa\n    adc retainLast_i+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg": "e0977d00bc70ffbeb3e5c96a7d92f39d18b12b21af4b85da15b04e8740236b96",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg": "052041dff2ccd2d3becf544a81db50fa233315a0bb1b9c1f1dd3683bd5f85676"
+        },
+        "sizes": [
+          879,
+          879
+        ],
+        "cycles": [
+          325203,
+          324435
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 351,
+            "body": "lda times3_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 358,
+            "body": "txa\n    adc times3_value+1\n    tax"
+          },
+          {
+            "line": 408,
+            "body": "lda zeropage_math_tmp+1\n    adc times5_value+1\n    tax"
+          },
+          {
+            "line": 460,
+            "body": "lda zeropage_math_tmp+1\n    sbc times7_value+1\n    tax"
+          },
+          {
+            "line": 512,
+            "body": "lda zeropage_math_tmp+1\n    adc times9_value+1\n    tax"
+          },
+          {
+            "line": 562,
+            "body": "lda zeropage_math_tmp+1\n    adc times10_value+1\n    tax"
+          },
+          {
+            "line": 568,
+            "body": "txa\n    rol\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "952f5752d085aa6b60ec555e87d66b244c5827a5b73636b7076073f8a2006844",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "74ffd7bfe3be2ea68e4ba1aef1db1b523f3baef75a31a60343f555c54d714782"
+        },
+        "sizes": [
+          1448,
+          1448
+        ],
+        "cycles": [
+          7610,
+          7463
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+        "sites": [
+          {
+            "line": 320,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          },
+          {
+            "line": 362,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831"
+        },
+        "sizes": [
+          1389,
+          1389
+        ],
+        "cycles": [
+          11038,
+          10894
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 411,
+            "body": "txa\n    adc retainLast_i+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg": "5a6080c0a614948440613b626e41ead3316adec0e5105145fa341310ed216d9c",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg": "2c496d6955244ed2f7b374d7b3e4bf5cc4343cce3a06c74740af8f7701495f1e"
+        },
+        "sizes": [
+          900,
+          900
+        ],
+        "cycles": [
+          319152,
+          318384
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 351,
+            "body": "lda times3_value+1\n    rol\n    tax"
+          },
+          {
+            "line": 358,
+            "body": "txa\n    adc times3_value+1\n    tax"
+          },
+          {
+            "line": 408,
+            "body": "lda zeropage_math_tmp+1\n    adc times5_value+1\n    tax"
+          },
+          {
+            "line": 460,
+            "body": "lda zeropage_math_tmp+1\n    sbc times7_value+1\n    tax"
+          },
+          {
+            "line": 512,
+            "body": "lda zeropage_math_tmp+1\n    adc times9_value+1\n    tax"
+          },
+          {
+            "line": 562,
+            "body": "lda zeropage_math_tmp+1\n    adc times10_value+1\n    tax"
+          },
+          {
+            "line": 568,
+            "body": "txa\n    rol\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "38d020b3de6abdd6467e2f0272bccd39b4a107f774908a6064270c8376ea09b1",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "243e10f0d2d549605231f23b4880bdad154182cd7f52f7cf38d4b1cd31e9ef58"
+        },
+        "sizes": [
+          1484,
+          1484
+        ],
+        "cycles": [
+          7300,
+          7153
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+        "sites": [
+          {
+            "line": 320,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          },
+          {
+            "line": 362,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831"
+        },
+        "sizes": [
+          1389,
+          1389
+        ],
+        "cycles": [
+          11038,
+          10894
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 411,
+            "body": "txa\n    adc retainLast_i+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg": "5a6080c0a614948440613b626e41ead3316adec0e5105145fa341310ed216d9c",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg": "2c496d6955244ed2f7b374d7b3e4bf5cc4343cce3a06c74740af8f7701495f1e"
+        },
+        "sizes": [
+          900,
+          900
+        ],
+        "cycles": [
+          319152,
+          318384
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+        "sites": [
+          {
+            "line": 335,
+            "body": "lda main_first_score+1\n    adc #0\n    tax"
+          },
+          {
+            "line": 511,
+            "body": "lda main_second_score+1\n    adc #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg": "2c86cdd5a56e9e178351f97e3f96b5830ca63c83629205e100048c9d0acd27ed",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg": "79aa4fd1347dd146df3d028f0f1836d9bfb97354770f3021d61765c3bb7532f2"
+        },
+        "sizes": [
+          2379,
+          2379
+        ],
+        "cycles": [
+          3856,
+          3850
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+        "sites": [
+          {
+            "line": 218,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "93cc710a6842d85622606fe12fdab1113a04447a9b91a2c2abbce60e9f93dbc5",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "dca0369f577ed425c6f3a28557c5661873e2eb70dbeaa51529aba74c41be6327"
+        },
+        "sizes": [
+          962,
+          962
+        ],
+        "cycles": [
+          1524,
+          1521
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/compound_index_once.zp64",
+        "sites": [
+          {
+            "line": 83,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_compound_index_once_zp64.prg": "7170048ff16ae4838354a11634eb04c5343b8b4029f3339860a06c1a934d044a",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_compound_index_once_zp64.prg": "aab38ad9cfcb0bdfdd1d2cb18d8a5aa6679bbc86686af3ef2b8dcd465f63c087"
+        },
+        "sizes": [
+          694,
+          694
+        ],
+        "limits": [
+          "no test pass hook",
+          "no test pass hook"
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+        "sites": [
+          {
+            "line": 155,
+            "body": "lda main_word_copy_item+1\n    adc main_word_copy_index+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "4fd3aba0dcdacca8afb23ca957009f00919c4e6eef5e60580ee3169ab7d1aa82",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "d919bde0390c07caeb926674c29a0744f95205b5e62b4d9fcfe0e4b752aa580e"
+        },
+        "sizes": [
+          1603,
+          1603
+        ],
+        "cycles": [
+          5346,
+          5337
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+        "sites": [
+          {
+            "line": 1050,
+            "body": "txa\n    adc mutateThroughIndex_mut_index+1\n    tax"
+          },
+          {
+            "line": 1056,
+            "body": "txa\n    rol\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg": "2cab4480cbd763fcc984ebd5e8dcea55860639031690a6a4972a47a17bf70693",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg": "fd9c05dca6ef0fb77c74e2b24ddfaae06b2070e7d7d2e745fd7c42be2af08e0f"
+        },
+        "sizes": [
+          2316,
+          2316
+        ],
+        "limits": [
+          "unmodeled hook zeropage_test6502_expect_string_001c_000c_464f52204152524159204f4b",
+          "unmodeled hook zeropage_test6502_expect_string_001c_000c_464f52204152524159204f4b"
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64",
+        "sites": [
+          {
+            "line": 334,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg": "157e88d70363f848931e9e35e7b327dd56fd1264648523cead3b4674e497efca",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg": "9c51e0f5c331894739e26f870ad7e0e2084dad2e663529e869fdf94c155df1b6"
+        },
+        "sizes": [
+          780,
+          780
+        ],
+        "cycles": [
+          1246,
+          1243
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+        "sites": [
+          {
+            "line": 570,
+            "body": "txa\n    adc #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg": "574d456f072a8ae1090f4ef1c5af993e72cad3cb628644ae9da9aeef271cd553",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg": "73314cfe4ffb244ffc7dd7ac38cb8f13de23aab87f3976abe115f263773c8bab"
+        },
+        "sizes": [
+          2133,
+          2133
+        ],
+        "limits": [
+          "no test pass hook",
+          "no test pass hook"
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+        "sites": [
+          {
+            "line": 138,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          },
+          {
+            "line": 241,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "dc3a082a280d7bf341a177b47ff7b73323b2df4aee8d00d4657c620bf45498fb",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "3a965457111f4d083567af2d680b1c1417868ad64ef05a8e070abcb3d3aa9702"
+        },
+        "sizes": [
+          659,
+          659
+        ],
+        "cycles": [
+          1016,
+          1010
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+        "sites": [
+          {
+            "line": 223,
+            "body": "txa\n    adc #1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointer_edges_zp64.prg": "c7abae2137e099137e50b3a6c70bb1756c256d5bd928b900d83aadb106a063e5",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointer_edges_zp64.prg": "e91ae27192936eb3487df16d389739ec726c5d60f952590596cb0f719c4f48b3"
+        },
+        "sizes": [
+          822,
+          822
+        ],
+        "cycles": [
+          1230,
+          1227
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+        "sites": [
+          {
+            "line": 240,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          },
+          {
+            "line": 340,
+            "body": "txa\n    adc zeropage_math_tmp+1\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointers_zp64.prg": "a9461e406a85ba0b8148f914e0ff76434f4da865f4e32e6f80fe210fcb5abfa2",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointers_zp64.prg": "dad85faa21fb2f0a3c1c206130dbfccb1d124afee952816155dac441246f6719"
+        },
+        "sizes": [
+          811,
+          811
+        ],
+        "cycles": [
+          1243,
+          1237
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+        "sites": [
+          {
+            "line": 226,
+            "body": "txa\n    and #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_volatile_pointer_indexing_zp64.prg": "91183c2a6e51e1fed4ad02af54c0fc17e54a855f1eadec1e0961cb94f8aab4c1",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_pointers_volatile_pointer_indexing_zp64.prg": "26b19b0dbba44b55b04befed4a5a133626116477be260cd7bf29738ace5e1ef4"
+        },
+        "sizes": [
+          569,
+          569
+        ],
+        "limits": [
+          "no test pass hook",
+          "no test pass hook"
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_index_register.zp64",
+        "sites": [
+          {
+            "line": 97,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 167,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 176,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 255,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 268,
+            "body": "txa\n    adc #0\n    tax"
+          },
+          {
+            "line": 274,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 321,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 382,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 453,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 467,
+            "body": "txa\n    and #0\n    tax"
+          },
+          {
+            "line": 536,
+            "body": "txa\n    and #0\n    tax"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_index_register_zp64.prg": "d2c3dc968e855a6bf52fbe50a31fbab7988d340e9ef74ff5f6cdcc3b345bf8af",
+          "build/opt-after/round76/next-word-y/corpus/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_index_register_zp64.prg": "e6f39083a55888862e9b1e63d250dce278a8699a1508ba3dd05f9832d3383d66"
+        },
+        "sizes": [
+          1429,
+          1429
+        ],
+        "cycles": [
+          1770,
+          1734
+        ]
+      }
+    ],
+    "scope": "The trial preserves byte size and lets a proven local LDY or TAY overwrite Y. The production proof must check stack observers, known memory operands, and unchanged carried flags."
+  },
+  "combined": [
+    {
+      "profile": "resident",
+      "cases": 262,
+      "y_sites": 15,
+      "prg_bytes": [
+        462,
+        446
+      ],
+      "cycles": [
+        198334,
+        175016
+      ],
+      "artifacts": {
+        "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+        "build/opt-after/round76/next-word-store/resident.prg": "7d1ba33aa0acfff7712013f76cbcd369d31a4a8e3fd54d742263486e9c78784b",
+        "build/opt-after/round76/next-word-store/resident-then-y.prg": "1c6890760d00ff647453e4c916bc41d77c66d69df9ba2f5340ed0b13460eeb8d"
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "y_sites": 11,
+      "prg_bytes": [
+        488,
+        476
+      ],
+      "cycles": [
+        181566,
+        162440
+      ],
+      "artifacts": {
+        "build/opt-after/round76/managed-calibration/r76/workload.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+        "build/opt-after/round76/next-word-store/managed.prg": "757a316e90c41041e2bb5033b0ab713283f51b49de6c4391fe5288ee1f60aa07",
+        "build/opt-after/round76/next-word-store/managed-then-y.prg": "4b2c2bc96b117d31aed52b3e462d2e8b57048bd5390592a2b6e46c9a38c05ba2"
+      }
+    }
+  ]
+}

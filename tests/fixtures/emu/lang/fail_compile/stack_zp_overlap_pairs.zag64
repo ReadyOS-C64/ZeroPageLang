@@ -1,7 +1,0 @@
-// zag64-emu-error: invalid zag64_options stack zero-page
-pub const zag64_options = .{
-    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf7, .fp = 0xf8 } },
-    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
-};
-
-export fn main() void {}

@@ -1,0 +1,399 @@
+{
+  "status": "read-only-source-and-phase-proofs",
+  "compiler": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+  "compiler_sha256": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a",
+  "rows": [
+    {
+      "name": "core_default",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "source_sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/typed-static-facts.json",
+          "sha256": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/retained-typed-program.json",
+          "sha256": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/actual-pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/actual-canonical-model.json",
+          "sha256": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_default/before-zp.prg.labels",
+          "sha256": "ccf7fd6ff3fe68ec6d1300957839d4742eb1e370ec1f157e90ac4b5a005c9519"
+        }
+      }
+    },
+    {
+      "name": "core_scalars",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "source_sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/typed-static-facts.json",
+          "sha256": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/retained-typed-program.json",
+          "sha256": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/actual-pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/actual-canonical-model.json",
+          "sha256": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scalars/before-zp.prg.labels",
+          "sha256": "ccf7fd6ff3fe68ec6d1300957839d4742eb1e370ec1f157e90ac4b5a005c9519"
+        }
+      }
+    },
+    {
+      "name": "core_scratch",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "source_sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/typed-static-facts.json",
+          "sha256": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/retained-typed-program.json",
+          "sha256": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/actual-pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/actual-canonical-model.json",
+          "sha256": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/core_scratch/before-zp.prg.labels",
+          "sha256": "ccf7fd6ff3fe68ec6d1300957839d4742eb1e370ec1f157e90ac4b5a005c9519"
+        }
+      }
+    },
+    {
+      "name": "public_unknown",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/public_unknown.zp64",
+      "source_sha256": "4f1f383d700697dcfecc13faba489693512a22112fc6e923f3d2ffe8704f7a9b",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/public_unknown.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/public_unknown.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "e1f96f887e4bed60281fd365777f890aaf910533d683f573e72060403d34d2b1",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/typed-static-facts.json",
+          "sha256": "91b0bbf722e7dd4139fa5712a4eccf7b72a03acbadb1ec660a51eb0bceed34dc"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/retained-typed-program.json",
+          "sha256": "242dba42ab965d19c44a82b25fd8404541e27f101886e8447ab81e5639cc9cd4"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/actual-pre-zp.asm",
+          "sha256": "b0d7653b3482c5d1e987480eede7f739f879c37a84d0c1986d4ba65b47ba1128"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/actual-canonical-model.json",
+          "sha256": "9b034dcc350ca96e5763dec4ea7530745fce2b8b1b40779fae834800603eb5a6"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/public_unknown/before-zp.prg.labels",
+          "sha256": "09dbc9a0db960eb05d9732f25dc440d1871af037ad3b34aae8cecdfd321e0fb3"
+        }
+      }
+    },
+    {
+      "name": "cross_base",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/cross_base.zp64",
+      "source_sha256": "a9a344c961a45667ac478a82ad69a1335cb654e8933d4a5b03d539120a4b1dba",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/cross_base.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/cross_base.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "39465399953d70bf75320482cd75c3a4098e664f7194c214a6bf51f4be442d6c",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/typed-static-facts.json",
+          "sha256": "6f03dd6e4f817013eb5b63450f252b57f7dc678bf616b42fca76cb8ba51b7867"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/retained-typed-program.json",
+          "sha256": "ebd8547cf7ff1ce475dd6ea421f26f4ff2ef21aafe1154b537f528dfa5d5f326"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/actual-pre-zp.asm",
+          "sha256": "5ce8b1eb7c6c043acdf4c60bc63fe7ef36da3a7d365e40670913a5f86b467504"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/actual-canonical-model.json",
+          "sha256": "edaab673038731957fa6e2c4cd242b4eea94de02e9f4063534fd65ae8261296f"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/cross_base/before-zp.prg.labels",
+          "sha256": "236a22520f0e4bdeda0b8ef076ddc29ec74fd1e539551296803ea86816aa4ff2"
+        }
+      }
+    },
+    {
+      "name": "bounded_copy",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/bounded_copy.zp64",
+      "source_sha256": "b0e2797eba1a0f994f1e5c98946480cee42b68de0091c3b622f3dfb22150398e",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/bounded_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/bounded_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "30ddb30f29cc1240feef1a5d6e0a0ad09c0dc277295009e9e2f2c8af593e9020",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/typed-static-facts.json",
+          "sha256": "c9892fe6adf130cabe9256b78b4ca242449059516a8eb2af5ceef4fcd0593bcc"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/retained-typed-program.json",
+          "sha256": "5116ccc1b0aa1c8db56c3ba018d016dbdf6aaac1115ab3a858c6b91301fffe86"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/actual-pre-zp.asm",
+          "sha256": "7238dc96777c2c63b657d1bc15ff6c5ace25e4346f862f1cc8306d3bfa211d68"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/actual-canonical-model.json",
+          "sha256": "b3b367c320075ca9f02c6857f3bd8e662e7e424146dd67ca35a4c3bca3d8350e"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/bounded_copy/before-zp.prg.labels",
+          "sha256": "8454975ef2b85d13489bbd8ba067c19b8a02045ed5403f7f25b40f748bcb777a"
+        }
+      }
+    },
+    {
+      "name": "literal_wrap",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/literal_wrap.zp64",
+      "source_sha256": "9f869efebaba830b34fbd89b21fc45da73f89c78607df291b6e8dcb10feb81af",
+      "directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap",
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/zp64c-proof",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/literal_wrap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/proof.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/proof.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round32/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/sources/literal_wrap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/pinned.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap",
+          "log": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/pinned.log",
+          "exit_code": 0
+        }
+      ],
+      "exact_final_PRG_ASM_labels_identity": true,
+      "prg_sha256": "30587de0dd305001555c65c40b523c090b87141a3b0c1af4ed5889d3bcf88a7b",
+      "files": {
+        "typed-static-facts.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/typed-static-facts.json",
+          "sha256": "25f75dae5b9e9a365ecc425ade4490340ef7f575811182519baaa00570f90f53"
+        },
+        "retained-typed-program.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/retained-typed-program.json",
+          "sha256": "79c933490ccd0442c6be0722c41effd0c6e68cdfd54355dcf4b7f1476eca5e78"
+        },
+        "actual-pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/actual-pre-zp.asm",
+          "sha256": "1aa21014d258828adfccddc8f82ba3fdea470c5bfe18a1d03fc9e222877885c4"
+        },
+        "actual-canonical-model.json": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/actual-canonical-model.json",
+          "sha256": "9d2421df4ef9255e4744cfa1203a439ab5c53c5e5b9c31d271f14eeb597ddaee"
+        },
+        "before-zp.prg.labels": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/local-facts-agent/alias-proof/cases/literal_wrap/before-zp.prg.labels",
+          "sha256": "8808c714b459a26aa209017099438adcd14938d54f41d1265b68c5b7cce29ff5"
+        }
+      }
+    }
+  ]
+}

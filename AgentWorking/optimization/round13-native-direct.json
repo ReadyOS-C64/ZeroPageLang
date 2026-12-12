@@ -1,0 +1,210 @@
+{
+  "format": "zeropage-direct-alu-equivalence-v1",
+  "status": "success",
+  "cases": 728064,
+  "decimal_cases": 199424,
+  "functions": {
+    "addByte": {
+      "cases": 65536,
+      "before_cycles": 1638400,
+      "after_cycles": 655360,
+      "before_instructions": 458752,
+      "after_instructions": 196608,
+      "slower_cases": 0
+    },
+    "subByte": {
+      "cases": 65536,
+      "before_cycles": 1638400,
+      "after_cycles": 655360,
+      "before_instructions": 458752,
+      "after_instructions": 196608,
+      "slower_cases": 0
+    },
+    "andByte": {
+      "cases": 65536,
+      "before_cycles": 3735552,
+      "after_cycles": 1507328,
+      "before_instructions": 1179648,
+      "after_instructions": 524288,
+      "slower_cases": 0
+    },
+    "orByte": {
+      "cases": 65536,
+      "before_cycles": 3735552,
+      "after_cycles": 1507328,
+      "before_instructions": 1179648,
+      "after_instructions": 524288,
+      "slower_cases": 0
+    },
+    "xorByte": {
+      "cases": 65536,
+      "before_cycles": 3735552,
+      "after_cycles": 1507328,
+      "before_instructions": 1179648,
+      "after_instructions": 524288,
+      "slower_cases": 0
+    },
+    "addWord": {
+      "cases": 66048,
+      "before_cycles": 4227072,
+      "after_cycles": 1915392,
+      "before_instructions": 1254912,
+      "after_instructions": 594432,
+      "slower_cases": 0
+    },
+    "subWord": {
+      "cases": 66048,
+      "before_cycles": 4227072,
+      "after_cycles": 1915392,
+      "before_instructions": 1254912,
+      "after_instructions": 594432,
+      "slower_cases": 0
+    },
+    "andWord": {
+      "cases": 66048,
+      "before_cycles": 4028928,
+      "after_cycles": 1783296,
+      "before_instructions": 1188864,
+      "after_instructions": 528384,
+      "slower_cases": 0
+    },
+    "orWord": {
+      "cases": 66048,
+      "before_cycles": 4028928,
+      "after_cycles": 1783296,
+      "before_instructions": 1188864,
+      "after_instructions": 528384,
+      "slower_cases": 0
+    },
+    "xorWord": {
+      "cases": 66048,
+      "before_cycles": 4028928,
+      "after_cycles": 1783296,
+      "before_instructions": 1188864,
+      "after_instructions": 528384,
+      "slower_cases": 0
+    },
+    "constantMask": {
+      "cases": 65536,
+      "before_cycles": 6946816,
+      "after_cycles": 2490368,
+      "before_instructions": 2228224,
+      "after_instructions": 917504,
+      "slower_cases": 0
+    },
+    "addMixed": {
+      "cases": 512,
+      "before_cycles": 31744,
+      "after_cycles": 13824,
+      "before_instructions": 9728,
+      "after_instructions": 4608,
+      "slower_cases": 0
+    },
+    "subMixed": {
+      "cases": 512,
+      "before_cycles": 31744,
+      "after_cycles": 13824,
+      "before_instructions": 9728,
+      "after_instructions": 4608,
+      "slower_cases": 0
+    },
+    "addAssign": {
+      "cases": 512,
+      "before_cycles": 33792,
+      "after_cycles": 26624,
+      "before_instructions": 8704,
+      "after_instructions": 7168,
+      "slower_cases": 0
+    },
+    "andAssign": {
+      "cases": 512,
+      "before_cycles": 32768,
+      "after_cycles": 25600,
+      "before_instructions": 8192,
+      "after_instructions": 6656,
+      "slower_cases": 0
+    },
+    "orAssign": {
+      "cases": 512,
+      "before_cycles": 32768,
+      "after_cycles": 25600,
+      "before_instructions": 8192,
+      "after_instructions": 6656,
+      "slower_cases": 0
+    },
+    "xorAssign": {
+      "cases": 512,
+      "before_cycles": 32768,
+      "after_cycles": 25600,
+      "before_instructions": 8192,
+      "after_instructions": 6656,
+      "slower_cases": 0
+    },
+    "withEffect": {
+      "cases": 256,
+      "before_cycles": 41472,
+      "after_cycles": 32512,
+      "before_instructions": 11776,
+      "after_instructions": 9216,
+      "slower_cases": 0
+    },
+    "bitwiseEffect": {
+      "cases": 256,
+      "before_cycles": 40704,
+      "after_cycles": 32000,
+      "before_instructions": 11520,
+      "after_instructions": 8960,
+      "slower_cases": 0
+    },
+    "effectAssign": {
+      "cases": 256,
+      "before_cycles": 37376,
+      "after_cycles": 33792,
+      "before_instructions": 9984,
+      "after_instructions": 9216,
+      "slower_cases": 0
+    },
+    "rhsEffect": {
+      "cases": 256,
+      "before_cycles": 18432,
+      "after_cycles": 18432,
+      "before_instructions": 5376,
+      "after_instructions": 5376,
+      "slower_cases": 0
+    },
+    "indirect": {
+      "cases": 256,
+      "before_cycles": 24064,
+      "after_cycles": 24064,
+      "before_instructions": 7168,
+      "after_instructions": 7168,
+      "slower_cases": 0
+    },
+    "volatilePair": {
+      "cases": 256,
+      "before_cycles": 15104,
+      "after_cycles": 15104,
+      "before_instructions": 4352,
+      "after_instructions": 4352,
+      "slower_cases": 0
+    }
+  },
+  "before_sha256": "39ed4bfb2738ca88735eef89a92c3ac4f559340ed301169ec39deb97352cbab4",
+  "after_sha256": "2ee0bf0edf131683adebd87806771684c63d570ed586bdf902f474c6ca0b8c83",
+  "checks": [
+    "A/X/Y/P/SP",
+    "complete current function frame",
+    "visible RAM",
+    "pointer scratch identity",
+    "all byte pairs",
+    "all word values against permuted RHS",
+    "word boundary cross product",
+    "decimal/binary equivalence",
+    "host expected binary results",
+    "mutable RHS after lhs effects",
+    "assignment RHS mutates destination",
+    "indirect RHS",
+    "two CIA timer reads"
+  ],
+  "cycle_scope": "Peddle CPU cycles excluding final top-level RTS"
+}

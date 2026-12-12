@@ -1,0 +1,42 @@
+# R209: remove source-only readonly argument loads
+
+R208 `8ad608ff…` is the baseline. Verified R209 compiler is `14d4fa2500dd6982abf733dd6f18ffd25278c85487e5ca89bf0d4e717d66e7c9`. The [complete record](optimization/round209-readonly-argument-loads.json) retains 6,516 checked hashes, original/prior snapshots, source/code/driver archives and the implementation patch. All 98 first-class source/refactor inputs remain exact. Main thread only.
+
+| Profile | PRG bytes before → after | Protocol cycles before → after | Cycle reduction | Working RAM |
+| --- | ---: | ---: | ---: | ---: |
+| Primary static leaf | 199 → 193 | 883,105 → 797,345 | 9.711% | 13B, equal |
+| Primary static nested | 245 → 239 | 1,560,925 → 1,475,293 | 5.486% | 15B, equal |
+| Expression static leaf | 196 → 190 | 840,225 → 754,465 | 10.207% | 13B, equal |
+| Direct-static XOR | 233 → 227 | 1,144,536 → 1,057,248 | 7.626% | 16B, equal |
+| Static addition control | 228 → 222 | 1,060,925 → 975,165 | 8.084% | 16B, equal |
+
+Each changed loop iteration saves eight cycles; count zero saves none. Different workloads have different sums of protocol loop counts, so their aggregate cycle deltas differ without any page effect. These five separate images together save 30 code bytes and 430,200 sampled protocol cycles; this is not one application's saving or a universal percentage. All 19 other profiles, including every actual stack counterpart, remain exact. All 24 profiles remain in the performance/size/memory analysis.
+
+After measurements execute 1,125 changed calls freshly and transfer 4,531 cases through exact unchanged targets. All 5,656 before timings transfer through exact R208 images. Every working allocation, source region, section-relative data label, timed/lifecycle ZP set, software written/reserved usage and hardware peak remains equal. All 345 corpus programs remain exact. Original 321 identical-input corpus totals since R137 stay −6,125B/−105,112 cycles; no additional corpus gain or competitor ranking is inferred.
+
+## Implementation and source contract
+
+`readonly_argument_loads.zig` runs once as the last pipeline pass. Five surviving packets loaded the complete caller word with LDX/LDA, used those registers only to publish an already virtual readonly formal argument, then immediately overwrote X/A/NZ with LDX immediate/LDA ordinary. The formal already has a certified full-width readonly alias to that caller word.
+
+Remove only the first two loads. Both complete source-byte publications retain their caller/owner/formal identity and original u16 type, using explicit `memory=actual` carriers instead of claiming a register still holds the value. A carrier observes actual mapped ordinary caller RAM **at that publication point**. It is neither a delayed live view nor a shadow value supplying CPU inputs. Both following killing loads remain unchanged, restoring identical raw A/X/Y/P/SP before any following code.
+
+Eligibility requires the exact six-line packet, original complete u16 formal and actual slot kinds/types/widths, canonical unique ordinary allocations, exact full-word readonly alias rather than a partial read mask, private scalar-pure callee/caller, unique balanced logical inline ownership, no physical formal references or additional publications, and existing image/hardware observation guards. Both actual source and the killing A load must resolve to typed owned ordinary objects below `$a000`. Pointer, signed/byte-retyped word, partial alias, unknown/external-memory effects, intervening observers/labels/instructions, configured/exported callee and module/placement/stack cases decline.
+
+The RAM source event is internal compiler evidence, not a language feature or flag. Register-only source-aware CFG treats the unmodeled memory carrier as a boundary; a new regression proves that behavior. Its implementation is unchanged. The final pipeline placement is deliberate: later passes must model the actual RAM dependence explicitly or fail closed. No source calling convention, public interface, allocation, zero-page policy or source syntax changes. Existing pinned Oscar64/Prog8 register-liveness and staged optimization references remain retained; this is not a claim of an identical reference pass.
+
+## Verification and scope
+
+- A new full-pipeline regression is red on R208 and green on R209, using the actual first-class static leaf source and checking retention of the real stack call in its counterpart. Three pass tests cover positive/idempotent behavior and reject wrong original types, roots, pointers, alias widths, byte identities, overlaps, retained allocations and intervening consumers. The CFG RAM-consumer barrier regression is included in the full suite.
+- Independent complete frontend/loader inventories and assembler certificates bind all five original raw source/type/slot inventories. Recursive scalar purity, full readonly alias identity, canonical ordinary actual/killing-load objects, logical ownership and exact edits are checked independently. All data sizes, contents and section-relative label offsets stay equal.
+- 348,160 fresh paired Peddle source executions cover every 16-bit seed/count one plus 16 edges/all byte counts per profile. Independent integer outputs and complete actual source words agree. Each removed old effective read matches an ordered explicit witness from actual new mapped RAM, including canonical object address, byte role and real value. Every other effective read, all nonpointer writes, hardware events and mapped/external RAM remain ordered and exact. No general read journal is suppressed. Raw CPU agrees at packet entry/exit, every outside retained instruction, every logical boundary and all physical/root boundaries. Source domain is D-clear/four rotating SPs, not a Cartesian all-state theorem.
+- 4,456,448 fresh generated backend pairs cover canonical next u8/u16 cells and killing X immediates 0/255. Every actual source RAM word runs with all 16 C/D/I/V combinations, plus every high/status with an invertible low permutation. Incoming registers/next byte are derived and SP rotates. Complete old loaded A/X versus new actual RAM publications, typed read witnesses, all remaining memory/HW events, exact raw CPU/SP/data and eight-cycle savings agree. These manual arbitrary-payload backend fragments are separate from frontend integer semantics.
+- 18 independent static corruptions, five runtime controls and eight backend controls reject. With result and raw CPU equal, a wrong actual RAM byte holding the same numeric zero changes the canonical source identity and fails; a wrong effective-read byte role with the same value also fails. Wrong formal identity, incomplete word and extra real PHA/PLA controls reject. Positive engines/images remain unchanged.
+- 54 independent opcode/page traces and all 1,125 changed protocol cases attribute the gain entirely to the two removed absolute four-cycle loads. Each executes once per loop iteration; every retained opcode frequency, branch/indexed page cost and hardware-opcode count stays equal.
+- 1,425 Zig tests, 14 report tests, four protocol tests, 74 section/assembler fixtures and the full production host suite (230 language pass, 571 compile-fail, nine runtime-fail, 109 smoke) pass. All 103 module/placement PRGs and 818 module/disk sidecars remain exact. There are 369 exact prototype/production PRG/ASM/label/map bindings covering all 24 profiles and 345 corpus images.
+- VICE passes 35 word oracle cases/14 steps across all five changed sources plus actual primary leaf/nested stack counterparts, normal interrupts enabled. Each changed harness saves six bytes; stack controls remain exact.
+
+The pinned Peddle PLA callback limit remains. No complete transistor/bus timing equivalence, broad pointer theorem or physical/public ABI relaxation is claimed. No commit/reset/worktree/remote action occurred.
+
+## Next measured opportunities
+
+One static addition profile contains a variant of R208's inline argument packet with an extra callee TAY before TXA. A bounded extension could remove four transfers, nominally four bytes/eight cycles per hit, while restoring exact final raw CPU and complete source words. Two current profiles also have a widening high-byte calculation immediately followed by a high constant add; fusing that calculation requires explicit complete source-high publication from actual carry and a decimal/flag proof. These remain unimplemented census candidates. See [the next plan](NEXT_FEATURE_PLAN.md).

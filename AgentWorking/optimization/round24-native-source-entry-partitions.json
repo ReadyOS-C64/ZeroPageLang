@@ -1,0 +1,472 @@
+{
+  "status": "success",
+  "stage": "R24 CFG dead values",
+  "rows": [
+    {
+      "endpoint_registers": [
+        1,
+        128,
+        37,
+        33,
+        249
+      ],
+      "named_objects": {
+        "andBytes_left": "17",
+        "andBytes_right": "9a",
+        "orBytes_left": "19",
+        "orBytes_right": "9c",
+        "chooseByte_left": "23",
+        "chooseByte_right": "a6",
+        "chooseByte_selected": "5a",
+        "mixedWords_left": "a8c6",
+        "mixedWords_right": "2fc7",
+        "mixedWords_gate": "b2",
+        "mixedWords_selected": "a55a",
+        "signedByte_left": "b4",
+        "signedByte_right": "3b",
+        "signedByte_gate": "be",
+        "signedWord_left": "3dca",
+        "signedWord_right": "40cb",
+        "signedWord_gate": "c7"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 1718,
+      "instructions": 588,
+      "enter_cycles": 679,
+      "body_cycles": 648,
+      "leave_cycles": 391,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 23,
+      "variant": "values",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        1,
+        128,
+        37,
+        33,
+        249
+      ],
+      "named_objects": {
+        "andBytes_left": "17",
+        "andBytes_right": "9a",
+        "orBytes_left": "19",
+        "orBytes_right": "9c",
+        "chooseByte_left": "23",
+        "chooseByte_right": "a6",
+        "chooseByte_selected": "5a",
+        "mixedWords_left": "a8c6",
+        "mixedWords_right": "2fc7",
+        "mixedWords_gate": "b2",
+        "mixedWords_selected": "a55a",
+        "signedByte_left": "b4",
+        "signedByte_right": "3b",
+        "signedByte_gate": "be",
+        "signedWord_left": "3dca",
+        "signedWord_right": "40cb",
+        "signedWord_gate": "c7"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 1652,
+      "instructions": 555,
+      "enter_cycles": 679,
+      "body_cycles": 582,
+      "leave_cycles": 391,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 23,
+      "variant": "values",
+      "phase": "after"
+    },
+    {
+      "endpoint_registers": [
+        1,
+        128,
+        37,
+        33,
+        249
+      ],
+      "named_objects": {
+        "andBytes_left": "ff",
+        "andBytes_right": "00",
+        "orBytes_left": "ff",
+        "orBytes_right": "01",
+        "chooseByte_left": "01",
+        "chooseByte_right": "80",
+        "chooseByte_selected": "5a",
+        "mixedWords_left": "0001",
+        "mixedWords_right": "0001",
+        "mixedWords_gate": "01",
+        "mixedWords_selected": "a55a",
+        "signedByte_left": "80",
+        "signedByte_right": "80",
+        "signedByte_gate": "01",
+        "signedWord_left": "0080",
+        "signedWord_right": "0000",
+        "signedWord_gate": "00"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 943,
+      "instructions": 309,
+      "enter_cycles": 133,
+      "body_cycles": 704,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 4,
+      "variant": "resident",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        1,
+        128,
+        37,
+        33,
+        249
+      ],
+      "named_objects": {
+        "andBytes_left": "ff",
+        "andBytes_right": "00",
+        "orBytes_left": "ff",
+        "orBytes_right": "01",
+        "chooseByte_left": "01",
+        "chooseByte_right": "80",
+        "chooseByte_selected": "5a",
+        "mixedWords_left": "0001",
+        "mixedWords_right": "0001",
+        "mixedWords_gate": "01",
+        "mixedWords_selected": "a55a",
+        "signedByte_left": "80",
+        "signedByte_right": "80",
+        "signedByte_gate": "01",
+        "signedWord_left": "0080",
+        "signedWord_right": "0000",
+        "signedWord_gate": "00"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 877,
+      "instructions": 276,
+      "enter_cycles": 133,
+      "body_cycles": 638,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 4,
+      "variant": "resident",
+      "phase": "after"
+    },
+    {
+      "endpoint_registers": [
+        1,
+        194,
+        0,
+        33,
+        249
+      ],
+      "named_objects": {
+        "touch_location": [
+          "absolute",
+          50688
+        ],
+        "touch_mask": "9a",
+        "touch_answer": "19",
+        "sideEffects_left": "9c",
+        "sideEffects_right": "23",
+        "sideEffects_marker": [
+          "absolute",
+          49664
+        ],
+        "sideEffects_selected": "5a",
+        "nestedEffects_left": "a8",
+        "nestedEffects_right": "2f",
+        "nestedEffects_marker": [
+          "absolute",
+          49664
+        ],
+        "main_marker": [
+          "absolute",
+          49664
+        ]
+      },
+      "result_ram": [
+        1,
+        105
+      ],
+      "cycles": 1651,
+      "instructions": 539,
+      "enter_cycles": 436,
+      "body_cycles": 959,
+      "leave_cycles": 256,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 14,
+      "variant": "effects",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        1,
+        194,
+        0,
+        33,
+        249
+      ],
+      "named_objects": {
+        "touch_location": [
+          "absolute",
+          50688
+        ],
+        "touch_mask": "9a",
+        "touch_answer": "19",
+        "sideEffects_left": "9c",
+        "sideEffects_right": "23",
+        "sideEffects_marker": [
+          "absolute",
+          49664
+        ],
+        "sideEffects_selected": "5a",
+        "nestedEffects_left": "a8",
+        "nestedEffects_right": "2f",
+        "nestedEffects_marker": [
+          "absolute",
+          49664
+        ],
+        "main_marker": [
+          "absolute",
+          49664
+        ]
+      },
+      "result_ram": [
+        1,
+        105
+      ],
+      "cycles": 1642,
+      "instructions": 528,
+      "enter_cycles": 449,
+      "body_cycles": 937,
+      "leave_cycles": 256,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 14,
+      "variant": "effects",
+      "phase": "after"
+    },
+    {
+      "endpoint_registers": [
+        3,
+        194,
+        0,
+        33,
+        249
+      ],
+      "named_objects": {
+        "orderedReads_timer": [
+          "absolute",
+          56324
+        ],
+        "orderedReads_observed": [
+          "absolute",
+          49665
+        ],
+        "orderedReads_selected": "01",
+        "guardedRead_gate": "9c",
+        "guardedRead_timer": [
+          "absolute",
+          50696
+        ],
+        "guardedRead_observed": [
+          "absolute",
+          50698
+        ],
+        "guardedRead_selected": "25",
+        "main_observed": [
+          "absolute",
+          49665
+        ]
+      },
+      "result_ram": [
+        150,
+        3
+      ],
+      "cycles": 335,
+      "instructions": 102,
+      "enter_cycles": 76,
+      "body_cycles": 200,
+      "leave_cycles": 59,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 2,
+      "variant": "volatile",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        3,
+        194,
+        0,
+        33,
+        249
+      ],
+      "named_objects": {
+        "orderedReads_timer": [
+          "absolute",
+          56324
+        ],
+        "orderedReads_observed": [
+          "absolute",
+          49665
+        ],
+        "orderedReads_selected": "01",
+        "guardedRead_gate": "9c",
+        "guardedRead_timer": [
+          "absolute",
+          50696
+        ],
+        "guardedRead_observed": [
+          "absolute",
+          50698
+        ],
+        "guardedRead_selected": "25",
+        "main_observed": [
+          "absolute",
+          49665
+        ]
+      },
+      "result_ram": [
+        150,
+        3
+      ],
+      "cycles": 327,
+      "instructions": 98,
+      "enter_cycles": 76,
+      "body_cycles": 192,
+      "leave_cycles": 59,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 2,
+      "variant": "volatile",
+      "phase": "after"
+    },
+    {
+      "endpoint_registers": [
+        129,
+        203,
+        37,
+        161,
+        249
+      ],
+      "named_objects": {
+        "asmPredicate_left": "01",
+        "asmPredicate_right": "02",
+        "asmBarrier_value": "81"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 324,
+      "instructions": 101,
+      "enter_cycles": 133,
+      "body_cycles": 85,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 4,
+      "variant": "asm",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        129,
+        203,
+        37,
+        161,
+        249
+      ],
+      "named_objects": {
+        "asmPredicate_left": "01",
+        "asmPredicate_right": "02",
+        "asmBarrier_value": "81"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 324,
+      "instructions": 101,
+      "enter_cycles": 133,
+      "body_cycles": 85,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 4,
+      "variant": "asm",
+      "phase": "after"
+    },
+    {
+      "endpoint_registers": [
+        0,
+        129,
+        37,
+        34,
+        249
+      ],
+      "named_objects": {
+        "comparisonValue_left": "17",
+        "comparisonValue_right": "9a",
+        "storedValue_left": "19c0",
+        "storedValue_right": "9cc0",
+        "storedValue_saved": "00"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 650,
+      "instructions": 212,
+      "enter_cycles": 274,
+      "body_cycles": 210,
+      "leave_cycles": 166,
+      "equality_and_pass_hooks": 5,
+      "restored_bytes": 8,
+      "variant": "unused",
+      "phase": "before"
+    },
+    {
+      "endpoint_registers": [
+        0,
+        129,
+        37,
+        34,
+        249
+      ],
+      "named_objects": {
+        "comparisonValue_left": "17",
+        "comparisonValue_right": "9a",
+        "storedValue_left": "19c0",
+        "storedValue_right": "9cc0",
+        "storedValue_saved": "00"
+      },
+      "result_ram": [
+        150,
+        105
+      ],
+      "cycles": 650,
+      "instructions": 212,
+      "enter_cycles": 274,
+      "body_cycles": 210,
+      "leave_cycles": 166,
+      "equality_and_pass_hooks": 5,
+      "restored_bytes": 8,
+      "variant": "unused",
+      "phase": "after"
+    }
+  ],
+  "scope": "Entry label to final top-level RTS boundary; final RTS not executed. Main-return AXYP preserved by lifecycle cleanup, and complete final AXYP/SP plus all named source objects/result RAM compare exactly before/after. Assertion hooks independently checked/intercepted; all claimed BASIC bytes and unclaimed ZP restored.",
+  "endpoint_equivalence": true
+}

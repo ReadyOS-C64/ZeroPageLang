@@ -1,0 +1,29 @@
+{
+  "status": "green",
+  "graph_native_pairs": 655360,
+  "graph_native_D_pairs": 327680,
+  "graphs": 40,
+  "selected_graphs": 24,
+  "all_64k_RAM_and_AXYP_SP": true,
+  "RAM_masks": 0,
+  "native_matrix_reused_not_reexecuted_after_guards": true,
+  "reuse_basis": "Fresh final generator reproduces all40 before/after ASM/stats and PRG hashes; independent finalreview binds them. Main pass/layout files match exact finalreview source hashes.",
+  "independent_final_assembler_cases": 76,
+  "source_core_profiles_reused": 3,
+  "production_core_full_assembly_replays": 3,
+  "fresh_slow_layout_source_executions": 4,
+  "scope": "Only three-byte JMP deletion with inverse NMOS branch; no source flags/ABI/input masks. Application metrics separately verify same-source behavior and page effects. Kernel fullmemory proof uses both code images loaded identically, no calls; no universal relocated-application RAM or interrupt-timing claim.",
+  "sha256": {
+    "build/short-branch-implementation/native-proof.json": "989df2372fd887abdea83026d7bedc87ac8210d0aee48a0ae32dc19cf5c14959",
+    "build/short-branch-implementation/native-manifest.json": "71a0cf5598de963b1c9738dc962ab92c15fa88083bec8a77be5d2d4ee9e55138",
+    "build/short-branch-implementation/native_matrix.cpp": "a4af07400583302cad4cb81a6523c35838e5874ee265be97189381de382217dd",
+    "build/short-branch-implementation/native_generator.zig": "2636948a08be97d7cc460286553f4317750c5402ea2b59f283ef1341932e8cb9",
+    "build/short-branch-qa-agent/numeric-indexed/review-provenance.json": "630f39d61008403b594eacf148bb9d5df56eabe26d9c77ba9bb50fd916876fb7",
+    "build/short-branch-qa-agent/numeric-indexed/native-proof-binding.json": "a8be4e35d8740a0c2c9fa6f6c748f045467fc84381d68d5b9fe766f206ef531c",
+    "src/codegen/tass64/branch_layout.zig": "dabfb6f4ab937507cd94ca523f8bffe49f37f7f5569b2d1a1c2fdeea547608fe",
+    "src/codegen/tass64/short_branches.zig": "c6f762e05d357a474a3daff645a71c4fdf6d784b6341c585a4fe03a0ca0223a5",
+    "build/opt-after/round40/core-selection.jsonl": "d58531fab4c2d1f4133c611b73d46bf02a8b30a922f55957c7e0736d9f8e9595",
+    "build/opt-after/round40/core-profile-binding-v2.json": "c58d9d2d14e6f1c57a95e27f8babd301ea2fcc2b9dbaee9103427e2ecf1528e3",
+    "build/opt-after/round40/slower-layout-proof.json": "cb7f3a5ba7ee0a776c8411e266773fd07a2cd17f866ce5f2f61bfe79816f7fd6"
+  }
+}

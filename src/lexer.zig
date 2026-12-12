@@ -343,7 +343,7 @@ fn keywordTag(text: []const u8) Token.Tag {
     return .identifier;
 }
 
-test "lexer recognizes Zag64 subset tokens" {
+test "lexer recognizes ZeroPage subset tokens" {
     const tokens = try lex(std.testing.allocator, "fn main() void { var x: u8 = 0; while (x < 2) { x += 1; } for (0..2) |i| { _ = i; } switch (x) { 1...2 => {}, else => {}, } }");
     defer std.testing.allocator.free(tokens);
     try std.testing.expectEqual(Token.Tag.keyword_fn, tokens[0].tag);

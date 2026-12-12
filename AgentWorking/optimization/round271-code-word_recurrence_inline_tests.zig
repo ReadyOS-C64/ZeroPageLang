@@ -1,0 +1,96 @@
+const std = @import("std");
+const parser = @import("parser.zig");
+const pipeline = @import("codegen/tass64/pipeline.zig");
+const pass = @import("codegen/tass64/word_recurrence_inline.zig");
+const proof = @import("codegen/tass64/word_recurrence_continuations.zig");
+fn source(a: std.mem.Allocator, path: []const u8) ![]u8 {
+    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+}
+test "word recurrence inline retains real normal and private entries and complete original applications" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+        const parsed = try parser.parseSource(a, try source(a, path));
+        const saved = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
+        const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+        const cert = try proof.certify(a, parsed.program, before) orelse return error.ExpectedActualContinuation;
+        const after = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedActualInline;
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, parsed.program, .{}));
+        try std.testing.expect(std.mem.indexOf(u8, after, "; word recurrence inline owner=drawCell callee=pixelOffset growth=54 retained_entries=1") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    jsr zeropage_loop_step_drawCell_pixelOffset_8_entry\n") == null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_loop_inline_drawCell_pixelOffset_8_slow:\n    jsr pixelOffset\nzeropage_loop_inline_drawCell_pixelOffset_8_done:\n") != null);
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, "    jmp zeropage_loop_inline_drawCell_pixelOffset_8_done\n"));
+        const original_start = std.mem.indexOf(u8, before, "; zeropage_section_begin owner=compiler:loop_step_pixelOffset kind=code").?;
+        const original_end = std.mem.indexOfPos(u8, before, original_start, "; fixed-extent loop word recurrence bytes=").?;
+        try std.testing.expect(std.mem.indexOf(u8, after, before[original_start..original_end]) != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "\npixelOffset:\n") != null);
+        try std.testing.expectEqual(@as(u8, 9), cert.count);
+        // The consumed physical JSR is never represented as a callable native
+        // after entry or granted the original producer's call certificate.
+        try std.testing.expect((try proof.certify(a, parsed.program, after)) == null);
+        try std.testing.expect((try pass.rewrite(a, parsed.program, after)) == null);
+    }
+}
+test "word recurrence inline handles renamed full word eight trip source" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    for ([_][2][]const u8{ .{ "drawCell", "paintTile" }, .{ "pixelOffset", "locateDot" }, .{ "for (0..9) |pixel|", "for (0..8) |pixel|" } }) |edit| text = try std.mem.replaceOwned(u8, a, text, edit[0], edit[1]);
+    const parsed = try parser.parseSource(a, text);
+    const saved = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedRenamedInline;
+    try std.testing.expect(std.mem.indexOf(u8, after, "; word recurrence inline owner=paintTile callee=locateDot growth=54") != null);
+    try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, parsed.program, .{}));
+}
+test "word recurrence inline rejects modified control storage guards strides and insufficient capacity" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try source(a, "sampleapps/tictactoe/tictactoe.zp64"));
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    for ([_][2][]const u8{
+        .{ "    jmp pixelOffset\n", "    jsr pixelOffset\n" },
+        .{ "    adc #1\n    cmp #10\n", "    adc #1\n    cmp #11\n" },
+        .{ "    .byte 0,1,1,38,1,1,38,1,1", "    .byte 0,1,1,37,1,1,38,1,1" },
+        .{ "    jsr zeropage_loop_step_drawCell_pixelOffset_8_entry", "    jsr zeropage_loop_step_drawCell_pixelOffset_8_entry\n    jsr glyphColor" },
+        .{ "glyphColor:\n", "glyphColor:\n    jmp zeropage_loop_step_drawCell_pixelOffset_8_seed\n" },
+        .{ "drawCell:\n", "drawCell:\n    lda $0105\n" },
+        .{ "drawCell:\n", "raw_hw = $0105\ndrawCell:\n    lda raw_hw\n" },
+        .{ "drawCell:\n", "drawCell:\n    tsx\n" },
+        .{ "drawCell:\n", "drawCell:\n    lda $1800\n" },
+        .{ "drawCell:\n", "code_byte = $1800\ndrawCell:\n    lda code_byte\n" },
+        .{ "    .fill 17,0", "    .fill 15,0" },
+        .{ "if_39_then:\n", "if_39_then:\n" ++ ("    nop\n" ** 130) },
+    }) |edit| {
+        try std.testing.expect(std.mem.indexOf(u8, before, edit[0]) != null);
+        const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+        std.testing.expect((try pass.rewrite(a, parsed.program, changed)) == null) catch |err| {
+            std.debug.print("inline accepted fault: {s}\n", .{edit[0]});
+            return err;
+        };
+    }
+}
+test "word recurrence inline preserves public ABI source code and hardware observers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const parsed = try parser.parseSource(a, text);
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    for ([_][2][]const u8{
+        .{ "fn drawCell(", "export fn drawCell(" },
+        .{ "fn pixelOffset(", "export fn pixelOffset(" },
+        .{ "for (0..9) |pixel|", "for (0..0) |pixel|" },
+        .{ "export fn main() void {", "export fn main() void {const p:*volatile u8=@ptrFromInt(0x0105);_=p.*;" },
+        .{ "export fn main() void {", "export fn main() void {const p:*volatile u8=@ptrFromInt(0x081c);_=p.*;" },
+    }) |edit| {
+        const changed = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, edit[0], edit[1]));
+        try std.testing.expect((try pass.rewrite(a, changed.program, before)) == null);
+        const actual = try pipeline.emitProgram(a, changed.program);
+        try std.testing.expect(std.mem.indexOf(u8, actual, "; word recurrence inline ") == null);
+    }
+}

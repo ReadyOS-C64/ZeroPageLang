@@ -2,6 +2,7 @@ const std = @import("std");
 const ast = @import("ast.zig");
 const lexer = @import("lexer.zig");
 const petscii = @import("petscii.zig");
+const zero_page = @import("zero_page.zig");
 
 const Token = lexer.Token;
 
@@ -43,30 +44,37 @@ const ParseError = error{
     UnsupportedEnumLiteral,
     UnsupportedStruct,
     UnsupportedCompositeField,
-    UnsupportedZag64Options,
-    UnsupportedImportedZag64Options,
-    UnsupportedZag64Module,
-    UnsupportedImportedZag64Module,
-    UnsupportedZag64StackAbi,
+    UnsupportedZeroPageOptions,
+    UnsupportedZeroPagePolicy,
+    InvalidZeroPagePolicy,
+    UnsupportedImportedZeroPageOptions,
+    UnsupportedZeroPageModule,
+    UnsupportedImportedZeroPageModule,
+    UnsupportedZeroPageStackAbi,
+    UnsupportedFrameCallconv,
+    InvalidMachineDeclaration,
+    UnknownPlacementSection,
     UnsupportedReuAddress,
     UnsupportedReuLength,
-    InvalidZag64ReuHeapRegion,
+    InvalidZeroPageReuHeapRegion,
     UnsupportedHeapName,
     UnsupportedHeapFunction,
     UnsupportedHeapLength,
-    InvalidZag64HeapRegion,
-    InvalidZag64HeapBlock,
-    DuplicateZag64HeapOption,
-    InvalidZag64StackRegion,
-    InvalidZag64StackZeroPage,
-    DuplicateZag64Options,
-    DuplicateZag64Module,
-    InvalidZag64ModuleId,
-    InvalidZag64ModuleAbi,
-    DuplicateZag64ModuleExport,
-    UnknownZag64ModuleExport,
-    DuplicateZag64ModuleDependency,
-    DuplicateZag64FunctionOption,
+    InvalidZeroPageHeapRegion,
+    InvalidZeroPageHeapBlock,
+    UnknownZeroPageMemoryRegion,
+    InvalidZeroPageMemoryRegion,
+    DuplicateZeroPageHeapOption,
+    InvalidZeroPageStackRegion,
+    InvalidZeroPageStackZeroPage,
+    DuplicateZeroPageOptions,
+    DuplicateZeroPageModule,
+    InvalidZeroPageModuleId,
+    InvalidZeroPageModuleAbi,
+    DuplicateZeroPageModuleExport,
+    UnknownZeroPageModuleExport,
+    DuplicateZeroPageModuleDependency,
+    DuplicateZeroPageFunctionOption,
     InvalidCharacter,
     Overflow,
     UnterminatedInlineAsm,
@@ -108,12 +116,15 @@ pub fn parseSourceWithPrefix(allocator: std.mem.Allocator, source: []const u8, p
     var prepared = try extractInlineAsmBlocks(allocator, source);
     errdefer prepared.deinit(allocator);
 
-    try validateWithZigParser(allocator, prepared.source);
-    if (std.mem.indexOf(u8, prepared.source, "@import(\"std\")") != null) return error.UnsupportedStdImport;
-    if (unsupportedFeatureError(prepared.source)) |err| return err;
-
     const tokens = try lexer.lex(allocator, prepared.source);
     errdefer allocator.free(tokens);
+    var memory_start: ?usize = null;
+    const masked = try maskMachineDeclarations(allocator, prepared.source, tokens, &memory_start);
+    defer if (masked) |bytes| allocator.free(bytes);
+    const zig_source = masked orelse prepared.source;
+    try validateWithZigParser(allocator, zig_source);
+    if (std.mem.indexOf(u8, zig_source, "@import(\"std\")") != null) return error.UnsupportedStdImport;
+    if (unsupportedFeatureError(zig_source)) |err| return err;
     var parser = Parser{
         .allocator = allocator,
         .source = prepared.source,
@@ -121,7 +132,7 @@ pub fn parseSourceWithPrefix(allocator: std.mem.Allocator, source: []const u8, p
         .function_prefix = prefix,
         .inline_asm_blocks = prepared.blocks,
     };
-    const program = try parser.parseProgram();
+    const program = try parser.parseProgram(memory_start);
     const rewritten_source = prepared.source;
     if (prepared.blocks.len != 0) allocator.free(prepared.blocks);
     prepared.source = &.{};
@@ -182,7 +193,7 @@ pub fn extractInlineAsmBlocks(allocator: std.mem.Allocator, source: []const u8) 
             const close_index = findInlineAsmClose(source, content_start) orelse return error.UnterminatedInlineAsm;
             const content = trimAsmBlock(source[content_start..close_index]);
             try blocks.append(allocator, .{ .source = content, .line = block_start_line, .column = block_start_column });
-            const placeholder = try std.fmt.allocPrint(allocator, "zag64_inline_asm_{d}();", .{blocks.items.len - 1});
+            const placeholder = try std.fmt.allocPrint(allocator, "zeropage_inline_asm_{d}();", .{blocks.items.len - 1});
             defer allocator.free(placeholder);
             try rewritten.appendSlice(allocator, placeholder);
             var preserve_lines = i;
@@ -280,47 +291,47 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
     return switch (err) {
         error.UnsupportedDefer => .{
             "unsupported feature: defer",
-            "Zag64 v0 does not support defer/errdefer; write explicit cleanup or keep control flow simple",
+            "ZeroPage v0 does not support defer/errdefer; write explicit cleanup or keep control flow simple",
         },
         error.UnsupportedSwitch => .{
             "unsupported feature: switch",
-            "Zag64 supports only scalar switch over bool, byte, and word values",
+            "ZeroPage supports only scalar switch over bool, byte, and word values",
         },
         error.UnsupportedSwitchPayload => .{
             "unsupported switch payload",
-            "Zag64 scalar switch prongs do not support payload captures",
+            "ZeroPage scalar switch prongs do not support payload captures",
         },
         error.UnsupportedSwitchRange => .{
             "unsupported switch range",
-            "Zag64 switch ranges are unsigned scalar constant ranges only",
+            "ZeroPage switch ranges are unsigned scalar constant ranges only",
         },
         error.UnsupportedSwitchSelector => .{
             "unsupported switch selector",
-            "Zag64 switch prongs require scalar constant selectors",
+            "ZeroPage switch prongs require scalar constant selectors",
         },
         error.UnsupportedFor => .{
             "unsupported feature: for",
-            "Zag64 supports only fixed-array for loops and fixed 0..N range loops",
+            "ZeroPage supports only fixed-array for loops and fixed 0..N range loops",
         },
         error.UnsupportedForElse => .{
             "unsupported feature: for else",
-            "Zag64 for loops are statement-only loops without Zig's for-else result form",
+            "ZeroPage for loops are statement-only loops without Zig's for-else result form",
         },
         error.UnsupportedForPointerCapture => .{
             "unsupported feature: for pointer capture",
-            "Zag64 for payloads are read-only scalar copies; mutate arrays through an index capture",
+            "ZeroPage for payloads are read-only scalar copies; mutate arrays through an index capture",
         },
         error.UnsupportedForRange => .{
             "unsupported for range",
-            "Zag64 range loops currently support 0..N where N is a byte-sized literal or fixed_array.len",
+            "ZeroPage range loops currently support 0..N where N is a byte-sized literal or fixed_array.len",
         },
         error.UnsupportedForSource => .{
             "unsupported for source",
-            "Zag64 for loops currently iterate fixed scalar arrays or 0..N ranges only",
+            "ZeroPage for loops currently iterate fixed scalar arrays or 0..N ranges only",
         },
         error.UnsupportedU32 => .{
             "unsupported type: u32",
-            "Zag64 v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
+            "ZeroPage v0 supports u8/i8 and u16/i16; 32-bit math is feature-gated for later work",
         },
         error.UnsupportedReuAddress => .{
             "unsupported REU address",
@@ -330,21 +341,21 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
             "unsupported REU transfer length",
             "Raw REU v1 rejects literal length 0; the hardware 64K special case will be added deliberately later",
         },
-        error.InvalidZag64ReuHeapRegion => .{
-            "invalid zag64_options REU heap region",
+        error.InvalidZeroPageReuHeapRegion => .{
+            "invalid zeropage_options REU heap region",
             "REU heap metadata requires nonzero size, 24-bit address fit, 16 MB REU fit, and no far-heap overlap",
         },
         error.UnsupportedStringConcat => .{
             "unsupported string expression: ++",
-            "Zag64 string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
+            "ZeroPage string concat currently supports literals, known string constants, string buffers, and PETSCII control constants",
         },
         error.UnsupportedStringSlice => .{
             "unsupported string type: slice",
-            "Zag64 strings are fixed 8-bit constants or fixed-capacity buffers; string slices are planned for a later runtime model",
+            "ZeroPage strings are fixed 8-bit constants or fixed-capacity buffers; string slices are planned for a later runtime model",
         },
         error.UnsupportedStringSentinel => .{
             "unsupported string type: sentinel",
-            "Zag64 strings are length-counted PETSCII by default; use a future explicit sentinel API when C-style strings are needed",
+            "ZeroPage strings are length-counted PETSCII by default; use a future explicit sentinel API when C-style strings are needed",
         },
         error.UnsupportedRuntimeString => .{
             "unsupported runtime string variable",
@@ -352,146 +363,174 @@ pub fn unsupportedFeatureMessage(err: anyerror) ?struct { []const u8, []const u8
         },
         error.UnsupportedStringEscape => .{
             "unsupported string escape",
-            "Zag64 8-bit strings currently support \\\\xNN, \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
+            "ZeroPage 8-bit strings currently support \\\\xNN, \\\\n, \\\\r, \\\\t, \\\\\\\\, \\\", and \\\\0 escapes",
         },
         error.UnsupportedUnicodeStringEscape => .{
             "unsupported string escape: unicode",
-            "Zag64 strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
+            "ZeroPage strings are 8-bit only; use \\\\xNN byte escapes or PETSCII control constants",
         },
         error.UnsupportedChainedComparison => .{
             "unsupported comparison expression: chained comparison",
-            "Zag64 v0 supports one comparison per boolean expression; split chained comparisons into named bools",
+            "ZeroPage v0 supports one comparison per boolean expression; split chained comparisons into named bools",
         },
         error.UnsupportedArrayType => .{
             "unsupported array type",
-            "Zag64 arrays currently support fixed-size scalar element types only",
+            "ZeroPage arrays currently support fixed-size scalar element types only",
         },
         error.UnsupportedArrayByValue => .{
             "unsupported array by-value use",
-            "Zag64 arrays are fixed storage for locals and module constants; params, returns, and by-value copies are deferred",
+            "ZeroPage arrays are fixed storage for locals and module constants; params, returns, and by-value copies are deferred",
         },
         error.UnsupportedArrayLiteral => .{
             "unsupported array literal",
-            "Zag64 array literals require a fixed scalar destination type or [_]T literal with matching element count",
+            "ZeroPage array literals require a fixed scalar destination type or [_]T literal with matching element count",
         },
         error.UnsupportedArraySize => .{
             "unsupported array size",
-            "Zag64 array v1 keeps each fixed array within one 6502 indexed-addressing page",
+            "ZeroPage array v1 keeps each fixed array within one 6502 indexed-addressing page",
         },
         error.UnsupportedArrayRepeat => .{
             "unsupported array repetition",
-            "Zag64 fixed arrays do not yet support Zig's ** repetition syntax",
+            "ZeroPage fixed arrays do not yet support Zig's ** repetition syntax",
         },
         error.UnsupportedOptional => .{
             "unsupported optional type",
-            "Zag64 optionals currently support scalar, enum(u8), and exact supported pointer payloads only",
+            "ZeroPage optionals currently support scalar, enum(u8), and exact supported pointer payloads only",
         },
         error.UnsupportedPointerType => .{
             "unsupported pointer type",
-            "Zag64 pointer v1 supports *T, *volatile T, [*]T, and [*]volatile T for scalar or enum storage only",
+            "ZeroPage pointer v1 supports *T, *volatile T, [*]T, and [*]volatile T for scalar or enum storage only",
         },
         error.UnsupportedPointerTarget => .{
             "unsupported pointer target",
-            "Zag64 address-of currently targets mutable scalar storage or literal-index array elements",
+            "ZeroPage address-of currently targets mutable scalar storage or literal-index array elements",
         },
         error.UnsupportedPointerCast => .{
             "unsupported pointer builtin",
-            "Zag64 pointer v1 supports only @ptrFromInt in typed pointer contexts and @intFromPtr for scalar pointers",
+            "ZeroPage pointer v1 supports only @ptrFromInt in typed pointer contexts and @intFromPtr for scalar pointers",
         },
         error.UnsupportedEnum => .{
             "unsupported enum",
-            "Zag64 enums currently require explicit enum(u8) tags with byte-sized values",
+            "ZeroPage enums currently require explicit enum(u8) tags with byte-sized values",
         },
         error.UnsupportedEnumLiteral => .{
             "unsupported enum literal",
-            "Zag64 enum values must name a known enum tag and match the destination enum type",
+            "ZeroPage enum values must name a known enum tag and match the destination enum type",
         },
         error.UnsupportedStruct => .{
             "unsupported struct",
-            "Zag64 structs currently support fixed fields over scalar, enum, fixed array, or nested struct storage",
+            "ZeroPage structs currently support fixed fields over scalar, enum, fixed array, or nested struct storage",
         },
         error.UnsupportedCompositeField => .{
             "unsupported composite field",
-            "Zag64 composite fields must resolve to a known flattened scalar or fixed-array field",
+            "ZeroPage composite fields must resolve to a known flattened scalar or fixed-array field",
         },
-        error.UnsupportedZag64Options => .{
-            "unsupported zag64_options metadata",
-            "Zag64 currently accepts .stack, .abi, .heaps, .reu.heaps, and .modules loader metadata including .policy.current",
+        error.UnsupportedZeroPageOptions => .{
+            "unsupported zeropage_options metadata",
+            "ZeroPage currently accepts .image, .memory.regions, .zero_page, .stack, .abi, .heaps, .reu.heaps, and .modules metadata",
         },
-        error.UnsupportedImportedZag64Options => .{
-            "unsupported imported zag64_options metadata",
-            "Zag64 options are main-source metadata until module descriptors land",
+        error.UnsupportedZeroPagePolicy => .{
+            "unsupported zeropage_options zero-page policy",
+            "Zero-page policy accepts .profile, .allocation, .ranges, .reserve, .restore_basic, and .interrupts with literal metadata values",
         },
-        error.UnsupportedZag64Module => .{
-            "unsupported zag64_module metadata",
-            "Zag64 module metadata currently accepts .id, .abi = 1, empty .flags, .exports, and .deps only",
+        error.InvalidZeroPagePolicy => .{
+            "invalid zeropage_options zero-page policy",
+            "Zero-page ranges and fixed pointers must be nonoverlapping, fit the declared system profile, preserve protected bytes, and leave contiguous compiler pointer pairs; bare mode requires application interrupt ownership",
         },
-        error.UnsupportedImportedZag64Module => .{
-            "unsupported imported zag64_module metadata",
-            "Zag64 loadable module metadata is main-source-only until separately compiled modules land",
+        error.UnknownZeroPageMemoryRegion => .{
+            "unknown zeropage_options memory region",
+            "Named region references must match a declaration in .memory.regions and use the required C64 or REU address space",
         },
-        error.UnsupportedZag64StackAbi => .{
+        error.InvalidZeroPageMemoryRegion => .{
+            "invalid zeropage_options memory region",
+            "Memory regions require a unique name, nonzero bounded address range, compatible address space, and valid ROM banking mode",
+        },
+        error.UnsupportedImportedZeroPageOptions => .{
+            "unsupported imported zeropage_options metadata",
+            "ZeroPage options are main-source metadata until module descriptors land",
+        },
+        error.UnsupportedZeroPageModule => .{
+            "unsupported zeropage_module metadata",
+            "ZeroPage module metadata currently accepts .id, .abi = 1, empty .flags, .exports, and .deps only",
+        },
+        error.UnsupportedImportedZeroPageModule => .{
+            "unsupported imported zeropage_module metadata",
+            "ZeroPage loadable module metadata is main-source-only until separately compiled modules land",
+        },
+        error.UnsupportedZeroPageStackAbi => .{
             "unsupported stack frame ABI",
-            "Zag64 parses .stack and .auto frame policies now, but scalar stack codegen is not implemented yet",
+            "ZeroPage supports static and scalar software-stack frames",
         },
-        error.InvalidZag64StackRegion => .{
-            "invalid zag64_options stack region",
+        error.UnsupportedFrameCallconv => .{
+            "unsupported ZeroPage calling convention",
+            "Use callconv(.static) or callconv(.stack) with a literal convention",
+        },
+        error.InvalidMachineDeclaration => .{
+            "invalid ZeroPage machine declaration",
+            "Check the declaration's clauses, names, and literal values",
+        },
+        error.UnknownPlacementSection => .{
+            "unknown ZeroPage placement section",
+            "linksection requires the literal name of a declared memory placement",
+        },
+        error.InvalidZeroPageStackRegion => .{
+            "invalid zeropage_options stack region",
             "Stack metadata requires nonzero size and base + size within 64K C64 address space",
         },
-        error.InvalidZag64StackZeroPage => .{
-            "invalid zag64_options stack zero-page",
-            "Zag64 software stack .zp.sp and .zp.fp are two-byte zero-page pointers and must not overlap reserved zero-page storage",
+        error.InvalidZeroPageStackZeroPage => .{
+            "invalid zeropage_options stack zero-page",
+            "ZeroPage software stack .zp.sp and .zp.fp are two-byte zero-page pointers and must not overlap reserved zero-page storage",
         },
-        error.DuplicateZag64Options => .{
-            "duplicate zag64_options metadata",
-            "Declare zag64_options at most once in the main source file",
+        error.DuplicateZeroPageOptions => .{
+            "duplicate zeropage_options metadata",
+            "Declare zeropage_options at most once in the main source file",
         },
-        error.DuplicateZag64Module => .{
-            "duplicate zag64_module metadata",
-            "Declare zag64_module at most once in the main source file",
+        error.DuplicateZeroPageModule => .{
+            "duplicate zeropage_module metadata",
+            "Declare zeropage_module at most once in the main source file",
         },
-        error.InvalidZag64ModuleId => .{
-            "invalid zag64_module id",
+        error.InvalidZeroPageModuleId => .{
+            "invalid zeropage_module id",
             "Module ids and dependencies must be lowercase ASCII identifiers with optional '-', '_', and digits after the first character",
         },
-        error.DuplicateZag64ModuleDependency => .{
-            "duplicate zag64_module dependency",
+        error.DuplicateZeroPageModuleDependency => .{
+            "duplicate zeropage_module dependency",
             "Dependency ids must be unique and remain in declaration order",
         },
-        error.InvalidZag64ModuleAbi => .{
-            "invalid zag64_module ABI",
-            "Zag64 module sidecars support ABI version 1 only",
+        error.InvalidZeroPageModuleAbi => .{
+            "invalid zeropage_module ABI",
+            "ZeroPage module sidecars support ABI version 1 only",
         },
-        error.DuplicateZag64ModuleExport => .{
-            "duplicate zag64_module export",
+        error.DuplicateZeroPageModuleExport => .{
+            "duplicate zeropage_module export",
             "Each module export name may be declared at most once",
         },
-        error.DuplicateZag64FunctionOption => .{
-            "duplicate zag64_options function frame metadata",
+        error.DuplicateZeroPageFunctionOption => .{
+            "duplicate zeropage_options function frame metadata",
             "Each function may have at most one frame policy override",
         },
         error.UnsupportedHeapName => .{
             "unsupported heap name",
-            "z64.heap currently requires a configured compile-time string literal heap name",
+            "Use a declared near arena for materialization or a compile-time name with the legacy heap API",
         },
         error.UnsupportedHeapFunction => .{
             "unsupported heap function",
-            "Near heap v1 supports z64.heap(\"name\").allocBytes(len), reset(), and fixed-heap free(ptr) only",
+            "Near heap v1 supports ZeroPage.heap(\"name\").allocBytes(len), reset(), and fixed-heap free(ptr) only",
         },
         error.UnsupportedHeapLength => .{
             "unsupported heap allocation length",
             "Near heap v1 rejects literal length 0; use a positive scalar length expression",
         },
-        error.InvalidZag64HeapRegion => .{
-            "invalid zag64_options heap region",
+        error.InvalidZeroPageHeapRegion => .{
+            "invalid zeropage_options heap region",
             "Heap metadata requires nonzero size, base + size within 64K, and no reserved-region overlap",
         },
-        error.InvalidZag64HeapBlock => .{
-            "invalid zag64_options heap block",
+        error.InvalidZeroPageHeapBlock => .{
+            "invalid zeropage_options heap block",
             "Fixed heap metadata requires .block >= 2, .block <= region size, and region size divisible by block",
         },
-        error.DuplicateZag64HeapOption => .{
-            "duplicate zag64_options heap metadata",
+        error.DuplicateZeroPageHeapOption => .{
+            "duplicate zeropage_options heap metadata",
             "Each named heap may be declared at most once",
         },
         else => null,
@@ -526,6 +565,11 @@ fn isValidModuleId(text: []const u8) bool {
     return true;
 }
 
+fn memoryRegionU16(value: u32) ParseError!u16 {
+    if (value == 0 or value > 0xffff) return error.InvalidZeroPageMemoryRegion;
+    return @intCast(value);
+}
+
 fn validateWithZigParser(allocator: std.mem.Allocator, source: []const u8) !void {
     const sentinel_source = try allocator.dupeZ(u8, source);
     defer allocator.free(sentinel_source);
@@ -534,6 +578,67 @@ fn validateWithZigParser(allocator: std.mem.Allocator, source: []const u8) !void
     defer tree.deinit(allocator);
 
     if (tree.errors.len != 0) return error.ZigSyntaxError;
+}
+
+fn machineDeclaration(source: []const u8, tokens: []const Token) bool {
+    if (tokens.len < 3 or tokens[0].tag != .identifier) return false;
+    const word = source[tokens[0].start..tokens[0].end];
+    if (std.mem.eql(u8, word, "memory") or std.mem.eql(u8, word, "module_loader")) return tokens[1].tag == .l_brace;
+    if (std.mem.eql(u8, word, "module")) return tokens[1].tag == .identifier or tokens[1].tag == .string_literal;
+    return std.mem.eql(u8, word, "extern") and std.mem.eql(u8, source[tokens[1].start..tokens[1].end], "module");
+}
+
+// The Zig parser receives the ordinary source at its existing offsets. The
+// ZeroPage parser separately validates the closed declaration grammar.
+fn maskMachineDeclarations(allocator: std.mem.Allocator, source: []const u8, tokens: []const Token, memory_start: *?usize) !?[]u8 {
+    var masked: ?[]u8 = null;
+    errdefer if (masked) |bytes| allocator.free(bytes);
+    var index: usize = 0;
+    var depth: usize = 0;
+    var at_declaration_boundary = true;
+    while (index + 1 < tokens.len) : (index += 1) {
+        const token = tokens[index];
+        if (depth == 0 and at_declaration_boundary and machineDeclaration(source, tokens[index..])) {
+            if (std.mem.eql(u8, source[token.start..token.end], "memory")) {
+                if (memory_start.* != null) return error.DuplicateZeroPageOptions;
+                memory_start.* = index;
+            }
+            var end = index + 1;
+            while (tokens[end].tag != .l_brace) : (end += 1) {
+                if (tokens[end].tag == .eof or tokens[end].tag == .semicolon) return error.InvalidMachineDeclaration;
+            }
+            const body_start = tokens[end].end;
+            depth = 1;
+            while (depth != 0) {
+                end += 1;
+                switch (tokens[end].tag) {
+                    .l_brace => depth += 1,
+                    .r_brace => depth -= 1,
+                    .eof => return error.InvalidMachineDeclaration,
+                    else => {},
+                }
+            }
+            if (masked == null) masked = try allocator.dupe(u8, source);
+            for (masked.?[token.start..tokens[end].end]) |*byte| {
+                if (byte.* != '\n' and byte.* != '\r') byte.* = ' ';
+            }
+            if (std.mem.eql(u8, source[token.start..token.end], "extern")) {
+                // Zig already accepts standalone function prototypes. Keep
+                // the import interface visible to its syntax parser.
+                const body_end = tokens[end].start;
+                @memcpy(masked.?[body_start..body_end], source[body_start..body_end]);
+            }
+            index = end;
+        } else {
+            switch (token.tag) {
+                .l_brace, .l_paren, .l_bracket => depth += 1,
+                .r_brace, .r_paren, .r_bracket => depth -|= 1,
+                else => {},
+            }
+            if (depth == 0) at_declaration_boundary = token.tag == .semicolon or token.tag == .r_brace;
+        }
+    }
+    return masked;
 }
 
 const Parser = struct {
@@ -547,11 +652,24 @@ const Parser = struct {
     known_unions: std.ArrayList([]const u8) = .empty,
     parsed_type_decls: ?*std.ArrayList(ast.TypeDecl) = null,
     parsed_module_bindings: ?*std.ArrayList(ast.ModuleBinding) = null,
+    machine_memory: ast.ZeroPageOptions = .{},
+    placement_members: std.ArrayList(PlacementMember) = .empty,
+    legacy_memory_options: bool = false,
 
-    fn parseProgram(self: *Parser) ParseError!ast.Program {
+    const PlacementMember = struct { name: []const u8, section: []const u8, is_function: bool };
+
+    fn expectMachineSemicolon(self: *Parser) ParseError!void {
+        if (!self.eat(.semicolon)) return error.InvalidMachineDeclaration;
+    }
+
+    fn parseProgram(self: *Parser, memory_start: ?usize) ParseError!ast.Program {
         defer self.known_unions.deinit(self.allocator);
-        var zag64_options: ast.Zag64Options = .{};
-        var zag64_module: ?ast.Zag64Module = null;
+        var zeropage_options: ast.ZeroPageOptions = .{};
+        defer self.machine_memory.deinit(self.allocator);
+        defer self.placement_members.deinit(self.allocator);
+        var zeropage_module: ?ast.ZeroPageModule = null;
+        var machine_loader: ?ast.ModuleLoaderOptions = null;
+        defer if (machine_loader) |loader| loader.deinit(self.allocator);
         var module_bindings: std.ArrayList(ast.ModuleBinding) = .empty;
         self.parsed_module_bindings = &module_bindings;
         defer self.parsed_module_bindings = null;
@@ -561,6 +679,8 @@ const Parser = struct {
         var string_constants: std.ArrayList(ast.StringConstant) = .empty;
         var array_constants: std.ArrayList(ast.ArrayConstant) = .empty;
         var functions: std.ArrayList(ast.Function) = .empty;
+        var callconvs: std.ArrayList(ast.FunctionFramePolicy) = .empty;
+        defer callconvs.deinit(self.allocator);
         errdefer {
             for (module_bindings.items) |binding| binding.deinit(self.allocator);
             module_bindings.deinit(self.allocator);
@@ -572,59 +692,154 @@ const Parser = struct {
             array_constants.deinit(self.allocator);
             for (functions.items) |function| function.deinit(self.allocator);
             functions.deinit(self.allocator);
-            zag64_options.deinit(self.allocator);
-            if (zag64_module) |module| module.deinit(self.allocator);
+            zeropage_options.deinit(self.allocator);
+            if (zeropage_module) |module| module.deinit(self.allocator);
+        }
+
+        var memory_end: usize = 0;
+        if (memory_start) |start| {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageOptions;
+            self.index = start;
+            self.machine_memory = try self.parseMemoryDeclaration();
+            memory_end = self.index;
+            self.index = 0;
         }
 
         while (!self.peek(.eof)) {
+            if (self.index == memory_start) {
+                self.index = memory_end;
+                continue;
+            }
+            if (self.peekAheadText(0, "module") and (self.peekNext(.identifier) or self.peekNext(.string_literal))) {
+                if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageModule;
+                if (zeropage_module != null) return error.DuplicateZeroPageModule;
+                zeropage_module = try self.parseModuleDeclaration();
+                continue;
+            }
+            if (self.peekAheadText(0, "extern") and self.peekAheadText(1, "module")) {
+                if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageModule;
+                const binding = try self.parseExternModule();
+                errdefer binding.deinit(self.allocator);
+                if (self.findModuleBinding(binding.name) != null) return error.UnsupportedZeroPageModule;
+                if (self.namedHeapIsFar(binding.name) != null) return error.InvalidMachineDeclaration;
+                try module_bindings.append(self.allocator, binding);
+                continue;
+            }
+            if (self.peekAheadText(0, "module_loader") and self.peekNext(.l_brace)) {
+                if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageOptions;
+                if (machine_loader != null) return error.DuplicateZeroPageOptions;
+                machine_loader = try self.parseModuleLoaderDeclaration();
+                continue;
+            }
             const is_pub = self.eat(.keyword_pub);
             if (self.eat(.keyword_const)) {
                 if (try self.parseTopLevelConst(string_constants.items)) |constant| {
                     switch (constant) {
                         .options => |options| {
-                            if (zag64_options.declared) {
+                            if (zeropage_options.declared) {
                                 options.deinit(self.allocator);
-                                return error.DuplicateZag64Options;
+                                return error.DuplicateZeroPageOptions;
                             }
-                            zag64_options = options;
+                            zeropage_options = options;
                         },
                         .module => |module| {
-                            if (zag64_module != null) {
+                            if (zeropage_module != null) {
                                 module.deinit(self.allocator);
-                                return error.DuplicateZag64Module;
+                                return error.DuplicateZeroPageModule;
                             }
-                            zag64_module = module;
+                            zeropage_module = module;
                         },
-                        .module_binding => |binding| try module_bindings.append(self.allocator, binding),
+                        .module_binding => |binding| {
+                            errdefer binding.deinit(self.allocator);
+                            if (self.namedHeapIsFar(binding.name) != null) return error.InvalidMachineDeclaration;
+                            try module_bindings.append(self.allocator, binding);
+                        },
                         .type_decl => |decl| {
+                            errdefer decl.deinit(self.allocator);
                             if (decl == .@"union") try self.known_unions.append(self.allocator, decl.@"union".name);
                             try type_decls.append(self.allocator, decl);
                         },
-                        .string => |string| try string_constants.append(self.allocator, string),
-                        .array => |array| try array_constants.append(self.allocator, array),
+                        .string => |string| {
+                            errdefer string.deinit(self.allocator);
+                            try string_constants.append(self.allocator, string);
+                        },
+                        .array => |array| {
+                            errdefer array.deinit(self.allocator);
+                            try array_constants.append(self.allocator, array);
+                        },
                     }
                 }
             } else if (is_pub) {
                 return error.UnsupportedStatement;
             } else {
-                try functions.append(self.allocator, try self.parseFunction());
+                var convention: ?ast.FramePolicy = null;
+                const function = try self.parseFunction(&convention);
+                errdefer function.deinit(self.allocator);
+                if (convention) |frame| try callconvs.append(self.allocator, .{ .name = function.name, .frame = frame });
+                try functions.append(self.allocator, function);
             }
         }
 
+        if (self.machine_memory.declared and self.legacy_memory_options) return error.DuplicateZeroPageOptions;
+        mergeMemoryDeclaration(&zeropage_options, &self.machine_memory);
+        if (machine_loader) |loader| {
+            if (zeropage_options.modules != null) return error.DuplicateZeroPageOptions;
+            zeropage_options.modules = loader;
+            zeropage_options.declared = true;
+            machine_loader = null;
+        }
+        try self.applyPlacementMembers(zeropage_options.memory.placements);
+        try self.finishZeroPageOptions(&zeropage_options);
+
+        if (callconvs.items.len != 0) {
+            for (zeropage_options.abi.functions) |policy| {
+                for (callconvs.items) |decl| {
+                    if (std.mem.eql(u8, policy.name, decl.name)) return error.DuplicateZeroPageFunctionOption;
+                }
+            }
+            const old = zeropage_options.abi.functions;
+            zeropage_options.abi.functions = try std.mem.concat(self.allocator, ast.FunctionFramePolicy, &.{ old, callconvs.items });
+            if (old.len != 0) self.allocator.free(old);
+        }
+
+        // Each successful conversion empties its ArrayList. Own those slices
+        // explicitly until all later conversions succeed, so a later OOM does
+        // not strand payloads outside the lists' error cleanup above.
+        const owned_bindings = try module_bindings.toOwnedSlice(self.allocator);
+        errdefer {
+            for (owned_bindings) |binding| binding.deinit(self.allocator);
+            self.allocator.free(owned_bindings);
+        }
+        const owned_types = try type_decls.toOwnedSlice(self.allocator);
+        errdefer {
+            for (owned_types) |decl| decl.deinit(self.allocator);
+            self.allocator.free(owned_types);
+        }
+        const owned_strings = try string_constants.toOwnedSlice(self.allocator);
+        errdefer {
+            for (owned_strings) |constant| constant.deinit(self.allocator);
+            self.allocator.free(owned_strings);
+        }
+        const owned_arrays = try array_constants.toOwnedSlice(self.allocator);
+        errdefer {
+            for (owned_arrays) |constant| constant.deinit(self.allocator);
+            self.allocator.free(owned_arrays);
+        }
+        const owned_functions = try functions.toOwnedSlice(self.allocator);
         return .{
-            .zag64_options = zag64_options,
-            .zag64_module = zag64_module,
-            .module_bindings = try module_bindings.toOwnedSlice(self.allocator),
-            .type_decls = try type_decls.toOwnedSlice(self.allocator),
-            .string_constants = try string_constants.toOwnedSlice(self.allocator),
-            .array_constants = try array_constants.toOwnedSlice(self.allocator),
-            .functions = try functions.toOwnedSlice(self.allocator),
+            .zeropage_options = zeropage_options,
+            .zeropage_module = zeropage_module,
+            .module_bindings = owned_bindings,
+            .type_decls = owned_types,
+            .string_constants = owned_strings,
+            .array_constants = owned_arrays,
+            .functions = owned_functions,
         };
     }
 
     const TopLevelConst = union(enum) {
-        options: ast.Zag64Options,
-        module: ast.Zag64Module,
+        options: ast.ZeroPageOptions,
+        module: ast.ZeroPageModule,
         module_binding: ast.ModuleBinding,
         type_decl: ast.TypeDecl,
         string: ast.StringConstant,
@@ -633,31 +848,32 @@ const Parser = struct {
 
     fn parseTopLevelConst(self: *Parser, known_strings: []const ast.StringConstant) ParseError!?TopLevelConst {
         const name = try self.expectIdent();
-        if (std.mem.eql(u8, name, "zag64_options")) {
-            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Options;
+        if (self.namedHeapIsFar(name) != null) return error.InvalidMachineDeclaration;
+        if (std.mem.eql(u8, name, "zeropage_options")) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageOptions;
             try self.expect(.equal);
-            const options = try self.parseZag64Options();
+            const options = try self.parseZeroPageOptions();
             errdefer options.deinit(self.allocator);
             try self.expect(.semicolon);
             return .{ .options = options };
         }
-        if (std.mem.eql(u8, name, "zag64_module")) {
-            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Module;
+        if (std.mem.eql(u8, name, "zeropage_module")) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageModule;
             try self.expect(.equal);
-            const module = try self.parseZag64Module();
+            const module = try self.parseZeroPageModule();
             errdefer module.deinit(self.allocator);
             try self.expect(.semicolon);
             return .{ .module = module };
         }
-        if (self.peek(.equal) and self.isZ64ModuleImportStartAt(1)) {
-            if (self.function_prefix.len != 0) return error.UnsupportedImportedZag64Module;
+        if (self.peek(.equal) and self.isZPMDoduleImportStartAt(1)) {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageModule;
             try self.expect(.equal);
-            const binding = try self.parseZ64ModuleBinding(name);
+            const binding = try self.parseZPMDoduleBinding(name);
             errdefer binding.deinit(self.allocator);
             try self.expect(.semicolon);
             if (self.parsed_module_bindings) |bindings| {
                 for (bindings.items) |existing| {
-                    if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZag64Module;
+                    if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZeroPageModule;
                 }
             }
             return .{ .module_binding = binding };
@@ -674,6 +890,7 @@ const Parser = struct {
             try self.expect(.equal);
             return .{ .type_decl = .{ .@"union" = try self.parseUnionDecl(name) } };
         }
+        const untyped_section = try self.parsePlacementSection();
         if (self.peek(.equal) and self.isTopLevelStringExprStartAt(1, known_strings)) {
             try self.expect(.equal);
             var bytes_list: std.ArrayList(u8) = .empty;
@@ -691,6 +908,7 @@ const Parser = struct {
             const bytes = try bytes_list.toOwnedSlice(self.allocator);
             errdefer if (bytes.len != 0) self.allocator.free(bytes);
             if (bytes.len > 255) return error.Overflow;
+            try self.recordPlacementSection(constant_name, untyped_section, false);
             return .{ .string = .{
                 .name = constant_name,
                 .name_owned = self.function_prefix.len != 0,
@@ -702,6 +920,7 @@ const Parser = struct {
         if ((self.peek(.colon) and self.peekAhead(1, .l_bracket)) or (self.peek(.equal) and self.isArrayLiteralStartAt(1))) {
             var explicit_ty: ?ast.Type = null;
             if (self.eat(.colon)) explicit_ty = try self.parseType();
+            const section = untyped_section orelse try self.parsePlacementSection();
             try self.expect(.equal);
             const literal = try self.parseArrayLiteral();
             errdefer ast.freeExpr(self.allocator, .{ .array_literal = literal });
@@ -713,6 +932,7 @@ const Parser = struct {
             else
                 try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ self.function_prefix, name });
             errdefer if (self.function_prefix.len != 0) self.allocator.free(constant_name);
+            try self.recordPlacementSection(constant_name, section, false);
             return .{ .array = .{
                 .name = constant_name,
                 .name_owned = self.function_prefix.len != 0,
@@ -721,17 +941,21 @@ const Parser = struct {
                 .values = literal.values,
             } };
         }
+        if (untyped_section != null) return error.InvalidMachineDeclaration;
 
         while (!self.peek(.semicolon) and !self.peek(.eof)) self.index += 1;
         try self.expect(.semicolon);
         return null;
     }
 
-    fn parseZag64Options(self: *Parser) ParseError!ast.Zag64Options {
+    fn parseZeroPageOptions(self: *Parser) ParseError!ast.ZeroPageOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
-        var options: ast.Zag64Options = .{ .declared = true };
+        var options: ast.ZeroPageOptions = .{ .declared = true };
         errdefer options.deinit(self.allocator);
+        var seen_image = false;
+        var seen_memory = false;
+        var seen_zero_page = false;
         var seen_stack = false;
         var seen_abi = false;
         var seen_heaps = false;
@@ -740,28 +964,46 @@ const Parser = struct {
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
-            if (std.mem.eql(u8, field, "stack")) {
-                if (seen_stack) return error.UnsupportedZag64Options;
+            if (std.mem.eql(u8, field, "image")) {
+                if (seen_image) return error.UnsupportedZeroPageOptions;
+                seen_image = true;
+                self.legacy_memory_options = true;
+                options.image = try self.parseZeroPageImageOptions();
+            } else if (std.mem.eql(u8, field, "memory")) {
+                if (seen_memory) return error.UnsupportedZeroPageOptions;
+                seen_memory = true;
+                self.legacy_memory_options = true;
+                options.memory = try self.parseZeroPageMemoryOptions();
+            } else if (std.mem.eql(u8, field, "zero_page")) {
+                if (seen_zero_page) return error.UnsupportedZeroPagePolicy;
+                seen_zero_page = true;
+                self.legacy_memory_options = true;
+                options.zero_page = try self.parseZeroPagePolicy();
+            } else if (std.mem.eql(u8, field, "stack")) {
+                if (seen_stack) return error.UnsupportedZeroPageOptions;
                 seen_stack = true;
-                options.stack = try self.parseZag64StackOptions();
+                self.legacy_memory_options = true;
+                options.stack = try self.parseZeroPageStackOptions();
             } else if (std.mem.eql(u8, field, "abi")) {
-                if (seen_abi) return error.UnsupportedZag64Options;
+                if (seen_abi) return error.UnsupportedZeroPageOptions;
                 seen_abi = true;
-                options.abi = try self.parseZag64AbiOptions();
+                options.abi = try self.parseZeroPageAbiOptions();
             } else if (std.mem.eql(u8, field, "heaps")) {
-                if (seen_heaps) return error.UnsupportedZag64Options;
+                if (seen_heaps) return error.UnsupportedZeroPageOptions;
                 seen_heaps = true;
-                options.heaps = try self.parseZag64HeapOptions();
+                self.legacy_memory_options = true;
+                options.heaps = try self.parseZeroPageHeapOptions();
             } else if (std.mem.eql(u8, field, "reu")) {
-                if (seen_reu) return error.UnsupportedZag64Options;
+                if (seen_reu) return error.UnsupportedZeroPageOptions;
                 seen_reu = true;
-                options.reu = try self.parseZag64ReuOptions();
+                self.legacy_memory_options = true;
+                options.reu = try self.parseZeroPageReuOptions();
             } else if (std.mem.eql(u8, field, "modules")) {
-                if (seen_modules) return error.UnsupportedZag64Options;
+                if (seen_modules) return error.UnsupportedZeroPageOptions;
                 seen_modules = true;
-                options.modules = try self.parseZag64ModuleLoaderOptions();
+                options.modules = try self.parseZeroPageModuleLoaderOptions();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
@@ -769,7 +1011,757 @@ const Parser = struct {
         return options;
     }
 
-    fn parseZag64ModuleLoaderOptions(self: *Parser) ParseError!ast.ModuleLoaderOptions {
+    fn finishZeroPageOptions(self: *Parser, options: *ast.ZeroPageOptions) ParseError!void {
+        if (!options.declared) return;
+        try self.resolveZeroPageMemoryReferences(options);
+        // All fields are available now, so policy validation is independent of
+        // the source ordering of .stack and .zero_page. Legacy configurations
+        // retain their existing reserved-pointer diagnostic.
+        if (options.stack) |stack| {
+            if (!options.zero_page.declared or options.zero_page.profile == .compatibility) {
+                validateZeroPageStackZeroPage(stack.zp) catch return error.InvalidZeroPageStackZeroPage;
+            }
+        }
+        zero_page.validate(options.zero_page, if (options.stack) |stack| .{ .sp = stack.zp.sp, .fp = stack.zp.fp } else null) catch return error.InvalidZeroPagePolicy;
+    }
+
+    fn parsePlacementSection(self: *Parser) ParseError!?[]const u8 {
+        if (!self.eatWord("linksection")) return null;
+        try self.expect(.l_paren);
+        const section = self.parseString() catch return error.UnknownPlacementSection;
+        if (!self.eat(.r_paren)) return error.UnknownPlacementSection;
+        return section;
+    }
+
+    fn recordPlacementSection(self: *Parser, name: []const u8, section: ?[]const u8, is_function: bool) ParseError!void {
+        if (section) |value| {
+            if (self.function_prefix.len != 0) return error.UnsupportedImportedZeroPageOptions;
+            try self.placement_members.append(self.allocator, .{ .name = name, .section = value, .is_function = is_function });
+        }
+    }
+
+    fn applyPlacementMembers(self: *Parser, placements: []ast.MemoryPlacement) ParseError!void {
+        for (self.placement_members.items) |member| {
+            for (placements) |*placement| {
+                if (!std.mem.eql(u8, member.section, placement.name)) continue;
+                const names = if (member.is_function) &placement.functions else &placement.constants;
+                for (names.*) |name| {
+                    if (std.mem.eql(u8, member.name, name)) return error.InvalidMachineDeclaration;
+                }
+                const old = names.*;
+                names.* = try std.mem.concat(self.allocator, []const u8, &.{ old, &.{member.name} });
+                if (old.len != 0) self.allocator.free(old);
+                break;
+            } else return error.UnknownPlacementSection;
+        }
+    }
+
+    fn parseMemoryDeclaration(self: *Parser) ParseError!ast.ZeroPageOptions {
+        try self.expectWord("memory");
+        try self.expect(.l_brace);
+        var options: ast.ZeroPageOptions = .{ .declared = true };
+        errdefer options.deinit(self.allocator);
+        var regions: std.ArrayList(ast.MemoryRegion) = .empty;
+        defer regions.deinit(self.allocator);
+        var placements: std.ArrayList(ast.MemoryPlacement) = .empty;
+        defer placements.deinit(self.allocator);
+        var heaps: std.ArrayList(ast.HeapOptions) = .empty;
+        defer heaps.deinit(self.allocator);
+        var near_heaps: std.ArrayList(ast.HeapOptions) = .empty;
+        defer near_heaps.deinit(self.allocator);
+        var far_heaps: std.ArrayList(ast.ReuHeapOptions) = .empty;
+        defer far_heaps.deinit(self.allocator);
+        var seen_image = false;
+        while (!self.eat(.r_brace)) {
+            const Clause = enum { region, stack, placement, arena, pool, image, zero_page };
+            const clause = std.meta.stringToEnum(Clause, try self.expectIdent()) orelse return error.InvalidMachineDeclaration;
+            switch (clause) {
+                .region => {
+                    const name = try self.expectIdent();
+                    for (regions.items) |region| {
+                        if (std.mem.eql(u8, name, region.name)) return error.InvalidZeroPageMemoryRegion;
+                    }
+                    try self.expect(.colon);
+                    const space = std.meta.stringToEnum(ast.MemoryAddressSpace, try self.expectIdent()) orelse return error.InvalidZeroPageMemoryRegion;
+                    try self.expectWord("at");
+                    const addr = try self.parseU32();
+                    try self.expectWord("size");
+                    const size = try self.parseU32();
+                    const bank = if (self.eatWord("bank")) try self.parseZeroPageModuleWindowBank() else .visible;
+                    try regions.append(self.allocator, .{ .name = name, .addr = addr, .size = size, .space = space, .bank = bank });
+                },
+                .stack => {
+                    if (options.stack != null) return error.InvalidMachineDeclaration;
+                    try self.expectWord("in");
+                    const name = try self.expectIdent();
+                    var zp: ast.StackZeroPageOptions = .{};
+                    if (self.eatWord("zp")) {
+                        try self.expectWord("sp");
+                        zp.sp = try self.parseU8();
+                        try self.expectWord("fp");
+                        zp.fp = try self.parseU8();
+                    }
+                    options.stack = .{ .base = 0, .size = 0, .region_name = name, .zp = zp };
+                },
+                .placement => {
+                    const name = try self.expectIdent();
+                    for (placements.items) |placement| {
+                        if (std.mem.eql(u8, name, placement.name)) return error.InvalidMachineDeclaration;
+                    }
+                    try self.expectWord("in");
+                    const region_name = try self.expectIdent();
+                    const load: ast.MemoryPlacementLoad = if (self.eatWord("load")) blk: {
+                        try self.expect(.period);
+                        break :blk std.meta.stringToEnum(ast.MemoryPlacementLoad, try self.expectIdent()) orelse return error.InvalidMachineDeclaration;
+                    } else .direct;
+                    try placements.append(self.allocator, .{ .name = name, .region_name = region_name, .load = load });
+                },
+                .arena, .pool => {
+                    const name = try self.expectIdent();
+                    for ([_][]const u8{ "c64", "ZeroPage", "test6502" }) |builtin| {
+                        if (std.mem.eql(u8, name, builtin)) return error.InvalidMachineDeclaration;
+                    }
+                    for (heaps.items) |heap| {
+                        if (std.mem.eql(u8, name, heap.name)) return error.DuplicateZeroPageHeapOption;
+                    }
+                    try self.expectWord("in");
+                    const region_name = try self.expectIdent();
+                    const block = if (clause == .pool) blk: {
+                        try self.expectWord("block");
+                        break :blk try self.parseU16();
+                    } else null;
+                    try heaps.append(self.allocator, .{ .name = name, .addr = 0, .size = 0, .region_name = region_name, .kind = if (clause == .pool) .fixed else .arena, .block = block });
+                },
+                .image => {
+                    if (seen_image) return error.InvalidMachineDeclaration;
+                    seen_image = true;
+                    try self.expectWord("prg");
+                    options.image = try self.parseZeroPageImageFields(true);
+                    continue;
+                },
+                .zero_page => {
+                    if (options.zero_page.declared) return error.InvalidMachineDeclaration;
+                    options.zero_page = try self.parseZeroPagePolicyFields(true);
+                    continue;
+                },
+            }
+            try self.expectMachineSemicolon();
+        }
+
+        for (heaps.items) |heap| {
+            for (regions.items) |region| {
+                if (!std.mem.eql(u8, region.name, heap.region_name.?)) continue;
+                switch (region.space) {
+                    .c64 => try near_heaps.append(self.allocator, heap),
+                    .reu => {
+                        if (heap.kind != .arena) return error.InvalidZeroPageMemoryRegion;
+                        try far_heaps.append(self.allocator, .{ .name = heap.name, .addr = 0, .size = 0, .region_name = region.name, .kind = .arena });
+                    },
+                }
+                break;
+            } else return error.UnknownZeroPageMemoryRegion;
+        }
+        options.memory.regions = try regions.toOwnedSlice(self.allocator);
+        options.memory.placements = try placements.toOwnedSlice(self.allocator);
+        options.heaps = try near_heaps.toOwnedSlice(self.allocator);
+        options.reu.heaps = try far_heaps.toOwnedSlice(self.allocator);
+        return options;
+    }
+
+    fn mergeMemoryDeclaration(options: *ast.ZeroPageOptions, declared: *ast.ZeroPageOptions) void {
+        if (!declared.declared) return;
+        options.declared = true;
+        options.memory = declared.memory;
+        options.stack = declared.stack;
+        options.image = declared.image;
+        options.zero_page = declared.zero_page;
+        options.heaps = declared.heaps;
+        options.reu = declared.reu;
+        declared.* = .{};
+    }
+
+    fn parseZeroPagePolicy(self: *Parser) ParseError!zero_page.Options {
+        try self.expect(.period);
+        return self.parseZeroPagePolicyFields(false);
+    }
+
+    fn parseZeroPagePolicyFields(self: *Parser, machine: bool) ParseError!zero_page.Options {
+        try self.expect(.l_brace);
+        var options: zero_page.Options = .{ .declared = true };
+        errdefer options.deinit(self.allocator);
+        var ranges: std.ArrayList(zero_page.Range) = .empty;
+        defer ranges.deinit(self.allocator);
+        var reserve: std.ArrayList(zero_page.Range) = .empty;
+        defer reserve.deinit(self.allocator);
+        const Field = enum { profile, allocation, ranges, reserve, restore_basic, interrupts };
+        var seen: u8 = 0;
+        while (!self.peek(.r_brace)) {
+            if (machine and (self.peekAheadText(0, "range") or self.peekAheadText(0, "reserve"))) {
+                const list = if (self.eatWord("range")) blk: {
+                    options.ranges_declared = true;
+                    break :blk &ranges;
+                } else blk: {
+                    try self.expectWord("reserve");
+                    break :blk &reserve;
+                };
+                try self.expectWord("at");
+                const addr = try self.parseU16();
+                try self.expectWord("size");
+                const size = try self.parseU16();
+                try self.expectMachineSemicolon();
+                try list.append(self.allocator, .{ .addr = addr, .size = size });
+                continue;
+            }
+            const name = try self.parseDeclarationFieldName(machine);
+            const field = std.meta.stringToEnum(Field, name) orelse return error.UnsupportedZeroPagePolicy;
+            const bit = @as(u8, 1) << @intFromEnum(field);
+            if (seen & bit != 0) return error.UnsupportedZeroPagePolicy;
+            seen |= bit;
+            switch (field) {
+                .profile => {
+                    try self.expect(.period);
+                    options.profile = std.meta.stringToEnum(@TypeOf(options.profile), try self.expectIdent()) orelse return error.UnsupportedZeroPagePolicy;
+                },
+                .allocation => {
+                    try self.expect(.period);
+                    options.allocation = std.meta.stringToEnum(@TypeOf(options.allocation), try self.expectIdent()) orelse return error.UnsupportedZeroPagePolicy;
+                },
+                .ranges => {
+                    if (machine) return error.UnsupportedZeroPagePolicy;
+                    options.ranges = try self.parseZeroPagePolicyRanges();
+                    options.ranges_declared = true;
+                },
+                .reserve => options.reserve = try self.parseZeroPagePolicyRanges(),
+                .restore_basic => options.restore_basic = self.parseBoolLiteral() catch return error.UnsupportedZeroPagePolicy,
+                .interrupts => {
+                    try self.expect(.period);
+                    options.interrupts = std.meta.stringToEnum(@TypeOf(options.interrupts), try self.expectIdent()) orelse return error.UnsupportedZeroPagePolicy;
+                },
+            }
+            try self.endDeclarationField(machine);
+        }
+        try self.expect(.r_brace);
+        if (machine) {
+            options.ranges = try ranges.toOwnedSlice(self.allocator);
+            options.reserve = try reserve.toOwnedSlice(self.allocator);
+        }
+        return options;
+    }
+
+    fn parseZeroPagePolicyRanges(self: *Parser) ParseError![]zero_page.Range {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var ranges: std.ArrayList(zero_page.Range) = .empty;
+        errdefer ranges.deinit(self.allocator);
+        while (!self.peek(.r_brace)) {
+            try self.expect(.period);
+            try self.expect(.l_brace);
+            var addr: ?u16 = null;
+            var size: ?u16 = null;
+            while (!self.peek(.r_brace)) {
+                const field = try self.parseMetadataFieldName();
+                if (std.mem.eql(u8, field, "addr")) {
+                    if (addr != null) return error.UnsupportedZeroPagePolicy;
+                    addr = self.parseU16() catch return error.UnsupportedZeroPagePolicy;
+                } else if (std.mem.eql(u8, field, "size")) {
+                    if (size != null) return error.UnsupportedZeroPagePolicy;
+                    size = self.parseU16() catch return error.UnsupportedZeroPagePolicy;
+                } else return error.UnsupportedZeroPagePolicy;
+                try self.consumeMetadataCommaOrEnd();
+            }
+            try self.expect(.r_brace);
+            try ranges.append(self.allocator, .{ .addr = addr orelse return error.UnsupportedZeroPagePolicy, .size = size orelse return error.UnsupportedZeroPagePolicy });
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try ranges.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZeroPageMemoryOptions(self: *Parser) ParseError!ast.MemoryOptions {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var options: ast.MemoryOptions = .{};
+        errdefer options.deinit(self.allocator);
+        var seen_regions = false;
+        var seen_placements = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "regions")) {
+                if (seen_regions) return error.UnsupportedZeroPageOptions;
+                seen_regions = true;
+                options.regions = try self.parseZeroPageMemoryRegions();
+            } else if (std.mem.eql(u8, field, "placements")) {
+                if (seen_placements) return error.UnsupportedZeroPageOptions;
+                seen_placements = true;
+                options.placements = try self.parseZeroPageMemoryPlacements();
+            } else {
+                return error.UnsupportedZeroPageOptions;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return options;
+    }
+
+    fn parseZeroPageMemoryPlacements(self: *Parser) ParseError![]ast.MemoryPlacement {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var placements: std.ArrayList(ast.MemoryPlacement) = .empty;
+        errdefer {
+            for (placements.items) |placement| placement.deinit(self.allocator);
+            placements.deinit(self.allocator);
+        }
+        while (!self.peek(.r_brace)) {
+            const name = try self.parseMetadataFieldName();
+            for (placements.items) |placement| {
+                if (std.mem.eql(u8, placement.name, name)) return error.InvalidZeroPageMemoryRegion;
+            }
+            try placements.append(self.allocator, try self.parseZeroPageMemoryPlacement(name));
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try placements.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZeroPageMemoryPlacement(self: *Parser, name: []const u8) ParseError!ast.MemoryPlacement {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var region_name: ?[]const u8 = null;
+        var load: ast.MemoryPlacementLoad = .direct;
+        var seen_load = false;
+        var functions: ?[]const []const u8 = null;
+        var constants: ?[]const []const u8 = null;
+        errdefer if (functions) |items| self.allocator.free(items);
+        errdefer if (constants) |items| self.allocator.free(items);
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "region")) {
+                if (region_name != null) return error.UnsupportedZeroPageOptions;
+                try self.expect(.period);
+                region_name = try self.expectIdent();
+            } else if (std.mem.eql(u8, field, "load")) {
+                if (seen_load) return error.UnsupportedZeroPageOptions;
+                seen_load = true;
+                try self.expect(.period);
+                const value = try self.expectIdent();
+                if (std.mem.eql(u8, value, "direct")) {
+                    load = .direct;
+                } else if (std.mem.eql(u8, value, "startup_copy")) {
+                    load = .startup_copy;
+                } else {
+                    return error.UnsupportedZeroPageOptions;
+                }
+            } else if (std.mem.eql(u8, field, "functions")) {
+                if (functions != null) return error.UnsupportedZeroPageOptions;
+                functions = try self.parseMetadataIdentifierTuple();
+            } else if (std.mem.eql(u8, field, "constants")) {
+                if (constants != null) return error.UnsupportedZeroPageOptions;
+                constants = try self.parseMetadataIdentifierTuple();
+            } else {
+                return error.UnsupportedZeroPageOptions;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        const resolved_functions = functions orelse &.{};
+        const resolved_constants = constants orelse &.{};
+        if (resolved_functions.len == 0 and resolved_constants.len == 0) return error.InvalidZeroPageMemoryRegion;
+        return .{
+            .name = name,
+            .region_name = region_name orelse return error.UnsupportedZeroPageOptions,
+            .load = load,
+            .functions = resolved_functions,
+            .constants = resolved_constants,
+        };
+    }
+
+    fn parseMetadataIdentifierTuple(self: *Parser) ParseError![]const []const u8 {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var values: std.ArrayList([]const u8) = .empty;
+        errdefer values.deinit(self.allocator);
+        while (!self.peek(.r_brace)) {
+            const value = try self.expectIdent();
+            for (values.items) |existing| {
+                if (std.mem.eql(u8, existing, value)) return error.InvalidZeroPageMemoryRegion;
+            }
+            try values.append(self.allocator, value);
+            if (!self.eat(.comma)) break;
+        }
+        try self.expect(.r_brace);
+        return try values.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZeroPageMemoryRegions(self: *Parser) ParseError![]ast.MemoryRegion {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var regions: std.ArrayList(ast.MemoryRegion) = .empty;
+        errdefer regions.deinit(self.allocator);
+        while (!self.peek(.r_brace)) {
+            const name = try self.parseMetadataFieldName();
+            for (regions.items) |region| {
+                if (std.mem.eql(u8, region.name, name)) return error.InvalidZeroPageMemoryRegion;
+            }
+            try regions.append(self.allocator, try self.parseZeroPageMemoryRegion(name));
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        return try regions.toOwnedSlice(self.allocator);
+    }
+
+    fn parseZeroPageMemoryRegion(self: *Parser, name: []const u8) ParseError!ast.MemoryRegion {
+        try self.expect(.period);
+        try self.expect(.l_brace);
+        var addr: ?u32 = null;
+        var size: ?u32 = null;
+        var space: ast.MemoryAddressSpace = .c64;
+        var bank: ast.ModuleWindowBank = .visible;
+        var seen_space = false;
+        var seen_bank = false;
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseMetadataFieldName();
+            if (std.mem.eql(u8, field, "addr")) {
+                if (addr != null) return error.UnsupportedZeroPageOptions;
+                addr = try self.parseU32();
+            } else if (std.mem.eql(u8, field, "size")) {
+                if (size != null) return error.UnsupportedZeroPageOptions;
+                size = try self.parseU32();
+            } else if (std.mem.eql(u8, field, "space")) {
+                if (seen_space) return error.UnsupportedZeroPageOptions;
+                seen_space = true;
+                try self.expect(.period);
+                const value = try self.expectIdent();
+                if (std.mem.eql(u8, value, "c64")) {
+                    space = .c64;
+                } else if (std.mem.eql(u8, value, "reu")) {
+                    space = .reu;
+                } else {
+                    return error.InvalidZeroPageMemoryRegion;
+                }
+            } else if (std.mem.eql(u8, field, "bank")) {
+                if (seen_bank) return error.UnsupportedZeroPageOptions;
+                seen_bank = true;
+                bank = try self.parseZeroPageModuleWindowBank();
+            } else {
+                return error.UnsupportedZeroPageOptions;
+            }
+            try self.consumeMetadataCommaOrEnd();
+        }
+        try self.expect(.r_brace);
+        if (space == .reu and bank != .visible) return error.InvalidZeroPageMemoryRegion;
+        return .{ .name = name, .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions, .space = space, .bank = bank };
+    }
+
+    fn parseZeroPageImageOptions(self: *Parser) ParseError!ast.ImageOptions {
+        try self.expect(.period);
+        return self.parseZeroPageImageFields(false);
+    }
+
+    fn parseZeroPageImageFields(self: *Parser, machine: bool) ParseError!ast.ImageOptions {
+        try self.expect(.l_brace);
+        var options: ast.ImageOptions = .{};
+        var seen_format = false;
+        var seen_load_addr = false;
+        var seen_entry_addr = false;
+        var seen_basic_stub = false;
+        var seen_address_limit = false;
+
+        while (!self.peek(.r_brace)) {
+            const field = try self.parseDeclarationFieldName(machine);
+            if (std.mem.eql(u8, field, "format")) {
+                if (machine or seen_format) return error.UnsupportedZeroPageOptions;
+                seen_format = true;
+                try self.expect(.period);
+                const name = try self.expectIdent();
+                if (!std.mem.eql(u8, name, "prg")) return error.UnsupportedZeroPageOptions;
+                options.format = .prg;
+            } else if (std.mem.eql(u8, field, "load_addr")) {
+                if (seen_load_addr) return error.UnsupportedZeroPageOptions;
+                seen_load_addr = true;
+                options.load_addr = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "entry_addr")) {
+                if (seen_entry_addr) return error.UnsupportedZeroPageOptions;
+                seen_entry_addr = true;
+                options.entry_addr = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "basic_stub")) {
+                if (seen_basic_stub) return error.UnsupportedZeroPageOptions;
+                seen_basic_stub = true;
+                options.basic_stub = try self.parseBoolLiteral();
+            } else if (std.mem.eql(u8, field, "address_limit")) {
+                if (seen_address_limit) return error.UnsupportedZeroPageOptions;
+                seen_address_limit = true;
+                options.address_limit = try self.parseU32();
+            } else {
+                return error.UnsupportedZeroPageOptions;
+            }
+            try self.endDeclarationField(machine);
+        }
+        try self.expect(.r_brace);
+        return options;
+    }
+
+    fn resolveZeroPageMemoryReferences(self: *Parser, options: *ast.ZeroPageOptions) ParseError!void {
+        if (options.stack) |*stack| {
+            if (stack.region_name) |name| {
+                const region = try self.requireMemoryRegion(options.memory, name, .c64);
+                if (region.bank != .visible) return error.InvalidZeroPageMemoryRegion;
+                stack.base = try memoryRegionU16(region.addr);
+                stack.size = try memoryRegionU16(region.size);
+            }
+        }
+        for (options.heaps) |*heap| {
+            if (heap.region_name) |name| {
+                const region = try self.requireMemoryRegion(options.memory, name, .c64);
+                if (region.bank != .visible) return error.InvalidZeroPageMemoryRegion;
+                heap.addr = try memoryRegionU16(region.addr);
+                heap.size = try memoryRegionU16(region.size);
+            }
+        }
+        for (options.reu.heaps) |*heap| {
+            if (heap.region_name) |name| {
+                const region = try self.requireMemoryRegion(options.memory, name, .reu);
+                heap.addr = region.addr;
+                heap.size = region.size;
+            }
+        }
+        if (options.modules) |*modules| {
+            try self.resolveModuleWindowReference(options.memory, &modules.load_window);
+            for (modules.extra_load_windows) |*entry| try self.resolveModuleWindowReference(options.memory, &entry.window);
+            if (modules.disk_staging) |*staging| try self.resolveModuleWindowReference(options.memory, staging);
+            if (modules.reu_cache.region_name) |name| {
+                const region = try self.requireMemoryRegion(options.memory, name, .reu);
+                modules.reu_cache.addr = region.addr;
+                modules.reu_cache.size = region.size;
+            }
+        }
+    }
+
+    fn resolveModuleWindowReference(self: *Parser, memory: ast.MemoryOptions, window: *ast.ModuleLoadWindowOptions) ParseError!void {
+        if (window.region_name) |name| {
+            const region = try self.requireMemoryRegion(memory, name, .c64);
+            window.addr = try memoryRegionU16(region.addr);
+            window.size = try memoryRegionU16(region.size);
+            window.bank = region.bank;
+        }
+    }
+
+    fn requireMemoryRegion(self: *Parser, memory: ast.MemoryOptions, name: []const u8, space: ast.MemoryAddressSpace) ParseError!ast.MemoryRegion {
+        _ = self;
+        const region = memory.findRegion(name) orelse return error.UnknownZeroPageMemoryRegion;
+        if (region.space != space) return error.InvalidZeroPageMemoryRegion;
+        return region;
+    }
+
+    const ModuleRowDeclaration = struct {
+        file: ?[]const u8 = null,
+        load_file: ?[]const u8 = null,
+        window: ?[]const u8 = null,
+        mode: ?ast.ModuleLoadMode = null,
+        graph_load: bool = false,
+        deps: ?[]const []const u8 = null,
+        ranges: []ast.ModuleStateRange = &.{},
+        discard: bool = false,
+
+        fn deinit(self: ModuleRowDeclaration, allocator: std.mem.Allocator) void {
+            if (self.deps) |deps| allocator.free(deps);
+            allocator.free(self.ranges);
+        }
+    };
+
+    fn parseModuleRowDeclaration(self: *Parser, current: bool) ParseError!ModuleRowDeclaration {
+        const Field = enum { file, load_file, window, load, graph, requires, persist_in_reu, discard_on_unload };
+        var row: ModuleRowDeclaration = .{};
+        errdefer row.deinit(self.allocator);
+        var ranges: std.ArrayList(ast.ModuleStateRange) = .empty;
+        defer ranges.deinit(self.allocator);
+        var seen: u8 = 0;
+        try self.expect(.l_brace);
+        while (!self.eat(.r_brace)) {
+            const field = std.meta.stringToEnum(Field, try self.expectIdent()) orelse return error.InvalidMachineDeclaration;
+            const bit = @as(u8, 1) << @intFromEnum(field);
+            if (field != .persist_in_reu and seen & bit != 0) return error.InvalidMachineDeclaration;
+            seen |= bit;
+            switch (field) {
+                .file => {
+                    try self.expect(.equal);
+                    row.file = try self.parseString();
+                },
+                .load_file => {
+                    if (!current) return error.InvalidMachineDeclaration;
+                    try self.expect(.equal);
+                    row.load_file = try self.parseString();
+                },
+                .window => {
+                    try self.expect(.equal);
+                    row.window = try self.expectIdent();
+                },
+                .load => {
+                    try self.expect(.equal);
+                    row.mode = try self.parseZeroPageModuleLoadMode();
+                },
+                .graph => {
+                    if (current) return error.InvalidMachineDeclaration;
+                    try self.expect(.equal);
+                    row.graph_load = try self.parseBoolLiteral();
+                },
+                .requires => {
+                    if (current) return error.InvalidMachineDeclaration;
+                    try self.expect(.equal);
+                    row.deps = try self.parseZeroPageModuleDependencyGraphDeps();
+                },
+                .persist_in_reu => {
+                    try self.expectWord("at");
+                    const offset = try self.parseU16();
+                    try self.expectWord("size");
+                    const size = try self.parseU16();
+                    try ranges.append(self.allocator, .{ .offset = offset, .size = size });
+                },
+                .discard_on_unload => row.discard = true,
+            }
+            try self.expectMachineSemicolon();
+        }
+        if (seen == 0 or (row.discard and ranges.items.len != 0) or (row.graph_load and row.mode == null)) return error.InvalidMachineDeclaration;
+        row.ranges = try ranges.toOwnedSlice(self.allocator);
+        return row;
+    }
+
+    fn parseModuleLoaderDeclaration(self: *Parser) ParseError!ast.ModuleLoaderOptions {
+        const Row = struct { id: []const u8, decl: ModuleRowDeclaration };
+        var rows: std.ArrayList(Row) = .empty;
+        defer {
+            for (rows.items) |row| row.decl.deinit(self.allocator);
+            rows.deinit(self.allocator);
+        }
+        var current: ?ModuleRowDeclaration = null;
+        defer if (current) |row| row.deinit(self.allocator);
+        var windows: std.ArrayList(ast.ModuleNamedLoadWindow) = .empty;
+        defer windows.deinit(self.allocator);
+        var main: ?ast.ModuleLoadWindowOptions = null;
+        var cache: ?ast.ModuleReuCacheOptions = null;
+        var staging: ?ast.ModuleLoadWindowOptions = null;
+        var registry: ?ast.ModuleRegistryOptions = null;
+        try self.expectWord("module_loader");
+        try self.expect(.l_brace);
+        while (!self.eat(.r_brace)) {
+            const Field = enum { window, reu_cache, disk_staging, capacity, current, dependency };
+            const field = std.meta.stringToEnum(Field, try self.expectIdent()) orelse return error.InvalidMachineDeclaration;
+            switch (field) {
+                .window => {
+                    const name = try self.expectIdent();
+                    try self.expectWord("in");
+                    const window: ast.ModuleLoadWindowOptions = .{ .addr = 0, .size = 0, .region_name = try self.expectIdent() };
+                    if (std.mem.eql(u8, name, "main")) {
+                        if (main != null) return error.InvalidMachineDeclaration;
+                        main = window;
+                    } else {
+                        for (windows.items) |existing| {
+                            if (std.mem.eql(u8, name, existing.name)) return error.InvalidMachineDeclaration;
+                        }
+                        try windows.append(self.allocator, .{ .name = name, .window = window });
+                    }
+                },
+                .reu_cache => {
+                    if (cache != null) return error.InvalidMachineDeclaration;
+                    try self.expectWord("in");
+                    cache = .{ .addr = 0, .size = 0, .region_name = try self.expectIdent() };
+                },
+                .disk_staging => {
+                    if (staging != null) return error.InvalidMachineDeclaration;
+                    try self.expectWord("in");
+                    staging = .{ .addr = 0, .size = 0, .region_name = try self.expectIdent() };
+                },
+                .capacity => {
+                    if (registry != null) return error.InvalidMachineDeclaration;
+                    try self.expect(.equal);
+                    const capacity = try self.parseU8();
+                    if (capacity == 0) return error.InvalidMachineDeclaration;
+                    registry = .{ .capacity = capacity };
+                },
+                .current => {
+                    if (current != null) return error.InvalidMachineDeclaration;
+                    current = try self.parseModuleRowDeclaration(true);
+                    continue;
+                },
+                .dependency => {
+                    const name = if (self.peek(.string_literal)) try self.parseString() else try self.expectIdent();
+                    const id = if (self.findModuleBinding(name)) |binding| binding.module_id else name;
+                    if (!isValidModuleId(id)) return error.InvalidZeroPageModuleId;
+                    for (rows.items) |existing| {
+                        if (std.mem.eql(u8, id, existing.id)) return error.DuplicateZeroPageModuleDependency;
+                    }
+                    const row = try self.parseModuleRowDeclaration(false);
+                    errdefer row.deinit(self.allocator);
+                    try rows.append(self.allocator, .{ .id = id, .decl = row });
+                    continue;
+                },
+            }
+            try self.expectMachineSemicolon();
+        }
+
+        var loader: ast.ModuleLoaderOptions = .{
+            .load_window = main orelse return error.InvalidMachineDeclaration,
+            .reu_cache = cache orelse return error.InvalidMachineDeclaration,
+            .disk_staging = staging,
+            .registry = registry,
+        };
+        errdefer loader.deinit(self.allocator);
+        const own = current orelse ModuleRowDeclaration{};
+        if (own.load_file != null and (own.mode == null or own.mode == .manual)) return error.InvalidMachineDeclaration;
+        if (own.window) |window| {
+            if (!std.mem.eql(u8, window, "main")) return error.InvalidMachineDeclaration;
+        }
+        var assignments: std.ArrayList(ast.ModuleWindowAssignment) = .empty;
+        defer assignments.deinit(self.allocator);
+        var filenames: std.ArrayList(ast.ModuleDiskManifestDependency) = .empty;
+        defer filenames.deinit(self.allocator);
+        var policies: std.ArrayList(ast.DependencyModulePolicy) = .empty;
+        defer policies.deinit(self.allocator);
+        var nodes: std.ArrayList(ast.ModuleDependencyGraphNode) = .empty;
+        defer nodes.deinit(self.allocator);
+        errdefer for (nodes.items) |node| node.deinit(self.allocator);
+        var states: std.ArrayList(ast.DependencyModuleState) = .empty;
+        defer states.deinit(self.allocator);
+        errdefer for (states.items) |state| state.state.deinit(self.allocator);
+        for (rows.items) |row| {
+            const decl = row.decl;
+            if (decl.window) |name| try assignments.append(self.allocator, .{ .id = row.id, .window_name = name });
+            if (decl.file) |file| try filenames.append(self.allocator, .{ .id = row.id, .filename = file });
+            if (decl.mode) |mode| try policies.append(self.allocator, .{ .id = row.id, .policy = .{ .mode = mode, .graph = decl.graph_load } });
+            if (decl.deps) |deps| {
+                const copied = try self.allocator.dupe([]const u8, deps);
+                errdefer self.allocator.free(copied);
+                try nodes.append(self.allocator, .{ .id = row.id, .deps = copied });
+            }
+            if (decl.discard or decl.ranges.len != 0) {
+                const copied = try self.allocator.dupe(ast.ModuleStateRange, decl.ranges);
+                errdefer self.allocator.free(copied);
+                try states.append(self.allocator, .{ .id = row.id, .state = .{ .mode = if (decl.discard) .discard_on_unload else .persist_in_reu, .ranges = copied } });
+            }
+        }
+        loader.extra_load_windows = try windows.toOwnedSlice(self.allocator);
+        loader.window_assignments = try assignments.toOwnedSlice(self.allocator);
+        if (own.mode != null or policies.items.len != 0) loader.policy = .{
+            .current = .{ .mode = own.mode orelse .manual, .filename = if (own.mode != null and own.mode != .manual) own.load_file orelse own.file else null },
+            .deps = try policies.toOwnedSlice(self.allocator),
+        };
+        if (filenames.items.len != 0 or own.file != null) loader.disk_manifest = .{
+            .current = own.file orelse return error.InvalidMachineDeclaration,
+            .deps = try filenames.toOwnedSlice(self.allocator),
+        };
+        if (nodes.items.len != 0) loader.dependency_graph = .{ .nodes = try nodes.toOwnedSlice(self.allocator) };
+        if (own.discard or own.ranges.len != 0 or states.items.len != 0) {
+            const ranges = try self.allocator.dupe(ast.ModuleStateRange, own.ranges);
+            errdefer self.allocator.free(ranges);
+            loader.state = .{
+                .current = .{ .mode = if (own.ranges.len != 0) .persist_in_reu else .discard_on_unload, .ranges = ranges },
+                .deps = try states.toOwnedSlice(self.allocator),
+            };
+        }
+        return loader;
+    }
+
+    fn parseZeroPageModuleLoaderOptions(self: *Parser) ParseError!ast.ModuleLoaderOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var load_window: ?ast.ModuleLoadWindowOptions = null;
@@ -791,46 +1783,46 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "load_window")) {
-                if (load_window != null) return error.UnsupportedZag64Options;
-                load_window = try self.parseZag64ModuleLoadWindow(true);
+                if (load_window != null) return error.UnsupportedZeroPageOptions;
+                load_window = try self.parseZeroPageModuleLoadWindow(true);
             } else if (std.mem.eql(u8, field, "extra_load_windows")) {
-                if (extra_load_windows != null) return error.UnsupportedZag64Options;
-                extra_load_windows = try self.parseZag64ModuleExtraLoadWindows();
+                if (extra_load_windows != null) return error.UnsupportedZeroPageOptions;
+                extra_load_windows = try self.parseZeroPageModuleExtraLoadWindows();
             } else if (std.mem.eql(u8, field, "window_assignments")) {
-                if (window_assignments != null) return error.UnsupportedZag64Options;
-                window_assignments = try self.parseZag64ModuleWindowAssignments();
+                if (window_assignments != null) return error.UnsupportedZeroPageOptions;
+                window_assignments = try self.parseZeroPageModuleWindowAssignments();
             } else if (std.mem.eql(u8, field, "reu_cache")) {
-                if (reu_cache != null) return error.UnsupportedZag64Options;
-                reu_cache = try self.parseZag64ModuleReuCache();
+                if (reu_cache != null) return error.UnsupportedZeroPageOptions;
+                reu_cache = try self.parseZeroPageModuleReuCache();
             } else if (std.mem.eql(u8, field, "disk_staging")) {
-                if (disk_staging != null) return error.UnsupportedZag64Options;
-                disk_staging = try self.parseZag64ModuleLoadWindow(false);
+                if (disk_staging != null) return error.UnsupportedZeroPageOptions;
+                disk_staging = try self.parseZeroPageModuleLoadWindow(false);
             } else if (std.mem.eql(u8, field, "policy")) {
-                if (policy != null) return error.UnsupportedZag64Options;
-                policy = try self.parseZag64ModulePolicy();
+                if (policy != null) return error.UnsupportedZeroPageOptions;
+                policy = try self.parseZeroPageModulePolicy();
             } else if (std.mem.eql(u8, field, "registry")) {
-                if (registry != null) return error.UnsupportedZag64Options;
-                registry = try self.parseZag64ModuleRegistry();
+                if (registry != null) return error.UnsupportedZeroPageOptions;
+                registry = try self.parseZeroPageModuleRegistry();
             } else if (std.mem.eql(u8, field, "disk_manifest")) {
-                if (disk_manifest != null) return error.UnsupportedZag64Options;
-                disk_manifest = try self.parseZag64ModuleDiskManifest();
+                if (disk_manifest != null) return error.UnsupportedZeroPageOptions;
+                disk_manifest = try self.parseZeroPageModuleDiskManifest();
             } else if (std.mem.eql(u8, field, "dependency_graph")) {
-                if (dependency_graph != null) return error.UnsupportedZag64Options;
-                dependency_graph = try self.parseZag64ModuleDependencyGraph();
+                if (dependency_graph != null) return error.UnsupportedZeroPageOptions;
+                dependency_graph = try self.parseZeroPageModuleDependencyGraph();
             } else if (std.mem.eql(u8, field, "state")) {
-                if (state != null) return error.UnsupportedZag64Options;
-                state = try self.parseZag64ModuleState();
+                if (state != null) return error.UnsupportedZeroPageOptions;
+                state = try self.parseZeroPageModuleState();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .load_window = load_window orelse return error.UnsupportedZag64Options,
+            .load_window = load_window orelse return error.UnsupportedZeroPageOptions,
             .extra_load_windows = extra_load_windows orelse &.{},
             .window_assignments = window_assignments orelse &.{},
-            .reu_cache = reu_cache orelse return error.UnsupportedZag64Options,
+            .reu_cache = reu_cache orelse return error.UnsupportedZeroPageOptions,
             .disk_staging = disk_staging,
             .policy = policy,
             .registry = registry,
@@ -840,7 +1832,7 @@ const Parser = struct {
         };
     }
 
-    fn parseZag64ModuleExtraLoadWindows(self: *Parser) ParseError![]ast.ModuleNamedLoadWindow {
+    fn parseZeroPageModuleExtraLoadWindows(self: *Parser) ParseError![]ast.ModuleNamedLoadWindow {
         try self.expect(.period);
         try self.expect(.l_brace);
         var windows: std.ArrayList(ast.ModuleNamedLoadWindow) = .empty;
@@ -849,12 +1841,12 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const name = try self.parseMetadataFieldName();
             for (windows.items) |existing| {
-                if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing.name, name)) return error.UnsupportedZeroPageOptions;
             }
-            if (std.mem.eql(u8, name, "main")) return error.UnsupportedZag64Options;
+            if (std.mem.eql(u8, name, "main")) return error.UnsupportedZeroPageOptions;
             try windows.append(self.allocator, .{
                 .name = name,
-                .window = try self.parseZag64ModuleLoadWindow(true),
+                .window = try self.parseZeroPageModuleLoadWindow(true),
             });
             try self.consumeMetadataCommaOrEnd();
         }
@@ -862,7 +1854,7 @@ const Parser = struct {
         return try windows.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleWindowAssignments(self: *Parser) ParseError![]ast.ModuleWindowAssignment {
+    fn parseZeroPageModuleWindowAssignments(self: *Parser) ParseError![]ast.ModuleWindowAssignment {
         try self.expect(.period);
         try self.expect(.l_brace);
         var assignments: std.ArrayList(ast.ModuleWindowAssignment) = .empty;
@@ -871,7 +1863,7 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const id = try self.parseMetadataFieldName();
             for (assignments.items) |existing| {
-                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZeroPageOptions;
             }
             try self.expect(.period);
             const window_name = try self.expectIdent();
@@ -882,7 +1874,7 @@ const Parser = struct {
         return try assignments.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleDependencyGraph(self: *Parser) ParseError!ast.ModuleDependencyGraphOptions {
+    fn parseZeroPageModuleDependencyGraph(self: *Parser) ParseError!ast.ModuleDependencyGraphOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var nodes: std.ArrayList(ast.ModuleDependencyGraphNode) = .empty;
@@ -894,9 +1886,9 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const id = try self.parseMetadataFieldName();
             for (nodes.items) |existing| {
-                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZeroPageOptions;
             }
-            const deps = try self.parseZag64ModuleDependencyGraphNode();
+            const deps = try self.parseZeroPageModuleDependencyGraphNode();
             try nodes.append(self.allocator, .{ .id = id, .deps = deps });
             try self.consumeMetadataCommaOrEnd();
         }
@@ -904,7 +1896,7 @@ const Parser = struct {
         return .{ .nodes = try nodes.toOwnedSlice(self.allocator) };
     }
 
-    fn parseZag64ModuleDependencyGraphNode(self: *Parser) ParseError![]const []const u8 {
+    fn parseZeroPageModuleDependencyGraphNode(self: *Parser) ParseError![]const []const u8 {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: ?[]const []const u8 = null;
@@ -913,18 +1905,18 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "deps")) {
-                if (deps != null) return error.UnsupportedZag64Options;
-                deps = try self.parseZag64ModuleDependencyGraphDeps();
+                if (deps != null) return error.UnsupportedZeroPageOptions;
+                deps = try self.parseZeroPageModuleDependencyGraphDeps();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return deps orelse return error.UnsupportedZag64Options;
+        return deps orelse return error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64ModuleDependencyGraphDeps(self: *Parser) ParseError![]const []const u8 {
+    fn parseZeroPageModuleDependencyGraphDeps(self: *Parser) ParseError![]const []const u8 {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: std.ArrayList([]const u8) = .empty;
@@ -934,7 +1926,7 @@ const Parser = struct {
             try self.expect(.period);
             const id = try self.expectIdent();
             for (deps.items) |existing| {
-                if (std.mem.eql(u8, existing, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing, id)) return error.UnsupportedZeroPageOptions;
             }
             try deps.append(self.allocator, id);
             if (!self.eat(.comma)) break;
@@ -943,7 +1935,7 @@ const Parser = struct {
         return try deps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleState(self: *Parser) ParseError!ast.ModuleStateOptions {
+    fn parseZeroPageModuleState(self: *Parser) ParseError!ast.ModuleStateOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var current: ?ast.CurrentModuleState = null;
@@ -957,24 +1949,24 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "current")) {
-                if (current != null) return error.UnsupportedZag64Options;
-                current = try self.parseZag64CurrentModuleState();
+                if (current != null) return error.UnsupportedZeroPageOptions;
+                current = try self.parseZeroPageCurrentModuleState();
             } else if (std.mem.eql(u8, field, "deps")) {
-                if (deps != null) return error.UnsupportedZag64Options;
-                deps = try self.parseZag64DependencyModuleStates();
+                if (deps != null) return error.UnsupportedZeroPageOptions;
+                deps = try self.parseZeroPageDependencyModuleStates();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .current = current orelse return error.UnsupportedZag64Options,
+            .current = current orelse return error.UnsupportedZeroPageOptions,
             .deps = deps orelse &.{},
         };
     }
 
-    fn parseZag64DependencyModuleStates(self: *Parser) ParseError![]const ast.DependencyModuleState {
+    fn parseZeroPageDependencyModuleStates(self: *Parser) ParseError![]const ast.DependencyModuleState {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: std.ArrayList(ast.DependencyModuleState) = .empty;
@@ -986,9 +1978,9 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const id = try self.parseMetadataFieldName();
             for (deps.items) |existing| {
-                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZeroPageOptions;
             }
-            const state = try self.parseZag64CurrentModuleState();
+            const state = try self.parseZeroPageCurrentModuleState();
             try deps.append(self.allocator, .{ .id = id, .state = state });
             try self.consumeMetadataCommaOrEnd();
         }
@@ -996,7 +1988,7 @@ const Parser = struct {
         return try deps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64CurrentModuleState(self: *Parser) ParseError!ast.CurrentModuleState {
+    fn parseZeroPageCurrentModuleState(self: *Parser) ParseError!ast.CurrentModuleState {
         try self.expect(.period);
         try self.expect(.l_brace);
         var mode: ?ast.ModuleStateMode = null;
@@ -1006,47 +1998,47 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "mode")) {
-                if (mode != null) return error.UnsupportedZag64Options;
-                mode = try self.parseZag64ModuleStateMode();
+                if (mode != null) return error.UnsupportedZeroPageOptions;
+                mode = try self.parseZeroPageModuleStateMode();
             } else if (std.mem.eql(u8, field, "ranges")) {
-                if (ranges != null) return error.UnsupportedZag64Options;
-                ranges = try self.parseZag64ModuleStateRanges();
+                if (ranges != null) return error.UnsupportedZeroPageOptions;
+                ranges = try self.parseZeroPageModuleStateRanges();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        const resolved_mode = mode orelse return error.UnsupportedZag64Options;
+        const resolved_mode = mode orelse return error.UnsupportedZeroPageOptions;
         const resolved_ranges = ranges orelse &.{};
-        if (resolved_mode == .persist_in_reu and resolved_ranges.len == 0) return error.UnsupportedZag64Options;
-        if (resolved_mode == .discard_on_unload and resolved_ranges.len != 0) return error.UnsupportedZag64Options;
+        if (resolved_mode == .persist_in_reu and resolved_ranges.len == 0) return error.UnsupportedZeroPageOptions;
+        if (resolved_mode == .discard_on_unload and resolved_ranges.len != 0) return error.UnsupportedZeroPageOptions;
         return .{ .mode = resolved_mode, .ranges = resolved_ranges };
     }
 
-    fn parseZag64ModuleStateMode(self: *Parser) ParseError!ast.ModuleStateMode {
+    fn parseZeroPageModuleStateMode(self: *Parser) ParseError!ast.ModuleStateMode {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "discard_on_unload")) return .discard_on_unload;
         if (std.mem.eql(u8, name, "persist_in_reu")) return .persist_in_reu;
-        return error.UnsupportedZag64Options;
+        return error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64ModuleStateRanges(self: *Parser) ParseError![]ast.ModuleStateRange {
+    fn parseZeroPageModuleStateRanges(self: *Parser) ParseError![]ast.ModuleStateRange {
         try self.expect(.period);
         try self.expect(.l_brace);
         var ranges: std.ArrayList(ast.ModuleStateRange) = .empty;
         errdefer ranges.deinit(self.allocator);
 
         while (!self.peek(.r_brace)) {
-            try ranges.append(self.allocator, try self.parseZag64ModuleStateRange());
+            try ranges.append(self.allocator, try self.parseZeroPageModuleStateRange());
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return try ranges.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleStateRange(self: *Parser) ParseError!ast.ModuleStateRange {
+    fn parseZeroPageModuleStateRange(self: *Parser) ParseError!ast.ModuleStateRange {
         try self.expect(.period);
         try self.expect(.l_brace);
         var offset: ?u16 = null;
@@ -1055,24 +2047,24 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "offset")) {
-                if (offset != null) return error.UnsupportedZag64Options;
+                if (offset != null) return error.UnsupportedZeroPageOptions;
                 offset = try self.parseU16();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU16();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .offset = offset orelse return error.UnsupportedZag64Options,
-            .size = size orelse return error.UnsupportedZag64Options,
+            .offset = offset orelse return error.UnsupportedZeroPageOptions,
+            .size = size orelse return error.UnsupportedZeroPageOptions,
         };
     }
 
-    fn parseZag64ModuleDiskManifest(self: *Parser) ParseError!ast.ModuleDiskManifestOptions {
+    fn parseZeroPageModuleDiskManifest(self: *Parser) ParseError!ast.ModuleDiskManifestOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var current: ?[]const u8 = null;
@@ -1082,24 +2074,24 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "current")) {
-                if (current != null) return error.UnsupportedZag64Options;
+                if (current != null) return error.UnsupportedZeroPageOptions;
                 current = try self.parseString();
             } else if (std.mem.eql(u8, field, "deps")) {
-                if (deps != null) return error.UnsupportedZag64Options;
-                deps = try self.parseZag64ModuleDiskManifestDeps();
+                if (deps != null) return error.UnsupportedZeroPageOptions;
+                deps = try self.parseZeroPageModuleDiskManifestDeps();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .current = current orelse return error.UnsupportedZag64Options,
-            .deps = deps orelse return error.UnsupportedZag64Options,
+            .current = current orelse return error.UnsupportedZeroPageOptions,
+            .deps = deps orelse return error.UnsupportedZeroPageOptions,
         };
     }
 
-    fn parseZag64ModuleDiskManifestDeps(self: *Parser) ParseError![]ast.ModuleDiskManifestDependency {
+    fn parseZeroPageModuleDiskManifestDeps(self: *Parser) ParseError![]ast.ModuleDiskManifestDependency {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: std.ArrayList(ast.ModuleDiskManifestDependency) = .empty;
@@ -1109,7 +2101,7 @@ const Parser = struct {
             const id = try self.parseMetadataFieldName();
             const filename = try self.parseString();
             for (deps.items) |existing| {
-                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, existing.id, id)) return error.UnsupportedZeroPageOptions;
             }
             try deps.append(self.allocator, .{ .id = id, .filename = filename });
             try self.consumeMetadataCommaOrEnd();
@@ -1118,7 +2110,7 @@ const Parser = struct {
         return try deps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleRegistry(self: *Parser) ParseError!ast.ModuleRegistryOptions {
+    fn parseZeroPageModuleRegistry(self: *Parser) ParseError!ast.ModuleRegistryOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var capacity: ?u8 = null;
@@ -1126,20 +2118,20 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "capacity")) {
-                if (capacity != null) return error.UnsupportedZag64Options;
+                if (capacity != null) return error.UnsupportedZeroPageOptions;
                 const value = try self.parseU8();
-                if (value == 0) return error.UnsupportedZag64Options;
+                if (value == 0) return error.UnsupportedZeroPageOptions;
                 capacity = value;
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .capacity = capacity orelse return error.UnsupportedZag64Options };
+        return .{ .capacity = capacity orelse return error.UnsupportedZeroPageOptions };
     }
 
-    fn parseZag64ModulePolicy(self: *Parser) ParseError!ast.ModulePolicyOptions {
+    fn parseZeroPageModulePolicy(self: *Parser) ParseError!ast.ModulePolicyOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var current: ?ast.CurrentModulePolicy = null;
@@ -1148,24 +2140,24 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "current")) {
-                if (current != null) return error.UnsupportedZag64Options;
-                current = try self.parseZag64CurrentModulePolicy();
+                if (current != null) return error.UnsupportedZeroPageOptions;
+                current = try self.parseZeroPageCurrentModulePolicy();
             } else if (std.mem.eql(u8, field, "deps")) {
-                if (deps != null) return error.UnsupportedZag64Options;
-                deps = try self.parseZag64DependencyModulePolicies();
+                if (deps != null) return error.UnsupportedZeroPageOptions;
+                deps = try self.parseZeroPageDependencyModulePolicies();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .current = current orelse return error.UnsupportedZag64Options,
+            .current = current orelse return error.UnsupportedZeroPageOptions,
             .deps = deps orelse &.{},
         };
     }
 
-    fn parseZag64DependencyModulePolicies(self: *Parser) ParseError![]const ast.DependencyModulePolicy {
+    fn parseZeroPageDependencyModulePolicies(self: *Parser) ParseError![]const ast.DependencyModulePolicy {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: std.ArrayList(ast.DependencyModulePolicy) = .empty;
@@ -1174,9 +2166,9 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const id = try self.parseMetadataFieldName();
             for (deps.items) |dep| {
-                if (std.mem.eql(u8, dep.id, id)) return error.UnsupportedZag64Options;
+                if (std.mem.eql(u8, dep.id, id)) return error.UnsupportedZeroPageOptions;
             }
-            const policy = try self.parseZag64DependencyModulePolicy();
+            const policy = try self.parseZeroPageDependencyModulePolicy();
             try deps.append(self.allocator, .{ .id = id, .policy = policy });
             try self.consumeMetadataCommaOrEnd();
         }
@@ -1184,7 +2176,7 @@ const Parser = struct {
         return try deps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64DependencyModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
+    fn parseZeroPageDependencyModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
         try self.expect(.period);
         try self.expect(.l_brace);
         var mode: ?ast.ModuleLoadMode = null;
@@ -1194,24 +2186,24 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "mode")) {
-                if (mode != null) return error.UnsupportedZag64Options;
-                mode = try self.parseZag64ModuleLoadMode();
+                if (mode != null) return error.UnsupportedZeroPageOptions;
+                mode = try self.parseZeroPageModuleLoadMode();
             } else if (std.mem.eql(u8, field, "filename")) {
-                if (filename != null) return error.UnsupportedZag64Options;
+                if (filename != null) return error.UnsupportedZeroPageOptions;
                 filename = try self.parseString();
             } else if (std.mem.eql(u8, field, "graph")) {
-                if (graph != null) return error.UnsupportedZag64Options;
+                if (graph != null) return error.UnsupportedZeroPageOptions;
                 graph = try self.parseBoolLiteral();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .mode = mode orelse return error.UnsupportedZag64Options, .filename = filename, .graph = graph orelse false };
+        return .{ .mode = mode orelse return error.UnsupportedZeroPageOptions, .filename = filename, .graph = graph orelse false };
     }
 
-    fn parseZag64CurrentModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
+    fn parseZeroPageCurrentModulePolicy(self: *Parser) ParseError!ast.CurrentModulePolicy {
         try self.expect(.period);
         try self.expect(.l_brace);
         var mode: ?ast.ModuleLoadMode = null;
@@ -1220,32 +2212,36 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "mode")) {
-                if (mode != null) return error.UnsupportedZag64Options;
-                mode = try self.parseZag64ModuleLoadMode();
+                if (mode != null) return error.UnsupportedZeroPageOptions;
+                mode = try self.parseZeroPageModuleLoadMode();
             } else if (std.mem.eql(u8, field, "filename")) {
-                if (filename != null) return error.UnsupportedZag64Options;
+                if (filename != null) return error.UnsupportedZeroPageOptions;
                 filename = try self.parseString();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        const resolved_mode = mode orelse return error.UnsupportedZag64Options;
-        if ((resolved_mode == .preload or resolved_mode == .on_demand) and filename == null) return error.UnsupportedZag64Options;
+        const resolved_mode = mode orelse return error.UnsupportedZeroPageOptions;
+        if ((resolved_mode == .preload or resolved_mode == .on_demand) and filename == null) return error.UnsupportedZeroPageOptions;
         return .{ .mode = resolved_mode, .filename = filename };
     }
 
-    fn parseZag64ModuleLoadMode(self: *Parser) ParseError!ast.ModuleLoadMode {
+    fn parseZeroPageModuleLoadMode(self: *Parser) ParseError!ast.ModuleLoadMode {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "manual")) return .manual;
         if (std.mem.eql(u8, name, "preload")) return .preload;
         if (std.mem.eql(u8, name, "on_demand")) return .on_demand;
-        return error.UnsupportedZag64Options;
+        return error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64ModuleLoadWindow(self: *Parser, allow_bank: bool) ParseError!ast.ModuleLoadWindowOptions {
+    fn parseZeroPageModuleLoadWindow(self: *Parser, allow_bank: bool) ParseError!ast.ModuleLoadWindowOptions {
+        if (self.peek(.period) and !self.peekAhead(1, .l_brace)) {
+            try self.expect(.period);
+            return .{ .addr = 0, .size = 0, .region_name = try self.expectIdent() };
+        }
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u16 = null;
@@ -1256,39 +2252,43 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "addr")) {
-                if (addr != null) return error.UnsupportedZag64Options;
+                if (addr != null) return error.UnsupportedZeroPageOptions;
                 addr = try self.parseU16();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU16();
             } else if (std.mem.eql(u8, field, "bank")) {
-                if (!allow_bank or seen_bank) return error.UnsupportedZag64Options;
-                bank = try self.parseZag64ModuleWindowBank();
+                if (!allow_bank or seen_bank) return error.UnsupportedZeroPageOptions;
+                bank = try self.parseZeroPageModuleWindowBank();
                 seen_bank = true;
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options, .bank = bank };
+        return .{ .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions, .bank = bank };
     }
 
-    fn parseZag64ModuleReuCache(self: *Parser) ParseError!ast.ModuleReuCacheOptions {
-        const region = try self.parseZag64ModuleRegionU32();
+    fn parseZeroPageModuleReuCache(self: *Parser) ParseError!ast.ModuleReuCacheOptions {
+        if (self.peek(.period) and !self.peekAhead(1, .l_brace)) {
+            try self.expect(.period);
+            return .{ .addr = 0, .size = 0, .region_name = try self.expectIdent() };
+        }
+        const region = try self.parseZeroPageModuleRegionU32();
         return .{ .addr = region.addr, .size = region.size };
     }
 
-    fn parseZag64ModuleWindowBank(self: *Parser) ParseError!ast.ModuleWindowBank {
+    fn parseZeroPageModuleWindowBank(self: *Parser) ParseError!ast.ModuleWindowBank {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "visible")) return .visible;
         if (std.mem.eql(u8, name, "ram_under_basic")) return .ram_under_basic;
         if (std.mem.eql(u8, name, "ram_under_kernal")) return .ram_under_kernal;
-        return error.UnsupportedZag64Options;
+        return error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64ModuleRegionU16(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
+    fn parseZeroPageModuleRegionU16(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u16 = null;
@@ -1297,21 +2297,21 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "addr")) {
-                if (addr != null) return error.UnsupportedZag64Options;
+                if (addr != null) return error.UnsupportedZeroPageOptions;
                 addr = try self.parseU16();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU16();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options };
+        return .{ .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions };
     }
 
-    fn parseZag64ModuleRegionU32(self: *Parser) ParseError!struct { addr: u32, size: u32 } {
+    fn parseZeroPageModuleRegionU32(self: *Parser) ParseError!struct { addr: u32, size: u32 } {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u32 = null;
@@ -1320,21 +2320,21 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "addr")) {
-                if (addr != null) return error.UnsupportedZag64Options;
+                if (addr != null) return error.UnsupportedZeroPageOptions;
                 addr = try self.parseU32();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU32();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options };
+        return .{ .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions };
     }
 
-    fn parseZag64Module(self: *Parser) ParseError!ast.Zag64Module {
+    fn parseZeroPageModule(self: *Parser) ParseError!ast.ZeroPageModule {
         try self.expect(.period);
         try self.expect(.l_brace);
         var id: ?[]const u8 = null;
@@ -1352,51 +2352,122 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "id")) {
-                if (id != null) return error.UnsupportedZag64Module;
+                if (id != null) return error.UnsupportedZeroPageModule;
                 const value = try self.parseString();
-                if (!isValidModuleId(value)) return error.InvalidZag64ModuleId;
+                if (!isValidModuleId(value)) return error.InvalidZeroPageModuleId;
                 id = value;
             } else if (std.mem.eql(u8, field, "abi")) {
-                if (abi != null) return error.UnsupportedZag64Module;
+                if (abi != null) return error.UnsupportedZeroPageModule;
                 const value = try self.parseU16();
-                if (value != 1) return error.InvalidZag64ModuleAbi;
+                if (value != 1) return error.InvalidZeroPageModuleAbi;
                 abi = value;
             } else if (std.mem.eql(u8, field, "flags")) {
-                if (seen_flags) return error.UnsupportedZag64Module;
+                if (seen_flags) return error.UnsupportedZeroPageModule;
                 seen_flags = true;
                 try self.parseEmptyMetadataObject();
             } else if (std.mem.eql(u8, field, "exports")) {
-                if (seen_exports) return error.UnsupportedZag64Module;
+                if (seen_exports) return error.UnsupportedZeroPageModule;
                 seen_exports = true;
-                exports = try self.parseZag64ModuleExports();
-                if (exports.len == 0) return error.UnsupportedZag64Module;
+                exports = try self.parseZeroPageModuleExports();
+                if (exports.len == 0) return error.UnsupportedZeroPageModule;
             } else if (std.mem.eql(u8, field, "deps")) {
-                if (seen_deps) return error.UnsupportedZag64Module;
+                if (seen_deps) return error.UnsupportedZeroPageModule;
                 seen_deps = true;
-                deps = try self.parseZag64ModuleDeps();
+                deps = try self.parseZeroPageModuleDeps();
             } else {
-                return error.UnsupportedZag64Module;
+                return error.UnsupportedZeroPageModule;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
 
         return .{
-            .id = id orelse return error.UnsupportedZag64Module,
-            .abi = abi orelse return error.UnsupportedZag64Module,
-            .exports = if (seen_exports) exports else return error.UnsupportedZag64Module,
+            .id = id orelse return error.UnsupportedZeroPageModule,
+            .abi = abi orelse return error.UnsupportedZeroPageModule,
+            .exports = if (seen_exports) exports else return error.UnsupportedZeroPageModule,
             .deps = deps,
         };
+    }
+
+    fn parseModuleId(self: *Parser) ParseError![]const u8 {
+        const id = if (self.peek(.string_literal)) try self.parseString() else try self.expectIdent();
+        if (!isValidModuleId(id)) return error.InvalidZeroPageModuleId;
+        return id;
+    }
+
+    fn parseModuleDeclaration(self: *Parser) ParseError!ast.ZeroPageModule {
+        try self.expectWord("module");
+        const id = try self.parseModuleId();
+        try self.expectWord("abi");
+        const abi = try self.parseU16();
+        if (abi != 1) return error.InvalidZeroPageModuleAbi;
+        try self.expect(.l_brace);
+        var exports: std.ArrayList(ast.ModuleExport) = .empty;
+        defer exports.deinit(self.allocator);
+        var deps: std.ArrayList([]const u8) = .empty;
+        defer deps.deinit(self.allocator);
+        while (!self.eat(.r_brace)) {
+            if (self.eat(.keyword_export)) {
+                const name = try self.expectIdent();
+                if (!isValidModuleId(name)) return error.InvalidZeroPageModuleId;
+                for (exports.items) |entry| {
+                    if (std.mem.eql(u8, name, entry.name)) return error.DuplicateZeroPageModuleExport;
+                }
+                const implementation = if (self.eat(.equal)) try self.expectIdent() else name;
+                try exports.append(self.allocator, .{ .name = name, .function_name = implementation });
+            } else if (self.eatWord("dependency")) {
+                const dep = try self.parseModuleId();
+                for (deps.items) |entry| {
+                    if (std.mem.eql(u8, dep, entry)) return error.DuplicateZeroPageModuleDependency;
+                }
+                try deps.append(self.allocator, dep);
+            } else return error.InvalidMachineDeclaration;
+            try self.expectMachineSemicolon();
+        }
+        if (exports.items.len == 0) return error.UnsupportedZeroPageModule;
+        const owned_exports = try exports.toOwnedSlice(self.allocator);
+        errdefer self.allocator.free(owned_exports);
+        return .{ .id = id, .abi = abi, .exports = owned_exports, .deps = try deps.toOwnedSlice(self.allocator) };
+    }
+
+    fn parseExternModule(self: *Parser) ParseError!ast.ModuleBinding {
+        try self.expectWord("extern");
+        try self.expectWord("module");
+        const name = try self.expectIdent();
+        try self.expect(.equal);
+        const module_id = try self.parseModuleId();
+        try self.expect(.l_brace);
+        var methods: std.ArrayList(ast.ModuleBindingMethod) = .empty;
+        defer methods.deinit(self.allocator);
+        errdefer for (methods.items) |method| method.deinit(self.allocator);
+        while (!self.eat(.r_brace)) {
+            try self.expect(.keyword_fn);
+            const method_name = try self.expectIdent();
+            for (methods.items) |method| {
+                if (std.mem.eql(u8, method.name, method_name)) return error.DuplicateZeroPageModuleExport;
+            }
+            try self.expect(.l_paren);
+            const params = try self.parseParams();
+            defer self.allocator.free(params);
+            try self.expect(.r_paren);
+            const return_type = try self.parseType();
+            try self.expect(.semicolon);
+            const types = try self.allocator.alloc(ast.Type, params.len);
+            errdefer self.allocator.free(types);
+            for (types, params) |*ty, param| ty.* = param.ty;
+            try methods.append(self.allocator, .{ .name = method_name, .params = types, .return_type = return_type });
+        }
+        return .{ .name = name, .module_id = module_id, .methods = try methods.toOwnedSlice(self.allocator) };
     }
 
     fn parseEmptyMetadataObject(self: *Parser) ParseError!void {
         try self.expect(.period);
         try self.expect(.l_brace);
-        if (!self.peek(.r_brace)) return error.UnsupportedZag64Module;
+        if (!self.peek(.r_brace)) return error.UnsupportedZeroPageModule;
         try self.expect(.r_brace);
     }
 
-    fn parseZag64ModuleExports(self: *Parser) ParseError![]ast.ModuleExport {
+    fn parseZeroPageModuleExports(self: *Parser) ParseError![]ast.ModuleExport {
         try self.expect(.period);
         try self.expect(.l_brace);
         var exports: std.ArrayList(ast.ModuleExport) = .empty;
@@ -1404,9 +2475,9 @@ const Parser = struct {
 
         while (!self.peek(.r_brace)) {
             const export_name = try self.parseMetadataFieldName();
-            if (!isValidModuleId(export_name)) return error.InvalidZag64ModuleId;
+            if (!isValidModuleId(export_name)) return error.InvalidZeroPageModuleId;
             for (exports.items) |existing| {
-                if (std.mem.eql(u8, existing.name, export_name)) return error.DuplicateZag64ModuleExport;
+                if (std.mem.eql(u8, existing.name, export_name)) return error.DuplicateZeroPageModuleExport;
             }
             const function_name = try self.expectIdent();
             try exports.append(self.allocator, .{ .name = export_name, .function_name = function_name });
@@ -1416,7 +2487,7 @@ const Parser = struct {
         return try exports.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ModuleDeps(self: *Parser) ParseError![]const []const u8 {
+    fn parseZeroPageModuleDeps(self: *Parser) ParseError![]const []const u8 {
         try self.expect(.period);
         try self.expect(.l_brace);
         var deps: std.ArrayList([]const u8) = .empty;
@@ -1424,9 +2495,9 @@ const Parser = struct {
 
         while (!self.peek(.r_brace)) {
             const dep = try self.parseString();
-            if (!isValidModuleId(dep)) return error.InvalidZag64ModuleId;
+            if (!isValidModuleId(dep)) return error.InvalidZeroPageModuleId;
             for (deps.items) |existing| {
-                if (std.mem.eql(u8, existing, dep)) return error.DuplicateZag64ModuleDependency;
+                if (std.mem.eql(u8, existing, dep)) return error.DuplicateZeroPageModuleDependency;
             }
             try deps.append(self.allocator, dep);
             if (!self.eat(.comma)) break;
@@ -1435,8 +2506,8 @@ const Parser = struct {
         return try deps.toOwnedSlice(self.allocator);
     }
 
-    fn isZ64ModuleImportStartAt(self: *Parser, offset: usize) bool {
-        return self.peekAheadText(offset, "z64") and
+    fn isZPMDoduleImportStartAt(self: *Parser, offset: usize) bool {
+        return self.peekAheadText(offset, "ZeroPage") and
             self.peekAhead(offset + 1, .period) and
             self.peekAheadText(offset + 2, "module") and
             self.peekAhead(offset + 3, .period) and
@@ -1444,24 +2515,24 @@ const Parser = struct {
             self.peekAhead(offset + 5, .l_paren);
     }
 
-    fn parseZ64ModuleBinding(self: *Parser, name: []const u8) ParseError!ast.ModuleBinding {
+    fn parseZPMDoduleBinding(self: *Parser, name: []const u8) ParseError!ast.ModuleBinding {
         _ = try self.expectIdent();
         try self.expect(.period);
         _ = try self.expectIdent();
         try self.expect(.period);
         const member = try self.expectIdent();
-        if (!std.mem.eql(u8, member, "import")) return error.UnsupportedZag64Module;
+        if (!std.mem.eql(u8, member, "import")) return error.UnsupportedZeroPageModule;
         try self.expect(.l_paren);
         try self.expect(.period);
         const module_id = try self.expectIdent();
-        if (!isValidModuleId(module_id)) return error.InvalidZag64ModuleId;
+        if (!isValidModuleId(module_id)) return error.InvalidZeroPageModuleId;
         try self.expect(.comma);
-        const methods = try self.parseZ64ModuleBindingMethods();
+        const methods = try self.parseZPMDoduleBindingMethods();
         try self.expect(.r_paren);
         return .{ .name = name, .module_id = module_id, .methods = methods };
     }
 
-    fn parseZ64ModuleBindingMethods(self: *Parser) ParseError![]ast.ModuleBindingMethod {
+    fn parseZPMDoduleBindingMethods(self: *Parser) ParseError![]ast.ModuleBindingMethod {
         try self.expect(.period);
         try self.expect(.l_brace);
         var methods: std.ArrayList(ast.ModuleBindingMethod) = .empty;
@@ -1472,7 +2543,7 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const method_name = try self.parseMetadataFieldName();
             for (methods.items) |existing| {
-                if (std.mem.eql(u8, existing.name, method_name)) return error.DuplicateZag64ModuleExport;
+                if (std.mem.eql(u8, existing.name, method_name)) return error.DuplicateZeroPageModuleExport;
             }
             try self.expect(.keyword_fn);
             try self.expect(.l_paren);
@@ -1490,11 +2561,11 @@ const Parser = struct {
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        if (methods.items.len == 0) return error.UnsupportedZag64Module;
+        if (methods.items.len == 0) return error.UnsupportedZeroPageModule;
         return try methods.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64HeapOptions(self: *Parser) ParseError![]ast.HeapOptions {
+    fn parseZeroPageHeapOptions(self: *Parser) ParseError![]ast.HeapOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var heaps: std.ArrayList(ast.HeapOptions) = .empty;
@@ -1503,16 +2574,16 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const heap_name = try self.parseMetadataFieldName();
             for (heaps.items) |existing| {
-                if (std.mem.eql(u8, existing.name, heap_name)) return error.DuplicateZag64HeapOption;
+                if (std.mem.eql(u8, existing.name, heap_name)) return error.DuplicateZeroPageHeapOption;
             }
-            try heaps.append(self.allocator, try self.parseZag64HeapOption(heap_name));
+            try heaps.append(self.allocator, try self.parseZeroPageHeapOption(heap_name));
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return try heaps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ReuOptions(self: *Parser) ParseError!ast.ReuOptions {
+    fn parseZeroPageReuOptions(self: *Parser) ParseError!ast.ReuOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var options: ast.ReuOptions = .{};
@@ -1522,11 +2593,11 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "heaps")) {
-                if (seen_heaps) return error.UnsupportedZag64Options;
+                if (seen_heaps) return error.UnsupportedZeroPageOptions;
                 seen_heaps = true;
-                options.heaps = try self.parseZag64ReuHeapOptions();
+                options.heaps = try self.parseZeroPageReuHeapOptions();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
@@ -1534,7 +2605,7 @@ const Parser = struct {
         return options;
     }
 
-    fn parseZag64ReuHeapOptions(self: *Parser) ParseError![]ast.ReuHeapOptions {
+    fn parseZeroPageReuHeapOptions(self: *Parser) ParseError![]ast.ReuHeapOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var heaps: std.ArrayList(ast.ReuHeapOptions) = .empty;
@@ -1543,51 +2614,59 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const heap_name = try self.parseMetadataFieldName();
             for (heaps.items) |existing| {
-                if (std.mem.eql(u8, existing.name, heap_name)) return error.DuplicateZag64HeapOption;
+                if (std.mem.eql(u8, existing.name, heap_name)) return error.DuplicateZeroPageHeapOption;
             }
-            try heaps.append(self.allocator, try self.parseZag64ReuHeapOption(heap_name));
+            try heaps.append(self.allocator, try self.parseZeroPageReuHeapOption(heap_name));
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return try heaps.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64ReuHeapOption(self: *Parser, name: []const u8) ParseError!ast.ReuHeapOptions {
+    fn parseZeroPageReuHeapOption(self: *Parser, name: []const u8) ParseError!ast.ReuHeapOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u32 = null;
         var size: ?u32 = null;
         var kind: ?ast.HeapKind = null;
+        var region_name: ?[]const u8 = null;
         var seen_region = false;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "region")) {
-                if (seen_region) return error.UnsupportedZag64Options;
+                if (seen_region) return error.UnsupportedZeroPageOptions;
                 seen_region = true;
-                const region = try self.parseZag64ReuHeapRegion();
-                addr = region.addr;
-                size = region.size;
+                if (self.peek(.period) and self.peekAhead(1, .l_brace)) {
+                    const region = try self.parseZeroPageReuHeapRegion();
+                    addr = region.addr;
+                    size = region.size;
+                } else {
+                    try self.expect(.period);
+                    region_name = try self.expectIdent();
+                }
             } else if (std.mem.eql(u8, field, "kind")) {
-                if (kind != null) return error.UnsupportedZag64Options;
-                kind = try self.parseZag64HeapKind();
+                if (kind != null) return error.UnsupportedZeroPageOptions;
+                kind = try self.parseZeroPageHeapKind();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        const heap_addr = addr orelse return error.UnsupportedZag64Options;
-        const heap_size = size orelse return error.UnsupportedZag64Options;
-        if (heap_size == 0) return error.InvalidZag64ReuHeapRegion;
-        if (heap_addr > 0x00ff_ffff) return error.InvalidZag64ReuHeapRegion;
-        if (@as(u64, heap_addr) + @as(u64, heap_size) > 0x0100_0000) return error.InvalidZag64ReuHeapRegion;
-        const heap_kind = kind orelse return error.UnsupportedZag64Options;
-        if (heap_kind != .arena) return error.UnsupportedZag64Options;
-        return .{ .name = name, .addr = heap_addr, .size = heap_size, .kind = heap_kind };
+        const heap_addr = addr orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        const heap_size = size orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        if (region_name == null) {
+            if (heap_size == 0) return error.InvalidZeroPageReuHeapRegion;
+            if (heap_addr > 0x00ff_ffff) return error.InvalidZeroPageReuHeapRegion;
+            if (@as(u64, heap_addr) + @as(u64, heap_size) > 0x0100_0000) return error.InvalidZeroPageReuHeapRegion;
+        }
+        const heap_kind = kind orelse return error.UnsupportedZeroPageOptions;
+        if (heap_kind != .arena) return error.UnsupportedZeroPageOptions;
+        return .{ .name = name, .addr = heap_addr, .size = heap_size, .region_name = region_name, .kind = heap_kind };
     }
 
-    fn parseZag64ReuHeapRegion(self: *Parser) ParseError!struct { addr: u32, size: u32 } {
+    fn parseZeroPageReuHeapRegion(self: *Parser) ParseError!struct { addr: u32, size: u32 } {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u32 = null;
@@ -1596,69 +2675,79 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "addr")) {
-                if (addr != null) return error.UnsupportedZag64Options;
+                if (addr != null) return error.UnsupportedZeroPageOptions;
                 addr = try self.parseU32();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU32();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options };
+        return .{ .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions };
     }
 
-    fn parseZag64HeapOption(self: *Parser, name: []const u8) ParseError!ast.HeapOptions {
+    fn parseZeroPageHeapOption(self: *Parser, name: []const u8) ParseError!ast.HeapOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u16 = null;
         var size: ?u16 = null;
         var kind: ?ast.HeapKind = null;
         var block: ?u16 = null;
+        var region_name: ?[]const u8 = null;
         var seen_region = false;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "region")) {
-                if (seen_region) return error.UnsupportedZag64Options;
+                if (seen_region) return error.UnsupportedZeroPageOptions;
                 seen_region = true;
-                const region = try self.parseZag64HeapRegion();
-                addr = region.addr;
-                size = region.size;
+                if (self.peek(.period) and self.peekAhead(1, .l_brace)) {
+                    const region = try self.parseZeroPageHeapRegion();
+                    addr = region.addr;
+                    size = region.size;
+                } else {
+                    try self.expect(.period);
+                    region_name = try self.expectIdent();
+                }
             } else if (std.mem.eql(u8, field, "kind")) {
-                if (kind != null) return error.UnsupportedZag64Options;
-                kind = try self.parseZag64HeapKind();
+                if (kind != null) return error.UnsupportedZeroPageOptions;
+                kind = try self.parseZeroPageHeapKind();
             } else if (std.mem.eql(u8, field, "block")) {
-                if (block != null) return error.UnsupportedZag64Options;
+                if (block != null) return error.UnsupportedZeroPageOptions;
                 block = try self.parseU16();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        const heap_addr = addr orelse return error.UnsupportedZag64Options;
-        const heap_size = size orelse return error.UnsupportedZag64Options;
-        if (heap_size == 0) return error.InvalidZag64HeapRegion;
-        if (@as(u32, heap_addr) + @as(u32, heap_size) > 0xffff) return error.InvalidZag64HeapRegion;
-        const heap_kind = kind orelse return error.UnsupportedZag64Options;
+        const heap_addr = addr orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        const heap_size = size orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        if (region_name == null) {
+            if (heap_size == 0) return error.InvalidZeroPageHeapRegion;
+            if (@as(u32, heap_addr) + @as(u32, heap_size) > 0xffff) return error.InvalidZeroPageHeapRegion;
+        }
+        const heap_kind = kind orelse return error.UnsupportedZeroPageOptions;
         switch (heap_kind) {
             .arena => {
-                if (block != null) return error.InvalidZag64HeapBlock;
+                if (block != null) return error.InvalidZeroPageHeapBlock;
             },
             .fixed => {
-                const heap_block = block orelse return error.InvalidZag64HeapBlock;
-                if (heap_block < 2) return error.InvalidZag64HeapBlock;
-                if (heap_block > heap_size) return error.InvalidZag64HeapBlock;
-                if (@mod(heap_size, heap_block) != 0) return error.InvalidZag64HeapBlock;
+                const heap_block = block orelse return error.InvalidZeroPageHeapBlock;
+                if (heap_block < 2) return error.InvalidZeroPageHeapBlock;
+                if (region_name == null) {
+                    if (heap_block > heap_size) return error.InvalidZeroPageHeapBlock;
+                    if (@mod(heap_size, heap_block) != 0) return error.InvalidZeroPageHeapBlock;
+                }
             },
         }
-        return .{ .name = name, .addr = heap_addr, .size = heap_size, .kind = heap_kind, .block = block };
+        return .{ .name = name, .addr = heap_addr, .size = heap_size, .region_name = region_name, .kind = heap_kind, .block = block };
     }
 
-    fn parseZag64HeapRegion(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
+    fn parseZeroPageHeapRegion(self: *Parser) ParseError!struct { addr: u16, size: u16 } {
         try self.expect(.period);
         try self.expect(.l_brace);
         var addr: ?u16 = null;
@@ -1667,63 +2756,69 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "addr")) {
-                if (addr != null) return error.UnsupportedZag64Options;
+                if (addr != null) return error.UnsupportedZeroPageOptions;
                 addr = try self.parseU16();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU16();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return .{ .addr = addr orelse return error.UnsupportedZag64Options, .size = size orelse return error.UnsupportedZag64Options };
+        return .{ .addr = addr orelse return error.UnsupportedZeroPageOptions, .size = size orelse return error.UnsupportedZeroPageOptions };
     }
 
-    fn parseZag64HeapKind(self: *Parser) ParseError!ast.HeapKind {
+    fn parseZeroPageHeapKind(self: *Parser) ParseError!ast.HeapKind {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "arena")) return .arena;
         if (std.mem.eql(u8, name, "fixed")) return .fixed;
-        return error.UnsupportedZag64Options;
+        return error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64StackOptions(self: *Parser) ParseError!ast.StackOptions {
+    fn parseZeroPageStackOptions(self: *Parser) ParseError!ast.StackOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var base: ?u16 = null;
         var size: ?u16 = null;
+        var region_name: ?[]const u8 = null;
         var zp: ast.StackZeroPageOptions = .{};
         var seen_zp = false;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "base")) {
-                if (base != null) return error.UnsupportedZag64Options;
+                if (base != null or region_name != null) return error.UnsupportedZeroPageOptions;
                 base = try self.parseU16();
             } else if (std.mem.eql(u8, field, "size")) {
-                if (size != null) return error.UnsupportedZag64Options;
+                if (size != null or region_name != null) return error.UnsupportedZeroPageOptions;
                 size = try self.parseU16();
+            } else if (std.mem.eql(u8, field, "region")) {
+                if (region_name != null or base != null or size != null) return error.UnsupportedZeroPageOptions;
+                try self.expect(.period);
+                region_name = try self.expectIdent();
             } else if (std.mem.eql(u8, field, "zp")) {
-                if (seen_zp) return error.UnsupportedZag64Options;
+                if (seen_zp) return error.UnsupportedZeroPageOptions;
                 seen_zp = true;
-                zp = try self.parseZag64StackZeroPageOptions();
+                zp = try self.parseZeroPageStackZeroPageOptions();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        const stack_base = base orelse return error.UnsupportedZag64Options;
-        const stack_size = size orelse return error.UnsupportedZag64Options;
-        if (stack_size == 0) return error.InvalidZag64StackRegion;
-        if (@as(u32, stack_base) + @as(u32, stack_size) > 0x10000) return error.InvalidZag64StackRegion;
-        validateZag64StackZeroPage(zp) catch return error.InvalidZag64StackZeroPage;
-        return .{ .base = stack_base, .size = stack_size, .zp = zp };
+        const stack_base = base orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        const stack_size = size orelse if (region_name != null) 0 else return error.UnsupportedZeroPageOptions;
+        if (region_name == null) {
+            if (stack_size == 0) return error.InvalidZeroPageStackRegion;
+            if (@as(u32, stack_base) + @as(u32, stack_size) > 0x10000) return error.InvalidZeroPageStackRegion;
+        }
+        return .{ .base = stack_base, .size = stack_size, .region_name = region_name, .zp = zp };
     }
 
-    fn parseZag64StackZeroPageOptions(self: *Parser) ParseError!ast.StackZeroPageOptions {
+    fn parseZeroPageStackZeroPageOptions(self: *Parser) ParseError!ast.StackZeroPageOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var sp: ?u8 = null;
@@ -1732,20 +2827,20 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "sp")) {
-                if (sp != null) return error.UnsupportedZag64Options;
+                if (sp != null) return error.UnsupportedZeroPageOptions;
                 sp = try self.parseU8();
             } else if (std.mem.eql(u8, field, "fp")) {
-                if (fp != null) return error.UnsupportedZag64Options;
+                if (fp != null) return error.UnsupportedZeroPageOptions;
                 fp = try self.parseU8();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return .{
-            .sp = sp orelse return error.UnsupportedZag64Options,
-            .fp = fp orelse return error.UnsupportedZag64Options,
+            .sp = sp orelse return error.UnsupportedZeroPageOptions,
+            .fp = fp orelse return error.UnsupportedZeroPageOptions,
         };
     }
 
@@ -1753,7 +2848,7 @@ const Parser = struct {
         return std.math.cast(u8, try self.parseU16()) orelse return error.Overflow;
     }
 
-    fn parseZag64AbiOptions(self: *Parser) ParseError!ast.AbiOptions {
+    fn parseZeroPageAbiOptions(self: *Parser) ParseError!ast.AbiOptions {
         try self.expect(.period);
         try self.expect(.l_brace);
         var abi: ast.AbiOptions = .{};
@@ -1764,15 +2859,15 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
             if (std.mem.eql(u8, field, "default_frame")) {
-                if (seen_default) return error.UnsupportedZag64Options;
+                if (seen_default) return error.UnsupportedZeroPageOptions;
                 seen_default = true;
-                abi.default_frame = try self.parseZag64FramePolicy();
+                abi.default_frame = try self.parseZeroPageFramePolicy();
             } else if (std.mem.eql(u8, field, "functions")) {
-                if (seen_functions) return error.UnsupportedZag64Options;
+                if (seen_functions) return error.UnsupportedZeroPageOptions;
                 seen_functions = true;
-                abi.functions = try self.parseZag64FunctionFramePolicies();
+                abi.functions = try self.parseZeroPageFunctionFramePolicies();
             } else {
-                return error.UnsupportedZag64Options;
+                return error.UnsupportedZeroPageOptions;
             }
             try self.consumeMetadataCommaOrEnd();
         }
@@ -1780,7 +2875,7 @@ const Parser = struct {
         return abi;
     }
 
-    fn parseZag64FunctionFramePolicies(self: *Parser) ParseError![]ast.FunctionFramePolicy {
+    fn parseZeroPageFunctionFramePolicies(self: *Parser) ParseError![]ast.FunctionFramePolicy {
         try self.expect(.period);
         try self.expect(.l_brace);
         var policies: std.ArrayList(ast.FunctionFramePolicy) = .empty;
@@ -1789,45 +2884,54 @@ const Parser = struct {
         while (!self.peek(.r_brace)) {
             const function_name = try self.parseMetadataFieldName();
             for (policies.items) |existing| {
-                if (std.mem.eql(u8, existing.name, function_name)) return error.DuplicateZag64FunctionOption;
+                if (std.mem.eql(u8, existing.name, function_name)) return error.DuplicateZeroPageFunctionOption;
             }
-            try policies.append(self.allocator, .{ .name = function_name, .frame = try self.parseZag64FunctionFramePolicy() });
+            try policies.append(self.allocator, .{ .name = function_name, .frame = try self.parseZeroPageFunctionFramePolicy() });
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
         return try policies.toOwnedSlice(self.allocator);
     }
 
-    fn parseZag64FunctionFramePolicy(self: *Parser) ParseError!ast.FramePolicy {
+    fn parseZeroPageFunctionFramePolicy(self: *Parser) ParseError!ast.FramePolicy {
         try self.expect(.period);
         try self.expect(.l_brace);
         var frame: ?ast.FramePolicy = null;
 
         while (!self.peek(.r_brace)) {
             const field = try self.parseMetadataFieldName();
-            if (!std.mem.eql(u8, field, "frame")) return error.UnsupportedZag64Options;
-            if (frame != null) return error.UnsupportedZag64Options;
-            frame = try self.parseZag64FramePolicy();
+            if (!std.mem.eql(u8, field, "frame")) return error.UnsupportedZeroPageOptions;
+            if (frame != null) return error.UnsupportedZeroPageOptions;
+            frame = try self.parseZeroPageFramePolicy();
             try self.consumeMetadataCommaOrEnd();
         }
         try self.expect(.r_brace);
-        return frame orelse error.UnsupportedZag64Options;
+        return frame orelse error.UnsupportedZeroPageOptions;
     }
 
-    fn parseZag64FramePolicy(self: *Parser) ParseError!ast.FramePolicy {
+    fn parseZeroPageFramePolicy(self: *Parser) ParseError!ast.FramePolicy {
         try self.expect(.period);
         const name = try self.expectIdent();
         if (std.mem.eql(u8, name, "static")) return .static;
         if (std.mem.eql(u8, name, "stack")) return .stack;
         if (std.mem.eql(u8, name, "auto")) return .auto;
-        return error.UnsupportedZag64Options;
+        return error.UnsupportedZeroPageOptions;
     }
 
     fn parseMetadataFieldName(self: *Parser) ParseError![]const u8 {
-        try self.expect(.period);
+        return self.parseDeclarationFieldName(false);
+    }
+
+    fn parseDeclarationFieldName(self: *Parser, machine: bool) ParseError![]const u8 {
+        if (!machine) try self.expect(.period);
         const name = try self.expectIdent();
         try self.expect(.equal);
         return name;
+    }
+
+    fn endDeclarationField(self: *Parser, machine: bool) ParseError!void {
+        if (machine) return self.expectMachineSemicolon();
+        return self.consumeMetadataCommaOrEnd();
     }
 
     fn consumeMetadataCommaOrEnd(self: *Parser) ParseError!void {
@@ -1914,10 +3018,11 @@ const Parser = struct {
         return false;
     }
 
-    fn parseFunction(self: *Parser) ParseError!ast.Function {
+    fn parseFunction(self: *Parser, convention: *?ast.FramePolicy) ParseError!ast.Function {
         const exported = self.eat(.keyword_export);
         try self.expect(.keyword_fn);
         const raw_name = try self.expectIdent();
+        if (self.namedHeapIsFar(raw_name) != null) return error.InvalidMachineDeclaration;
         const name = if (self.function_prefix.len == 0)
             raw_name
         else
@@ -1928,8 +3033,16 @@ const Parser = struct {
         const params = try self.parseParams();
         errdefer if (params.len != 0) self.allocator.free(params);
         try self.expect(.r_paren);
+        const section = try self.parsePlacementSection();
+        if (self.eatWord("callconv")) {
+            try self.expect(.l_paren);
+            const frame = self.parseZeroPageFramePolicy() catch return error.UnsupportedFrameCallconv;
+            if (frame == .auto or !self.eat(.r_paren)) return error.UnsupportedFrameCallconv;
+            convention.* = frame;
+        }
         const return_type = try self.parseType();
         if (isArrayType(return_type)) return error.UnsupportedArrayByValue;
+        try self.recordPlacementSection(name, section, true);
         const body = try self.parseBlock();
         return .{
             .name = name,
@@ -2054,7 +3167,9 @@ const Parser = struct {
 
         while (!self.peek(.r_brace)) {
             if (self.peek(.eof)) return error.UnexpectedEof;
-            try statements.append(self.allocator, try self.parseStmt());
+            const statement = try self.parseStmt();
+            errdefer ast.freeStmt(self.allocator, statement);
+            try statements.append(self.allocator, statement);
         }
         try self.expect(.r_brace);
         return try statements.toOwnedSlice(self.allocator);
@@ -2085,9 +3200,17 @@ const Parser = struct {
 
         const first_token = try self.expectToken(.identifier);
         const first = self.text(first_token);
+        if (self.peek(.period) and self.peekAhead(2, .l_paren) and
+            (self.peekAheadText(1, "reset") or self.peekAheadText(1, "free")))
+        {
+            if (self.namedHeapIsFar(first)) |far| {
+                try self.expect(.period);
+                return self.parseHeapOperation(first, far);
+            }
+        }
         if (self.peek(.period) and self.peekNext(.star)) return try self.parseDerefAssign(first);
         if (self.peek(.l_bracket)) return try self.parseArrayAssign(first, false);
-        if (self.peek(.period) and self.dottedPathAssignOrIndexStart() and !std.mem.eql(u8, first, "c64") and !std.mem.eql(u8, first, "test6502") and !std.mem.eql(u8, first, "z64")) {
+        if (self.peek(.period) and self.dottedPathAssignOrIndexStart() and !std.mem.eql(u8, first, "c64") and !std.mem.eql(u8, first, "test6502") and !std.mem.eql(u8, first, "ZeroPage")) {
             const path = try self.parseDottedPathName(first);
             defer if (path.owned) self.allocator.free(path.name);
             if (self.peek(.l_bracket)) {
@@ -2183,7 +3306,7 @@ const Parser = struct {
         if (self.peek(.period)) {
             if (std.mem.eql(u8, first, "c64")) return try self.parseC64Stmt(first);
             if (std.mem.eql(u8, first, "test6502")) return try self.parseTest6502Stmt();
-            if (std.mem.eql(u8, first, "z64")) return try self.parseZ64Stmt();
+            if (std.mem.eql(u8, first, "ZeroPage")) return try self.parseZeroPageStmt();
             if (self.findModuleBinding(first) != null) return try self.parseModuleBindingStmt(first);
             const target = try self.parseDottedTarget(first_token);
             const call = try self.parseCallAfterTarget(target);
@@ -2395,6 +3518,7 @@ const Parser = struct {
         else
             return error.UnsupportedBuiltin;
 
+        errdefer ast.freeStmt(self.allocator, .{ .test6502 = call });
         try self.expect(.r_paren);
         try self.expect(.semicolon);
         return .{ .test6502 = call };
@@ -2657,10 +3781,13 @@ const Parser = struct {
         try self.expect(.keyword_if);
         try self.expect(.l_paren);
         const condition = try self.parseExpr();
+        errdefer ast.freeExpr(self.allocator, condition);
         try self.expect(.r_paren);
         const payload_name = try self.parseOptionalPayloadCapture();
         const then_body = try self.parseBlock();
+        errdefer ast.freeStmtList(self.allocator, then_body);
         var else_body: []ast.Stmt = &.{};
+        errdefer ast.freeStmtList(self.allocator, else_body);
         if (self.eat(.keyword_else)) {
             if (self.peek(.keyword_if)) {
                 const nested_if = try self.parseIf();
@@ -2828,13 +3955,13 @@ const Parser = struct {
         return .{ .builtin = .{ .sleep_ticks = .{ .ticks = ticks } } };
     }
 
-    fn parseZ64Stmt(self: *Parser) ParseError!ast.Stmt {
+    fn parseZeroPageStmt(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.period);
         const module = try self.expectIdent();
-        if (std.mem.eql(u8, module, "heap")) return try self.parseZ64HeapStmt();
+        if (std.mem.eql(u8, module, "heap")) return try self.parseZeroPageHeapStmt();
         try self.expect(.period);
         const member = try self.expectIdent();
-        if (std.mem.eql(u8, module, "module")) return try self.parseZ64ModuleStmt(member);
+        if (std.mem.eql(u8, module, "module")) return try self.parseZPMDoduleStmt(member);
         if (!std.mem.eql(u8, module, "reu")) return error.UnsupportedBuiltin;
 
         if (std.mem.eql(u8, member, "copyC64ToReu")) return .{ .reu = .{ .copy_c64_to_reu = try self.parseReuTransferArgs(.c64_first) } };
@@ -2843,38 +3970,35 @@ const Parser = struct {
         if (std.mem.eql(u8, member, "fill")) return .{ .reu = .{ .fill = try self.parseReuFillArgs() } };
         if (std.mem.eql(u8, member, "copyFromC64")) return .{ .reu = .{ .copy_from_c64 = try self.parseReuFarCopyArgs() } };
         if (std.mem.eql(u8, member, "copyToC64")) return .{ .reu = .{ .copy_to_c64 = try self.parseReuFarCopyArgs() } };
-        if (std.mem.eql(u8, member, "heap")) return try self.parseZ64ReuHeapStmt();
+        if (std.mem.eql(u8, member, "heap")) return try self.parseZeroPageReuHeapStmt();
         return error.UnsupportedBuiltin;
     }
 
-    fn parseZ64ReuHeapStmt(self: *Parser) ParseError!ast.Stmt {
+    fn parseZeroPageReuHeapStmt(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.l_paren);
         const heap_name = try self.parseHeapNameLiteral();
         try self.expect(.r_paren);
         try self.expect(.period);
-        const member = try self.expectIdent();
-        if (std.mem.eql(u8, member, "reset")) {
-            try self.expect(.l_paren);
-            try self.expect(.r_paren);
-            try self.expect(.semicolon);
-            return .{ .reu_heap_reset = heap_name };
-        }
-        return error.UnsupportedHeapFunction;
+        return self.parseHeapOperation(heap_name, true);
     }
 
-    fn parseZ64HeapStmt(self: *Parser) ParseError!ast.Stmt {
+    fn parseZeroPageHeapStmt(self: *Parser) ParseError!ast.Stmt {
         try self.expect(.l_paren);
         const heap_name = try self.parseHeapNameLiteral();
         try self.expect(.r_paren);
         try self.expect(.period);
+        return self.parseHeapOperation(heap_name, false);
+    }
+
+    fn parseHeapOperation(self: *Parser, heap_name: []const u8, far: bool) ParseError!ast.Stmt {
         const member = try self.expectIdent();
         if (std.mem.eql(u8, member, "reset")) {
             try self.expect(.l_paren);
             try self.expect(.r_paren);
             try self.expect(.semicolon);
-            return .{ .heap_reset = heap_name };
+            return if (far) .{ .reu_heap_reset = heap_name } else .{ .heap_reset = heap_name };
         }
-        if (std.mem.eql(u8, member, "free")) {
+        if (!far and std.mem.eql(u8, member, "free")) {
             try self.expect(.l_paren);
             const ptr = try self.parseExpr();
             errdefer ast.freeExpr(self.allocator, ptr);
@@ -3296,14 +4420,21 @@ const Parser = struct {
         if (self.isC64KeyboardCall()) {
             return try self.parseC64KeyboardExpr();
         }
-        if (self.isZ64ReuExpr()) {
-            return try self.parseZ64ReuExpr();
+        if (self.isZeroPageReuExpr()) {
+            return try self.parseZeroPageReuExpr();
         }
-        if (self.isZ64HeapExpr()) {
-            return try self.parseZ64HeapExpr();
+        if (self.isZeroPageHeapExpr()) {
+            return try self.parseZeroPageHeapExpr();
         }
-        if (self.isZ64ModuleExpr()) {
-            return try self.parseZ64ModuleExpr();
+        if (self.peek(.identifier) and self.peekNext(.period) and self.peekAheadText(2, "allocBytes") and self.peekAhead(3, .l_paren)) {
+            const name = self.text(self.tokens[self.index]);
+            if (self.namedHeapIsFar(name)) |far| {
+                self.index += 2;
+                return self.parseHeapAllocation(name, far);
+            }
+        }
+        if (self.isZPMDoduleExpr()) {
+            return try self.parseZPMDoduleExpr();
         }
         if (self.peek(.at)) {
             return try self.parseBuiltinExpr();
@@ -3382,7 +4513,7 @@ const Parser = struct {
 
     fn parseModuleBindingCallExpr(self: *Parser) ParseError!ast.Expr {
         const binding_name = try self.expectIdent();
-        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
+        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZeroPageModule;
         try self.expect(.period);
         const method_name = try self.expectIdent();
         if (std.mem.eql(u8, method_name, "load") or std.mem.eql(u8, method_name, "acquire") or std.mem.eql(u8, method_name, "loadGraph") or std.mem.eql(u8, method_name, "acquireGraph") or std.mem.eql(u8, method_name, "isLoaded")) {
@@ -3400,8 +4531,8 @@ const Parser = struct {
             try self.expect(.r_paren);
             return .{ .module_disk_load = .{ .id = binding.module_id, .filename = filename, .from_binding = true } };
         }
-        if (std.mem.eql(u8, method_name, "unload")) return error.UnsupportedZag64Module;
-        if (binding.findMethod(method_name) == null) return error.UnknownZag64ModuleExport;
+        if (std.mem.eql(u8, method_name, "unload")) return error.UnsupportedZeroPageModule;
+        if (binding.findMethod(method_name) == null) return error.UnknownZeroPageModuleExport;
         try self.expect(.l_paren);
         var args: std.ArrayList(ast.Expr) = .empty;
         errdefer {
@@ -3421,7 +4552,7 @@ const Parser = struct {
     }
 
     fn parseModuleBindingStmt(self: *Parser, binding_name: []const u8) ParseError!ast.Stmt {
-        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZag64Module;
+        const binding = self.findModuleBinding(binding_name) orelse return error.UnsupportedZeroPageModule;
         try self.expect(.period);
         const method_name = try self.expectIdent();
         if (std.mem.eql(u8, method_name, "load")) {
@@ -3469,7 +4600,7 @@ const Parser = struct {
             if (std.mem.eql(u8, method_name, "release")) return .{ .module_release_dependency = .{ .id = binding.module_id, .from_binding = true } };
             return .{ .module_unload_dependency = .{ .id = binding.module_id, .from_binding = true } };
         }
-        return error.UnsupportedZag64Module;
+        return error.UnsupportedZeroPageModule;
     }
 
     fn findModuleBinding(self: *Parser, name: []const u8) ?ast.ModuleBinding {
@@ -4210,6 +5341,16 @@ const Parser = struct {
         return true;
     }
 
+    fn eatWord(self: *Parser, word: []const u8) bool {
+        if (!self.peekAheadText(0, word)) return false;
+        self.index += 1;
+        return true;
+    }
+
+    fn expectWord(self: *Parser, word: []const u8) ParseError!void {
+        if (!self.eatWord(word)) return error.InvalidMachineDeclaration;
+    }
+
     fn peek(self: *Parser, tag: Token.Tag) bool {
         return self.tokens[self.index].tag == tag;
     }
@@ -4315,8 +5456,8 @@ const Parser = struct {
         return error.UnsupportedBuiltin;
     }
 
-    fn isZ64ReuExpr(self: *Parser) bool {
-        return self.peekAheadText(0, "z64") and
+    fn isZeroPageReuExpr(self: *Parser) bool {
+        return self.peekAheadText(0, "ZeroPage") and
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "reu") and
             self.peekAhead(3, .period) and
@@ -4324,15 +5465,15 @@ const Parser = struct {
             self.peekAhead(5, .l_paren);
     }
 
-    fn isZ64HeapExpr(self: *Parser) bool {
-        return self.peekAheadText(0, "z64") and
+    fn isZeroPageHeapExpr(self: *Parser) bool {
+        return self.peekAheadText(0, "ZeroPage") and
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "heap") and
             self.peekAhead(3, .l_paren);
     }
 
-    fn isZ64ModuleExpr(self: *Parser) bool {
-        return self.peekAheadText(0, "z64") and
+    fn isZPMDoduleExpr(self: *Parser) bool {
+        return self.peekAheadText(0, "ZeroPage") and
             self.peekAhead(1, .period) and
             self.peekAheadText(2, "module") and
             self.peekAhead(3, .period) and
@@ -4352,7 +5493,11 @@ const Parser = struct {
         try self.expect(.period);
         const member = try self.expectIdent();
         try self.expect(.l_paren);
-        const heap_name = try self.parseHeapNameLiteral();
+        const heap_name = if (self.peek(.identifier)) blk: {
+            const name = try self.expectIdent();
+            if (self.namedHeapIsFar(name) != false) return error.UnsupportedHeapName;
+            break :blk name;
+        } else try self.parseHeapNameLiteral();
         if (std.mem.eql(u8, member, "materialize")) {
             try self.expect(.r_paren);
             return .{ .far_view_materialize = .{ .view_name = view_name, .heap_name = heap_name } };
@@ -4370,7 +5515,7 @@ const Parser = struct {
         return .{ .far_view_materialize_range = .{ .view_name = view_name, .heap_name = heap_name, .start = start_node, .count = count } };
     }
 
-    fn parseZ64ReuExpr(self: *Parser) ParseError!ast.Expr {
+    fn parseZeroPageReuExpr(self: *Parser) ParseError!ast.Expr {
         _ = try self.expectIdent();
         try self.expect(.period);
         _ = try self.expectIdent();
@@ -4382,12 +5527,12 @@ const Parser = struct {
             return .reu_present;
         }
         if (std.mem.eql(u8, member, "compare")) return .{ .reu_compare = try self.parseReuCompareArgs() };
-        if (std.mem.eql(u8, member, "heap")) return try self.parseZ64ReuHeapExpr();
-        if (std.mem.eql(u8, member, "view")) return try self.parseZ64ReuViewExpr();
+        if (std.mem.eql(u8, member, "heap")) return try self.parseZeroPageReuHeapExpr();
+        if (std.mem.eql(u8, member, "view")) return try self.parseZeroPageReuViewExpr();
         return error.UnsupportedBuiltin;
     }
 
-    fn parseZ64ReuViewExpr(self: *Parser) ParseError!ast.Expr {
+    fn parseZeroPageReuViewExpr(self: *Parser) ParseError!ast.Expr {
         try self.expect(.l_paren);
         const type_name = try self.expectIdent();
         try self.expect(.comma);
@@ -4403,11 +5548,36 @@ const Parser = struct {
         return .{ .reu_view = .{ .type_name = type_name, .far = far_node, .count = count } };
     }
 
-    fn parseZ64ReuHeapExpr(self: *Parser) ParseError!ast.Expr {
+    fn parseZeroPageReuHeapExpr(self: *Parser) ParseError!ast.Expr {
         try self.expect(.l_paren);
         const heap_name = try self.parseHeapNameLiteral();
         try self.expect(.r_paren);
         try self.expect(.period);
+        return self.parseHeapAllocation(heap_name, true);
+    }
+
+    fn parseZeroPageHeapExpr(self: *Parser) ParseError!ast.Expr {
+        _ = try self.expectIdent();
+        try self.expect(.period);
+        _ = try self.expectIdent();
+        try self.expect(.l_paren);
+        const heap_name = try self.parseHeapNameLiteral();
+        try self.expect(.r_paren);
+        try self.expect(.period);
+        return self.parseHeapAllocation(heap_name, false);
+    }
+
+    fn namedHeapIsFar(self: *Parser, name: []const u8) ?bool {
+        for (self.machine_memory.heaps) |heap| {
+            if (std.mem.eql(u8, heap.name, name)) return false;
+        }
+        for (self.machine_memory.reu.heaps) |heap| {
+            if (std.mem.eql(u8, heap.name, name)) return true;
+        }
+        return null;
+    }
+
+    fn parseHeapAllocation(self: *Parser, heap_name: []const u8, far: bool) ParseError!ast.Expr {
         const member = try self.expectIdent();
         if (!std.mem.eql(u8, member, "allocBytes")) return error.UnsupportedHeapFunction;
         try self.expect(.l_paren);
@@ -4417,30 +5587,10 @@ const Parser = struct {
         try self.expect(.r_paren);
         const len_node = try self.allocator.create(ast.Expr);
         len_node.* = len;
-        return .{ .reu_heap_alloc = .{ .name = heap_name, .len = len_node } };
+        return if (far) .{ .reu_heap_alloc = .{ .name = heap_name, .len = len_node } } else .{ .heap_alloc = .{ .name = heap_name, .len = len_node } };
     }
 
-    fn parseZ64HeapExpr(self: *Parser) ParseError!ast.Expr {
-        _ = try self.expectIdent();
-        try self.expect(.period);
-        _ = try self.expectIdent();
-        try self.expect(.l_paren);
-        const heap_name = try self.parseHeapNameLiteral();
-        try self.expect(.r_paren);
-        try self.expect(.period);
-        const member = try self.expectIdent();
-        if (!std.mem.eql(u8, member, "allocBytes")) return error.UnsupportedHeapFunction;
-        try self.expect(.l_paren);
-        const len = try self.parseExpr();
-        errdefer ast.freeExpr(self.allocator, len);
-        try self.validateHeapLengthExpr(len);
-        try self.expect(.r_paren);
-        const len_node = try self.allocator.create(ast.Expr);
-        len_node.* = len;
-        return .{ .heap_alloc = .{ .name = heap_name, .len = len_node } };
-    }
-
-    fn parseZ64ModuleExpr(self: *Parser) ParseError!ast.Expr {
+    fn parseZPMDoduleExpr(self: *Parser) ParseError!ast.Expr {
         _ = try self.expectIdent();
         try self.expect(.period);
         _ = try self.expectIdent();
@@ -4463,13 +5613,13 @@ const Parser = struct {
         else if (std.mem.eql(u8, member, "call"))
             .call
         else
-            return error.UnsupportedZag64Module;
+            return error.UnsupportedZeroPageModule;
         try self.expect(.l_paren);
-        if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+        if (!self.peek(.string_literal)) return error.UnsupportedZeroPageModule;
         const id = try self.parseString();
         if (kind == .call) {
             try self.expect(.comma);
-            if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+            if (!self.peek(.string_literal)) return error.UnsupportedZeroPageModule;
             const export_name = try self.parseString();
             try self.expect(.comma);
             const args = try self.parseAnonymousTupleExprs();
@@ -4478,7 +5628,7 @@ const Parser = struct {
         }
         if (kind == .load_from_disk) {
             try self.expect(.comma);
-            if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+            if (!self.peek(.string_literal)) return error.UnsupportedZeroPageModule;
             const filename = try self.parseString();
             try self.expect(.r_paren);
             return .{ .module_disk_load = .{ .id = id, .filename = filename } };
@@ -4516,14 +5666,14 @@ const Parser = struct {
         return try args.toOwnedSlice(self.allocator);
     }
 
-    fn parseZ64ModuleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
+    fn parseZPMDoduleStmt(self: *Parser, member: []const u8) ParseError!ast.Stmt {
         const is_unload = std.mem.eql(u8, member, "unload");
         const is_unload_dependency = std.mem.eql(u8, member, "unloadDependency");
         const is_release_dependency = std.mem.eql(u8, member, "releaseDependency");
         const is_release_dependency_graph = std.mem.eql(u8, member, "releaseDependencyGraph");
-        if (!is_unload and !is_unload_dependency and !is_release_dependency and !is_release_dependency_graph) return error.UnsupportedZag64Module;
+        if (!is_unload and !is_unload_dependency and !is_release_dependency and !is_release_dependency_graph) return error.UnsupportedZeroPageModule;
         try self.expect(.l_paren);
-        if (!self.peek(.string_literal)) return error.UnsupportedZag64Module;
+        if (!self.peek(.string_literal)) return error.UnsupportedZeroPageModule;
         const id = try self.parseString();
         try self.expect(.r_paren);
         try self.expect(.semicolon);
@@ -4557,10 +5707,10 @@ const Parser = struct {
     }
 };
 
-fn validateZag64StackZeroPage(zp: ast.StackZeroPageOptions) !void {
-    if (zp.sp > 0xfe or zp.fp > 0xfe) return error.InvalidZag64StackZeroPage;
-    if (zpPairsOverlap(zp.sp, zp.fp)) return error.InvalidZag64StackZeroPage;
-    if (zpPairOverlapsReserved(zp.sp) or zpPairOverlapsReserved(zp.fp)) return error.InvalidZag64StackZeroPage;
+fn validateZeroPageStackZeroPage(zp: ast.StackZeroPageOptions) !void {
+    if (zp.sp > 0xfe or zp.fp > 0xfe) return error.InvalidZeroPageStackZeroPage;
+    if (zpPairsOverlap(zp.sp, zp.fp)) return error.InvalidZeroPageStackZeroPage;
+    if (zpPairOverlapsReserved(zp.sp) or zpPairOverlapsReserved(zp.fp)) return error.InvalidZeroPageStackZeroPage;
 }
 
 fn zpPairsOverlap(a: u8, b: u8) bool {
@@ -4605,7 +5755,7 @@ fn validateArrayStorageSize(parser: *Parser, ty: ast.ArrayType) ParseError!void 
 }
 
 fn inlineAsmPlaceholderIndex(name: []const u8) ?usize {
-    const prefix = "zag64_inline_asm_";
+    const prefix = "zeropage_inline_asm_";
     if (!std.mem.startsWith(u8, name, prefix)) return null;
     if (name.len == prefix.len) return null;
     return std.fmt.parseInt(usize, name[prefix.len..], 10) catch null;
@@ -4629,8 +5779,8 @@ test "inline asm preparser extracts blocks and rewrites placeholders" {
     defer prepared.deinit(std.testing.allocator);
 
     try std.testing.expectEqual(@as(usize, 2), prepared.blocks.len);
-    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zag64_inline_asm_0();") != null);
-    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zag64_inline_asm_1();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zeropage_inline_asm_0();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, prepared.source, "zeropage_inline_asm_1();") != null);
     try std.testing.expect(std.mem.indexOf(u8, prepared.blocks[0].source, "sta $d020") != null);
     try std.testing.expectEqual(@as(usize, 3), prepared.blocks[0].line);
 }
@@ -5103,9 +6253,128 @@ test "parser lowers layout comptime builtins and arithmetic array lengths" {
     }
 }
 
-test "parser accepts Zag64 static frame metadata" {
+test "parser accepts configurable PRG image metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
+        \\    .image = .{
+        \\        .format = .prg,
+        \\        .load_addr = 0x1000,
+        \\        .entry_addr = 0x1010,
+        \\        .basic_stub = false,
+        \\        .address_limit = 0xc600,
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const image = parsed.program.zeropage_options.image;
+    try std.testing.expectEqual(ast.ImageFormat.prg, image.format);
+    try std.testing.expectEqual(@as(u16, 0x1000), image.load_addr);
+    try std.testing.expectEqual(@as(u16, 0x1010), image.entry_addr);
+    try std.testing.expect(!image.basic_stub);
+    try std.testing.expectEqual(@as(u32, 0xc600), image.address_limit);
+}
+
+test "parser resolves named regions for arenas stack and DLL storage" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .memory = .{ .regions = .{
+        \\        .stack_ram = .{ .addr = 0x8000, .size = 0x0400 },
+        \\        .arena_ram = .{ .addr = 0x9000, .size = 0x0100 },
+        \\        .dll_main = .{ .addr = 0xa000, .size = 0x0800, .bank = .ram_under_basic },
+        \\        .dll_aux = .{ .addr = 0xe000, .size = 0x0800, .bank = .ram_under_kernal },
+        \\        .dll_stage = .{ .addr = 0xc000, .size = 0x0800 },
+        \\        .far_arena = .{ .addr = 0x010000, .size = 0x0100, .space = .reu },
+        \\        .dll_cache = .{ .addr = 0x030000, .size = 0x2000, .space = .reu },
+        \\    } },
+        \\    .stack = .{ .region = .stack_ram },
+        \\    .heaps = .{ .main = .{ .region = .arena_ram, .kind = .arena } },
+        \\    .reu = .{ .heaps = .{ .assets = .{ .region = .far_arena, .kind = .arena } } },
+        \\    .modules = .{
+        \\        .load_window = .dll_main,
+        \\        .extra_load_windows = .{ .aux = .dll_aux },
+        \\        .reu_cache = .dll_cache,
+        \\        .disk_staging = .dll_stage,
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 7), parsed.program.zeropage_options.memory.regions.len);
+    try std.testing.expectEqual(@as(u16, 0x8000), parsed.program.zeropage_options.stack.?.base);
+    try std.testing.expectEqual(@as(u16, 0x9000), parsed.program.zeropage_options.heaps[0].addr);
+    try std.testing.expectEqual(@as(u32, 0x010000), parsed.program.zeropage_options.reu.heaps[0].addr);
+    const modules = parsed.program.zeropage_options.modules.?;
+    try std.testing.expectEqual(@as(u16, 0xa000), modules.load_window.addr);
+    try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_basic, modules.load_window.bank);
+    try std.testing.expectEqual(@as(u16, 0xe000), modules.extra_load_windows[0].window.addr);
+    try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_kernal, modules.extra_load_windows[0].window.bank);
+    try std.testing.expectEqual(@as(u16, 0xc000), modules.disk_staging.?.addr);
+    try std.testing.expectEqual(@as(u32, 0x030000), modules.reu_cache.addr);
+}
+
+test "parser records direct and startup-copy memory placements" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\const table = [_]u8{ 1, 2 };
+        \\pub const zeropage_options = .{
+        \\    .memory = .{
+        \\        .regions = .{
+        \\            .visible_code = .{ .addr = 0x2000, .size = 0x0100 },
+        \\            .hidden_code = .{ .addr = 0xe000, .size = 0x0100, .bank = .ram_under_kernal },
+        \\        },
+        \\        .placements = .{
+        \\            .fast = .{ .region = .visible_code, .functions = .{ helper } },
+        \\            .cold = .{ .region = .hidden_code, .load = .startup_copy, .functions = .{ hidden }, .constants = .{ table } },
+        \\        },
+        \\    },
+        \\};
+        \\fn helper() u8 { return 1; }
+        \\fn hidden() u8 { return table[0]; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const placements = parsed.program.zeropage_options.memory.placements;
+    try std.testing.expectEqual(@as(usize, 2), placements.len);
+    try std.testing.expectEqual(ast.MemoryPlacementLoad.direct, placements[0].load);
+    try std.testing.expectEqualStrings("helper", placements[0].functions[0]);
+    try std.testing.expectEqual(ast.MemoryPlacementLoad.startup_copy, placements[1].load);
+    try std.testing.expectEqualStrings("hidden", placements[1].functions[0]);
+    try std.testing.expectEqualStrings("table", placements[1].constants[0]);
+}
+
+test "parser rejects unknown and address-space-mismatched named regions" {
+    try std.testing.expectError(error.UnknownZeroPageMemoryRegion, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .heaps = .{ .main = .{ .region = .missing, .kind = .arena } } };
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZeroPageMemoryRegion, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .memory = .{ .regions = .{ .far = .{ .addr = 0x010000, .size = 0x100, .space = .reu } } },
+        \\    .heaps = .{ .main = .{ .region = .far, .kind = .arena } },
+        \\};
+        \\export fn main() void {}
+    ));
+}
+
+test "parser preserves the default BASIC PRG image" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const image = parsed.program.zeropage_options.image;
+    try std.testing.expectEqual(@as(u16, 0x0801), image.load_addr);
+    try std.testing.expectEqual(@as(u16, 0x080d), image.entry_addr);
+    try std.testing.expect(image.basic_stub);
+    try std.testing.expectEqual(@as(u32, 0x10000), image.address_limit);
+}
+
+test "parser accepts ZeroPage static frame metadata" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{
         \\        .default_frame = .static,
@@ -5122,20 +6391,20 @@ test "parser accepts Zag64 static frame metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    try std.testing.expect(parsed.program.zag64_options.declared);
-    try std.testing.expectEqual(@as(u16, 0xc800), parsed.program.zag64_options.stack.?.base);
-    try std.testing.expectEqual(@as(u16, 0x0400), parsed.program.zag64_options.stack.?.size);
-    try std.testing.expectEqual(@as(u8, 0xf7), parsed.program.zag64_options.stack.?.zp.sp);
-    try std.testing.expectEqual(@as(u8, 0xf9), parsed.program.zag64_options.stack.?.zp.fp);
-    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.default_frame);
-    try std.testing.expectEqual(@as(usize, 2), parsed.program.zag64_options.abi.functions.len);
-    try std.testing.expectEqualStrings("main", parsed.program.zag64_options.abi.functions[0].name);
-    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zag64_options.abi.functions[0].frame);
+    try std.testing.expect(parsed.program.zeropage_options.declared);
+    try std.testing.expectEqual(@as(u16, 0xc800), parsed.program.zeropage_options.stack.?.base);
+    try std.testing.expectEqual(@as(u16, 0x0400), parsed.program.zeropage_options.stack.?.size);
+    try std.testing.expectEqual(@as(u8, 0xf7), parsed.program.zeropage_options.stack.?.zp.sp);
+    try std.testing.expectEqual(@as(u8, 0xf9), parsed.program.zeropage_options.stack.?.zp.fp);
+    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zeropage_options.abi.default_frame);
+    try std.testing.expectEqual(@as(usize, 2), parsed.program.zeropage_options.abi.functions.len);
+    try std.testing.expectEqualStrings("main", parsed.program.zeropage_options.abi.functions[0].name);
+    try std.testing.expectEqual(ast.FramePolicy.static, parsed.program.zeropage_options.abi.functions[0].frame);
 }
 
-test "parser accepts Zag64 software stack zero-page metadata" {
+test "parser accepts ZeroPage software stack zero-page metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xf3, .fp = 0xf5 } },
         \\    .abi = .{ .functions = .{ .main = .{ .frame = .stack } } },
         \\};
@@ -5143,13 +6412,13 @@ test "parser accepts Zag64 software stack zero-page metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    try std.testing.expectEqual(@as(u8, 0xf3), parsed.program.zag64_options.stack.?.zp.sp);
-    try std.testing.expectEqual(@as(u8, 0xf5), parsed.program.zag64_options.stack.?.zp.fp);
+    try std.testing.expectEqual(@as(u8, 0xf3), parsed.program.zeropage_options.stack.?.zp.sp);
+    try std.testing.expectEqual(@as(u8, 0xf5), parsed.program.zeropage_options.stack.?.zp.fp);
 }
 
-test "parser accepts Zag64 module loader window metadata" {
+test "parser accepts ZeroPage module loader window metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000, .bank = .ram_under_basic },
         \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
@@ -5159,7 +6428,7 @@ test "parser accepts Zag64 module loader window metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const modules = parsed.program.zag64_options.modules.?;
+    const modules = parsed.program.zeropage_options.modules.?;
     try std.testing.expectEqual(@as(u16, 0xa000), modules.load_window.addr);
     try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
     try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_basic, modules.load_window.bank);
@@ -5167,9 +6436,9 @@ test "parser accepts Zag64 module loader window metadata" {
     try std.testing.expectEqual(@as(u32, 0x010000), modules.reu_cache.size);
 }
 
-test "parser accepts Zag64 KERNAL-bank module window metadata" {
+test "parser accepts ZeroPage KERNAL-bank module window metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xe000, .size = 0x1000, .bank = .ram_under_kernal },
         \\        .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
@@ -5179,15 +6448,15 @@ test "parser accepts Zag64 KERNAL-bank module window metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const modules = parsed.program.zag64_options.modules.?;
+    const modules = parsed.program.zeropage_options.modules.?;
     try std.testing.expectEqual(@as(u16, 0xe000), modules.load_window.addr);
     try std.testing.expectEqual(@as(u16, 0x1000), modules.load_window.size);
     try std.testing.expectEqual(ast.ModuleWindowBank.ram_under_kernal, modules.load_window.bank);
 }
 
-test "parser accepts Zag64 module registry plan metadata" {
+test "parser accepts ZeroPage module registry plan metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5198,13 +6467,13 @@ test "parser accepts Zag64 module registry plan metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const registry = parsed.program.zag64_options.modules.?.registry.?;
+    const registry = parsed.program.zeropage_options.modules.?.registry.?;
     try std.testing.expectEqual(@as(u8, 3), registry.capacity);
 }
 
-test "parser rejects malformed Zag64 module registry metadata" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+test "parser rejects malformed ZeroPage module registry metadata" {
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5213,8 +6482,8 @@ test "parser rejects malformed Zag64 module registry metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5223,8 +6492,8 @@ test "parser rejects malformed Zag64 module registry metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5234,7 +6503,7 @@ test "parser rejects malformed Zag64 module registry metadata" {
         \\export fn main() void {}
     ));
     try std.testing.expectError(error.Overflow, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5245,9 +6514,9 @@ test "parser rejects malformed Zag64 module registry metadata" {
     ));
 }
 
-test "parser accepts Zag64 module disk manifest metadata" {
+test "parser accepts ZeroPage module disk manifest metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5265,7 +6534,7 @@ test "parser accepts Zag64 module disk manifest metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const manifest = parsed.program.zag64_options.modules.?.disk_manifest.?;
+    const manifest = parsed.program.zeropage_options.modules.?.disk_manifest.?;
     try std.testing.expectEqualStrings("enemyrt", manifest.current);
     try std.testing.expectEqual(@as(usize, 2), manifest.deps.len);
     try std.testing.expectEqualStrings("math_core", manifest.deps[0].id);
@@ -5274,9 +6543,9 @@ test "parser accepts Zag64 module disk manifest metadata" {
     try std.testing.expectEqualStrings("pathing", manifest.deps[1].filename);
 }
 
-test "parser accepts Zag64 module dependency graph metadata" {
+test "parser accepts ZeroPage module dependency graph metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5291,16 +6560,16 @@ test "parser accepts Zag64 module dependency graph metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const graph = parsed.program.zag64_options.modules.?.dependency_graph.?;
+    const graph = parsed.program.zeropage_options.modules.?.dependency_graph.?;
     try std.testing.expectEqual(@as(usize, 3), graph.nodes.len);
     try std.testing.expectEqualStrings("math_core", graph.nodes[0].id);
     try std.testing.expectEqualStrings("fixed_math", graph.nodes[0].deps[0]);
     try std.testing.expectEqualStrings("pathing", graph.nodes[1].id);
 }
 
-test "parser rejects malformed Zag64 module dependency graph metadata" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+test "parser rejects malformed ZeroPage module dependency graph metadata" {
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5309,8 +6578,8 @@ test "parser rejects malformed Zag64 module dependency graph metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5321,9 +6590,9 @@ test "parser rejects malformed Zag64 module dependency graph metadata" {
     ));
 }
 
-test "parser rejects malformed Zag64 module disk manifest metadata" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+test "parser rejects malformed ZeroPage module disk manifest metadata" {
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5333,8 +6602,8 @@ test "parser rejects malformed Zag64 module disk manifest metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5344,8 +6613,8 @@ test "parser rejects malformed Zag64 module disk manifest metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5359,8 +6628,8 @@ test "parser rejects malformed Zag64 module disk manifest metadata" {
 
 test "parser lowers typed module dependency binding calls to module calls" {
     const parsed = try parseSource(std.testing.allocator,
-        \\const z64 = @import("z64");
-        \\const MathCore = z64.module.import(.math_core, .{
+        \\const ZeroPage = @import("ZeroPage");
+        \\const MathCore = ZeroPage.module.import(.math_core, .{
         \\    .add = fn (u8) u8,
         \\    .wide = fn (u16) u16,
         \\});
@@ -5396,8 +6665,8 @@ test "parser lowers typed module dependency binding calls to module calls" {
 
 test "parser lowers typed dependency lifecycle binding methods" {
     const parsed = try parseSource(std.testing.allocator,
-        \\const z64 = @import("z64");
-        \\const MathCore = z64.module.import(.math_core, .{
+        \\const ZeroPage = @import("ZeroPage");
+        \\const MathCore = ZeroPage.module.import(.math_core, .{
         \\    .add = fn (u8) u8,
         \\});
         \\export fn main() void {
@@ -5471,11 +6740,11 @@ test "parser lowers typed dependency lifecycle binding methods" {
 
 test "parser lowers dependency graph load and acquire expressions" {
     const parsed = try parseSource(std.testing.allocator,
-        \\const z64 = @import("z64");
+        \\const ZeroPage = @import("ZeroPage");
         \\export fn main() void {
-        \\    const ok = z64.module.loadDependencyGraph("math_core");
-        \\    const owned = z64.module.acquireDependencyGraph("math_core");
-        \\    z64.module.releaseDependencyGraph("math_core");
+        \\    const ok = ZeroPage.module.loadDependencyGraph("math_core");
+        \\    const owned = ZeroPage.module.acquireDependencyGraph("math_core");
+        \\    ZeroPage.module.releaseDependencyGraph("math_core");
         \\    _ = ok;
         \\    _ = owned;
         \\}
@@ -5505,8 +6774,8 @@ test "parser lowers dependency graph load and acquire expressions" {
 
 test "parser lowers typed current binding disk lifecycle method" {
     const parsed = try parseSource(std.testing.allocator,
-        \\const z64 = @import("z64");
-        \\const EnemyRuntime = z64.module.import(.enemy_runtime, .{
+        \\const ZeroPage = @import("ZeroPage");
+        \\const EnemyRuntime = ZeroPage.module.import(.enemy_runtime, .{
         \\    .border = fn (u8) u8,
         \\});
         \\export fn main() void {
@@ -5533,7 +6802,7 @@ test "parser lowers typed current binding disk lifecycle method" {
 
 test "parser accepts current module load policy metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5547,14 +6816,14 @@ test "parser accepts current module load policy metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const policy = parsed.program.zag64_options.modules.?.policy.?.current;
+    const policy = parsed.program.zeropage_options.modules.?.policy.?.current;
     try std.testing.expectEqual(ast.ModuleLoadMode.preload, policy.mode);
     try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
 }
 
 test "parser accepts dependency module preload policy metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
@@ -5573,7 +6842,7 @@ test "parser accepts dependency module preload policy metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const policy = parsed.program.zag64_options.modules.?.policy.?;
+    const policy = parsed.program.zeropage_options.modules.?.policy.?;
     try std.testing.expectEqual(ast.ModuleLoadMode.manual, policy.current.mode);
     try std.testing.expectEqual(@as(usize, 3), policy.deps.len);
     try std.testing.expectEqualStrings("math_core", policy.deps[0].id);
@@ -5588,7 +6857,7 @@ test "parser accepts dependency module preload policy metadata" {
 
 test "parser accepts current module state snapshot metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
@@ -5599,7 +6868,7 @@ test "parser accepts current module state snapshot metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const state = parsed.program.zag64_options.modules.?.state.?.current;
+    const state = parsed.program.zeropage_options.modules.?.state.?.current;
     try std.testing.expectEqual(ast.ModuleStateMode.persist_in_reu, state.mode);
     try std.testing.expectEqual(@as(usize, 1), state.ranges.len);
     try std.testing.expectEqual(@as(u16, 0x0100), state.ranges[0].offset);
@@ -5608,7 +6877,7 @@ test "parser accepts current module state snapshot metadata" {
 
 test "parser accepts dependency module state snapshot metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x040000 },
@@ -5624,7 +6893,7 @@ test "parser accepts dependency module state snapshot metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const state = parsed.program.zag64_options.modules.?.state.?;
+    const state = parsed.program.zeropage_options.modules.?.state.?;
     try std.testing.expectEqual(ast.ModuleStateMode.discard_on_unload, state.current.mode);
     try std.testing.expectEqual(@as(usize, 1), state.deps.len);
     try std.testing.expectEqualStrings("math_core", state.deps[0].id);
@@ -5634,8 +6903,8 @@ test "parser accepts dependency module state snapshot metadata" {
 }
 
 test "parser rejects malformed current module state metadata" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
@@ -5644,8 +6913,8 @@ test "parser rejects malformed current module state metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x020000 },
@@ -5658,7 +6927,7 @@ test "parser rejects malformed current module state metadata" {
 
 test "parser accepts on-demand module load policy metadata" {
     const parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5670,14 +6939,14 @@ test "parser accepts on-demand module load policy metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const policy = parsed.program.zag64_options.modules.?.policy.?.current;
+    const policy = parsed.program.zeropage_options.modules.?.policy.?.current;
     try std.testing.expectEqual(ast.ModuleLoadMode.on_demand, policy.mode);
     try std.testing.expectEqualStrings("enemyrt", policy.filename.?);
 }
 
 test "parser rejects load policies without filename and unknown policy mode" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5686,8 +6955,8 @@ test "parser rejects load policies without filename and unknown policy mode" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5696,8 +6965,8 @@ test "parser rejects load policies without filename and unknown policy mode" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
         \\        .reu_cache = .{ .addr = 0x030000, .size = 0x010000 },
@@ -5710,7 +6979,7 @@ test "parser rejects load policies without filename and unknown policy mode" {
 
 test "parser accepts reserved stack and auto frame policy syntax" {
     const parsed = try parseSource(std.testing.allocator,
-        \\const zag64_options = .{
+        \\const zeropage_options = .{
         \\    .abi = .{
         \\        .default_frame = .stack,
         \\        .functions = .{ .callback = .{ .frame = .auto } },
@@ -5721,13 +6990,13 @@ test "parser accepts reserved stack and auto frame policy syntax" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    try std.testing.expectEqual(ast.FramePolicy.stack, parsed.program.zag64_options.abi.default_frame);
-    try std.testing.expectEqual(ast.FramePolicy.auto, parsed.program.zag64_options.abi.functions[0].frame);
+    try std.testing.expectEqual(ast.FramePolicy.stack, parsed.program.zeropage_options.abi.default_frame);
+    try std.testing.expectEqual(ast.FramePolicy.auto, parsed.program.zeropage_options.abi.functions[0].frame);
 }
 
-test "parser accepts Zag64 module metadata" {
+test "parser accepts ZeroPage module metadata" {
     var parsed = try parseSource(std.testing.allocator,
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_ai",
         \\    .abi = 1,
         \\    .flags = .{},
@@ -5738,7 +7007,7 @@ test "parser accepts Zag64 module metadata" {
     );
     defer parsed.deinit(std.testing.allocator);
 
-    const module = parsed.program.zag64_module.?;
+    const module = parsed.program.zeropage_module.?;
     try std.testing.expectEqualStrings("enemy_ai", module.id);
     try std.testing.expectEqual(@as(u16, 1), module.abi);
     try std.testing.expectEqual(@as(usize, 1), module.exports.len);
@@ -5749,41 +7018,41 @@ test "parser accepts Zag64 module metadata" {
     try std.testing.expectEqualStrings("path-finding", module.deps[1]);
 }
 
-test "parser rejects invalid Zag64 module metadata" {
-    try std.testing.expectError(error.InvalidZag64ModuleId, parseSource(std.testing.allocator,
-        \\pub const zag64_module = .{ .id = "EnemyAI", .abi = 1, .exports = .{ .tick = tick } };
+test "parser rejects invalid ZeroPage module metadata" {
+    try std.testing.expectError(error.InvalidZeroPageModuleId, parseSource(std.testing.allocator,
+        \\pub const zeropage_module = .{ .id = "EnemyAI", .abi = 1, .exports = .{ .tick = tick } };
         \\fn tick(value: u8) u8 { return value; }
     ));
-    try std.testing.expectError(error.InvalidZag64ModuleAbi, parseSource(std.testing.allocator,
-        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 2, .exports = .{ .tick = tick } };
+    try std.testing.expectError(error.InvalidZeroPageModuleAbi, parseSource(std.testing.allocator,
+        \\pub const zeropage_module = .{ .id = "enemy_ai", .abi = 2, .exports = .{ .tick = tick } };
         \\fn tick(value: u8) u8 { return value; }
     ));
-    try std.testing.expectError(error.DuplicateZag64ModuleExport, parseSource(std.testing.allocator,
-        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick, .tick = tick2 } };
+    try std.testing.expectError(error.DuplicateZeroPageModuleExport, parseSource(std.testing.allocator,
+        \\pub const zeropage_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick, .tick = tick2 } };
         \\fn tick(value: u8) u8 { return value; }
         \\fn tick2(value: u8) u8 { return value; }
     ));
-    try std.testing.expectError(error.DuplicateZag64ModuleDependency, parseSource(std.testing.allocator,
-        \\pub const zag64_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math", "math" } };
+    try std.testing.expectError(error.DuplicateZeroPageModuleDependency, parseSource(std.testing.allocator,
+        \\pub const zeropage_module = .{ .id = "enemy_ai", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math", "math" } };
         \\fn tick(value: u8) u8 { return value; }
     ));
 }
 
-test "parser rejects malformed Zag64 metadata" {
-    try std.testing.expectError(error.UnsupportedZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{ .heap = .{} };
+test "parser rejects malformed ZeroPage metadata" {
+    try std.testing.expectError(error.UnsupportedZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .heap = .{} };
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.InvalidZag64StackRegion, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{ .stack = .{ .base = 0xfff0, .size = 0x20 } };
+    try std.testing.expectError(error.InvalidZeroPageStackRegion, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .stack = .{ .base = 0xfff0, .size = 0x20 } };
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.InvalidZag64StackZeroPage, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{ .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xfa, .fp = 0xf7 } } };
+    try std.testing.expectError(error.InvalidZeroPageStackZeroPage, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .stack = .{ .base = 0xc800, .size = 0x0400, .zp = .{ .sp = 0xfa, .fp = 0xf7 } } };
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.DuplicateZag64FunctionOption, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+    try std.testing.expectError(error.DuplicateZeroPageFunctionOption, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .abi = .{ .functions = .{
         \\        .main = .{ .frame = .static },
         \\        .main = .{ .frame = .static },
@@ -5791,9 +7060,346 @@ test "parser rejects malformed Zag64 metadata" {
         \\};
         \\export fn main() void {}
     ));
-    try std.testing.expectError(error.DuplicateZag64Options, parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{ .abi = .{ .default_frame = .static } };
-        \\const zag64_options = .{ .abi = .{ .default_frame = .static } };
+    try std.testing.expectError(error.DuplicateZeroPageOptions, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .abi = .{ .default_frame = .static } };
+        \\const zeropage_options = .{ .abi = .{ .default_frame = .static } };
         \\export fn main() void {}
     ));
+}
+
+test "parser records source-owned zero-page policy ranges and reservations" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .zero_page = .{
+        \\        .profile = .kernal,
+        \\        .allocation = .scratch,
+        \\        .ranges = .{ .{ .addr = 0x02, .size = 0x18 }, .{ .addr = 0x40, .size = 0x20 }, .{ .addr = 0xfb, .size = 4 } },
+        \\        .reserve = .{ .{ .addr = 0x40, .size = 4 } },
+        \\        .restore_basic = false,
+        \\        .interrupts = .system,
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const policy = parsed.program.zeropage_options.zero_page;
+    try std.testing.expect(policy.declared and policy.ranges_declared);
+    try std.testing.expectEqual(zero_page.Profile.kernal, policy.profile);
+    try std.testing.expectEqual(@as(usize, 3), policy.ranges.len);
+    try std.testing.expectEqual(@as(u16, 0xfb), policy.ranges[2].addr);
+    try std.testing.expectEqual(@as(usize, 1), policy.reserve.len);
+    try std.testing.expectEqual(@as(u16, 4), policy.reserve[0].size);
+    try std.testing.expectEqualStrings("scratch", @tagName(policy.allocation));
+    try std.testing.expect(!policy.restore_basic);
+}
+
+test "zero-page metadata defaults preserve compatibility and distinguish omitted ranges" {
+    const omitted = try parseSource(std.testing.allocator, "export fn main() void {}");
+    defer omitted.deinit(std.testing.allocator);
+    try std.testing.expect(!omitted.program.zeropage_options.zero_page.declared);
+    try std.testing.expectEqualStrings("compatibility", @tagName(omitted.program.zeropage_options.zero_page.profile));
+    for ([_][]const u8{
+        ".{}",                                                                       ".{ .profile = .basic, .allocation = .scratch }", ".{ .profile = .kernal, .allocation = .scratch }",
+        ".{ .profile = .bare, .interrupts = .application, .restore_basic = false }",
+    }) |policy| {
+        const source = try std.fmt.allocPrint(std.testing.allocator, "pub const zeropage_options = .{{ .zero_page = {s} }}; export fn main() void {{}}", .{policy});
+        defer std.testing.allocator.free(source);
+        const parsed = try parseSource(std.testing.allocator, source);
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expect(parsed.program.zeropage_options.zero_page.declared);
+        try std.testing.expect(!parsed.program.zeropage_options.zero_page.ranges_declared);
+    }
+}
+
+test "strict zero-page validation sees stack metadata in either field order" {
+    const policy = ".zero_page = .{ .profile = .kernal, .ranges = .{ .{ .addr = 0x20, .size = 8 } } }";
+    const stack = ".stack = .{ .base = 0xc800, .size = 0x100, .zp = .{ .sp = 0x20, .fp = 0x22 } }";
+    for ([_][2][]const u8{ .{ policy, stack }, .{ stack, policy } }) |fields| {
+        const source = try std.fmt.allocPrint(std.testing.allocator, "pub const zeropage_options = .{{ {s}, {s} }}; export fn main() void {{}}", .{ fields[0], fields[1] });
+        defer std.testing.allocator.free(source);
+        const parsed = try parseSource(std.testing.allocator, source);
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectEqual(@as(u8, 0x20), parsed.program.zeropage_options.stack.?.zp.sp);
+        try std.testing.expectEqual(@as(u8, 0x22), parsed.program.zeropage_options.stack.?.zp.fp);
+    }
+}
+
+test "zero-page metadata rejects unknown duplicate and nonliteral settings" {
+    for ([_][]const u8{
+        ".{ .profile = .unknown }",            ".{ .profile = .kernal, .profile = .basic }",               ".{ .allocation = .hot_scalars }",
+        ".{ .interrupts = .disabled }",        ".{ .restore_basic = 1 }",                                  ".{ .unknown = .{} }",
+        ".{ .ranges = .{ .{ .addr = 2 } } }",  ".{ .ranges = .{ .{ .addr = 2, .addr = 4, .size = 4 } } }", ".{ .ranges = .{ .{ .addr = 2, .size = 4, .bank = .main } } }",
+        ".{ .reserve = .{}, .reserve = .{} }", ".{ .ranges = .{ .{ .addr = address, .size = 4 } } }",
+    }) |policy| {
+        const source = try std.fmt.allocPrint(std.testing.allocator, "pub const zeropage_options = .{{ .zero_page = {s} }}; export fn main() void {{}}", .{policy});
+        defer std.testing.allocator.free(source);
+        try std.testing.expectError(error.UnsupportedZeroPagePolicy, parseSource(std.testing.allocator, source));
+    }
+    try std.testing.expectError(error.UnsupportedZeroPagePolicy, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .zero_page = .{}, .zero_page = .{} };
+        \\export fn main() void {}
+    ));
+}
+
+test "zero-page policy rejects unsafe ownership ranges reservations and fixed claims" {
+    for ([_][]const u8{
+        ".{ .profile = .bare }",
+        ".{ .profile = .kernal, .ranges = .{} }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 0, .size = 8 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 2, .size = 0 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 0xfe, .size = 4 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 0xff, .size = 1 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 2, .size = 8 }, .{ .addr = 9, .size = 4 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 0x90, .size = 8 } } }",
+        ".{ .profile = .basic, .ranges = .{ .{ .addr = 2, .size = 8 } } }",
+        ".{ .profile = .kernal, .reserve = .{ .{ .addr = 2, .size = 4 }, .{ .addr = 4, .size = 4 } } }",
+        ".{ .profile = .kernal, .ranges = .{ .{ .addr = 2, .size = 1 }, .{ .addr = 4, .size = 1 }, .{ .addr = 0xfb, .size = 2 } } }",
+    }) |policy| {
+        const source = try std.fmt.allocPrint(std.testing.allocator, "pub const zeropage_options = .{{ .zero_page = {s} }}; export fn main() void {{}}", .{policy});
+        defer std.testing.allocator.free(source);
+        try std.testing.expectError(error.InvalidZeroPagePolicy, parseSource(std.testing.allocator, source));
+    }
+    try std.testing.expectError(error.InvalidZeroPagePolicy, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .zero_page = .{ .profile = .kernal },
+        \\    .stack = .{ .base = 0xc800, .size = 0x100 },
+        \\};
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.InvalidZeroPagePolicy, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x100, .zp = .{ .sp = 2, .fp = 4 } },
+        \\    .zero_page = .{ .profile = .kernal, .reserve = .{ .{ .addr = 2, .size = 2 } } },
+        \\};
+        \\export fn main() void {}
+    ));
+}
+
+test "new zero-page policy remains main-source metadata" {
+    try std.testing.expectError(error.UnsupportedImportedZeroPageOptions, parseSourceWithPrefix(std.testing.allocator,
+        \\pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scratch } };
+        \\fn touch() void {}
+    , "imported"));
+}
+
+test "strict zero-page policy can relocate compiler pointers around explicit stack pairs" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x100, .zp = .{ .sp = 0xfb, .fp = 0xfd } },
+        \\    .zero_page = .{
+        \\        .profile = .kernal,
+        \\        .ranges = .{ .{ .addr = 0x20, .size = 4 }, .{ .addr = 0xfb, .size = 4 } },
+        \\    },
+        \\};
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    try std.testing.expectEqual(@as(u8, 0xfb), parsed.program.zeropage_options.stack.?.zp.sp);
+    try std.testing.expectEqual(@as(u8, 0xfd), parsed.program.zeropage_options.stack.?.zp.fp);
+}
+
+test "parser records scalar allocation with explicit replacement ranges and reservations" {
+    const parsed = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .zero_page = .{
+        \\        .profile = .kernal,
+        \\        .allocation = .scalars,
+        \\        .ranges = .{ .{ .addr = 0x20, .size = 0x20 }, .{ .addr = 0xfb, .size = 4 } },
+        \\        .reserve = .{ .{ .addr = 0x30, .size = 4 } },
+        \\        .restore_basic = true,
+        \\    },
+        \\};
+        \\fn private(value: u16) u16 { return value + 1; }
+        \\export fn main() void { _ = private(255); }
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const policy = parsed.program.zeropage_options.zero_page;
+    try std.testing.expectEqualStrings("scalars", @tagName(policy.allocation));
+    try std.testing.expect(policy.declared and policy.ranges_declared and policy.restore_basic);
+    try std.testing.expectEqual(@as(usize, 2), policy.ranges.len);
+    try std.testing.expectEqual(@as(u16, 0x20), policy.ranges[0].addr);
+    try std.testing.expectEqual(@as(usize, 1), policy.reserve.len);
+    try std.testing.expectEqual(@as(u16, 0x30), policy.reserve[0].addr);
+    try std.testing.expectEqual(@as(u16, 4), policy.reserve[0].size);
+    try std.testing.expectEqualStrings("kernal", @tagName(policy.profile));
+    try std.testing.expectEqualStrings("system", @tagName(policy.interrupts));
+}
+
+test "scalar policy parsing is stack-field order independent and keeps basic ownership" {
+    const policy = ".zero_page = .{ .profile = .kernal, .allocation = .scalars, .ranges = .{ .{ .addr = 0x20, .size = 0x20 }, .{ .addr = 0xfb, .size = 4 } }, .reserve = .{ .{ .addr = 0x30, .size = 4 } } }";
+    const stack = ".stack = .{ .base = 0xc800, .size = 0x100, .zp = .{ .sp = 0x20, .fp = 0x22 } }";
+    for ([_][2][]const u8{ .{ policy, stack }, .{ stack, policy } }) |fields| {
+        const source = try std.fmt.allocPrint(std.testing.allocator, "pub const zeropage_options = .{{ {s}, {s} }}; export fn main() void {{}}", .{ fields[0], fields[1] });
+        defer std.testing.allocator.free(source);
+        const parsed = try parseSource(std.testing.allocator, source);
+        defer parsed.deinit(std.testing.allocator);
+        try std.testing.expectEqualStrings("scalars", @tagName(parsed.program.zeropage_options.zero_page.allocation));
+        try std.testing.expectEqual(@as(u8, 0x20), parsed.program.zeropage_options.stack.?.zp.sp);
+        try std.testing.expectEqual(@as(u8, 0x22), parsed.program.zeropage_options.stack.?.zp.fp);
+    }
+    const basic = try parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
+        \\    .zero_page = .{ .profile = .basic, .allocation = .scalars, .ranges = .{ .{ .addr = 0xfb, .size = 4 } } },
+        \\};
+        \\export fn main() void {}
+    );
+    defer basic.deinit(std.testing.allocator);
+    try std.testing.expectEqualStrings("basic", @tagName(basic.program.zeropage_options.zero_page.profile));
+    try std.testing.expectEqualStrings("scalars", @tagName(basic.program.zeropage_options.zero_page.allocation));
+    try std.testing.expectError(error.InvalidZeroPagePolicy, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .zero_page = .{
+        \\    .profile = .basic, .allocation = .scalars, .ranges = .{ .{ .addr = 0x20, .size = 8 } },
+        \\} };
+        \\export fn main() void {}
+    ));
+    try std.testing.expectError(error.UnsupportedZeroPagePolicy, parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{ .zero_page = .{ .allocation = .scalar } };
+        \\export fn main() void {}
+    ));
+}
+
+fn parseFunctionAppendAllocationProof(allocator: std.mem.Allocator) !void {
+    const parsed = try parseSource(allocator, "fn leaf(a: u16, b: u8) u16 { return a; } export fn main() void { _ = leaf(0x8134, 7); }");
+    defer parsed.deinit(allocator);
+}
+
+test "parsed functions remain owned when the program function list cannot append" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, parseFunctionAppendAllocationProof, .{});
+}
+
+fn parseProgramHandoffAllocationProof(allocator: std.mem.Allocator) !void {
+    const source =
+        \\const Tag = enum(u8) { first, second };
+        \\const Record = struct { value: u16 };
+        \\const title = "hello";
+        \\const values = [_]u8{ 1, 2, 3 };
+        \\fn identity(value: u16) u16 { return value; }
+        \\export fn main() void {}
+    ;
+    for ([_][]const u8{ "", "library" }) |prefix| {
+        const parsed = try parseSourceWithPrefix(allocator, source, prefix);
+        defer parsed.deinit(allocator);
+    }
+}
+
+test "program constants types and functions retain ownership through slice handoff OOM" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, parseProgramHandoffAllocationProof, .{});
+}
+
+test "nested if rejection releases conditions and completed branches" {
+    try std.testing.expectError(error.UnexpectedToken, parseSource(std.testing.allocator,
+        \\export fn main() void {
+        \\    const flag: u8 = 1;
+        \\    if (flag == 1) {
+        \\        const saved: u16 = flag + 255;
+        \\    } else if (flag != 0) {
+        \\        const child: u16 = flag + 1;
+        \\    } else {
+        \\        return;
+        \\    }
+        \\}
+    ));
+}
+
+fn parseNestedIfAllocationProof(allocator: std.mem.Allocator) !void {
+    const parsed = try parseSource(allocator,
+        \\fn choose(flag: bool) u8 {
+        \\    if (flag) { return 1; }
+        \\    else if (flag) { return 2; }
+        \\    else { return 3; }
+        \\}
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(allocator);
+}
+
+test "nested if branches retain ownership through allocation failures" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, parseNestedIfAllocationProof, .{});
+}
+
+test "function callconv uses existing frame policies and validates the literal" {
+    const allocator = std.testing.allocator;
+    var parsed = try parseSourceWithPrefix(allocator,
+        \\fn worker(x: u8) callconv(.stack) u8 { return x; }
+        \\fn quick() callconv(.static) void {}
+    , "math");
+    defer parsed.deinit(allocator);
+    const policies = parsed.program.zeropage_options.abi.functions;
+    try std.testing.expectEqual(@as(usize, 2), policies.len);
+    try std.testing.expectEqualStrings("math_worker", policies[0].name);
+    try std.testing.expectEqual(ast.FramePolicy.stack, policies[0].frame);
+    try std.testing.expectEqual(ast.FramePolicy.static, policies[1].frame);
+    for ([_][]const u8{
+        "fn f() callconv(.c) void {}",
+        "fn f() callconv(.auto) void {}",
+        "fn f() callconv(if (true) .static else .stack) void {}",
+    }) |source| {
+        try std.testing.expectError(error.UnsupportedFrameCallconv, parseSource(allocator, source));
+    }
+    try std.testing.expectError(error.DuplicateZeroPageFunctionOption, parseSource(allocator,
+        \\fn worker() callconv(.static) void {}
+        \\pub const zeropage_options = .{ .abi = .{ .functions = .{ .worker = .{ .frame = .stack } } } };
+    ));
+}
+
+test "machine declarations resolve late memory and use existing metadata" {
+    var parsed = try parseSource(std.testing.allocator,
+        \\const bytes: [2]u8 linksection("cold") = .{ 3, 7 };
+        \\fn get(index: u8) linksection("cold") u8 { return bytes[index]; }
+        \\export fn main() void { _ = scratch.allocBytes(2); scratch.reset(); }
+        \\memory {
+        \\    arena scratch in work;
+        \\    placement cold in hidden load .startup_copy;
+        \\    region work: c64 at 0x9000 size 0x80;
+        \\    region hidden: c64 at 0xe000 size 0x100 bank .ram_under_kernal;
+        \\    zero_page { profile = .kernal; range at 0x20 size 16; reserve at 0x20 size 2; }
+        \\}
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const program = parsed.program;
+    try std.testing.expectEqual(@as(u16, 0x9000), program.findHeap("scratch").?.addr);
+    try std.testing.expectEqual(ast.MemoryPlacementLoad.startup_copy, program.findFunctionPlacement("get").?.load);
+    try std.testing.expectEqualStrings("cold", program.findConstantPlacement("bytes").?.name);
+    try std.testing.expectEqual(@as(u16, 0x20), program.zeropage_options.zero_page.ranges[0].addr);
+    try std.testing.expectEqual(@as(u16, 2), program.zeropage_options.zero_page.reserve[0].size);
+}
+
+test "machine declaration masking preserves Zig syntax validation" {
+    try std.testing.expectError(error.ZigSyntaxError, parseSource(std.testing.allocator,
+        \\memory { region scratch: c64 at 0x9000 size 0x80; }
+        \\export fn main() void { var x: u8 = ; }
+    ));
+    var parsed = try parseSource(std.testing.allocator,
+        \\// memory { missing
+        \\const text = "module example abi 1 {";
+        \\export fn main() void { var memory: u8 = 1; var region: u8 = memory; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+}
+
+test "module loader declarations map typed aliases to registry ids" {
+    var parsed = try parseSource(std.testing.allocator,
+        \\extern module Math = math_core { fn add(arg: u8) u8; }
+        \\memory {
+        \\    region run: c64 at 0xc000 size 0x800;
+        \\    region cache: reu at 0x30000 size 0x2000;
+        \\    region staging: c64 at 0x9000 size 0x800;
+        \\}
+        \\module_loader {
+        \\    window main in run;
+        \\    reu_cache in cache;
+        \\    disk_staging in staging;
+        \\    capacity = 2;
+        \\    current { file = "enemy"; }
+        \\    dependency Math { file = "math"; load = .on_demand; persist_in_reu at 0x400 size 2; }
+        \\}
+        \\module enemy abi 1 { export advance = tick; dependency math_core; }
+        \\fn tick(value: u8) callconv(.stack) u8 { return value; }
+    );
+    defer parsed.deinit(std.testing.allocator);
+    const loader = parsed.program.zeropage_options.modules.?;
+    try std.testing.expectEqualStrings("math_core", loader.disk_manifest.?.deps[0].id);
+    try std.testing.expectEqual(ast.ModuleLoadMode.on_demand, loader.policy.?.deps[0].policy.mode);
+    try std.testing.expectEqual(@as(u16, 0x400), loader.state.?.deps[0].state.ranges[0].offset);
+    try std.testing.expectEqualStrings("tick", parsed.program.zeropage_module.?.exports[0].function_name);
 }

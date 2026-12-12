@@ -1,0 +1,18 @@
+{
+  "status": "green",
+  "unique_evidence_hashes": 2077,
+  "source_archives": 20,
+  "all_referenced_hashes_equal": true,
+  "byte_width_supplement_verified": true,
+  "branch_page_supplement_verified": true,
+  "compiler_matches_frozen": true,
+  "temporary_source_modules_absent": true,
+  "record_replays_byte_identically": true,
+  "method": "Read-only post-freeze audit of every unique primary/proof/corpus/matrix SHA and parameter-evidence hash, all20 source archives, actual binary-width and executed branch-page supplements. Replay current record driver and require every archived R181 artifact to remain byte-identical. Production sources pass targeted Zig formatting checks; unrelated migration/refactor state remains intact.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/final-audit.py": "6490d6e39cc1b9ac5f12e9042b02535233a3c038657c4f744fdef246a9cc584d",
+    "AgentWorking/optimization/round183-stack-available-loads.json": "655e1b762f508f92edfdeb9b41e3523370485a2a7f5577ac2424cde0a1f1cb49",
+    "build/opt-after/round183/record.py": "004909dddea72bb4e463bc319c54cf76eac11dac40209748265e77242ab4ab6d",
+    "build/opt-after/round183/record-replay.log": "e77e6f31a1978fe731276b8d94cbf5e8ec8b55cf080b408471770bfbf2ebc0d8"
+  }
+}

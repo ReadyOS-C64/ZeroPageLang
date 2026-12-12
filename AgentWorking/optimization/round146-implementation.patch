@@ -1,0 +1,338 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -1614,8 +1614,8 @@
+             .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt, release_stack_on_return),
+             .discard => |expr| try self.emitSoftwareStackExpr(function_name, layout, expr),
+             .return_expr => |expr| {
+-                const return_ty = try self.exprType(function_name, expr);
+-                try self.emitSoftwareStackExprExpected(function_name, layout, expr, return_ty);
++                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
++                try self.emitSoftwareStackExprExpected(function_name, layout, expr, function.return_type);
+                 if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
+                 try self.out.writer.writeAll("    rts\n");
+             },
+@@ -1716,17 +1716,22 @@
+     }
+ 
+     fn emitSoftwareStackCondition(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !void {
+-        if (try self.tryEmitSoftwareStackCompareBranch(layout, expr, no)) return;
++        if (try self.tryEmitSoftwareStackCompareBranch(function_name, layout, expr, no)) return;
+         try self.emitSoftwareStackExpr(function_name, layout, expr);
+         try self.out.writer.print("    cmp #0\n    beq {s}\n", .{no});
+     }
+ 
+-    fn tryEmitSoftwareStackCompareBranch(self: *Emitter, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
++    fn tryEmitSoftwareStackCompareBranch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
+         const selected = frame_layout.selectDirectCondition(layout.slots, layout.byte_size, expr) orelse return false;
+         const op: CompareOp = switch (expr) {
+             inline .eq, .ne, .lt, .lte, .gt, .gte => |_, tag| @field(CompareOp, @tagName(tag)),
+             else => unreachable,
+         };
++        const binary = switch (expr) {
++            .eq, .ne, .lt, .lte, .gt, .gte => |binary| binary,
++            else => unreachable,
++        };
++        try self.validateComparison(function_name, binary, op);
+         if (!try self.hasPrivateStackLayout()) return false;
+ 
+         // Preserve the expression label sequence used by the fallback.
+@@ -2010,10 +2015,42 @@
+     }
+ 
+     fn emitSoftwareStackCompare(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: CompareOp) !void {
++        try self.validateComparison(function_name, binary, op);
+         const id = self.nextLabel();
+-        try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, false);
++        const wide = try self.comparisonNeedsWord(function_name, binary);
++        try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, wide);
+         const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+-        try self.out.writer.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
++        const w = &self.out.writer;
++        if (wide) {
++            if (scratch.size < 2) return error.MissingStackScratch;
++            if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
++                try w.print("    cpx ${x:0>4}\n    bne stack_cmp_{d}_flags\n    cmp ${x:0>4}\n", .{ address + 1, id, address });
++            } else {
++                // CMP is independent of decimal mode. Keep the low byte while
++                // comparing high bytes through (FP),Y. On a high difference,
++                // discard it and restore Z=0 without changing CMP's carry.
++                try w.print(
++                    \\    pha
++                    \\    txa
++                    \\    ldy #${x:0>2}
++                    \\    cmp (zeropage_stack_fp),y
++                    \\    bne stack_cmp_{d}_word_high
++                    \\    pla
++                    \\    dey
++                    \\    cmp (zeropage_stack_fp),y
++                    \\    jmp stack_cmp_{d}_flags
++                    \\stack_cmp_{d}_word_high:
++                    \\    pla
++                    \\    ora #1
++                    \\
++                , .{ @as(u8, @intCast(scratch.offset + 1)), id, id, id });
++            }
++            // Reuse the comparison ID; adding this internal join must not
++            // perturb subsequent if/while/helper label numbering.
++            try w.print("stack_cmp_{d}_flags:\n", .{id});
++        } else {
++            try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
++        }
+         switch (op) {
+             .eq => try self.out.writer.print("    beq stack_cmp_{d}_true\n", .{id}),
+             .ne => try self.out.writer.print("    bne stack_cmp_{d}_true\n", .{id}),
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -390,7 +390,7 @@
+                 for (selection.prongs) |prong| bytes = @max(bytes, try self.mathStmts(prong.body));
+                 break :blk bytes;
+             },
+-            .return_expr => |expr| self.mathExpr(expr, isWordType(self.inferExprType(expr) catch return 2)),
++            .return_expr => |expr| self.mathExpr(expr, isWordType(self.function.return_type)),
+             .discard => |expr| self.mathExpr(expr, false),
+             .call => |call| self.mathCall(call),
+             .field_assign => |field| self.mathExpr(field.value, false),
+@@ -434,7 +434,12 @@
+                 }
+                 break :blk @max(@as(u2, if (wide) 2 else 1), @max(try self.mathExpr(binary.lhs.*, wide), try self.mathExpr(binary.rhs.*, wide)));
+             },
+-            .eq, .ne, .lt, .lte, .gt, .gte => |binary| @max(@as(u2, 1), @max(try self.mathExpr(binary.lhs.*, false), try self.mathExpr(binary.rhs.*, false))),
++            .eq, .ne, .lt, .lte, .gt, .gte => |binary| blk: {
++                const lhs = self.inferExprType(binary.lhs.*) catch return 2;
++                const rhs = self.inferExprType(binary.rhs.*) catch return 2;
++                const compare_wide = isWordType(lhs) or isWordType(rhs);
++                break :blk @max(@as(u2, if (compare_wide) 2 else 1), @max(try self.mathExpr(binary.lhs.*, compare_wide), try self.mathExpr(binary.rhs.*, compare_wide)));
++            },
+             .bool_and, .bool_or => |binary| @max(try self.mathExpr(binary.lhs.*, false), try self.mathExpr(binary.rhs.*, false)),
+             .not => |child| self.mathExpr(child.*, false),
+             .as_cast => |cast| self.mathExpr(cast.expr.*, isWordType(cast.ty)),
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -628,7 +628,7 @@
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$04\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$05\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zeropage_stack_sp+1") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c800") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda $c800") != null);
+@@ -1178,6 +1178,84 @@
+     const end = std.mem.indexOfPos(u8, assembly, begin, "    jsr leaf\n").?;
+     try std.testing.expect(std.mem.indexOf(u8, assembly[begin..end], "sta (zeropage_stack_fp),y") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly[begin..end], "sta $c8ff") == null);
++}
++
++test "stack word comparisons compare both bytes without decimal arithmetic" {
++    const a = std.testing.allocator;
++    for ([_]bool{ false, true }) |observed| {
++        const source = try std.fmt.allocPrint(a,
++            \\const test6502 = @import("test6502");
++            \\memory {{ region frames: c64 at 0xc8ff size 128; stack in frames; }}
++            \\fn less(a: u16, b: u16) callconv(.stack) bool {{ return a < b; }}
++            \\fn branch(a: u16, b: u16) callconv(.stack) u8 {{ if (a < b) {{ return 1; }} return 2; }}
++            \\export fn main() void {{ _ = less(0x0200, 0x0101); _ = branch(0x0200, 0x0101); {s} }}
++        , .{if (observed) "test6502.expectMemU8(1, 0xf7, 0);" else ""});
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        if (observed) {
++            try expectContainsInOrder(assembly, &.{ "less:", "pha\n    txa\n    ldy #$05\n    cmp (zeropage_stack_fp),y", "pla\n    dey\n    cmp (zeropage_stack_fp),y", "stack_cmp_0_word_high:\n    pla\n    ora #1", "stack_cmp_0_flags:" });
++        } else {
++            try expectContainsInOrder(assembly, &.{ "less:", "cpx $c904\n    bne stack_cmp_0_flags\n    cmp $c903\nstack_cmp_0_flags:" });
++        }
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "if_1_else:") != null);
++        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("less").?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expectEqual(@as(u16, 6), layout.byte_size);
++        try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
++    }
++}
++
++test "stack returns share declared widths with frame planning" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn wide(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
++        \\fn narrow(n: u8) callconv(.stack) u16 { return @as(u8, n + 1); }
++        \\fn implicit(n: u8) callconv(.stack) u16 { return n; }
++        \\fn small() callconv(.stack) u16 { return 7; }
++        \\export fn main() void { _ = wide(255, 255); _ = narrow(255); _ = implicit(255); _ = small(); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "wide:", "ldx #0\n    lda $c900\n    sta $c901\n    stx $c902", "narrow:", "adc #$01\n    ldx #0\n    ora #0\n    rts", "implicit:\n    ldx #0\n    lda $c8ff\n    rts", "small:\n    ldx #$00\n    lda #$07\n    rts" });
++    var wide = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("wide").?, .stack);
++    defer wide.deinit(a);
++    var narrow = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("narrow").?, .stack);
++    defer narrow.deinit(a);
++    try std.testing.expectEqual(@as(u16, 4), wide.byte_size);
++    try std.testing.expectEqual(@as(u16, 2), wide.findSlot("zeropage_math_tmp").?.size);
++    try std.testing.expectEqual(@as(u16, 1), narrow.byte_size);
++    try std.testing.expect(narrow.findSlot("zeropage_math_tmp") == null);
++}
++
++test "stack comparison values and conditions reject signed ordering" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "i8", "i16" }) |ty| {
++        for ([_][]const u8{ "<", "<=", ">", ">=" }) |op| {
++            for ([_]bool{ false, true }) |condition| {
++                const expression = try std.fmt.allocPrint(a, "a {s} b", .{op});
++                defer a.free(expression);
++                const statement = if (condition)
++                    try std.fmt.allocPrint(a, "if ({s}) {{ return true; }} return false;", .{expression})
++                else
++                    try std.fmt.allocPrint(a, "return {s};", .{expression});
++                defer a.free(statement);
++                const source = try std.fmt.allocPrint(a,
++                    \\memory {{ region frames: c64 at 0xc800 size 128; stack in frames; }}
++                    \\fn compare(a: {s}, b: {s}) callconv(.stack) bool {{ {s} }}
++                    \\export fn main() void {{ _ = compare(@as({s}, 0), @as({s}, 1)); }}
++                , .{ ty, ty, statement, ty, ty });
++                defer a.free(source);
++                const parsed = try parser.parseSource(a, source);
++                defer parsed.deinit(a);
++                try std.testing.expectError(error.UnsupportedSignedOrderedComparison, pipeline.emitUnoptimizedAssembly(a, parsed.program));
++            }
++        }
++    }
+ }
+ 
+ test "known stack frames load and store typed absolute operands" {
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64
+@@ -0,0 +1,82 @@
++const test6502 = @import("test6502");
++
++memory {
++    region frames: c64 at 0xc8ff size 128;
++    stack in frames zp sp 0xe0 fp 0xe2;
++}
++
++fn eq(a: u16, b: u16) callconv(.stack) bool { return a == b; }
++fn ne(a: u16, b: u16) callconv(.stack) bool { return a != b; }
++fn lt(a: u16, b: u16) callconv(.stack) bool { return a < b; }
++fn le(a: u16, b: u16) callconv(.stack) bool { return a <= b; }
++fn gt(a: u16, b: u16) callconv(.stack) bool { return a > b; }
++fn ge(a: u16, b: u16) callconv(.stack) bool { return a >= b; }
++fn signed_eq(a: i16, b: i16) callconv(.stack) bool { return a == b; }
++fn signed_ne(a: i16, b: i16) callconv(.stack) bool { return a != b; }
++fn mask(a: u16, b: u16) callconv(.stack) u8 {
++    var bits: u8 = 0;
++    if (a == b) { bits += 1; }
++    if (a != b) { bits += 2; }
++    if (a < b) { bits += 4; }
++    if (a <= b) { bits += 8; }
++    if (a > b) { bits += 16; }
++    if (a >= b) { bits += 32; }
++    return bits;
++}
++fn classify(a: u16, b: u16) callconv(.stack) u8 {
++    if (a < b) { return 1; }
++    if (a == b) { return 2; }
++    return 3;
++}
++fn expressions(a: u16, b: u16) callconv(.stack) bool { return (a + 1) < (b - 1); }
++fn implicit(n: u8) callconv(.stack) u16 { return n; }
++fn add_byte(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
++fn increment(n: u8) callconv(.stack) u16 { return n + 1; }
++fn explicit_byte(n: u8) callconv(.stack) u16 { return @as(u8, n + 1); }
++fn byte_call(n: u8) callconv(.stack) u8 { return n + 1; }
++fn return_call(n: u8) callconv(.stack) u16 { return byte_call(n); }
++fn small() callconv(.stack) u16 { return 7; }
++fn countdown(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    var count: u16 = 0;
++    while (value > 0) { value -= 1; count += 1; }
++    return count;
++}
++fn static_eq(a: u16, b: u16) callconv(.static) bool { return a == b; }
++fn static_mask(a: u16, b: u16) callconv(.static) u8 {
++    var bits: u8 = 0;
++    if (a == b) { bits += 1; }
++    if (a != b) { bits += 2; }
++    if (a < b) { bits += 4; }
++    if (a <= b) { bits += 8; }
++    if (a > b) { bits += 16; }
++    if (a >= b) { bits += 32; }
++    return bits;
++}
++fn static_add_byte(a: u8, b: u8) callconv(.static) u16 { return a + b; }
++
++export fn main() void {
++    test6502.expectEqualBool(1, false, eq(0x0100, 0));
++    test6502.expectEqualBool(2, true, ne(0x0100, 0));
++    test6502.expectEqualBool(3, false, lt(0x0200, 0x0101));
++    test6502.expectEqualBool(4, true, le(0x00ff, 0x0100));
++    test6502.expectEqualBool(5, true, gt(0x8000, 0x7fff));
++    test6502.expectEqualBool(6, true, ge(0xffff, 0xffff));
++    test6502.expectEqualBool(7, false, signed_eq(@as(i16, 0xffff), @as(i16, 0x00ff)));
++    test6502.expectEqualBool(8, true, signed_ne(@as(i16, 0xffff), @as(i16, 0x00ff)));
++    test6502.expectEqualU8(9, 50, mask(0x0100, 0));
++    test6502.expectEqualU8(10, 14, mask(0x00ff, 0x0100));
++    test6502.expectEqualU8(11, 41, mask(0xffff, 0xffff));
++    test6502.expectEqualU8(12, 3, classify(0x0100, 0));
++    test6502.expectEqualBool(13, true, expressions(0xffff, 0x0101));
++    test6502.expectEqualU16(14, 255, implicit(255));
++    test6502.expectEqualU16(15, 510, add_byte(255, 255));
++    test6502.expectEqualU16(16, 256, increment(255));
++    test6502.expectEqualU16(17, 0, explicit_byte(255));
++    test6502.expectEqualU16(18, 0, return_call(255));
++    test6502.expectEqualU16(19, 7, small());
++    test6502.expectEqualU16(20, 257, countdown(257));
++    test6502.expectEqualBool(21, false, static_eq(0x0100, 0));
++    test6502.expectEqualU8(22, 50, static_mask(0x0100, 0));
++    test6502.expectEqualU16(23, 510, static_add_byte(255, 255));
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_return_contexts.zp64
+@@ -0,0 +1,25 @@
++const test6502 = @import("test6502");
++const Mode = enum(u8) { first = 0, second = 1 };
++
++memory {
++    region frames: c64 at 0xc8ff size 128;
++    stack in frames zp sp 0xe0 fp 0xe2;
++}
++
++fn enum_echo(n: Mode) callconv(.stack) Mode { return n; }
++fn enum_same(a: Mode, b: Mode) callconv(.stack) bool { return a == b; }
++fn signed_echo(n: i16) callconv(.stack) i16 { return n; }
++fn pointer_echo(n: *u8) callconv(.stack) *u8 { return n; }
++fn sized(n: u8) callconv(.stack) usize { return n; }
++fn signed_literal() callconv(.stack) i16 { return @as(i16, 0xffff); }
++fn byte_literal() callconv(.stack) u8 { return 255; }
++
++export fn main() void {
++    test6502.expectEqualU8(1, 1, enum_echo(Mode.second));
++    test6502.expectEqualBool(2, false, enum_same(Mode.first, Mode.second));
++    test6502.expectEqualU16(3, 0xffff, signed_echo(@as(i16, 0xffff)));
++    test6502.expectEqualU16(4, 0x4000, @intFromPtr(pointer_echo(@ptrFromInt(0x4000))));
++    test6502.expectEqualU16(5, 255, sized(255));
++    test6502.expectEqualU16(6, 0xffff, signed_literal());
++    test6502.expectEqualU8(7, 255, byte_literal());
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/fail_compile/stack_bool_ordered_compare.zp64
+@@ -0,0 +1,4 @@
++// zeropage-emu-error: unsupported bool ordered comparison
++memory { region frames: c64 at 0xc800 size 128; stack in frames; }
++fn less(a: bool, b: bool) callconv(.stack) bool { return a < b; }
++export fn main() void { _ = less(true, false); }
+--- /dev/null
++++ b/tests/fixtures/emu/lang/fail_compile/stack_i16_ordered_condition.zp64
+@@ -0,0 +1,4 @@
++// zeropage-emu-error: unsupported signed ordered comparison
++memory { region frames: c64 at 0xc800 size 128; stack in frames; }
++fn greater(a: i16, b: i16) callconv(.stack) bool { if (a >= b) { return true; } return false; }
++export fn main() void { _ = greater(@as(i16, 0xffff), @as(i16, 0)); }
+--- /dev/null
++++ b/tests/fixtures/emu/lang/fail_compile/stack_i8_ordered_compare.zp64
+@@ -0,0 +1,4 @@
++// zeropage-emu-error: unsupported signed ordered comparison
++memory { region frames: c64 at 0xc800 size 128; stack in frames; }
++fn less(a: i8, b: i8) callconv(.stack) bool { return a < b; }
++export fn main() void { _ = less(@as(i8, 255), @as(i8, 0)); }

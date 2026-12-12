@@ -1,0 +1,82 @@
+{
+  "compiler_sha256": "ada7c74906279adff75fe9f4ad4d288a52ce5aa2e53b346ee667a32b463538d6",
+  "baseline_sha256": "2d7ac03aa224ca4ae1b8133849c1bd21bae68441de0986cc120dce5e1ebe9a80",
+  "common_artifacts": 312,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64": {
+      "bytes": -36,
+      "cycles": -2400
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64": {
+      "bytes": -25,
+      "cycles": -3968
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -77,
+      "cycles": -9168
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64": {
+      "bytes": -12,
+      "cycles": -30
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_argument_scratch.zp64": {
+      "bytes": -12,
+      "cycles": -30
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_compact_exact_fit.zp64": {
+      "bytes": 0,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64": {
+      "bytes": -26,
+      "cycles": -64
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_exact_fit.zp64": {
+      "bytes": -13,
+      "cycles": -96
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64": {
+      "bytes": -13,
+      "cycles": -32
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/compound_index_once.zp64": {
+      "bytes": -13,
+      "cycles": -32
+    }
+  },
+  "total_size_delta": -227,
+  "total_cycles_delta": -15820,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 312,
+  "focused_vice": [],
+  "prior_standard_inputs_retained": 97,
+  "native_verification_sha256": "a9bf21bf5e72d87bac6abd0e42d70742cba3a739d0008fb4003bebf0d0e1e65e",
+  "native_cases": 27744,
+  "arithmetic_vice": {
+    "steps": 2,
+    "sha256": {
+      "build/opt-after/round128/vice/arithmetic.vice.yaml": "f09732aa1baf9e53b9e86d6064cbf45503741f12f4dcfe89e0ffc6071d014ebd",
+      "build/opt-after/round128/vice/arithmetic.prg": "610b177d1751090d15e9139277aa88a940a0ca92760656af6871b08396f9fef9",
+      "build/opt-after/round128/vice/arithmetic.zp64": "7a0dfea1de630eabb0214430bee29a775d6649945b0b75ed613f7081ef6b47dc",
+      "build/opt-after/round128/vice/arithmetic.vice.log": "627cf3d8b5fc0ef539d5b287876282e7226cffbb66ed4a5e29e334a38b138d0d",
+      "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_142927/manifest.json": "5cda39f997c97f058c7cdac33a6f4046760a6b6f852b469a7fcd9157ec53bb1f"
+    }
+  },
+  "fresh_host_pass_fixtures": [
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_arithmetic.zp64"
+  ],
+  "abi_stack_write_extent_changes": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64": [
+      5,
+      4
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64": [
+      8,
+      7
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": [
+      22,
+      21
+    ]
+  }
+}

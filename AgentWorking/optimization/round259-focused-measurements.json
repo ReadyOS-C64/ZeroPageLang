@@ -1,0 +1,175 @@
+{
+  "status": "green",
+  "total_pairs": 163840,
+  "rows": [
+    {
+      "name": "original",
+      "images": [
+        "build/opt-after/round259/applications/tictactoe_original-before.prg",
+        "build/opt-after/round259/applications/tictactoe_original-after.prg"
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 81920,
+        "cycles": [
+          201627336,
+          195729096
+        ],
+        "regressions": 0,
+        "worst_positive_delta": 0,
+        "hardware_peak": [
+          4,
+          4
+        ],
+        "source_boundaries": [
+          3440640,
+          3440640
+        ],
+        "full_parameter_bytes": [
+          10485760,
+          10485760
+        ],
+        "observed_source_masks": [
+          16252928,
+          16252928
+        ],
+        "real_jsrs": [
+          983040,
+          983040
+        ],
+        "validated_return_payload_bytes": [
+          1966080,
+          1966080
+        ],
+        "actual_raw_hardware_byte_differences": 0,
+        "independent_board_oracles": [
+          0,
+          0
+        ],
+        "private_scratch_write_events": [
+          0,
+          0
+        ],
+        "private_scratch_value_changes": [
+          0,
+          0
+        ],
+        "private_scratch_read_events": [
+          0,
+          0
+        ],
+        "delta_range": [
+          -72,
+          -72
+        ]
+      }
+    },
+    {
+      "name": "idiomatic",
+      "images": [
+        "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg",
+        "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg"
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 81920,
+        "cycles": [
+          202692296,
+          196794056
+        ],
+        "regressions": 0,
+        "worst_positive_delta": 0,
+        "hardware_peak": [
+          4,
+          4
+        ],
+        "source_boundaries": [
+          3440640,
+          3440640
+        ],
+        "full_parameter_bytes": [
+          10485760,
+          10485760
+        ],
+        "observed_source_masks": [
+          16252928,
+          16252928
+        ],
+        "real_jsrs": [
+          983040,
+          983040
+        ],
+        "validated_return_payload_bytes": [
+          1966080,
+          1966080
+        ],
+        "actual_raw_hardware_byte_differences": 0,
+        "independent_board_oracles": [
+          0,
+          0
+        ],
+        "private_scratch_write_events": [
+          0,
+          0
+        ],
+        "private_scratch_value_changes": [
+          0,
+          0
+        ],
+        "private_scratch_read_events": [
+          0,
+          0
+        ],
+        "delta_range": [
+          -72,
+          -72
+        ]
+      }
+    }
+  ],
+  "controller_report_error": "Producer completed both successful checked native runs, then failed writing metadata with NameError: files. Original controller and failed report log retained unchanged; this separate reporter audits all163840case records and actual input/binary/source hashes. No failed target run or mismatched trace was accepted; no target rerun claimed.",
+  "image_identity_transfer": "Fresh final checked CLI images equal every byte of independently assembled measured prototype images. Native runs preceded a host-only necessary-shape prefilter and a test-only addition; initial measurement build and final source-bound build are both retained. No native rerun claimed.",
+  "method": "Actual full current normal CLI functions, no source/CPU/read substitution; full pointer/cell/index/cursor inputs before real JSR, all ordinary/compiler/mask/HW writes journaled, raw CPU/typed source cuts/ownreturn/actualmemory/IO compare.81920pairs/app, fixed source pointers0400/D800, full byte/status/SP domains and extra D1. Only unrelated Board-argument oracle disabled, all actual4000page writes/final bytes compare. Source arithmetic/address ABI remainsDclear.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round259/focused-report.py": "d6bb8c045db28d23e93c29a6aa284bf1be35277b75ce5c77db8ef2ba60dbef96",
+    "build/opt-after/round259/focused-final.cpp": "04b1af54bb02eb6fe9644a2ba19f53ba96345957dd3167e4528b5097b9d7c36e",
+    "build/opt-after/round259/focused-final": "094f40e89e0a364394312c0013ba40d8ca85bcc6a47d5ac172207e4a6e0544ba",
+    "build/opt-after/round259/native-final.cpp": "1c654579de6f22cb61cf1eea43b7a06922b133e716e491a7df754a22dacae855",
+    "build/opt-after/round259/focused-controller-before-report-fix.py": "9462926823bff8737ccdfe5fcefa77446f5af5786b1a29335edd1e4333e3972d",
+    "build/opt-after/round259/focused-failed-report.log": "90673f76064bd33dd3de7eb989fe21f43f3c7f7543869f557bbc18ebc4d22abd",
+    "build/opt-after/round259/compiler-build-evidence.json": "4571256917e4bace4d381ca8f916da882dad27fefb2cf2ba2678a42ebd80e7af",
+    "build/opt-after/round259/before-prefilter-compiler-build-evidence.json": "994c8a898365c73e86f4dffeb9f3ea3e4f0e3ea4b3d5058b25b41a05ce16f61d",
+    "build/opt-after/round259/before-prefilter-zp64c-after": "d35e39d6b5424c70c7e3af4d80cfb19e52fa2effaafc06f56f827fef12ad48d8",
+    "build/opt-after/round259/binding-proof.json": "fe52bb4e3fab53c31007bd98ffa8549bd16d019bb4d18490ce5a7a91c155b369",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleExec_cpp.h": "a934618eef43a234578e9d8f32632af7357296277b78c2d561031c7266c43581",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "build/opt-after/round259/focused-original.log": "1147f50a3852dcf1e91020885e7e4558136f932153b94490632186a638534759",
+    "build/opt-after/round259/focused-original-diagnostics.log": "daa59992be4c7198deaf6fdab2a8378d6bea0a1ab26c07e0134486ded6f70199",
+    "build/opt-after/round259/focused-original.jsonl": "6731ece4b6f03c1ed602b88599c2ad4839b711209231ccfb7f65a788a33ff4df",
+    "build/opt-after/round259/prototype/original.plan": "84fcc924140203e87095af892e80efe6e242d9640fcc256ee8f4ae9ebd160e8e",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg": "975e9f24937b3741ba683c42b9879f19a691126af1def706ebf4b2184646e479",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.asm": "da588a26fde22dd7f26c5d13a993a673a62ec9a43de5f45badd68571084063b3",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.labels": "3830d165197170a58efca5aa59cab104c096dfc29e7cf77e43d4e3876b0feb61",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.zpmap.json": "11207a5a6102a9b2954c66364d057f751cc3a40ff56a755922e643220edfb59d",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg": "06b3bda3a76bfbee253a16c4f701e03534ff343dbbb47b303466f3fe41845847",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.asm": "33afb1a4739da0286878ea33fbef5ab39bfdaa58eae5352486971c559c48d766",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.labels": "5727a217dedfb796a840fa6ab6ad54fb6915e1e064b6907796cdb4659393f910",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.zpmap.json": "1e69a97274cc2543e5c1f276190484923f35162c405041a20f7220c4331f33a9",
+    "build/opt-after/round259/focused-idiomatic.log": "27350acb22a32f38cf7420c4417c14e14d3321b02728561208ab55b9605e9579",
+    "build/opt-after/round259/focused-idiomatic-diagnostics.log": "daa59992be4c7198deaf6fdab2a8378d6bea0a1ab26c07e0134486ded6f70199",
+    "build/opt-after/round259/focused-idiomatic.jsonl": "2e83412c5243d662e314aefb72cf04192cf8b5ae95d86310cfb5edd9708ff8c2",
+    "build/opt-after/round259/prototype/idiomatic.plan": "d616ecda91aae283172eb7dc96faaa1cc90e2a992b76d955fef21b10245eca4b",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg": "d704cd4422edaadb19a1d6d198489938d580b46e6c9aa825c0d617c0b714560a",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.asm": "88252e58eaa3b954b18399f7cacc7982a59ab32b83b8e6819ff946416b96e2a8",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.labels": "d71697b4fd431406296ca7fca82e4e75cb82adaa7244821f2205cdb5f9358e5f",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.zpmap.json": "6bd8d637914831d320cee02caa54b2eaace1526354cb77001b360951da943236",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg": "d485306558ed54fda3c43aeecb9d7df8ca5cd753fc4633a6c4c268c0cb498f1d",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.asm": "0eaa7103de96cf9d37434cc62adb37ce5cc46687101efe2a9b14bf5b816b40f3",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.labels": "8d01ac9e2464094861c94400e13933f78c340ed8639210cba9b1559f3987cd26",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.zpmap.json": "92638f02b29fc4c366da82f2ac57e77e2608e1a5ae4b40c83097152b23e21e59"
+  }
+}

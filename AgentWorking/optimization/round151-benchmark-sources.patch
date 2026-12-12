@@ -1,0 +1,1397 @@
+--- /dev/null
++++ b/examples/benchmarks/calls/README.md
+@@ -0,0 +1,64 @@
++# Runtime-input calling benchmarks
++
++The branching, leaf and nested applications each have static and software-stack
++variants. Unannotated kernel helpers use the normal static convention; stack
++variants annotate the same helpers with `callconv(.stack)`. Drivers remain
++static. `benchmark` explicitly declares its static ABI so its entry is retained.
++Optimizers remain free to optimize private helpers under their normal rules.
++
++Each PRG reads a little-endian seed at `$C100`. Branching also reads a starting
++sample at `$C102` and a byte loop count at `$C103`. Leaf and nested read their
++byte count at `$C102`. The result is a little-endian word at `$C110`. These are
++ordinary RAM protocol ports, not interactive demos or I/O timing tests. Nested
++counts vary because its doubling recurrence discards the seed after 16 rounds;
++a single fixed long count would be a weak optimization benchmark.
++
++The main application's `memory` declaration bounds the resident image below
++`$C000`, below the ports. Stack variants reserve `$C800–$C8FF`. No optimization
++CLI flags select ZeroPage memory/ABI behavior. Comparisons retain the source
++policies, actual image extents, ZP touches, working storage and stack writes.
++
++Run from the repository root:
++
++```sh
++python3 scripts/run_call_calibration.py --zeropage-only --output build/calls-local
++```
++
++The runner resolves `ZEROPAGE_TEST_COMPILER` or uses `zig-out/bin/zp64c`.
++`ZEROPAGE_64TASS`, `CXX`, `ZEROPAGE_CALIBRATION_LIBRARY` and `ZEROPAGE_JAVA` can
++select tools explicitly. Host executables otherwise resolve from the sibling
++`../zeropage-tooling/bin` then PATH. A missing native library is built from
++`tests/perf/call_calibration_peddle.cpp` and the vendored Peddle CPU.
++
++The full pinned comparison additionally uses the recorded Oscar64 executable,
++headers and Prog8 jar in `../sidetris-compiler-comparison/TOOLCHAINS.json`:
++
++```sh
++ZEROPAGE_JAVA=/opt/homebrew/opt/openjdk@21/bin/java \
++  python3 scripts/run_call_calibration.py --output build/calls-comparison
++```
++
++The six ZeroPage images and independent integer oracles pass before counterpart
++compilation starts. C and Prog8 sources are in `examples/comparison/calls/`.
++Oscar64 uses native `-Os` and `-O3`, with only the benchmark entry marked
++`__noinline`; Prog8 uses basicsafe, stock and no_sysinit. Timings cover the
++named benchmark through its RTS. Fixed launcher ROM shims are allowed only
++outside that interval. Results include complete per-input observations and
++memory traces. This is flat CPU calibration, not VIC/CIA/ROM timing.
++
++Read checks require result-relevant input bytes. A zero-trip branch need not
++read its unused sample, and sufficiently many nested doublings erase seed
++bits. Inputs remain read-only, all result bytes must be written during timing,
++and caller-stack, port and software-stack boundaries are checked. The matrix
++does not certify volatile-I/O language semantics across compilers.
++
++Use a new output directory for a different compiler. Sources are generated
++deterministically by `scripts/prepare_call_calibration.py`; the runner requires
++them to match before building. Inspect intentional edits before regenerating.
++The R151 record also contains controls that omit only the explicit benchmark
++convention. This reveals broad ABI-policy optimization gates in ZeroPage;
++source-policy differences are reported separately from compiler improvements.
++
++[Measured results and limits](../../../AgentWorking/CALLING_CALIBRATION_R151.md)
++
++The verification tools reject Python `-O`, which disables their assertions.
+--- /dev/null
++++ b/AgentWorking/CALLING_CALIBRATION_R151.md
+@@ -0,0 +1,94 @@
++# Runtime-input calling calibration
++
++R151 adds six first-class ZeroPage applications and equivalent C/Prog8 ports.
++The compiler remains R150, SHA-256
++`1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e`.
++This is expanded measurement, not a compiler-gain claim. Volatile RAM seeds and
++byte loop counts prevent the benchmark from being one fixed-result program.
++All images fit below the shared protocol RAM and ZeroPage declares that bound
++in its main application's `memory` artifact.
++
++| Workload / cases | ZeroPage static PRG / cycles | ZeroPage stack | Oscar64 -Os / -O3 | Prog8 no_sysinit |
++| --- | ---: | ---: | ---: | ---: |
++| Branching / 257 | 353 / 1,587,502 | 363 / 1,699,697 | 208 / 448,967 | 292 / 1,063,678 |
++| Leaf / 225 | 314 / 1,964,185 | 326 / 1,974,905 | 191 / 342,606 | 306 / 1,540,127 |
++| Nested / 225 | 436 / 3,856,170 | 561 / 5,664,921 | 235 / 901,144 | 386 / 2,897,247 |
++
++Both Oscar64 settings produce identical PRGs on these three sources. Stock
++Prog8 has the same timed cycles and 73 more PRG bytes: 365/379/459. Each number
++sums the same cases within a workload; totals across different workloads are
++not comparable averages. PRGs include startup and load bytes. Timed work starts
++at the actual benchmark entry and ends after its RTS, including internal calls
++and port accesses. Language/ABI/inlining policies remain visible differences.
++
++The primary ZeroPage entry explicitly uses `callconv(.static)`; kernel helpers
++use the default static convention or explicit stack. The C boundary alone is
++`__noinline`; inner optimization is normal. Prog8 uses basicsafe with stock and
++no_sysinit launchers. Oscar64 is the pinned 1.32.273 native toolchain; Prog8 is
++the pinned 12.3.5 jar under OpenJDK 21.0.10. No latest-release claim is made.
++
++The expanded matrix contradicts any broad parity conclusion from the earlier
++three arithmetic/copy kernels. Both ZeroPage modes are slower on these calling
++workloads. Defaults also expose a useful control: omitting only the benchmark's
++explicit convention keeps its actual static ABI and timing label, but enables
++private passes currently gated by any configured ABI function.
++
++| Static entry policy | Branch PRG / cycles | Leaf PRG / cycles | Nested PRG / cycles |
++| --- | ---: | ---: | ---: |
++| Explicit convention | 353 / 1,587,502 | 314 / 1,964,185 | 436 / 3,856,170 |
++| Implicit default static | 272 / 1,534,261 | 251 / 1,730,885 | 373 / 3,623,190 |
++
++Stack controls remain byte- and timing-identical because their explicit stack
++helpers still trigger those gates. The default static control remains slower
++than Oscar64 and Prog8. It is a source-policy difference, not a compiler fix.
++The gates include single-call leaf inlining, fixed-address loads/stores,
++word-Y bridges, local folds and leaf coalescing. Audit their actual root/alias /
++frame requirements before changing them; preserving an ABI entry need not imply
++disabling independent private transformations everywhere.
++
++Memory is measured separately. ZeroPage primary static working storage is
++27/25/35 resident bytes; the default-entry controls use 19/19/29. Stack variants
++use 24/19/19 resident bytes plus a 256-byte reserved frame region, with written
++high-water marks 3/6/19. These traces do not measure active software SP peaks.
++Timed ZP touches are 2 bytes for ZeroPage static and 6 for stack, versus
++Oscar64 2/3/7 and Prog8 13/10/10. Oscar64 lifecycle ZP touches are 9/10/14;
++do not substitute those for timed usage. Primary lifecycle hardware peaks are ZeroPage
++static 7/7/9, stack 6/6/8, Oscar64 4/4/4 and Prog8 6/6/8. Linker reservations,
++outside-load writes and startup/teardown are retained in raw JSON.
++
++There are 4,242 primary calls across 18 PRGs and 1,414 default-entry control
++calls. All pass independent integer oracles, input/result access checks, live
++caller-stack preservation, port canaries and ZeroPage stack-region canaries.
++Read requirements follow result dependencies: Oscar64 skips the unused branch
++sample at count zero; after enough nested doublings some seed bytes cannot
++contribute. This is ordinary RAM with inactive interrupts, not a volatile-I/O
++conformance test. No timed ROM/device shims are permitted. Stock/no_sysinit
++Prog8's fixed launcher shims remain outside timed work and are counted.
++
++All 18 rebuilt primary PRGs reproduce the first images exactly. The portable
++repo-owned C++ harness also reproduces every per-case metric, access footprint
++and result across 21 earlier images / 2,191 control calls. Inputs, sources,
++tool pins, actual binaries, commands, scripts, metrics and footprints are
++bound in [the verification record](optimization/round151-calling-calibration.json).
++[Examples and reproduction](../examples/benchmarks/calls/README.md).
++
++## Odd-factor profile
++
++The current frozen odd-factor kernel still uses 115,673 cycles over 262 inputs.
++Instruction-level replay matches every case's cycles, instruction count and
++output. All helpers are already inlined: there are zero timed JSRs, so call
++removal cannot explain or close its remaining gap. The masked expression owns
++49,649 cycles (42.9%); transfers consume 19,912 and hardware saves 5,502.
++Instructions addressing compiler scratch consume 24,628 cycles, overlapping
++the opcode groups rather than adding to them. These are instruction costs,
++not separately counted bus accesses or all provably removable overhead.
++[Exact profile](optimization/round151-odd-profile.json).
++
++Next audit scoped private optimization eligibility around explicit ABI roots,
++then runtime-byte-bound loop induction and parameter/data traffic. The loop
++drivers currently keep word counter high bytes even when a byte bound and
++canonical unit induction could prove them zero. Reuse source/alias/call-effect
++proofs; do not assume native inputs, implicit no-alias semantics or unused
++public fields. For odd factors, investigate masked staging and result-store
++publication, with actual observer/liveness proof. Keep original compiler
++baselines, the older default-policy calibration and this new family separate.
+--- /dev/null
++++ b/examples/benchmarks/calls/branch_stack.zp64
+@@ -0,0 +1,34 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_charge(total: u16, sample: u8) callconv(.stack) u16 {
++    if (sample < 64) { return total + 3; }
++    if (sample < 160) { return total + 0x0100; }
++    return total + 0x0200;
++}
++fn workload_run(seed: u16, first: u8, count: u8) u16 {
++    var total: u16 = seed;
++    var sample: u8 = first;
++    var i: u8 = 0;
++    while (i < count) {
++        total = workload_charge(total, sample);
++        sample += 9;
++        i += 1;
++    }
++    return total;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const sample: *volatile u8 = @ptrFromInt(0xc102);
++    const count: *volatile u8 = @ptrFromInt(0xc103);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, sample.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/branch_static.zp64
+@@ -0,0 +1,32 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_charge(total: u16, sample: u8)  u16 {
++    if (sample < 64) { return total + 3; }
++    if (sample < 160) { return total + 0x0100; }
++    return total + 0x0200;
++}
++fn workload_run(seed: u16, first: u8, count: u8) u16 {
++    var total: u16 = seed;
++    var sample: u8 = first;
++    var i: u8 = 0;
++    while (i < count) {
++        total = workload_charge(total, sample);
++        sample += 9;
++        i += 1;
++    }
++    return total;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const sample: *volatile u8 = @ptrFromInt(0xc102);
++    const count: *volatile u8 = @ptrFromInt(0xc103);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, sample.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/leaf_stack.zp64
+@@ -0,0 +1,30 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
++    const adjusted: u16 = input + 0x8100;
++    return state + adjusted;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/leaf_static.zp64
+@@ -0,0 +1,28 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16)  u16 {
++    const adjusted: u16 = input + 0x8100;
++    return state + adjusted;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/nested_stack.zp64
+@@ -0,0 +1,38 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_mix(word: u16, salt: u16) callconv(.stack) u16 {
++    const adjusted: u16 = salt + 0x0305;
++    return word + adjusted;
++}
++fn workload_update(state: u16, input: u16) callconv(.stack) u16 {
++    var delta: u16 = input;
++    delta = delta + delta;
++    delta = delta + delta;
++    const left: u16 = state + delta;
++    const right: u16 = workload_mix(left, input);
++    return right + left;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_update(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/nested_static.zp64
+@@ -0,0 +1,36 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_mix(word: u16, salt: u16)  u16 {
++    const adjusted: u16 = salt + 0x0305;
++    return word + adjusted;
++}
++fn workload_update(state: u16, input: u16)  u16 {
++    var delta: u16 = input;
++    delta = delta + delta;
++    delta = delta + delta;
++    const left: u16 = state + delta;
++    const right: u16 = workload_mix(left, input);
++    return right + left;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_update(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/comparison/calls/branch.c
+@@ -0,0 +1,23 @@
++#include <stdint.h>
++#define READ_BYTE(a) (*(volatile uint8_t *)(a))
++#define READ_WORD(a) (*(volatile uint16_t *)(a))
++#define WRITE_WORD(a,v) (*(volatile uint16_t *)(a) = (v))
++
++static uint16_t workload_charge(uint16_t total, uint8_t sample) {
++    if (sample < 64) return total + 3;
++    if (sample < 160) return total + 0x0100;
++    return total + 0x0200;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t first, uint8_t count) {
++    uint16_t total = seed; uint8_t sample = first; uint8_t i = 0;
++    while (i < count) { total = workload_charge(total, sample); sample += 9; i += 1; }
++    return total;
++}
++
++__noinline void benchmark(void) {
++    const uint16_t seed = READ_WORD(0xc100);
++    const uint8_t sample = READ_BYTE(0xc102);
++    const uint8_t count = READ_BYTE(0xc103);
++    WRITE_WORD(0xc110, workload_run(seed, sample, count));
++}
++int main(void) { benchmark(); return 0; }
+--- /dev/null
++++ b/examples/comparison/calls/branch.p8
+@@ -0,0 +1,23 @@
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_charge(uword total, ubyte sample) -> uword {
++        if (sample < 64) { return total + 3 }
++        if (sample < 160) { return total + $0100 }
++        return total + $0200
++    }
++    sub workload_run(uword seed, ubyte first, ubyte count) -> uword {
++        uword total = seed
++        ubyte sample = first
++        ubyte i = 0
++        while (i < count) { total = workload_charge(total, sample) sample += 9 i += 1 }
++        return total
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte sample = peek($c102)
++        ubyte count = peek($c103)
++        pokew($c110, workload_run(seed, sample, count))
++    }
++}
+--- /dev/null
++++ b/examples/comparison/calls/leaf.c
+@@ -0,0 +1,21 @@
++#include <stdint.h>
++#define READ_BYTE(a) (*(volatile uint8_t *)(a))
++#define READ_WORD(a) (*(volatile uint16_t *)(a))
++#define WRITE_WORD(a,v) (*(volatile uint16_t *)(a) = (v))
++
++static uint16_t workload_step(uint16_t state, uint16_t input) {
++    const uint16_t adjusted = input + 0x8100;
++    return state + adjusted;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t count) {
++    uint16_t state = seed; uint16_t i = 0;
++    while (i < count) { state = workload_step(state, i + 3); i += 1; }
++    return state;
++}
++
++__noinline void benchmark(void) {
++    const uint16_t seed = READ_WORD(0xc100);
++    const uint8_t count = READ_BYTE(0xc102);
++    WRITE_WORD(0xc110, workload_run(seed, count));
++}
++int main(void) { benchmark(); return 0; }
+--- /dev/null
++++ b/examples/comparison/calls/leaf.p8
+@@ -0,0 +1,20 @@
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_step(uword state, uword input) -> uword {
++        uword adjusted = input + $8100
++        return state + adjusted
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_step(state, i + 3) i += 1 }
++        return state
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte count = peek($c102)
++        pokew($c110, workload_run(seed, count))
++    }
++}
+--- /dev/null
++++ b/examples/comparison/calls/nested.c
+@@ -0,0 +1,29 @@
++#include <stdint.h>
++#define READ_BYTE(a) (*(volatile uint8_t *)(a))
++#define READ_WORD(a) (*(volatile uint16_t *)(a))
++#define WRITE_WORD(a,v) (*(volatile uint16_t *)(a) = (v))
++
++static uint16_t workload_mix(uint16_t word, uint16_t salt) {
++    const uint16_t adjusted = salt + 0x0305;
++    return word + adjusted;
++}
++static uint16_t workload_update(uint16_t state, uint16_t input) {
++    uint16_t delta = input;
++    delta = delta + delta;
++    delta = delta + delta;
++    const uint16_t left = state + delta;
++    const uint16_t right = workload_mix(left, input);
++    return right + left;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t count) {
++    uint16_t state = seed; uint16_t i = 0;
++    while (i < count) { state = workload_update(state, i); i += 1; }
++    return state;
++}
++
++__noinline void benchmark(void) {
++    const uint16_t seed = READ_WORD(0xc100);
++    const uint8_t count = READ_BYTE(0xc102);
++    WRITE_WORD(0xc110, workload_run(seed, count));
++}
++int main(void) { benchmark(); return 0; }
+--- /dev/null
++++ b/examples/comparison/calls/nested.p8
+@@ -0,0 +1,28 @@
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_mix(uword word_value, uword salt) -> uword {
++        uword adjusted = salt + $0305
++        return word_value + adjusted
++    }
++    sub workload_update(uword state, uword input) -> uword {
++        uword delta = input
++        delta = delta + delta
++        delta = delta + delta
++        uword left = state + delta
++        uword right = workload_mix(left, input)
++        return right + left
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_update(state, i) i += 1 }
++        return state
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte count = peek($c102)
++        pokew($c110, workload_run(seed, count))
++    }
++}
+--- /dev/null
++++ b/examples/comparison/calls/no_sysinit/branch.p8
+@@ -0,0 +1,24 @@
++%option no_sysinit
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_charge(uword total, ubyte sample) -> uword {
++        if (sample < 64) { return total + 3 }
++        if (sample < 160) { return total + $0100 }
++        return total + $0200
++    }
++    sub workload_run(uword seed, ubyte first, ubyte count) -> uword {
++        uword total = seed
++        ubyte sample = first
++        ubyte i = 0
++        while (i < count) { total = workload_charge(total, sample) sample += 9 i += 1 }
++        return total
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte sample = peek($c102)
++        ubyte count = peek($c103)
++        pokew($c110, workload_run(seed, sample, count))
++    }
++}
+--- /dev/null
++++ b/examples/comparison/calls/no_sysinit/leaf.p8
+@@ -0,0 +1,21 @@
++%option no_sysinit
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_step(uword state, uword input) -> uword {
++        uword adjusted = input + $8100
++        return state + adjusted
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_step(state, i + 3) i += 1 }
++        return state
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte count = peek($c102)
++        pokew($c110, workload_run(seed, count))
++    }
++}
+--- /dev/null
++++ b/examples/comparison/calls/no_sysinit/nested.p8
+@@ -0,0 +1,29 @@
++%option no_sysinit
++%zeropage basicsafe
++
++main {
++    sub start() { benchmark() }
++    sub workload_mix(uword word_value, uword salt) -> uword {
++        uword adjusted = salt + $0305
++        return word_value + adjusted
++    }
++    sub workload_update(uword state, uword input) -> uword {
++        uword delta = input
++        delta = delta + delta
++        delta = delta + delta
++        uword left = state + delta
++        uword right = workload_mix(left, input)
++        return right + left
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_update(state, i) i += 1 }
++        return state
++    }
++    sub benchmark() {
++        uword seed = peekw($c100)
++        ubyte count = peek($c102)
++        pokew($c110, workload_run(seed, count))
++    }
++}
+--- /dev/null
++++ b/scripts/run_call_calibration.py
+@@ -0,0 +1,135 @@
++"""Compile and measure matched runtime-input calling examples on pinned tools."""
++import argparse
++
++if not __debug__:
++    raise SystemExit("Native calibration verification requires assertions; run Python without -O.")
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++from call_calibration_protocol import WORKLOADS
++from prepare_call_calibration import sources
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def sha(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def command_tool(env_name, sibling, command):
++    value = os.environ.get(env_name)
++    if value:
++        return Path(value).expanduser().resolve()
++    candidate = ROOT.parent / "zeropage-tooling/bin" / sibling
++    if candidate.is_file():
++        return candidate.resolve()
++    found = shutil.which(command)
++    if not found:
++        raise RuntimeError(f"set {env_name}: {command} was not found")
++    return Path(found).resolve()
++
++
++def run(command, folder, log, env):
++    process = subprocess.run([str(v) for v in command], cwd=folder, env=env, capture_output=True, text=True)
++    log.write_text(process.stdout + process.stderr)
++    if process.returncode:
++        raise RuntimeError(f"command failed ({process.returncode}); see {log}")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--output", type=Path, default=ROOT / "build/call-calibration")
++    parser.add_argument("--compiler", type=Path, default=Path(os.environ.get("ZEROPAGE_TEST_COMPILER", ROOT / "zig-out/bin/zp64c")))
++    parser.add_argument("--library", type=Path, default=Path(os.environ["ZEROPAGE_CALIBRATION_LIBRARY"]) if os.environ.get("ZEROPAGE_CALIBRATION_LIBRARY") else None)
++    parser.add_argument("--zeropage-only", action="store_true")
++    args = parser.parse_args()
++    output = args.output.resolve()
++    output.mkdir(parents=True, exist_ok=True)
++    env = dict(os.environ)
++    assembler = command_tool("ZEROPAGE_64TASS", "64tass", "64tass")
++    env["ZEROPAGE_64TASS"] = str(assembler)
++    manifest = []
++    for path, text in sources().items():
++        actual = ROOT / path
++        if actual.read_text() != text:
++            raise RuntimeError(f"generated example differs: {path}; inspect before running prepare_call_calibration.py")
++        manifest.append(dict(path=path, sha256=sha(actual)))
++    (output / "source-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
++    compiler = output / "zp64c-frozen"
++    if compiler.exists():
++        if sha(compiler) != sha(args.compiler):
++            raise RuntimeError("output belongs to a different compiler; use another output directory")
++    else:
++        shutil.copy2(args.compiler.resolve(), compiler)
++    library = args.library.resolve() if args.library else output / "calibration-peddle.dylib"
++    if not library.exists():
++        cxx = command_tool("CXX", "clang++", "clang++")
++        if sys.platform == "darwin" and "DEVELOPER_DIR" not in env and Path("/Library/Developer/CommandLineTools").exists():
++            env["DEVELOPER_DIR"] = "/Library/Developer/CommandLineTools"
++        command = [cxx, "-std=c++20", "-O2", "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC", "-I" + str(ROOT / "third_party/peddle"), ROOT / "tests/perf/call_calibration_peddle.cpp", *sorted((ROOT / "third_party/peddle/Peddle").glob("*.cpp")), "-o", library]
++        run(command, ROOT, output / "peddle-build.log", env)
++    rows = []
++    for variant in ("static", "stack"):
++        for workload in WORKLOADS:
++            source = ROOT / f"examples/benchmarks/calls/{workload}_{variant}.zp64"
++            folder = output / "artifacts" / ("zeropage-" + variant) / workload
++            folder.mkdir(parents=True, exist_ok=True)
++            artifact = folder / "workload.prg"
++            command = [compiler, "compile", source, "-o", artifact]
++            run(command, folder, folder / "compile.log", env)
++            rows.append(dict(compiler="zeropage-" + variant, compiler_sha256=sha(compiler), workload=workload,
++                             source=str(source), source_sha256=sha(source), command=list(map(str, command)), artifact=str(artifact),
++                             software_stack=dict(base=0xC800, capacity=256, zp_sp=0xF7, zp_fp=0xF9) if variant == "stack" else None,
++                             files={"workload.prg": sha(artifact)}))
++            print("built", "zeropage-" + variant, workload, artifact.stat().st_size, flush=True)
++    internal = output / "zeropage-builds.json"
++    internal.write_text(json.dumps(rows, indent=2) + "\n")
++    run([sys.executable, ROOT / "scripts/call_calibration_measure.py", internal, output / "zeropage-measurements.json", "--library", library], ROOT, output / "zeropage-measurements.log", env)
++    assert json.loads((output / "zeropage-measurements.json").read_text())["status"] == "green"
++    (output / "internal-first.json").write_text(json.dumps(dict(compiler_sha256=sha(compiler), builds_sha256=sha(internal),
++        measurements_sha256=sha(output / "zeropage-measurements.json"), source_manifest_sha256=sha(output / "source-manifest.json"),
++        runner_sha256=sha(library)), indent=2) + "\n")
++    if args.zeropage_only:
++        print("verified six ZeroPage images before counterpart compilation", flush=True)
++        return
++    sibling = ROOT.parent / "sidetris-compiler-comparison"
++    pins = json.loads((sibling / "TOOLCHAINS.json").read_text())
++    oscar = sibling / pins["oscar64"]["executable"]
++    prog8 = sibling / pins["prog8"]["jar"]
++    assert sha(oscar) == pins["oscar64"]["sha256"] and sha(prog8) == pins["prog8"]["sha256"]
++    java = command_tool("ZEROPAGE_JAVA", "java", "java")
++    env["PATH"] = str(assembler.parent) + os.pathsep + env["PATH"]
++    for profile in ("oscar64-size", "oscar64-speed", "prog8", "prog8-nosysinit"):
++        for workload in WORKLOADS:
++            folder = output / "artifacts" / profile / workload
++            folder.mkdir(parents=True, exist_ok=True)
++            artifact = folder / "workload.prg"
++            if profile.startswith("oscar64"):
++                source = ROOT / f"examples/comparison/calls/{workload}.c"
++                exe = oscar
++                command = [oscar, "-ii=" + str(sibling / "tools/oscar64/include"), "-n", "-Os" if profile.endswith("size") else "-O3", "-tm=c64", "-tf=prg", "-g", "-o=workload.prg", source]
++            else:
++                source = ROOT / (f"examples/comparison/calls/no_sysinit/{workload}.p8" if profile.endswith("nosysinit") else f"examples/comparison/calls/{workload}.p8")
++                consumed = folder / "workload.p8"
++                shutil.copy2(source, consumed)
++                exe = prog8
++                command = [java, "-jar", prog8, "-target", "c64", "-out", folder, consumed]
++            run(command, folder, folder / "compile.log", env)
++            rows.append(dict(compiler=profile, compiler_sha256=sha(exe), workload=workload, source=str(source), source_sha256=sha(source),
++                             command=list(map(str, command)), artifact=str(artifact), files={"workload.prg": sha(artifact)}))
++            print("built", profile, workload, artifact.stat().st_size, flush=True)
++    builds = output / "all-builds.json"
++    builds.write_text(json.dumps(rows, indent=2) + "\n")
++    run([sys.executable, ROOT / "scripts/call_calibration_measure.py", builds, output / "all-measurements.json", "--library", library], ROOT, output / "all-measurements.log", env)
++    data = json.loads((output / "all-measurements.json").read_text())
++    assert data["status"] == "green" and len(data["rows"]) == 18
++    print("verified", sum(row["cases"] for row in data["rows"]), "calls in 18 matched native images", flush=True)
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/scripts/call_calibration_measure.py
+@@ -0,0 +1,246 @@
++"""Measure source benchmark entries in exact native PRGs with one shared oracle."""
++import argparse
++
++if not __debug__:
++    raise SystemExit("Native calibration verification requires assertions; run Python without -O.")
++from collections import Counter
++import ctypes as c
++import hashlib
++import json
++from pathlib import Path
++import re
++
++from call_calibration_protocol import COPY_BYTES, INPUT, OUTPUT, cases, source_byte, required_input_offsets
++
++HERE = Path(__file__).resolve().parent
++SHA = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
++STARTUP, TIMED, TEARDOWN = 0x03, 0x0C, 0x30
++IMAGE_SIZE = 65536
++INITIAL_SP = 0xF7
++SENTINEL = 0xCE00
++
++
++def addresses(data, flag, lo=0, hi=IMAGE_SIZE):
++    return {i for i in range(lo, hi) if data[i] & flag}
++
++
++def intervals(addresses_to_report):
++    ranges = []
++    for value in sorted(addresses_to_report):
++        if not ranges or value != ranges[-1][1]:
++            ranges.append([value, value + 1])
++        else:
++            ranges[-1][1] += 1
++    return ranges
++
++
++def labels(path):
++    found = {}
++    for line in path.read_text().splitlines():
++        match = re.fullmatch(r'al\s+\$?([0-9A-Fa-f]+)\s+\.(\S+)', line)
++        if match:
++            found[match[2]] = int(match[1], 16)
++    return found
++
++
++def link_metadata(row, origin, end):
++    path = HERE / row['artifact']
++    if row['compiler'].startswith('zeropage'):
++        lab = labels(Path(str(path) + '.labels'))
++        data = json.loads(Path(str(path) + '.zpmap.json').read_text())
++        working = set()
++        for section in data['sections']:
++            if section['start'] is not None and section['kind'] in ('static_frame', 'scratch', 'data', 'bss', 'return_slot'):
++                working.update(range(section['start'], section['end']))
++        return lab['benchmark'], {
++            'resident_working_bytes': len({i for i in working if origin <= i < end}),
++            'declared_ordinary_working_beyond_load': intervals({i for i in working if i >= 0x200 and not origin <= i < end}),
++            'zero_page_policy': data.get('zero_page', 'compatibility default'),
++        }
++    if row['compiler'].startswith('oscar64'):
++        lab = labels(path.with_suffix('.lbl'))
++        sections = path.with_suffix('.map').read_text().split('objects\n', 1)[0]
++        ranges = {}
++        for line in sections.splitlines():
++            m = re.fullmatch(r'([0-9A-Fa-f]+) - ([0-9A-Fa-f]+) : (\w+), (.+)', line)
++            if m:
++                begin, end_of = int(m[1], 16), int(m[2], 16)
++                assert begin <= end_of
++                ranges[m[4]] = [begin, end_of]
++        needed = {k: ranges[k] for k in ('bss', 'stack', 'sstack', 'zeropage') if k in ranges}
++        return lab['benchmark'], {
++            'linker_section_intervals': needed,
++            'heap_reserve_range_unallocated_by_workload': ranges.get('heap'),
++            'zero_page_policy': 'native default, no -xz',
++            'note': 'Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets.',
++        }
++    assert row['compiler'].startswith('prog8')
++    lab = labels(path.with_suffix('.vice-mon-list'))
++    asm = path.with_suffix('.asm').read_text()
++    declared_zp = set()
++    for value, kind in re.findall(r'^\s*p8v_\w+\s*=\s*(\d+)\s*; zp (\w+)', asm, re.M):
++        width = {'ubyte': 1, 'byte': 1, 'bool': 1, 'uword': 2, 'word': 2}[kind]
++        declared_zp.update(range(int(value), int(value) + width))
++    for name, value, suffix in re.findall(r'^(P8ZP_\w+) = (\d+)([^\n]*)', asm, re.M):
++        width = 2 if 'word' in suffix or name.endswith('_PTR') else 1
++        declared_zp.update(range(int(value), int(value) + width))
++    return lab['p8b_main:p8s_benchmark'], {
++        'declared_bss_range': [lab['prog8_bss_section_start'], lab['prog8_program_end']],
++        'bss_noclear_labels': {name: at for name, at in lab.items() if name.endswith(':orig_stackpointer')},
++        'zero_page_policy': 'basicsafe',
++        'declared_variable_and_scratch_zp_ranges': intervals(declared_zp),
++        'source_options': ['no_sysinit'] if row['compiler'] == 'prog8-nosysinit' else [],
++    }
++
++
++def prg_sys(prg):
++    assert prg[:2] == b'\x01\x08'
++    assert prg[6] == 0x9E, 'expected BASIC SYS first instruction'
++    match = re.match(rb'\s*(\d+)', prg[7:])
++    assert match is not None
++    return int(match[1])
++
++
++def make_machine(library):
++    lib = c.CDLL(str(library))
++    lib.calibration_create.restype = c.c_void_p
++    lib.calibration_destroy.argtypes = [c.c_void_p]
++    lib.calibration_run.argtypes = [c.c_void_p, c.c_uint16, c.c_uint16, c.c_uint16, c.c_uint32,
++                                   c.c_bool, c.POINTER(c.c_uint8), c.POINTER(c.c_uint8), c.POINTER(c.c_uint64)]
++    lib.calibration_run.restype = c.c_int
++    return lib, lib.calibration_create()
++
++
++def seed_memory(prg, origin, end, case):
++    # Seed compiler scratch and working RAM so implicit host zeroing cannot
++    # hide a missing initialization in the actual startup or source routine.
++    image = bytearray(((i * 29) ^ (i >> 8) ^ 0x73) & 255 for i in range(IMAGE_SIZE))
++    image[origin:end] = prg[2:]
++    image[0], image[1] = 0x2F, 0x37
++    image[INPUT:INPUT + len(case.inputs)] = case.inputs
++    image[OUTPUT:OUTPUT + len(case.outputs)] = bytes(v ^ 0xFF for v in case.outputs)
++    image[0x1F8:0x1FA] = (SENTINEL - 1).to_bytes(2, 'little')
++    if case.source:
++        image[case.source:case.source + COPY_BYTES] = bytes(source_byte(i) for i in range(COPY_BYTES))
++        image[case.target:case.target + COPY_BYTES] = bytes([0x73]) * COPY_BYTES
++    return image
++
++
++def run_workload(lib, machine, row):
++    artifact = HERE / row['artifact']
++    prg = artifact.read_bytes()
++    assert SHA(artifact) == row['files']['workload.prg']
++    origin = int.from_bytes(prg[:2], 'little')
++    end = origin + len(prg) - 2
++    assert end < 0x6000
++    entry = prg_sys(prg)
++    benchmark, meta = link_metadata(row, origin, end)
++    assert origin <= entry < end and origin <= benchmark < end
++    union_access = bytearray(IMAGE_SIZE)
++    accum = Counter()
++    all_samples = []
++    seen_buffers = set()
++    for case in cases(row['workload']):
++        image = seed_memory(prg, origin, end, case)
++        caller_stack = bytes(image[0x1F8:0x200])
++        edge_canaries = {INPUT - 1: image[INPUT - 1], INPUT + len(case.inputs): image[INPUT + len(case.inputs)],
++                        OUTPUT - 1: image[OUTPUT - 1], OUTPUT + len(case.outputs): image[OUTPUT + len(case.outputs)]}
++        if row.get('software_stack'):
++            region = row['software_stack']
++            for at in (region['base'] - 1, region['base'] + region['capacity']):
++                edge_canaries[at] = image[at]
++        if case.source:
++            for base in (case.source, case.target):
++                edge_canaries[base - 1] = image[base - 1]
++                edge_canaries[base + COPY_BYTES] = image[base + COPY_BYTES]
++                seen_buffers.update(range(base - 1, base + COPY_BYTES + 1))
++        raw = (c.c_uint8 * IMAGE_SIZE).from_buffer(image)
++        trace = (c.c_uint8 * IMAGE_SIZE)()
++        stats = (c.c_uint64 * 12)()
++        status = lib.calibration_run(machine, entry, benchmark, origin, end, row['compiler'].startswith('prog8'), raw, trace, stats)
++        assert status == 0, (row['compiler'], row['workload'], case.name, status, hex(stats[9]), list(stats))
++        expected_shims = {'prog8': 6, 'prog8-nosysinit': 2}.get(row['compiler'], 0)
++        assert stats[6] == expected_shims, (row['compiler'], row['workload'], stats[6])
++        assert image[INPUT:INPUT + len(case.inputs)] == case.inputs
++        input_offsets = required_input_offsets(row['workload'], case)
++        assert all(trace[INPUT + i] & 0x04 for i in input_offsets), (row['compiler'], row['workload'], case.name, 'result-relevant input bytes must be read inside the measured call')
++        assert not any(trace[INPUT + i] & 0x2A for i in range(len(case.inputs))), 'benchmark input is read-only'
++        assert image[OUTPUT:OUTPUT + len(case.outputs)] == case.outputs, (
++            row['compiler'], row['workload'], case.name, image[OUTPUT:OUTPUT + len(case.outputs)].hex(), case.outputs.hex())
++        assert all(trace[OUTPUT + i] & 0x08 for i in range(len(case.outputs))), 'every result byte must be written inside the measured call'
++        assert bytes(image[0x1F8:0x200]) == caller_stack and stats[7] == INITIAL_SP + 2
++        for at, value in edge_canaries.items():
++            assert image[at] == value, (case.name, 'boundary canary', hex(at))
++        if case.source:
++            expected = bytes(source_byte(i) for i in range(COPY_BYTES))
++            assert image[case.source:case.source + COPY_BYTES] == expected
++            assert image[case.target:case.target + COPY_BYTES] == expected[:case.count] + bytes([0x73]) * (COPY_BYTES - case.count)
++            assert not any(trace[case.source + i] & 0x2A for i in range(COPY_BYTES)), 'copy source is read-only'
++            assert all(trace[case.target + i] & 0x08 for i in range(case.count)), 'copy prefix is written in the timed call'
++            assert not any(trace[case.target + i] & 0x2A for i in range(case.count, COPY_BYTES)), 'copy suffix is untouched'
++        for index, activity in enumerate(trace):
++            union_access[index] |= activity
++        fields = ('startup_instructions', 'startup_cycles', 'instructions', 'cycles', 'teardown_instructions', 'teardown_cycles', 'lifecycle_rom_stub_calls')
++        sample = dict(name=case.name, **{name: int(stats[i]) for i, name in enumerate(fields)})
++        sample['timed_input_read_offsets'] = [i for i in range(len(case.inputs)) if trace[INPUT + i] & 0x04]
++        sample['required_input_read_offsets'] = list(input_offsets)
++        accum.update({name: sample[name] for name in fields})
++        accum['peak_hardware_stack_additional_bytes'] = max(accum['peak_hardware_stack_additional_bytes'], INITIAL_SP - stats[8])
++        all_samples.append(sample)
++    ports = set(range(INPUT - 1, INPUT + 7)) | set(range(OUTPUT - 1, OUTPUT + 13))
++    loaded = set(range(origin, end))
++    rom_stubs = {0xFF81, 0xFF84, 0xFF8A, 0xFF99, 0xFFCC}
++    mmio = set(range(0xD000, 0xE000))
++    system_workspace = {0x0286, 0x028A, 0x0291, 0x0328}
++    excluded = ports | loaded | seen_buffers | set(range(0x200)) | rom_stubs | mmio | system_workspace
++    software = row.get('software_stack')
++    software_writes = intervals(addresses(union_access, 0x08, software['base'], software['base'] + software['capacity'])) if software else []
++    footprint = {
++        'software_stack': software, 'software_stack_timed_write_ranges': software_writes,
++        'software_stack_written_high_water': max((end - software['base'] for _, end in software_writes), default=0) if software else 0,
++        'load_address': origin, 'load_end_exclusive': end, 'prg_bytes': len(prg), 'loaded_ram_bytes': len(prg) - 2,
++        'timed_loaded_bytes_touched': len(addresses(union_access, TIMED) & loaded),
++        'timed_loaded_bytes_written': len(addresses(union_access, 0x08) & loaded),
++        'timed_zp_bytes': intervals(addresses(union_access, TIMED, 2, 256)),
++        'startup_zp_bytes': intervals(addresses(union_access, STARTUP, 2, 256)),
++        'teardown_zp_bytes': intervals(addresses(union_access, TEARDOWN, 2, 256)),
++        'total_distinct_zp_bytes': len(addresses(union_access, 0x3F, 2, 256)),
++        'cpu_port_bytes_touched': sorted(addresses(union_access, 0x3F, 0, 2)),
++        'mmio_bytes_touched': intervals(addresses(union_access, 0x3F) & mmio),
++        'known_c64_workspace_touched': intervals(addresses(union_access, 0x3F) & system_workspace),
++        'rom_stub_entry_addresses': sorted(addresses(union_access, 0x3F) & rom_stubs),
++        'ordinary_outside_loaded_timed_touched': intervals(addresses(union_access, TIMED) - excluded),
++        'ordinary_outside_loaded_lifecycle_touched': intervals(addresses(union_access, 0x3F) - excluded),
++        'ordinary_outside_loaded_lifecycle_writes': intervals(addresses(union_access, 0x2A) - excluded),
++        'hardware_stack_addresses_touched': intervals(addresses(union_access, 0x3F, 0x100, 0x200)),
++        'harness_ports': [INPUT, OUTPUT], 'harness_buffer_bytes_per_copy_case': COPY_BYTES * 2 if row['workload'] == 'page_cross_copy' else 0,
++        'linker': meta,
++    }
++    return dict(compiler=row['compiler'], workload=row['workload'], image=row['artifact'], prg_sha256=SHA(artifact),
++                sys_entry=entry, benchmark_entry=benchmark, cases=len(all_samples), metrics=dict(accum),
++                footprint=footprint, cases_detail=all_samples)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('build_manifest', type=Path)
++    ap.add_argument('output', type=Path)
++    ap.add_argument('--library', type=Path, required=True)
++    args = ap.parse_args()
++    source = json.loads(args.build_manifest.read_text())
++    lib, machine = make_machine(args.library)
++    results = []
++    try:
++        for row in source:
++            measured = run_workload(lib, machine, row)
++            results.append(measured)
++            print(measured['compiler'], measured['workload'], measured['cases'], measured['footprint']['prg_bytes'],
++                  measured['metrics']['cycles'], measured['footprint']['total_distinct_zp_bytes'], flush=True)
++    finally:
++        lib.calibration_destroy(machine)
++    args.output.write_text(json.dumps({'status': 'green', 'runner_sha256': SHA(args.library),
++                                       'manifest_sha256': SHA(args.build_manifest), 'rows': results}, indent=2) + '\n')
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/scripts/call_calibration_protocol.py
+@@ -0,0 +1,75 @@
++"""Independent integer oracles for runtime-input calling benchmarks."""
++from dataclasses import dataclass
++
++INPUT = 0xC100
++OUTPUT = 0xC110
++COPY_BYTES = 0
++WORKLOADS = ("branch", "leaf", "nested")
++SEEDS = (0, 1, 2, 127, 128, 254, 255, 256, 257, 511,
++         0x7FFF, 0x8000, 0x80FF, 0xFF00, 0xFFFE, 0xFFFF)
++COUNTS = (0, 1, 2, 3, 7, 15, 16, 17, 31, 48, 64, 80, 127, 255)
++SAMPLES = (0, 1, 2, 17, 63, 64, 65, 127, 128, 129, 159, 160, 161, 192, 254, 255)
++
++
++@dataclass(frozen=True)
++class Case:
++    name: str
++    inputs: bytes
++    outputs: bytes
++    source: int = 0
++    target: int = 0
++    count: int = 0
++
++
++def word(value):
++    return (value & 0xFFFF).to_bytes(2, "little")
++
++
++def source_byte(offset):
++    raise AssertionError("calling benchmarks have no copy buffers")
++
++
++def oracle(workload, seed, count, sample=0):
++    if workload == "branch":
++        samples = ((sample + 9 * i) & 255 for i in range(count))
++        return (seed + sum(3 if n < 64 else 256 if n < 160 else 512 for n in samples)) & 0xFFFF
++    if workload == "leaf":
++        return (seed + count * (0x8100 + 3) + count * (count - 1) // 2) & 0xFFFF
++    if workload == "nested":
++        # Algebraic closed form of s' = 2*s + 9*i + $0305, not the
++        # implementation's sequence of mix/update calls and wrapped locals.
++        return ((seed << count) + sum((9 * i + 0x0305) << (count - 1 - i) for i in range(count))) & 0xFFFF
++    raise ValueError(workload)
++
++
++def cases(workload):
++    if workload == "branch":
++        for a, seed in enumerate(SEEDS):
++            for b, sample in enumerate(SAMPLES):
++                count = COUNTS[(a * 5 + b) % len(COUNTS)]
++                yield Case(f"seed_{seed}_sample_{sample}_count_{count}", word(seed) + bytes((sample, count)),
++                           word(oracle(workload, seed, count, sample)), count=count)
++        yield Case("canonical_seed_0_sample_17_count_80", word(0) + bytes((17, 80)), word(22335), count=80)
++    else:
++        if workload not in WORKLOADS:
++            raise ValueError(workload)
++        for seed in SEEDS:
++            for count in COUNTS:
++                yield Case(f"seed_{seed}_count_{count}", word(seed) + bytes((count,)), word(oracle(workload, seed, count)), count=count)
++        seed, count, expected = (0x8101, 64, 51617) if workload == "leaf" else (12345, 48, 64322)
++        yield Case(f"canonical_seed_{seed}_count_{count}", word(seed) + bytes((count,)), word(expected), count=count)
++
++
++def required_input_offsets(workload, case):
++    """RAM reads that can affect this case's output, not a volatile-I/O test."""
++    if workload == "branch":
++        return (0, 1, 3) if case.count == 0 else (0, 1, 2, 3)
++    if workload == "nested":
++        # After n doublings only the low 16-n seed bits can contribute.
++        return tuple(i for i in (0, 1) if case.count + 8 * i < 16) + (2,)
++    return tuple(range(len(case.inputs)))
++
++
++assert oracle("branch", 0, 80, 17) == 22335
++assert oracle("leaf", 0x8101, 64) == 51617
++assert oracle("nested", 12345, 48) == 64322
+--- /dev/null
++++ b/scripts/prepare_call_calibration.py
+@@ -0,0 +1,196 @@
++"""Generate readable, equivalent ZeroPage, native C and Prog8 examples."""
++import hashlib
++import json
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++ZP = {
++    "branch": '''fn workload_charge(total: u16, sample: u8) CONVENTION u16 {
++    if (sample < 64) { return total + 3; }
++    if (sample < 160) { return total + 0x0100; }
++    return total + 0x0200;
++}
++fn workload_run(seed: u16, first: u8, count: u8) u16 {
++    var total: u16 = seed;
++    var sample: u8 = first;
++    var i: u8 = 0;
++    while (i < count) {
++        total = workload_charge(total, sample);
++        sample += 9;
++        i += 1;
++    }
++    return total;
++}
++''',
++    "leaf": '''fn workload_step(state: u16, input: u16) CONVENTION u16 {
++    const adjusted: u16 = input + 0x8100;
++    return state + adjusted;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++''',
++    "nested": '''fn workload_mix(word: u16, salt: u16) CONVENTION u16 {
++    const adjusted: u16 = salt + 0x0305;
++    return word + adjusted;
++}
++fn workload_update(state: u16, input: u16) CONVENTION u16 {
++    var delta: u16 = input;
++    delta = delta + delta;
++    delta = delta + delta;
++    const left: u16 = state + delta;
++    const right: u16 = workload_mix(left, input);
++    return right + left;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_update(state, i);
++        i += 1;
++    }
++    return state;
++}
++''',
++}
++
++C = {
++    "branch": '''static uint16_t workload_charge(uint16_t total, uint8_t sample) {
++    if (sample < 64) return total + 3;
++    if (sample < 160) return total + 0x0100;
++    return total + 0x0200;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t first, uint8_t count) {
++    uint16_t total = seed; uint8_t sample = first; uint8_t i = 0;
++    while (i < count) { total = workload_charge(total, sample); sample += 9; i += 1; }
++    return total;
++}
++''',
++    "leaf": '''static uint16_t workload_step(uint16_t state, uint16_t input) {
++    const uint16_t adjusted = input + 0x8100;
++    return state + adjusted;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t count) {
++    uint16_t state = seed; uint16_t i = 0;
++    while (i < count) { state = workload_step(state, i + 3); i += 1; }
++    return state;
++}
++''',
++    "nested": '''static uint16_t workload_mix(uint16_t word, uint16_t salt) {
++    const uint16_t adjusted = salt + 0x0305;
++    return word + adjusted;
++}
++static uint16_t workload_update(uint16_t state, uint16_t input) {
++    uint16_t delta = input;
++    delta = delta + delta;
++    delta = delta + delta;
++    const uint16_t left = state + delta;
++    const uint16_t right = workload_mix(left, input);
++    return right + left;
++}
++static uint16_t workload_run(uint16_t seed, uint8_t count) {
++    uint16_t state = seed; uint16_t i = 0;
++    while (i < count) { state = workload_update(state, i); i += 1; }
++    return state;
++}
++''',
++}
++
++P8 = {
++    "branch": '''    sub workload_charge(uword total, ubyte sample) -> uword {
++        if (sample < 64) { return total + 3 }
++        if (sample < 160) { return total + $0100 }
++        return total + $0200
++    }
++    sub workload_run(uword seed, ubyte first, ubyte count) -> uword {
++        uword total = seed
++        ubyte sample = first
++        ubyte i = 0
++        while (i < count) { total = workload_charge(total, sample) sample += 9 i += 1 }
++        return total
++    }
++''',
++    "leaf": '''    sub workload_step(uword state, uword input) -> uword {
++        uword adjusted = input + $8100
++        return state + adjusted
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_step(state, i + 3) i += 1 }
++        return state
++    }
++''',
++    "nested": '''    sub workload_mix(uword word_value, uword salt) -> uword {
++        uword adjusted = salt + $0305
++        return word_value + adjusted
++    }
++    sub workload_update(uword state, uword input) -> uword {
++        uword delta = input
++        delta = delta + delta
++        delta = delta + delta
++        uword left = state + delta
++        uword right = workload_mix(left, input)
++        return right + left
++    }
++    sub workload_run(uword seed, ubyte count) -> uword {
++        uword state = seed
++        uword i = 0
++        while (i < count) { state = workload_update(state, i) i += 1 }
++        return state
++    }
++''',
++}
++
++
++def sources():
++    result = {}
++    for name in ZP:
++        for variant in ("static", "stack"):
++            memory = "memory {\n    region inputs: c64 at 0xc100 size 4;\n    region outputs: c64 at 0xc110 size 2;\n"
++            if variant == "stack":
++                memory += "    region frames: c64 at 0xc800 size 256;\n    stack in frames;\n"
++            memory += "    image prg { address_limit = 0xc000; }\n}\n\n"
++            body = ZP[name].replace("CONVENTION", "callconv(.stack)" if variant == "stack" else "")
++            args = "seed.*, sample.*, count.*" if name == "branch" else "seed.*, count.*"
++            benchmark = 'fn benchmark() callconv(.static) void {\n    const seed: *volatile u16 = @ptrFromInt(0xc100);\n'
++            if name == "branch":
++                benchmark += "    const sample: *volatile u8 = @ptrFromInt(0xc102);\n"
++            benchmark += f"    const count: *volatile u8 = @ptrFromInt(0x{0xc103 if name == 'branch' else 0xc102:04x});\n"
++            benchmark += f"    const output: *volatile u16 = @ptrFromInt(0xc110);\n    output.* = workload_run({args});\n}}\n\nexport fn main() void {{ benchmark(); }}\n"
++            result[f"examples/benchmarks/calls/{name}_{variant}.zp64"] = memory + body + "\n" + benchmark
++        header = '#include <stdint.h>\n#define READ_BYTE(a) (*(volatile uint8_t *)(a))\n#define READ_WORD(a) (*(volatile uint16_t *)(a))\n#define WRITE_WORD(a,v) (*(volatile uint16_t *)(a) = (v))\n\n'
++        args = "seed, sample, count" if name == "branch" else "seed, count"
++        benchmark = "\n__noinline void benchmark(void) {\n    const uint16_t seed = READ_WORD(0xc100);\n"
++        if name == "branch":
++            benchmark += "    const uint8_t sample = READ_BYTE(0xc102);\n"
++        benchmark += f"    const uint8_t count = READ_BYTE(0x{0xc103 if name == 'branch' else 0xc102:04x});\n    WRITE_WORD(0xc110, workload_run({args}));\n}}\nint main(void) {{ benchmark(); return 0; }}\n"
++        result[f"examples/comparison/calls/{name}.c"] = header + C[name] + benchmark
++        benchmark = "    sub benchmark() {\n        uword seed = peekw($c100)\n"
++        if name == "branch":
++            benchmark += "        ubyte sample = peek($c102)\n"
++        benchmark += f"        ubyte count = peek(${0xc103 if name == 'branch' else 0xc102:04x})\n        pokew($c110, workload_run({args}))\n    }}\n"
++        p8 = "%zeropage basicsafe\n\nmain {\n    sub start() { benchmark() }\n" + P8[name] + benchmark + "}\n"
++        result[f"examples/comparison/calls/{name}.p8"] = p8
++        result[f"examples/comparison/calls/no_sysinit/{name}.p8"] = "%option no_sysinit\n" + p8
++    return result
++
++
++def main():
++    manifest = []
++    for name, text in sources().items():
++        p = ROOT / name
++        p.parent.mkdir(parents=True, exist_ok=True)
++        p.write_text(text)
++        manifest.append({"path": name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
++    print(json.dumps(manifest, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/tests/perf/call_calibration_peddle.cpp
+@@ -0,0 +1,105 @@
++#include "../../third_party/peddle/zeropage_peddle.cpp"
++
++// A flat MOS6510 CPU benchmark with explicit source-function timing. Each
++// access has a read/write bit for startup, measured work, and teardown.
++class CalibrationMachine : public ZeroPagePeddleMachine {
++public:
++    uint8_t accesses[65536];
++    uint8_t phase = 0;
++    uint8_t minimum_sp = 255;
++    uint32_t rom_calls = 0;
++    static constexpr uint16_t sentinel = 0xce00;
++    static constexpr uint8_t initial_sp = 0xf7;
++
++    int run(uint16_t sys, uint16_t benchmark, uint16_t origin, uint32_t end,
++            bool permit_boot_rom, uint8_t *memory_image, uint8_t *access_image, uint64_t *stats) {
++        std::memcpy(memory, memory_image, 65536);
++        std::memset(accesses, 0, sizeof(accesses));
++        phase = 0;
++        rom_calls = 0;
++        minimum_sp = initial_sp;
++        resetCpu();
++        setPc(sys);
++        reg.a = reg.x = reg.y = 0;
++        reg.sp = initial_sp;
++        setP(0x24);
++        const uint64_t initial_clock = clock;
++        uint16_t return_pc = 0;
++        uint8_t caller_sp = 0;
++        for (unsigned i = 0; i < 1000000; ++i) {
++            if (reg.pc == sentinel) {
++                if (phase != 2 || reg.sp != initial_sp + 2) return fail(6, stats);
++                stats[4] = instructions - stats[2] - stats[0];
++                stats[5] = clock - initial_clock - stats[3] - stats[1];
++                stats[6] = rom_calls;
++                stats[7] = reg.sp;
++                stats[8] = minimum_sp;
++                std::memcpy(memory_image, memory, 65536);
++                std::memcpy(access_image, accesses, 65536);
++                return 0;
++            }
++            if (reg.pc == benchmark) {
++                if (phase != 0 || reg.sp > initial_sp) return fail(1, stats);
++                const auto lo = memory[0x100 + uint8_t(reg.sp + 1)];
++                const auto hi = memory[0x100 + uint8_t(reg.sp + 2)];
++                return_pc = uint16_t((lo | (hi << 8)) + 1);
++                caller_sp = uint8_t(reg.sp + 2);
++                stats[0] = instructions;
++                stats[1] = clock - initial_clock;
++                phase = 1;
++            } else if (phase == 1 && reg.pc == return_pc && reg.sp == caller_sp) {
++                stats[2] = instructions - stats[0];
++                stats[3] = clock - initial_clock - stats[1];
++                phase = 2;
++            }
++            if (reg.pc < origin || reg.pc >= end) {
++                // The stock Prog8 launcher invokes these KERNAL services for
++                // system setup/cleanup. Their real devices are outside the CPU
++                // benchmark. Accept only these documented calls outside the
++                // timed entry and model each as an inert return.
++                const bool documented_rom = reg.pc == 0xff81 || reg.pc == 0xff84 ||
++                                            reg.pc == 0xff8a || reg.pc == 0xff99 || reg.pc == 0xffcc;
++                if (!(permit_boot_rom && phase != 1 && documented_rom)) return fail(2, stats);
++                ++rom_calls;
++                memory[reg.pc] = 0x60;
++            }
++            if (memory[reg.pc] == 0) return fail(3, stats);
++            stepInstruction();
++            minimum_sp = std::min(minimum_sp, reg.sp);
++            if (phase == 1 && reg.pc == sentinel && reg.sp == caller_sp && return_pc == sentinel) {
++                stats[2] = instructions - stats[0];
++                stats[3] = clock - initial_clock - stats[1];
++                phase = 2;
++            }
++        }
++        return fail(4, stats);
++    }
++
++protected:
++    uint8_t read(peddle::u16 address) override {
++        accesses[address] |= 1 << (phase * 2);
++        return ZeroPagePeddleMachine::read(address);
++    }
++
++    void write(peddle::u16 address, peddle::u8 value) override {
++        accesses[address] |= 2 << (phase * 2);
++        ZeroPagePeddleMachine::write(address, value);
++    }
++
++private:
++    int fail(int code, uint64_t *stats) {
++        stats[9] = reg.pc;
++        stats[10] = phase;
++        stats[11] = reg.sp;
++        return code;
++    }
++};
++
++extern "C" {
++CalibrationMachine *calibration_create() { return new CalibrationMachine; }
++void calibration_destroy(CalibrationMachine *m) { delete m; }
++int calibration_run(CalibrationMachine *m, uint16_t sys, uint16_t bench, uint16_t origin, uint32_t end,
++                    bool permit_boot_rom, uint8_t *image, uint8_t *accesses, uint64_t *stats) {
++    return m->run(sys, bench, origin, end, permit_boot_rom, image, accesses, stats);
++}
++}

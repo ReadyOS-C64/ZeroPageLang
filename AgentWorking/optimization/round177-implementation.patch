@@ -1,0 +1,257 @@
+--- a/src/codegen/tass64/word_shift_high_zero.zig
++++ b/src/codegen/tass64/word_shift_high_zero.zig
+@@ -6,7 +6,7 @@
+ const cfg = @import("cfg_dead_values.zig");
+ const Kind = enum { register_y, hardware_stack };
+ const Label = struct { kind: Kind, serial: usize };
+-const Plan = struct { first: usize, label: Label };
++const Plan = struct { first: usize, label: Label, bounded_low: bool };
+ const Edit = union(enum) { keep, drop, branch: Label, increment, label: Label };
+ const prefix = "zeropage_shift_high_zero_";
+ const stack_prefix = "zeropage_shift_stack_high_zero_";
+@@ -33,15 +33,36 @@
+     return kind;
+ }
+ 
++// Widened byte masks use this real emitter packet to clear X while restoring
++// the masked low A. Keep every instruction and physical stack operation.
++fn zeroHighMaskBridge(graph: layout.Analysis, first: usize) bool {
++    const ops = [_]machine.Op{ .pha, .txa, .@"and", .tax, .pla };
++    if (first + ops.len > graph.nodes.items.len) return false;
++    const nodes = graph.nodes.items[first..][0..ops.len];
++    for (nodes, ops, 0..) |node, op, i| {
++        if (node.zone != .code or node.runtime or node.scope != nodes[0].scope) return false;
++        const inst = machine.Instruction.parse(node.text) orelse return false;
++        if (inst.op != op) return false;
++        if (i == 2) {
++            if (inst.operand != .immediate or machine.integer(inst.operand.immediate) != 0) return false;
++        } else if (inst.operand != .none) return false;
++        if (i != 0) for (graph.raw.items[nodes[i - 1].index + 1 .. node.index]) |raw| {
++            if (std.mem.startsWith(u8, std.mem.trim(u8, raw, " \t\r"), "; zeropage_")) return false;
++        };
++    }
++    return true;
++}
++
+ /// A zero high byte lets ASL/TAY/BCC/INX replace the general AX word shift.
+ /// A/X/Y and all memory events agree. C/N/Z must be overwritten on every
+ /// continuation before observation; other flags and SP are always preserved.
+ /// The PHA/PLA form retains both actual stack operations and their values.
+ /// Its PLA restores N/Z, so only C needs a dead-output proof. It stays six bytes.
++/// With low A < 128, retain ASL/TAY or ASL/PHA/PLA: high X remains zero and
++/// C/N/Z agree exactly, including when live. Stack operations stay physical.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+     if (std.mem.indexOf(u8, assembly, "    asl") == null or std.mem.indexOf(u8, assembly, "    rol") == null) return null;
+     const unavailable = [2]bool{ std.mem.indexOf(u8, assembly, prefix) != null, std.mem.indexOf(u8, assembly, stack_prefix) != null };
+-    if (unavailable[0] and unavailable[1]) return null;
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
+     var graph = try layout.parseForSize(a, assembly);
+@@ -51,34 +72,72 @@
+     defer plans.deinit(a);
+     var serials: [2]usize = .{ 0, 0 };
+     var zero_x = false;
++    var low_a = false;
++    var bounded_only = false;
+     var scope: usize = 0;
+     var index: usize = 0;
+     while (index < graph.nodes.items.len) : (index += 1) {
+         const node = graph.nodes.items[index];
+-        if (node.scope != scope) zero_x = false;
++        if (node.scope != scope) {
++            zero_x = false;
++            low_a = false;
++            bounded_only = false;
++        }
+         scope = node.scope;
+         if (node.zone != .code or node.runtime or layout.label(node.text) != null) {
+             zero_x = false;
++            low_a = false;
++            bounded_only = false;
+             continue;
+         }
+-        if (zero_x) if (packet(graph, index)) |kind| {
++        if (zero_x and low_a and zeroHighMaskBridge(graph, index)) {
++            // The original local LDX proof stopped at TAX. This extra X fact
++            // is only enrolled for label-free bounded shifts, so it cannot
++            // consume a previous round's general-packet scratch serial.
++            bounded_only = true;
++            index += 4;
++            continue;
++        }
++        if (zero_x and (low_a or !bounded_only)) if (packet(graph, index)) |kind| {
+             const k = @intFromEnum(kind);
+-            if (!unavailable[k]) {
+-                try plans.append(a, .{ .first = index, .label = .{ .kind = kind, .serial = serials[k] } });
+-                serials[k] += 1;
++            if (!unavailable[k] or low_a) {
++                try plans.append(a, .{ .first = index, .label = .{ .kind = kind, .serial = serials[k] }, .bounded_low = low_a });
++                // Consume the original candidate serial even if no label is
++                // now needed, keeping subsequent general packet names stable.
++                if (!bounded_only) serials[k] += 1;
+                 zero_x = false; // Shifted high byte is now zero or one, not known zero.
++                low_a = false;
++                bounded_only = false;
+                 index += 5;
+                 continue;
+             }
+         };
+         const inst = machine.Instruction.parse(node.text) orelse {
+             zero_x = false;
++            low_a = false;
++            bounded_only = false;
+             continue;
+         };
+         const effects = inst.effects();
+-        if (effects.barrier or effects.writes & machine.x != 0) zero_x = false;
+-        if (inst.op == .ldx and inst.operand == .immediate)
++        if (effects.barrier) {
++            low_a = false;
++        } else if (effects.writes & machine.a != 0) {
++            low_a = switch (inst.op) {
++                .lda => inst.operand == .immediate and (machine.integer(inst.operand.immediate) orelse 256) < 128,
++                .@"and" => low_a or (inst.operand == .immediate and (machine.integer(inst.operand.immediate) orelse 256) < 128),
++                .lsr => inst.operand == .none,
++                .txa => inst.operand == .none and zero_x,
++                else => false,
++            };
++        }
++        if (effects.barrier or effects.writes & machine.x != 0) {
++            zero_x = false;
++            bounded_only = false;
++        }
++        if (inst.op == .ldx and inst.operand == .immediate) {
+             zero_x = machine.integer(inst.operand.immediate) == 0;
++            bounded_only = false;
++        }
+     }
+     if (plans.items.len == 0) return null;
+     // Protect both movable image addresses and physical return-address/stack
+@@ -93,6 +152,11 @@
+     var changed = false;
+     for (plans.items) |plan| {
+         const part = graph.nodes.items[plan.first..][0..6];
++        if (plan.bounded_low) {
++            for (part[2..if (plan.label.kind == .register_y) @as(usize, 6) else 5]) |node| edits[node.index] = .drop;
++            changed = true;
++            continue;
++        }
+         const mask = machine.c | (if (plan.label.kind == .register_y) machine.nz else @as(u16, 0));
+         if (!try query.deadAfterLine(part[5].index, mask)) continue;
+         edits[part[2].index] = .{ .branch = plan.label };
+--- a/src/word_shift_high_zero_tests.zig
++++ b/src/word_shift_high_zero_tests.zig
+@@ -146,3 +146,113 @@
+     try checkStack(source, body ++ "zeropage_shift_stack_high_zero_0_done:\n", 0);
+     try checkStack(source, body ++ "zeropage_shift_high_zero_9_done:\n", 1);
+ }
++
++fn checkBounded(setup: []const u8, hardware: bool, suffix: []const u8) !void {
++    const parsed = try parser.parseSource(a, "export fn f() void {} export fn main() void {f();}");
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, setup, if (hardware) stack_shift else shift, suffix, tail });
++    defer a.free(input);
++    const expected = try std.mem.concat(a, u8, &.{ head, setup, if (hardware) "    asl\n    pha\n    pla\n" else "    asl\n    tay\n", suffix, tail });
++    defer a.free(expected);
++    const result = (try pass.rewrite(a, parsed.program, input)) orelse return error.ExpectedBoundedShift;
++    defer a.free(result);
++    try std.testing.expectEqualStrings(expected, result);
++}
++test "bounded zero-high shifts preserve live return C NZ for every packet kind" {
++    for ([_]bool{ false, true }) |hardware| {
++        for ([_][]const u8{ "0", "1", "63", "64", "127", "$7f" }) |literal| {
++            const setup = try std.fmt.allocPrint(a, "    ldx #0\n    lda #{s}\n", .{literal});
++            defer a.free(setup);
++            try checkBounded(setup, hardware, "");
++        }
++    }
++}
++test "bounded zero-high shifts learn runtime AND masks and accumulator right shifts" {
++    for ([_]bool{ false, true }) |hardware| {
++        try checkBounded("    ldx #0\n    lda $c100\n    and #127\n", hardware, "");
++        try checkBounded("    lda $c100\n    and #63\n    ldx #0\n", hardware, "");
++        try checkBounded("    ldx #0\n    lda $c100\n    lsr\n", hardware, "");
++        try checkBounded("    ldx #0\n    txa\n", hardware, "");
++    }
++}
++test "bounded zero-high shifts retain physical stack operations and flag snapshots" {
++    for ([_]bool{ false, true }) |hardware| try checkBounded("    ldx #0\n    lda $c100\n    and #127\n", hardware, "    php\n    pla\n");
++}
++test "bounded zero-high shifts preserve all live branch flag consumers" {
++    for ([_][]const u8{ "bcc", "bcs", "beq", "bne", "bmi", "bpl", "bvs", "bvc" }) |branch| {
++        const suffix = try std.fmt.allocPrint(a, "    {s} done\ndone:\n", .{branch});
++        defer a.free(suffix);
++        for ([_]bool{ false, true }) |hardware| try checkBounded("    ldx #0\n    lda $c100\n    and #127\n", hardware, suffix);
++    }
++}
++test "bounded zero-high shifts do not infer low A from high immediates or high masks" {
++    for ([_][]const u8{ "    ldx #0\n    lda #128\n", "    ldx #0\n    lda #255\n", "    ldx #0\n    lda $c100\n    and #128\n", "    ldx #0\n    lda $c100\n    and #255\n" }) |setup| {
++        const body = try std.mem.concat(a, u8, &.{ setup, shift });
++        defer a.free(body);
++        try check(source, body, 0);
++        const hardware_body = try std.mem.concat(a, u8, &.{ setup, stack_shift });
++        defer a.free(hardware_body);
++        try checkStack(source, hardware_body, 0);
++    }
++}
++test "bounded zero-high shifts invalidate low A at unknown definitions calls and entries" {
++    for ([_][]const u8{ "    lda $c100\n", "    pla\n", "    tya\n", "    adc #0\n", "    rol\n", "    sed\n", "    cld\n", "    jsr helper\n    ldx #0\n", "joined:\n    ldx #0\n", "    lsr tmp\n    lda tmp\n" }) |barrier| {
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda #1\n", barrier, shift });
++        defer a.free(body);
++        try check(source, body, 0);
++        const hardware_body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda #1\n", barrier, stack_shift });
++        defer a.free(hardware_body);
++        try checkStack(source, hardware_body, 0);
++    }
++}
++test "bounded zero-high shifts retain unknown high bytes despite a low A bound" {
++    try check(source, "    lda $c100\n    and #127\n" ++ shift, 0);
++    try checkStack(source, "    ldx #1\n    lda $c100\n    and #127\n" ++ stack_shift, 0);
++}
++test "bounded zero-high shifts preserve general packet scratch serials" {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = head ++ "    ldx #0\n    lda #1\n" ++ shift ++ "    clc\n    ora #0\n    ldx #0\n    lda $c100\n" ++ shift ++ "    clc\n    ora #0\n" ++ tail;
++    const result = (try pass.rewrite(a, parsed.program, input)) orelse return error.ExpectedBoth;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_0_done") == null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_1_done:") != null);
++}
++test "bounded zero-high shifts require no free scratch namespace" {
++    for ([_]bool{ false, true }) |hardware| try checkBounded("    ldx #0\n    lda #1\n", hardware, "zeropage_shift_high_zero_0_done:\nzeropage_shift_stack_high_zero_0_done:\n");
++}
++test "bounded zero-high shifts retain source image and physical stack observers" {
++    for ([_][]const u8{ "0x2000", "0x0100" }) |addr| {
++        const text = try std.fmt.allocPrint(a, "fn f() void {{}} export fn main() void {{const p:*volatile u8=@ptrFromInt({s});_=p.*;f();}}", .{addr});
++        defer a.free(text);
++        try check(text, "    ldx #0\n    lda #1\n" ++ shift, 0);
++        try checkStack(text, "    ldx #0\n    lda #1\n" ++ stack_shift, 0);
++    }
++}
++
++const mask_bridge = "    pha\n    txa\n    and #0\n    tax\n    pla\n";
++test "bounded zero-high shifts preserve bounds through the actual widened mask bridge" {
++    const setup = "    ldx #0\n    lda $c100\n    and #127\n" ++ mask_bridge;
++    for ([_]bool{ false, true }) |hardware| try checkBounded(setup, hardware, "");
++}
++test "bounded mask bridge demands exact zero high and no interior entry or record" {
++    for ([_][]const u8{ "    and #1\n", "inside:\n    and #0\n", "; zeropage_private_local_store owner=f binding=x label=f_x byte=0 register=a\n    and #0\n" }) |replacement| {
++        const bridge = try std.mem.replaceOwned(u8, a, mask_bridge, "    and #0\n", replacement);
++        defer a.free(bridge);
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda $c100\n    and #127\n", bridge, shift });
++        defer a.free(body);
++        try check(source, body, 0);
++    }
++    try check(source, "    lda $c100\n    and #127\n" ++ mask_bridge ++ shift, 0);
++    try check(source, "    ldx #0\n    lda $c100\n    and #255\n" ++ mask_bridge ++ shift, 0);
++    try check(source, "    ldx #0\n    lda $c100\n    and #127\n" ++ mask_bridge ++ "    pla\n" ++ shift, 0);
++}
++test "new mask bridge facts do not consume original general scratch serials" {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = head ++ "    ldx #0\n    lda $c100\n    and #127\n" ++ mask_bridge ++ shift ++ "    ldx #0\n    lda $c101\n" ++ shift ++ "    clc\n    ora #0\n" ++ tail;
++    const result = (try pass.rewrite(a, parsed.program, input)) orelse return error.ExpectedBoth;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_0_done:") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_1_done:") == null);
++}

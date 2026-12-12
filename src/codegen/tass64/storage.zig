@@ -1,5 +1,6 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
+const facts = @import("static_local_facts.zig");
 const runtime = @import("runtime.zig");
 const sections = @import("sections.zig");
 const types = @import("types.zig");
@@ -156,10 +157,19 @@ fn emitCopyStructFieldsInline(self: anytype, dest_function: []const u8, dest_pre
                     try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
                 }
             },
-            .u16, .i16, .usize => try self.out.writer.print(
+            .u16, .i16, .usize, .pointer => try self.out.writer.print(
                 "    lda {s}_{s}\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sta {s}_{s}+1\n",
                 .{ source_function, source_field, dest_function, dest_field, source_function, source_field, dest_function, dest_field },
             ),
+            .optional => |optional| if (optional.child == .pointer) {
+                try self.out.writer.print(
+                    "    lda {s}_{s}\n    sta {s}_{s}\n    lda {s}_{s}+1\n    sta {s}_{s}+1\n",
+                    .{ source_function, source_field, dest_function, dest_field, source_function, source_field, dest_function, dest_field },
+                );
+            } else {
+                // Preserve the separate existing optional representation paths.
+                try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field });
+            },
             else => try self.out.writer.print("    lda {s}_{s}\n    sta {s}_{s}\n", .{ source_function, source_field, dest_function, dest_field }),
         }
     }
@@ -191,12 +201,12 @@ fn emitCopyRange(self: anytype, dest_label: []const u8, source_label: []const u8
     }
     const id = self.nextLabel();
     try self.out.writer.print(
-        "    ldx #0\nzag64_copy_{d}_loop:\n    lda {s},x\n    sta {s},x\n    inx\n    cpx #{d}\n    bne zag64_copy_{d}_loop\n",
+        "    ldx #0\nzeropage_copy_{d}_loop:\n    lda {s},x\n    sta {s},x\n    inx\n    cpx #{d}\n    bne zeropage_copy_{d}_loop\n",
         .{ id, source_label, dest_label, byte_count, id },
     );
 }
 
-fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
+pub fn typeStorageBytes(self: anytype, ty: ast.Type) anyerror!u16 {
     return switch (ty) {
         .void => 0,
         .u16, .i16, .usize, .pointer => 2,
@@ -225,23 +235,33 @@ fn structStorageBytes(self: anytype, type_name: []const u8) anyerror!u16 {
 
 pub fn emitVarSlots(self: anytype) !void {
     try self.out.writer.writeAll("\n; global static compiler/runtime slots\n");
-    if (self.uses_math_tmp) try emitCompilerScratch(self, "zag64_math_tmp:\n    .word 0\n");
-    if (self.uses_multiply) try emitCompilerScratch(self, "zag64_mul_lhs:\n    .word 0\nzag64_mul_rhs:\n    .word 0\nzag64_mul_result:\n    .word 0\n");
-    if (self.uses_shift) try emitCompilerScratch(self, "zag64_shift_value:\n    .word 0\nzag64_shift_count:\n    .byte 0\n");
-    if (self.uses_hex) try emitCompilerScratch(self, "zag64_hex_tmp:\n    .byte 0\n");
-    if (self.uses_console) try emitRuntimeData(self, "zag64_console_x:\n    .byte 0\nzag64_console_y:\n    .byte 0\nzag64_console_char_tmp:\n    .byte 0\nzag64_console_string_len:\n    .byte 0\nzag64_console_string_index:\n    .byte 0\n");
-    if (self.uses_kernal_string) try emitRuntimeData(self, "zag64_kernal_string_len:\n    .byte 0\nzag64_kernal_string_index:\n    .byte 0\n");
-    if (self.uses_keyboard_wait) try emitRuntimeData(self, "zag64_keyboard_key:\n    .byte 0\n");
-    if (self.uses_string_runtime) try emitRuntimeData(self, "zag64_string_src_len:\n    .byte 0\nzag64_string_dst_len:\n    .byte 0\nzag64_string_dst_cap:\n    .byte 0\nzag64_string_index:\n    .byte 0\n");
-    if (self.uses_sleep or self.uses_sleep_frames) try emitRuntimeData(self, "zag64_sleep_count:\n    .byte 0\n");
-    if (self.uses_screen_tmp) try emitCompilerScratch(self, "zag64_screen_tmp:\n    .byte 0\n");
-    if (self.uses_switch) try emitCompilerScratch(self, "zag64_switch_value:\n    .word 0\n");
-    if (self.uses_union_switch) try emitCompilerScratch(self, "zag64_union_switch_payload:\n    .word 0\n");
-    if (self.uses_pointer) try emitCompilerScratch(self, "zag64_ptr_value:\n    .word 0\n");
-    if (self.uses_optional_tmp) try emitCompilerScratch(self, "zag64_optional_tmp:\n    .byte 0,0,0,0,0,0\n");
-    if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zag64_stack_ret_lo:\n    .byte 0\nzag64_stack_ret_hi:\n    .byte 0\n");
-    if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zag64_reu_c64_addr:\n    .word 0\nzag64_reu_addr:\n    .byte 0,0,0\nzag64_reu_len:\n    .word 0\n");
-    if (self.uses_module_bank_runtime) try emitRuntimeData(self, "zag64_module_bank_saved_port:\n    .byte 0\nzag64_module_bank_saved_a:\n    .byte 0\nzag64_module_bank_saved_x:\n    .byte 0\n");
+    if (self.uses_math_tmp) try emitCompilerScratch(self, "zeropage_math_tmp:\n    .word 0\n");
+    if (self.uses_multiply) try emitCompilerScratch(self, "zeropage_mul_lhs:\n    .word 0\nzeropage_mul_rhs:\n    .word 0\nzeropage_mul_result:\n    .word 0\n");
+    if (!self.uses_multiply and self.stride_usage.usesLhs()) try emitCompilerScratch(self, "zeropage_mul_lhs:\n    .word 0\nzeropage_mul_result:\n    .word 0\n");
+    if (self.uses_multiply_lhs and !self.uses_multiply and !self.stride_usage.usesLhs()) try emitCompilerScratch(self, "zeropage_mul_lhs:\n    .word 0\n");
+    if (self.uses_shift) {
+        if (self.program.zeropage_module != null) {
+            try emitCompilerScratch(self, "zeropage_shift_value:\n    .word 0\nzeropage_shift_count:\n    .byte 0\n");
+        } else {
+            if (self.shift_usage.uses_value) try emitCompilerScratch(self, "zeropage_shift_value:\n    .word 0\n");
+            if (self.shift_usage.needsCount()) try emitCompilerScratch(self, "zeropage_shift_count:\n    .byte 0\n");
+        }
+    }
+    if (self.uses_hex) try emitCompilerScratch(self, "zeropage_hex_tmp:\n    .byte 0\n");
+    if (self.uses_console) try emitRuntimeData(self, "zeropage_console_x:\n    .byte 0\nzeropage_console_y:\n    .byte 0\nzeropage_console_char_tmp:\n    .byte 0\nzeropage_console_string_len:\n    .byte 0\nzeropage_console_string_index:\n    .byte 0\n");
+    if (self.uses_kernal_string) try emitRuntimeData(self, "zeropage_kernal_string_len:\n    .byte 0\nzeropage_kernal_string_index:\n    .byte 0\n");
+    if (self.uses_keyboard_wait) try emitRuntimeData(self, "zeropage_keyboard_key:\n    .byte 0\n");
+    if (self.uses_string_runtime) try emitRuntimeData(self, "zeropage_string_src_len:\n    .byte 0\nzeropage_string_dst_len:\n    .byte 0\nzeropage_string_dst_cap:\n    .byte 0\nzeropage_string_index:\n    .byte 0\n");
+    if (self.uses_sleep or self.uses_sleep_frames) try emitRuntimeData(self, "zeropage_sleep_count:\n    .byte 0\n");
+    if (self.uses_screen_tmp) try emitCompilerScratch(self, "zeropage_screen_tmp:\n    .byte 0\n");
+    if (self.uses_switch) try emitCompilerScratch(self, "zeropage_switch_value:\n    .word 0\n");
+    if (self.uses_union_switch) try emitCompilerScratch(self, "zeropage_union_switch_payload:\n    .word 0\n");
+    if (self.uses_pointer) try emitCompilerScratch(self, "zeropage_ptr_value:\n    .word 0\n");
+    if (self.uses_optional_tmp) try emitCompilerScratch(self, "zeropage_optional_tmp:\n    .byte 0,0,0,0,0,0\n");
+    if (self.uses_stack_bridge_return) try emitCompilerScratch(self, "zeropage_stack_ret_lo:\n    .byte 0\nzeropage_stack_ret_hi:\n    .byte 0\n");
+    if (self.usesReuTransferRuntime()) try emitRuntimeData(self, "zeropage_reu_c64_addr:\n    .word 0\nzeropage_reu_addr:\n    .byte 0,0,0\nzeropage_reu_len:\n    .word 0\n");
+    if (self.uses_module_bank_runtime) try emitRuntimeData(self, "zeropage_module_bank_saved_port:\n    .byte 0\nzeropage_module_bank_saved_status:\n    .byte 0\nzeropage_module_bank_saved_a:\n    .byte 0\nzeropage_module_bank_saved_x:\n    .byte 0\n");
+    if (self.uses_module_kernal_console_trampoline) try emitRuntimeData(self, "zeropage_module_kernal_trampoline_saved_status:\n    .byte 0\n");
     if (self.uses_module_registry_runtime) try emitModuleRegistryState(self);
     if (self.uses_module_state_runtime) try emitModuleStateRuntimeData(self);
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) try emitModuleLoaderSeed(self);
@@ -251,24 +271,24 @@ pub fn emitVarSlots(self: anytype) !void {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
         for (self.module_graph_load_scratch.items) |scratch| {
             for (0..scratch.row_count) |index| {
-                try self.out.writer.print("zag64_module_graph_load_{d}_row{d}_new:\n    .byte 0\n", .{ scratch.id, index });
+                try self.out.writer.print("zeropage_module_graph_load_{d}_row{d}_new:\n    .byte 0\n", .{ scratch.id, index });
             }
         }
         try sections.emitEnd(&self.out.writer, .runtime, .data);
     }
-    if (self.uses_reu_fill) try emitRuntimeData(self, "zag64_reu_fill_byte:\n    .byte 0\n");
-    if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zag64_reu_heap_len:\n    .word 0\nzag64_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzag64_reu_heap_result:\n    .byte 0,0,0,0,0\n");
+    if (self.uses_reu_fill) try emitRuntimeData(self, "zeropage_reu_fill_byte:\n    .byte 0\n");
+    if (self.usesReuHeapAllocRuntime()) try emitRuntimeData(self, "zeropage_reu_heap_len:\n    .word 0\nzeropage_reu_heap_new_cursor:\n    .byte 0,0,0,0\nzeropage_reu_heap_result:\n    .byte 0,0,0,0,0\n");
     if (self.uses_reu_view_runtime) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
-        try self.out.writer.writeAll("zag64_reu_view_offset:\n    .word 0\nzag64_reu_view_record:\n");
+        try self.out.writer.writeAll("zeropage_reu_view_offset:\n    .word 0\nzeropage_reu_view_record:\n");
         try emitZeroBytes(self, 255);
         try sections.emitEnd(&self.out.writer, .runtime, .data);
     }
     if (self.usesReuHeapAllocRuntime() or self.usesReuHeapResetRuntime()) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
-        for (self.program.zag64_options.reu.heaps) |heap| {
+        for (self.program.zeropage_options.reu.heaps) |heap| {
             if (self.reuHeapUsesAllocRuntime(heap.name) or self.reuHeapUsesResetRuntime(heap.name)) {
-                try self.out.writer.print("zag64_reu_heap_{s}_cursor:\n    .byte ${x:0>2},${x:0>2},${x:0>2},${x:0>2}\n", .{
+                try self.out.writer.print("zeropage_reu_heap_{s}_cursor:\n    .byte ${x:0>2},${x:0>2},${x:0>2},${x:0>2}\n", .{
                     heap.name,
                     @as(u8, @truncate(heap.addr)),
                     @as(u8, @truncate(heap.addr >> 8)),
@@ -279,20 +299,20 @@ pub fn emitVarSlots(self: anytype) !void {
         }
         try sections.emitEnd(&self.out.writer, .runtime, .data);
     }
-    if (self.usesHeapAllocRuntime() or self.usesHeapFreeRuntime()) try emitRuntimeData(self, "zag64_heap_len:\n    .word 0\nzag64_heap_new_cursor:\n    .word 0\nzag64_heap_result:\n    .word 0\n");
+    if (self.usesHeapAllocRuntime() or self.usesHeapFreeRuntime()) try emitRuntimeData(self, "zeropage_heap_len:\n    .word 0\nzeropage_heap_new_cursor:\n    .word 0\nzeropage_heap_result:\n    .word 0\n");
     if (self.usesHeapAllocRuntime() or self.usesHeapResetRuntime() or self.usesHeapFreeRuntime()) {
         try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
-        for (self.program.zag64_options.heaps) |heap| {
+        for (self.program.zeropage_options.heaps) |heap| {
             if (self.heapUsesAllocRuntime(heap.name) or self.heapUsesResetRuntime(heap.name) or self.heapUsesFreeRuntime(heap.name)) {
-                try self.out.writer.print("zag64_heap_{s}_cursor:\n    .word ${x:0>4}\n", .{ heap.name, heap.addr });
-                if (heap.kind == .fixed) try self.out.writer.print("zag64_heap_{s}_free_head:\n    .word 0\n", .{heap.name});
+                try self.out.writer.print("zeropage_heap_{s}_cursor:\n    .word ${x:0>4}\n", .{ heap.name, heap.addr });
+                if (heap.kind == .fixed) try self.out.writer.print("zeropage_heap_{s}_free_head:\n    .word 0\n", .{heap.name});
             }
         }
         try sections.emitEnd(&self.out.writer, .runtime, .data);
     }
     if (self.max_call_arg_temps != 0) try sections.emitBegin(&self.out.writer, .compiler, .scratch, .static, .near);
     for (0..self.max_call_arg_temps) |index| {
-        try self.out.writer.print("zag64_call_arg_{d}:\n    .word 0\n", .{index});
+        try self.out.writer.print("zeropage_call_arg_{d}:\n    .word 0\n", .{index});
     }
     if (self.max_call_arg_temps != 0) try sections.emitEnd(&self.out.writer, .compiler, .scratch);
 }
@@ -300,6 +320,7 @@ pub fn emitVarSlots(self: anytype) !void {
 pub fn emitFunctionStaticFrame(self: anytype, function: ast.Function) !void {
     try sections.emitBegin(&self.out.writer, .{ .function = function.name }, .static_frame, .static, .near);
     for (function.params) |param| {
+        try recordTypedRoot(self, function.name, param.name, param.ty, .parameter, null);
         if (self.isStructType(param.ty)) {
             try emitStructSlots(self, function.name, param.name, param.ty.custom);
         } else if (self.isUnionType(param.ty)) {
@@ -308,6 +329,7 @@ pub fn emitFunctionStaticFrame(self: anytype, function: ast.Function) !void {
             try emitSlot(self, function.name, param.name, param.ty);
         }
     }
+    if (self.isStructType(function.return_type) or self.isUnionType(function.return_type) or function.return_type == .optional) try recordTypedRoot(self, function.name, "return", function.return_type, .return_buffer, null);
     if (self.isStructType(function.return_type)) {
         try emitStructSlots(self, function.name, "return", function.return_type.custom);
     } else if (self.isUnionType(function.return_type)) {
@@ -320,13 +342,13 @@ pub fn emitFunctionStaticFrame(self: anytype, function: ast.Function) !void {
 }
 
 fn emitModuleLoaderSeed(self: anytype) !void {
-    const module = self.program.zag64_module orelse return error.UnsupportedZag64Module;
+    const module = self.program.zeropage_module orelse return error.UnsupportedZeroPageModule;
     try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
-    try self.out.writer.writeAll("zag64_module_payload_jump_table:\n");
+    try self.out.writer.writeAll("zeropage_module_payload_jump_table:\n");
     for (module.exports) |export_decl| {
         try self.out.writer.print("    jmp {s}\n", .{export_decl.function_name});
     }
-    try self.out.writer.writeAll("zag64_module_payload_jump_table_end:\n");
+    try self.out.writer.writeAll("zeropage_module_payload_jump_table_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
@@ -338,7 +360,7 @@ const ModuleRegistryRowInfo = struct {
     dependency_ordinal_text: []const u8,
 };
 
-fn moduleRegistryEntryCount(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions) usize {
+fn moduleRegistryEntryCount(module: ast.ZeroPageModule, graph: ?ast.ModuleDependencyGraphOptions) usize {
     if (graph) |g| {
         var count: usize = 1 + module.deps.len;
         for (g.nodes) |node| {
@@ -349,13 +371,13 @@ fn moduleRegistryEntryCount(module: ast.Zag64Module, graph: ?ast.ModuleDependenc
     return 1 + module.deps.len;
 }
 
-fn moduleRegistryRowInfo(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions, row: usize) !ModuleRegistryRowInfo {
+fn moduleRegistryRowInfo(module: ast.ZeroPageModule, graph: ?ast.ModuleDependencyGraphOptions, row: usize) !ModuleRegistryRowInfo {
     if (row == 0) return .{ .id = module.id, .role = 0, .role_name = "current", .dependency_ordinal_value = 0xffff, .dependency_ordinal_text = "none" };
     if (row <= module.deps.len) {
         const dep_index = row - 1;
         return .{ .id = module.deps[dep_index], .role = 1, .role_name = "dependency", .dependency_ordinal_value = @intCast(dep_index), .dependency_ordinal_text = "direct" };
     }
-    const g = graph orelse return error.UnknownZag64Module;
+    const g = graph orelse return error.UnknownZeroPageModule;
     var current_row: usize = 1 + module.deps.len;
     for (g.nodes) |node| {
         if (findModuleDependencyOrdinal(module, node.id) != null) continue;
@@ -364,10 +386,10 @@ fn moduleRegistryRowInfo(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGr
         }
         current_row += 1;
     }
-    return error.UnknownZag64Module;
+    return error.UnknownZeroPageModule;
 }
 
-fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+fn findModuleDependencyOrdinal(module: ast.ZeroPageModule, id: []const u8) ?usize {
     for (module.deps, 0..) |dep, index| {
         if (std.mem.eql(u8, dep, id)) return index;
     }
@@ -375,8 +397,8 @@ fn findModuleDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
 }
 
 fn emitModuleRegistryState(self: anytype) !void {
-    const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-    const module = self.program.zag64_module;
+    const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+    const module = self.program.zeropage_module;
     const registry = loader.registry;
     const manifest = loader.disk_manifest;
     const has_registry_plan = module != null and registry != null and manifest != null;
@@ -385,13 +407,13 @@ fn emitModuleRegistryState(self: anytype) !void {
 
     try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
     try self.out.writer.print(
-        \\zag64_module_registry_load_window = ${x:0>4}
-        \\zag64_module_registry_load_window_size = ${x:0>4}
-        \\zag64_module_registry_reu_cache = ${x:0>6}
-        \\zag64_module_registry_jump_table = ${x:0>4}
-        \\zag64_module_registry_capacity = {d}
-        \\zag64_module_registry_entry_count = {d}
-        \\zag64_module_registry_row_size = 2
+        \\zeropage_module_registry_load_window = ${x:0>4}
+        \\zeropage_module_registry_load_window_size = ${x:0>4}
+        \\zeropage_module_registry_reu_cache = ${x:0>6}
+        \\zeropage_module_registry_jump_table = ${x:0>4}
+        \\zeropage_module_registry_capacity = {d}
+        \\zeropage_module_registry_entry_count = {d}
+        \\zeropage_module_registry_row_size = 2
         \\
     , .{
         loader.load_window.addr,
@@ -402,17 +424,17 @@ fn emitModuleRegistryState(self: anytype) !void {
         entry_count,
     });
     if (self.uses_module_load_runtime or self.uses_module_disk_load_runtime) {
-        try self.out.writer.writeAll("zag64_module_registry_payload_size = zag64_module_payload_jump_table_end-zag64_module_payload_jump_table+zag64_module_payload_range_end-zag64_module_payload_range_start\n");
+        try self.out.writer.writeAll("zeropage_module_registry_payload_size = zeropage_module_payload_jump_table_end-zeropage_module_payload_jump_table+zeropage_module_payload_range_end-zeropage_module_payload_range_start\n");
     } else {
-        try self.out.writer.writeAll("zag64_module_registry_payload_size = 0\n");
+        try self.out.writer.writeAll("zeropage_module_registry_payload_size = 0\n");
     }
     if (loader.state) |state| {
         if (state.current.mode == .persist_in_reu) {
             const rows: u32 = if (has_registry_plan) registry.?.capacity else 1;
             const snapshot_reu = loader.reu_cache.addr + rows * @as(u32, loader.load_window.size);
             try self.out.writer.print(
-                \\zag64_module_state_current_snapshot_reu = ${x:0>6}
-                \\zag64_module_state_current_range_count = {d}
+                \\zeropage_module_state_current_snapshot_reu = ${x:0>6}
+                \\zeropage_module_state_current_range_count = {d}
                 \\
             , .{ snapshot_reu, state.current.ranges.len });
         }
@@ -424,73 +446,73 @@ fn emitModuleRegistryState(self: anytype) !void {
                 const row = dep_index + 1;
                 const snapshot_reu = loader.reu_cache.addr + (rows + 1 + @as(u32, @intCast(dep_index))) * @as(u32, loader.load_window.size);
                 try self.out.writer.print(
-                    \\zag64_module_state_dep{d}_snapshot_reu = ${x:0>6}
-                    \\zag64_module_state_dep{d}_range_count = {d}
+                    \\zeropage_module_state_dep{d}_snapshot_reu = ${x:0>6}
+                    \\zeropage_module_state_dep{d}_range_count = {d}
                     \\
                 , .{ row, snapshot_reu, row, dep_state.state.ranges.len });
             }
         }
     }
 
-    try self.out.writer.writeAll("; zag64_module_registry rows: loaded/refcount pairs\n");
-    try self.out.writer.writeAll("zag64_module_registry_active_row:\n    .byte $ff\n");
+    try self.out.writer.writeAll("; zeropage_module_registry rows: loaded/refcount pairs\n");
+    try self.out.writer.writeAll("zeropage_module_registry_active_row:\n    .byte $ff\n");
     for (loader.extra_load_windows) |entry| {
-        try self.out.writer.print("zag64_module_registry_active_row_{s}:\n    .byte $ff\n", .{entry.name});
+        try self.out.writer.print("zeropage_module_registry_active_row_{s}:\n    .byte $ff\n", .{entry.name});
     }
-    try self.out.writer.writeAll("zag64_module_registry_rows:\n");
+    try self.out.writer.writeAll("zeropage_module_registry_rows:\n");
     for (0..capacity) |row| {
         const reu_cache_addr = loader.reu_cache.addr + @as(u32, @intCast(row)) * @as(u32, loader.load_window.size);
         if (has_registry_plan and row == 0) {
             try self.out.writer.print(
-                \\; zag64_module_registry_row {d} id={s} role=current dependency_ordinal=none filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
-                \\zag64_module_registry_row{d}_role = 0
-                \\zag64_module_registry_row{d}_dependency_ordinal = $ffff
-                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\; zeropage_module_registry_row {d} id={s} role=current dependency_ordinal=none filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zeropage_module_registry_row{d}_role = 0
+                \\zeropage_module_registry_row{d}_dependency_ordinal = $ffff
+                \\zeropage_module_registry_row{d}_reu_cache = ${x:0>6}
                 \\
             , .{ row, module.?.id, manifest.?.current, reu_cache_addr, loader.load_window.addr, row, row, row, reu_cache_addr });
         } else if (has_registry_plan and row < entry_count) {
             const row_info = try moduleRegistryRowInfo(module.?, loader.dependency_graph, row);
-            const dep_manifest = findModuleRegistryManifestDependency(manifest.?, row_info.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            const dep_manifest = findModuleRegistryManifestDependency(manifest.?, row_info.id) orelse return error.InvalidZeroPageModuleDiskManifest;
             try self.out.writer.print(
-                \\; zag64_module_registry_row {d} id={s} role={s} dependency_ordinal={s} filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
-                \\zag64_module_registry_row{d}_role = {d}
-                \\zag64_module_registry_row{d}_dependency_ordinal = {d}
-                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\; zeropage_module_registry_row {d} id={s} role={s} dependency_ordinal={s} filename={s} reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zeropage_module_registry_row{d}_role = {d}
+                \\zeropage_module_registry_row{d}_dependency_ordinal = {d}
+                \\zeropage_module_registry_row{d}_reu_cache = ${x:0>6}
                 \\
             , .{ row, row_info.id, row_info.role_name, row_info.dependency_ordinal_text, dep_manifest.filename, reu_cache_addr, loader.load_window.addr, row, row_info.role, row, row_info.dependency_ordinal_value, row, reu_cache_addr });
         } else {
             try self.out.writer.print(
-                \\; zag64_module_registry_row {d} id=<reserved> role=reserved dependency_ordinal=none reu_cache=${x:0>6} load_window=${x:0>4}
-                \\zag64_module_registry_row{d}_role = 2
-                \\zag64_module_registry_row{d}_dependency_ordinal = $ffff
-                \\zag64_module_registry_row{d}_reu_cache = ${x:0>6}
+                \\; zeropage_module_registry_row {d} id=<reserved> role=reserved dependency_ordinal=none reu_cache=${x:0>6} load_window=${x:0>4}
+                \\zeropage_module_registry_row{d}_role = 2
+                \\zeropage_module_registry_row{d}_dependency_ordinal = $ffff
+                \\zeropage_module_registry_row{d}_reu_cache = ${x:0>6}
                 \\
             , .{ row, reu_cache_addr, loader.load_window.addr, row, row, row, reu_cache_addr });
         }
 
-        try self.out.writer.print("zag64_module_registry_row{d}_loaded:\n", .{row});
-        if (row == 0) try self.out.writer.writeAll("zag64_module_registry_loaded:\n");
+        try self.out.writer.print("zeropage_module_registry_row{d}_loaded:\n", .{row});
+        if (row == 0) try self.out.writer.writeAll("zeropage_module_registry_loaded:\n");
         try self.out.writer.writeAll("    .byte 0\n");
-        try self.out.writer.print("zag64_module_registry_row{d}_refcount:\n", .{row});
-        if (row == 0) try self.out.writer.writeAll("zag64_module_registry_refcount:\n");
+        try self.out.writer.print("zeropage_module_registry_row{d}_refcount:\n", .{row});
+        if (row == 0) try self.out.writer.writeAll("zeropage_module_registry_refcount:\n");
         try self.out.writer.writeAll("    .byte 0\n");
     }
-    try self.out.writer.writeAll("zag64_module_registry_rows_end:\n");
+    try self.out.writer.writeAll("zeropage_module_registry_rows_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .data);
 }
 
 fn emitModuleStateRuntimeData(self: anytype) !void {
-    const loader = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const loader = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
     const state = loader.state orelse return;
     try sections.emitBegin(&self.out.writer, .runtime, .data, .static, .near);
     if (state.current.mode == .persist_in_reu) {
-        try self.out.writer.writeAll("zag64_module_state_current_saved:\n    .byte 0\n");
+        try self.out.writer.writeAll("zeropage_module_state_current_saved:\n    .byte 0\n");
     }
-    if (self.program.zag64_module) |module| {
+    if (self.program.zeropage_module) |module| {
         for (module.deps, 0..) |dep_id, dep_index| {
             const dep_state = findModuleStateDependency(state, dep_id) orelse continue;
             if (dep_state.state.mode != .persist_in_reu) continue;
-            try self.out.writer.print("zag64_module_state_dep{d}_saved:\n    .byte 0\n", .{dep_index + 1});
+            try self.out.writer.print("zeropage_module_state_dep{d}_saved:\n    .byte 0\n", .{dep_index + 1});
         }
     }
     try sections.emitEnd(&self.out.writer, .runtime, .data);
@@ -511,29 +533,29 @@ fn findModuleRegistryManifestDependency(manifest: ast.ModuleDiskManifestOptions,
 }
 
 fn emitModuleDiskFilename(self: anytype) !void {
-    const filename = findModuleDiskFilename(self.program) orelse return error.UnsupportedZag64Module;
+    const filename = findModuleDiskFilename(self.program) orelse return error.UnsupportedZeroPageModule;
     try sections.emitBegin(&self.out.writer, .runtime, .rodata, .static, .near);
-    try self.out.writer.writeAll("zag64_module_disk_filename:\n");
+    try self.out.writer.writeAll("zeropage_module_disk_filename:\n");
     for (filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
-    try self.out.writer.writeAll("zag64_module_disk_filename_end:\n");
+    try self.out.writer.writeAll("zeropage_module_disk_filename_end:\n");
     try sections.emitEnd(&self.out.writer, .runtime, .rodata);
 }
 
 fn emitModuleDependencyDiskFilenames(self: anytype) !void {
-    const module = self.program.zag64_module orelse return error.UnknownZag64Module;
-    const modules = self.program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-    const manifest = modules.disk_manifest orelse return error.MissingZag64ModuleLoader;
+    const module = self.program.zeropage_module orelse return error.UnknownZeroPageModule;
+    const modules = self.program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+    const manifest = modules.disk_manifest orelse return error.MissingZeroPageModuleLoader;
     try sections.emitBegin(&self.out.writer, .runtime, .rodata, .static, .near);
     var it = self.module_dependency_load_rows.iterator();
     while (it.next()) |entry| {
         const row = entry.key_ptr.*;
-        if (row == 0) return error.UnknownZag64Module;
+        if (row == 0) return error.UnknownZeroPageModule;
         const row_info = try moduleRegistryRowInfo(module, modules.dependency_graph, row);
         const dep_id = row_info.id;
-        const dep_manifest = findModuleRegistryManifestDependency(manifest, dep_id) orelse return error.InvalidZag64ModuleDiskManifest;
-        try self.out.writer.print("zag64_module_dependency_row{d}_filename:\n", .{row});
+        const dep_manifest = findModuleRegistryManifestDependency(manifest, dep_id) orelse return error.InvalidZeroPageModuleDiskManifest;
+        try self.out.writer.print("zeropage_module_dependency_row{d}_filename:\n", .{row});
         for (dep_manifest.filename) |byte| try self.out.writer.print("    .byte ${x:0>2}\n", .{moduleDiskFilenameByte(byte)});
-        try self.out.writer.print("zag64_module_dependency_row{d}_filename_end:\n", .{row});
+        try self.out.writer.print("zeropage_module_dependency_row{d}_filename_end:\n", .{row});
     }
     try sections.emitEnd(&self.out.writer, .runtime, .rodata);
 }
@@ -543,7 +565,7 @@ fn moduleDiskFilenameByte(byte: u8) u8 {
 }
 
 fn findModuleDiskFilename(program: ast.Program) ?[]const u8 {
-    if (program.zag64_options.modules) |modules| {
+    if (program.zeropage_options.modules) |modules| {
         if (modules.policy) |policy| {
             if (policy.current.mode == .preload or policy.current.mode == .on_demand) return policy.current.filename;
         }
@@ -626,16 +648,38 @@ pub fn emitRoDataConstants(self: anytype) !void {
         try sections.emitBegin(&self.out.writer, .{ .module = owner }, .rodata, .static, .near);
         for (self.program.string_constants) |constant| {
             if (!std.mem.eql(u8, constant.module_owner, owner)) continue;
+            if (self.constantHasMemoryPlacement(constant.name)) continue;
             try emitStringConstant(self, constant);
         }
         for (self.program.array_constants) |constant| {
             if (!std.mem.eql(u8, constant.module_owner, owner)) continue;
+            if (self.constantHasMemoryPlacement(constant.name)) continue;
             try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
-            try self.out.writer.print("zag64_arr_{s}:\n", .{constant.name});
+            try recordRoDataArray(self, constant);
+            try self.out.writer.print("zeropage_arr_{s}:\n", .{constant.name});
             try emitArrayData(self, constant.ty, constant.values);
         }
         try sections.emitEnd(&self.out.writer, .{ .module = owner }, .rodata);
     }
+}
+
+pub fn emitNamedRoDataConstant(self: anytype, name: []const u8) !void {
+    if (self.program.findString(name)) |constant| {
+        try sections.emitBegin(&self.out.writer, .{ .module = constant.module_owner }, .rodata, .static, .near);
+        try emitStringConstant(self, constant);
+        try sections.emitEnd(&self.out.writer, .{ .module = constant.module_owner }, .rodata);
+        return;
+    }
+    if (self.program.findArray(name)) |constant| {
+        try sections.emitBegin(&self.out.writer, .{ .module = constant.module_owner }, .rodata, .static, .near);
+        try self.validateArrayLiteral("main", constant.ty, .{ .ty = constant.ty, .values = constant.values });
+        try recordRoDataArray(self, constant);
+        try self.out.writer.print("zeropage_arr_{s}:\n", .{constant.name});
+        try emitArrayData(self, constant.ty, constant.values);
+        try sections.emitEnd(&self.out.writer, .{ .module = constant.module_owner }, .rodata);
+        return;
+    }
+    return error.UnknownZeroPageMemoryPlacementDeclaration;
 }
 
 fn appendUniqueOwner(allocator: std.mem.Allocator, owners: *std.ArrayList([]const u8), owner: []const u8) !void {
@@ -646,7 +690,12 @@ fn appendUniqueOwner(allocator: std.mem.Allocator, owners: *std.ArrayList([]cons
 }
 
 fn emitStringConstant(self: anytype, constant: ast.StringConstant) !void {
-    try self.out.writer.print("zag64_str_{s}:\n", .{constant.name});
+    if (self.static_facts) |inventory| {
+        const label = try std.fmt.allocPrint(self.allocator, "zeropage_str_{s}", .{constant.name});
+        defer self.allocator.free(label);
+        try inventory.append(self.allocator, .{ .owner = constant.module_owner, .label = label, .binding = constant.name, .origin = .constant_string, .width = @intCast(constant.bytes.len), .ty = null, .shape = .string_constant, .section = .rodata });
+    }
+    try self.out.writer.print("zeropage_str_{s}:\n", .{constant.name});
     if (constant.bytes.len == 0) return;
     try self.out.writer.writeAll("    .byte ");
     for (constant.bytes, 0..) |byte, i| {
@@ -783,6 +832,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
         switch (stmt) {
             .var_decl => |decl| {
                 const decl_ty = try self.localDeclType(function_name, decl);
+                try recordTypedRoot(self, function_name, decl.name, decl_ty, .local, null);
                 if (self.isStructType(decl_ty)) {
                     try emitStructSlots(self, function_name, decl.name, decl_ty.custom);
                 } else {
@@ -819,6 +869,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
             },
             .discard => |expr| try emitVarSlotsForExpr(self, function_name, expr),
             .struct_var => |struct_var| {
+                try recordTypedRoot(self, function_name, struct_var.name, .{ .custom = struct_var.type_name }, .local, null);
                 try emitStructSlots(self, function_name, struct_var.name, struct_var.type_name);
                 for (struct_var.fields) |field| try emitVarSlotsForExpr(self, function_name, field.value);
             },
@@ -839,6 +890,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
                             (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload
                         else
                             operand_ty;
+                        try recordTypedRoot(self, function_name, payload_name, payload_ty, .payload, null);
                         try emitSlot(self, function_name, payload_name, payload_ty);
                     }
                     try emitVarSlotsFor(self, function_name, prong.body);
@@ -849,6 +901,7 @@ pub fn emitVarSlotsFor(self: anytype, function_name: []const u8, statements: []c
                 if (if_stmt.payload_name) |payload_name| {
                     const condition_ty = try self.exprType(function_name, if_stmt.condition);
                     if (condition_ty != .optional) return error.UnsupportedOptional;
+                    try recordTypedRoot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child), .payload, null);
                     try emitSlot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child));
                 }
                 try emitVarSlotsFor(self, function_name, if_stmt.then_body);
@@ -884,6 +937,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
             if (if_expr.payload_name) |payload_name| {
                 const condition_ty = try self.exprType(function_name, if_expr.condition.*);
                 if (condition_ty != .optional) return error.UnsupportedOptional;
+                try recordTypedRoot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child), .payload, null);
                 try emitSlot(self, function_name, payload_name, optionalChildToType(condition_ty.optional.child));
             }
             try emitVarSlotsForExpr(self, function_name, if_expr.then_expr.*);
@@ -898,6 +952,7 @@ pub fn emitVarSlotsForExpr(self: anytype, function_name: []const u8, expr: ast.E
                         (try self.switchPayloadTypeForSelectors(operand_ty, prong.selectors)) orelse return error.UnsupportedSwitchPayload
                     else
                         operand_ty;
+                    try recordTypedRoot(self, function_name, payload_name, payload_ty, .payload, null);
                     try emitSlot(self, function_name, payload_name, payload_ty);
                 }
                 try emitVarSlotsForExpr(self, function_name, prong.value);
@@ -1034,11 +1089,19 @@ pub fn emitSlot(self: anytype, function_name: []const u8, name: []const u8, ty: 
 }
 
 pub fn emitForSlots(self: anytype, function_name: []const u8, for_stmt: ast.ForStmt) !void {
+    if (self.static_facts != null) {
+        const hidden = try std.fmt.allocPrint(self.allocator, "for_{d}_index", .{for_stmt.id});
+        defer self.allocator.free(hidden);
+        try recordTypedRoot(self, function_name, hidden, .usize, .hidden_counter, for_stmt.id);
+    }
     try self.out.writer.print("{s}_for_{d}_index:\n    .word 0\n", .{ function_name, for_stmt.id });
     if (for_stmt.item_name) |item_name| {
-        try emitSlot(self, function_name, item_name, try self.forItemType(function_name, for_stmt));
+        const item_ty = try self.forItemType(function_name, for_stmt);
+        try recordTypedRoot(self, function_name, item_name, item_ty, .item_capture, for_stmt.id);
+        try emitSlot(self, function_name, item_name, item_ty);
     }
     if (for_stmt.index_name) |index_name| {
+        try recordTypedRoot(self, function_name, index_name, .usize, .index_capture, for_stmt.id);
         try emitSlot(self, function_name, index_name, .usize);
     }
 }
@@ -1058,6 +1121,11 @@ pub fn emitZeroBytes(self: anytype, count: u16) !void {
 }
 
 pub fn emitStringSlot(self: anytype, function_name: []const u8, decl: ast.StringVar) !void {
+    if (self.static_facts) |inventory| {
+        const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}_len", .{ function_name, decl.name });
+        defer self.allocator.free(label);
+        try inventory.append(self.allocator, .{ .owner = function_name, .label = label, .binding = decl.name, .origin = .string_buffer, .width = @as(u32, decl.capacity) + 1, .ty = null, .shape = .string_buffer });
+    }
     try self.out.writer.print("{s}_{s}_len:\n    .byte 0\n{s}_{s}_data:\n", .{ function_name, decl.name, function_name, decl.name });
     var i: u8 = 0;
     while (i < decl.capacity) : (i += 1) {
@@ -1070,4 +1138,53 @@ pub fn emitStringSlot(self: anytype, function_name: []const u8, decl: ast.String
         try self.out.writer.writeAll("0");
     }
     if (decl.capacity != 0) try self.out.writer.writeAll("\n");
+}
+
+fn typedSpec(self: anytype, owner: []const u8, binding: []const u8, label: []const u8, ty: ast.Type, origin: facts.Origin, loop_id: ?usize) !facts.Spec {
+    var spec: facts.Spec = .{ .owner = owner, .binding = binding, .label = label, .ty = ty, .origin = origin, .loop_id = loop_id, .width = try typeStorageBytes(self, ty) };
+    switch (ty) {
+        .custom => |name| {
+            spec.type_name = name;
+            if (self.program.findEnum(name) != null) spec.enum_name = name else if (self.program.findStruct(name) != null) spec.shape = .structure else if (self.program.findUnion(name) != null) spec.shape = .tagged_union;
+        },
+        .array => |arr| {
+            spec.shape = .array;
+            spec.array_length = arr.len;
+            spec.element_width = try typeStorageBytes(self, arrayElemToType(arr.elem));
+            spec.child_kind = switch (arr.elem) {
+                .scalar => |t| @tagName(t),
+                .custom => "custom",
+            };
+            if (arr.elem == .custom) spec.child_name = arr.elem.custom;
+        },
+        .pointer => |ptr| {
+            spec.shape = .pointer;
+            spec.child_kind = switch (ptr.child) {
+                .scalar => |t| @tagName(t),
+                .custom => "custom",
+            };
+            if (ptr.child == .custom) spec.child_name = ptr.child.custom;
+        },
+        .optional => |optional| {
+            spec.shape = .optional;
+            spec.child_kind = @tagName(optional.child);
+        },
+        .void, .far_bytes, .far_view, .near_view => spec.shape = .other,
+        else => {},
+    }
+    return spec;
+}
+fn recordTypedRoot(self: anytype, owner: []const u8, binding: []const u8, ty: ast.Type, origin: facts.Origin, loop_id: ?usize) !void {
+    const inventory = self.static_facts orelse return;
+    const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ owner, binding });
+    defer self.allocator.free(label);
+    try inventory.append(self.allocator, try typedSpec(self, owner, binding, label, ty, origin, loop_id));
+}
+fn recordRoDataArray(self: anytype, constant: ast.ArrayConstant) !void {
+    const inventory = self.static_facts orelse return;
+    const label = try std.fmt.allocPrint(self.allocator, "zeropage_arr_{s}", .{constant.name});
+    defer self.allocator.free(label);
+    var spec = try typedSpec(self, constant.module_owner, constant.name, label, .{ .array = constant.ty }, .constant_array, null);
+    spec.section = .rodata;
+    try inventory.append(self.allocator, spec);
 }

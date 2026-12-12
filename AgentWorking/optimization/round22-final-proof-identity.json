@@ -1,0 +1,362 @@
+{
+  "format": "zeropage-round22-final-proof-identity-v1",
+  "status": "success",
+  "created_utc": "2026-11-10T10:46:27.634127+00:00",
+  "scope": "Exact complete-PRG identity after parser OOM cleanup and test-only planner import; reuses accepted R22 measurements/native proofs without new emulation. Sidecar identity recorded independently.",
+  "compiler": {
+    "path": "zig-out/bin/zp64c",
+    "sha256": "c93dba6e520db6dbee7fb54be50da7adbf8f2c97800c306f372f445f90676b62",
+    "unchanged_during_replay": true
+  },
+  "measured_compiler": {
+    "path": "build/opt-after/round22/zp64c-final",
+    "sha256": "cce3e0a115d592b0d5b55da4ed131b53013c9eda84e5d149088a0da5333b1e13"
+  },
+  "native_provenance": {
+    "path": "AgentWorking/optimization/round22-native-call-arguments.json",
+    "sha256": "7268cc6fee3d8d0d1a9e9d1fe790ff64655fc594c07ae2aa378c927dbb297068"
+  },
+  "accepted_snapshot": {
+    "path": "AgentWorking/optimization/round22-after.jsonl",
+    "sha256": "f4ceab5f71c3ed43cfc293463362af47eca7df7e770a782631ae2106d943a489"
+  },
+  "unit_checkpoint": {
+    "path": "build/opt-after/round22/unit-accepted.log",
+    "sha256": "5592c13c3eefec8fb679ee68758dc5c35b4916fa80204d4ee61a2d07de088762",
+    "passed": 461
+  },
+  "complete_prg_comparisons": 10,
+  "all_complete_prgs_identical": true,
+  "rows": [
+    {
+      "source": "tests/fixtures/optimization/call_argument_alias.zp64",
+      "source_sha256": "302768d7b7f776920959937ba0f8ba6154428fdd82504fd9f87e3558f7954e64",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_alias.prg",
+      "old_prg_sha256": "915f7d559c41e134add56aa688996201e8804036044de042f3201a92e4489e0f",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_alias.prg",
+      "new_prg_sha256": "915f7d559c41e134add56aa688996201e8804036044de042f3201a92e4489e0f",
+      "prg_bytes": 565,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_alias.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_alias.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_alias.prg.log",
+      "command_log_sha256": "043e964f24d6b644f308b125e4b346db799a6fc9f79f2a279a53fa17bb2771f2",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "5902cf8f4709d8b173e3ecf8192c97a1e3bd4901b7fe51004b1d13f76e12e996",
+          "new_sha256": "5902cf8f4709d8b173e3ecf8192c97a1e3bd4901b7fe51004b1d13f76e12e996",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "179dbee69d6ab5d92d63ba1886cbf18883c3f721fe6649c99ba201a391639caa",
+          "new_sha256": "179dbee69d6ab5d92d63ba1886cbf18883c3f721fe6649c99ba201a391639caa",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_asm.zp64",
+      "source_sha256": "d9614eb03eb2599e4ff66bda202505c06907ef8d07e91f512a3c330231a8d6b4",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_asm.prg",
+      "old_prg_sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_asm.prg",
+      "new_prg_sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a",
+      "prg_bytes": 267,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_asm.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_asm.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_asm.prg.log",
+      "command_log_sha256": "60b0b141a8d418993fb949ae1dcc8ecf0f6866d25bdb54cd865dbd4e5bbcacae",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9",
+          "new_sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13",
+          "new_sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_boundaries.zp64",
+      "source_sha256": "f6b20412590b54ee0e9be5e0beef359d0840373f1ebea79a6ca5e2f8ac9af903",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_boundaries.prg",
+      "old_prg_sha256": "349ac7147fb375a8957eff1c37ed4fa2c54d2276fda78da138a53166b98f236c",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_boundaries.prg",
+      "new_prg_sha256": "349ac7147fb375a8957eff1c37ed4fa2c54d2276fda78da138a53166b98f236c",
+      "prg_bytes": 511,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_boundaries.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_boundaries.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_boundaries.prg.log",
+      "command_log_sha256": "7fb0efc19d3ff0aae8ce547a7415d3fd62f2565623344471eb20a9590abad4e1",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "705007fd269f61307d8067f8940f232e37a3f6cc80ca495bedf0658f259ce574",
+          "new_sha256": "705007fd269f61307d8067f8940f232e37a3f6cc80ca495bedf0658f259ce574",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "a77b7451c9c7b5798a829926aca39f7a05a3dacd9c55517aff62c0b63da9323f",
+          "new_sha256": "a77b7451c9c7b5798a829926aca39f7a05a3dacd9c55517aff62c0b63da9323f",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_module.zp64",
+      "source_sha256": "3533f23bafd773b3c378fe6525cc2d2c531112024c75774c7f2a08600823dde7",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_module.prg",
+      "old_prg_sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_module.prg",
+      "new_prg_sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86",
+      "prg_bytes": 335,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_module.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_module.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_module.prg.log",
+      "command_log_sha256": "1facd899c509da9a2ca5e09cfa5c10ce2ccd000999d89fc2411cc7b1ae93af76",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791",
+          "new_sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb",
+          "new_sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_nested.zp64",
+      "source_sha256": "b8d68c1c0b0965ff20aa9fdae3932dec29e8f311e47bdbc055d3f09862980d18",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_nested.prg",
+      "old_prg_sha256": "c8d36f60033cdec1f0a96f99c56038cf898349dcc6113b3902bc688a40fe8f1d",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_nested.prg",
+      "new_prg_sha256": "c8d36f60033cdec1f0a96f99c56038cf898349dcc6113b3902bc688a40fe8f1d",
+      "prg_bytes": 467,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_nested.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_nested.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_nested.prg.log",
+      "command_log_sha256": "6c2384416daca9cd6625368c75380e9973580c6860443d586e698fd9841389b9",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "d36681d7275790b5d896404b6a7d4a272ed1b98a0340d2ee98260806ce6a02c0",
+          "new_sha256": "d36681d7275790b5d896404b6a7d4a272ed1b98a0340d2ee98260806ce6a02c0",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "38598b354ab068bed25b04c144cc3da56e8767fb44ed15ea9d699db1be1b701b",
+          "new_sha256": "38598b354ab068bed25b04c144cc3da56e8767fb44ed15ea9d699db1be1b701b",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_resident.zp64",
+      "source_sha256": "3e553dee8e21ac3b081f4b728f8a688c26fa2c23df3e46789de147b87756214d",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_resident.prg",
+      "old_prg_sha256": "b14d43a1c035e2ca5974d0bb3db0d2a2369110a05cdd9e65444d7b06539c0fcb",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_resident.prg",
+      "new_prg_sha256": "b14d43a1c035e2ca5974d0bb3db0d2a2369110a05cdd9e65444d7b06539c0fcb",
+      "prg_bytes": 707,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_resident.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_resident.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_resident.prg.log",
+      "command_log_sha256": "ac5473ca53e53db212032bc5585780223cc2829eb8d24cdeaf378a86a7755c91",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "8d50ec78f5f71bdd7a61773e02ab6e6b7c8799a42acd0c365bf4de7720f7ca48",
+          "new_sha256": "8d50ec78f5f71bdd7a61773e02ab6e6b7c8799a42acd0c365bf4de7720f7ca48",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "9bbacf625a2f274044d4530461798028c3097ffa4f1f792ca384afe989fe021e",
+          "new_sha256": "9bbacf625a2f274044d4530461798028c3097ffa4f1f792ca384afe989fe021e",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/optimization/call_argument_values.zp64",
+      "source_sha256": "4c639171749bd33f0c01649d4bc1347d5d47a34b05412b1ec69e46294d92b5da",
+      "reference_kind": "final-native-provenance",
+      "old_prg": "build/call-qa-agent/final-after/call_argument_values.prg",
+      "old_prg_sha256": "3dd4ba1ee50dcba77299c94797714c9a2b76918661f65f70156090a0f219a73b",
+      "new_prg": "build/call-argument-agent/final-replay/call_argument_values.prg",
+      "new_prg_sha256": "3dd4ba1ee50dcba77299c94797714c9a2b76918661f65f70156090a0f219a73b",
+      "prg_bytes": 643,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/optimization/call_argument_values.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/call_argument_values.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/call_argument_values.prg.log",
+      "command_log_sha256": "de6799b639ce3fadc479a0297c24048a4d519abf4c1eeb9e66b632c413b47857",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "2973a5fe5b5527b1b128d4c715844ca958f9032e23705ce186ddc3aade264360",
+          "new_sha256": "2973a5fe5b5527b1b128d4c715844ca958f9032e23705ce186ddc3aade264360",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "8466b98e9b3aa7d1b36d24bf7cc18f12002e77a0111cdbee92b04c2ad2a48a02",
+          "new_sha256": "8466b98e9b3aa7d1b36d24bf7cc18f12002e77a0111cdbee92b04c2ad2a48a02",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "source_sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+      "reference_kind": "accepted-round22-full-corpus",
+      "old_prg": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "old_prg_sha256": "614c74ceac60108297d25f3e043286449f57832136df2e91f8982d8facdc97ca",
+      "new_prg": "build/call-argument-agent/final-replay/tictactoe_core.prg",
+      "new_prg_sha256": "614c74ceac60108297d25f3e043286449f57832136df2e91f8982d8facdc97ca",
+      "prg_bytes": 4735,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/tictactoe_core.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/tictactoe_core.prg.log",
+      "command_log_sha256": "6d84825716cf075b68f3dfb69e6442de7bb812d1fd8edb2ef26278503f868938",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "a999c3460f05306f20fa55a8a5048fc2f0d67523bdfd440aaace70c4125ea0bf",
+          "new_sha256": "a999c3460f05306f20fa55a8a5048fc2f0d67523bdfd440aaace70c4125ea0bf",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "47179d2fb6931a935446a9762215708bcb76ddce4f629d34ba969fc40483f9c0",
+          "new_sha256": "47179d2fb6931a935446a9762215708bcb76ddce4f629d34ba969fc40483f9c0",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "source_sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6",
+      "reference_kind": "accepted-round22-full-corpus",
+      "old_prg": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "old_prg_sha256": "19ad341d66903cf4836b23ef493267c0b91c6030aae22e5e456395443ba504c0",
+      "new_prg": "build/call-argument-agent/final-replay/scalars_tictactoe_core.prg",
+      "new_prg_sha256": "19ad341d66903cf4836b23ef493267c0b91c6030aae22e5e456395443ba504c0",
+      "prg_bytes": 4293,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/scalars_tictactoe_core.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/scalars_tictactoe_core.prg.log",
+      "command_log_sha256": "92257fe1d5b1f5d5769f0e90adae4ae228a0eb11fc709b2553d93be78c072a45",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "68e2ecf48b811d52c0e82a84b727a9de590d0d261af6cf689b4e78460a8526a9",
+          "new_sha256": "68e2ecf48b811d52c0e82a84b727a9de590d0d261af6cf689b4e78460a8526a9",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "c406c2d1fb722b9311a7860ac2fdc106f08750d313e97f19fbb42fe3e9d2a5f6",
+          "new_sha256": "c406c2d1fb722b9311a7860ac2fdc106f08750d313e97f19fbb42fe3e9d2a5f6",
+          "identical": true
+        }
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "source_sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c",
+      "reference_kind": "accepted-round22-full-corpus",
+      "old_prg": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "old_prg_sha256": "62d86fefb604ade8c62ec32b638e621deb5d627bc95cfa86f972c37e88faee6e",
+      "new_prg": "build/call-argument-agent/final-replay/zero_page_tictactoe_core.prg",
+      "new_prg_sha256": "62d86fefb604ade8c62ec32b638e621deb5d627bc95cfa86f972c37e88faee6e",
+      "prg_bytes": 4627,
+      "complete_prg_identical": true,
+      "command": [
+        "zig-out/bin/zp64c",
+        "compile",
+        "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+        "-o",
+        "build/call-argument-agent/final-replay/zero_page_tictactoe_core.prg"
+      ],
+      "exit_code": 0,
+      "command_log": "build/call-argument-agent/final-replay/zero_page_tictactoe_core.prg.log",
+      "command_log_sha256": "985fd6640d26647a0bd0cfce9703a2ebd73c92e3326a3e75de65ecef8a897f56",
+      "sidecars": {
+        ".asm": {
+          "old_sha256": "4f097117f45e5ab7e1e17fa8578a6bc5309e9e5af064f5d0261ef53bcad7c46b",
+          "new_sha256": "4f097117f45e5ab7e1e17fa8578a6bc5309e9e5af064f5d0261ef53bcad7c46b",
+          "identical": true
+        },
+        ".labels": {
+          "old_sha256": "f82a3e1eda3bac0440540533c9ce8b1da395ad386de6e14a3184d4f617d30919",
+          "new_sha256": "f82a3e1eda3bac0440540533c9ce8b1da395ad386de6e14a3184d4f617d30919",
+          "identical": true
+        }
+      }
+    }
+  ]
+}

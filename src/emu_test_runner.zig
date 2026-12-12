@@ -3,7 +3,7 @@ const prg = @import("prg.zig");
 const tass64 = @import("codegen/tass64.zig");
 
 const c = @cImport({
-    @cInclude("zag64_peddle.h");
+    @cInclude("zeropage_peddle.h");
 });
 
 const ScreenStart = 0x0400;
@@ -19,8 +19,10 @@ const TestStringPtr = 0x00fd;
 const LangPassDir = "tests/fixtures/emu/lang/pass";
 const LangCompileFailDir = "tests/fixtures/emu/lang/fail_compile";
 const LangRuntimeFailDir = "tests/fixtures/emu/lang/fail_runtime";
-const CompileErrorMarker = "zag64-emu-error:";
-const EmuMarkerPrefix = "zag64-emu-";
+const CompileErrorMarker = "zeropage-emu-error:";
+const EmuMarkerPrefix = "zeropage-emu-";
+var compiler_executable: []const u8 = "./zig-out/bin/zp64c";
+var fixture_filter: ?[]const u8 = null;
 
 const StartMode = enum { main, program_entry };
 
@@ -32,7 +34,7 @@ const DiskFileSource = union(enum) {
 
 const DiskFile = struct {
     name: []const u8,
-    source: DiskFileSource = .{ .output_suffix = ".z64mod.disk.prg" },
+    source: DiskFileSource = .{ .output_suffix = ".zpmod.disk.prg" },
 };
 
 const MemoryAssert = struct {
@@ -51,6 +53,8 @@ const ReuAssert = struct {
     value: u8,
 };
 
+const StackRange = struct { base: u16, size: u16 };
+
 const Case = struct {
     path: []const u8,
     contains: []const []const u8 = &.{},
@@ -64,116 +68,125 @@ const Case = struct {
     memory: []const MemoryAssert = &.{},
     label_memory: []const LabelMemoryAssert = &.{},
     reu: []const ReuAssert = &.{},
+    benchmark_stack: ?StackRange = null,
 };
 
 const smoke_cases = [_]Case{
-    .{ .path = "examples/small/01_border.zag64", .border = 6 },
-    .{ .path = "examples/small/02_flow.zag64", .contains = &.{ "FLOW DEMO", "IF WHILE OK" } },
-    .{ .path = "examples/small/03_functions.zag64", .contains = &.{ "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06" } },
-    .{ .path = "examples/small/04_types.zag64", .contains = &.{ "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400" } },
-    .{ .path = "examples/small/05_struct_fields.zag64", .contains = &.{ "STRUCT DEMO", "FIELDS OK", "X Y CH" } },
-    .{ .path = "examples/small/06_module_main.zag64", .contains = &.{ "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07" } },
-    .{ .path = "examples/small/07_loop_control.zag64", .contains = &.{ "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05" } },
-    .{ .path = "examples/small/08_assignment_math.zag64", .contains = &.{ "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05" } },
-    .{ .path = "examples/small/09_console_scroll.zag64", .contains = &.{ "LINE 1C", "LINE 1D", "DONE 1E" } },
-    .{ .path = "examples/small/10_inline_asm.zag64", .contains = &.{ "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK" } },
-    .{ .path = "examples/small/11_strings_petscii.zag64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
-    .{ .path = "examples/small/12_mutable_strings.zag64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
-    .{ .path = "examples/small/13_string_controls.zag64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
-    .{ .path = "examples/small/14_keyboard_input.zag64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
-    .{ .path = "examples/small/15_array_lookup.zag64", .contains = &.{ "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK" }, .border = 5 },
-    .{ .path = "examples/small/16_inline_asm_strings.zag64", .contains = &.{ "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE" }, .border = 5 },
-    .{ .path = "examples/small/17_for_array_loop.zag64", .contains = &.{ "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK" }, .border = 5 },
-    .{ .path = "examples/small/18_switch_dispatch.zag64", .contains = &.{ "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK" }, .border = 5 },
-    .{ .path = "examples/small/19_enum_struct_game.zag64", .contains = &.{ "ENUM STRUCT GAME", "CELLS 01 02 01", "HIST 00 04 08", "GAME OK" }, .keyboard = &.{ '1', 0, '5', 0, '9', 0 }, .border = 5 },
-    .{ .path = "examples/small/20_struct_value_helpers.zag64", .contains = &.{ "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK" }, .border = 5 },
-    .{ .path = "examples/small/21_pointer_mmio.zag64", .contains = &.{ "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK" }, .border = 5 },
-    .{ .path = "examples/small/22_pointer_indexing.zag64", .contains = &.{ "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK" }, .border = 5 },
-    .{ .path = "examples/small/23_as_casts.zag64", .contains = &.{ "AS CASTS", "BYTE 09 WORD 0109", "AO!", "AS OK" }, .border = 5 },
-    .{ .path = "examples/small/24_optional_union_event.zag64", .contains = &.{ "OPTIONAL UNION EVENT", "RESULT 17", "UNION OPTIONAL OK" }, .keyboard = &.{ '1', 0, '2', 0 }, .border = 5 },
-    .{ .path = "examples/small/25_struct_array_table.zag64", .contains = &.{ "STRUCT ARRAY TABLE", "SUM 2D", "MUT 19 33", "STRUCT ARRAY OK" }, .border = 5 },
-    .{ .path = "examples/small/26_static_abi_metadata.zag64", .contains = &.{ "ABI METADATA", "STATIC OK" }, .border = 5 },
-    .{ .path = "examples/small/27_stack_main_border.zag64", .border = 5 },
-    .{ .path = "examples/small/28_static_calls_stack_helper.zag64", .border = 5 },
-    .{ .path = "examples/small/29_module_rodata_assets.zag64", .contains = &.{ "RODATA MODULE", "ASSET OK" }, .border = 5 },
-    .{ .path = "examples/small/30_stack_main_calls_static_helper.zag64", .border = 5 },
-    .{ .path = "examples/small/31_stack_calls_stack_helper.zag64", .border = 5 },
-    .{ .path = "examples/small/32_stack_recursive_border.zag64", .border = 5 },
-    .{ .path = "examples/small/33_reu_copy_smoke.zag64", .contains = &.{ "REU COPY SMOKE", "REU OK" }, .border = 5 },
-    .{ .path = "examples/small/34_near_heap_arena.zag64", .contains = &.{ "NEAR HEAP ARENA", "ALLOC OK", "RESET OK" }, .border = 5 },
-    .{ .path = "examples/small/35_fixed_heap_blocks.zag64", .contains = &.{ "FIXED HEAP BLOCKS", "FREE REUSE OK", "RESET OK" }, .border = 5 },
-    .{ .path = "examples/small/36_far_reu_arena.zag64", .contains = &.{ "FAR REU ARENA", "FAR COPY OK" }, .border = 5 },
-    .{ .path = "examples/small/37_far_reu_struct_view.zag64", .contains = &.{ "FAR STRUCT VIEW", "ENEMY OK" }, .border = 5 },
-    .{ .path = "examples/small/38_far_reu_materialize_flush.zag64", .contains = &.{ "FAR MATERIALIZE", "FLUSH OK" }, .border = 5 },
-    .{ .path = "examples/small/39_far_reu_materialize_range.zag64", .contains = &.{ "FAR RANGE", "RANGE OK" }, .border = 5 },
-    .{ .path = "examples/small/40_module_metadata.zag64", .contains = &.{ "MODULE METADATA", "METADATA OK" }, .border = 5 },
-    .{ .path = "examples/small/41_module_binary.zag64", .contains = &.{ "MODULE BINARY", "BINARY OK" }, .border = 5 },
-    .{ .path = "examples/small/42_module_ordinals_relocs.zag64", .contains = &.{ "MODULE RELOCS", "ORDINALS OK" }, .border = 5 },
-    .{ .path = "examples/small/43_module_rodata_relocs.zag64", .contains = &.{ "MODULE RODATA RELOCS", "RODATA RELOCS OK" }, .border = 5 },
-    .{ .path = "examples/small/44_module_loader_window.zag64", .contains = &.{ "MODULE WINDOW", "WINDOW OK" }, .border = 5 },
-    .{ .path = "examples/small/45_module_relocation_sim.zag64", .contains = &.{ "MODULE RELOC SIM", "SIM OK" }, .border = 5 },
-    .{ .path = "examples/small/46_module_runtime_load_window.zag64", .contains = &.{ "MODULE LOAD WINDOW", "LOAD OK" }, .border = 5 },
-    .{ .path = "examples/small/47_module_registry_state.zag64", .contains = &.{ "MODULE REGISTRY", "LOADED OK" }, .border = 5 },
-    .{ .path = "examples/small/48_module_unload_state.zag64", .contains = &.{ "MODULE UNLOAD", "UNLOAD OK" }, .border = 5 },
-    .{ .path = "examples/small/49_module_dynamic_call.zag64", .contains = &.{ "MODULE CALL", "CALL OK" }, .border = 5 },
-    .{ .path = "examples/small/50_module_disk_load.zag64", .contains = &.{ "MODULE DISK LOAD", "DISK LOAD OK" }, .border = 5 },
-    .{ .path = "examples/small/51_module_disk_load_real.zag64", .contains = &.{ "DISK LOAD REAL", "REAL LOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/52_module_preload_policy.zag64", .contains = &.{ "MODULE PRELOAD", "PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/53_module_on_demand_policy.zag64", .contains = &.{ "MODULE ON DEMAND", "ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/54_module_dependency_metadata.zag64", .contains = &.{ "MODULE DEPS", "DEPS OK" }, .border = 5 },
-    .{ .path = "examples/small/55_module_registry_plan.zag64", .contains = &.{ "MODULE REGISTRY PLAN", "REGISTRY PLAN OK" }, .border = 5 },
-    .{ .path = "examples/small/56_module_disk_reload_matrix.zag64", .contains = &.{ "MODULE DISK RELOAD", "RELOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/57_module_disk_manifest.zag64", .contains = &.{ "MODULE DISK MANIFEST", "MANIFEST OK" }, .border = 5 },
-    .{ .path = "examples/small/58_module_registry_rows.zag64", .contains = &.{ "MODULE REGISTRY ROWS", "ROWS OK" }, .border = 5, .label_memory = &.{ .{ .label = "zag64_module_registry_row0_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row1_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 0 } } },
-    .{ .path = "examples/small/59_module_dependency_disk_load.zag64", .contains = &.{ "MODULE DEP LOAD", "DEP LOAD OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_runtime.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_runtime.zag64" } } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row0_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_refcount", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
-    .{ .path = "examples/small/60_module_dependency_call.zag64", .contains = &.{ "MODULE DEP CALL", "DEP CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
-    .{ .path = "examples/small/61_module_dependency_unload.zag64", .contains = &.{ "MODULE DEP UNLOAD", "DEP UNLOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
-    .{ .path = "examples/small/62_module_typed_dependency_call.zag64", .contains = &.{ "MODULE TYPED CALL", "TYPED CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
-    .{ .path = "examples/small/63_module_typed_dependency_lifecycle.zag64", .contains = &.{ "MODULE TYPED LIFE", "TYPED LIFE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 2 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
-    .{ .path = "examples/small/64_module_typed_current_binding.zag64", .contains = &.{ "MODULE TYPED CURRENT", "TYPED CURRENT OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/65_module_state_metadata.zag64", .contains = &.{ "MODULE STATE META", "STATE META OK" }, .border = 5 },
-    .{ .path = "examples/small/66_module_state_runtime.zag64", .contains = &.{ "MODULE STATE RUNTIME", "STATE RESTORE OK" }, .border = 5, .memory = &.{ .{ .addr = 0xc100, .value = 0x2a }, .{ .addr = 0xc101, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0 }, .{ .label = "zag64_module_state_current_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030000, .value = 0x4c }, .{ .addr = 0x030900, .value = 0x2a }, .{ .addr = 0x030901, .value = 0x37 } } },
-    .{ .path = "examples/small/67_module_dependency_state_metadata.zag64", .contains = &.{ "MODULE DEP STATE", "DEP STATE META OK" }, .border = 5 },
-    .{ .path = "examples/small/68_module_dependency_state_runtime.zag64", .contains = &.{ "MODULE DEP STATE RUNTIME", "DEP STATE RESTORE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zag64" } } }, .memory = &.{ .{ .addr = 0xc400, .value = 0x2a }, .{ .addr = 0xc401, .value = 0x37 }, .{ .addr = 0xc500, .value = 0x44 }, .{ .addr = 0xc501, .value = 0x55 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 2 }, .{ .label = "zag64_module_state_dep1_saved", .value = 1 }, .{ .label = "zag64_module_state_dep2_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x032400, .value = 0x2a }, .{ .addr = 0x032401, .value = 0x37 }, .{ .addr = 0x032d00, .value = 0x44 }, .{ .addr = 0x032d01, .value = 0x55 } } },
-    .{ .path = "examples/small/69_module_dependency_preload_policy.zag64", .contains = &.{ "MODULE DEP PRELOAD", "DEP PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row2_loaded", .value = 0 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
-    .{ .path = "examples/small/70_module_dependency_on_demand_policy.zag64", .contains = &.{ "MODULE DEP ON DEMAND", "DEP ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{ .{ .addr = 0x9000, .value = 0x4c }, .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
-    .{ .path = "examples/small/71_module_dependency_refcount.zag64", .contains = &.{ "MODULE DEP REFCOUNT", "REFCOUNT OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }}, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
-    .{ .path = "examples/small/72_module_dependency_graph_metadata.zag64", .contains = &.{ "MODULE DEP GRAPH", "GRAPH META OK" }, .border = 5 },
-    .{ .path = "examples/small/73_module_dependency_graph_load.zag64", .contains = &.{ "MODULE GRAPH LOAD", "GRAPH LOAD OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/74_module_dependency_graph_on_demand_policy.zag64", .contains = &.{ "MODULE GRAPH ON DEMAND", "GRAPH ON DEMAND OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/75_module_dependency_graph_preload_policy.zag64", .contains = &.{ "MODULE GRAPH PRELOAD", "GRAPH PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/76_module_typed_dependency_graph_lifecycle.zag64", .contains = &.{ "MODULE TYPED GRAPH", "TYPED GRAPH OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/77_module_dependency_graph_acquire.zag64", .contains = &.{ "MODULE GRAPH ACQUIRE", "GRAPH ACQUIRE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 2 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 2 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/78_module_dependency_graph_release.zag64", .contains = &.{ "MODULE GRAPH RELEASE", "GRAPH RELEASE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/79_module_typed_dependency_graph_ownership.zag64", .contains = &.{ "MODULE TYPED GRAPH OWNERSHIP", "TYPED GRAPH OWNERSHIP OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/80_module_graph_node_sidecars.zag64", .contains = &.{ "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK" }, .border = 5, .sidecar_modules = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } } },
-    .{ .path = "examples/small/81_module_graph_node_call.zag64", .contains = &.{ "MODULE GRAPH NODE CALL", "GRAPH NODE CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 0 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 0 }, .{ .label = "zag64_module_registry_active_row", .value = 0xff } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/82_module_typed_graph_node_binding.zag64", .contains = &.{ "MODULE TYPED GRAPH NODE", "TYPED GRAPH NODE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row1_refcount", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_refcount", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 3 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/83_module_multi_window_metadata.zag64", .contains = &.{ "MODULE MULTI WINDOW", "WINDOW METADATA OK" }, .border = 5 },
-    .{ .path = "examples/small/84_module_multi_window_dispatch.zag64", .contains = &.{ "MODULE MULTI WINDOW DISPATCH", "WINDOW DISPATCH OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{.{ .addr = 0x6000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0xff }, .{ .label = "zag64_module_registry_active_row_aux", .value = 3 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
-    .{ .path = "examples/small/85_module_typed_multi_window_binding.zag64", .contains = &.{ "MODULE TYPED MULTI WINDOW", "TYPED WINDOW OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0x6000, .value = 0x4c }, .{ .addr = 0x6400, .value = 0x2a }, .{ .addr = 0x6401, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0xff }, .{ .label = "zag64_module_registry_active_row_aux", .value = 1 }, .{ .label = "zag64_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
-    .{ .path = "examples/small/86_module_basic_bank_metadata.zag64", .contains = &.{ "MODULE BASIC BANK", "BANK METADATA OK" }, .border = 5 },
-    .{ .path = "examples/small/87_module_current_basic_bank.zag64", .contains = &.{ "MODULE CURRENT BASIC BANK", "CURRENT BANK OK" }, .border = 5, .memory = &.{ .{ .addr = 0xa000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/88_module_typed_basic_bank_window.zag64", .contains = &.{ "MODULE TYPED BASIC BANK", "BASIC BANK OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xa000, .value = 0x4c }, .{ .addr = 0xa400, .value = 0x2a }, .{ .addr = 0xa401, .value = 0x37 }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0xff }, .{ .label = "zag64_module_registry_active_row_basic", .value = 1 }, .{ .label = "zag64_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
-    .{ .path = "examples/small/89_module_kernal_bank_metadata.zag64", .contains = &.{ "MODULE KERNAL BANK", "BANK METADATA OK" }, .border = 5 },
-    .{ .path = "examples/small/90_module_current_kernal_bank.zag64", .contains = &.{ "MODULE CURRENT KERNAL BANK", "CURRENT KERNAL OK" }, .border = 5, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
-    .{ .path = "examples/small/91_module_typed_kernal_bank_window.zag64", .contains = &.{ "MODULE TYPED KERNAL BANK", "KERNAL BANK OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zag64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zag64" } } }, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0xe400, .value = 0x2a }, .{ .addr = 0xe401, .value = 0x37 }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zag64_module_registry_row1_loaded", .value = 1 }, .{ .label = "zag64_module_registry_row3_loaded", .value = 1 }, .{ .label = "zag64_module_registry_active_row", .value = 0xff }, .{ .label = "zag64_module_registry_active_row_kernal", .value = 1 }, .{ .label = "zag64_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
-    .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zag64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
-    .{ .path = "tests/fixtures/emu/smoke/control_flow.zag64", .contains = &.{ "CONTROL", "06 05" } },
-    .{ .path = "tests/fixtures/emu/smoke/functions_calls.zag64", .contains = &.{ "CALLS", "06 01 09" } },
-    .{ .path = "tests/fixtures/emu/smoke/nested_calls.zag64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
-    .{ .path = "tests/fixtures/emu/smoke/struct_fields.zag64", .contains = &.{ "STRUCT", "04 02 13" } },
-    .{ .path = "tests/fixtures/emu/smoke/strings_concat.zag64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
-    .{ .path = "tests/fixtures/emu/smoke/mutable_strings.zag64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
-    .{ .path = "tests/fixtures/emu/smoke/module_main.zag64", .contains = &.{ "MODULE", "07 01" } },
-    .{ .path = "tests/fixtures/emu/smoke/inline_asm.zag64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
-    .{ .path = "tests/fixtures/emu/smoke/inline_asm_strings.zag64" },
-    .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zag64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
-    .{ .path = "tests/fixtures/emu/smoke/keyboard_input.zag64", .keyboard = &.{ 'A', 0, 0x11, 0, 0x9e, 0 }, .border = 5 },
-    .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zag64", .expect_failure = false },
+    .{ .path = "examples/small/01_border.zp64", .border = 6 },
+    .{ .path = "examples/small/02_flow.zp64", .contains = &.{ "FLOW DEMO", "IF WHILE OK" } },
+    .{ .path = "examples/small/03_functions.zp64", .contains = &.{ "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06" } },
+    .{ .path = "examples/small/04_types.zp64", .contains = &.{ "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400" } },
+    .{ .path = "examples/small/05_struct_fields.zp64", .contains = &.{ "STRUCT DEMO", "FIELDS OK", "X Y CH" } },
+    .{ .path = "examples/small/06_module_main.zp64", .contains = &.{ "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07" } },
+    .{ .path = "examples/small/07_loop_control.zp64", .contains = &.{ "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05" } },
+    .{ .path = "examples/small/08_assignment_math.zp64", .contains = &.{ "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05" } },
+    .{ .path = "examples/small/09_console_scroll.zp64", .contains = &.{ "LINE 1C", "LINE 1D", "DONE 1E" } },
+    .{ .path = "examples/small/10_inline_asm.zp64", .contains = &.{ "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK" } },
+    .{ .path = "examples/small/11_strings_petscii.zp64", .contains = &.{ "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "SETNAM OK" }, .kernal_contains = &.{"KERNAL CHROUT OK"} },
+    .{ .path = "examples/small/12_mutable_strings.zp64", .contains = &.{ "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "BUFFER SETNAM OK" }, .kernal_contains = &.{"KERNAL BUFFER OK"} },
+    .{ .path = "examples/small/13_string_controls.zp64", .contains = &.{ "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK" } },
+    .{ .path = "examples/small/14_keyboard_input.zp64", .contains = &.{ "KEYBOARD DEMO", "READ A OK", "WAIT DOWN OK" }, .keyboard = &.{ 'A', 0, 0x11, 0 }, .border = 5 },
+    .{ .path = "examples/small/15_array_lookup.zp64", .contains = &.{ "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK" }, .border = 5 },
+    .{ .path = "examples/small/16_inline_asm_strings.zp64", .contains = &.{ "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE" }, .border = 5 },
+    .{ .path = "examples/small/17_for_array_loop.zp64", .contains = &.{ "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK" }, .border = 5 },
+    .{ .path = "examples/small/18_switch_dispatch.zp64", .contains = &.{ "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK" }, .border = 5 },
+    .{ .path = "examples/small/19_enum_struct_game.zp64", .contains = &.{ "ENUM STRUCT GAME", "CELLS 01 02 01", "HIST 00 04 08", "GAME OK" }, .keyboard = &.{ '1', 0, '5', 0, '9', 0 }, .border = 5 },
+    .{ .path = "examples/small/20_struct_value_helpers.zp64", .contains = &.{ "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK" }, .border = 5 },
+    .{ .path = "examples/small/21_pointer_mmio.zp64", .contains = &.{ "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK" }, .border = 5 },
+    .{ .path = "examples/small/22_pointer_indexing.zp64", .contains = &.{ "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK" }, .border = 5 },
+    .{ .path = "examples/small/23_as_casts.zp64", .contains = &.{ "AS CASTS", "BYTE 09 WORD 0109", "AO!", "AS OK" }, .border = 5 },
+    .{ .path = "examples/small/24_optional_union_event.zp64", .contains = &.{ "OPTIONAL UNION EVENT", "RESULT 17", "UNION OPTIONAL OK" }, .keyboard = &.{ '1', 0, '2', 0 }, .border = 5 },
+    .{ .path = "examples/small/25_struct_array_table.zp64", .contains = &.{ "STRUCT ARRAY TABLE", "SUM 2D", "MUT 19 33", "STRUCT ARRAY OK" }, .border = 5 },
+    .{ .path = "examples/small/26_static_abi_metadata.zp64", .contains = &.{ "ABI METADATA", "STATIC OK" }, .border = 5 },
+    .{ .path = "examples/small/27_stack_main_border.zp64", .border = 5 },
+    .{ .path = "examples/small/28_static_calls_stack_helper.zp64", .border = 5 },
+    .{ .path = "examples/small/29_module_rodata_assets.zp64", .contains = &.{ "RODATA MODULE", "ASSET OK" }, .border = 5 },
+    .{ .path = "examples/small/30_stack_main_calls_static_helper.zp64", .border = 5 },
+    .{ .path = "examples/small/31_stack_calls_stack_helper.zp64", .border = 5 },
+    .{ .path = "examples/small/32_stack_recursive_border.zp64", .border = 5 },
+    .{ .path = "examples/small/33_reu_copy_smoke.zp64", .contains = &.{ "REU COPY SMOKE", "REU OK" }, .border = 5 },
+    .{ .path = "examples/small/34_near_heap_arena.zp64", .contains = &.{ "NEAR HEAP ARENA", "ALLOC OK", "RESET OK" }, .border = 5 },
+    .{ .path = "examples/small/35_fixed_heap_blocks.zp64", .contains = &.{ "FIXED HEAP BLOCKS", "FREE REUSE OK", "RESET OK" }, .border = 5 },
+    .{ .path = "examples/small/36_far_reu_arena.zp64", .contains = &.{ "FAR REU ARENA", "FAR COPY OK" }, .border = 5 },
+    .{ .path = "examples/small/37_far_reu_struct_view.zp64", .contains = &.{ "FAR STRUCT VIEW", "ENEMY OK" }, .border = 5 },
+    .{ .path = "examples/small/38_far_reu_materialize_flush.zp64", .contains = &.{ "FAR MATERIALIZE", "FLUSH OK" }, .border = 5 },
+    .{ .path = "examples/small/39_far_reu_materialize_range.zp64", .contains = &.{ "FAR RANGE", "RANGE OK" }, .border = 5 },
+    .{ .path = "examples/small/40_module_metadata.zp64", .contains = &.{ "MODULE METADATA", "METADATA OK" }, .border = 5 },
+    .{ .path = "examples/small/41_module_binary.zp64", .contains = &.{ "MODULE BINARY", "BINARY OK" }, .border = 5 },
+    .{ .path = "examples/small/42_module_ordinals_relocs.zp64", .contains = &.{ "MODULE RELOCS", "ORDINALS OK" }, .border = 5 },
+    .{ .path = "examples/small/43_module_rodata_relocs.zp64", .contains = &.{ "MODULE RODATA RELOCS", "RODATA RELOCS OK" }, .border = 5 },
+    .{ .path = "examples/small/44_module_loader_window.zp64", .contains = &.{ "MODULE WINDOW", "WINDOW OK" }, .border = 5 },
+    .{ .path = "examples/small/45_module_relocation_sim.zp64", .contains = &.{ "MODULE RELOC SIM", "SIM OK" }, .border = 5 },
+    .{ .path = "examples/small/46_module_runtime_load_window.zp64", .contains = &.{ "MODULE LOAD WINDOW", "LOAD OK" }, .border = 5 },
+    .{ .path = "examples/small/47_module_registry_state.zp64", .contains = &.{ "MODULE REGISTRY", "LOADED OK" }, .border = 5 },
+    .{ .path = "examples/small/48_module_unload_state.zp64", .contains = &.{ "MODULE UNLOAD", "UNLOAD OK" }, .border = 5 },
+    .{ .path = "examples/small/49_module_dynamic_call.zp64", .contains = &.{ "MODULE CALL", "CALL OK" }, .border = 5 },
+    .{ .path = "examples/small/50_module_disk_load.zp64", .contains = &.{ "MODULE DISK LOAD", "DISK LOAD OK" }, .border = 5 },
+    .{ .path = "examples/small/51_module_disk_load_real.zp64", .contains = &.{ "DISK LOAD REAL", "REAL LOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/52_module_preload_policy.zp64", .contains = &.{ "MODULE PRELOAD", "PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/53_module_on_demand_policy.zp64", .contains = &.{ "MODULE ON DEMAND", "ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/54_module_dependency_metadata.zp64", .contains = &.{ "MODULE DEPS", "DEPS OK" }, .border = 5 },
+    .{ .path = "examples/small/55_module_registry_plan.zp64", .contains = &.{ "MODULE REGISTRY PLAN", "REGISTRY PLAN OK" }, .border = 5 },
+    .{ .path = "examples/small/56_module_disk_reload_matrix.zp64", .contains = &.{ "MODULE DISK RELOAD", "RELOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/57_module_disk_manifest.zp64", .contains = &.{ "MODULE DISK MANIFEST", "MANIFEST OK" }, .border = 5 },
+    .{ .path = "examples/small/58_module_registry_rows.zp64", .contains = &.{ "MODULE REGISTRY ROWS", "ROWS OK" }, .border = 5, .label_memory = &.{ .{ .label = "zeropage_module_registry_row0_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_row1_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 0 } } },
+    .{ .path = "examples/small/59_module_dependency_disk_load.zp64", .contains = &.{ "MODULE DEP LOAD", "DEP LOAD OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_runtime.zp64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_runtime.zp64" } } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row0_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row2_refcount", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
+    .{ .path = "examples/small/60_module_dependency_call.zp64", .contains = &.{ "MODULE DEP CALL", "DEP CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
+    .{ .path = "examples/small/61_module_dependency_unload.zp64", .contains = &.{ "MODULE DEP UNLOAD", "DEP UNLOAD OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }}, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/62_module_typed_dependency_call.zp64", .contains = &.{ "MODULE TYPED CALL", "TYPED CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
+    .{ .path = "examples/small/63_module_typed_dependency_lifecycle.zp64", .contains = &.{ "MODULE TYPED LIFE", "TYPED LIFE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 2 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031000, .value = 0x4c } } },
+    .{ .path = "examples/small/64_module_typed_current_binding.zp64", .contains = &.{ "MODULE TYPED CURRENT", "TYPED CURRENT OK" }, .border = 5, .disk_files = &.{.{ .name = "enemyrt" }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/65_module_state_metadata.zp64", .contains = &.{ "MODULE STATE META", "STATE META OK" }, .border = 5 },
+    .{ .path = "examples/small/66_module_state_runtime.zp64", .contains = &.{ "MODULE STATE RUNTIME", "STATE RESTORE OK" }, .border = 5, .memory = &.{ .{ .addr = 0xc100, .value = 0x2a }, .{ .addr = 0xc101, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0 }, .{ .label = "zeropage_module_state_current_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030000, .value = 0x4c }, .{ .addr = 0x030900, .value = 0x2a }, .{ .addr = 0x030901, .value = 0x37 } } },
+    .{ .path = "examples/small/67_module_dependency_state_metadata.zp64", .contains = &.{ "MODULE DEP STATE", "DEP STATE META OK" }, .border = 5 },
+    .{ .path = "examples/small/68_module_dependency_state_runtime.zp64", .contains = &.{ "MODULE DEP STATE RUNTIME", "DEP STATE RESTORE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "pathing", .source = .{ .module_source = "tests/fixtures/emu/modules/pathing_dispatch.zp64" } } }, .memory = &.{ .{ .addr = 0xc400, .value = 0x2a }, .{ .addr = 0xc401, .value = 0x37 }, .{ .addr = 0xc500, .value = 0x44 }, .{ .addr = 0xc501, .value = 0x55 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 2 }, .{ .label = "zeropage_module_state_dep1_saved", .value = 1 }, .{ .label = "zeropage_module_state_dep2_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x032400, .value = 0x2a }, .{ .addr = 0x032401, .value = 0x37 }, .{ .addr = 0x032d00, .value = 0x44 }, .{ .addr = 0x032d01, .value = 0x55 } } },
+    .{ .path = "examples/small/69_module_dependency_preload_policy.zp64", .contains = &.{ "MODULE DEP PRELOAD", "DEP PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }}, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row2_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/70_module_dependency_on_demand_policy.zp64", .contains = &.{ "MODULE DEP ON DEMAND", "DEP ON DEMAND OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }}, .memory = &.{ .{ .addr = 0x9000, .value = 0x4c }, .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/71_module_dependency_refcount.zp64", .contains = &.{ "MODULE DEP REFCOUNT", "REFCOUNT OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }}, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/72_module_dependency_graph_metadata.zp64", .contains = &.{ "MODULE DEP GRAPH", "GRAPH META OK" }, .border = 5 },
+    .{ .path = "examples/small/73_module_dependency_graph_load.zp64", .contains = &.{ "MODULE GRAPH LOAD", "GRAPH LOAD OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/74_module_dependency_graph_on_demand_policy.zp64", .contains = &.{ "MODULE GRAPH ON DEMAND", "GRAPH ON DEMAND OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/75_module_dependency_graph_preload_policy.zp64", .contains = &.{ "MODULE GRAPH PRELOAD", "GRAPH PRELOAD OK" }, .border = 5, .start = .program_entry, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/76_module_typed_dependency_graph_lifecycle.zp64", .contains = &.{ "MODULE TYPED GRAPH", "TYPED GRAPH OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/77_module_dependency_graph_acquire.zp64", .contains = &.{ "MODULE GRAPH ACQUIRE", "GRAPH ACQUIRE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 2 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 2 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/78_module_dependency_graph_release.zp64", .contains = &.{ "MODULE GRAPH RELEASE", "GRAPH RELEASE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/79_module_typed_dependency_graph_ownership.zp64", .contains = &.{ "MODULE TYPED GRAPH OWNERSHIP", "TYPED GRAPH OWNERSHIP OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xc000, .value = 0x4c }, .{ .addr = 0xc091, .value = 0x0c } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/80_module_graph_node_sidecars.zp64", .contains = &.{ "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK" }, .border = 5, .sidecar_modules = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } } },
+    .{ .path = "examples/small/81_module_graph_node_call.zp64", .contains = &.{ "MODULE GRAPH NODE CALL", "GRAPH NODE CALL OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/82_module_typed_graph_node_binding.zp64", .contains = &.{ "MODULE TYPED GRAPH NODE", "TYPED GRAPH NODE OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{.{ .addr = 0xc000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row1_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_refcount", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 3 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/83_module_multi_window_metadata.zp64", .contains = &.{ "MODULE MULTI WINDOW", "WINDOW METADATA OK" }, .border = 5 },
+    .{ .path = "examples/small/84_module_multi_window_dispatch.zp64", .contains = &.{ "MODULE MULTI WINDOW DISPATCH", "WINDOW DISPATCH OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{.{ .addr = 0x6000, .value = 0x4c }}, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff }, .{ .label = "zeropage_module_registry_active_row_aux", .value = 3 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c } } },
+    .{ .path = "examples/small/85_module_typed_multi_window_binding.zp64", .contains = &.{ "MODULE TYPED MULTI WINDOW", "TYPED WINDOW OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0x6000, .value = 0x4c }, .{ .addr = 0x6400, .value = 0x2a }, .{ .addr = 0x6401, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff }, .{ .label = "zeropage_module_registry_active_row_aux", .value = 1 }, .{ .label = "zeropage_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
+    .{ .path = "examples/small/86_module_basic_bank_metadata.zp64", .contains = &.{ "MODULE BASIC BANK", "BANK METADATA OK" }, .border = 5 },
+    .{ .path = "examples/small/87_module_current_basic_bank.zp64", .contains = &.{ "MODULE CURRENT BASIC BANK", "CURRENT BANK OK" }, .border = 5, .memory = &.{ .{ .addr = 0xa000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/88_module_typed_basic_bank_window.zp64", .contains = &.{ "MODULE TYPED BASIC BANK", "BASIC BANK OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xa000, .value = 0x4c }, .{ .addr = 0xa400, .value = 0x2a }, .{ .addr = 0xa401, .value = 0x37 }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff }, .{ .label = "zeropage_module_registry_active_row_basic", .value = 1 }, .{ .label = "zeropage_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
+    .{ .path = "examples/small/89_module_kernal_bank_metadata.zp64", .contains = &.{ "MODULE KERNAL BANK", "BANK METADATA OK" }, .border = 5 },
+    .{ .path = "examples/small/90_module_current_kernal_bank.zp64", .contains = &.{ "MODULE CURRENT KERNAL BANK", "CURRENT KERNAL OK" }, .border = 5, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/91_module_typed_kernal_bank_window.zp64", .contains = &.{ "MODULE TYPED KERNAL BANK", "KERNAL BANK OK" }, .border = 5, .disk_files = &.{ .{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_dispatch.zp64" } }, .{ .name = "fixedmath", .source = .{ .module_source = "tests/fixtures/emu/modules/fixed_math_runtime.zp64" } } }, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0xe400, .value = 0x2a }, .{ .addr = 0xe401, .value = 0x37 }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_row3_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff }, .{ .label = "zeropage_module_registry_active_row_kernal", .value = 1 }, .{ .label = "zeropage_module_state_dep1_saved", .value = 1 } }, .reu = &.{ .{ .addr = 0x030800, .value = 0x4c }, .{ .addr = 0x031800, .value = 0x4c }, .{ .addr = 0x032c00, .value = 0x2a }, .{ .addr = 0x032c01, .value = 0x37 } } },
+    .{ .path = "examples/small/92_module_kernal_bank_hardening.zp64", .contains = &.{ "MODULE KERNAL HARDEN", "KERNAL HARDEN OK" }, .border = 5, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 0 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/93_module_kernal_console_trampoline.zp64", .contains = &.{ "TRAMP EXPORT", "MODULE KERNAL TRAMP", "TRAMP OK" }, .border = 5, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0 } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "examples/small/94_module_dependency_kernal_console_trampoline.zp64", .contains = &.{ "DEP TRAMP EXPORT", "MODULE DEP KERNAL TRAMP", "DEP TRAMP OK" }, .border = 5, .disk_files = &.{.{ .name = "mathcore", .source = .{ .module_source = "tests/fixtures/emu/modules/math_core_kernal_console.zp64" } }}, .memory = &.{ .{ .addr = 0xe000, .value = 0x4c }, .{ .addr = 0x0001, .value = 0x37 } }, .label_memory = &.{ .{ .label = "zeropage_module_registry_row1_loaded", .value = 1 }, .{ .label = "zeropage_module_registry_active_row", .value = 0xff }, .{ .label = "zeropage_module_registry_active_row_kernal", .value = 1 } }, .reu = &.{.{ .addr = 0x030800, .value = 0x4c }} },
+    .{ .path = "examples/small/95_memory_regions_placement.zp64", .contains = &.{ "MEMORY REGIONS", "PLACEMENT ARENA OK" }, .border = 5, .start = .program_entry, .memory = &.{ .{ .addr = 0x0001, .value = 0x37 }, .{ .addr = 0x2000, .value = 0xad }, .{ .addr = 0x9000, .value = 0x55 }, .{ .addr = 0xe000, .value = 0xad } } },
+    .{ .path = "examples/small/96_memory_regions_dll.zp64", .contains = &.{ "REGION ARENA DLL", "REGION DLL CACHE OK" }, .border = 5, .memory = &.{ .{ .addr = 0x9000, .value = 0x55 }, .{ .addr = 0xc000, .value = 0x4c } }, .reu = &.{.{ .addr = 0x030000, .value = 0x4c }} },
+    .{ .path = "tests/fixtures/emu/smoke/scalars_assignments.zp64", .contains = &.{ "SCALARS", "05 FF 01", "0400 0401 0402" } },
+    .{ .path = "tests/fixtures/emu/smoke/control_flow.zp64", .contains = &.{ "CONTROL", "06 05" } },
+    .{ .path = "tests/fixtures/emu/smoke/functions_calls.zp64", .contains = &.{ "CALLS", "06 01 09" } },
+    .{ .path = "tests/fixtures/emu/smoke/nested_calls.zp64", .contains = &.{ "NESTED", "06 06 0A 09 06 06" } },
+    .{ .path = "tests/fixtures/emu/smoke/struct_fields.zp64", .contains = &.{ "STRUCT", "04 02 13" } },
+    .{ .path = "tests/fixtures/emu/smoke/strings_concat.zp64", .contains = &.{ "STRINGS", "HELLO, WORLD", "PETSCII", "ASCII PROXY: OK" } },
+    .{ .path = "tests/fixtures/emu/smoke/mutable_strings.zp64", .contains = &.{ "MUT STR", "MUTABLE BUFFER OK", "AFTER CLEAR" } },
+    .{ .path = "tests/fixtures/emu/smoke/module_main.zp64", .contains = &.{ "MODULE", "07 01" } },
+    .{ .path = "tests/fixtures/emu/smoke/inline_asm.zp64", .contains = &.{ "ASM", "08" }, .kernal_contains = &.{"*"}, .border = 6 },
+    .{ .path = "tests/fixtures/emu/smoke/inline_asm_strings.zp64" },
+    .{ .path = "tests/fixtures/emu/smoke/c64_builtins.zp64", .contains = &.{ "CONSOLE 0B 0401", "BUILTINS", "A 0A 0400" }, .kernal_contains = &.{"KERNAL OK"}, .border = 14 },
+    .{ .path = "tests/fixtures/emu/smoke/keyboard_input.zp64", .keyboard = &.{ 'A', 0, 0x11, 0, 0x9e, 0 }, .border = 5 },
+    .{ .path = "tests/fixtures/emu/smoke/test6502_pass.zp64", .expect_failure = false },
 };
 
 pub fn main(init: std.process.Init) u8 {
+    compiler_executable = init.environ_map.get("ZEROPAGE_TEST_COMPILER") orelse compiler_executable;
+    fixture_filter = init.environ_map.get("ZEROPAGE_EMU_FILTER");
+    if (fixture_filter != null and fixture_filter.?.len == 0) fixture_filter = null;
     var stdout_buffer: [4096]u8 = undefined;
     var stderr_buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writer(init.io, &stdout_buffer);
@@ -195,13 +208,22 @@ fn run(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytyp
     const lang_compile_fail_count = try runCompileFailFixtures(allocator, io, stdout, stderr);
     const lang_runtime_fail_count = try runRuntimeFailFixtures(allocator, io, stdout, stderr);
 
+    var smoke_count: usize = 0;
     for (smoke_cases) |case| {
+        if (!matchesFixture(fixture_filter, case.path)) continue;
         try runCase(allocator, io, case, stdout, stderr);
+        smoke_count += 1;
+    }
+
+    if (lang_pass_count + lang_compile_fail_count + lang_runtime_fail_count + smoke_count == 0) return error.NoMatchingFixtures;
+    if (fixture_filter) |filter| {
+        try stdout.print("targeted-peddle filter={s}: {d} language pass, {d} compile-fail, {d} runtime-fail, {d} smoke cases\n", .{ filter, lang_pass_count, lang_compile_fail_count, lang_runtime_fail_count, smoke_count });
+        return;
     }
 
     try stdout.print(
         "host-emulated {d} language pass, {d} language compile-fail, {d} language runtime-fail, {d} smoke cases\n",
-        .{ lang_pass_count, lang_compile_fail_count, lang_runtime_fail_count, smoke_cases.len },
+        .{ lang_pass_count, lang_compile_fail_count, lang_runtime_fail_count, smoke_count },
     );
 }
 
@@ -212,13 +234,16 @@ fn runLangPassFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype
         paths.deinit(allocator);
     }
     try collectFixtures(allocator, io, LangPassDir, &paths);
+    var count: usize = 0;
     for (paths.items) |path| {
+        if (!matchesFixture(fixture_filter, path)) continue;
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
         const case = try caseForLangPassFixture(arena.allocator(), io, path);
         try runCase(allocator, io, case, stdout, stderr);
+        count += 1;
     }
-    return paths.items.len;
+    return count;
 }
 
 fn runCompileFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !usize {
@@ -228,8 +253,13 @@ fn runCompileFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anyt
         paths.deinit(allocator);
     }
     try collectFixtures(allocator, io, LangCompileFailDir, &paths);
-    for (paths.items) |path| try runCompileFailCase(allocator, io, path, stdout, stderr);
-    return paths.items.len;
+    var count: usize = 0;
+    for (paths.items) |path| {
+        if (!matchesFixture(fixture_filter, path)) continue;
+        try runCompileFailCase(allocator, io, path, stdout, stderr);
+        count += 1;
+    }
+    return count;
 }
 
 fn runRuntimeFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anytype, stderr: anytype) !usize {
@@ -239,8 +269,31 @@ fn runRuntimeFailFixtures(allocator: std.mem.Allocator, io: std.Io, stdout: anyt
         paths.deinit(allocator);
     }
     try collectFixtures(allocator, io, LangRuntimeFailDir, &paths);
-    for (paths.items) |path| try runRuntimeFailCase(allocator, io, path, stdout, stderr);
-    return paths.items.len;
+    var count: usize = 0;
+    for (paths.items) |path| {
+        if (!matchesFixture(fixture_filter, path)) continue;
+        try runRuntimeFailCase(allocator, io, path, stdout, stderr);
+        count += 1;
+    }
+    return count;
+}
+
+fn matchesFixture(filter: ?[]const u8, path: []const u8) bool {
+    const selection = filter orelse return true;
+    var terms = std.mem.splitScalar(u8, selection, ',');
+    while (terms.next()) |term| {
+        const value = std.mem.trim(u8, term, " \t");
+        if (value.len != 0 and std.mem.indexOf(u8, path, value) != null) return true;
+    }
+    return false;
+}
+
+test "targeted Peddle selection is an explicit comma separated path union" {
+    try std.testing.expect(matchesFixture(null, "any.zp64"));
+    try std.testing.expect(matchesFixture("tictactoe, optimization_", "tests/optimization_flags.zp64"));
+    try std.testing.expect(matchesFixture("tictactoe, optimization_", "integration/tictactoe_core.zp64"));
+    try std.testing.expect(!matchesFixture("tictactoe, optimization_", "module_loader.zp64"));
+    try std.testing.expect(!matchesFixture(" , ", "any.zp64"));
 }
 
 fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype, stderr: anytype) !void {
@@ -269,6 +322,7 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
         .start = case.start,
         .disk_files = disk_files,
         .reu_assertions = case.reu,
+        .benchmark_stack = case.benchmark_stack,
     }) catch |err| switch (err) {
         error.Test6502Failure, error.InstructionBudgetExceeded, error.BrkEncountered => {
             if (case.expect_failure) {
@@ -330,6 +384,17 @@ fn runCase(allocator: std.mem.Allocator, io: std.Io, case: Case, stdout: anytype
     }
 
     try stdout.print("host-emulated {s}\n", .{case.path});
+    // Counters cover CPU instructions actually stepped, excluding intercepted
+    // test/KERNAL calls. Keep those counts separate from real C64 timing.
+    try stdout.print("host-metrics\t{s}\t{s}\t{d}\t{d}\t{d}\t{d}\n", .{
+        case.path, out_path, prg_file.bytes.len, result.cycles, result.instructions, result.intercepted_calls,
+    });
+    if (case.benchmark_stack) |range| {
+        if (range.size != 0 and result.software_stack_written == 0) return error.BenchmarkDidNotUseSoftwareStack;
+        try stdout.print("host-stack-metrics\t{s}\t{d}\t{d}\t{d}\n", .{
+            case.path, result.hardware_stack_peak, result.software_stack_written, range.size,
+        });
+    }
 }
 
 fn runRuntimeFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8, stdout: anytype, stderr: anytype) !void {
@@ -371,7 +436,7 @@ fn runCompileFailCase(allocator: std.mem.Allocator, io: std.Io, path: []const u8
     defer freeStringList(allocator, sidecar_args.items);
     var argv: std.ArrayList([]const u8) = .empty;
     defer argv.deinit(allocator);
-    try argv.appendSlice(allocator, &.{ "./zig-out/bin/zag64c", "compile", path, "-o", out_path });
+    try argv.appendSlice(allocator, &.{ compiler_executable, "compile", path, "-o", out_path });
     try argv.appendSlice(allocator, sidecar_args.items);
     const result = try std.process.run(allocator, io, .{ .argv = argv.items });
     defer allocator.free(result.stdout);
@@ -394,7 +459,7 @@ fn compileFixture(allocator: std.mem.Allocator, io: std.Io, input: []const u8, o
 fn compileFixtureWithArgs(allocator: std.mem.Allocator, io: std.Io, input: []const u8, out_path: []const u8, extra_args: []const []const u8, stderr: anytype) !void {
     var argv: std.ArrayList([]const u8) = .empty;
     defer argv.deinit(allocator);
-    try argv.appendSlice(allocator, &.{ "./zig-out/bin/zag64c", "compile", input, "-o", out_path });
+    try argv.appendSlice(allocator, &.{ compiler_executable, "compile", input, "-o", out_path });
     try argv.appendSlice(allocator, extra_args);
     const result = try std.process.run(allocator, io, .{ .argv = argv.items });
     defer allocator.free(result.stdout);
@@ -423,9 +488,9 @@ fn appendDependencySidecarArgsForModuleSource(allocator: std.mem.Allocator, io: 
             defer allocator.free(module_out_path);
             try compileFixture(allocator, io, source_path, module_out_path, stderr);
 
-            const metadata_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.json", .{module_out_path});
+            const metadata_path = try std.fmt.allocPrint(allocator, "{s}.zpmod.json", .{module_out_path});
             defer allocator.free(metadata_path);
-            const relocsim_path = try std.fmt.allocPrint(allocator, "{s}.z64mod.relocsim.json", .{module_out_path});
+            const relocsim_path = try std.fmt.allocPrint(allocator, "{s}.zpmod.relocsim.json", .{module_out_path});
             defer allocator.free(relocsim_path);
             const metadata_bytes = try std.Io.Dir.cwd().readFileAlloc(io, metadata_path, allocator, .limited(1024 * 1024));
             defer allocator.free(metadata_bytes);
@@ -464,6 +529,7 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
     var label_memory: std.ArrayList(LabelMemoryAssert) = .empty;
     var reu: std.ArrayList(ReuAssert) = .empty;
     var start: StartMode = .main;
+    var benchmark_stack: ?StackRange = null;
 
     var lines = std.mem.splitScalar(u8, bytes, '\n');
     while (lines.next()) |raw_line| {
@@ -484,6 +550,9 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
             } else {
                 return error.InvalidEmuFixtureMetadata;
             }
+        } else if (std.mem.startsWith(u8, marker, "benchmark-stack:")) {
+            if (benchmark_stack != null) return error.InvalidEmuFixtureMetadata;
+            benchmark_stack = try parseStackRange(marker["benchmark-stack:".len..]);
         } else if (std.mem.startsWith(u8, marker, "disk:")) {
             const value = std.mem.trim(u8, marker["disk:".len..], " \t");
             if (value.len == 0) return error.InvalidEmuFixtureMetadata;
@@ -506,12 +575,23 @@ fn caseForLangPassFixture(allocator: std.mem.Allocator, io: std.Io, path: []cons
     return .{
         .path = path,
         .start = start,
+        .benchmark_stack = benchmark_stack,
         .disk_files = try disks.toOwnedSlice(allocator),
         .sidecar_modules = try sidecar_modules.toOwnedSlice(allocator),
         .memory = try memory.toOwnedSlice(allocator),
         .label_memory = try label_memory.toOwnedSlice(allocator),
         .reu = try reu.toOwnedSlice(allocator),
     };
+}
+
+fn parseStackRange(text: []const u8) !StackRange {
+    const value = std.mem.trim(u8, text, " \t");
+    if (std.mem.eql(u8, value, "none")) return .{ .base = 0, .size = 0 };
+    const plus = std.mem.indexOfScalar(u8, value, '+') orelse return error.InvalidEmuFixtureMetadata;
+    const base = try parsePrefixedInt(u16, value[0..plus]);
+    const size = try parsePrefixedInt(u16, value[plus + 1 ..]);
+    if (base < 0x0200 or size == 0 or @as(u32, base) + size > 0x10000) return error.InvalidEmuFixtureMetadata;
+    return .{ .base = base, .size = size };
 }
 
 fn parseModuleDiskFile(allocator: std.mem.Allocator, text: []const u8) !DiskFile {
@@ -626,7 +706,7 @@ fn diskFilePath(allocator: std.mem.Allocator, io: std.Io, out_path: []const u8, 
             const module_out_path = try moduleOutputPathFor(allocator, out_path, disk_name);
             defer allocator.free(module_out_path);
             try compileFixture(allocator, io, source_path, module_out_path, stderr);
-            break :blk std.fmt.allocPrint(allocator, "{s}.z64mod.disk.prg", .{module_out_path});
+            break :blk std.fmt.allocPrint(allocator, "{s}.zpmod.disk.prg", .{module_out_path});
         },
     };
 }
@@ -690,7 +770,7 @@ fn collectFixtures(allocator: std.mem.Allocator, io: std.Io, root: []const u8, p
         if (entry.kind == .directory) {
             defer allocator.free(child);
             try collectFixtures(allocator, io, child, paths);
-        } else if (entry.kind == .file and isZag64SourcePath(entry.name)) {
+        } else if (entry.kind == .file and isZeroPageSourcePath(entry.name)) {
             try paths.append(allocator, child);
         } else {
             allocator.free(child);
@@ -699,8 +779,8 @@ fn collectFixtures(allocator: std.mem.Allocator, io: std.Io, root: []const u8, p
     std.mem.sort([]const u8, paths.items, {}, lessThanString);
 }
 
-fn isZag64SourcePath(path: []const u8) bool {
-    return std.mem.endsWith(u8, path, ".zag64") or std.mem.endsWith(u8, path, ".z64");
+fn isZeroPageSourcePath(path: []const u8) bool {
+    return std.mem.endsWith(u8, path, ".zp64");
 }
 
 fn lessThanString(_: void, lhs: []const u8, rhs: []const u8) bool {
@@ -738,7 +818,7 @@ const Labels = struct {
             const label = if (std.mem.startsWith(u8, raw_label, ".")) raw_label[1..] else raw_label;
             const addr = try std.fmt.parseInt(u16, addr_text, 16);
             try map.put(label, addr);
-            if (std.mem.startsWith(u8, label, "zag64_test6502_")) {
+            if (std.mem.startsWith(u8, label, "zeropage_test6502_")) {
                 try hooks.put(addr, label);
             }
         }
@@ -767,6 +847,11 @@ const RunResult = struct {
     memory: []u8,
     reu_values: []u8,
     border: u8,
+    cycles: u64,
+    instructions: u64,
+    intercepted_calls: u64,
+    hardware_stack_peak: u8,
+    software_stack_written: u16,
 
     fn deinit(self: RunResult, allocator: std.mem.Allocator) void {
         allocator.free(self.screen_text);
@@ -781,6 +866,7 @@ const RunOptions = struct {
     start: StartMode = .main,
     disk_files: []const MountedDiskFile = &.{},
     reu_assertions: []const ReuAssert = &.{},
+    benchmark_stack: ?StackRange = null,
 };
 
 const TestState = struct {
@@ -791,6 +877,7 @@ const TestState = struct {
     keyboard_index: usize = 0,
     passed: bool = false,
     failed: bool = false,
+    string_ptr: u16 = TestStringPtr,
     disk_files: []const MountedDiskFile = &.{},
     kernal_filename: std.ArrayList(u8) = .empty,
     kernal_lfn: u8 = 0,
@@ -810,108 +897,126 @@ const TestState = struct {
 
 fn runPrg(allocator: std.mem.Allocator, bytes: []const u8, labels: *const Labels, options: RunOptions) !RunResult {
     const parsed = try prg.read(bytes);
-    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
-    defer c.zag64_peddle_destroy(machine);
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
 
-    c.zag64_peddle_clear_memory(machine);
-    c.zag64_peddle_load(machine, parsed.load_address, parsed.payload.ptr, parsed.payload.len);
-    c.zag64_peddle_reset(machine);
-    c.zag64_peddle_set_sp(machine, 0xff);
-    c.zag64_peddle_write(machine, 0x0001, 0x37);
+    c.zeropage_peddle_clear_memory(machine);
+    c.zeropage_peddle_load(machine, parsed.load_address, parsed.payload.ptr, parsed.payload.len);
+    c.zeropage_peddle_reset(machine);
+    c.zeropage_peddle_set_sp(machine, 0xff);
+    c.zeropage_peddle_write(machine, 0x0001, 0x37);
     const start_pc = switch (options.start) {
-        .main => labels.get("main") orelse 0x080d,
-        .program_entry => 0x080d,
+        .main => if (labels.get("zeropage_zp_enter") != null) labels.get("zeropage_entry") orelse 0x080d else labels.get("main") orelse 0x080d,
+        .program_entry => labels.get("zeropage_entry") orelse labels.get("main") orelse 0x080d,
     };
-    c.zag64_peddle_set_pc(machine, start_pc);
+    c.zeropage_peddle_set_pc(machine, start_pc);
+    const initial_regs = c.zeropage_peddle_regs(machine);
+    var intercepted_calls: u64 = 0;
+    var minimum_sp = initial_regs.sp;
+    if (options.benchmark_stack) |range| c.zeropage_peddle_watch_writes(machine, range.base, range.size);
 
     var state = TestState.init(allocator);
     defer state.deinit();
     state.keyboard = options.keyboard;
+    state.string_ptr = labels.get("zeropage_string_ptr") orelse TestStringPtr;
     state.disk_files = options.disk_files;
 
-    const exit = labels.get("zag64_test_exit");
+    const exit = labels.get("zeropage_test_exit");
     var budget: usize = 1_000_000;
     while (budget > 0) : (budget -= 1) {
-        const regs = c.zag64_peddle_regs(machine);
+        const regs = c.zeropage_peddle_regs(machine);
+        minimum_sp = @min(minimum_sp, regs.sp);
         const pc: u16 = @intCast(regs.pc);
         if (exit != null and pc == exit.?) break;
         if (state.passed) break;
         if (state.failed) return error.Test6502Failure;
 
-        const opcode = c.zag64_peddle_read(machine, pc);
+        const opcode = c.zeropage_peddle_read(machine, pc);
         if (opcode == 0x00) return error.BrkEncountered;
         if (opcode == 0x20) {
             const target = read16(machine, pc +% 1);
             if (target == KernalChrout) {
+                intercepted_calls += 1;
                 try state.kernal_output.append(allocator, screenDecode(@intCast(regs.a)));
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalGetin) {
+                intercepted_calls += 1;
                 const value: u8 = if (state.keyboard_index < state.keyboard.len) blk: {
                     const ch = state.keyboard[state.keyboard_index];
                     state.keyboard_index += 1;
                     break :blk ch;
                 } else 0;
-                c.zag64_peddle_set_a(machine, value);
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_a(machine, value);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalSetnam) {
+                intercepted_calls += 1;
                 try handleKernalSetnam(machine, &state, regs);
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalSetlfs) {
+                intercepted_calls += 1;
                 handleKernalSetlfs(&state, regs);
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (target == KernalLoad) {
+                intercepted_calls += 1;
                 try handleKernalLoad(machine, &state, regs);
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
             if (labels.hook(target)) |label| {
+                intercepted_calls += 1;
                 try handleTest6502Hook(machine, &state, label, regs);
-                c.zag64_peddle_set_pc(machine, pc + 3);
+                c.zeropage_peddle_set_pc(machine, pc + 3);
                 continue;
             }
         }
 
-        c.zag64_peddle_step_instruction(machine);
+        c.zeropage_peddle_step_instruction(machine);
     } else {
         return error.InstructionBudgetExceeded;
     }
 
+    const final_regs = c.zeropage_peddle_regs(machine);
     return .{
         .screen_text = try readScreenText(allocator, machine),
         .kernal_output = try state.kernal_output.toOwnedSlice(allocator),
         .memory = try readMemory(allocator, machine),
         .reu_values = try readReuValues(allocator, machine, options.reu_assertions),
-        .border = c.zag64_peddle_read(machine, BorderColor),
+        .border = c.zeropage_peddle_read(machine, BorderColor),
+        .cycles = final_regs.cycles - initial_regs.cycles,
+        .instructions = final_regs.instructions - initial_regs.instructions,
+        .intercepted_calls = intercepted_calls,
+        .hardware_stack_peak = initial_regs.sp - minimum_sp,
+        .software_stack_written = c.zeropage_peddle_write_high_water(machine),
     };
 }
 
-fn handleKernalSetnam(machine: *c.Zag64Peddle, state: *TestState, regs: c.Zag64PeddleRegs) !void {
+fn handleKernalSetnam(machine: *c.ZeroPagePeddle, state: *TestState, regs: c.ZeroPagePeddleRegs) !void {
     state.kernal_filename.clearRetainingCapacity();
     const len: usize = regs.a;
     const ptr = @as(u16, regs.x) | (@as(u16, regs.y) << 8);
     for (0..len) |offset| {
-        const ch = c.zag64_peddle_read(machine, ptr +% @as(u16, @intCast(offset)));
+        const ch = c.zeropage_peddle_read(machine, ptr +% @as(u16, @intCast(offset)));
         try state.kernal_filename.append(state.allocator, normalizeDiskByte(ch));
     }
 }
 
-fn handleKernalSetlfs(state: *TestState, regs: c.Zag64PeddleRegs) void {
+fn handleKernalSetlfs(state: *TestState, regs: c.ZeroPagePeddleRegs) void {
     state.kernal_lfn = regs.a;
     state.kernal_device = regs.x;
     state.kernal_secondary = regs.y;
 }
 
-fn handleKernalLoad(machine: *c.Zag64Peddle, state: *const TestState, regs: c.Zag64PeddleRegs) !void {
+fn handleKernalLoad(machine: *c.ZeroPagePeddle, state: *const TestState, regs: c.ZeroPagePeddleRegs) !void {
     const file = findMountedDiskFile(state.disk_files, state.kernal_filename.items) orelse {
-        c.zag64_peddle_set_p(machine, @intCast(regs.p | 0x01));
+        c.zeropage_peddle_set_p(machine, @intCast(regs.p | 0x01));
         return;
     };
     _ = state.kernal_lfn;
@@ -922,15 +1027,15 @@ fn handleKernalLoad(machine: *c.Zag64Peddle, state: *const TestState, regs: c.Za
     const requested_addr = @as(u16, regs.x) | (@as(u16, regs.y) << 8);
     const load_addr = if (regs.a == 0) parsed.load_address else requested_addr;
     if (@as(usize, load_addr) + parsed.payload.len > 65536) return error.PrgTooLarge;
-    c.zag64_peddle_load(machine, load_addr, parsed.payload.ptr, parsed.payload.len);
+    c.zeropage_peddle_load(machine, load_addr, parsed.payload.ptr, parsed.payload.len);
     const end_addr = @as(u32, load_addr) + @as(u32, @intCast(parsed.payload.len));
-    c.zag64_peddle_set_x(machine, @intCast(end_addr & 0x00ff));
-    c.zag64_peddle_set_y(machine, @intCast((end_addr >> 8) & 0x00ff));
-    c.zag64_peddle_set_p(machine, @intCast(regs.p & 0xfe));
+    c.zeropage_peddle_set_x(machine, @intCast(end_addr & 0x00ff));
+    c.zeropage_peddle_set_y(machine, @intCast((end_addr >> 8) & 0x00ff));
+    c.zeropage_peddle_set_p(machine, @intCast(regs.p & 0xfe));
 }
 
-fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const u8, regs: c.Zag64PeddleRegs) !void {
-    const prefix = "zag64_test6502_";
+fn handleTest6502Hook(machine: *c.ZeroPagePeddle, state: *TestState, label: []const u8, regs: c.ZeroPagePeddleRegs) !void {
+    const prefix = "zeropage_test6502_";
     const body = label[prefix.len..];
     if (std.mem.startsWith(u8, body, "mark_")) {
         return;
@@ -938,10 +1043,10 @@ fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const
     if (std.mem.startsWith(u8, body, "prime_regs_")) {
         const parts = try parseHookParts(body["prime_regs_".len..], 5);
         _ = parts[0];
-        c.zag64_peddle_set_a(machine, @intCast(parts[1] & 0xff));
-        c.zag64_peddle_set_x(machine, @intCast(parts[2] & 0xff));
-        c.zag64_peddle_set_y(machine, @intCast(parts[3] & 0xff));
-        c.zag64_peddle_set_p(machine, @intCast(parts[4] & 0xff));
+        c.zeropage_peddle_set_a(machine, @intCast(parts[1] & 0xff));
+        c.zeropage_peddle_set_x(machine, @intCast(parts[2] & 0xff));
+        c.zeropage_peddle_set_y(machine, @intCast(parts[3] & 0xff));
+        c.zeropage_peddle_set_p(machine, @intCast(parts[4] & 0xff));
         return;
     }
     if (std.mem.startsWith(u8, body, "snapshot_")) {
@@ -971,7 +1076,7 @@ fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const
         return;
     }
     if (std.mem.startsWith(u8, body, "expect_string_")) {
-        try expectString(machine, body["expect_string_".len..], regs);
+        try expectString(machine, body["expect_string_".len..], regs, state.string_ptr);
         return;
     }
     if (std.mem.startsWith(u8, body, "expect_a_")) return expectReg(body["expect_a_".len..], regs.a);
@@ -985,7 +1090,7 @@ fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const
     }
     if (std.mem.startsWith(u8, body, "expect_mem_u8_")) {
         const parts = try parseHookParts(body["expect_mem_u8_".len..], 3);
-        if (c.zag64_peddle_read(machine, parts[1]) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
+        if (c.zeropage_peddle_read(machine, parts[1]) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
         return;
     }
     if (std.mem.startsWith(u8, body, "expect_mem_u16_")) {
@@ -996,7 +1101,7 @@ fn handleTest6502Hook(machine: *c.Zag64Peddle, state: *TestState, label: []const
     if (std.mem.startsWith(u8, body, "expect_stack_u8_")) {
         const parts = try parseHookParts(body["expect_stack_u8_".len..], 3);
         const addr: u16 = 0x0100 + @as(u16, @intCast((@as(u16, regs.sp) + 1 + parts[1]) & 0xff));
-        if (c.zag64_peddle_read(machine, addr) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
+        if (c.zeropage_peddle_read(machine, addr) != @as(u8, @intCast(parts[2] & 0xff))) return error.Test6502Failure;
         return;
     }
     if (std.mem.eql(u8, body, "pass")) {
@@ -1016,7 +1121,7 @@ fn expectReg(text: []const u8, actual: anytype) !void {
     if (@as(u16, @intCast(actual)) != parts[1]) return error.Test6502Failure;
 }
 
-fn expectString(machine: *c.Zag64Peddle, text: []const u8, regs: c.Zag64PeddleRegs) !void {
+fn expectString(machine: *c.ZeroPagePeddle, text: []const u8, regs: c.ZeroPagePeddleRegs, string_ptr: u16) !void {
     var it = std.mem.splitScalar(u8, text, '_');
     _ = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
     const expected_len = try parseHookPart(it.next() orelse return error.InvalidTest6502Hook);
@@ -1024,10 +1129,10 @@ fn expectString(machine: *c.Zag64Peddle, text: []const u8, regs: c.Zag64PeddleRe
     if (it.next() != null) return error.InvalidTest6502Hook;
     if (expected_hex.len != expected_len * 2) return error.InvalidTest6502Hook;
     if (@as(u16, @intCast(regs.a)) != expected_len) return error.Test6502Failure;
-    const actual_ptr = read16(machine, TestStringPtr);
+    const actual_ptr = read16(machine, string_ptr);
     for (0..expected_len) |offset| {
         const expected = try std.fmt.parseInt(u8, expected_hex[offset * 2 .. offset * 2 + 2], 16);
-        if (c.zag64_peddle_read(machine, actual_ptr +% @as(u16, @intCast(offset))) != expected) return error.Test6502Failure;
+        if (c.zeropage_peddle_read(machine, actual_ptr +% @as(u16, @intCast(offset))) != expected) return error.Test6502Failure;
     }
 }
 
@@ -1044,28 +1149,28 @@ fn parseHookParts(text: []const u8, comptime count: usize) ![count]u16 {
     return out;
 }
 
-fn read16(machine: *c.Zag64Peddle, addr: u16) u16 {
-    return @as(u16, c.zag64_peddle_read(machine, addr)) | (@as(u16, c.zag64_peddle_read(machine, addr +% 1)) << 8);
+fn read16(machine: *c.ZeroPagePeddle, addr: u16) u16 {
+    return @as(u16, c.zeropage_peddle_read(machine, addr)) | (@as(u16, c.zeropage_peddle_read(machine, addr +% 1)) << 8);
 }
 
-fn readMemory(allocator: std.mem.Allocator, machine: *c.Zag64Peddle) ![]u8 {
+fn readMemory(allocator: std.mem.Allocator, machine: *c.ZeroPagePeddle) ![]u8 {
     const out = try allocator.alloc(u8, 65536);
-    for (out, 0..) |*byte, addr| byte.* = c.zag64_peddle_read(machine, @intCast(addr));
+    for (out, 0..) |*byte, addr| byte.* = c.zeropage_peddle_read(machine, @intCast(addr));
     return out;
 }
 
-fn readReuValues(allocator: std.mem.Allocator, machine: *c.Zag64Peddle, assertions: []const ReuAssert) ![]u8 {
+fn readReuValues(allocator: std.mem.Allocator, machine: *c.ZeroPagePeddle, assertions: []const ReuAssert) ![]u8 {
     const out = try allocator.alloc(u8, assertions.len);
-    for (assertions, out) |assertion, *value| value.* = c.zag64_peddle_read_reu(machine, assertion.addr);
+    for (assertions, out) |assertion, *value| value.* = c.zeropage_peddle_read_reu(machine, assertion.addr);
     return out;
 }
 
-fn readScreenText(allocator: std.mem.Allocator, machine: *c.Zag64Peddle) ![]u8 {
+fn readScreenText(allocator: std.mem.Allocator, machine: *c.ZeroPagePeddle) ![]u8 {
     var out = try allocator.alloc(u8, (40 + 1) * 25);
     var index: usize = 0;
     for (0..25) |row| {
         for (0..40) |col| {
-            out[index] = screenDecode(c.zag64_peddle_read(machine, ScreenStart + @as(u16, @intCast(row * 40 + col))));
+            out[index] = screenDecode(c.zeropage_peddle_read(machine, ScreenStart + @as(u16, @intCast(row * 40 + col))));
             index += 1;
         }
         out[index] = '\n';
@@ -1080,6 +1185,46 @@ fn screenDecode(code: u8) u8 {
         32...95 => code,
         else => '.',
     };
+}
+
+test "Peddle stack write extent counts CPU stores of unchanged bytes" {
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    const code = [_]u8{ 0xa9, 0x00, 0x8d, 0x04, 0xc8, 0x8d, 0x00, 0xc9 };
+    c.zeropage_peddle_load(machine, 0x2000, &code, code.len);
+    c.zeropage_peddle_set_pc(machine, 0x2000);
+    c.zeropage_peddle_watch_writes(machine, 0xc800, 0x100);
+    c.zeropage_peddle_write(machine, 0xc8ff, 42);
+    try std.testing.expectEqual(@as(u16, 0), c.zeropage_peddle_write_high_water(machine));
+    for (0..3) |_| c.zeropage_peddle_step_instruction(machine);
+    try std.testing.expectEqual(@as(u16, 5), c.zeropage_peddle_write_high_water(machine));
+}
+
+test "Peddle counters include branch and indexed page crossing cycles" {
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    c.zeropage_peddle_reset(machine);
+    // LDX #1; LDA $20ff,X (page cross); BNE +0 (taken); NOP.
+    const code = [_]u8{ 0xa2, 1, 0xbd, 0xff, 0x20, 0xd0, 0, 0xea };
+    c.zeropage_peddle_load(machine, 0x2000, &code, code.len);
+    c.zeropage_peddle_write(machine, 0x2100, 1);
+    c.zeropage_peddle_set_pc(machine, 0x2000);
+    for (0..4) |_| c.zeropage_peddle_step_instruction(machine);
+    const regs = c.zeropage_peddle_regs(machine);
+    try std.testing.expectEqual(@as(u64, 12), regs.cycles);
+    try std.testing.expectEqual(@as(u64, 4), regs.instructions);
+}
+
+test "Peddle counters include taken branch page crossing" {
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    c.zeropage_peddle_reset(machine);
+    const code = [_]u8{ 0xd0, 2 }; // BNE from $20fc to $2100.
+    c.zeropage_peddle_load(machine, 0x20fc, &code, code.len);
+    c.zeropage_peddle_set_pc(machine, 0x20fc);
+    c.zeropage_peddle_set_p(machine, 0x20);
+    c.zeropage_peddle_step_instruction(machine);
+    try std.testing.expectEqual(@as(u64, 4), c.zeropage_peddle_regs(machine).cycles);
 }
 
 test "virtual disk names normalize and resolve multiple mounted files" {
@@ -1113,16 +1258,16 @@ test "virtual disk output suffix resolves beside compiled PRG path" {
         std.Options.debug_io,
         "build/emu/demo.prg",
         "enemyrt",
-        .{ .output_suffix = ".z64mod.disk.prg" },
+        .{ .output_suffix = ".zpmod.disk.prg" },
         &stderr.interface,
     );
     defer std.testing.allocator.free(path);
-    try std.testing.expectEqualStrings("build/emu/demo.prg.z64mod.disk.prg", path);
+    try std.testing.expectEqualStrings("build/emu/demo.prg.zpmod.disk.prg", path);
 }
 
 test "module fixture metadata parses mounted module source" {
     const allocator = std.testing.allocator;
-    const spec = try parseModuleDiskFile(allocator, "filename=enemyrt source=tests/fixtures/emu/modules/enemy_runtime.zag64");
+    const spec = try parseModuleDiskFile(allocator, "filename=enemyrt source=tests/fixtures/emu/modules/enemy_runtime.zp64");
     defer allocator.free(spec.name);
     defer switch (spec.source) {
         .module_source => |source| allocator.free(source),
@@ -1130,17 +1275,17 @@ test "module fixture metadata parses mounted module source" {
     };
 
     try std.testing.expectEqualStrings("enemyrt", spec.name);
-    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/enemy_runtime.zag64", spec.source.module_source);
+    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/enemy_runtime.zp64", spec.source.module_source);
 }
 
 test "language fixture metadata parses sidecar-only module source" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const case = try caseForLangPassFixture(arena.allocator(), std.Options.debug_io, "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zag64");
+    const case = try caseForLangPassFixture(arena.allocator(), std.Options.debug_io, "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zp64");
 
     try std.testing.expectEqual(@as(usize, 1), case.sidecar_modules.len);
     try std.testing.expectEqualStrings("mathcore", case.sidecar_modules[0].name);
-    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/math_core_dispatch.zag64", case.sidecar_modules[0].source.module_source);
+    try std.testing.expectEqualStrings("tests/fixtures/emu/modules/math_core_dispatch.zp64", case.sidecar_modules[0].source.module_source);
 }
 
 test "module output path is stable per disk filename" {
@@ -1150,10 +1295,10 @@ test "module output path is stable per disk filename" {
 }
 
 test "KERNAL LOAD missing virtual file sets carry" {
-    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
-    defer c.zag64_peddle_destroy(machine);
-    c.zag64_peddle_clear_memory(machine);
-    c.zag64_peddle_set_p(machine, 0x20);
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    c.zeropage_peddle_clear_memory(machine);
+    c.zeropage_peddle_set_p(machine, 0x20);
 
     var state = TestState.init(std.testing.allocator);
     defer state.deinit();
@@ -1170,14 +1315,14 @@ test "KERNAL LOAD missing virtual file sets carry" {
         .cycles = 0,
         .instructions = 0,
     });
-    try std.testing.expectEqual(@as(u8, 0x21), c.zag64_peddle_regs(machine).p);
+    try std.testing.expectEqual(@as(u8, 0x21), c.zeropage_peddle_regs(machine).p);
 }
 
 test "KERNAL LOAD virtual file honors PRG and requested addresses" {
     const allocator = std.testing.allocator;
-    const machine = c.zag64_peddle_create() orelse return error.EmulatorCreateFailed;
-    defer c.zag64_peddle_destroy(machine);
-    c.zag64_peddle_clear_memory(machine);
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    c.zeropage_peddle_clear_memory(machine);
 
     var files = try allocator.alloc(MountedDiskFile, 1);
     files[0] = .{
@@ -1202,13 +1347,13 @@ test "KERNAL LOAD virtual file honors PRG and requested addresses" {
         .cycles = 0,
         .instructions = 0,
     });
-    var regs = c.zag64_peddle_regs(machine);
-    try std.testing.expectEqual(@as(u8, 0x4c), c.zag64_peddle_read(machine, 0x9000));
+    var regs = c.zeropage_peddle_regs(machine);
+    try std.testing.expectEqual(@as(u8, 0x4c), c.zeropage_peddle_read(machine, 0x9000));
     try std.testing.expectEqual(@as(u8, 0x03), regs.x);
     try std.testing.expectEqual(@as(u8, 0x90), regs.y);
     try std.testing.expectEqual(@as(u8, 0x20), regs.p);
 
-    c.zag64_peddle_write(machine, 0x9000, 0);
+    c.zeropage_peddle_write(machine, 0x9000, 0);
     try handleKernalLoad(machine, &state, .{
         .pc = 0,
         .pc0 = 0,
@@ -1220,10 +1365,36 @@ test "KERNAL LOAD virtual file honors PRG and requested addresses" {
         .cycles = 0,
         .instructions = 0,
     });
-    regs = c.zag64_peddle_regs(machine);
-    try std.testing.expectEqual(@as(u8, 0), c.zag64_peddle_read(machine, 0x9000));
-    try std.testing.expectEqual(@as(u8, 0x4c), c.zag64_peddle_read(machine, 0x9100));
+    regs = c.zeropage_peddle_regs(machine);
+    try std.testing.expectEqual(@as(u8, 0), c.zeropage_peddle_read(machine, 0x9000));
+    try std.testing.expectEqual(@as(u8, 0x4c), c.zeropage_peddle_read(machine, 0x9100));
     try std.testing.expectEqual(@as(u8, 0x03), regs.x);
     try std.testing.expectEqual(@as(u8, 0x91), regs.y);
     try std.testing.expectEqual(@as(u8, 0x20), regs.p);
+}
+
+test "Peddle bounded native runner matches instruction stepping and honors traps" {
+    const machine = c.zeropage_peddle_create() orelse return error.EmulatorCreateFailed;
+    defer c.zeropage_peddle_destroy(machine);
+    // LDA #1; PHA; PLA; JSR $200a; RTS; NOP; NOP; INX; RTS.
+    const code = [_]u8{ 0xa9, 1, 0x48, 0x68, 0x20, 0x0a, 0x20, 0x60, 0xea, 0xea, 0xe8, 0x60 };
+    c.zeropage_peddle_load(machine, 0x2000, &code, code.len);
+    c.zeropage_peddle_reset(machine);
+    c.zeropage_peddle_set_pc(machine, 0x2000);
+    c.zeropage_peddle_set_sp(machine, 0xf9);
+    for (0..6) |_| c.zeropage_peddle_step_instruction(machine);
+    const stepped = c.zeropage_peddle_regs(machine);
+    c.zeropage_peddle_reset(machine);
+    c.zeropage_peddle_set_pc(machine, 0x2000);
+    c.zeropage_peddle_set_sp(machine, 0xf9);
+    try std.testing.expectEqual(@as(c_int, 0), c.zeropage_peddle_run_until_rts(machine, 0xf9, 6));
+    const batched = c.zeropage_peddle_regs(machine);
+    inline for (.{ "pc", "pc0", "a", "x", "y", "p", "sp", "cycles", "instructions" }) |field| try std.testing.expectEqual(@field(stepped, field), @field(batched, field));
+    try std.testing.expectEqual(@as(u64, 23), batched.cycles);
+    c.zeropage_peddle_set_pc(machine, 0x2000);
+    try std.testing.expectEqual(@as(c_int, 2), c.zeropage_peddle_run_until_rts(machine, 0xf9, 1));
+    c.zeropage_peddle_set_pc(machine, 0x3000);
+    try std.testing.expectEqual(@as(c_int, 1), c.zeropage_peddle_run_until_rts(machine, 0xf9, 1));
+    c.zeropage_peddle_set_pc(machine, 0x2007);
+    try std.testing.expectEqual(@as(c_int, 0), c.zeropage_peddle_run_until_rts(machine, 0xf9, 0));
 }

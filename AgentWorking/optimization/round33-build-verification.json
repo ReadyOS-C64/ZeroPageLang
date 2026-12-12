@@ -1,0 +1,80 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "b75db3fb15cdd854c2b0d22735edf01020656a1efd5a432113213a1e2c677a95",
+  "prior_compiler_sha256": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a",
+  "units": 649,
+  "targeted_peddle": 40,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "section_fixtures": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "common": 288,
+    "smaller": 18,
+    "larger": 0,
+    "prg_delta": -1063,
+    "faster": 16,
+    "slower": 2
+  },
+  "proof": {
+    "private_paired_native": 45056,
+    "decimal_set_pairs": 22528,
+    "source_regions": 88,
+    "covered_selected_arguments": 118,
+    "corpus_recovered_arguments": 104,
+    "corpus_final_words": 33,
+    "core_prgs_identical": 3,
+    "module_placement_prgs_identical": 103,
+    "corpus_parameter_policy_maps_identical": 288
+  },
+  "scope": "Accepted stricter independent argument rewrite; placement classifier unchanged. All288/full suites, private native proof bound to actual19 corpus stages, integrated entry/map/lifecycle gates pass. No VICE this round; R30 latest actual ROM checkpoint.",
+  "sha256": {
+    "build/opt-after/round33/zp64c": "b75db3fb15cdd854c2b0d22735edf01020656a1efd5a432113213a1e2c677a95",
+    "build/opt-after/round33/unit.log": "eec5cdf466ec2abdc84db2bd6469f6254f0ed4a6e8923a9e9854ef59953b0fd0",
+    "build/opt-after/round33/build.log": "f0cda6cb6d37ceb3d5dc6b720702a9c2107b7e57581bf6c132d2ee48ba4b0e0d",
+    "build/opt-after/round33/targeted.log": "0c9cb20f8080909f0b777a9d5085bde2193649fdc71753a8b1ef96fc9a804e20",
+    "build/opt-after/round33/host.log": "3a92abc7d8a5801644795850afe2c9af44ca87bce11e9ee2e85407d6ee1f37ae",
+    "build/opt-after/round33/sections-e2e-report.log": "60a306a24f6433b37a7382623d989599e9702a4a810932be70829b6e711b8366",
+    "AgentWorking/optimization/round33-before.jsonl": "509d2d2c3b644bac71a7716d598c41259da49e2fc9ae5032708f106646ec9e13",
+    "AgentWorking/optimization/round33-after.jsonl": "8f9e457a920f21122e0d56659f3adff1a5ef653fca9c71965549d2da8c47ec5f",
+    "AgentWorking/optimization/round33-comparison.md": "4e9db34c0dc4ea512f6b736e34474b4434c140f245eb718d7b66a797790b0b28",
+    "AgentWorking/optimization/round33-labels.json": "855a5bef98bc6352fa40afa59bf7466dd41522fe15f18874a20310e3a7abbae4",
+    "AgentWorking/optimization/round3-before-to-round33.md": "3f7cd5569e3919b3c7b3f8fa50945aae60c54683931031526fe4864364d8fc43",
+    "AgentWorking/optimization/round33-source-freeze.json": "52a0bca63130b77d722d33ebb121940047bd694204cd088d902082e176f43dbe",
+    "AgentWorking/optimization/round33-regressions.json": "a76b409ba734208b94a1fd4c43775e3ea85a54bbdea4c97a9a7d3feef9c94665",
+    "AgentWorking/optimization/round33-corpus-eligibility.json": "1874b689c192c9526a43b3bd51313de440597ab1941edde2a48fe7a668c7e304",
+    "AgentWorking/optimization/round33-backend-tdd.json": "47d400eab2357659729aa843e170f98d064697fa5c01f75888a863e3d8051fa4",
+    "AgentWorking/optimization/round33-consumer-proof.json": "ee29f29e3e88fab86aa77fbbfc4829281aae426f96b4f9c70a77edc067f1f1bc",
+    "AgentWorking/optimization/round33-native-arguments.json": "a47283f48ba78f4c598e7071dd586dfedc9f3b9cc99a357a6a2cffc5f9f7ca5b",
+    "AgentWorking/optimization/round33-copy-phase-proof.json": "99cb81e34d44c445f906ee9f8d4624766685ceafcf044c6fdf03b40b76601312",
+    "AgentWorking/optimization/round33-consumer-provenance.json": "4e306d1e1d19775e8081ea1e18d882d53a98b36205dae5fb0018dc9b647368db",
+    "AgentWorking/optimization/round33-argument-after-build.json": "7d5e66dde215d5e7238b0f177c3e78500e2db8b1ed450165b6015e46df69289b",
+    "AgentWorking/optimization/round33-argument-before-build.json": "3bcc55e2cd236a6b7ee91ac8bb9c6886ee820274a59624be0a85d660b39583a4",
+    "AgentWorking/optimization/round33-argument-checker-mocks.json": "36ce0a949ee464482e6fb93a2b6e52382318fb0d05e316bdf8fe59077d0cc77a",
+    "AgentWorking/optimization/round33-argument-entries.json": "ddd587b765a13d53de6ed3800a1ff59ed3a03e461c5d487dcaa3399f67488384",
+    "AgentWorking/optimization/round33-argument-maps.json": "67f83d1c819726ea1ce7ba2f4a289d25d161dbfa7cdc6c123ca136ed681eddfb",
+    "AgentWorking/optimization/round33-argument-provenance.json": "ae115b2cab388bdfe7925bafb986ee38952ddc7c318e11bf0d99ef86a9fa92e3",
+    "AgentWorking/optimization/round33-argument-stage-manifest.json": "ed0cbb3ca26031be9c9799372f3188e8841060b8774cff432b9681e8abff6d32",
+    "AgentWorking/optimization/round33-argument-stages.json": "add9265a6e3aab47b180cfb39ddb4f2849660bce0a17575bf62a9148600348eb",
+    "AgentWorking/optimization/round33-argument-SUMMARY.md": "12fe5ae84abb0c0261a3b3ade967cf229df5b552c77d00d1cfe0a267df28c29f"
+  },
+  "integrated_qa": {
+    "source_pairs": 39,
+    "stage_phase_programs": 78,
+    "recovered_corpus_arguments": 104,
+    "recovered_final_words": 33,
+    "normal_entry_phase_runs": 28,
+    "map_audits": 78,
+    "map_lifecycle_executions": 140,
+    "entry_lifecycle_executions": 52,
+    "checker_rejections_or_nonselections": 39,
+    "scope": "Per-image raw numeric addresses and volatile read-order oracles; exact lifecycle/cleanup AXYP and parameter-policy identities. Native45056 bound by exact production modules and actual19 retained/postARG inputs, not rerun or recounted."
+  }
+}

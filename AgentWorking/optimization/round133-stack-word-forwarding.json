@@ -1,0 +1,17 @@
+{
+  "compiler_sha256": "c4c765d2acda4e1dde906009fca597866e7d48f993d39493800a0a19521270f3",
+  "baseline_sha256": "71d743394a651b25982682b5ff71bd6e12006d46bcd81a6713d4004778f25124",
+  "common_artifacts": 315,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -1,
+      "cycles": -192
+    }
+  },
+  "total_size_delta": -1,
+  "total_cycles_delta": -192,
+  "module_placement_prgs_equal": 103,
+  "fresh_standard_vice": [],
+  "focused_vice_manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_170007/manifest.json",
+  "native_verification_sha256": "34f98d4da7a7d03b38c8ac498fc70fb003e411b82c6744017e9639deef611f7e"
+}

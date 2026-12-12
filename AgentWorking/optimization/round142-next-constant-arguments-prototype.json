@@ -1,0 +1,107 @@
+[
+  {
+    "workload": "branch",
+    "word_stores": 1,
+    "byte_stores": 1,
+    "before": {
+      "bytes": 202,
+      "cycles": 12532,
+      "state": [
+        63,
+        87,
+        33,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "6bea24360a4b2ea95870d0a59bcec2b1369b4489e2e2eb8888947e9a65477e5a"
+    },
+    "after": {
+      "bytes": 199,
+      "cycles": 11412,
+      "state": [
+        63,
+        87,
+        33,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "1cd50332f851a18ae315ddcc5e28182105cd642f2bcda5b88dd8d430bc2252d1"
+    }
+  },
+  {
+    "workload": "leaf",
+    "word_stores": 2,
+    "byte_stores": 0,
+    "before": {
+      "bytes": 207,
+      "cycles": 15315,
+      "state": [
+        161,
+        201,
+        161,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "11a8cd93b0e6ebf5a2fd1173d7037976521438318afd22203904e329306cfef0"
+    },
+    "after": {
+      "bytes": 203,
+      "cycles": 14035,
+      "state": [
+        161,
+        201,
+        161,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "070e2476432e432825f1c47865cfe0153284e5392fe0cb0a52c3177e5f6181fd"
+    }
+  },
+  {
+    "workload": "nested",
+    "word_stores": 2,
+    "byte_stores": 0,
+    "before": {
+      "bytes": 509,
+      "cycles": 36659,
+      "state": [
+        66,
+        251,
+        33,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "bb7812a9b93df4de8815d6fee72bd2bcb14a68742748fa110e3224350c91b521"
+    },
+    "after": {
+      "bytes": 505,
+      "cycles": 35699,
+      "state": [
+        66,
+        251,
+        33,
+        253,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "e1263f781c8a462d8cf100c48ebc2d6c0016be7be3aa45265d91454cfe097934"
+    }
+  }
+]

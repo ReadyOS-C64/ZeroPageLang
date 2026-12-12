@@ -1,0 +1,117 @@
+{
+  "compiler_sha256": "80ee11bbe478599884a491614d6f350b6917fea5f48a41c3823050a8e7ce5504",
+  "baseline_sha256": "6f5003d6851f0a49995340a4a4aa4f6189b7e3122b3767d6eb1639017e4e8a81",
+  "common_artifacts": 310,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -8,
+      "cycles": -576
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_exact_fit.zp64": {
+      "bytes": -16,
+      "cycles": -24
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64": {
+      "bytes": -64,
+      "cycles": -269
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64": {
+      "bytes": -72,
+      "cycles": -109
+    },
+    "tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64": {
+      "bytes": -8,
+      "cycles": -60
+    },
+    "examples/small/31_stack_calls_stack_helper.zp64": {
+      "bytes": -8,
+      "cycles": -12
+    },
+    "examples/small/32_stack_recursive_border.zp64": {
+      "bytes": -16,
+      "cycles": -60
+    }
+  },
+  "total_size_delta": -192,
+  "total_cycles_delta": -1110,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 310,
+  "focused_vice": [
+    {
+      "source": "examples/small/31_stack_calls_stack_helper.zp64",
+      "prg": "build/opt-after/round125/vice/31_stack_calls_stack_helper.prg",
+      "plan": "build/opt-after/round125/vice/31_stack_calls_stack_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135811/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round125/vice/31_stack_calls_stack_helper.prg": "3936d766c99530600b37b7253fffb07130c601cdf065c7029a398ea8e63a890c",
+        "build/opt-after/round125/vice/31_stack_calls_stack_helper.vice.yaml": "41ce1819e10c04c6bf23a19c65464b9cb5b051f60f05576bf5e68502c618c46b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135811/manifest.json": "8ceaefaa92a23fd8d4175cad3577ef57e2b7405f4b8295f93aecf622663d528f"
+      }
+    },
+    {
+      "source": "examples/small/32_stack_recursive_border.zp64",
+      "prg": "build/opt-after/round125/vice/32_stack_recursive_border.prg",
+      "plan": "build/opt-after/round125/vice/32_stack_recursive_border.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135812/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round125/vice/32_stack_recursive_border.prg": "232ecf1b3afaced30c4ead6cd3037eb7b03c504dce48ca86a0e1396490b3a878",
+        "build/opt-after/round125/vice/32_stack_recursive_border.vice.yaml": "00faef410af30dca0a288e8b8a6f81aea5f32b6b45588fe67d19155722dbb60a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135812/manifest.json": "53655ac4370254c2160766a1c96e9dc9ce7cbff34cb0eefb46faa7082f5cb474"
+      }
+    }
+  ],
+  "prior_standard_inputs_retained": 95,
+  "native_verification_sha256": "bdfe9f7a324e4ab6d2ec4c9ad80f211ec0bd561b7b21214cb53df9ca297824c8",
+  "native_successful_pairs": 24,
+  "native_overflow_pairs": 24,
+  "mixed_call_verification": [
+    {
+      "round": 124,
+      "cycles": 768,
+      "result": 804,
+      "registers": [
+        200,
+        3,
+        1,
+        161,
+        255
+      ],
+      "pointers": [
+        51443,
+        51443
+      ],
+      "storage": "1201f3c8120112022401f7c81201120100000000000000000000000000000000",
+      "sha256": {
+        "build/opt-after/round124/zp64c-final": "6f5003d6851f0a49995340a4a4aa4f6189b7e3122b3767d6eb1639017e4e8a81",
+        "build/opt-after/round125/native/mixed.zp64": "fb88ed86bcfa305a7a93df35846b96516d4c9f156c960ae4f00c882c6cc7b3a4",
+        "build/opt-after/round125/native/mixed-124.prg": "2f2331e7b58fa6e74561e7a66ac67c43d826f71d98d9d42c448b36e797fa3527",
+        "build/opt-after/round125/native/mixed-124.prg.labels": "9c06422d6a0dff08af36d319d39ba416ea45ca3033241c8722f5fdefacd65914"
+      }
+    },
+    {
+      "round": 125,
+      "cycles": 756,
+      "result": 804,
+      "registers": [
+        200,
+        3,
+        1,
+        161,
+        255
+      ],
+      "pointers": [
+        51443,
+        51443
+      ],
+      "storage": "1201f3c8120112022401f7c81201120100000000000000000000000000000000",
+      "sha256": {
+        "build/opt-after/round125/zp64c-final": "80ee11bbe478599884a491614d6f350b6917fea5f48a41c3823050a8e7ce5504",
+        "build/opt-after/round125/native/mixed.zp64": "fb88ed86bcfa305a7a93df35846b96516d4c9f156c960ae4f00c882c6cc7b3a4",
+        "build/opt-after/round125/native/mixed-125.prg": "21ac856376facf5e5d89e8b2a64588bd31d649be21d59c575c7d6dcfb6847f5c",
+        "build/opt-after/round125/native/mixed-125.prg.labels": "b995c1a2dc69906c959ec6c1aa6ee4837ad195a58b59c16279d77d63342c5559"
+      }
+    }
+  ]
+}

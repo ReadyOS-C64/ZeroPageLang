@@ -1,0 +1,1967 @@
+{
+  "compiler_sha256": "3dd718140b408f6af3e5b364234a502c521c1c53c6af0a17beedf02db8b45de4",
+  "private_handoff_sha256": "a1155fd4d6052616ca1a9df5ccf00b93af3634d7411ed6bf68f91bbd40160f93",
+  "binding": {
+    "matrix-identity-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/0/refined.prg",
+        "sha256": {
+          "": "c88975c7aeeb8782f667dd1fc03e3cbdeca1af527dac834acaaca989efd315d4",
+          ".asm": "d77c4fa9b47c27f972473643f079a601d37649e5ce00c90775e59c0fa438764d",
+          ".labels": "2e3be1dfdcea76a45ddaf50e61b7bed9bd9c9d469365c61253909c47dfa066f5"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/1/refined.prg",
+        "sha256": {
+          "": "801b2efe874374fd051ee81ff85a18b4cbcbc223810912d6a50a012c2dba29ff",
+          ".asm": "b30d296c6eef18513046aaf7057705cd977f041fc6f671f046102f1aeb2ab72e",
+          ".labels": "76b9d5a63757a326236ee80a5e6c8c22f62c3899b501161bfdb6a337b4b8cde2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/2/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/2/refined.prg",
+        "sha256": {
+          "": "d3b67afa6e699a61abb63b5b158a6d7305767e9f9875f88c8b74f57daedccbfb",
+          ".asm": "364339695f0a0f65974f2e1419fd20347ea44b455f706a6bfd6f18e5c2ee7065",
+          ".labels": "c05db02533cce5fbaef60fb686ce3930f91ab2b7d4446b49d4e86a99e32bddfd"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/3/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/3/refined.prg",
+        "sha256": {
+          "": "a1622d02a30df50570cdefd2a182f76d916c17515ec5ee22206ac0c7392930ab",
+          ".asm": "0698de7b4b7fdd9097cee0966381b3b17cbb39d89da0c1a5306386d38bba798f",
+          ".labels": "3425e5d4caa0553ec762c6bf9cb66d7d8e5c39a36becebd3d3a6484defdfc210"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/4/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/4/refined.prg",
+        "sha256": {
+          "": "203e37d9eeadfcbd56bc2d8c6c7049a44a979207fcd67dbd847fba705b484581",
+          ".asm": "a951163067ec9d3cc68f21ed3c21b5ac200bc0e36d91573eb5824bcfaef14193",
+          ".labels": "896689e5348a0d0d2ed7eb6d0f87e3f402bcd60532ac851e963230ee85086348"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/5/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/5/refined.prg",
+        "sha256": {
+          "": "020ec348e11de4debb604c26cc6a9524e03da0d065fe1b9c9a9666bb0b5a43d3",
+          ".asm": "2bf33ceac7b0774a466fe1b8c5701f57b74a464854824e237b4d6bb9b9daf06c",
+          ".labels": "ed131ba233cb5293ab434539e2bc708c2d74152a3c2e2f7050bb883f97925d9e"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/6/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/6/refined.prg",
+        "sha256": {
+          "": "430b0cbe889002dc513fc27ae84ade6ea953ca8b6ca6c28b431791e6519543cd",
+          ".asm": "584cedb6014f96b50404a09a7d02d7bb770cc59b5165655cae667769710a9a6d",
+          ".labels": "714cf6a53bb66cd3555f4d1f218df78d8a0c58bfd68a46dc7b335eb548a2c03f"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-u16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/7/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/7/refined.prg",
+        "sha256": {
+          "": "2f8cff47ec6a32963784c3c8fd61f87c70be166b75a4a1e22ed05f10ce028c40",
+          ".asm": "b0afca97d6ec889c732b1d23be2de8a75d76e2eebac8afd7e8127e1277b85ab3",
+          ".labels": "a25a9e0f749b4ab89682a174fe18276fafe6f33f2e6153e45b92d3b7f053a8b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/8/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/8/refined.prg",
+        "sha256": {
+          "": "b9171fcfb5b786593715654edd103de7d84baf78ac485e0d5cda7442e8673709",
+          ".asm": "d9cb7a69ed50a15b478dd69529077f69a0ee79148afdb2ea0203961d620c5b5b",
+          ".labels": "fc4e8f4ef9f244d2c38d4429d77ed0f522435c4c46805981665af2f62dc46c89"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/9/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/9/refined.prg",
+        "sha256": {
+          "": "fc1f47589218521d5ff16c6b39d67a33e0df89bd450e4af6a63a7756ca84494e",
+          ".asm": "aabf008c350578f8c153e2b2aba3a69b7a949c115d3db0307013f0c27dc9a941",
+          ".labels": "128174a06d08628b9bbfa0d7003f64baaab7c1ec597f4cc25f0a6e54b448ed87"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/10/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/10/refined.prg",
+        "sha256": {
+          "": "f64560f5ded50c5153c2cf71f5bb1b9c61999069f9d577e912e99403c447b856",
+          ".asm": "c783647805eea082673d740046ed53d2470ccab8af40215e16389d953f3c410f",
+          ".labels": "0c70ca7d6ae20d0085688789b85c87a8195df761c6693bfe0fdeca635aa05908"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/11/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/11/refined.prg",
+        "sha256": {
+          "": "039d5dede96855d3587b28216f833d595c116ac8e43604b1706d95295d21fa0b",
+          ".asm": "d2e87a043a90ef2782ae1c8563651915d0aed50d0ad9200b9a297e9df89d5164",
+          ".labels": "e26c9752dc97bfdf4c2c41059d2796902e864eb97181f98ce25fb75dcf1de719"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/12/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/12/refined.prg",
+        "sha256": {
+          "": "122ad436d6f6003090b1290540a682de5c2055502445ccd96872b681f4aeac56",
+          ".asm": "cb76f52fc28774bcb1a922c26e64c6dcae0f709c894642d04223fedd0f4e9e55",
+          ".labels": "3edcbaf01a17b152cf9b67f76903601396a4497177472d63bee05e72f1547914"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/13/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/13/refined.prg",
+        "sha256": {
+          "": "165bec22cb47061543ae39832352d813f2accb3ab2b1b11b3f6f1e1b4f7f68d6",
+          ".asm": "1f6da2be7b19685f412b9a89fffed976bd481de9f3ef985e77c75feb0bbdde57",
+          ".labels": "06c7349176b0b86f2b2679548f1b9b289ae3ab603d917dea02ed7cef76e6150a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/14/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/14/refined.prg",
+        "sha256": {
+          "": "09cb29dcd3bd0962844ac3e250cec7adc048611d770e445e00cbc0b83feacc0e",
+          ".asm": "d246d24a9c8896f2d9a70ef2752603193e77bb9987c403cf4bddbe8c0f49333a",
+          ".labels": "e164844480b9c42a66df7b8f977709ce5005827d8b3f92d4269317ca808e3017"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-u16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/15/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/15/refined.prg",
+        "sha256": {
+          "": "6d7a504eb65c050ea88c59dff01c45de77542793f9daab509132e12efa9f57df",
+          ".asm": "3e6be9fcd348030904b564edc55bcd2fa48f4b4d1ad496b5920d043805b0d1ff",
+          ".labels": "2835d2b295cf496e40c84215a8279193ed474c8f9bb20c9698ba4ec70e7828b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/16/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/16/refined.prg",
+        "sha256": {
+          "": "5be60633f698b37f14f5d97a34cba91f5cfee6fac6066c97aff787d9225a6d23",
+          ".asm": "2db2e7e47091dfd36ec389b10da030c2a21841fa4935645a7f6dbadb882f562f",
+          ".labels": "55f1dc46034cc40a008d3d6dac01930fe809211f14dd8afc267d107326a7f828"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/17/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/17/refined.prg",
+        "sha256": {
+          "": "621d6bf7547c2e43aba348d0a920f9acc616b63c96553adc1e3d4e3016268b90",
+          ".asm": "87d02fd640932ef5460e576b22307fc4b9d5071ad6befea822b31e462d589bf4",
+          ".labels": "28935515a3bfadd6c83e6ee08e2fc831deb22205ddc82db865cc31c8d891ae3a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/18/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/18/refined.prg",
+        "sha256": {
+          "": "c0688a41a124829b689622af65a3b9469f554cdbd6db790f26c10ecdbe0e0bb1",
+          ".asm": "08812f507809c85c6d1ea3ec18a9b376def9f38f7fe5b0b9ef55ec853d3c6087",
+          ".labels": "cef83c575e1332b84e9a5a24b63ff40b0b25cd4ec6bb2b17bd8c48f99b34bab0"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/19/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/19/refined.prg",
+        "sha256": {
+          "": "e4286d633893bfd7456e1be9fa13519c49c8d35b26401c040c02df1ab22601bb",
+          ".asm": "c20fb25ac13ebeeedbdc19974d958dfe5c3f2816962baa9418e243dbbdbfef7b",
+          ".labels": "0b7cfd8fbb974d7a2ec19ffb81e5b97573d76db02414bcd3f3f771f769efb35d"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/20/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/20/refined.prg",
+        "sha256": {
+          "": "c6c5c03bfd9d13364fbdf34c1530ad377013c86c64b562a9565e24270b0b0444",
+          ".asm": "a5a459a0efced99485a08357e2e20aa9ad1079eb1fa1cfc96a05cc354e5696d9",
+          ".labels": "b14d4bac197c34b4c8060145138828c03db3a8b8a1faf76647596969063d1957"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/21/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/21/refined.prg",
+        "sha256": {
+          "": "108bc6e66b19775e281469bc3004a29dadd4deae3d871b70dc794d7e7fbcce00",
+          ".asm": "a5ffaf3d77af98987d28b75a69f54bb48e7e6780cd0fccfc949001085536c84d",
+          ".labels": "4d4924583601c4a000258ad0ad432cf43b8e22f6034b926fcdefa13c5b300538"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/22/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/22/refined.prg",
+        "sha256": {
+          "": "ffd60ae1cc7dbad804c887b5b839771b0d7284053f4a1c2f3a6544f838936348",
+          ".asm": "6e51485549ba8b17b5af50ca6da97c28e967fef4d55982e8ce0fdf5c433a619b",
+          ".labels": "bab6337c372b3d061817df8a94d316d4a859bc92a280cfe4f73092b8294e02d7"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-u16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/23/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/23/refined.prg",
+        "sha256": {
+          "": "7845872ee78bba19b92ffc1a8a80b1565da63e6cd797d5249f09046bc95c3976",
+          ".asm": "b4e1cf46641c9d6f8f075bee02129e964e4db8af1b02460091bdfac4913e4198",
+          ".labels": "5997ec06d2f03f30c9f1743f8c1c54f0a4470652ebb4ca341e0dd98fbf18fd61"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/24/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/24/refined.prg",
+        "sha256": {
+          "": "059b0a157fbb3e3d376f877ae7869485e3e86bfd7497512249a025e3e1db9561",
+          ".asm": "a3930d0efd5404604ad3338ff5e3216ae51d6a92296c0fc91747385cc0cc8519",
+          ".labels": "aee895449908a4ec61867c21afcf120b876c03aa5a958c38c9df289993cd9907"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/25/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/25/refined.prg",
+        "sha256": {
+          "": "764e941a36bab1b29ceefa1b1321d431b7fbce71b25a405b7daf52ed1d678516",
+          ".asm": "a931637e2d782a1993c695d42e2d923fe3534cad7dc165de16fb4189de37a0f0",
+          ".labels": "d89001fb36ced8d53fd57f44b7e8202dea0b96fa7b2a8848c3cb165baa65ce55"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/26/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/26/refined.prg",
+        "sha256": {
+          "": "401bab17aeae47f40ade32fbc11c4c3be9448f6ec04dd336c3d971cfc094045b",
+          ".asm": "f4537870b83c585e9cce05c6705f6964685f9dbdb5d8c13378f23963dc33bd64",
+          ".labels": "4a20b035b0d1750f7c44860d66f6173fb0b153d55a1d8482c2d621ffe3d85e1b"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/27/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/27/refined.prg",
+        "sha256": {
+          "": "769ab636c1e66615c0354313a05afa6171dfc8862ffdcd3bb2a3b22b189e4b61",
+          ".asm": "b581d0d691b556c53b557c97895fa8c4995f2e74d72bc45b6a2816fb7ebfea4e",
+          ".labels": "0669b603c3828794e872a66c9ab3e97ad118ca006ec2b4b6d7c50dac87721a24"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/28/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/28/refined.prg",
+        "sha256": {
+          "": "8d2a6b8eed791ab7e170911b3587c8014d2597c4f6ddb4c9db2dd0701fafa94e",
+          ".asm": "ca067ebbd34fecc105223f88ce2199c707a1e1898205370a130290934c52d04f",
+          ".labels": "d6f7c95b5d022a56b239a30b2242afa47e0710ad751a9893b671a56d0c8b87f3"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/29/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/29/refined.prg",
+        "sha256": {
+          "": "f7bbb5c90d1786d73ca697de0bac26b95277d2d9c40ef30bcfd9fd445ede65f6",
+          ".asm": "b32af3820d4d6b5b1b64440d79199ef20e18b91c8e835ee0951f75ffed710ca6",
+          ".labels": "42634a46d48743924f6ff37a83f4ea4f7c2980a88ba53b12c72ee6faa79e2f9a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/30/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/30/refined.prg",
+        "sha256": {
+          "": "3109c0381565a21707243aacf6aee6909f9a9b163a39d1a1a6fcf29d35535f03",
+          ".asm": "3145d16347dbb16d29b927374f9e75da493261a1ae08e9279e9498f83c6ed215",
+          ".labels": "0296a7a87f855631aa9050e3954c394f2baa7caf4be210315a4c593365483486"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-u16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/31/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/31/refined.prg",
+        "sha256": {
+          "": "ee12940613b5c8f3bed0ca7b6c989ef490de5b08aee92fcb9c4b38d748e696df",
+          ".asm": "3b2a97a150095dc4cd649e61651a9a68844f1ccbbca7df3c1cbc917b861d4a54",
+          ".labels": "089d912f2d3b4662d927541c23899932064ccaf94f147d799d26fc79b2dc3e8a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/32/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/32/refined.prg",
+        "sha256": {
+          "": "c88975c7aeeb8782f667dd1fc03e3cbdeca1af527dac834acaaca989efd315d4",
+          ".asm": "d77c4fa9b47c27f972473643f079a601d37649e5ce00c90775e59c0fa438764d",
+          ".labels": "2e3be1dfdcea76a45ddaf50e61b7bed9bd9c9d469365c61253909c47dfa066f5"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/33/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/33/refined.prg",
+        "sha256": {
+          "": "801b2efe874374fd051ee81ff85a18b4cbcbc223810912d6a50a012c2dba29ff",
+          ".asm": "b30d296c6eef18513046aaf7057705cd977f041fc6f671f046102f1aeb2ab72e",
+          ".labels": "76b9d5a63757a326236ee80a5e6c8c22f62c3899b501161bfdb6a337b4b8cde2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/34/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/34/refined.prg",
+        "sha256": {
+          "": "d3b67afa6e699a61abb63b5b158a6d7305767e9f9875f88c8b74f57daedccbfb",
+          ".asm": "364339695f0a0f65974f2e1419fd20347ea44b455f706a6bfd6f18e5c2ee7065",
+          ".labels": "c05db02533cce5fbaef60fb686ce3930f91ab2b7d4446b49d4e86a99e32bddfd"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/35/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/35/refined.prg",
+        "sha256": {
+          "": "a1622d02a30df50570cdefd2a182f76d916c17515ec5ee22206ac0c7392930ab",
+          ".asm": "0698de7b4b7fdd9097cee0966381b3b17cbb39d89da0c1a5306386d38bba798f",
+          ".labels": "3425e5d4caa0553ec762c6bf9cb66d7d8e5c39a36becebd3d3a6484defdfc210"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/36/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/36/refined.prg",
+        "sha256": {
+          "": "203e37d9eeadfcbd56bc2d8c6c7049a44a979207fcd67dbd847fba705b484581",
+          ".asm": "a951163067ec9d3cc68f21ed3c21b5ac200bc0e36d91573eb5824bcfaef14193",
+          ".labels": "896689e5348a0d0d2ed7eb6d0f87e3f402bcd60532ac851e963230ee85086348"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/37/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/37/refined.prg",
+        "sha256": {
+          "": "020ec348e11de4debb604c26cc6a9524e03da0d065fe1b9c9a9666bb0b5a43d3",
+          ".asm": "2bf33ceac7b0774a466fe1b8c5701f57b74a464854824e237b4d6bb9b9daf06c",
+          ".labels": "ed131ba233cb5293ab434539e2bc708c2d74152a3c2e2f7050bb883f97925d9e"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/38/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/38/refined.prg",
+        "sha256": {
+          "": "430b0cbe889002dc513fc27ae84ade6ea953ca8b6ca6c28b431791e6519543cd",
+          ".asm": "584cedb6014f96b50404a09a7d02d7bb770cc59b5165655cae667769710a9a6d",
+          ".labels": "714cf6a53bb66cd3555f4d1f218df78d8a0c58bfd68a46dc7b335eb548a2c03f"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-i16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/39/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/39/refined.prg",
+        "sha256": {
+          "": "2f8cff47ec6a32963784c3c8fd61f87c70be166b75a4a1e22ed05f10ce028c40",
+          ".asm": "b0afca97d6ec889c732b1d23be2de8a75d76e2eebac8afd7e8127e1277b85ab3",
+          ".labels": "a25a9e0f749b4ab89682a174fe18276fafe6f33f2e6153e45b92d3b7f053a8b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/40/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/40/refined.prg",
+        "sha256": {
+          "": "b9171fcfb5b786593715654edd103de7d84baf78ac485e0d5cda7442e8673709",
+          ".asm": "d9cb7a69ed50a15b478dd69529077f69a0ee79148afdb2ea0203961d620c5b5b",
+          ".labels": "fc4e8f4ef9f244d2c38d4429d77ed0f522435c4c46805981665af2f62dc46c89"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/41/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/41/refined.prg",
+        "sha256": {
+          "": "fc1f47589218521d5ff16c6b39d67a33e0df89bd450e4af6a63a7756ca84494e",
+          ".asm": "aabf008c350578f8c153e2b2aba3a69b7a949c115d3db0307013f0c27dc9a941",
+          ".labels": "128174a06d08628b9bbfa0d7003f64baaab7c1ec597f4cc25f0a6e54b448ed87"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/42/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/42/refined.prg",
+        "sha256": {
+          "": "f64560f5ded50c5153c2cf71f5bb1b9c61999069f9d577e912e99403c447b856",
+          ".asm": "c783647805eea082673d740046ed53d2470ccab8af40215e16389d953f3c410f",
+          ".labels": "0c70ca7d6ae20d0085688789b85c87a8195df761c6693bfe0fdeca635aa05908"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/43/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/43/refined.prg",
+        "sha256": {
+          "": "039d5dede96855d3587b28216f833d595c116ac8e43604b1706d95295d21fa0b",
+          ".asm": "d2e87a043a90ef2782ae1c8563651915d0aed50d0ad9200b9a297e9df89d5164",
+          ".labels": "e26c9752dc97bfdf4c2c41059d2796902e864eb97181f98ce25fb75dcf1de719"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/44/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/44/refined.prg",
+        "sha256": {
+          "": "122ad436d6f6003090b1290540a682de5c2055502445ccd96872b681f4aeac56",
+          ".asm": "cb76f52fc28774bcb1a922c26e64c6dcae0f709c894642d04223fedd0f4e9e55",
+          ".labels": "3edcbaf01a17b152cf9b67f76903601396a4497177472d63bee05e72f1547914"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/45/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/45/refined.prg",
+        "sha256": {
+          "": "165bec22cb47061543ae39832352d813f2accb3ab2b1b11b3f6f1e1b4f7f68d6",
+          ".asm": "1f6da2be7b19685f412b9a89fffed976bd481de9f3ef985e77c75feb0bbdde57",
+          ".labels": "06c7349176b0b86f2b2679548f1b9b289ae3ab603d917dea02ed7cef76e6150a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/46/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/46/refined.prg",
+        "sha256": {
+          "": "09cb29dcd3bd0962844ac3e250cec7adc048611d770e445e00cbc0b83feacc0e",
+          ".asm": "d246d24a9c8896f2d9a70ef2752603193e77bb9987c403cf4bddbe8c0f49333a",
+          ".labels": "e164844480b9c42a66df7b8f977709ce5005827d8b3f92d4269317ca808e3017"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-i16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/47/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/47/refined.prg",
+        "sha256": {
+          "": "6d7a504eb65c050ea88c59dff01c45de77542793f9daab509132e12efa9f57df",
+          ".asm": "3e6be9fcd348030904b564edc55bcd2fa48f4b4d1ad496b5920d043805b0d1ff",
+          ".labels": "2835d2b295cf496e40c84215a8279193ed474c8f9bb20c9698ba4ec70e7828b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/48/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/48/refined.prg",
+        "sha256": {
+          "": "5be60633f698b37f14f5d97a34cba91f5cfee6fac6066c97aff787d9225a6d23",
+          ".asm": "2db2e7e47091dfd36ec389b10da030c2a21841fa4935645a7f6dbadb882f562f",
+          ".labels": "55f1dc46034cc40a008d3d6dac01930fe809211f14dd8afc267d107326a7f828"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/49/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/49/refined.prg",
+        "sha256": {
+          "": "621d6bf7547c2e43aba348d0a920f9acc616b63c96553adc1e3d4e3016268b90",
+          ".asm": "87d02fd640932ef5460e576b22307fc4b9d5071ad6befea822b31e462d589bf4",
+          ".labels": "28935515a3bfadd6c83e6ee08e2fc831deb22205ddc82db865cc31c8d891ae3a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/50/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/50/refined.prg",
+        "sha256": {
+          "": "c0688a41a124829b689622af65a3b9469f554cdbd6db790f26c10ecdbe0e0bb1",
+          ".asm": "08812f507809c85c6d1ea3ec18a9b376def9f38f7fe5b0b9ef55ec853d3c6087",
+          ".labels": "cef83c575e1332b84e9a5a24b63ff40b0b25cd4ec6bb2b17bd8c48f99b34bab0"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/51/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/51/refined.prg",
+        "sha256": {
+          "": "e4286d633893bfd7456e1be9fa13519c49c8d35b26401c040c02df1ab22601bb",
+          ".asm": "c20fb25ac13ebeeedbdc19974d958dfe5c3f2816962baa9418e243dbbdbfef7b",
+          ".labels": "0b7cfd8fbb974d7a2ec19ffb81e5b97573d76db02414bcd3f3f771f769efb35d"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/52/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/52/refined.prg",
+        "sha256": {
+          "": "c6c5c03bfd9d13364fbdf34c1530ad377013c86c64b562a9565e24270b0b0444",
+          ".asm": "a5a459a0efced99485a08357e2e20aa9ad1079eb1fa1cfc96a05cc354e5696d9",
+          ".labels": "b14d4bac197c34b4c8060145138828c03db3a8b8a1faf76647596969063d1957"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/53/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/53/refined.prg",
+        "sha256": {
+          "": "108bc6e66b19775e281469bc3004a29dadd4deae3d871b70dc794d7e7fbcce00",
+          ".asm": "a5ffaf3d77af98987d28b75a69f54bb48e7e6780cd0fccfc949001085536c84d",
+          ".labels": "4d4924583601c4a000258ad0ad432cf43b8e22f6034b926fcdefa13c5b300538"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/54/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/54/refined.prg",
+        "sha256": {
+          "": "ffd60ae1cc7dbad804c887b5b839771b0d7284053f4a1c2f3a6544f838936348",
+          ".asm": "6e51485549ba8b17b5af50ca6da97c28e967fef4d55982e8ce0fdf5c433a619b",
+          ".labels": "bab6337c372b3d061817df8a94d316d4a859bc92a280cfe4f73092b8294e02d7"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-i16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/55/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/55/refined.prg",
+        "sha256": {
+          "": "7845872ee78bba19b92ffc1a8a80b1565da63e6cd797d5249f09046bc95c3976",
+          ".asm": "b4e1cf46641c9d6f8f075bee02129e964e4db8af1b02460091bdfac4913e4198",
+          ".labels": "5997ec06d2f03f30c9f1743f8c1c54f0a4470652ebb4ca341e0dd98fbf18fd61"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/56/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/56/refined.prg",
+        "sha256": {
+          "": "059b0a157fbb3e3d376f877ae7869485e3e86bfd7497512249a025e3e1db9561",
+          ".asm": "a3930d0efd5404604ad3338ff5e3216ae51d6a92296c0fc91747385cc0cc8519",
+          ".labels": "aee895449908a4ec61867c21afcf120b876c03aa5a958c38c9df289993cd9907"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/57/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/57/refined.prg",
+        "sha256": {
+          "": "764e941a36bab1b29ceefa1b1321d431b7fbce71b25a405b7daf52ed1d678516",
+          ".asm": "a931637e2d782a1993c695d42e2d923fe3534cad7dc165de16fb4189de37a0f0",
+          ".labels": "d89001fb36ced8d53fd57f44b7e8202dea0b96fa7b2a8848c3cb165baa65ce55"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/58/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/58/refined.prg",
+        "sha256": {
+          "": "401bab17aeae47f40ade32fbc11c4c3be9448f6ec04dd336c3d971cfc094045b",
+          ".asm": "f4537870b83c585e9cce05c6705f6964685f9dbdb5d8c13378f23963dc33bd64",
+          ".labels": "4a20b035b0d1750f7c44860d66f6173fb0b153d55a1d8482c2d621ffe3d85e1b"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/59/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/59/refined.prg",
+        "sha256": {
+          "": "769ab636c1e66615c0354313a05afa6171dfc8862ffdcd3bb2a3b22b189e4b61",
+          ".asm": "b581d0d691b556c53b557c97895fa8c4995f2e74d72bc45b6a2816fb7ebfea4e",
+          ".labels": "0669b603c3828794e872a66c9ab3e97ad118ca006ec2b4b6d7c50dac87721a24"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/60/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/60/refined.prg",
+        "sha256": {
+          "": "8d2a6b8eed791ab7e170911b3587c8014d2597c4f6ddb4c9db2dd0701fafa94e",
+          ".asm": "ca067ebbd34fecc105223f88ce2199c707a1e1898205370a130290934c52d04f",
+          ".labels": "d6f7c95b5d022a56b239a30b2242afa47e0710ad751a9893b671a56d0c8b87f3"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/61/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/61/refined.prg",
+        "sha256": {
+          "": "f7bbb5c90d1786d73ca697de0bac26b95277d2d9c40ef30bcfd9fd445ede65f6",
+          ".asm": "b32af3820d4d6b5b1b64440d79199ef20e18b91c8e835ee0951f75ffed710ca6",
+          ".labels": "42634a46d48743924f6ff37a83f4ea4f7c2980a88ba53b12c72ee6faa79e2f9a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/62/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/62/refined.prg",
+        "sha256": {
+          "": "3109c0381565a21707243aacf6aee6909f9a9b163a39d1a1a6fcf29d35535f03",
+          ".asm": "3145d16347dbb16d29b927374f9e75da493261a1ae08e9279e9498f83c6ed215",
+          ".labels": "0296a7a87f855631aa9050e3954c394f2baa7caf4be210315a4c593365483486"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-i16-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/63/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/63/refined.prg",
+        "sha256": {
+          "": "ee12940613b5c8f3bed0ca7b6c989ef490de5b08aee92fcb9c4b38d748e696df",
+          ".asm": "3b2a97a150095dc4cd649e61651a9a68844f1ccbbca7df3c1cbc917b861d4a54",
+          ".labels": "089d912f2d3b4662d927541c23899932064ccaf94f147d799d26fc79b2dc3e8a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/64/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/64/refined.prg",
+        "sha256": {
+          "": "c88975c7aeeb8782f667dd1fc03e3cbdeca1af527dac834acaaca989efd315d4",
+          ".asm": "d77c4fa9b47c27f972473643f079a601d37649e5ce00c90775e59c0fa438764d",
+          ".labels": "2e3be1dfdcea76a45ddaf50e61b7bed9bd9c9d469365c61253909c47dfa066f5"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/65/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/65/refined.prg",
+        "sha256": {
+          "": "801b2efe874374fd051ee81ff85a18b4cbcbc223810912d6a50a012c2dba29ff",
+          ".asm": "b30d296c6eef18513046aaf7057705cd977f041fc6f671f046102f1aeb2ab72e",
+          ".labels": "76b9d5a63757a326236ee80a5e6c8c22f62c3899b501161bfdb6a337b4b8cde2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/66/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/66/refined.prg",
+        "sha256": {
+          "": "d3b67afa6e699a61abb63b5b158a6d7305767e9f9875f88c8b74f57daedccbfb",
+          ".asm": "364339695f0a0f65974f2e1419fd20347ea44b455f706a6bfd6f18e5c2ee7065",
+          ".labels": "c05db02533cce5fbaef60fb686ce3930f91ab2b7d4446b49d4e86a99e32bddfd"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/67/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/67/refined.prg",
+        "sha256": {
+          "": "a1622d02a30df50570cdefd2a182f76d916c17515ec5ee22206ac0c7392930ab",
+          ".asm": "0698de7b4b7fdd9097cee0966381b3b17cbb39d89da0c1a5306386d38bba798f",
+          ".labels": "3425e5d4caa0553ec762c6bf9cb66d7d8e5c39a36becebd3d3a6484defdfc210"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/68/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/68/refined.prg",
+        "sha256": {
+          "": "203e37d9eeadfcbd56bc2d8c6c7049a44a979207fcd67dbd847fba705b484581",
+          ".asm": "a951163067ec9d3cc68f21ed3c21b5ac200bc0e36d91573eb5824bcfaef14193",
+          ".labels": "896689e5348a0d0d2ed7eb6d0f87e3f402bcd60532ac851e963230ee85086348"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/69/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/69/refined.prg",
+        "sha256": {
+          "": "020ec348e11de4debb604c26cc6a9524e03da0d065fe1b9c9a9666bb0b5a43d3",
+          ".asm": "2bf33ceac7b0774a466fe1b8c5701f57b74a464854824e237b4d6bb9b9daf06c",
+          ".labels": "ed131ba233cb5293ab434539e2bc708c2d74152a3c2e2f7050bb883f97925d9e"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/70/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/70/refined.prg",
+        "sha256": {
+          "": "430b0cbe889002dc513fc27ae84ade6ea953ca8b6ca6c28b431791e6519543cd",
+          ".asm": "584cedb6014f96b50404a09a7d02d7bb770cc59b5165655cae667769710a9a6d",
+          ".labels": "714cf6a53bb66cd3555f4d1f218df78d8a0c58bfd68a46dc7b335eb548a2c03f"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/ordinary_word_array-usize-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/71/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/71/refined.prg",
+        "sha256": {
+          "": "2f8cff47ec6a32963784c3c8fd61f87c70be166b75a4a1e22ed05f10ce028c40",
+          ".asm": "b0afca97d6ec889c732b1d23be2de8a75d76e2eebac8afd7e8127e1277b85ab3",
+          ".labels": "a25a9e0f749b4ab89682a174fe18276fafe6f33f2e6153e45b92d3b7f053a8b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/72/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/72/refined.prg",
+        "sha256": {
+          "": "b9171fcfb5b786593715654edd103de7d84baf78ac485e0d5cda7442e8673709",
+          ".asm": "d9cb7a69ed50a15b478dd69529077f69a0ee79148afdb2ea0203961d620c5b5b",
+          ".labels": "fc4e8f4ef9f244d2c38d4429d77ed0f522435c4c46805981665af2f62dc46c89"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/73/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/73/refined.prg",
+        "sha256": {
+          "": "fc1f47589218521d5ff16c6b39d67a33e0df89bd450e4af6a63a7756ca84494e",
+          ".asm": "aabf008c350578f8c153e2b2aba3a69b7a949c115d3db0307013f0c27dc9a941",
+          ".labels": "128174a06d08628b9bbfa0d7003f64baaab7c1ec597f4cc25f0a6e54b448ed87"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/74/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/74/refined.prg",
+        "sha256": {
+          "": "f64560f5ded50c5153c2cf71f5bb1b9c61999069f9d577e912e99403c447b856",
+          ".asm": "c783647805eea082673d740046ed53d2470ccab8af40215e16389d953f3c410f",
+          ".labels": "0c70ca7d6ae20d0085688789b85c87a8195df761c6693bfe0fdeca635aa05908"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/75/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/75/refined.prg",
+        "sha256": {
+          "": "039d5dede96855d3587b28216f833d595c116ac8e43604b1706d95295d21fa0b",
+          ".asm": "d2e87a043a90ef2782ae1c8563651915d0aed50d0ad9200b9a297e9df89d5164",
+          ".labels": "e26c9752dc97bfdf4c2c41059d2796902e864eb97181f98ce25fb75dcf1de719"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/76/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/76/refined.prg",
+        "sha256": {
+          "": "122ad436d6f6003090b1290540a682de5c2055502445ccd96872b681f4aeac56",
+          ".asm": "cb76f52fc28774bcb1a922c26e64c6dcae0f709c894642d04223fedd0f4e9e55",
+          ".labels": "3edcbaf01a17b152cf9b67f76903601396a4497177472d63bee05e72f1547914"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/77/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/77/refined.prg",
+        "sha256": {
+          "": "165bec22cb47061543ae39832352d813f2accb3ab2b1b11b3f6f1e1b4f7f68d6",
+          ".asm": "1f6da2be7b19685f412b9a89fffed976bd481de9f3ef985e77c75feb0bbdde57",
+          ".labels": "06c7349176b0b86f2b2679548f1b9b289ae3ab603d917dea02ed7cef76e6150a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/78/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/78/refined.prg",
+        "sha256": {
+          "": "09cb29dcd3bd0962844ac3e250cec7adc048611d770e445e00cbc0b83feacc0e",
+          ".asm": "d246d24a9c8896f2d9a70ef2752603193e77bb9987c403cf4bddbe8c0f49333a",
+          ".labels": "e164844480b9c42a66df7b8f977709ce5005827d8b3f92d4269317ca808e3017"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/record_word_field-usize-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/79/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/79/refined.prg",
+        "sha256": {
+          "": "6d7a504eb65c050ea88c59dff01c45de77542793f9daab509132e12efa9f57df",
+          ".asm": "3e6be9fcd348030904b564edc55bcd2fa48f4b4d1ad496b5920d043805b0d1ff",
+          ".labels": "2835d2b295cf496e40c84215a8279193ed474c8f9bb20c9698ba4ec70e7828b2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/80/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/80/refined.prg",
+        "sha256": {
+          "": "5be60633f698b37f14f5d97a34cba91f5cfee6fac6066c97aff787d9225a6d23",
+          ".asm": "2db2e7e47091dfd36ec389b10da030c2a21841fa4935645a7f6dbadb882f562f",
+          ".labels": "55f1dc46034cc40a008d3d6dac01930fe809211f14dd8afc267d107326a7f828"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/81/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/81/refined.prg",
+        "sha256": {
+          "": "621d6bf7547c2e43aba348d0a920f9acc616b63c96553adc1e3d4e3016268b90",
+          ".asm": "87d02fd640932ef5460e576b22307fc4b9d5071ad6befea822b31e462d589bf4",
+          ".labels": "28935515a3bfadd6c83e6ee08e2fc831deb22205ddc82db865cc31c8d891ae3a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/82/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/82/refined.prg",
+        "sha256": {
+          "": "c0688a41a124829b689622af65a3b9469f554cdbd6db790f26c10ecdbe0e0bb1",
+          ".asm": "08812f507809c85c6d1ea3ec18a9b376def9f38f7fe5b0b9ef55ec853d3c6087",
+          ".labels": "cef83c575e1332b84e9a5a24b63ff40b0b25cd4ec6bb2b17bd8c48f99b34bab0"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/83/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/83/refined.prg",
+        "sha256": {
+          "": "e4286d633893bfd7456e1be9fa13519c49c8d35b26401c040c02df1ab22601bb",
+          ".asm": "c20fb25ac13ebeeedbdc19974d958dfe5c3f2816962baa9418e243dbbdbfef7b",
+          ".labels": "0b7cfd8fbb974d7a2ec19ffb81e5b97573d76db02414bcd3f3f771f769efb35d"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/84/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/84/refined.prg",
+        "sha256": {
+          "": "c6c5c03bfd9d13364fbdf34c1530ad377013c86c64b562a9565e24270b0b0444",
+          ".asm": "a5a459a0efced99485a08357e2e20aa9ad1079eb1fa1cfc96a05cc354e5696d9",
+          ".labels": "b14d4bac197c34b4c8060145138828c03db3a8b8a1faf76647596969063d1957"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/85/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/85/refined.prg",
+        "sha256": {
+          "": "108bc6e66b19775e281469bc3004a29dadd4deae3d871b70dc794d7e7fbcce00",
+          ".asm": "a5ffaf3d77af98987d28b75a69f54bb48e7e6780cd0fccfc949001085536c84d",
+          ".labels": "4d4924583601c4a000258ad0ad432cf43b8e22f6034b926fcdefa13c5b300538"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/86/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/86/refined.prg",
+        "sha256": {
+          "": "ffd60ae1cc7dbad804c887b5b839771b0d7284053f4a1c2f3a6544f838936348",
+          ".asm": "6e51485549ba8b17b5af50ca6da97c28e967fef4d55982e8ce0fdf5c433a619b",
+          ".labels": "bab6337c372b3d061817df8a94d316d4a859bc92a280cfe4f73092b8294e02d7"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/pointer_struct_word_array-usize-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/87/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/87/refined.prg",
+        "sha256": {
+          "": "7845872ee78bba19b92ffc1a8a80b1565da63e6cd797d5249f09046bc95c3976",
+          ".asm": "b4e1cf46641c9d6f8f075bee02129e964e4db8af1b02460091bdfac4913e4198",
+          ".labels": "5997ec06d2f03f30c9f1743f8c1c54f0a4470652ebb4ca341e0dd98fbf18fd61"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-literal/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/88/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/88/refined.prg",
+        "sha256": {
+          "": "059b0a157fbb3e3d376f877ae7869485e3e86bfd7497512249a025e3e1db9561",
+          ".asm": "a3930d0efd5404604ad3338ff5e3216ae51d6a92296c0fc91747385cc0cc8519",
+          ".labels": "aee895449908a4ec61867c21afcf120b876c03aa5a958c38c9df289993cd9907"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-identifier/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/89/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/89/refined.prg",
+        "sha256": {
+          "": "764e941a36bab1b29ceefa1b1321d431b7fbce71b25a405b7daf52ed1d678516",
+          ".asm": "a931637e2d782a1993c695d42e2d923fe3534cad7dc165de16fb4189de37a0f0",
+          ".labels": "d89001fb36ced8d53fd57f44b7e8202dea0b96fa7b2a8848c3cb165baa65ce55"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-arithmetic/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/90/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/90/refined.prg",
+        "sha256": {
+          "": "401bab17aeae47f40ade32fbc11c4c3be9448f6ec04dd336c3d971cfc094045b",
+          ".asm": "f4537870b83c585e9cce05c6705f6964685f9dbdb5d8c13378f23963dc33bd64",
+          ".labels": "4a20b035b0d1750f7c44860d66f6173fb0b153d55a1d8482c2d621ffe3d85e1b"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-word_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/91/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/91/refined.prg",
+        "sha256": {
+          "": "769ab636c1e66615c0354313a05afa6171dfc8862ffdcd3bb2a3b22b189e4b61",
+          ".asm": "b581d0d691b556c53b557c97895fa8c4995f2e74d72bc45b6a2816fb7ebfea4e",
+          ".labels": "0669b603c3828794e872a66c9ab3e97ad118ca006ec2b4b6d7c50dac87721a24"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-volatile_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/92/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/92/refined.prg",
+        "sha256": {
+          "": "8d2a6b8eed791ab7e170911b3587c8014d2597c4f6ddb4c9db2dd0701fafa94e",
+          ".asm": "ca067ebbd34fecc105223f88ce2199c707a1e1898205370a130290934c52d04f",
+          ".labels": "d6f7c95b5d022a56b239a30b2242afa47e0710ad751a9893b671a56d0c8b87f3"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-nested_store_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/93/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/93/refined.prg",
+        "sha256": {
+          "": "f7bbb5c90d1786d73ca697de0bac26b95277d2d9c40ef30bcfd9fd445ede65f6",
+          ".asm": "b32af3820d4d6b5b1b64440d79199ef20e18b91c8e835ee0951f75ffed710ca6",
+          ".labels": "42634a46d48743924f6ff37a83f4ea4f7c2980a88ba53b12c72ee6faa79e2f9a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-conditional_call/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/94/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/94/refined.prg",
+        "sha256": {
+          "": "3109c0381565a21707243aacf6aee6909f9a9b163a39d1a1a6fcf29d35535f03",
+          ".asm": "3145d16347dbb16d29b927374f9e75da493261a1ae08e9279e9498f83c6ed215",
+          ".labels": "0296a7a87f855631aa9050e3954c394f2baa7caf4be210315a4c593365483486"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-field-pending-repair/matrix/many_pointer_word_element-usize-field_value/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/matrix-identity-proof/95/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/matrix-identity-proof/95/refined.prg",
+        "sha256": {
+          "": "ee12940613b5c8f3bed0ca7b6c989ef490de5b08aee92fcb9c4b38d748e696df",
+          ".asm": "3b2a97a150095dc4cd649e61651a9a68844f1ccbbca7df3c1cbc917b861d4a54",
+          ".labels": "089d912f2d3b4662d927541c23899932064ccaf94f147d799d26fc79b2dc3e8a"
+        }
+      }
+    ],
+    "v1-control-identity-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/base_formal_alias/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/0/refined.prg",
+        "sha256": {
+          "": "8118510d3ad74a918280c06d7d62a2a6d95fca3d24e48bce42b567632529b619",
+          ".asm": "3398cc24effab0973f882d451ce37eb851ac53eb54d7b786d44982b2ca9d5901",
+          ".labels": "8b31a4aec5c10870bb754fda961ddf189d55bd4bed3f97434d5215844b5ed34e"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/rhs_formal_alias/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/1/refined.prg",
+        "sha256": {
+          "": "266f0a65746c95f744470840f54d21c249a26eccc2fd8f5eebd41d8468a1f4a2",
+          ".asm": "76c6e53ae5de406abe191550362156beda6f007c2ff4727f33afe8f01eb2ce55",
+          ".labels": "263a97673503bdd721a2e63436420c8fe82548efb0601ebc5950bbb321fa7971"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/struct_base_order/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/2/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/2/refined.prg",
+        "sha256": {
+          "": "3dfd25665e8f1d878272c17a860add1ec546f9759175a651e32d7adbb5583fe1",
+          ".asm": "c81c0e744456558f26e68e1923fec635a8c2db51eeade04faa09692339ac32af",
+          ".labels": "a69b6f64facabb57547460ba48fe13e0095d7137844c4a26854b3cb29c970e38"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/volatile_order_snapshot/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/3/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/3/refined.prg",
+        "sha256": {
+          "": "2a7b98315b0a0ceb3402c1312d5bb03a948f9641b2c220e80e939df4e5822b16",
+          ".asm": "bf3fbbee93ce43160aac95b10c9c95c9b05a5834d96d3f10985d4bb46db7eaa2",
+          ".labels": "204aed0aa2f0a5c53214ebe481af4b9d3f90b3e871946b261c6baa805c4e5a97"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/stack_index/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/4/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/4/refined.prg",
+        "sha256": {
+          "": "97393f5d0f3dad1406a28cac24e50e0a0940ac880c2ffae295f594f06bedd0e3",
+          ".asm": "0830072def3cbb0d9774ee99727e688a606b96b64afe1cb2a8f7b241a6189074",
+          ".labels": "d1a11a8799da9828b0227554c1ea6c33d7fd0553e8e5e2f85c2d75c76d61f0b3"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/stack_recursive/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/5/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/5/refined.prg",
+        "sha256": {
+          "": "86af30078cbbcca29c62f88f8f026894add8a99340ba4bb94979047f20ceb14f",
+          ".asm": "5bbadf5b5b527e8ac30ffc690d08445661f043adf5a731f22a4ddaee5732181a",
+          ".labels": "030913c429868440f9d69612a346c0bd0c4b1d9b2773e5e10bfd3ce54902f15d"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/compound_index/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/6/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/6/refined.prg",
+        "sha256": {
+          "": "ff35746caee4d4028209792664f6548c009e829de61dfe6341546470e81ac9ef",
+          ".asm": "a9e4c32b8fd9ec9953b85adaa8e4b5ba78b7be8ac18c3fe2fd47a57269067e5d",
+          ".labels": "29d83a23221b849d204307d1df21df1ea844c86742c0bc8e9d9a9dda1672694b"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/cases/nested_pending/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/7/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/7/refined.prg",
+        "sha256": {
+          "": "21efdde1f10e3fcb03f47296d02a002764c144f8e3cadf2d92c878d7c5f38acc",
+          ".asm": "28639fa78c6cfbb6776941026567771fa8f0ec5045c170a19d0f3a5566039148",
+          ".labels": "3f499f2baa0ba0d9323bf36e5e30dc2c9ee004af26ba56a9ffd3cd783c0dce70"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/field_byte_read/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/8/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/8/refined.prg",
+        "sha256": {
+          "": "164200e60cad7cfd8269ca92fa6a58d9a158ff8d614e08229c6e8c4037083c17",
+          ".asm": "3dfad225338fd6fb13ad663f16e92b7e24851863367d9793086b44a0a11df3fd",
+          ".labels": "30caf1585ad885a81b68037638c85c723879ac22f0da27bfc8e32f92f75629f2"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/field_word_read/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/9/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/9/refined.prg",
+        "sha256": {
+          "": "f995ef91d795c6ea4722fa1390d985435ff79555c28ca7818ba159107fc1a73c",
+          ".asm": "040e3268fd2fe4573b2974cd8cc37de3818d4f659b9aff997d0ed86bb3988c8b",
+          ".labels": "7243f356fb2ab9383da64f20168d4b466f136aadec24268e44efd12473e6aff1"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/field_byte_store/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/10/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/10/refined.prg",
+        "sha256": {
+          "": "acd2acd62b3b94d9b42b63f7faec8c5c845d33374823c95a9e8df4b2b283f2a6",
+          ".asm": "4e4eff93b3c4edb5bb0c9f8e849def21f34a253e3c98396d5dfa899d06fcb972",
+          ".labels": "01bd449f34a530e4907ba583bd351bf70bd4ee817f62937094ebd195a1c20433"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/volatile_call_byte_read/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/11/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/11/refined.prg",
+        "sha256": {
+          "": "0531004c4c55ddf5dddb6111b93a3d7f55823d6677ec3faefbfdf0536434337e",
+          ".asm": "6a614aef6047286f32376e607b97a56b456b5b15263b6e86bd92d7cc0011d445",
+          ".labels": "fd29fa93c6653a57ac4e9985071e4356dbc5d714ad88bad66784ce76ba6626dd"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/volatile_call_word_read/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/12/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/12/refined.prg",
+        "sha256": {
+          "": "0781198667a390c93268f8f94f8de1233d78f970b870272b0cca2c8400ee92ca",
+          ".asm": "0c5d51754f3b2584b5a99d4f9d7d34b07d870f63e3a303824895e5cf1a8e9a61",
+          ".labels": "29faf91b49881f672b610e607168d91e9b9cd6d8649c97951fa615d14bb12d74"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/read-byte-cases/volatile_call_byte_store/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/v1-control-identity-proof/13/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/v1-control-identity-proof/13/refined.prg",
+        "sha256": {
+          "": "181f415bd1e91ae6fa977173f1fce6a95bb5d77a1f4af367ac3334a5d95f2db6",
+          ".asm": "c71a216f86bc667e3dbc3049a2b7b5feb6abedeacb4c8b113645a37b5ff566e4",
+          ".labels": "c46138b0a4228feb6a22775ce4fe50d92022a6e5648d592a2623901690370e85"
+        }
+      }
+    ],
+    "extra-identity-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-qa-agent/direct-field-control/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/extra-identity-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/extra-identity-proof/0/refined.prg",
+        "sha256": {
+          "": "06875dd6d537b4ec0030a974eb276d62083c63c1b1d5eba573d1212941316fce",
+          ".asm": "f1bfbe23518b6daa592298d6d54f034f57b4f9638d4c4fdd51cabb6e90b2d6d5",
+          ".labels": "6354d2d7395de8ae7af18be4e21b7b1a8dd0c6d7f5074807ea395f0f483de2dd"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/extra-identity-proof/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/extra-identity-proof/1/refined.prg",
+        "sha256": {
+          "": "3c8e1218341b594e61c5d4d973a0de48ad8f5364e6d98f33156cb3ad3f5759d6",
+          ".asm": "8ff90423758635113403ded2a40a79d54fe6998eb472b06e15b6277d1d0ff619",
+          ".labels": "29a34de803b12f049d541bde230886a450f577a0697e182c65fb13c533224059"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/extra-identity-proof/2/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/extra-identity-proof/2/refined.prg",
+        "sha256": {
+          "": "dd8e55b715e74b82862f3ac81b39eff590723aba40f45f56e5d9034bda7f410d",
+          ".asm": "e1845ac9fa55decbdb13e248d0e67fe7267fe58788d6c797563668cb1773f11a",
+          ".labels": "3ff9126f90f1df95b67ca0a491222421e9862294c10d79e2f31e9902fe603386"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/extra-identity-proof/3/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/extra-identity-proof/3/refined.prg",
+        "sha256": {
+          "": "b96842126ecc82ecc577e76c0c1f21233ffd781ff1c98137fadadf321272e81c",
+          ".asm": "d48c226e2c65d08a925a84462c15483a679fa24ce4d21158a70961cf66c6d494",
+          ".labels": "45184f5d9f93d9ef0972585717d3f9a9540cb0edd74d795bb2f1319c45d3ea17"
+        }
+      }
+    ],
+    "changed-classes-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/direct_field/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/0/refined.prg",
+        "sha256": {
+          "": "f90a52a6c8effd0c7696cfc5e3d6961e9fd21f47ab6eb7ee6eed5834c8ca0591",
+          ".asm": "2c0dc110edcc7fe0837db76c37e2bc2057980e247463509b5193e5508bb88746",
+          ".labels": "978ea09701d376dcce4279544fd23bd8c56998437c16e2b910c04e513b6be46b"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/nested_field/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/1/refined.prg",
+        "sha256": {
+          "": "3046a9543b97429505e410c9a3bffc8d979f8389676507334510dc82fcb002e8",
+          ".asm": "4b34636a4b40b95f935ad8a817b55b4f35130ceacb2731b1511d168c55c02633",
+          ".labels": "7aa330db8a699cf370524d09d3a3142e88b5088096edfed3278ad49506a4371f"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/array_len/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/2/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/2/refined.prg",
+        "sha256": {
+          "": "b4be8bc60088a189b30adba8be45415df460ac81182b96932925caaa5b4ba265",
+          ".asm": "ecb6723dce738f5267435a1d0665ee5e75afe52d05f2816fa318fd78fab4bef6",
+          ".labels": "ac38141ab2bda74eb06520186ddc7b1942b8bb38d19a5a6ad2253685fc22f08f"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/pointer_array_len/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/3/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/3/refined.prg",
+        "sha256": {
+          "": "d427c81d82ea613099b786f7dfca8e55f82b596097bfcddee070c65ada994062",
+          ".asm": "a0430464aaed0377122404f07b229e24ccfedcbb404dcf45bba7e4ee3438d8f4",
+          ".labels": "6b123d56611ef74babc6e40dd122c9586fe29bb681ae521d82e8b15d95a68755"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/literal_cast_byte_store/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/4/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/4/refined.prg",
+        "sha256": {
+          "": "db62635e3a0bb2075d30b8cdb13e62711f2419b1984b14d927c71aa145812796",
+          ".asm": "61f50627e795f71bd27fd01638ac458565f908f2d85f92920c8a1a4a264505a3",
+          ".labels": "99a3e1e4a9b11e0124fecfe55bfa32417199293f91d37be9d7dc4e7ee2ae2fba"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/ident_cast_word_store/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/5/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/5/refined.prg",
+        "sha256": {
+          "": "cab1b61e383ec4af6f6e841cfb7d6d36bb0979f0ff505d38ff858698d7d356fb",
+          ".asm": "a6ad5e7bc73cb68e6dc6954de489bbe9f5289c9b9c0bf2fb4d3406b66c83ce88",
+          ".labels": "79ea73f56d1d9f99ff57baafb11d629ce1239118fd44c7418821c577a28d1ffe"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/field_cast_word_store/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/6/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/6/refined.prg",
+        "sha256": {
+          "": "e52e93ac3d51f678fcdf650df95ef71197ae7c21376f9796a9056da2c2f6667e",
+          ".asm": "c8680e1f5edf5e7463096d9d679789884febe5de6947a1bbfd2b36005d180cc0",
+          ".labels": "968652415d13f4ffbfbb3fba41baca373de29d81668e459b5c612db6207dc66d"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/changed-classes/literal_cast_local_word/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/changed-classes-proof/7/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/changed-classes-proof/7/refined.prg",
+        "sha256": {
+          "": "658ecca3c10f8482dfe9f7297e81e462395945b787589d108d56bc89f86e3c9c",
+          ".asm": "edc6979d79a53ac59d1396f3fb16eb0445fc4445e30b79a628d93caf3f9b86f6",
+          ".labels": "c9e1c1b6942a653a869a94f512b6cc7179ddcccfa8dec31f9244806fd60345b1"
+        }
+      }
+    ],
+    "corpus-control-identity": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/examples/small/23_as_casts.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/corpus-control-identity/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/corpus-control-identity/0/refined.prg",
+        "sha256": {
+          "": "fd8053a3587301190f65b2e779c34bdbe34ff970b1cbc143f6a5b2975e560848",
+          ".asm": "b0363e35da7c878a04f55334e05e1092ebcc17c0d48a7b09b900df53cfc96a4a",
+          ".labels": "6ab1eff4eb3ad2b4a081cf6d50968ff8f0d78c3e83b63d9faec52b93ae943e8a"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/corpus-control-identity/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/corpus-control-identity/1/refined.prg",
+        "sha256": {
+          "": "209085151e17ccfc08ea57f3b62526ae69a0c258176aef6c06a86e05c94e749e",
+          ".asm": "60d689cd8db1414b3d3380a991f39ee2482b89e8fb5456dcef843a328bb81eb0",
+          ".labels": "1f9ce4989358ea63e9b5c65dd49e63363cfc7bf0be71afd942d9742dac7df166"
+        }
+      }
+    ],
+    "cold-policy-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/cold-scratch/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/cold-policy-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/cold-policy-proof/0/refined.prg",
+        "sha256": {
+          "": "eecd6cffd167dfaa5606cb27e713ad90b3aeaf5f632e6524097da485fab26cf1",
+          ".asm": "f5569450b9a34750b6a2c849f9823d1311f01c405e1fcde34716af2dc97e565f",
+          ".labels": "357facf3e3c39ac58efd5c2d085023348f1c1e13729a9ad3b19161170edf72e8"
+        }
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/cold-scalars/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/cold-policy-proof/1/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/cold-policy-proof/1/refined.prg",
+        "sha256": {
+          "": "eecd6cffd167dfaa5606cb27e713ad90b3aeaf5f632e6524097da485fab26cf1",
+          ".asm": "00f00d3a10ff02215b8855e631d2291e76ed38a779d0599a77f3faa72b2307ea",
+          ".labels": "357facf3e3c39ac58efd5c2d085023348f1c1e13729a9ad3b19161170edf72e8"
+        }
+      }
+    ],
+    "cold-scalar-word-cast-proof": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/cold-scalar-word-cast/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/cold-scalar-word-cast-proof/0/refined.prg"
+        ],
+        "artifact": "build/opt-after/round42/binding/cold-scalar-word-cast-proof/0/refined.prg",
+        "sha256": {
+          "": "ae10125b97e3ba5f18c0c891497acd9608941c08e0aef0828fd0bc0faf9f844b",
+          ".asm": "eaaa976c27cea60a4bed344ba88a882e552727670760df4487186508e87be1d7",
+          ".labels": "fce654750b345d30dd0b25370763c13b5054394f78eb6ace7803b1b902ec0228"
+        }
+      }
+    ],
+    "unchanged-declines": [
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/declines/enum_index/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/unchanged-declines/0/refined.prg"
+        ],
+        "diagnostic_sha256": "17f3fc6eb1129fa00c2b4a4bdaf717635c26f2f5e3429a9912b6df07d7f11703"
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/declines/literal_overflow/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/unchanged-declines/1/refined.prg"
+        ],
+        "diagnostic_sha256": "a0a222d995ac47f9e62e86ff36bc3ea5aebbf264f07c924b76d96f06ccb26323"
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/declines/dynamic_narrowing/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/unchanged-declines/2/refined.prg"
+        ],
+        "diagnostic_sha256": "6bd3067e04d8f6cc77b05d366eadf83edbb998392af82c56d0e43c44c099a1fe"
+      },
+      {
+        "argv": [
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/zp64c",
+          "compile",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/word-pending-refinement-agent/final-verification/declines/bool_cast/input.zp64",
+          "-o",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round42/binding/unchanged-declines/3/refined.prg"
+        ],
+        "diagnostic_sha256": "91b8f9864711ae0715c752d901798d9d4d480c56b3c40d65a034141dea02fa94"
+      }
+    ]
+  }
+}

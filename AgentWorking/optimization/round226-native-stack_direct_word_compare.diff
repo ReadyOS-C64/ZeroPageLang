@@ -1,0 +1,116 @@
+--- before/tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64
+@@ -172,13 +172,10 @@
+ stack_cmp_1_flags:
+     beq stack_cmp_1_true
+ stack_cmp_1_false:
+-    lda #0
+-    jmp stack_cmp_1_done
++    jmp if_0_else
+ stack_cmp_1_true:
+-    lda #1
+ stack_cmp_1_done:
+-    cmp #0
+-    beq if_0_else
++zeropage_stack_cond_0_body:
+     lda #$00
+     clc
+     adc #$01
+@@ -196,13 +193,10 @@
+ stack_cmp_3_flags:
+     bne stack_cmp_3_true
+ stack_cmp_3_false:
+-    lda #0
+-    jmp stack_cmp_3_done
++    jmp if_2_else
+ stack_cmp_3_true:
+-    lda #1
+ stack_cmp_3_done:
+-    cmp #0
+-    beq if_2_else
++zeropage_stack_cond_1_body:
+     lda #$00
+     clc
+     adc #$02
+@@ -221,13 +215,10 @@
+ stack_cmp_5_flags:
+     bcc stack_cmp_5_true
+ stack_cmp_5_false:
+-    lda #0
+-    jmp stack_cmp_5_done
++    jmp if_4_else
+ stack_cmp_5_true:
+-    lda #1
+ stack_cmp_5_done:
+-    cmp #0
+-    beq if_4_else
++zeropage_stack_cond_2_body:
+     lda #$02
+     clc
+     adc #$04
+@@ -246,13 +237,10 @@
+     beq stack_cmp_7_true
+     bcc stack_cmp_7_true
+ stack_cmp_7_false:
+-    lda #0
+-    jmp stack_cmp_7_done
++    jmp if_6_else
+ stack_cmp_7_true:
+-    lda #1
+ stack_cmp_7_done:
+-    cmp #0
+-    beq if_6_else
++zeropage_stack_cond_3_body:
+     ldy #$04
+     lda (zeropage_stack_fp),y
+     clc
+@@ -274,13 +262,10 @@
+ stack_cmp_9_maybe:
+     bcs stack_cmp_9_true
+ stack_cmp_9_false:
+-    lda #0
+-    jmp stack_cmp_9_done
++    jmp if_8_else
+ stack_cmp_9_true:
+-    lda #1
+ stack_cmp_9_done:
+-    cmp #0
+-    beq if_8_else
++zeropage_stack_cond_4_body:
+     lda #$02
+     clc
+     adc #$10
+@@ -298,13 +283,11 @@
+ stack_cmp_11_flags:
+     bcs stack_cmp_11_true
+ stack_cmp_11_false:
+-    lda #0
+-    jmp stack_cmp_11_done
++    sec
++    jmp if_10_else
+ stack_cmp_11_true:
+-    lda #1
+ stack_cmp_11_done:
+-    cmp #0
+-    beq if_10_else
++zeropage_stack_cond_5_body:
+     lda $c909
+     clc
+     adc #$20
+@@ -425,13 +408,11 @@
+ stack_cmp_15_maybe:
+     bcs stack_cmp_15_true
+ stack_cmp_15_false:
+-    lda #0
+-    jmp stack_cmp_15_done
++    sec
++    jmp while_14_end
+ stack_cmp_15_true:
+-    lda #1
+ stack_cmp_15_done:
+-    cmp #0
+-    beq while_14_end
++zeropage_stack_cond_6_body:
+     ldx $c902
+     lda $c901
+     sec

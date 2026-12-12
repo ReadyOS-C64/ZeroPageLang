@@ -1,0 +1,1495 @@
+{
+  "status": "per-cell-proof-frontier-no-allocation-authorization",
+  "source": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+  "source_ABI": "Existing documented D-clear arithmetic/addressing. No retained opaque ASM/unknown runtime clobber may invalidate it; arbitrary public pointer values remain admitted.",
+  "local_cells": 38,
+  "existing_allocated_parameter_cells": 25,
+  "proved_local_cells": 0,
+  "proved_existing_parameter_cells": 0,
+  "source_bound_join_counts": {
+    "records": 73,
+    "conditionally_contained": 70,
+    "unresolved": 3,
+    "for_bounds": 7,
+    "monotonic_boolean_guards": 1,
+    "field_layout_records": 24
+  },
+  "rows": [
+    {
+      "label": "maskFor_bits",
+      "width": 2,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "maskFor_for_0_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "maskFor_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_for_1_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_a",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_b",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_c",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_a_cell",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_b_cell",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_c_cell",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_for_2_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_a_clear",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_b_clear",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_c_clear",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "boardFull_for_3_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "boardFull_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "deadBoard_x_possible",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "deadBoard_o_possible",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "classifyOutcome_won",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "classifyOutcome_full",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "classifyOutcome_dead",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyMove_valid",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_for_4_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_for_5_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_j",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_won",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "firstPreferredEmpty_for_6_index",
+      "width": 2,
+      "origin": "hidden_counter",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "firstPreferredEmpty_i",
+      "width": 2,
+      "origin": "item_capture",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "firstPreferredEmpty_index",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "chooseAiMove_move",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_mode_ok",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_outcome_ok",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_turn_ok",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_should_move",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_move",
+      "width": 1,
+      "origin": "local",
+      "current_allocated_parameter": false,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "newGame_mode",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "nextTurn_turn",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "bitFor_index",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "maskFor_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "maskFor_mark",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "winner_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "blocksLine_cell",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "blocksLine_mark",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "hasPotentialWin_mark",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "boardFull_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "deadBoard_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "classifyOutcome_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "recordSnapshot_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyMove_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyMove_index",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "findWinningMove_mark",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "firstPreferredEmpty_board",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "chooseAiMove_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [
+        {
+          "line": 1808,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        },
+        {
+          "line": 1819,
+          "instruction": "sta findWinningMove_trial_cells,y",
+          "before_byte_envelope": [
+            5645,
+            5901
+          ]
+        }
+      ],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyAiIfNeeded_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyHumanAiMove_game",
+      "width": 2,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "applyHumanAiMove_index",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "moveCursor_cursor",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    },
+    {
+      "label": "moveCursor_key",
+      "width": 1,
+      "origin": "parameter",
+      "current_allocated_parameter": true,
+      "status": "not_proven",
+      "remaining_machine_indirect_accesses": 34,
+      "remaining_machine_indexed_accesses": 11,
+      "remaining_source_counter_indexed_accesses": 3,
+      "before_unbounded_index_envelope_hits": [],
+      "source_origin_bindings": 13,
+      "conditional_source_root_containment_records": 70,
+      "required_certificates": [
+        "actual lowered-access/root/span identity for34 indirect accesses",
+        "post-optimizer linkage for9 source-bounded indexed accesses",
+        "complete guarded switch-table range for2 lookup accesses",
+        "capture/pointer/readonly-table clobber induction",
+        "context-sensitive counter transfer with cross-field havoc handling",
+        "before and future admitted-pool nonoverlap/unique ownership"
+      ]
+    }
+  ]
+}

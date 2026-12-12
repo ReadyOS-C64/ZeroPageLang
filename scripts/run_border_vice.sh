@@ -2,25 +2,25 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
+TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zeropage-tooling"
 
-ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
-TASS64="${ZAG64C_64TASS:-$TOOLING_DIR/bin/64tass}"
-X64SC="${ZAG64C_VICE_X64SC:-$TOOLING_DIR/bin/x64sc}"
+ZIG="${ZEROPAGE_ZIG:-$TOOLING_DIR/bin/zig}"
+TASS64="${ZEROPAGE_64TASS:-$TOOLING_DIR/bin/64tass}"
+X64SC="${ZEROPAGE_VICE_X64SC:-$TOOLING_DIR/bin/x64sc}"
 
 BUILD_ONLY=0
 
 usage() {
   cat <<'USAGE'
 Usage:
-  scripts/run_border_vice.sh [--build-only] [source.zag64] [out.prg]
+  scripts/run_border_vice.sh [--build-only] [source.zp64] [out.prg]
 
-Builds the Zag64 border sample and launches it in interactive VICE x64sc.
+Builds the ZeroPage border sample and launches it in interactive VICE x64sc.
 
 Environment overrides:
-  ZAG64C_ZIG=/path/to/zig
-  ZAG64C_64TASS=/path/to/64tass
-  ZAG64C_VICE_X64SC=/path/to/x64sc
+  ZEROPAGE_ZIG=/path/to/zig
+  ZEROPAGE_64TASS=/path/to/64tass
+  ZEROPAGE_VICE_X64SC=/path/to/x64sc
 USAGE
 }
 
@@ -34,7 +34,7 @@ if [[ "${1:-}" == "--build-only" ]]; then
   shift
 fi
 
-SRC="${1:-$ROOT_DIR/examples/border.zag64}"
+SRC="${1:-$ROOT_DIR/examples/border.zp64}"
 OUT="${2:-$ROOT_DIR/build/border.prg}"
 
 if [[ ! -x "$ZIG" ]]; then
@@ -54,9 +54,9 @@ fi
 
 mkdir -p "$(dirname "$OUT")"
 
-export ZAG64C_ZIG="$ZIG"
-export ZAG64C_64TASS="$TASS64"
-export ZAG64C_VICE_X64SC="$X64SC"
+export ZEROPAGE_ZIG="$ZIG"
+export ZEROPAGE_64TASS="$TASS64"
+export ZEROPAGE_VICE_X64SC="$X64SC"
 
 cd "$ROOT_DIR"
 "$ZIG" build run -- compile "$SRC" -o "$OUT"

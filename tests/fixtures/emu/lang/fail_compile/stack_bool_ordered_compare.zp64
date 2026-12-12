@@ -1,0 +1,4 @@
+// zeropage-emu-error: unsupported bool ordered comparison
+memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+fn less(a: bool, b: bool) callconv(.stack) bool { return a < b; }
+export fn main() void { _ = less(true, false); }

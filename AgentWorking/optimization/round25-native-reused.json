@@ -1,0 +1,428 @@
+{
+  "format": "zeropage-call-argument-equivalence-v1",
+  "status": "success",
+  "selected_variants": [
+    "alias",
+    "asm",
+    "boundaries",
+    "module",
+    "nested",
+    "resident",
+    "values"
+  ],
+  "cases": 18240,
+  "decimal_cases": 8640,
+  "functions": {
+    "values:byteCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 105600,
+      "after_cycles": 105600,
+      "before_instructions": 35520,
+      "after_instructions": 35520,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "values:wordCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 166080,
+      "after_cycles": 166080,
+      "before_instructions": 53760,
+      "after_instructions": 53760,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "values:enumCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 76160,
+      "after_cycles": 76160,
+      "before_instructions": 24640,
+      "after_instructions": 24640,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "values:pointerCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 132480,
+      "after_cycles": 132480,
+      "before_instructions": 43200,
+      "after_instructions": 43200,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "values:wordCase:native_alias": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 166080,
+      "after_cycles": 166080,
+      "before_instructions": 53760,
+      "after_instructions": 53760,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "resident:byteCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 114240,
+      "after_cycles": 114240,
+      "before_instructions": 35520,
+      "after_instructions": 35520,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "resident:wordCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 179520,
+      "after_cycles": 179520,
+      "before_instructions": 53760,
+      "after_instructions": 53760,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "resident:enumCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 85760,
+      "after_cycles": 85760,
+      "before_instructions": 24640,
+      "after_instructions": 24640,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "resident:pointerCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 144960,
+      "after_cycles": 144960,
+      "before_instructions": 43200,
+      "after_instructions": 43200,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "resident:wordCase:native_alias": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 179520,
+      "after_cycles": 179520,
+      "before_instructions": 53760,
+      "after_instructions": 53760,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "nested:nested": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 165120,
+      "after_cycles": 150720,
+      "before_instructions": 51840,
+      "after_instructions": 47040,
+      "slower_cases": 0,
+      "traced_user_calls": 1920
+    },
+    "nested:swapCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 215040,
+      "after_cycles": 215040,
+      "before_instructions": 64320,
+      "after_instructions": 64320,
+      "slower_cases": 0,
+      "traced_user_calls": 1920
+    },
+    "alias:aliasCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 253440,
+      "after_cycles": 239040,
+      "before_instructions": 78720,
+      "after_instructions": 73920,
+      "slower_cases": 0,
+      "traced_user_calls": 1920
+    },
+    "alias:escapedCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 240960,
+      "after_cycles": 226560,
+      "before_instructions": 73920,
+      "after_instructions": 69120,
+      "slower_cases": 0,
+      "traced_user_calls": 1920
+    },
+    "alias:volatileCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 85440,
+      "after_cycles": 85440,
+      "before_instructions": 26880,
+      "after_instructions": 26880,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "alias:volatileCase:stateful_read_order": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 85440,
+      "after_cycles": 85440,
+      "before_instructions": 26880,
+      "after_instructions": 26880,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "asm:asmCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 120960,
+      "after_cycles": 120960,
+      "before_instructions": 34560,
+      "after_instructions": 34560,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "boundaries:publicCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 115200,
+      "after_cycles": 115200,
+      "before_instructions": 33600,
+      "after_instructions": 33600,
+      "slower_cases": 0,
+      "traced_user_calls": 960
+    },
+    "boundaries:stackCase": {
+      "cases": 480,
+      "decimal_cases": 0,
+      "before_cycles": 147840,
+      "after_cycles": 147840,
+      "before_instructions": 46560,
+      "after_instructions": 46560,
+      "slower_cases": 0,
+      "traced_user_calls": 480
+    },
+    "module:moduleCase": {
+      "cases": 480,
+      "decimal_cases": 0,
+      "before_cycles": 151680,
+      "after_cycles": 151680,
+      "before_instructions": 46560,
+      "after_instructions": 46560,
+      "slower_cases": 0,
+      "traced_user_calls": 480
+    }
+  },
+  "entries": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "cycles": 2520,
+      "instructions": 823,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "cycles": 2514,
+      "instructions": 821,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "resident",
+      "phase": "before",
+      "cycles": 1280,
+      "instructions": 389,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "resident",
+      "phase": "after",
+      "cycles": 1275,
+      "instructions": 387,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "nested",
+      "phase": "before",
+      "cycles": 1821,
+      "instructions": 590,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "nested",
+      "phase": "after",
+      "cycles": 1710,
+      "instructions": 553,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "alias",
+      "phase": "before",
+      "cycles": 1894,
+      "instructions": 603,
+      "assertion_hooks": 4
+    },
+    {
+      "variant": "alias",
+      "phase": "after",
+      "cycles": 1768,
+      "instructions": 561,
+      "assertion_hooks": 4
+    },
+    {
+      "variant": "asm",
+      "phase": "before",
+      "cycles": 605,
+      "instructions": 189,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "asm",
+      "phase": "after",
+      "cycles": 605,
+      "instructions": 189,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "boundaries",
+      "phase": "before",
+      "cycles": 1496,
+      "instructions": 481,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "boundaries",
+      "phase": "after",
+      "cycles": 1484,
+      "instructions": 477,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "module",
+      "phase": "before",
+      "cycles": 467,
+      "instructions": 139,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "module",
+      "phase": "after",
+      "cycles": 467,
+      "instructions": 139,
+      "assertion_hooks": 2
+    }
+  ],
+  "artifacts": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_values.prg",
+      "prg_sha256": "3dd4ba1ee50dcba77299c94797714c9a2b76918661f65f70156090a0f219a73b",
+      "bytes": 643
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_values.prg",
+      "prg_sha256": "c33f3f5926439c763e12622de2beec19ac4d079e0247d25e4ed5b47a95c54dfe",
+      "bytes": 639
+    },
+    {
+      "variant": "resident",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_resident.prg",
+      "prg_sha256": "b14d43a1c035e2ca5974d0bb3db0d2a2369110a05cdd9e65444d7b06539c0fcb",
+      "bytes": 707
+    },
+    {
+      "variant": "resident",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_resident.prg",
+      "prg_sha256": "03029941a9e95f85d5e5b3f639294cd97b06dfc13ea25c79ad40efadf69cbb2f",
+      "bytes": 704
+    },
+    {
+      "variant": "nested",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_nested.prg",
+      "prg_sha256": "c8d36f60033cdec1f0a96f99c56038cf898349dcc6113b3902bc688a40fe8f1d",
+      "bytes": 467
+    },
+    {
+      "variant": "nested",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_nested.prg",
+      "prg_sha256": "4bd0aa522fc4c5f4baf1e108add4124212c981eaa40d35b2f3dc4511c7f55976",
+      "bytes": 449
+    },
+    {
+      "variant": "alias",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_alias.prg",
+      "prg_sha256": "915f7d559c41e134add56aa688996201e8804036044de042f3201a92e4489e0f",
+      "bytes": 565
+    },
+    {
+      "variant": "alias",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_alias.prg",
+      "prg_sha256": "0c07d4cf3e15fda506e6dafa8eb374e19d43254f22c1cba226e0d5c2c9b3a52d",
+      "bytes": 537
+    },
+    {
+      "variant": "asm",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_asm.prg",
+      "prg_sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a",
+      "bytes": 267
+    },
+    {
+      "variant": "asm",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_asm.prg",
+      "prg_sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a",
+      "bytes": 267
+    },
+    {
+      "variant": "boundaries",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_boundaries.prg",
+      "prg_sha256": "349ac7147fb375a8957eff1c37ed4fa2c54d2276fda78da138a53166b98f236c",
+      "bytes": 511
+    },
+    {
+      "variant": "boundaries",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_boundaries.prg",
+      "prg_sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd",
+      "bytes": 503
+    },
+    {
+      "variant": "module",
+      "phase": "before",
+      "prg": "build/last-word-qa-agent/reuse-before/call_argument_module.prg",
+      "prg_sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86",
+      "bytes": 335
+    },
+    {
+      "variant": "module",
+      "phase": "after",
+      "prg": "build/last-word-qa-agent/reuse-after/call_argument_module.prg",
+      "prg_sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86",
+      "bytes": 335
+    }
+  ],
+  "checks": [
+    "independent source arithmetic and mutation oracles",
+    "complete exit A/X/Y/P/SP",
+    "actual pre-JSR A/X/Y/P/SP and each named static callee parameter",
+    "every individually declared source parameter/local with verified width/frame extent",
+    "named-object identity for explicitly pointer-typed values only; no broad frame masks",
+    "external RAM/MMIO-injected value canaries and live caller stack",
+    "main assertion hooks continue to final top-level RTS boundary"
+  ],
+  "scope": "Static pure-ALU cases cover all64 C/Z/I/D/V/N combinations, including D. Software-stack/module cases use D=0 because stack-address ADC is binary ABI arithmetic. Pointer reads use fixed external addresses or explicitly named private objects; no BCD arithmetic on moving private frame bases. Peddle bridge models raster reads as alternating1/0 and CIA timer reads as incrementing1/2; these targeted stateful MMIO oracles do not claim complete VIC/CIA behavior.",
+  "cycle_scope": "Peddle CPU cycles excluding final native top RTS; source main entries include lifecycle costs."
+}

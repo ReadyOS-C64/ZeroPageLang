@@ -1,0 +1,442 @@
+{
+  "status": "green",
+  "compiler_sha256": "853c46d043949ae67ef9b369a9e77f7a53d54fbedb79743c0f53f3732a9c9d0d",
+  "summary": {
+    "images": 17,
+    "sites": 35,
+    "bytes_saved": 26,
+    "cycles_saved": 18971
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "before_sha256": "81172e635e84cd32047027ca8ff2c0469a12a15704666a9e52e22fa4cf41c4c9",
+      "after_sha256": "127000240cca313ad34c41c3e00703ee436bb682026e997d1d46ff582b393749",
+      "prg_bytes": [
+        3972,
+        3970
+      ],
+      "cycles": [
+        470773,
+        470566
+      ],
+      "sites": [
+        {
+          "target": "firstPreferredEmpty",
+          "retained_unreachable_rts": false,
+          "raw_line": 1874
+        },
+        {
+          "target": "applyAiIfNeeded",
+          "retained_unreachable_rts": false,
+          "raw_line": 2013
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "before_sha256": "4e7ef41502417bc068bc63fc218fd30f3d8fdb562931e9576ea263957aead740",
+      "after_sha256": "afa817600b37fdb6fefb138e51f75429d78b0c857dcd828e8035e946176909b1",
+      "prg_bytes": [
+        483,
+        479
+      ],
+      "cycles": [
+        1568,
+        1505
+      ],
+      "sites": [
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 158
+        },
+        {
+          "target": "caller",
+          "retained_unreachable_rts": false,
+          "raw_line": 184
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 203
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 262
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+      "before_sha256": "da04a4d8b7748f858046303ef5da64c6e656dfda281c99c31d3ede8cfe049fff",
+      "after_sha256": "cb43f91ea2c431cba2d0ad1181193cf87e7d5a7a527ad024941e9cce1b49bd7e",
+      "prg_bytes": [
+        472,
+        468
+      ],
+      "cycles": [
+        1979,
+        1916
+      ],
+      "sites": [
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 160
+        },
+        {
+          "target": "caller",
+          "retained_unreachable_rts": false,
+          "raw_line": 184
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 203
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 258
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "before_sha256": "e0c5fc65aa15cbefeec98f490dc45d61286fd5fca4ea16e77449402adf3755fd",
+      "after_sha256": "aecf81f15567418829d0b88dcbbd14e8bdaccd0580adf2b05d963c4fdc49edc9",
+      "prg_bytes": [
+        3657,
+        3655
+      ],
+      "cycles": [
+        457086,
+        456879
+      ],
+      "sites": [
+        {
+          "target": "firstPreferredEmpty",
+          "retained_unreachable_rts": false,
+          "raw_line": 1860
+        },
+        {
+          "target": "applyAiIfNeeded",
+          "retained_unreachable_rts": false,
+          "raw_line": 1997
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+      "before_sha256": "bae9aac234237b66c868641df7b9cc324152b5c8d8bbe5c2b8e5da1e20967fdd",
+      "after_sha256": "95b187c37d1ac05862986559dd194d31de22497326f9ed1d3e211573941bcdda",
+      "prg_bytes": [
+        816,
+        816
+      ],
+      "cycles": [
+        18412,
+        18241
+      ],
+      "sites": [
+        {
+          "target": "adjust",
+          "retained_unreachable_rts": true,
+          "raw_line": 375
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "before_sha256": "929cee67a27a0347893d97473d4868b9420c6a79a1f4e1a659f116310478e365",
+      "after_sha256": "c6728a8f65e446998dc0e967661d4b60a687a178ea006fd55b202c20d8ed12db",
+      "prg_bytes": [
+        538,
+        534
+      ],
+      "cycles": [
+        1671,
+        1608
+      ],
+      "sites": [
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 163
+        },
+        {
+          "target": "caller",
+          "retained_unreachable_rts": false,
+          "raw_line": 189
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 208
+        },
+        {
+          "target": "combine",
+          "retained_unreachable_rts": false,
+          "raw_line": 267
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "before_sha256": "04681fc6771f567de904d06df7d9cec67dbb4ae477fe61e34c35b685be9a329a",
+      "after_sha256": "286bd3f8dae8b417ea8c64a7c5946637e3c97123ffd78cb24c6274df6d89e833",
+      "prg_bytes": [
+        3983,
+        3981
+      ],
+      "cycles": [
+        469478,
+        469271
+      ],
+      "sites": [
+        {
+          "target": "firstPreferredEmpty",
+          "retained_unreachable_rts": false,
+          "raw_line": 1879
+        },
+        {
+          "target": "applyAiIfNeeded",
+          "retained_unreachable_rts": false,
+          "raw_line": 2018
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+      "before_sha256": "d9c23f142cc97535186b5e672be27ef7e3c0ce4357c0b3276bfed41c316ff295",
+      "after_sha256": "b88db2539a5331b5b8f31e68646767e92fcef164e4b7cbe2bb208631fdf59a47",
+      "prg_bytes": [
+        2316,
+        2316
+      ],
+      "cycles": [
+        6002,
+        5993
+      ],
+      "sites": [
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 922
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64",
+      "before_sha256": "24b70cc46ff8e62b168d0eb81e922d01dcd7f34d78369b686a628c27042e6eb3",
+      "after_sha256": "9765ccc39fb0adca3a548dacc3f1549da50ee07b905b804ca179532a936c33a4",
+      "prg_bytes": [
+        1246,
+        1245
+      ],
+      "cycles": [
+        2220,
+        2193
+      ],
+      "sites": [
+        {
+          "target": "add3",
+          "retained_unreachable_rts": false,
+          "raw_line": 638
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "before_sha256": "9f3e493998a51040cb93a8a1f9d23ad4ebae1f03332053b6e1a0afb217fcd903",
+      "after_sha256": "5d4930d59f66c247b8cb002f4a3821603a5283817882127c2e6a3699b31488f1",
+      "prg_bytes": [
+        1094,
+        1093
+      ],
+      "cycles": [
+        1818,
+        1810
+      ],
+      "sites": [
+        {
+          "target": "pickByte",
+          "retained_unreachable_rts": false,
+          "raw_line": 496
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "before_sha256": "018008ded638fc0261c59b40007a1b6617150e76c681bc00b92d1d68fe862769",
+      "after_sha256": "9ce58651b62db84f9a5b8ffa2f0476575aa4e0520f84daac2d4de3b8bfa37bef",
+      "prg_bytes": [
+        1199,
+        1198
+      ],
+      "cycles": [
+        1499,
+        1481
+      ],
+      "sites": [
+        {
+          "target": "chooseByte",
+          "retained_unreachable_rts": false,
+          "raw_line": 688
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "before_sha256": "a27624d750639642e96872879aa3489f98e664ecd2dd629b76b1cad1a46b9fe5",
+      "after_sha256": "0fd6321604030852eab383bb280b19e1b8a841b1bf028e9191b33c7fd1038d6f",
+      "prg_bytes": [
+        1422,
+        1418
+      ],
+      "cycles": [
+        2737,
+        2692
+      ],
+      "sites": [
+        {
+          "target": "zeropage_shl16",
+          "retained_unreachable_rts": false,
+          "raw_line": 556
+        },
+        {
+          "target": "zeropage_shr16",
+          "retained_unreachable_rts": false,
+          "raw_line": 578
+        },
+        {
+          "target": "zeropage_shl16",
+          "retained_unreachable_rts": false,
+          "raw_line": 606
+        },
+        {
+          "target": "zeropage_shr16",
+          "retained_unreachable_rts": false,
+          "raw_line": 628
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "before_sha256": "981a340c803f747ef353dd32b9117625f504c4938d0bf9f2346442e69c239f4a",
+      "after_sha256": "2598a41014dca2483e97c6c8c869b60499696148ba3c48283a983b8a21bd959f",
+      "prg_bytes": [
+        1447,
+        1447
+      ],
+      "cycles": [
+        11987,
+        11897
+      ],
+      "sites": [
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 568
+        },
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 594
+        },
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 620
+        },
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 653
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+      "before_sha256": "b4c68d4b145ce71ec6cd873f03bf4ab6344800b8d2821c030f2d7b9670a2929a",
+      "after_sha256": "9363a3158d142bbed1ba1558fea8510e1de212e666dd7085c023bc123363152e",
+      "prg_bytes": [
+        792,
+        791
+      ],
+      "cycles": [
+        1480,
+        1471
+      ],
+      "sites": [
+        {
+          "target": "eventScore",
+          "retained_unreachable_rts": false,
+          "raw_line": 392
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+      "before_sha256": "06ec66f6cc7e292c9f75aad5f6c146955896ef129a41fe33df874c52c8e13d1c",
+      "after_sha256": "15d160d09a32d8aea865929fb0fe9e231baa274e605b9dea26e27fa17a7d1537",
+      "prg_bytes": [
+        624,
+        624
+      ],
+      "cycles": [
+        1487576,
+        1471448
+      ],
+      "sites": [
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 285
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "before_sha256": "871358fe6399fc482e131c3dd09be97be770b3455a74bcf43ea47334bfb1547d",
+      "after_sha256": "ef264b1f80cd39ba80005ef437745df4c132f88c4a7ec278602605162e31d0ea",
+      "prg_bytes": [
+        1299,
+        1299
+      ],
+      "cycles": [
+        69182,
+        68390
+      ],
+      "sites": [
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 653
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "before_sha256": "225bd1bf7eebc1dbe549f8d5a188d78b89076107adb003d1656f6cd4e1eba100",
+      "after_sha256": "653db32c8307ccfcbe0a52440dac8f138a7c2e159feb7893019c023e9ab4a9b8",
+      "prg_bytes": [
+        3664,
+        3664
+      ],
+      "cycles": [
+        97452,
+        96588
+      ],
+      "sites": [
+        {
+          "target": "zeropage_mul16",
+          "retained_unreachable_rts": true,
+          "raw_line": 1434
+        }
+      ]
+    }
+  ]
+}

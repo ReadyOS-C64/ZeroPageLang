@@ -1,11 +1,27 @@
 const std = @import("std");
+const pointer_reuse = @import("pointer_reuse.zig");
+const value_cleanup = @import("value_cleanup.zig");
+const loop_invariants = @import("loop_invariants.zig");
+const loop_ranges = @import("loop_ranges.zig");
 
 pub fn finalizeAssembly(allocator: std.mem.Allocator, assembly: []u8) ![]u8 {
+    return finalizeAssemblyWithOptions(allocator, assembly, .{});
+}
+
+pub const Options = struct { reuse_pointer_bases: bool = false, cleanup_values: bool = false, hoist_loop_pointers: bool = false, reduce_loop_ranges: bool = false };
+
+pub fn finalizeAssemblyWithOptions(allocator: std.mem.Allocator, assembly: []u8, options: Options) ![]u8 {
+    const loops = if (options.hoist_loop_pointers) try loop_invariants.optimize(allocator, assembly) else null;
+    defer if (loops) |text| allocator.free(text);
+    const ranges = if (options.reduce_loop_ranges) try loop_ranges.optimize(allocator, loops orelse assembly) else null;
+    defer if (ranges) |text| allocator.free(text);
+    const selected = if (options.reuse_pointer_bases) try pointer_reuse.optimize(allocator, ranges orelse loops orelse assembly) else null;
+    defer if (selected) |text| allocator.free(text);
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
 
     var previous_significant: ?[]const u8 = null;
-    var lines = std.mem.splitScalar(u8, assembly, '\n');
+    var lines = std.mem.splitScalar(u8, selected orelse ranges orelse loops orelse assembly, '\n');
     while (lines.next()) |line| {
         const trimmed = std.mem.trim(u8, line, " \t\r");
         if (trimmed.len == 0) {
@@ -30,8 +46,12 @@ pub fn finalizeAssembly(allocator: std.mem.Allocator, assembly: []u8) ![]u8 {
         previous_significant = trimmed;
     }
 
+    const adjacent = try out.toOwnedSlice();
+    errdefer allocator.free(adjacent);
+    const result = if (options.cleanup_values) try value_cleanup.optimize(allocator, adjacent) else adjacent;
+    if (options.cleanup_values) allocator.free(adjacent);
     allocator.free(assembly);
-    return try out.toOwnedSlice();
+    return result;
 }
 
 fn isPeepholeBoundary(trimmed: []const u8) bool {
@@ -85,8 +105,8 @@ test "does not remove loads across labels or volatile-shaped operands" {
         \\    lda main_value
         \\next:
         \\    lda main_value
-        \\    lda (zag64_ptr_tmp),y
-        \\    lda (zag64_ptr_tmp),y
+        \\    lda (zeropage_ptr_tmp),y
+        \\    lda (zeropage_ptr_tmp),y
         \\    lda $d012
         \\    lda $d012
         \\
@@ -95,7 +115,7 @@ test "does not remove loads across labels or volatile-shaped operands" {
     defer std.testing.allocator.free(optimized);
 
     try std.testing.expect(std.mem.indexOf(u8, optimized, "lda main_value\nnext:\n    lda main_value") != null);
-    try std.testing.expect(std.mem.indexOf(u8, optimized, "lda (zag64_ptr_tmp),y\n    lda (zag64_ptr_tmp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, optimized, "lda (zeropage_ptr_tmp),y\n    lda (zeropage_ptr_tmp),y") != null);
     try std.testing.expect(std.mem.indexOf(u8, optimized, "lda $d012\n    lda $d012") != null);
 }
 

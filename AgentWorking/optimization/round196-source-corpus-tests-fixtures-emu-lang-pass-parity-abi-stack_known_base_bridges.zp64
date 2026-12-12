@@ -1,0 +1,32 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn leaf(n: u16) callconv(.stack) u16 { return n + 0x0100; }
+fn nested(n: u16) callconv(.stack) u16 { return leaf(n); }
+fn driver(n: u16) callconv(.static) u16 {
+    var state: u16 = n;
+    var i: u8 = 0;
+    while (i < 16) {
+        state = nested(state);
+        i += 1;
+    }
+    return state;
+}
+fn two_calls(n: u16) callconv(.static) u16 { return leaf(n) + leaf(n + 1); }
+fn mixed(n: u16) callconv(.static) u16 { return leaf(n); }
+fn active(n: u16) callconv(.stack) u16 { return mixed(n); }
+fn late(n: u16) callconv(.static) u16 { return leaf(@as(u16, n)); }
+fn empty() callconv(.stack) void {}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x905a, driver(0x805a));
+    test6502.expectEqualU16(2, 0x01ff, two_calls(0x7fff));
+    test6502.expectEqualU16(3, 0x00ff, mixed(0xffff));
+    test6502.expectEqualU16(4, 0x815a, active(0x805a));
+    test6502.expectEqualU16(5, 0x00ff, late(0xffff));
+    empty();
+}

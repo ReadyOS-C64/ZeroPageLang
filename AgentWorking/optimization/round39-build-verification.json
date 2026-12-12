@@ -1,0 +1,70 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "34b994f92b2be98a0c8b6f5afa37c236666c285f85944782011e5b3d26cc5c61",
+  "prior_compiler_sha256": "ab822c696bcfa4dac1295d51afca4c92531150a734a4f91087cf8de1ca883932",
+  "units": 742,
+  "host": {
+    "language_pass": 174,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "prior_sources": 288,
+    "prior_complete_PRG_ASM_labels_and_ZP_policies_equal": true,
+    "prior_timing_equal": true,
+    "prg_delta": 0,
+    "cycles_delta": 0,
+    "new_regression": {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_field_widths.zp64",
+      "prg_bytes": 732,
+      "cycles": 1418,
+      "instructions": 357,
+      "intercepted_calls": 8,
+      "old_output_fails_no_valid_before_timing": true
+    }
+  },
+  "proofs": {
+    "reused_emitter_complete_triples": 19,
+    "reused_aggregate_complete_triples": 8,
+    "reused_emitter_VALUE_calls": 12582912,
+    "reused_emitter_VALUE_D_calls": 6291456,
+    "reused_aggregate_VALUE_calls": 12584448,
+    "reused_aggregate_VALUE_D_calls": 6292224,
+    "reused_scoped_source_controls": 16128,
+    "fresh_counterexample_calls": 2,
+    "fresh_pending_index_scoped_calls": 12288,
+    "RAM_masks_exhaustive_VALUE_matrices": 0
+  },
+  "scope": "Correctness repair of already admitted pointer/optional-pointer field values and ordinary aggregate copies. Dynamic pending pointer store uses per-emitted-site resident 2B word. No new syntax/ABI/local placement or size/speed improvement. Unsupported CLI aggregate/pointer module exports stay rejected; raw emitter anchor/OOM tests narrower. Fresh main pending cases D-clear address ABI. Latest real VICE remainsR30. Failed first candidate archived; main final output separate.",
+  "sha256": {
+    "build/opt-after/round39/final/zp64c": "34b994f92b2be98a0c8b6f5afa37c236666c285f85944782011e5b3d26cc5c61",
+    "build/opt-after/round39/final/unit.log": "d1386be1c1023d7a440a764d87556cac6fa912fce226283f227bdd0a898614c4",
+    "build/opt-after/round39/final/host.log": "2ff9266209277590b01ae4a6a89617a4306a67786aac1dd4c64b1f78fba40e66",
+    "build/opt-after/round39/final/sections-e2e-report.log": "146741637960b078227a9a2b895f29bc4d2424ad113b3d9213be33bb4efebb6d",
+    "build/opt-after/round39/final/build.log": "407c08ff2cc9856f390d69cffe2c0f1789e0c4dfd8045681852bec3fe3e33773",
+    "build/opt-after/round39/final/native-output-binding.json": "3cb88df1da3da9c25844751bc2508b1b173c603c0d3fa80d7f1ab6e9fb570cbc",
+    "build/opt-after/round39/final/native-bindings/counterexample-proof.json": "a154b5944126a8bf00ec1accd8ebc2ed65f41515b4fb87b6a663a5f86787e13c",
+    "build/opt-after/round39/final/native-bindings/pending-policy-binding.json": "6aab0b7160420c861d1ca4393ec46dd6f78bcbf137eaba5b1c0c5274be8c66f4",
+    "build/opt-after/round39/final/native-bindings/pending-default-native.json": "0c35904c78b99af39371d5c15f12aa92db7dead3699cf1e9a86839e78b16e419",
+    "build/opt-after/round39/final/native-bindings/pending-off-native.json": "7763ed883e3b5e4abe5e96012b9b0e598d55b004a93bfa82008ab7728096503b",
+    "build/opt-after/round39/final/native-bindings/pending-scratch-native.json": "7763ed883e3b5e4abe5e96012b9b0e598d55b004a93bfa82008ab7728096503b",
+    "build/opt-after/round39/final/native-bindings/pending-scalars-native.json": "7763ed883e3b5e4abe5e96012b9b0e598d55b004a93bfa82008ab7728096503b",
+    "AgentWorking/optimization/round39-before.jsonl": "86cb016282a25dff39070dd50adfb808b0fa6de667acedfc48ae391978018204",
+    "AgentWorking/optimization/round39-after.jsonl": "399b14836c830127e594bc0993ca68c1d01d3c69b80a542e7cb2dc52b1406ff4",
+    "AgentWorking/optimization/round39-comparison.md": "bf5ae2bceca36d6d102ec9978caf3354f724eb201c2305b8ee255dffa0782ab3",
+    "AgentWorking/optimization/round39-final-source-freeze.json": "b3715f0a785b4936fd088182bde7eebed91e4e844706ee4aa461d4dc1cf89ebb",
+    "AgentWorking/optimization/round39-corpus-invariants.json": "d56a695f0d357e2043e70bb4ebb23b7becafb52aa0aea878d4ea5c316dbbc797",
+    "build/pointer-field-width-agent/proof.json": "81b2eff61ca7ec8c0af30845dc44f3b7eb59b03d06969fcd1dd1565e912221b5",
+    "build/pointer-field-aggregate-agent/proof.json": "741c5cb19a9b97c04b9c85672b73288ca1777cccdb5089365f37bc39fbc4fefd"
+  },
+  "invariants": {
+    "saved_module_placement_control_PRGs": 103,
+    "all_prior_complete_triples": 288
+  }
+}

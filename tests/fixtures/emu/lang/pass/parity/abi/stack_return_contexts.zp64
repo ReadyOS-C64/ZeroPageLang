@@ -1,0 +1,25 @@
+const test6502 = @import("test6502");
+const Mode = enum(u8) { first = 0, second = 1 };
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn enum_echo(n: Mode) callconv(.stack) Mode { return n; }
+fn enum_same(a: Mode, b: Mode) callconv(.stack) bool { return a == b; }
+fn signed_echo(n: i16) callconv(.stack) i16 { return n; }
+fn pointer_echo(n: *u8) callconv(.stack) *u8 { return n; }
+fn sized(n: u8) callconv(.stack) usize { return n; }
+fn signed_literal() callconv(.stack) i16 { return @as(i16, 0xffff); }
+fn byte_literal() callconv(.stack) u8 { return 255; }
+
+export fn main() void {
+    test6502.expectEqualU8(1, 1, enum_echo(Mode.second));
+    test6502.expectEqualBool(2, false, enum_same(Mode.first, Mode.second));
+    test6502.expectEqualU16(3, 0xffff, signed_echo(@as(i16, 0xffff)));
+    test6502.expectEqualU16(4, 0x4000, @intFromPtr(pointer_echo(@ptrFromInt(0x4000))));
+    test6502.expectEqualU16(5, 255, sized(255));
+    test6502.expectEqualU16(6, 0xffff, signed_literal());
+    test6502.expectEqualU8(7, 255, byte_literal());
+}

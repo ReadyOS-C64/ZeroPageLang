@@ -1,0 +1,13 @@
+{
+  "status": "reviewed_integrated_main_verification_pending",
+  "artifacts": {
+    "build/placement-domain-implementation-agent/proof.json": "5c14549eb348d679ac55cd5aa4bcb45c373ab50293233b904c8a5f6a77470ea1",
+    "build/placement-domain-implementation-agent/integration.diff": "0a49221a914422d52988e5e442593c3ee666f99d704e306bb44914c82d4af7b0",
+    "build/placement-domain-implementation-agent/README.md": "0f0f86102bd3a79cbcc9d8b674a33dfeaa28c8611cb57059e228d402981576ca",
+    "build/placement-domain-qa-agent/review-provenance.json": "da93a251928676d83b41da18bcf2641d314635d2753fe6bc7b7db4417d4a31ff",
+    "build/placement-domain-qa-agent/REVIEW.md": "22853e457189985bac48069c5d04bcf064a937caba6fce826bd32d65edb3fdb3",
+    "build/placement-domain-implementation-agent/existing-pointer-field-bug.json": "d89b8b77193faa2bd54fcb9fa94cd3210324ac7e7846b22dc9f41ea048a50f44"
+  },
+  "main_adjustments": "Unit @embedFile paths relocated to src/testdata/placement_domain. New probe import literal normalized to ZeroPage while retaining supported c64 receiver spelling. No production semantic changes beyond reviewed four-file domain slice. Initial unsupported ZeroPage.screen receiver normalization failed three tests; failure logs retained and probe corrected without parser changes.",
+  "limits": "Bounded reject-only analysis, not complete alias proof. Private full-address raw-bus DDR oracle attempt excluded. Existing aggregate pointer-field high-byte failure unchanged; separate repair pending."
+}

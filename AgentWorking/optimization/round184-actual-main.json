@@ -1,0 +1,4213 @@
+{
+  "status": "green",
+  "paired_cases": 16,
+  "rows": [
+    {
+      "family": "locals",
+      "profile": "known",
+      "initial_p": 32,
+      "observed": [
+        {
+          "cycles": 230,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "0b6157c863be23fd7bc520787f614056fb342ee2ee230f607de31069a44acbbb",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        },
+        {
+          "cycles": 212,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "0b6157c863be23fd7bc520787f614056fb342ee2ee230f607de31069a44acbbb",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "known",
+      "initial_p": 33,
+      "observed": [
+        {
+          "cycles": 230,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "861b8af545202339e54492c75f71c0e97929ce154e6d1c8c86770c0205ec31ba",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        },
+        {
+          "cycles": 212,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "861b8af545202339e54492c75f71c0e97929ce154e6d1c8c86770c0205ec31ba",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "known",
+      "initial_p": 100,
+      "observed": [
+        {
+          "cycles": 230,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "e79fc5a0596ae49fb64a707cd3a4e662af4c81b3353e1a0b3594a607f3e67802",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        },
+        {
+          "cycles": 212,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "e79fc5a0596ae49fb64a707cd3a4e662af4c81b3353e1a0b3594a607f3e67802",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "known",
+      "initial_p": 231,
+      "observed": [
+        {
+          "cycles": 230,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "3ab85bb4bcddc5ffa3a41c39dac1b44874c460e143a463430c6b1efb5cd8b8c4",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        },
+        {
+          "cycles": 212,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0
+              ],
+              "assignment_count": 4,
+              "assignment_sha256": "d2d5c281137e5b7ca1267abe1302bcb86abdb1ffab357156d9b43604c6d6500b",
+              "boundary_count": 6,
+              "boundary_sha256": "3ab85bb4bcddc5ffa3a41c39dac1b44874c460e143a463430c6b1efb5cd8b8c4",
+              "last_values": [
+                [
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "082fe162fdb6e73cf95286e40bbcf25a8a7c89f9304807d0dec2a84ef92dd05a",
+            "hardware_stack_sha256": "94030346ed09ca04d09c7b9ae8a7b49f7d44708f6376335eea7a1f6eaceb4137",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "7e51360fe98c0cd9f44f71f6c83e546958bfdd0fb5fa7b597ba2090135d4e797"
+          },
+          "entry_prefixes": {
+            "root": [
+              0
+            ],
+            "local": [
+              6
+            ],
+            "identity": [
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "relative",
+      "initial_p": 32,
+      "observed": [
+        {
+          "cycles": 884,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "735dce6abb22389024b085dda85d96eafaa2051e763d57239eadff57ebd46de0",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        },
+        {
+          "cycles": 860,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "735dce6abb22389024b085dda85d96eafaa2051e763d57239eadff57ebd46de0",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "relative",
+      "initial_p": 33,
+      "observed": [
+        {
+          "cycles": 884,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "aec56eb4a122caccf55142b9e514968ca14d002aefeea598da8ebdac4d57a4e6",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        },
+        {
+          "cycles": 860,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "aec56eb4a122caccf55142b9e514968ca14d002aefeea598da8ebdac4d57a4e6",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "relative",
+      "initial_p": 100,
+      "observed": [
+        {
+          "cycles": 884,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "e8744c8449ae062f8df0dd5d6332e4576326683647358b23a5a152d6e02d836d",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        },
+        {
+          "cycles": 860,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "e8744c8449ae062f8df0dd5d6332e4576326683647358b23a5a152d6e02d836d",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "locals",
+      "profile": "relative",
+      "initial_p": 231,
+      "observed": [
+        {
+          "cycles": 884,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "45106ae9083f5b90f8ec11ea88e2af68a2fbdbd2e786fb7c7d7bd2a2dd6d78e4",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        },
+        {
+          "cycles": 860,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                1,
+                0,
+                2,
+                1,
+                0
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 14,
+              "boundary_sha256": "45106ae9083f5b90f8ec11ea88e2af68a2fbdbd2e786fb7c7d7bd2a2dd6d78e4",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 3,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "45805b99d177c2158f30eae563b2d7c45074462cb374065aedb2666b613f4d04",
+            "hardware_stack_sha256": "022734b273f1241728a6c52c2713132e6112746d7aa7bc1904c12ac2327e2178",
+            "resident": [
+              {
+                "owner": "function:root",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "root_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc"
+              }
+            ],
+            "call_count": 7,
+            "calls_sha256": "6fd0420d5949934adfd01be8012bebb4581dc2226f742d62c8a51119a3d3ca96"
+          },
+          "entry_prefixes": {
+            "root": [
+              0,
+              4
+            ],
+            "local": [
+              6,
+              10
+            ],
+            "identity": [
+              10,
+              14
+            ],
+            "relay": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "known",
+      "initial_p": 32,
+      "observed": [
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "ef29bc38c2f0eeddfddaff1e2387a7cdbef38707eaf47dfd335878a005245215",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        },
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "ef29bc38c2f0eeddfddaff1e2387a7cdbef38707eaf47dfd335878a005245215",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "known",
+      "initial_p": 33,
+      "observed": [
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "1c2fcaa60e6c6a62f589498f4163871c9af59518894741ad5656f9fa445c7ff0",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        },
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "1c2fcaa60e6c6a62f589498f4163871c9af59518894741ad5656f9fa445c7ff0",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 160,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "known",
+      "initial_p": 100,
+      "observed": [
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "4f1c8e07cbe94356e6b7069853b06ce68db2ef71cffc13c542e9fb7c898cf229",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        },
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "4f1c8e07cbe94356e6b7069853b06ce68db2ef71cffc13c542e9fb7c898cf229",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "known",
+      "initial_p": 231,
+      "observed": [
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "516ad00ad93e8c3a61a6ff478228e2dbc1b1510703e16f43c57d1b2e8a5fae83",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        },
+        {
+          "cycles": 3022,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                3,
+                0,
+                4,
+                0,
+                5,
+                0,
+                6,
+                0,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 58,
+              "boundary_sha256": "516ad00ad93e8c3a61a6ff478228e2dbc1b1510703e16f43c57d1b2e8a5fae83",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 1,
+              "x": 1,
+              "y": 200,
+              "p": 164,
+              "sp": 255
+            },
+            "physical_ram_sha256": "2d7478e452506d4d2776fb167479644e4f24a429d442c897ddc5c1be667b3658",
+            "hardware_stack_sha256": "1ab783d634fbf86bc724de8190fd2f0b45e3e5dc13c5bb35e8110845ffc397b2",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+              }
+            ],
+            "call_count": 29,
+            "calls_sha256": "b5a923f7cfac9027c40753e3a62411f558519ece8fc4a8c0a176831205f93fb5"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0
+            ],
+            "page_add": [
+              0
+            ],
+            "general_sub": [
+              0
+            ],
+            "commuted_add": [
+              0
+            ],
+            "literal_lhs_control": [
+              0
+            ],
+            "nested_add": [
+              0
+            ],
+            "recursive_add": [
+              0
+            ],
+            "narrow_add": [
+              0
+            ],
+            "mixed_add": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "relative",
+      "initial_p": 32,
+      "observed": [
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "aae62b8b53c0e1624a00e0711c74c08714f8eed14eae161adfa8314442f6310f",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "aae62b8b53c0e1624a00e0711c74c08714f8eed14eae161adfa8314442f6310f",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "relative",
+      "initial_p": 33,
+      "observed": [
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "04d37676d1b25c51a138483cd1436d4df4f54fcefaa96d40cad4e4d9d9439ad4",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "04d37676d1b25c51a138483cd1436d4df4f54fcefaa96d40cad4e4d9d9439ad4",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 161,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "relative",
+      "initial_p": 100,
+      "observed": [
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "8afc923d8f1185b66a9b099316d570c0027f46b996f8cafe4a0d26a0e134562d",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "8afc923d8f1185b66a9b099316d570c0027f46b996f8cafe4a0d26a0e134562d",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "family": "words",
+      "profile": "relative",
+      "initial_p": 231,
+      "observed": [
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "33fea8dd4a1c28d1f439d8c1fb76be3f9181d178f489e149ae3fac0a01801284",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "cycles": 8592,
+          "state": {
+            "logical_locals": {
+              "activations": [
+                2,
+                0,
+                11,
+                2,
+                0,
+                3,
+                0,
+                12,
+                3,
+                0,
+                4,
+                0,
+                13,
+                4,
+                0,
+                5,
+                0,
+                14,
+                5,
+                0,
+                6,
+                0,
+                15,
+                6,
+                0,
+                7,
+                0,
+                16,
+                7,
+                0,
+                8,
+                8,
+                8,
+                8,
+                17,
+                8,
+                8,
+                8,
+                8,
+                9,
+                1,
+                18,
+                9,
+                1,
+                10,
+                1,
+                19,
+                10,
+                1
+              ],
+              "assignment_count": 0,
+              "assignment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "boundary_count": 134,
+              "boundary_sha256": "33fea8dd4a1c28d1f439d8c1fb76be3f9181d178f489e149ae3fac0a01801284",
+              "last_values": []
+            },
+            "stop": "exit",
+            "registers": {
+              "a": 2,
+              "x": 1,
+              "y": 200,
+              "p": 165,
+              "sp": 255
+            },
+            "physical_ram_sha256": "d3feebe15c01664e7440c113336d0d5a28fadf1a49eed0320a24b5aa062b5bf9",
+            "hardware_stack_sha256": "66ed34307641d4b6627c4666e80917a8d05d110667b67e1a49202fb7fbf51a99",
+            "resident": [
+              {
+                "owner": "function:general_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:page_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "page_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:general_sub",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "general_sub_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:commuted_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "commuted_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:literal_lhs_control",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "literal_lhs_control_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:nested_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "nested_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:recursive_add",
+                "kind": "static_frame",
+                "size": 2,
+                "labels": [
+                  "recursive_add_value"
+                ],
+                "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+              },
+              {
+                "owner": "function:narrow_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "narrow_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "function:mixed_add",
+                "kind": "static_frame",
+                "size": 1,
+                "labels": [
+                  "mixed_add_value"
+                ],
+                "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_stack_ret_lo",
+                  "zeropage_stack_ret_hi"
+                ],
+                "sha256": "25dfd29c09617dcc9852281c030e5b3037a338a4712a42a21c907f259c6412a0"
+              }
+            ],
+            "call_count": 67,
+            "calls_sha256": "7f2e926f17e4291eb9a06790ee7a7c821dde45d140a9ab31dd7f3c5ad1caee68"
+          },
+          "entry_prefixes": {
+            "general_add": [
+              0,
+              4
+            ],
+            "page_add": [
+              0,
+              4
+            ],
+            "general_sub": [
+              0,
+              4
+            ],
+            "commuted_add": [
+              0,
+              4
+            ],
+            "literal_lhs_control": [
+              0,
+              4
+            ],
+            "nested_add": [
+              0,
+              4
+            ],
+            "recursive_add": [
+              0,
+              4
+            ],
+            "narrow_add": [
+              0,
+              3
+            ],
+            "mixed_add": [
+              0,
+              3
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "method": "Execute the unchanged known/relative local-state and nine-word-wrapper source programs from actual main with four D-clear status/register initializations. Directly observe original private root entries at source-created SP prefixes zero/four, including the real relay and saved link; terminal registers, fixed/arena/relocated data, call sequence and all hardware bytes agree with actual JSR return cells semantically normalized. Additional whole-program evidence, independent of synthetic direct private entry probes.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/main-contexts.py": "b7a3519e6496f262ef1cf26d119c97db0e24e0a2f09ca3c6a845a6e552972d8f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/program_state.py": "1af528ba60042f9054c243c0b015b7796c60992a52291fa26e5b1b5480d2dff7",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round184/native/locals-known.zp64": "742d1450da94f7109f6b4cc0857100367862e0ec39e5699b1e2039c34ed85f3b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/support.py": "52fc5bba9f987afee0af7fea93a8abd048fc4b8feda4895703fad34abc7946ab",
+    "build/opt-after/round184/native/frame_metadata.py": "7ede272c470e9e5c5440a7dd4c8f4e68bd6e1256e94b2e44e5b47428f4d51aba",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round184/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round184/native/main-locals-known-before-layouts.json": "c9605a11e2550928852940012ba61c5d22bbcfb182e1c4fc90d4f4a2e9bbf6eb",
+    "build/opt-after/round184/native/main-locals-known-before-layouts.generator.zig": "42563ce28de349829dd696b10af38fb8910a189dfc8bf12a4cd7179ca7b008d3",
+    "build/opt-after/round184/native/main-locals-known-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round184/native/main-locals-known-after-layouts.json": "c9605a11e2550928852940012ba61c5d22bbcfb182e1c4fc90d4f4a2e9bbf6eb",
+    "build/opt-after/round184/native/main-locals-known-after-layouts.equivalence.json": "eb5436fdf56450cf479dd5d158ec231282402ded63c20864149245cd9a14deb5",
+    "build/opt-after/round184/native/locals-known-before.prg": "b65b78f02132498b3ef70535f0fef17845fdb21da531d7fe57b4064942f145d1",
+    "build/opt-after/round184/native/locals-known-before.prg.asm": "bd21d2e648db839b8553f17f5987c1d5a81a35cbee7e9dcc0e588e65e4b0df50",
+    "build/opt-after/round184/native/locals-known-before.prg.labels": "04da33aa36dc68238c35cb0d89632d35f43335e65abb998aa6d22767dd823174",
+    "build/opt-after/round184/native/locals-known-before.prg.zpmap.json": "2be5cca18244fb15df6522f21c5c881da58b04465927b1527f30e6ac82876cf2",
+    "build/opt-after/round184/native/locals-known-after.prg": "2a9d9512cca482a2a6be8323c477da89b82a90aae995ef4e1759abac76018ec0",
+    "build/opt-after/round184/native/locals-known-after.prg.asm": "877682c5a90af464c421ea1f27e259e9a08c2a12a9bd14ee614f218d859aa2e5",
+    "build/opt-after/round184/native/locals-known-after.prg.labels": "ad53db29a1b37fae14fde0d37924ed468962914908d978390b0fadd6e4b3fa5f",
+    "build/opt-after/round184/native/locals-known-after.prg.zpmap.json": "787ed438595ffc3061cf7e4efb1c675110338136fa578fba6575e55efca32359",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/assignments.py": "5d8d11874db02785ca9c365f2f43461a1e71c563bc803f669b811ed702a53b0c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/allocation.py": "b53e554b429d717d809cc7524f1587f0ab8f130f45a1aedbb9f6cf4662e1671d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/shift_audit.py": "7649b03684f53d5b566ab251dd2270fb03f45547a09a9205d2ddb25dd3264bdc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/parameter_proof.py": "6b5e2b8ea8046cf88ffc2a63f89d90aea45c67d2ad7ff6c4d6fe08687565821d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/entry_audit.py": "c157dcca0118ebc52ec53ba1ee272ae3c5d3294668a4fa5f89e3c9c184c59e26",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/path_values.py": "c4123419a70f2fa9afd87d1a2f9e76045f7503811a9c3de4b0b21976770d6ec4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/arena_values.py": "be9a011caff1ad46953704b36c5aa8b657ae9646880ec56e156db1b84b56142e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/observer_inventory.py": "1ecb661bec4cabd6461121a27e129123af56d7b74ebb344c8ee4ac8a52131abb",
+    "build/opt-after/round184/native/main-locals-known-parameters.evidence.json": "252395e41815a2583aaa86ea783972e0935600e5255b193107c69dfd396e4fe7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/parameter_inventory.py": "ac079226b6e9a7d38434d7e4d8c401eff5fcf2458f2d5b7ebe0ab96d4aec6c16",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/zp64c-after": "3a730fd8795bc70f1770cfefa61a60e41dfe0e1e9274b7e4748711ffd841df2e",
+    "build/opt-after/round184/native/main-locals-known-parameters.generator.zig": "adc9489fcd61d6fe1b9caf7853800046a9816fecfda65055f6e6a3bbb2cbbb79",
+    "build/opt-after/round184/native/main-locals-known-parameters.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/cli.zig": "8afcd60152fb1d2610af6d0719491b7185460e288296e395e928fbc4711d9e0f",
+    "build/opt-after/round184/native/main-locals-known-parameters.json": "cc84bc3f886d48269c270a164900a285f4b9aac92997ae7155fc0d96fc501218",
+    "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+    "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+    "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc",
+    "build/opt-after/round184/native/main-locals-known-0-annotated.asm": "66b11784c24b7051e19d2caa047ebcdbfaf3388731e43c3888514f12db4a9e52",
+    "build/opt-after/round184/native/main-locals-known-0-annotated.prg": "b65b78f02132498b3ef70535f0fef17845fdb21da531d7fe57b4064942f145d1",
+    "build/opt-after/round184/native/main-locals-known-0-annotated.prg.labels": "cc0715bba20cf024628ed3bd48f4ad2f68a2de7ee301d4ea373f4f89acc6e6d5",
+    "build/opt-after/round184/native/main-locals-known-0-annotated.log": "cea365fc4d917e8f7cc646020210b30251786abac1cbccb31692792672083a65",
+    "build/opt-after/round184/native/main-locals-known-1-annotated.asm": "466ea5db42bdd365a26e88811d9f3230188b17b95ae53ea1826ad86a8c0bbb96",
+    "build/opt-after/round184/native/main-locals-known-1-annotated.prg": "2a9d9512cca482a2a6be8323c477da89b82a90aae995ef4e1759abac76018ec0",
+    "build/opt-after/round184/native/main-locals-known-1-annotated.prg.labels": "5b85e350232aa4d0a937e7700b94064d252c2d8215394fb087e5e40a62d51abf",
+    "build/opt-after/round184/native/main-locals-known-1-annotated.log": "50f420251ea18f236301d48d02c5dd7912c85b6c8ea7c2f7eee12600e1978563",
+    "build/opt-after/round184/native/main-locals-known-assignments.json": "d0f08b430d06962cf8867b0c60268e99258ac13e06e6653d6b767bb6478da3d8",
+    "build/opt-after/round184/native/locals-relative.zp64": "2a1519f66a4022480ba3a30fe40f2e003ff35e88442a4fb928639f93dd851cfc",
+    "build/opt-after/round184/native/main-locals-relative-before-layouts.json": "51cc87429da63d018b0e393a5546d4929e97e16fe1df286aa3a395cfc5ced970",
+    "build/opt-after/round184/native/main-locals-relative-before-layouts.generator.zig": "1eda3601aa3773eb31f5a4089a0cfb075bd1a0a9fc6228af6fec4797a5b6b6f6",
+    "build/opt-after/round184/native/main-locals-relative-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round184/native/main-locals-relative-after-layouts.json": "51cc87429da63d018b0e393a5546d4929e97e16fe1df286aa3a395cfc5ced970",
+    "build/opt-after/round184/native/main-locals-relative-after-layouts.equivalence.json": "8bead96ea651b5e16a3da7e708a37ced0f1dc011348b1acb90b9a0444b88ca11",
+    "build/opt-after/round184/native/locals-relative-before.prg": "80dd0deef236dc0a06546485d5f7132c908810bf0a2fd03a67b99c6b7baaa973",
+    "build/opt-after/round184/native/locals-relative-before.prg.asm": "67c96393cd7fbc39bce7891e668ae48a0927d4f57f2b40f38d34fa1c1b05ad75",
+    "build/opt-after/round184/native/locals-relative-before.prg.labels": "e343fae5e131ede6165b225904f1bdebe14da04d50bb8fce0f2f770f983f6ad4",
+    "build/opt-after/round184/native/locals-relative-before.prg.zpmap.json": "83ebe9a1f462dbb69f6532999976d420cc25cc0232fa887074b4937b69df4775",
+    "build/opt-after/round184/native/locals-relative-after.prg": "238d6c29e0d993731ed1625e9940e36dea2cdb6bfff919d70b066e2269d86353",
+    "build/opt-after/round184/native/locals-relative-after.prg.asm": "adb1ad1baaeece05a0d85e66568a181c62efba54d80d49ed8a7170ad92f7bdb7",
+    "build/opt-after/round184/native/locals-relative-after.prg.labels": "27fac0dda9f56360fd5ad41959267bbce248ac5bc2147d38280ac4f7e7561770",
+    "build/opt-after/round184/native/locals-relative-after.prg.zpmap.json": "8808d3a682607985b34d6179bdd260a93809a74781a5bcaad93aecfc98f92ea2",
+    "build/opt-after/round184/native/main-locals-relative-parameters.evidence.json": "b4fd21f6606dbd0a4bc67f756420ae5f6e59a659b2cb3c1465ef612912707114",
+    "build/opt-after/round184/native/main-locals-relative-parameters.generator.zig": "ae2ce2b2292c292c32298cbff74602f6ee1693549fa7261cdebf8ff6c8d67df6",
+    "build/opt-after/round184/native/main-locals-relative-parameters.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round184/native/main-locals-relative-parameters.json": "931434b5b39f930345d3547b6aa8aa791e669a43ff28601b1f9c5733b21dc7a5",
+    "build/opt-after/round184/native/main-locals-relative-0-annotated.asm": "9dc5f9e52a3f183d577bca2f57971d542e6d5601868f16930a824c9edc7cbc8b",
+    "build/opt-after/round184/native/main-locals-relative-0-annotated.prg": "80dd0deef236dc0a06546485d5f7132c908810bf0a2fd03a67b99c6b7baaa973",
+    "build/opt-after/round184/native/main-locals-relative-0-annotated.prg.labels": "73514ee969b71eb34328a32a2bb2f492fc1563f9215892d079a255253475a893",
+    "build/opt-after/round184/native/main-locals-relative-0-annotated.log": "35076827343629c01e80dbce7ffddb4ce17b322035ec922126e56b969d21c4c0",
+    "build/opt-after/round184/native/main-locals-relative-1-annotated.asm": "a40f2ef3eb319ef49bd3e8c6148681c3bdf8b8b4b7de9cb0f1e37b0ebaabc0d4",
+    "build/opt-after/round184/native/main-locals-relative-1-annotated.prg": "238d6c29e0d993731ed1625e9940e36dea2cdb6bfff919d70b066e2269d86353",
+    "build/opt-after/round184/native/main-locals-relative-1-annotated.prg.labels": "c3bdaa4703a7cd231d309c494ddf7c811ba9c41af8157247d6e0eba32da69938",
+    "build/opt-after/round184/native/main-locals-relative-1-annotated.log": "40f11798d4a505739c5760698a4ff417442bd119b063810762c7502a4d897247",
+    "build/opt-after/round184/native/main-locals-relative-assignments.json": "c31e6b6a8b7da00ddda4eb1ce290891565259166299315a30ae337bcb70383c3",
+    "build/opt-after/round184/native/words-known.zp64": "2e5918104adaf04837966e36ac621b975078cd8c0e91dbdcae1ce532d533674a",
+    "build/opt-after/round184/native/main-words-known-before-layouts.json": "61971c2bf1b5dc5847c0b824e004dabab758bebc2e85b5018afe4cff09be519e",
+    "build/opt-after/round184/native/main-words-known-before-layouts.generator.zig": "6e2c551502987369d753dfb79f76027bc7104b4848d2fc93f03d04392783613f",
+    "build/opt-after/round184/native/main-words-known-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round184/native/main-words-known-after-layouts.json": "61971c2bf1b5dc5847c0b824e004dabab758bebc2e85b5018afe4cff09be519e",
+    "build/opt-after/round184/native/main-words-known-after-layouts.equivalence.json": "46366d880d098481b60b6502754ac8e9c747da32cabc4758fa25d920380b8f6d",
+    "build/opt-after/round184/native/words-known-before.prg": "12fb8c21e5110bc60a49e63e2a2c54911c41ec197327a139f35a13c03595fc3f",
+    "build/opt-after/round184/native/words-known-before.prg.asm": "c08443df3adb95d283ac26d5a4c9537246ffb8012511a3a62d28f5729d9cf7f0",
+    "build/opt-after/round184/native/words-known-before.prg.labels": "3c86b303ec0515cc2698e2f19b34f4f15ac7a9cfdaef72f117db923ec13700f5",
+    "build/opt-after/round184/native/words-known-before.prg.zpmap.json": "8a5f83b8332dffe7340d1b7b4723209299ec4af1f2abd5f1f1d4bb5ff1abf4f6",
+    "build/opt-after/round184/native/words-known-after.prg": "12fb8c21e5110bc60a49e63e2a2c54911c41ec197327a139f35a13c03595fc3f",
+    "build/opt-after/round184/native/words-known-after.prg.asm": "c08443df3adb95d283ac26d5a4c9537246ffb8012511a3a62d28f5729d9cf7f0",
+    "build/opt-after/round184/native/words-known-after.prg.labels": "3c86b303ec0515cc2698e2f19b34f4f15ac7a9cfdaef72f117db923ec13700f5",
+    "build/opt-after/round184/native/words-known-after.prg.zpmap.json": "49ccf3158919dd0acbeb26dbf46565c047b3322ae401e8b4e7268d65ee31f8ce",
+    "build/opt-after/round184/native/main-words-known-0-annotated.asm": "8bfe26690192163288f4ad4822acb053ee1c53dcb49abe5c714dd67f8a60da12",
+    "build/opt-after/round184/native/main-words-known-0-annotated.prg": "12fb8c21e5110bc60a49e63e2a2c54911c41ec197327a139f35a13c03595fc3f",
+    "build/opt-after/round184/native/main-words-known-0-annotated.prg.labels": "6c73bf105f5bfae525549a02e9a7c229cc64f7e46aee1ed7f6de02add1d1b2c9",
+    "build/opt-after/round184/native/main-words-known-0-annotated.log": "f33a6a4892b60fccfecc58c9d81109ef752bb690ed0b19071973b2df2aff8da5",
+    "build/opt-after/round184/native/main-words-known-1-annotated.asm": "8bfe26690192163288f4ad4822acb053ee1c53dcb49abe5c714dd67f8a60da12",
+    "build/opt-after/round184/native/main-words-known-1-annotated.prg": "12fb8c21e5110bc60a49e63e2a2c54911c41ec197327a139f35a13c03595fc3f",
+    "build/opt-after/round184/native/main-words-known-1-annotated.prg.labels": "6c73bf105f5bfae525549a02e9a7c229cc64f7e46aee1ed7f6de02add1d1b2c9",
+    "build/opt-after/round184/native/main-words-known-1-annotated.log": "699fcfe890d2061cb29080e4f6080336724bca642978cbdb134b393e757a8891",
+    "build/opt-after/round184/native/main-words-known-assignments.json": "1ce549cd44f93854247d6f294fb57e6a11e554cacc17f51808895fc935b2aeed",
+    "build/opt-after/round184/native/words-relative.zp64": "39df9a4d782cb0e700aa7ed78a7c99d6108b00c48a4fff5030effc6330bb6f9c",
+    "build/opt-after/round184/native/main-words-relative-before-layouts.json": "d9e6357f5eb768e7eea5d51074f3f055bc2060f09387144cd061d7da79b38115",
+    "build/opt-after/round184/native/main-words-relative-before-layouts.generator.zig": "b7417043c77f06e2eb0673d6edcadde6b6990e52f5fa77fabd7cd02ceafa80f4",
+    "build/opt-after/round184/native/main-words-relative-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round184/native/main-words-relative-after-layouts.json": "d9e6357f5eb768e7eea5d51074f3f055bc2060f09387144cd061d7da79b38115",
+    "build/opt-after/round184/native/main-words-relative-after-layouts.equivalence.json": "0797c49a0d9928f6a9a2a87e7512b2729a17ba730e88fa09379312d81f66de0a",
+    "build/opt-after/round184/native/words-relative-before.prg": "3571b351aaf1011608087d3035293058b5ca424916e56f606967df9b1c331e60",
+    "build/opt-after/round184/native/words-relative-before.prg.asm": "a77e4cb785c2f13ba597cc0b13048030d8091e234ca247b5764c73c80fcc96fc",
+    "build/opt-after/round184/native/words-relative-before.prg.labels": "5886e23e90b5ccac4f80df6c269040dd33acc6f990592fe8fe2c3f72de31722f",
+    "build/opt-after/round184/native/words-relative-before.prg.zpmap.json": "79c13e597146f3659d746feb6423b5600c010269c85731c16b8db9c75f4acf27",
+    "build/opt-after/round184/native/words-relative-after.prg": "3571b351aaf1011608087d3035293058b5ca424916e56f606967df9b1c331e60",
+    "build/opt-after/round184/native/words-relative-after.prg.asm": "a77e4cb785c2f13ba597cc0b13048030d8091e234ca247b5764c73c80fcc96fc",
+    "build/opt-after/round184/native/words-relative-after.prg.labels": "5886e23e90b5ccac4f80df6c269040dd33acc6f990592fe8fe2c3f72de31722f",
+    "build/opt-after/round184/native/words-relative-after.prg.zpmap.json": "662935c902c4db8f2598b9327fb271c80aedc48e91ee19d81fc1b92ccf0d96a0",
+    "build/opt-after/round184/native/main-words-relative-0-annotated.asm": "b17c66a4b8d58f82f82bb8ca3ec8188febd1c9fd748d68a875a42925dbe90a2c",
+    "build/opt-after/round184/native/main-words-relative-0-annotated.prg": "3571b351aaf1011608087d3035293058b5ca424916e56f606967df9b1c331e60",
+    "build/opt-after/round184/native/main-words-relative-0-annotated.prg.labels": "3df8f5e68c17ee5798a67071ebe2da231605c583f01b3c1a8f11d886c5201017",
+    "build/opt-after/round184/native/main-words-relative-0-annotated.log": "ecb893251ad1d4cd9d76aa9f24bb6e242eab08e646a66e814c8f370c656465b4",
+    "build/opt-after/round184/native/main-words-relative-1-annotated.asm": "b17c66a4b8d58f82f82bb8ca3ec8188febd1c9fd748d68a875a42925dbe90a2c",
+    "build/opt-after/round184/native/main-words-relative-1-annotated.prg": "3571b351aaf1011608087d3035293058b5ca424916e56f606967df9b1c331e60",
+    "build/opt-after/round184/native/main-words-relative-1-annotated.prg.labels": "3df8f5e68c17ee5798a67071ebe2da231605c583f01b3c1a8f11d886c5201017",
+    "build/opt-after/round184/native/main-words-relative-1-annotated.log": "186546a9ca789e2fca67f797279f6d81d675841aa4c86e35e66e0f33307c5904",
+    "build/opt-after/round184/native/main-words-relative-assignments.json": "8daeadabe110f998c631fdd6435188a876a206743444e8df28f0f040e182bf1d"
+  }
+}

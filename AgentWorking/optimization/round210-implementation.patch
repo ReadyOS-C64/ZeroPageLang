@@ -1,0 +1,112 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -1027,3 +1027,28 @@
+         }
+     }
+ }
++
++test "inline extra low-save coalescing retains original words RAM arguments and exported ABI" {
++    const a = std.testing.allocator;
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "tests/fixtures/optimization/readonly_parameters_add_runtime.zp64", a, .limited(1024 * 1024));
++    defer a.free(source);
++    for ([_]bool{ false, true }) |public| {
++        const text = if (public) try std.mem.replaceOwned(u8, a, source, "fn workload_step", "export fn workload_step") else try a.dupe(u8, source);
++        defer a.free(text);
++        const parsed = try @import("../../parser.zig").parseSource(a, text);
++        defer parsed.deinit(a);
++        const assembly = try emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        if (public) {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nworkload_step_input:\n    .word 0\n") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr workload_step") != null);
++        } else {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_input byte=0 register=y") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_input byte=1 register=a") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_state byte=0 memory=workload_run_state") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_state byte=1 memory=workload_run_state") != null);
++            try std.testing.expect(parsed.program.findFunction("workload_step").?.params[1].ty == .u16);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nworkload_root_seed:\n    .word 0\n") != null);
++        }
++    }
++}
+--- a/src/codegen/tass64/inline_word_transfers.zig
++++ b/src/codegen/tass64/inline_word_transfers.zig
+@@ -65,15 +65,23 @@
+         const begin = try std.fmt.allocPrint(a, "; zeropage_inline_begin function={s}", .{p.owner});
+         defer a.free(begin);
+         if (!same(lines[i + 4], begin)) continue;
+-        const op = machine.Instruction.parse(trim(lines[i + 8])) orelse continue;
++        // Both canonical packets restore the same complete input low byte in
++        // Y. A callee's optional TAY is redundant with the caller's TYA; it
++        // must be removed together with TXA when high stays in A.
++        const shape: enum { high_only, save_low_then_high } = if (same(lines[i + 7], "txa")) .high_only else if (same(lines[i + 7], "tay") and i + 11 < lines.len and same(lines[i + 8], "txa")) .save_low_then_high else continue;
++        const extra: usize = @intFromBool(shape == .save_low_then_high);
++        const high_at = i + 7 + extra;
++        const operation_at = high_at + 1;
++        const last = operation_at + 2;
++        const op = machine.Instruction.parse(trim(lines[operation_at])) orelse continue;
+         if ((op.op != .adc and op.op != .sbc) or op.operand != .immediate) continue;
+         const k = machine.integer(op.operand.immediate) orelse continue;
+-        if (k > 255 or !same(lines[i + 6], if (op.op == .adc) "clc" else "sec") or !same(lines[i + 7], "txa") or !same(lines[i + 9], "tax") or !same(lines[i + 10], "tya")) continue;
++        if (k > 255 or !same(lines[i + 6], if (op.op == .adc) "clc" else "sec") or !same(lines[high_at], "txa") or !same(lines[operation_at + 1], "tax") or !same(lines[last], "tya")) continue;
+         const note = try std.fmt.allocPrint(a, "; zeropage_word_low_zero immediate={d} op={s}", .{ k * 256, if (op.op == .adc) @as([]const u8, "add") else "sub" });
+         defer a.free(note);
+         if (!same(lines[i + 5], note)) continue;
+         const span = (try closed.closedSpan(a, program, lines, p.owner)) orelse continue;
+-        if (span.begin != i + 4 or span.end <= i + 10 or !std.mem.eql(u8, span.caller, p.caller)) continue;
++        if (span.begin != i + 4 or span.end <= last or !std.mem.eql(u8, span.caller, p.caller)) continue;
+         // Require a complete original elided word parameter, not a local, a
+         // byte mask or a partially retained physical allocation.
+         const allocation = try std.fmt.allocPrint(a, "; zeropage_elided_static_parameter owner={s} binding={s} label={s} width=2", .{ p.owner, p.binding, p.label });
+@@ -91,11 +99,12 @@
+         if (declarations != 1 or escaped) continue;
+         edits[i] = .drop;
+         edits[i + 1] = .drop;
+-        edits[i + 7] = .drop;
++        edits[high_at] = .drop;
++        if (shape == .save_low_then_high) edits[i + 7] = .drop;
+         edits[i + 2] = .{ .publish = .{ .value = p, .byte = 0 } };
+         edits[i + 3] = .{ .publish = .{ .value = p, .byte = 1 } };
+         changed = true;
+-        i += 10;
++        i = last;
+     }
+     if (!changed or !try image.permitsPrivateStackRewrite(a, graph, program)) return null;
+     var out: std.Io.Writer.Allocating = .init(a);
+@@ -184,3 +193,36 @@
+     defer ta.free(output);
+     try std.testing.expect(std.mem.indexOf(u8, output, "    sec\n    ; zeropage_value_cleanup inline_word_transfer\n    sbc #129\n    tax\n    tya\n") != null);
+ }
++
++test "inline word transfer coalesces an extra callee low save without losing Y" {
++    const saved = try std.mem.replaceOwned(u8, ta, head ++ packet ++ tail, "    clc\n    txa\n", "    clc\n    tay\n    txa\n");
++    defer ta.free(saved);
++    try check(source, saved, true);
++    const parsed = try parser.parseSource(ta, source);
++    defer parsed.deinit(ta);
++    const output = (try rewrite(ta, parsed.program, saved)).?;
++    defer ta.free(output);
++    try std.testing.expectEqual(@as(usize, 4), std.mem.count(u8, output, "; zeropage_value_cleanup inline_word_transfer"));
++    const again = try rewrite(ta, parsed.program, output);
++    defer if (again) |s| ta.free(s);
++    try std.testing.expect(again == null);
++    const subtraction = try std.mem.replaceOwned(u8, ta, saved, "    clc\n    tay\n    txa\n    adc #129", "    sec\n    tay\n    txa\n    sbc #129");
++    defer ta.free(subtraction);
++    const sub_note = try std.mem.replaceOwned(u8, ta, subtraction, "op=add", "op=sub");
++    defer ta.free(sub_note);
++    const sub_parsed = try parser.parseSource(ta, "fn f(x:u16)u16{return x-0x8100;}fn run()void{_=f(3);}export fn main()void{run();}");
++    defer sub_parsed.deinit(ta);
++    const sub_output = (try rewrite(ta, sub_parsed.program, sub_note)).?;
++    defer ta.free(sub_output);
++    try std.testing.expect(std.mem.indexOf(u8, sub_output, "    sbc #129\n    tax\n    tya\n") != null);
++}
++
++test "inline word transfer extra low save rejects any intervening instruction or observer" {
++    for ([_][]const u8{ "    tay\n    tay\n    txa\n", "    tay\n    php\n    txa\n", "    tay\ninside:\n    txa\n", "    tay\n; zeropage_private_local_store owner=f binding=x label=f_x byte=0 register=a\n    txa\n", "    tay\n    tya\n    txa\n" }) |body| {
++        const prefix = try std.mem.concat(ta, u8, &.{ "    clc\n", body });
++        defer ta.free(prefix);
++        const text = try std.mem.replaceOwned(u8, ta, head ++ packet ++ tail, "    clc\n    txa\n", prefix);
++        defer ta.free(text);
++        try check(source, text, false);
++    }
++}

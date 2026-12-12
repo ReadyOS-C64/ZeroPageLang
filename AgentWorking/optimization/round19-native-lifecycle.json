@@ -1,0 +1,692 @@
+{
+  "format": "zeropage-lifecycle-proof-v1",
+  "status": "success",
+  "fixtures": [
+    {
+      "fixture": "bare",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_bare.zp64",
+      "source_sha256": "82368c2955919a6da3c3bf47f8afc59e13dee1b87b85dae0e3fbbdc1df054c7e",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_bare.prg",
+      "prg_sha256": "31e58b250893903868f51e78ab13da43af579a15aa1b55c2eab5e4743d774c47",
+      "map_sha256": "678b527006ef6bc31dc17b313feb822ba76541b868123011beacb58be9c38ee3",
+      "prg_bytes": 769,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 7
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 8,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 10,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 12,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 14,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 16,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 20,
+      "initialized_bytes": 16,
+      "restored_bytes": 16,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "basic",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_basic.zp64",
+      "source_sha256": "0d7fcab34090c68c0de1fa614d84aac591da093278478b8a30173ec28aa07aa3",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_basic.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "map_sha256": "de1cb70e384f7b9ff2f0b777930883d917045e47c3ad259110925972640389de",
+      "prg_bytes": 764,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ],
+      "owned_bytes": 4,
+      "initialized_bytes": 0,
+      "restored_bytes": 0,
+      "entry_cases": 6,
+      "helper_pairs": 0
+    },
+    {
+      "fixture": "compatibility",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_compatibility.zp64",
+      "source_sha256": "8c0f65975399e92b60aa67380d96a1cb7846defc3d2b9630ed0bda6cedb093aa",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_compatibility.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "map_sha256": "21249811285e4613d387da7867c67a9fb138678b49ebd2deeee474e8df465b66",
+      "prg_bytes": 764,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ],
+      "owned_bytes": 4,
+      "initialized_bytes": 0,
+      "restored_bytes": 0,
+      "entry_cases": 6,
+      "helper_pairs": 0
+    },
+    {
+      "fixture": "custom",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_custom.zp64",
+      "source_sha256": "e417e923fb705db622dc8f9b80199bcccba191c677bb70c92f4aa82a850184b9",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_custom.prg",
+      "prg_sha256": "b3074d2ef7b36c8c1ef5b67c8698ef6f3c206a80629e6953639162ff6ca8ddf9",
+      "map_sha256": "c8c4c48df3729d9c8706aa30a513da60328ca2c4bf9f3844b6b0d8fbaea81bea",
+      "prg_bytes": 785,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 36,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 38,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 40,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 42,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 44,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 7
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 46,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 48,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 50,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 52,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 54,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 20,
+      "initialized_bytes": 16,
+      "restored_bytes": 20,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "fragmented",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_fragmented.zp64",
+      "source_sha256": "1dca9fbca38d4ec79c54e6ef93e6417d5f70ebf00456f9e0683e6a47a336dc8a",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_fragmented.prg",
+      "prg_sha256": "e281dbc49dc900a164f57aaa986d4e6af7615b551f640bf0bd55150d2d59327c",
+      "map_sha256": "ee16b2ee02b1fd21027313fbd64931ef907b0e83fec18101d8d5e30bc0210e8f",
+      "prg_bytes": 843,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 16,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 20,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ],
+      "owned_bytes": 4,
+      "initialized_bytes": 0,
+      "restored_bytes": 4,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "kernal",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_kernal.zp64",
+      "source_sha256": "6fed976e7426728dfb0059b347dccf7234f6336fc6f933d6f97ae3dea4c877f1",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_kernal.prg",
+      "prg_sha256": "9356022626444f4a82b05830bc917c608f3b259bf734046dd441c210d9a31201",
+      "map_sha256": "9d62c7c32a291960d25a4d1ec892a025aced892908d83c27d4bca03cbdee9d69",
+      "prg_bytes": 781,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 7
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 8,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 10,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 12,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 14,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 16,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 20,
+      "initialized_bytes": 16,
+      "restored_bytes": 16,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "no_restore",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_no_restore.zp64",
+      "source_sha256": "2786bdf7711267e471b7930ff760bdfec2c3d0c802e463b22ebb49b113224905",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_no_restore.prg",
+      "prg_sha256": "a641e564c3b7098724f643fdedc514deca370f7cf27974a6ee272074bdcef20c",
+      "map_sha256": "0bb67c29d874a96c6784d6dcca2fc522ea0315bf7bab4950ac58ca9d6e91df69",
+      "prg_bytes": 741,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 36,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 38,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 40,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 42,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 44,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 7
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 46,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 48,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 50,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 52,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 54,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 20,
+      "initialized_bytes": 16,
+      "restored_bytes": 0,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "omitted",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_omitted.zp64",
+      "source_sha256": "282a2963ef5b3792b9f9a02fd33dbf55ecf7c6da30f44b4e14c9d5c16bd59a25",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_omitted.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "map_sha256": "34816dc26e232e4080d3cc98b29b28a83f44171fa250331f89f339808a349bcf",
+      "prg_bytes": 764,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer"
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer"
+        }
+      ],
+      "owned_bytes": 4,
+      "initialized_bytes": 0,
+      "restored_bytes": 0,
+      "entry_cases": 6,
+      "helper_pairs": 0
+    },
+    {
+      "fixture": "stack",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_stack.zp64",
+      "source_sha256": "6fff9e752b6c1536d07b69e27d8304c4cc72e35030844e82957d8128e1278534",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_stack.prg",
+      "prg_sha256": "0b8eb1f54c46b40d686431a28b5cfb03aff233b5b9235ce2e2e09f8c73cd6815",
+      "map_sha256": "bd43ca8f65bb85b357434f009d2c5daf7fe81d5c2a2ed4538b04efef71899e57",
+      "prg_bytes": 961,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 36,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 38,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_stack_sp",
+          "addr": 48,
+          "size": 2,
+          "kind": "stack_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_stack_fp",
+          "addr": 50,
+          "size": 2,
+          "kind": "frame_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 40,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 42,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 12
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 44,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 46,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 7
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 52,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 54,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 56,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_stack_ret_hi",
+          "addr": 58,
+          "size": 1,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_stack_ret_lo",
+          "addr": 59,
+          "size": 1,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 60,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 26,
+      "initialized_bytes": 18,
+      "restored_bytes": 26,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    },
+    {
+      "fixture": "startup_copy",
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_startup_copy.zp64",
+      "source_sha256": "4b0bc3577ee76aa4360cf695fc5e7464cc8b2aad13d17de6f2512b8af9fdf637",
+      "artifact": "build/oscar-workloads-agent/zero-page/current/zero_page_lifecycle_startup_copy.prg",
+      "prg_sha256": "0e3073e50b92d3e5b9f318867e634a523d04383cb33406737089d7af7ccc1066",
+      "map_sha256": "1d431ac25e72de94322430031a8666c04a23e747b07d9b7b1b480c351ac01e21",
+      "prg_bytes": 942,
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 36,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 38,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_ptr_value",
+          "addr": 40,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 14
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 42,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 12
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 44,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 10
+        },
+        {
+          "label": "zeropage_mul_result",
+          "addr": 46,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 8
+        },
+        {
+          "label": "zeropage_mul_lhs",
+          "addr": 48,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_shift_value",
+          "addr": 50,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 6
+        },
+        {
+          "label": "zeropage_mul_rhs",
+          "addr": 52,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 54,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ],
+      "owned_bytes": 20,
+      "initialized_bytes": 16,
+      "restored_bytes": 20,
+      "entry_cases": 6,
+      "helper_pairs": 64
+    }
+  ],
+  "entry_cases": 60,
+  "helper_pairs": 448,
+  "checks": [
+    "independent arithmetic and page-cross word result",
+    "real entry through normal return",
+    "main A/X/Y and N/V/D/I/Z/C preserved through cleanup",
+    "helper A/X/Y/SP and all 64 flag combinations",
+    "all 256 seeded ZP bytes",
+    "unclaimed/reserved/hardware/KERNAL canaries",
+    "all scratch initialization",
+    "only claimed system state restored",
+    "restore=false retains changed claims",
+    "custom pools omit FB-FE",
+    "contiguous pointer pairs and fragmented word spills",
+    "all pointer aliases and map/VICE/assembly consistency",
+    "complete buffer-to-buffer string effects",
+    "low software-stack pairs",
+    "startup copy executes after snapshot",
+    "live caller return-address/stack canaries",
+    "map byte totals, restoration ranges and resident spills"
+  ],
+  "status_scope": "N/V/D/I/Z/C; B/U are not independent physical status flags.",
+  "timing_scope": "Behavior proof; no CPU timing or real IRQ/NMI/ROM coexistence claim.",
+  "compiler_sha256": "2c620f4d4f7e7dc39d9ba16afcbd028e27d2e4c6edfc094f696a6e7a16a0305c"
+}

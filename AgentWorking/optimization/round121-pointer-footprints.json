@@ -1,0 +1,52 @@
+{
+  "status": "verified_proof",
+  "compiler_sha256": "b00e9cd05fca527b36673a845d3ea13601b3866671ac9a4d57adccd0c7b54849",
+  "baseline_sha256": "67da23a6a0d903b50c16748b62e4fd1c373589402e85835a16a81016dfc42fad",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "prg": "build/opt-after/round121/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "sha256": "99f6fd1d2f02b34a18cecea185ca1ed6a2476df729310f79d72ac8245feb9fce",
+      "assembly_sha256": "ef0d8e8071781ec4c3e2222abdf27522e08c3a8febb8f09253fcbea59b45b431",
+      "matched_indirect_stores": 11,
+      "stable_read_scratch": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "prg": "build/opt-after/round121/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "sha256": "9afeee6b4262dabba5cd7bef61a3e339ad998070dfe26b2c748af4d5856d3810",
+      "assembly_sha256": "5416e6a731597adf8e047a5f58748213b2fef134b0593c0758413365a91f1974",
+      "matched_indirect_stores": 11,
+      "stable_read_scratch": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "prg": "build/opt-after/round121/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "sha256": "0c2f8dccc212258434d2be970ca5f6d39eceebbb12430b1f928546ab938d7aa6",
+      "assembly_sha256": "ab96f0027f968cc544f147f9b626071c41e032fde04ff8a1019f49a01a3f17bc",
+      "matched_indirect_stores": 11,
+      "stable_read_scratch": true
+    }
+  ],
+  "compiler_tests": 998,
+  "host_cases": 849,
+  "corpus_prgs_identical": 302,
+  "timed_cases_identical": 296,
+  "vice_inputs_identical": 162,
+  "evidence": {
+    "AgentWorking/optimization/round121-after.jsonl": "276e276646ad7b5833a3ccd304a814a1c9eb3e64220d1e09b3dff7edbdd7dda1",
+    "AgentWorking/optimization/round121-corpus-invariants.json": "ace483b0506a116566ff9386c23007761940205ed8761c2a97f8954a140e735a",
+    "AgentWorking/optimization/round121-cumulative-summary.json": "357ab1ad999777bd4871d35cc2f86a2ded94d537b3be299b0a3302e26b757aef",
+    "AgentWorking/optimization/round121-source-freeze.json": "56bd4df10b412fad524fa657e2116bd3366d04adf6e43de0a698e67b50f81ad1",
+    "AgentWorking/optimization/round121-vice-verification.json": "8de5c4fd466420687fb825efab9cc43cbfe831ee55b28ff2a9036643069670ef",
+    "AgentWorking/optimization/round122-before.jsonl": "9b2c57cb0fd2785622d241eba2cddbc9e0025f0156849414e619e52a0a6a68ad",
+    "build/opt-after/round121/demos.log": "e2f37e7259d1154ac24cd885447c83ff1a79b2f24c043259df03b81560ce9b97",
+    "build/opt-after/round121/final-store-origins.log": "91fdd1d5ebcbd13223b0ec8357bf6248989fbdbaf2d896c6580e331773043f2f",
+    "build/opt-after/round121/final-unit.log": "bfe8bc53ffad0d046f0494dbad04e3522cadbf988379787530ec973eb266c7b7",
+    "build/opt-after/round121/host.log": "76977e402ac564960ef806b58eb2c1553d9c06bc4df00929ce002a4ed8fb817f",
+    "build/opt-after/round121/measured-store-origins.zig": "b4ccdaa338ba1b67eb1abeffeaa9ac1b2185280cc5ff8a03c68a78b8073a6af8",
+    "build/opt-after/round121/report-tests.log": "60bb849356ffbc091f601e17fc6ae0b2eb5e26d734d433da020c6e775efbf97f",
+    "build/opt-after/round121/sampleapps.log": "acea47e70f89ef7c63dec7da9cb0a2d1de000ce6c90fa79c0d5f450c8f176ba2",
+    "build/opt-after/round121/section-markers.log": "0f137bd440ad0efd19add80895a895510d0873dcd9bf6fa2c488fff38a4c749a"
+  }
+}

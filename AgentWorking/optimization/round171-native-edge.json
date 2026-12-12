@@ -1,0 +1,74 @@
+{
+  "status": "green",
+  "paired_calls": 69632,
+  "observed": {
+    "cases": 69632,
+    "binary_oracles": 69632,
+    "cycles": [
+      80724064,
+      78372832
+    ],
+    "gain_range": [
+      0,
+      1024
+    ],
+    "peak": [
+      2,
+      2
+    ],
+    "software_peak": [
+      0,
+      0
+    ],
+    "dead_frame_byte_differences": 0,
+    "max_dead_frame_bytes": 0,
+    "virtual_assignment_events": 587808
+  },
+  "edge_mutation_detected": true,
+  "method": "Supplementary actual leaf arithmetic with BNE entering between the two writes of an otherwise write-only local. Production DSE runs on the emitter-derived assembly and real source AST. Both taken/non-taken paths occur in all-word/all-byte-count native checks; virtual assignments use source target order to skip only writes bypassed by a control edge. Test labels emit no bytes. Corrupting that edge threshold fails logical assignment comparison while results, raw CPU/call states and IO remain equal. Resident test maps are independently relocated from assembler labels; no original source/profile is changed.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round171/native/assignments.py": "33ed67f7e0125a563c13b3670828ab3fce4e3adaf16ba4a34cab2429e5ebb319",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round171/native/edge.py": "59eedb8cd71d0e21a511381154d80b27f861d4f03ffe23d07ac482068b518b14",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round171/native/support.py": "d78205e0b737bc86e593cb2a92bfd5ef20c911ace6dbc69f2fc3632b2c3e4205",
+    "build/opt-after/round170/calls/artifacts/zeropage-static/leaf/workload.prg": "5ccab10b0868083319c7efb139bf1b5237a05797850403bd5487cee302dfcad4",
+    "build/opt-after/round170/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "3db730b13a24590418d2ffa75288cc8740f69c33ce2f80b3479343750ac5959d",
+    "build/opt-after/round170/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "3c4e94f207e182582dc6e5985cc9ae6c52b92334f8bc4fd6169192a5248b4f36",
+    "build/opt-after/round171/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round171/native/compare": "3683a3bc1efcfb0204147b6165301daad603db560d339f3361b09e3bf3e7785f",
+    "build/opt-after/round171/native/compare.cpp": "d808b8cc007e91ffe1d6869837d406ab461b0011dee885e658135d52e8e56528",
+    "build/opt-after/round171/native/edge/after.prg": "ab37dfc9bbe0c7115439047118d9cb5b6c8f153bc6d8554a0718eeb27b0457ee",
+    "build/opt-after/round171/native/edge/after.prg.asm": "9ccc350dc975dfc8d4aeb04262b7a84f45ed5d8c1dd2b83cc02abe5642194907",
+    "build/opt-after/round171/native/edge/after.prg.assemble.log": "d1ed459c8f9aed52c1b9edb84c690b8636b6013d6a49e64707c4c307285c2ec1",
+    "build/opt-after/round171/native/edge/after.prg.labels": "b6557af094927b84c7be25b3cf9eec3c6386d77375c2d8d9578f930c40bd6744",
+    "build/opt-after/round171/native/edge/after.prg.zpmap.json": "51d3fc3a301a2ab1d96fb89642f2ac843e63c42cde4b9c5fb7c0aee42b295ac4",
+    "build/opt-after/round171/native/edge/before.prg": "fca3598dd5fc0f7023b3753626ba0845cbe6354249bac776ab308f6cb915df8a",
+    "build/opt-after/round171/native/edge/before.prg.asm": "3b622cfb67fc4f97f98f0ab19b89c6a12def4e34913233dcfc11e29ce7fe1705",
+    "build/opt-after/round171/native/edge/before.prg.assemble.log": "8dc37719d1229e0337d77f4eaa8bbf250f874e3757849492a3ea0c3a086728d0",
+    "build/opt-after/round171/native/edge/before.prg.labels": "afdc682aa51bafffd335e1ee6e919085c3133ebd70c390a95a3faea2c489b8a7",
+    "build/opt-after/round171/native/edge/before.prg.zpmap.json": "e93a8efb3504467eb0f510ff25a0434840defdd3e21f6bda4c808949cc4fcf01",
+    "build/opt-after/round171/native/edge/generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round171/native/edge/generator.zig": "24c43cbef71d03a946953b07df8b2cc37b6d2b4dad3a19976b82308003aae43e",
+    "build/opt-after/round171/native/edge/source.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "build/opt-after/round171/native/edge/wrong-edge-threshold.log": "115b02419965227b5a4254dd5ee231c75a6272b474070d0d1e3a5f0575f302cf",
+    "build/opt-after/round171/native/edge/wrong-edge-threshold.txt": "f1412bd76bcd5d4e60335c12476666e5326820bdaf087f6f846c8cc4262eb380",
+    "build/opt-after/round171/native/edge-enter-after-low-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round171/native/edge-enter-after-low-after-layouts.generator.zig": "f3b74d2d0536059a17161449dd532cc40ba9ddd20e4c6532b05d84268c713e00",
+    "build/opt-after/round171/native/edge-enter-after-low-after-layouts.json": "41ec9013701ae75ff63d48b749ccb02a48df2f4b8cd468b1f5057494f4b03a6b",
+    "build/opt-after/round171/native/edge-enter-after-low-annotated.asm": "454ad49fea0ec3ea4b0910e01752eab0c220530eacf2c0b61df1b29c5e837971",
+    "build/opt-after/round171/native/edge-enter-after-low-annotated.log": "cf40bfdbfb35fcef2a35623471b135d5d4d10ecd367bd8038569d31e46cdd4c2",
+    "build/opt-after/round171/native/edge-enter-after-low-annotated.prg": "ab37dfc9bbe0c7115439047118d9cb5b6c8f153bc6d8554a0718eeb27b0457ee",
+    "build/opt-after/round171/native/edge-enter-after-low-annotated.prg.labels": "64f13018a2dda95f7e03830b8b0c8589ce626bf2216e8602a391a23db316ad6d",
+    "build/opt-after/round171/native/edge-enter-after-low-assignments.json": "fb3a0b1564f5907fee59e167b79ea763c09f683652c7ca96c5023f4ed3cb1498",
+    "build/opt-after/round171/native/edge-enter-after-low-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round171/native/edge-enter-after-low-before-layouts.generator.zig": "d0ad6a2380a9799d92fe4a2b15d20b8f6bdf0aad3a9cbc78c6ce1de217d8351b",
+    "build/opt-after/round171/native/edge-enter-after-low-before-layouts.json": "41ec9013701ae75ff63d48b749ccb02a48df2f4b8cd468b1f5057494f4b03a6b",
+    "build/opt-after/round171/native/edge-enter-after-low.log": "622811d2fcf628d70306b9842908ad434604f44ebb8e74896eae286a240bc978",
+    "build/opt-after/round171/native/edge-enter-after-low.txt": "89bb14c57987ec7254116e0d288fe28c88be8e05107466d7f20347ddb67815d9",
+    "build/opt-after/round171/native/frame_metadata.py": "b997184fd6329dc007c58ad1a12c5a16ff8432bc4298304f4fc05865f4d4e414",
+    "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "src/codegen/tass64/private_local_stores.zig": "81e5ad990e46cba6e54114800a1e4d0191408258b5fd2f1f687229f7dc9bf950",
+    "src/codegen/tass64/stack_pointer_proof.zig": "b380844f294095ff1e08a0654e2f0a220bc0f73fbcbe13c99bda6c30a84ec3e7"
+  }
+}

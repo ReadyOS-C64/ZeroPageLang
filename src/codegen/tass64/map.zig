@@ -1,6 +1,10 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const frame_layout = @import("frame_layout.zig");
+const reachability = @import("reachability.zig");
+const zero_page_policy = @import("../../zero_page.zig");
+const zero_page_parameter_map = @import("zero_page_parameter_map.zig");
+const zero_page_scalars = @import("zero_page_scalars.zig");
 
 const SectionMarker = struct {
     owner: []const u8,
@@ -18,6 +22,26 @@ const RelocationKind = enum(u8) {
     abs16 = 1,
     lo8 = 2,
     hi8 = 3,
+};
+
+const KernalExportPolicy = enum {
+    none,
+    trampoline_safe,
+    unsupported,
+
+    fn combine(lhs: KernalExportPolicy, rhs: KernalExportPolicy) KernalExportPolicy {
+        if (lhs == .unsupported or rhs == .unsupported) return .unsupported;
+        if (lhs == .trampoline_safe or rhs == .trampoline_safe) return .trampoline_safe;
+        return .none;
+    }
+
+    fn requiresKernalRom(self: KernalExportPolicy) bool {
+        return self != .none;
+    }
+
+    fn trampolineSafe(self: KernalExportPolicy) bool {
+        return self == .trampoline_safe;
+    }
 };
 
 const RelocationMarker = struct {
@@ -97,6 +121,30 @@ pub fn emitJson(
     load_address: u16,
     prg_bytes: usize,
 ) ![]u8 {
+    return emitJsonInternal(allocator, null, asm_text, labels_text, prg_path, load_address, prg_bytes);
+}
+
+pub fn emitProgramJson(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    prg_path: []const u8,
+    load_address: u16,
+    prg_bytes: usize,
+) ![]u8 {
+    return emitJsonInternal(allocator, program, asm_text, labels_text, prg_path, load_address, prg_bytes);
+}
+
+fn emitJsonInternal(
+    allocator: std.mem.Allocator,
+    program: ?ast.Program,
+    asm_text: []const u8,
+    labels_text: []const u8,
+    prg_path: []const u8,
+    load_address: u16,
+    prg_bytes: usize,
+) ![]u8 {
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
 
@@ -109,9 +157,9 @@ pub fn emitJson(
     errdefer out.deinit();
     const w = &out.writer;
 
-    try w.writeAll("{\n  \"format\": \"zag64-map\",\n  \"version\": 1,\n  \"prg\": { \"path\": ");
+    try w.writeAll("{\n  \"format\": \"zeropage-map\",\n  \"version\": 1,\n  \"prg\": { \"path\": ");
     try writeJsonString(w, prg_path);
-    try w.print(", \"load\": {d}, \"bytes\": {d} }},\n  \"sections\": [\n", .{ load_address, prg_bytes });
+    try w.print(", \"load\": {d}, \"entry\": {d}, \"bytes\": {d} }},\n  \"sections\": [\n", .{ load_address, label_map.map.get("zeropage_entry") orelse label_map.map.get("main") orelse load_address, prg_bytes });
 
     for (sections.items, 0..) |section, index| {
         if (index != 0) try w.writeAll(",\n");
@@ -143,7 +191,64 @@ pub fn emitJson(
         try w.writeAll("]\n    }");
     }
 
-    try w.writeAll("\n  ]\n}\n");
+    try w.writeAll("\n  ]");
+    if (program) |resolved_program| {
+        const image = resolved_program.zeropage_options.image;
+        try w.print(",\n  \"image\": {{ \"format\": \"{s}\", \"load_addr\": {d}, \"entry_addr\": {d}, \"basic_stub\": {s}, \"address_limit\": {d} }},\n  \"memory_regions\": [", .{
+            @tagName(image.format),
+            image.load_addr,
+            image.entry_addr,
+            if (image.basic_stub) "true" else "false",
+            image.address_limit,
+        });
+        for (resolved_program.zeropage_options.memory.regions, 0..) |region, index| {
+            if (index != 0) try w.writeAll(",");
+            try w.writeAll("\n    { \"name\": ");
+            try writeJsonString(w, region.name);
+            try w.print(", \"space\": \"{s}\", \"bank\": \"{s}\", \"start\": {d}, \"end\": {d}, \"size\": {d} }}", .{
+                @tagName(region.space),
+                @tagName(region.bank),
+                region.addr,
+                @as(u64, region.addr) + @as(u64, region.size),
+                region.size,
+            });
+        }
+        if (resolved_program.zeropage_options.memory.regions.len != 0) try w.writeAll("\n  ");
+        try w.writeAll("],\n  \"memory_placements\": [");
+        for (resolved_program.zeropage_options.memory.placements, 0..) |placement, index| {
+            if (index != 0) try w.writeAll(",");
+            const load_start_name = try std.fmt.allocPrint(allocator, "zeropage_placement_{s}_load_start", .{placement.name});
+            defer allocator.free(load_start_name);
+            const load_end_name = try std.fmt.allocPrint(allocator, "zeropage_placement_{s}_load_end", .{placement.name});
+            defer allocator.free(load_end_name);
+            const run_start_name = try std.fmt.allocPrint(allocator, "zeropage_placement_{s}_run_start", .{placement.name});
+            defer allocator.free(run_start_name);
+            const run_end_name = try std.fmt.allocPrint(allocator, "zeropage_placement_{s}_run_end", .{placement.name});
+            defer allocator.free(run_end_name);
+            const load_start = label_map.map.get(load_start_name) orelse return error.InvalidZeroPageMemoryPlacement;
+            const load_end = label_map.map.get(load_end_name) orelse return error.InvalidZeroPageMemoryPlacement;
+            const run_start = label_map.map.get(run_start_name) orelse return error.InvalidZeroPageMemoryPlacement;
+            const run_end = label_map.map.get(run_end_name) orelse return error.InvalidZeroPageMemoryPlacement;
+            try w.writeAll("\n    { \"name\": ");
+            try writeJsonString(w, placement.name);
+            try w.writeAll(", \"region\": ");
+            try writeJsonString(w, placement.region_name);
+            try w.print(", \"load\": \"{s}\", \"load_start\": {d}, \"load_end\": {d}, \"run_start\": {d}, \"run_end\": {d}, \"size\": {d} }}", .{
+                @tagName(placement.load),
+                load_start,
+                load_end,
+                run_start,
+                run_end,
+                run_end -% run_start,
+            });
+        }
+        if (resolved_program.zeropage_options.memory.placements.len != 0) try w.writeAll("\n  ");
+        try w.writeAll("]");
+    }
+    if (program) |resolved_program| if (resolved_program.zeropage_options.zero_page.declared) {
+        try writeZeroPageJson(allocator, w, resolved_program, asm_text, &label_map);
+    };
+    try w.writeAll("\n}\n");
     return try out.toOwnedSlice();
 }
 
@@ -156,8 +261,8 @@ pub fn emitModuleMetadataJson(
     load_address: u16,
     prg_bytes: usize,
 ) ![]u8 {
-    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
-    if (program.zag64_options.modules) |loader| {
+    const module = program.zeropage_module orelse return error.UnsupportedZeroPageModule;
+    if (program.zeropage_options.modules) |loader| {
         if (loader.dependency_graph) |graph| try validateModuleDependencyGraphMetadata(module, graph);
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry, loader.dependency_graph);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
@@ -185,7 +290,7 @@ pub fn emitModuleMetadataJson(
     errdefer out.deinit();
     const w = &out.writer;
 
-    try w.writeAll("{\n  \"format\": \"zag64-module-metadata\",\n  \"version\": 1,\n  \"module_id\": ");
+    try w.writeAll("{\n  \"format\": \"zeropage-module-metadata\",\n  \"version\": 1,\n  \"module_id\": ");
     try writeJsonString(w, module.id);
     try w.print(",\n  \"abi_version\": {d},\n  \"prg\": {{ \"path\": ", .{module.abi});
     try writeJsonString(w, prg_path);
@@ -200,14 +305,17 @@ pub fn emitModuleMetadataJson(
 
     for (module.exports, 0..) |export_decl, index| {
         if (index != 0) try w.writeAll(",\n");
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-        const target_original = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
+        const target_original = label_map.map.get(function.name) orelse return error.UnknownZeroPageModuleExport;
         try w.writeAll("    { \"name\": ");
         try writeJsonString(w, export_decl.name);
         try w.print(", \"ordinal\": {d}", .{index});
         try w.writeAll(", \"label\": ");
         try writeJsonString(w, function.name);
         try w.print(", \"target_original\": {d}", .{target_original});
+        const kernal_policy = try moduleExportKernalPolicy(allocator, program, function);
+        try w.print(", \"requires_kernal_rom\": {}", .{kernal_policy.requiresKernalRom()});
+        try w.print(", \"kernal_trampoline_safe\": {}", .{kernal_policy.trampolineSafe()});
         try w.writeAll(", \"frame\": ");
         try writeJsonString(w, @tagName(frame_layout.effectivePolicy(program, function.name)));
         if (frame_layout.effectivePolicy(program, function.name) == .stack) {
@@ -266,7 +374,7 @@ pub fn emitModuleMetadataJson(
     }
 
     try w.writeAll("\n  ]");
-    if (program.zag64_options.modules) |loader| {
+    if (program.zeropage_options.modules) |loader| {
         try w.writeAll(",\n  \"loader\": {\n    \"load_window\": { \"addr\": ");
         try w.print("{d}", .{loader.load_window.addr});
         try w.writeAll(", \"size\": ");
@@ -338,7 +446,7 @@ pub fn emitModuleMetadataJson(
         }
         try w.writeAll("\n  }");
     }
-    if (program.zag64_options.modules) |loader| {
+    if (program.zeropage_options.modules) |loader| {
         if (loader.registry) |registry| try writeRegistryJson(w, module, registry);
         if (loader.disk_manifest) |manifest| try writeDiskManifestJson(w, module, loader, manifest);
         if (loader.dependency_graph) |graph| try writeDependencyGraphJson(w, module, graph);
@@ -373,28 +481,28 @@ pub fn emitModuleDiskManifestJson(
     allocator: std.mem.Allocator,
     program: ast.Program,
 ) ![]u8 {
-    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
-    const loader = program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
-    const manifest = loader.disk_manifest orelse return error.InvalidZag64ModuleDiskManifest;
+    const module = program.zeropage_module orelse return error.UnsupportedZeroPageModule;
+    const loader = program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
+    const manifest = loader.disk_manifest orelse return error.InvalidZeroPageModuleDiskManifest;
     try validateModuleDiskManifestMetadata(module, loader, manifest);
 
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
     const w = &out.writer;
-    try w.writeAll("{\n  \"format\": \"zag64-module-disk-manifest\",\n  \"version\": 1,\n  \"module_id\": ");
+    try w.writeAll("{\n  \"format\": \"zeropage-module-disk-manifest\",\n  \"version\": 1,\n  \"module_id\": ");
     try writeJsonString(w, module.id);
     try w.writeAll(",\n  \"entries\": [\n");
     try writeDiskManifestEntryJson(w, 0, module.id, "current", null, manifest.current);
     for (module.deps, 0..) |dep, dep_ordinal| {
-        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZeroPageModuleDiskManifest;
         try w.writeAll(",\n");
         try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
     }
     if (loader.dependency_graph) |graph| {
         for (graph.nodes) |node| {
             if (findDependencyOrdinal(module, node.id) != null) continue;
-            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
-            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZeroPageModuleDiskManifest;
             try w.writeAll(",\n");
             try writeDiskManifestEntryJson(w, row, node.id, "transitive", null, entry.filename);
         }
@@ -403,7 +511,7 @@ pub fn emitModuleDiskManifestJson(
     return try out.toOwnedSlice();
 }
 
-const module_binary_magic = "Z64M";
+const module_binary_magic = "ZPMD";
 const module_binary_version: u8 = 1;
 const module_binary_header_size: u16 = 40;
 const module_binary_flag_loader_requirements: u16 = 0x0001;
@@ -426,8 +534,8 @@ pub fn emitModuleBinary(
     load_address: u16,
     prg_bytes: []const u8,
 ) ![]u8 {
-    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
-    if (program.zag64_options.modules) |loader| {
+    const module = program.zeropage_module orelse return error.UnsupportedZeroPageModule;
+    if (program.zeropage_options.modules) |loader| {
         if (loader.dependency_graph) |graph| try validateModuleDependencyGraphMetadata(module, graph);
         if (loader.registry) |registry| try validateModuleRegistryMetadata(module, registry, loader.dependency_graph);
         if (loader.disk_manifest) |manifest| try validateModuleDiskManifestMetadata(module, loader, manifest);
@@ -475,12 +583,14 @@ pub fn emitModuleBinary(
     try appendString(allocator, &out, module.id);
 
     for (module.exports, 0..) |export_decl, ordinal| {
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
         try appendLe16(allocator, &out, @intCast(ordinal));
         try appendString(allocator, &out, export_decl.name);
         try appendString(allocator, &out, function.name);
         try out.append(allocator, framePolicyByte(frame_layout.effectivePolicy(program, function.name)));
-        if (function.params.len > 255) return error.UnsupportedZag64ModuleExport;
+        const kernal_policy = try moduleExportKernalPolicy(allocator, program, function);
+        try out.append(allocator, (if (kernal_policy.requiresKernalRom()) @as(u8, 1) else 0) | (if (kernal_policy.trampolineSafe()) @as(u8, 2) else 0));
+        if (function.params.len > 255) return error.UnsupportedZeroPageModuleExport;
         try out.append(allocator, @intCast(function.params.len));
         for (function.params) |param| {
             try appendString(allocator, &out, param.name);
@@ -513,7 +623,7 @@ pub fn emitModuleBinary(
         try appendLe16(allocator, &out, @bitCast(relocation.addend));
         try appendString(allocator, &out, relocation.target);
     }
-    if (program.zag64_options.modules) |loader| {
+    if (program.zeropage_options.modules) |loader| {
         try appendModuleLoaderRecord(allocator, &out, loader);
         if (hasModuleMultiWindowMetadata(loader)) try appendModuleMultiWindowRecord(allocator, &out, module, loader);
         if (loader.registry) |registry| try appendModuleRegistryRecord(allocator, &out, module, registry);
@@ -545,8 +655,8 @@ pub fn emitModuleRelocationSimulationJson(
     load_address: u16,
     prg_bytes: []const u8,
 ) ![]u8 {
-    const module = program.zag64_module orelse return error.UnsupportedZag64Module;
-    const loader = program.zag64_options.modules orelse return error.MissingZag64ModuleLoader;
+    const module = program.zeropage_module orelse return error.UnsupportedZeroPageModule;
+    const loader = program.zeropage_options.modules orelse return error.MissingZeroPageModuleLoader;
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
 
@@ -582,7 +692,7 @@ pub fn emitModuleRelocationSimulationJson(
     errdefer out.deinit();
     const w = &out.writer;
 
-    try w.writeAll("{\n  \"format\": \"zag64-module-relocation-sim\",\n  \"version\": 1,\n  \"module_id\": ");
+    try w.writeAll("{\n  \"format\": \"zeropage-module-relocation-sim\",\n  \"version\": 1,\n  \"module_id\": ");
     try writeJsonString(w, module.id);
     try w.print(",\n  \"load_window\": {{ \"addr\": {d}, \"size\": {d} }},\n", .{ loader.load_window.addr, loader.load_window.size });
     try w.print("  \"payload_length\": {d},\n  \"relocated_payload_checksum\": {d},\n  \"applied_relocations\": [", .{
@@ -616,22 +726,22 @@ pub fn emitModuleRelocationSimulationJson(
 fn applySimulatedJumpTableRelocations(
     payload_image: *std.ArrayList(u8),
     program: ast.Program,
-    module: ast.Zag64Module,
+    module: ast.ZeroPageModule,
     label_map: *const LabelMap,
     payload_range: ?PayloadRange,
     load_window_addr: u16,
     jump_table_bytes: u32,
 ) !void {
-    const range = payload_range orelse return error.InvalidZag64ModulePayloadRange;
+    const range = payload_range orelse return error.InvalidZeroPageModulePayloadRange;
     for (module.exports, 0..) |export_decl, ordinal| {
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-        const target_original = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
+        const target_original = label_map.map.get(function.name) orelse return error.UnknownZeroPageModuleExport;
         const target_relative = @as(i64, target_original) - @as(i64, range.start);
         const target_runtime_i64 = @as(i64, load_window_addr) + @as(i64, jump_table_bytes) + target_relative;
-        if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+        if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZeroPageModuleRelocation;
         const target_runtime: u16 = @intCast(target_runtime_i64);
         const offset = ordinal * 3 + 1;
-        if (offset + 1 >= payload_image.items.len) return error.InvalidZag64ModulePayloadRange;
+        if (offset + 1 >= payload_image.items.len) return error.InvalidZeroPageModulePayloadRange;
         payload_image.items[offset] = @intCast(target_runtime & 0x00ff);
         payload_image.items[offset + 1] = @intCast(target_runtime >> 8);
     }
@@ -645,8 +755,8 @@ pub fn validateModuleLoaderRequirements(
     load_address: u16,
     prg_bytes: usize,
 ) !void {
-    const module = program.zag64_module orelse return;
-    if (program.zag64_options.modules == null) return;
+    const module = program.zeropage_module orelse return;
+    if (program.zeropage_options.modules == null) return;
     var label_map = try LabelMap.load(allocator, labels_text);
     defer label_map.deinit(allocator);
 
@@ -660,9 +770,9 @@ pub fn validateModuleLoaderRequirements(
 }
 
 fn validateModuleLoaderPayload(program: ast.Program, payload_len: u32) !void {
-    const loader = program.zag64_options.modules orelse return;
-    if (payload_len > loader.load_window.size) return error.Zag64ModulePayloadTooLarge;
-    if (payload_len > loader.reu_cache.size) return error.Zag64ModulePayloadTooLarge;
+    const loader = program.zeropage_options.modules orelse return;
+    if (payload_len > loader.load_window.size) return error.ZeroPageModulePayloadTooLarge;
+    if (payload_len > loader.reu_cache.size) return error.ZeroPageModulePayloadTooLarge;
 }
 
 fn modulePayloadLength(payload_range: ?PayloadRange, jump_table_bytes: u32) u32 {
@@ -673,10 +783,10 @@ fn modulePayloadLength(payload_range: ?PayloadRange, jump_table_bytes: u32) u32 
 fn selectedPayloadSlice(prg_bytes: []const u8, load_address: u16, payload_range: ?PayloadRange) ![]const u8 {
     const prg_payload = if (prg_bytes.len >= 2) prg_bytes[2..] else prg_bytes[0..0];
     return if (payload_range) |range| blk: {
-        if (range.start < load_address or range.end < range.start) return error.InvalidZag64ModulePayloadRange;
+        if (range.start < load_address or range.end < range.start) return error.InvalidZeroPageModulePayloadRange;
         const start_index = @as(usize, range.start - load_address);
         const len = @as(usize, range.end - range.start);
-        if (start_index > prg_payload.len or start_index + len > prg_payload.len) return error.InvalidZag64ModulePayloadRange;
+        if (start_index > prg_payload.len or start_index + len > prg_payload.len) return error.InvalidZeroPageModulePayloadRange;
         break :blk prg_payload[start_index .. start_index + len];
     } else prg_payload[0..0];
 }
@@ -684,15 +794,15 @@ fn selectedPayloadSlice(prg_bytes: []const u8, load_address: u16, payload_range:
 fn buildModulePayloadImage(
     allocator: std.mem.Allocator,
     program: ast.Program,
-    module: ast.Zag64Module,
+    module: ast.ZeroPageModule,
     label_map: *const LabelMap,
     selected_payload: []const u8,
 ) !std.ArrayList(u8) {
     var payload: std.ArrayList(u8) = .empty;
     errdefer payload.deinit(allocator);
     for (module.exports) |export_decl| {
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-        const addr = label_map.map.get(function.name) orelse return error.UnknownZag64ModuleExport;
+        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZeroPageModuleExport;
+        const addr = label_map.map.get(function.name) orelse return error.UnknownZeroPageModuleExport;
         try payload.append(allocator, 0x4c);
         try appendLe16(allocator, &payload, addr);
     }
@@ -718,11 +828,11 @@ fn applySimulatedRelocation(
     load_window_addr: u16,
     jump_table_bytes: u32,
 ) !AppliedRelocation {
-    const range = payload_range orelse return error.InvalidZag64ModuleRelocation;
-    const target_original = label_map.map.get(relocation.target) orelse return error.InvalidZag64ModuleRelocation;
+    const range = payload_range orelse return error.InvalidZeroPageModuleRelocation;
+    const target_original = label_map.map.get(relocation.target) orelse return error.InvalidZeroPageModuleRelocation;
     const target_relative = @as(i64, target_original) - @as(i64, range.start) + @as(i64, relocation.addend);
     const target_runtime_i64 = @as(i64, load_window_addr) + @as(i64, jump_table_bytes) + target_relative;
-    if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZag64ModuleRelocation;
+    if (target_runtime_i64 < 0 or target_runtime_i64 > 0xffff) return error.InvalidZeroPageModuleRelocation;
     const target_runtime: u16 = @intCast(target_runtime_i64);
 
     const offset: usize = @intCast(relocation.payload_offset);
@@ -730,7 +840,7 @@ fn applySimulatedRelocation(
         .abs16 => 2,
         .lo8, .hi8 => 1,
     };
-    if (offset + size > payload_image.items.len) return error.InvalidZag64ModuleRelocation;
+    if (offset + size > payload_image.items.len) return error.InvalidZeroPageModuleRelocation;
 
     var before = [_]u8{ 0, 0 };
     var after = [_]u8{ 0, 0 };
@@ -763,9 +873,9 @@ fn appendModuleLoaderRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8
     try appendLe16(allocator, out, 0x0100);
 }
 
-fn appendModuleMultiWindowRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions) !void {
+fn appendModuleMultiWindowRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions) !void {
     const window_count = 1 + loader.extra_load_windows.len;
-    if (window_count > 255 or loader.window_assignments.len > 255) return error.InvalidZag64ModuleLoadWindow;
+    if (window_count > 255 or loader.window_assignments.len > 255) return error.InvalidZeroPageModuleLoadWindow;
     try out.append(allocator, @intCast(window_count));
     try appendString(allocator, out, "main");
     try appendLe16(allocator, out, loader.load_window.addr);
@@ -779,15 +889,15 @@ fn appendModuleMultiWindowRecord(allocator: std.mem.Allocator, out: *std.ArrayLi
     }
     try out.append(allocator, @intCast(loader.window_assignments.len));
     for (loader.window_assignments) |assignment| {
-        const row = moduleWindowAssignmentRow(module, loader, assignment.id) orelse return error.InvalidZag64ModuleLoadWindow;
-        const window_index = moduleWindowIndex(loader, assignment.window_name) orelse return error.InvalidZag64ModuleLoadWindow;
+        const row = moduleWindowAssignmentRow(module, loader, assignment.id) orelse return error.InvalidZeroPageModuleLoadWindow;
+        const window_index = moduleWindowIndex(loader, assignment.window_name) orelse return error.InvalidZeroPageModuleLoadWindow;
         try appendLe16(allocator, out, @intCast(row));
         try out.append(allocator, @intCast(window_index));
     }
 }
 
 fn moduleBinaryFlags(program: ast.Program) u16 {
-    const loader = program.zag64_options.modules orelse return 0;
+    const loader = program.zeropage_options.modules orelse return 0;
     var flags: u16 = module_binary_flag_loader_requirements;
     if (loader.registry != null) flags |= module_binary_flag_registry_requirements;
     if (loader.disk_manifest != null) flags |= module_binary_flag_disk_manifest;
@@ -817,48 +927,48 @@ fn hasModuleMultiWindowMetadata(loader: ast.ModuleLoaderOptions) bool {
     return loader.load_window.bank != .visible or loader.extra_load_windows.len != 0 or loader.window_assignments.len != 0;
 }
 
-fn validateModuleRegistryMetadata(module: ast.Zag64Module, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
-    if (registry.capacity < 1 + moduleGraphNodeCount(module, graph)) return error.InvalidZag64ModuleRegistry;
+fn validateModuleRegistryMetadata(module: ast.ZeroPageModule, registry: ast.ModuleRegistryOptions, graph: ?ast.ModuleDependencyGraphOptions) !void {
+    if (registry.capacity < 1 + moduleGraphNodeCount(module, graph)) return error.InvalidZeroPageModuleRegistry;
     for (module.deps) |dep| {
-        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZeroPageModuleRegistry;
     }
 }
 
-fn validateModuleDiskManifestMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
-    const registry = loader.registry orelse return error.InvalidZag64ModuleDiskManifest;
+fn validateModuleDiskManifestMetadata(module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
+    const registry = loader.registry orelse return error.InvalidZeroPageModuleDiskManifest;
     const required_count = moduleGraphNodeCount(module, loader.dependency_graph);
-    if (registry.capacity < 1 + required_count) return error.InvalidZag64ModuleRegistry;
-    if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZag64ModuleDiskManifest;
-    if (manifest.deps.len != required_count) return error.InvalidZag64ModuleDiskManifest;
+    if (registry.capacity < 1 + required_count) return error.InvalidZeroPageModuleRegistry;
+    if (!isValidModuleDiskFilename(manifest.current)) return error.InvalidZeroPageModuleDiskManifest;
+    if (manifest.deps.len != required_count) return error.InvalidZeroPageModuleDiskManifest;
     for (manifest.deps) |entry| {
-        if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        if (!isValidModuleDiskFilename(entry.filename)) return error.InvalidZeroPageModuleDiskManifest;
         if (loader.dependency_graph) |graph| {
-            if (findModuleGraphNode(graph, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
-        } else if (findDependencyOrdinal(module, entry.id) == null) return error.InvalidZag64ModuleDiskManifest;
+            if (findModuleGraphNode(graph, entry.id) == null) return error.InvalidZeroPageModuleDiskManifest;
+        } else if (findDependencyOrdinal(module, entry.id) == null) return error.InvalidZeroPageModuleDiskManifest;
     }
     if (loader.dependency_graph) |graph| {
         for (graph.nodes) |node| {
-            if (findManifestDependency(manifest, node.id) == null) return error.InvalidZag64ModuleDiskManifest;
+            if (findManifestDependency(manifest, node.id) == null) return error.InvalidZeroPageModuleDiskManifest;
         }
     } else {
         for (module.deps) |dep| {
-            if (findManifestDependency(manifest, dep) == null) return error.InvalidZag64ModuleDiskManifest;
+            if (findManifestDependency(manifest, dep) == null) return error.InvalidZeroPageModuleDiskManifest;
         }
     }
     for (manifest.deps, 0..) |entry, index| {
-        if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZag64ModuleDiskManifest;
+        if (std.mem.eql(u8, manifest.current, entry.filename)) return error.InvalidZeroPageModuleDiskManifest;
         for (manifest.deps[index + 1 ..]) |other| {
-            if (std.mem.eql(u8, entry.filename, other.filename)) return error.InvalidZag64ModuleDiskManifest;
+            if (std.mem.eql(u8, entry.filename, other.filename)) return error.InvalidZeroPageModuleDiskManifest;
         }
     }
 }
 
-fn validateModuleStateMetadata(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
+fn validateModuleStateMetadata(module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
     try validateModuleStateRanges(loader.load_window, state.current);
     for (state.deps, 0..) |dep_state, index| {
-        if (findDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZag64ModuleState;
+        if (findDependencyOrdinal(module, dep_state.id) == null) return error.InvalidZeroPageModuleState;
         for (state.deps[0..index]) |previous| {
-            if (std.mem.eql(u8, previous.id, dep_state.id)) return error.InvalidZag64ModuleState;
+            if (std.mem.eql(u8, previous.id, dep_state.id)) return error.InvalidZeroPageModuleState;
         }
         try validateModuleStateRanges(loader.load_window, dep_state.state);
     }
@@ -866,9 +976,9 @@ fn validateModuleStateMetadata(module: ast.Zag64Module, loader: ast.ModuleLoader
         const rows = moduleRegistryRows(loader);
         const required_slots: u64 = @as(u64, rows) + 1 + @as(u64, module.deps.len);
         const required_cache = required_slots * @as(u64, loader.load_window.size);
-        if (required_cache > loader.reu_cache.size) return error.InvalidZag64ModuleState;
+        if (required_cache > loader.reu_cache.size) return error.InvalidZeroPageModuleState;
         const planned_end = @as(u64, loader.reu_cache.addr) + required_cache;
-        if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleState;
+        if (planned_end > 0x0100_0000) return error.InvalidZeroPageModuleState;
     }
 }
 
@@ -882,12 +992,12 @@ fn moduleStateAnyPersistent(state: ast.ModuleStateOptions) bool {
 
 fn validateModuleStateRanges(load_window: ast.ModuleLoadWindowOptions, state: ast.CurrentModuleState) !void {
     for (state.ranges, 0..) |range, index| {
-        if (range.size == 0) return error.InvalidZag64ModuleState;
+        if (range.size == 0) return error.InvalidZeroPageModuleState;
         const end = @as(u32, range.offset) + @as(u32, range.size);
-        if (end > load_window.size) return error.InvalidZag64ModuleState;
+        if (end > load_window.size) return error.InvalidZeroPageModuleState;
         for (state.ranges[index + 1 ..]) |other| {
             const other_end = @as(u32, other.offset) + @as(u32, other.size);
-            if (rangesOverlap16(range.offset, end, other.offset, other_end)) return error.InvalidZag64ModuleState;
+            if (rangesOverlap16(range.offset, end, other.offset, other_end)) return error.InvalidZeroPageModuleState;
         }
     }
 }
@@ -903,31 +1013,31 @@ fn moduleRegistryRows(loader: ast.ModuleLoaderOptions) u16 {
     return 1;
 }
 
-fn validateModuleRegistryRuntimePlan(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions) !void {
+fn validateModuleRegistryRuntimePlan(module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions) !void {
     const registry = loader.registry orelse return;
     _ = loader.disk_manifest orelse return;
-    if (registry.capacity < 1 + moduleGraphNodeCount(module, loader.dependency_graph)) return error.InvalidZag64ModuleRegistry;
+    if (registry.capacity < 1 + moduleGraphNodeCount(module, loader.dependency_graph)) return error.InvalidZeroPageModuleRegistry;
     const required_cache = @as(u64, registry.capacity) * @as(u64, loader.load_window.size);
-    if (required_cache > loader.reu_cache.size) return error.InvalidZag64ModuleRegistry;
+    if (required_cache > loader.reu_cache.size) return error.InvalidZeroPageModuleRegistry;
     const planned_end = @as(u64, loader.reu_cache.addr) + required_cache;
-    if (planned_end > 0x0100_0000) return error.InvalidZag64ModuleRegistry;
+    if (planned_end > 0x0100_0000) return error.InvalidZeroPageModuleRegistry;
 }
 
-fn validateModuleDependencyGraphMetadata(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+fn validateModuleDependencyGraphMetadata(module: ast.ZeroPageModule, graph: ast.ModuleDependencyGraphOptions) !void {
     for (module.deps) |dep| {
-        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZag64ModuleRegistry;
-        _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        if (std.mem.eql(u8, dep, module.id)) return error.InvalidZeroPageModuleRegistry;
+        _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZeroPageModuleRegistry;
     }
     for (graph.nodes, 0..) |node, index| {
-        if (!isValidModuleId(node.id)) return error.InvalidZag64ModuleRegistry;
-        if (std.mem.eql(u8, node.id, module.id)) return error.InvalidZag64ModuleRegistry;
+        if (!isValidModuleId(node.id)) return error.InvalidZeroPageModuleRegistry;
+        if (std.mem.eql(u8, node.id, module.id)) return error.InvalidZeroPageModuleRegistry;
         for (graph.nodes[0..index]) |previous| {
-            if (std.mem.eql(u8, previous.id, node.id)) return error.InvalidZag64ModuleRegistry;
+            if (std.mem.eql(u8, previous.id, node.id)) return error.InvalidZeroPageModuleRegistry;
         }
         for (node.deps) |dep| {
-            if (!isValidModuleId(dep)) return error.InvalidZag64ModuleRegistry;
-            if (std.mem.eql(u8, dep, node.id)) return error.InvalidZag64ModuleRegistry;
-            _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+            if (!isValidModuleId(dep)) return error.InvalidZeroPageModuleRegistry;
+            if (std.mem.eql(u8, dep, node.id)) return error.InvalidZeroPageModuleRegistry;
+            _ = findModuleGraphNode(graph, dep) orelse return error.InvalidZeroPageModuleRegistry;
         }
     }
     const states = try std.heap.page_allocator.alloc(u8, graph.nodes.len);
@@ -937,22 +1047,22 @@ fn validateModuleDependencyGraphMetadata(module: ast.Zag64Module, graph: ast.Mod
 }
 
 fn validateModuleGraphAcyclic(graph: ast.ModuleDependencyGraphOptions, index: usize, states: []u8) !void {
-    if (states[index] == 1) return error.InvalidZag64ModuleRegistry;
+    if (states[index] == 1) return error.InvalidZeroPageModuleRegistry;
     if (states[index] == 2) return;
     states[index] = 1;
     for (graph.nodes[index].deps) |dep| {
-        const dep_index = findModuleGraphNodeIndex(graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+        const dep_index = findModuleGraphNodeIndex(graph, dep) orelse return error.InvalidZeroPageModuleRegistry;
         try validateModuleGraphAcyclic(graph, dep_index, states);
     }
     states[index] = 2;
 }
 
-fn moduleGraphNodeCount(module: ast.Zag64Module, graph: ?ast.ModuleDependencyGraphOptions) usize {
+fn moduleGraphNodeCount(module: ast.ZeroPageModule, graph: ?ast.ModuleDependencyGraphOptions) usize {
     if (graph) |resolved| return resolved.nodes.len;
     return module.deps.len;
 }
 
-fn findDependencyOrdinal(module: ast.Zag64Module, id: []const u8) ?usize {
+fn findDependencyOrdinal(module: ast.ZeroPageModule, id: []const u8) ?usize {
     for (module.deps, 0..) |dep, ordinal| {
         if (std.mem.eql(u8, dep, id)) return ordinal;
     }
@@ -973,7 +1083,7 @@ fn findModuleGraphNodeIndex(graph: ast.ModuleDependencyGraphOptions, id: []const
     return null;
 }
 
-fn graphRowForId(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?usize {
+fn graphRowForId(module: ast.ZeroPageModule, graph: ast.ModuleDependencyGraphOptions, id: []const u8) ?usize {
     if (findDependencyOrdinal(module, id)) |ordinal| return ordinal + 1;
     var row: usize = 1 + module.deps.len;
     for (graph.nodes) |node| {
@@ -984,7 +1094,7 @@ fn graphRowForId(module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOption
     return null;
 }
 
-fn moduleWindowAssignmentRow(module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, id: []const u8) ?usize {
+fn moduleWindowAssignmentRow(module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, id: []const u8) ?usize {
     if (std.mem.eql(u8, id, module.id)) return 0;
     if (loader.dependency_graph) |graph| return graphRowForId(module, graph, id);
     if (findDependencyOrdinal(module, id)) |ordinal| return ordinal + 1;
@@ -1035,7 +1145,7 @@ fn cbmFilenameByte(ch: u8) u8 {
     return ch;
 }
 
-fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+fn writeRegistryJson(w: anytype, module: ast.ZeroPageModule, registry: ast.ModuleRegistryOptions) !void {
     try w.writeAll(",\n  \"registry\": {\n    \"version\": 1,\n    \"capacity\": ");
     try w.print("{d}", .{registry.capacity});
     try w.writeAll(",\n    \"entries\": [\n");
@@ -1059,19 +1169,19 @@ fn writeRegistryJson(w: anytype, module: ast.Zag64Module, registry: ast.ModuleRe
     try w.writeAll("]\n  }");
 }
 
-fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
+fn writeDiskManifestJson(w: anytype, module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
     try w.writeAll(",\n  \"disk_manifest\": {\n    \"version\": 1,\n    \"entries\": [\n");
     try writeDiskManifestEntryJson(w, 0, module.id, "current", null, manifest.current);
     for (module.deps, 0..) |dep, dep_ordinal| {
-        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZeroPageModuleDiskManifest;
         try w.writeAll(",\n");
         try writeDiskManifestEntryJson(w, dep_ordinal + 1, dep, "dependency", dep_ordinal, entry.filename);
     }
     if (loader.dependency_graph) |graph| {
         for (graph.nodes) |node| {
             if (findDependencyOrdinal(module, node.id) != null) continue;
-            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
-            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZeroPageModuleDiskManifest;
             try w.writeAll(",\n");
             try writeDiskManifestEntryJson(w, row, node.id, "transitive", null, entry.filename);
         }
@@ -1079,7 +1189,7 @@ fn writeDiskManifestJson(w: anytype, module: ast.Zag64Module, loader: ast.Module
     try w.writeAll("\n    ]\n  }");
 }
 
-fn writeDependencyGraphJson(w: anytype, module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+fn writeDependencyGraphJson(w: anytype, module: ast.ZeroPageModule, graph: ast.ModuleDependencyGraphOptions) !void {
     try w.writeAll(",\n  \"dependency_graph\": {\n    \"version\": 1,\n    \"rows\": [");
     var wrote_row = false;
     for (module.deps, 0..) |dep, dep_ordinal| {
@@ -1091,15 +1201,15 @@ fn writeDependencyGraphJson(w: anytype, module: ast.Zag64Module, graph: ast.Modu
         if (findDependencyOrdinal(module, node.id) != null) continue;
         if (wrote_row) try w.writeAll(",");
         wrote_row = true;
-        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
         try writeDependencyGraphRowJson(w, row, node.id, "transitive", null);
     }
     try w.writeAll("\n    ],\n    \"edges\": [");
     var wrote_edge = false;
     for (graph.nodes) |node| {
-        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
         for (node.deps) |dep| {
-            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZeroPageModuleRegistry;
             if (wrote_edge) try w.writeAll(", ");
             wrote_edge = true;
             try w.print("{{ \"from\": {d}, \"to\": {d} }}", .{ from, to });
@@ -1124,7 +1234,7 @@ fn writeDependencyGraphRowJson(w: anytype, row: usize, id: []const u8, role: []c
     try w.writeAll(" }");
 }
 
-fn writeModuleStateJson(w: anytype, module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
+fn writeModuleStateJson(w: anytype, module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
     try w.writeAll(",\n  \"state\": {\n    \"version\": 1,\n    \"current\": { \"mode\": ");
     try writeJsonString(w, moduleStateModeName(state.current.mode));
     if (state.current.mode == .persist_in_reu) {
@@ -1211,9 +1321,9 @@ fn writeDiskManifestEntryJson(w: anytype, ordinal: usize, id: []const u8, role: 
     try w.writeAll("\" }");
 }
 
-fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, registry: ast.ModuleRegistryOptions) !void {
+fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.ZeroPageModule, registry: ast.ModuleRegistryOptions) !void {
     const entry_count = 1 + module.deps.len;
-    if (entry_count > 255) return error.InvalidZag64ModuleRegistry;
+    if (entry_count > 255) return error.InvalidZeroPageModuleRegistry;
     try out.append(allocator, 1);
     try out.append(allocator, registry.capacity);
     try out.append(allocator, @intCast(entry_count));
@@ -1241,32 +1351,32 @@ fn appendModuleRegistryRecord(allocator: std.mem.Allocator, out: *std.ArrayList(
     }
 }
 
-fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
+fn appendModuleDiskManifestRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, manifest: ast.ModuleDiskManifestOptions) !void {
     const entry_count = 1 + moduleGraphNodeCount(module, loader.dependency_graph);
-    if (entry_count > 255) return error.InvalidZag64ModuleDiskManifest;
+    if (entry_count > 255) return error.InvalidZeroPageModuleDiskManifest;
     try out.append(allocator, 1);
     try out.append(allocator, @intCast(entry_count));
     try appendModuleDiskManifestEntry(allocator, out, 0, module.id, 0, null, manifest.current);
     for (module.deps, 0..) |dep, dep_ordinal| {
-        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZag64ModuleDiskManifest;
+        const entry = findManifestDependency(manifest, dep) orelse return error.InvalidZeroPageModuleDiskManifest;
         try appendModuleDiskManifestEntry(allocator, out, dep_ordinal + 1, dep, 1, dep_ordinal, entry.filename);
     }
     if (loader.dependency_graph) |graph| {
         for (graph.nodes) |node| {
             if (findDependencyOrdinal(module, node.id) != null) continue;
-            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
-            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZag64ModuleDiskManifest;
+            const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
+            const entry = findManifestDependency(manifest, node.id) orelse return error.InvalidZeroPageModuleDiskManifest;
             try appendModuleDiskManifestEntry(allocator, out, row, node.id, 2, null, entry.filename);
         }
     }
 }
 
-fn appendModuleDependencyGraphRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, graph: ast.ModuleDependencyGraphOptions) !void {
+fn appendModuleDependencyGraphRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.ZeroPageModule, graph: ast.ModuleDependencyGraphOptions) !void {
     const row_count = graph.nodes.len;
-    if (row_count > 255) return error.InvalidZag64ModuleRegistry;
+    if (row_count > 255) return error.InvalidZeroPageModuleRegistry;
     var edge_count: usize = 0;
     for (graph.nodes) |node| edge_count += node.deps.len;
-    if (edge_count > 255) return error.InvalidZag64ModuleRegistry;
+    if (edge_count > 255) return error.InvalidZeroPageModuleRegistry;
     try out.append(allocator, 1);
     try out.append(allocator, @intCast(row_count));
     try out.append(allocator, @intCast(edge_count));
@@ -1275,13 +1385,13 @@ fn appendModuleDependencyGraphRecord(allocator: std.mem.Allocator, out: *std.Arr
     }
     for (graph.nodes) |node| {
         if (findDependencyOrdinal(module, node.id) != null) continue;
-        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        const row = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
         try appendModuleDependencyGraphRow(allocator, out, row, node.id, 2, null);
     }
     for (graph.nodes) |node| {
-        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZag64ModuleRegistry;
+        const from = graphRowForId(module, graph, node.id) orelse return error.InvalidZeroPageModuleRegistry;
         for (node.deps) |dep| {
-            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZag64ModuleRegistry;
+            const to = graphRowForId(module, graph, dep) orelse return error.InvalidZeroPageModuleRegistry;
             try out.append(allocator, @intCast(from));
             try out.append(allocator, @intCast(to));
         }
@@ -1302,20 +1412,20 @@ fn appendModuleDependencyGraphRow(
     try appendString(allocator, out, id);
 }
 
-fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.Zag64Module, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
+fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8), module: ast.ZeroPageModule, loader: ast.ModuleLoaderOptions, state: ast.ModuleStateOptions) !void {
     try out.append(allocator, 1);
     try out.append(allocator, switch (state.current.mode) {
         .discard_on_unload => 0,
         .persist_in_reu => 1,
     });
-    if (state.current.ranges.len > 255) return error.InvalidZag64ModuleState;
+    if (state.current.ranges.len > 255) return error.InvalidZeroPageModuleState;
     try out.append(allocator, @intCast(state.current.ranges.len));
     try appendLe32(allocator, out, if (state.current.mode == .persist_in_reu) moduleStateCurrentSnapshotAddr(loader) else 0);
     for (state.current.ranges) |range| {
         try appendLe16(allocator, out, range.offset);
         try appendLe16(allocator, out, range.size);
     }
-    if (state.deps.len > 255) return error.InvalidZag64ModuleState;
+    if (state.deps.len > 255) return error.InvalidZeroPageModuleState;
     try out.append(allocator, @intCast(state.deps.len));
     for (module.deps, 0..) |dep, dep_ordinal| {
         const dep_state = findModuleStateDependency(state, dep) orelse continue;
@@ -1325,7 +1435,7 @@ fn appendModuleStateRecord(allocator: std.mem.Allocator, out: *std.ArrayList(u8)
             .discard_on_unload => 0,
             .persist_in_reu => 1,
         });
-        if (dep_state.state.ranges.len > 255) return error.InvalidZag64ModuleState;
+        if (dep_state.state.ranges.len > 255) return error.InvalidZeroPageModuleState;
         try out.append(allocator, @intCast(dep_state.state.ranges.len));
         try appendLe32(allocator, out, if (dep_state.state.mode == .persist_in_reu) moduleStateDependencySnapshotAddr(loader, dep_ordinal) else 0);
         for (dep_state.state.ranges) |range| {
@@ -1366,7 +1476,7 @@ const PayloadRange = struct {
     end: u16,
 };
 
-fn selectModulePayloadRange(allocator: std.mem.Allocator, program: ast.Program, module: ast.Zag64Module, sections: []const Section, load_address: u16, prg_bytes: usize) !?PayloadRange {
+fn selectModulePayloadRange(allocator: std.mem.Allocator, program: ast.Program, module: ast.ZeroPageModule, sections: []const Section, load_address: u16, prg_bytes: usize) !?PayloadRange {
     var reachable = try collectReachableModuleFunctions(allocator, program, module);
     defer reachable.deinit();
 
@@ -1390,222 +1500,363 @@ fn selectModulePayloadRange(allocator: std.mem.Allocator, program: ast.Program, 
 fn sectionContributesToModulePayload(section: Section, reachable: *const std.StringHashMap(void)) bool {
     if (std.mem.eql(u8, section.kind, "rodata")) return true;
     if (std.mem.eql(u8, section.owner, "compiler") and std.mem.eql(u8, section.kind, "scratch")) return true;
+    if (std.mem.eql(u8, section.owner, "runtime") and std.mem.eql(u8, section.kind, "data")) return true;
     if (!std.mem.eql(u8, section.kind, "code")) return false;
     if (!std.mem.startsWith(u8, section.owner, "function:")) return false;
     const owner_function = section.owner["function:".len..];
     return reachable.contains(owner_function);
 }
 
-fn collectReachableModuleFunctions(allocator: std.mem.Allocator, program: ast.Program, module: ast.Zag64Module) !std.StringHashMap(void) {
-    var reachable = std.StringHashMap(void).init(allocator);
-    errdefer reachable.deinit();
-
-    var queue: std.ArrayList([]const u8) = .empty;
-    defer queue.deinit(allocator);
-
-    for (module.exports) |export_decl| {
-        const function = program.findFunction(export_decl.function_name) orelse return error.UnknownZag64ModuleExport;
-        if (!reachable.contains(function.name)) {
-            try reachable.put(function.name, {});
-            try queue.append(allocator, function.name);
-        }
-    }
-
-    var index: usize = 0;
-    while (index < queue.items.len) : (index += 1) {
-        const function = program.findFunction(queue.items[index]) orelse continue;
-        try collectReachableCallsFromStmts(allocator, program, function.body, &reachable, &queue);
-    }
-    return reachable;
+fn moduleExportKernalPolicy(allocator: std.mem.Allocator, program: ast.Program, root: ast.Function) !KernalExportPolicy {
+    var visited = std.StringHashMap(void).init(allocator);
+    defer visited.deinit();
+    return try functionKernalExportPolicy(allocator, program, root, &visited);
 }
 
-fn collectReachableCallsFromStmts(
+fn functionKernalExportPolicy(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    function: ast.Function,
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    if (visited.contains(function.name)) return .none;
+    try visited.put(function.name, {});
+    return try stmtsKernalExportPolicy(allocator, program, function.body, visited);
+}
+
+fn stmtsKernalExportPolicy(
     allocator: std.mem.Allocator,
     program: ast.Program,
     statements: []const ast.Stmt,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
-    for (statements) |stmt| switch (stmt) {
-        .var_decl => |decl| try collectReachableCallsFromExpr(allocator, program, decl.init, reachable, queue),
-        .assign => |assign| try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue),
-        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue),
-        .deref_assign => |assign| {
-            try collectReachableCallsFromExpr(allocator, program, assign.target, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    var policy: KernalExportPolicy = .none;
+    for (statements) |stmt| {
+        policy = policy.combine(try stmtKernalExportPolicy(allocator, program, stmt, visited));
+        if (policy == .unsupported) return policy;
+    }
+    return policy;
+}
+
+fn stmtKernalExportPolicy(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    stmt: ast.Stmt,
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    return switch (stmt) {
+        .builtin => |builtin| try builtinKernalExportPolicy(allocator, program, builtin, visited),
+        .var_decl => |decl| try exprKernalExportPolicy(allocator, program, decl.init, visited),
+        .assign => |assign| try exprKernalExportPolicy(allocator, program, assign.value, visited),
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try exprKernalExportPolicy(allocator, program, assign.value, visited),
+        .deref_assign => |assign| (try exprKernalExportPolicy(allocator, program, assign.target, visited)).combine(try exprKernalExportPolicy(allocator, program, assign.value, visited)),
+        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| (try exprKernalExportPolicy(allocator, program, assign.index, visited)).combine(try exprKernalExportPolicy(allocator, program, assign.value, visited)),
+        .array_field_assign => |assign| (try exprKernalExportPolicy(allocator, program, assign.index, visited)).combine(try exprKernalExportPolicy(allocator, program, assign.value, visited)),
+        .while_stmt => |while_stmt| (try exprKernalExportPolicy(allocator, program, while_stmt.condition, visited)).combine(try stmtsKernalExportPolicy(allocator, program, while_stmt.body, visited)),
+        .for_stmt => |for_stmt| try stmtsKernalExportPolicy(allocator, program, for_stmt.body, visited),
+        .switch_stmt => |switch_stmt| blk: {
+            var policy = try exprKernalExportPolicy(allocator, program, switch_stmt.operand, visited);
+            for (switch_stmt.prongs) |prong| {
+                policy = policy.combine(try stmtsKernalExportPolicy(allocator, program, prong.body, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
         },
-        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| {
-            try collectReachableCallsFromExpr(allocator, program, assign.index, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
+        .if_stmt => |if_stmt| (try exprKernalExportPolicy(allocator, program, if_stmt.condition, visited)).combine(try stmtsKernalExportPolicy(allocator, program, if_stmt.then_body, visited)).combine(try stmtsKernalExportPolicy(allocator, program, if_stmt.else_body, visited)),
+        .call => |call| try callKernalExportPolicy(allocator, program, call, visited),
+        .discard, .return_expr => |expr| try exprKernalExportPolicy(allocator, program, expr, visited),
+        .break_expr => |break_expr| try exprKernalExportPolicy(allocator, program, break_expr.value, visited),
+        .field_assign => |field| try exprKernalExportPolicy(allocator, program, field.value, visited),
+        .heap_free => |free| try exprKernalExportPolicy(allocator, program, free.ptr.*, visited),
+        .test6502 => |call| try test6502CallKernalExportPolicy(allocator, program, call, visited),
+        .struct_var => |struct_var| blk: {
+            var policy: KernalExportPolicy = .none;
+            for (struct_var.fields) |field| {
+                policy = policy.combine(try exprKernalExportPolicy(allocator, program, field.value, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
         },
-        .array_field_assign => |assign| {
-            try collectReachableCallsFromExpr(allocator, program, assign.index, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, assign.value, reachable, queue);
-        },
-        .while_stmt => |while_stmt| {
-            try collectReachableCallsFromExpr(allocator, program, while_stmt.condition, reachable, queue);
-            try collectReachableCallsFromStmts(allocator, program, while_stmt.body, reachable, queue);
-        },
-        .for_stmt => |for_stmt| try collectReachableCallsFromStmts(allocator, program, for_stmt.body, reachable, queue),
-        .switch_stmt => |switch_stmt| {
-            try collectReachableCallsFromExpr(allocator, program, switch_stmt.operand, reachable, queue);
-            for (switch_stmt.prongs) |prong| try collectReachableCallsFromStmts(allocator, program, prong.body, reachable, queue);
-        },
-        .if_stmt => |if_stmt| {
-            try collectReachableCallsFromExpr(allocator, program, if_stmt.condition, reachable, queue);
-            try collectReachableCallsFromStmts(allocator, program, if_stmt.then_body, reachable, queue);
-            try collectReachableCallsFromStmts(allocator, program, if_stmt.else_body, reachable, queue);
-        },
-        .call => |call| try collectReachableCall(allocator, program, call, reachable, queue),
-        .discard, .return_expr => |expr| try collectReachableCallsFromExpr(allocator, program, expr, reachable, queue),
-        .break_expr => |break_expr| try collectReachableCallsFromExpr(allocator, program, break_expr.value, reachable, queue),
-        .field_assign => |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
-        .heap_free => |free| try collectReachableCallsFromExpr(allocator, program, free.ptr.*, reachable, queue),
-        .builtin => |builtin| try collectReachableCallsFromBuiltin(allocator, program, builtin, reachable, queue),
-        .reu => |call| try collectReachableCallsFromReuStmt(allocator, program, call, reachable, queue),
-        .test6502 => |call| try collectReachableCallsFromTest6502(allocator, program, call, reachable, queue),
-        .struct_var => |struct_var| for (struct_var.fields) |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
-        .string_var, .string_assign, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .break_stmt, .continue_stmt, .inline_asm => {},
+        .inline_asm => .unsupported,
+        .reu, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .string_var, .string_assign, .break_stmt, .continue_stmt => .none,
     };
 }
 
-fn collectReachableCallsFromExpr(
+fn exprKernalExportPolicy(
     allocator: std.mem.Allocator,
     program: ast.Program,
     expr: ast.Expr,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) anyerror!void {
-    switch (expr) {
-        .value, .size_of, .align_of, .offset_of, .c64_read_petscii, .c64_wait_petscii, .reu_present, .address_of => {},
-        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| {
-            try collectReachableCallsFromExpr(allocator, program, binary.lhs.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, binary.rhs.*, reachable, queue);
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    return switch (expr) {
+        .c64_read_petscii, .c64_wait_petscii, .module_disk_load => .unsupported,
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| (try exprKernalExportPolicy(allocator, program, binary.lhs.*, visited)).combine(try exprKernalExportPolicy(allocator, program, binary.rhs.*, visited)),
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try exprKernalExportPolicy(allocator, program, child.*, visited),
+        .as_cast => |as_cast| try exprKernalExportPolicy(allocator, program, as_cast.expr.*, visited),
+        .reu_compare => |transfer| (try exprKernalExportPolicy(allocator, program, transfer.c64_addr.*, visited)).combine(try exprKernalExportPolicy(allocator, program, transfer.len.*, visited)),
+        .reu_heap_alloc => |alloc| try exprKernalExportPolicy(allocator, program, alloc.len.*, visited),
+        .reu_view => |view| try exprKernalExportPolicy(allocator, program, view.far.*, visited),
+        .far_view_materialize_range => |range| try exprKernalExportPolicy(allocator, program, range.start.*, visited),
+        .module_call => |call| blk: {
+            var policy: KernalExportPolicy = .none;
+            for (call.args) |arg| {
+                policy = policy.combine(try exprKernalExportPolicy(allocator, program, arg, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
         },
-        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try collectReachableCallsFromExpr(allocator, program, child.*, reachable, queue),
-        .as_cast => |as_cast| try collectReachableCallsFromExpr(allocator, program, as_cast.expr.*, reachable, queue),
-        .reu_compare => |transfer| try collectReachableCallsFromReuTransfer(allocator, program, transfer, reachable, queue),
-        .reu_heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
-        .reu_view => |view| try collectReachableCallsFromExpr(allocator, program, view.far.*, reachable, queue),
-        .far_view_materialize => {},
-        .far_view_materialize_range => |range| try collectReachableCallsFromExpr(allocator, program, range.start.*, reachable, queue),
-        .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => {},
-        .module_call => |call| for (call.args) |arg| try collectReachableCallsFromExpr(allocator, program, arg, reachable, queue),
-        .heap_alloc => |alloc| try collectReachableCallsFromExpr(allocator, program, alloc.len.*, reachable, queue),
-        .if_expr => |if_expr| {
-            try collectReachableCallsFromExpr(allocator, program, if_expr.condition.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, if_expr.then_expr.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, if_expr.else_expr.*, reachable, queue);
+        .heap_alloc => |alloc| try exprKernalExportPolicy(allocator, program, alloc.len.*, visited),
+        .if_expr => |if_expr| (try exprKernalExportPolicy(allocator, program, if_expr.condition.*, visited)).combine(try exprKernalExportPolicy(allocator, program, if_expr.then_expr.*, visited)).combine(try exprKernalExportPolicy(allocator, program, if_expr.else_expr.*, visited)),
+        .switch_expr => |switch_expr| blk: {
+            var policy = try exprKernalExportPolicy(allocator, program, switch_expr.operand.*, visited);
+            for (switch_expr.prongs) |prong| {
+                policy = policy.combine(try exprKernalExportPolicy(allocator, program, prong.value, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
         },
-        .switch_expr => |switch_expr| {
-            try collectReachableCallsFromExpr(allocator, program, switch_expr.operand.*, reachable, queue);
-            for (switch_expr.prongs) |prong| try collectReachableCallsFromExpr(allocator, program, prong.value, reachable, queue);
+        .block_expr => |block_expr| try stmtsKernalExportPolicy(allocator, program, block_expr.body, visited),
+        .call => |call| try callKernalExportPolicy(allocator, program, call, visited),
+        .array_literal => |literal| blk: {
+            var policy: KernalExportPolicy = .none;
+            for (literal.values) |value| {
+                policy = policy.combine(try exprKernalExportPolicy(allocator, program, value, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
         },
-        .block_expr => |block_expr| try collectReachableCallsFromStmts(allocator, program, block_expr.body, reachable, queue),
-        .call => |call| try collectReachableCall(allocator, program, call, reachable, queue),
-        .array_literal => |literal| for (literal.values) |value| try collectReachableCallsFromExpr(allocator, program, value, reachable, queue),
-        .array_index => |index| try collectReachableCallsFromExpr(allocator, program, index.index.*, reachable, queue),
-        .array_field_index => |index| try collectReachableCallsFromExpr(allocator, program, index.index.*, reachable, queue),
-        .struct_literal => |literal| for (literal.fields) |field| try collectReachableCallsFromExpr(allocator, program, field.value, reachable, queue),
-    }
+        .array_index => |index| try exprKernalExportPolicy(allocator, program, index.index.*, visited),
+        .array_field_index => |index| try exprKernalExportPolicy(allocator, program, index.index.*, visited),
+        .struct_literal => |literal| blk: {
+            var policy: KernalExportPolicy = .none;
+            for (literal.fields) |field| {
+                policy = policy.combine(try exprKernalExportPolicy(allocator, program, field.value, visited));
+                if (policy == .unsupported) break;
+            }
+            break :blk policy;
+        },
+        .value, .size_of, .align_of, .offset_of, .reu_present, .address_of, .far_view_materialize, .module_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => .none,
+    };
 }
 
-fn collectReachableCall(
+fn callKernalExportPolicy(
     allocator: std.mem.Allocator,
     program: ast.Program,
     call: ast.CallExpr,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
+    visited: *std.StringHashMap(void),
+) !KernalExportPolicy {
+    var policy: KernalExportPolicy = .none;
     if (findFunctionForCall(program, call.target)) |function| {
-        if (!reachable.contains(function.name)) {
-            try reachable.put(function.name, {});
-            try queue.append(allocator, function.name);
-        }
+        policy = policy.combine(try functionKernalExportPolicy(allocator, program, function, visited));
+        if (policy == .unsupported) return policy;
     }
-    for (call.args) |arg| try collectReachableCallsFromExpr(allocator, program, arg, reachable, queue);
+    for (call.args) |arg| {
+        policy = policy.combine(try exprKernalExportPolicy(allocator, program, arg, visited));
+        if (policy == .unsupported) return policy;
+    }
+    return policy;
 }
 
-fn collectReachableCallsFromBuiltin(
+fn builtinKernalExportPolicy(
     allocator: std.mem.Allocator,
     program: ast.Program,
     builtin: ast.BuiltinCall,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
-    switch (builtin) {
-        .put_at => |put| try collectReachableCallsFromExpr(allocator, program, put.ch, reachable, queue),
-        .hex_at, .hex16_at => |hex| try collectReachableCallsFromExpr(allocator, program, hex.value, reachable, queue),
-        .console_print => |print| for (print.args) |arg| if (arg == .value) try collectReachableCallsFromExpr(allocator, program, arg.value, reachable, queue),
-        .string_append => |append| {
-            for (append.expr.parts) |_| {}
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    return switch (builtin) {
+        .console_clear => .trampoline_safe,
+        .console_print => |print| blk: {
+            var policy: KernalExportPolicy = .trampoline_safe;
+            for (print.args) |arg| switch (arg) {
+                .string => {},
+                .value => |expr| {
+                    policy = policy.combine(try exprKernalExportPolicy(allocator, program, expr, visited));
+                    if (policy == .unsupported) break :blk policy;
+                },
+            };
+            break :blk policy;
         },
-        .sleep_ticks, .sleep_frames => |sleep| try collectReachableCallsFromExpr(allocator, program, sleep.ticks, reachable, queue),
-        .screen_clear, .puts_at, .console_clear, .console_puts, .string_clear, .kernal_puts, .kernal_set_name => {},
-    }
+        .console_puts => .trampoline_safe,
+        .kernal_puts, .kernal_set_name => .unsupported,
+        .screen_clear, .puts_at, .put_at, .hex_at, .hex16_at, .string_append, .string_clear, .sleep_ticks, .sleep_frames => .none,
+    };
 }
 
-fn collectReachableCallsFromReuStmt(
-    allocator: std.mem.Allocator,
-    program: ast.Program,
-    call: ast.ReuStmt,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
-    switch (call) {
-        .copy_c64_to_reu, .copy_reu_to_c64, .swap => |transfer| try collectReachableCallsFromReuTransfer(allocator, program, transfer, reachable, queue),
-        .fill => |fill| {
-            try collectReachableCallsFromExpr(allocator, program, fill.value.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, fill.len.*, reachable, queue);
-        },
-        .copy_from_c64, .copy_to_c64 => |copy| {
-            try collectReachableCallsFromExpr(allocator, program, copy.far.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, copy.c64_addr.*, reachable, queue);
-            try collectReachableCallsFromExpr(allocator, program, copy.len.*, reachable, queue);
-        },
-    }
-}
-
-fn collectReachableCallsFromReuTransfer(
-    allocator: std.mem.Allocator,
-    program: ast.Program,
-    transfer: ast.ReuTransfer,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
-    try collectReachableCallsFromExpr(allocator, program, transfer.c64_addr.*, reachable, queue);
-    try collectReachableCallsFromExpr(allocator, program, transfer.len.*, reachable, queue);
-}
-
-fn collectReachableCallsFromTest6502(
+fn test6502CallKernalExportPolicy(
     allocator: std.mem.Allocator,
     program: ast.Program,
     call: ast.Test6502Call,
-    reachable: *std.StringHashMap(void),
-    queue: *std.ArrayList([]const u8),
-) !void {
-    switch (call) {
-        .expect_null => |expect| try collectReachableCallsFromExpr(allocator, program, expect.actual, reachable, queue),
-        .expect_some_u8, .expect_some_u16, .expect_some_bool, .expect_some_ptr, .expect_equal_u8, .expect_equal_i8, .expect_equal_bool, .expect_equal_u16 => |expect| try collectReachableCallsFromExpr(allocator, program, expect.actual, reachable, queue),
-        else => {},
-    }
+    visited: *std.StringHashMap(void),
+) anyerror!KernalExportPolicy {
+    return switch (call) {
+        .expect_equal_u8, .expect_equal_i8, .expect_equal_bool => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_equal_u16, .expect_some_ptr => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_null => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_some_u8 => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_some_u16 => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_some_bool => |expect| try exprKernalExportPolicy(allocator, program, expect.actual, visited),
+        .expect_string => .none,
+        else => .none,
+    };
 }
 
-fn findFunctionForCall(program: ast.Program, target: []const u8) ?ast.Function {
-    for (program.functions) |function| {
-        if (functionNameMatchesCallTarget(function.name, target)) return function;
-    }
-    return null;
+fn moduleExportRequiresKernalRom(allocator: std.mem.Allocator, program: ast.Program, root: ast.Function) !bool {
+    return (try moduleExportKernalPolicy(allocator, program, root)).requiresKernalRom();
 }
 
-fn functionNameMatchesCallTarget(function_name: []const u8, target: []const u8) bool {
-    if (function_name.len != target.len) return false;
-    for (target, 0..) |ch, index| {
-        const expected = if (ch == '.') '_' else ch;
-        if (function_name[index] != expected) return false;
-    }
-    return true;
+fn moduleExportRequiresKernalRomLegacy(allocator: std.mem.Allocator, program: ast.Program, root: ast.Function) !bool {
+    var visited = std.StringHashMap(void).init(allocator);
+    defer visited.deinit();
+    return try functionRequiresKernalRom(allocator, program, root, &visited);
 }
+
+fn functionRequiresKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    function: ast.Function,
+    visited: *std.StringHashMap(void),
+) anyerror!bool {
+    if (visited.contains(function.name)) return false;
+    try visited.put(function.name, {});
+    return try stmtsRequireKernalRom(allocator, program, function.body, visited);
+}
+
+fn stmtsRequireKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    statements: []const ast.Stmt,
+    visited: *std.StringHashMap(void),
+) anyerror!bool {
+    for (statements) |stmt| {
+        if (try stmtRequiresKernalRom(allocator, program, stmt, visited)) return true;
+    }
+    return false;
+}
+
+fn stmtRequiresKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    stmt: ast.Stmt,
+    visited: *std.StringHashMap(void),
+) anyerror!bool {
+    return switch (stmt) {
+        .builtin => |builtin| builtinRequiresKernalRom(builtin),
+        .var_decl => |decl| try exprRequiresKernalRom(allocator, program, decl.init, visited),
+        .assign => |assign| try exprRequiresKernalRom(allocator, program, assign.value, visited),
+        inline .add_assign, .sub_assign, .mul_assign, .bit_and_assign, .bit_or_assign, .bit_xor_assign, .shl_assign, .shr_assign => |assign| try exprRequiresKernalRom(allocator, program, assign.value, visited),
+        .deref_assign => |assign| (try exprRequiresKernalRom(allocator, program, assign.target, visited)) or (try exprRequiresKernalRom(allocator, program, assign.value, visited)),
+        .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign => |assign| (try exprRequiresKernalRom(allocator, program, assign.index, visited)) or (try exprRequiresKernalRom(allocator, program, assign.value, visited)),
+        .array_field_assign => |assign| (try exprRequiresKernalRom(allocator, program, assign.index, visited)) or (try exprRequiresKernalRom(allocator, program, assign.value, visited)),
+        .while_stmt => |while_stmt| (try exprRequiresKernalRom(allocator, program, while_stmt.condition, visited)) or (try stmtsRequireKernalRom(allocator, program, while_stmt.body, visited)),
+        .for_stmt => |for_stmt| try stmtsRequireKernalRom(allocator, program, for_stmt.body, visited),
+        .switch_stmt => |switch_stmt| blk: {
+            if (try exprRequiresKernalRom(allocator, program, switch_stmt.operand, visited)) break :blk true;
+            for (switch_stmt.prongs) |prong| {
+                if (try stmtsRequireKernalRom(allocator, program, prong.body, visited)) break :blk true;
+            }
+            break :blk false;
+        },
+        .if_stmt => |if_stmt| (try exprRequiresKernalRom(allocator, program, if_stmt.condition, visited)) or
+            (try stmtsRequireKernalRom(allocator, program, if_stmt.then_body, visited)) or
+            (try stmtsRequireKernalRom(allocator, program, if_stmt.else_body, visited)),
+        .call => |call| try callRequiresKernalRom(allocator, program, call, visited),
+        .discard, .return_expr => |expr| try exprRequiresKernalRom(allocator, program, expr, visited),
+        .break_expr => |break_expr| try exprRequiresKernalRom(allocator, program, break_expr.value, visited),
+        .field_assign => |field| try exprRequiresKernalRom(allocator, program, field.value, visited),
+        .heap_free => |free| try exprRequiresKernalRom(allocator, program, free.ptr.*, visited),
+        .test6502 => |call| test6502CallRequiresKernalRom(allocator, program, call, visited),
+        .struct_var => |struct_var| blk: {
+            for (struct_var.fields) |field| if (try exprRequiresKernalRom(allocator, program, field.value, visited)) break :blk true;
+            break :blk false;
+        },
+        .inline_asm, .reu, .reu_heap_reset, .heap_reset, .module_unload, .module_unload_dependency, .module_release_dependency, .module_release_dependency_graph, .string_var, .string_assign, .break_stmt, .continue_stmt => false,
+    };
+}
+
+fn exprRequiresKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    expr: ast.Expr,
+    visited: *std.StringHashMap(void),
+) anyerror!bool {
+    return switch (expr) {
+        .c64_read_petscii, .c64_wait_petscii, .module_disk_load => true,
+        inline .add, .sub, .mul, .bit_and, .bit_or, .bit_xor, .shl, .shr, .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or => |binary| (try exprRequiresKernalRom(allocator, program, binary.lhs.*, visited)) or (try exprRequiresKernalRom(allocator, program, binary.rhs.*, visited)),
+        .bit_not, .not, .deref, .ptr_from_int, .int_from_ptr => |child| try exprRequiresKernalRom(allocator, program, child.*, visited),
+        .as_cast => |as_cast| try exprRequiresKernalRom(allocator, program, as_cast.expr.*, visited),
+        .reu_compare => |transfer| (try exprRequiresKernalRom(allocator, program, transfer.c64_addr.*, visited)) or (try exprRequiresKernalRom(allocator, program, transfer.len.*, visited)),
+        .reu_heap_alloc => |alloc| try exprRequiresKernalRom(allocator, program, alloc.len.*, visited),
+        .reu_view => |view| try exprRequiresKernalRom(allocator, program, view.far.*, visited),
+        .far_view_materialize_range => |range| try exprRequiresKernalRom(allocator, program, range.start.*, visited),
+        .module_call => |call| blk: {
+            for (call.args) |arg| if (try exprRequiresKernalRom(allocator, program, arg, visited)) break :blk true;
+            break :blk false;
+        },
+        .heap_alloc => |alloc| try exprRequiresKernalRom(allocator, program, alloc.len.*, visited),
+        .if_expr => |if_expr| (try exprRequiresKernalRom(allocator, program, if_expr.condition.*, visited)) or
+            (try exprRequiresKernalRom(allocator, program, if_expr.then_expr.*, visited)) or
+            (try exprRequiresKernalRom(allocator, program, if_expr.else_expr.*, visited)),
+        .switch_expr => |switch_expr| blk: {
+            if (try exprRequiresKernalRom(allocator, program, switch_expr.operand.*, visited)) break :blk true;
+            for (switch_expr.prongs) |prong| if (try exprRequiresKernalRom(allocator, program, prong.value, visited)) break :blk true;
+            break :blk false;
+        },
+        .block_expr => |block_expr| try stmtsRequireKernalRom(allocator, program, block_expr.body, visited),
+        .call => |call| try callRequiresKernalRom(allocator, program, call, visited),
+        .array_literal => |literal| blk: {
+            for (literal.values) |value| if (try exprRequiresKernalRom(allocator, program, value, visited)) break :blk true;
+            break :blk false;
+        },
+        .array_index => |index| try exprRequiresKernalRom(allocator, program, index.index.*, visited),
+        .array_field_index => |index| try exprRequiresKernalRom(allocator, program, index.index.*, visited),
+        .struct_literal => |literal| blk: {
+            for (literal.fields) |field| if (try exprRequiresKernalRom(allocator, program, field.value, visited)) break :blk true;
+            break :blk false;
+        },
+        .value, .size_of, .align_of, .offset_of, .reu_present, .address_of, .far_view_materialize, .module_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => false,
+    };
+}
+
+fn callRequiresKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    call: ast.CallExpr,
+    visited: *std.StringHashMap(void),
+) !bool {
+    if (findFunctionForCall(program, call.target)) |function| {
+        if (try functionRequiresKernalRom(allocator, program, function, visited)) return true;
+    }
+    for (call.args) |arg| if (try exprRequiresKernalRom(allocator, program, arg, visited)) return true;
+    return false;
+}
+
+fn builtinRequiresKernalRom(builtin: ast.BuiltinCall) bool {
+    return switch (builtin) {
+        .console_clear, .console_print, .console_puts, .kernal_puts, .kernal_set_name => true,
+        .screen_clear, .puts_at, .put_at, .hex_at, .hex16_at, .string_append, .string_clear, .sleep_ticks, .sleep_frames => false,
+    };
+}
+
+fn test6502CallRequiresKernalRom(
+    allocator: std.mem.Allocator,
+    program: ast.Program,
+    call: ast.Test6502Call,
+    visited: *std.StringHashMap(void),
+) anyerror!bool {
+    return switch (call) {
+        .expect_equal_u8, .expect_equal_i8, .expect_equal_bool => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_equal_u16, .expect_some_ptr => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_null => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_some_u8 => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_some_u16 => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_some_bool => |expect| try exprRequiresKernalRom(allocator, program, expect.actual, visited),
+        .expect_string => false,
+        else => false,
+    };
+}
+
+const collectReachableModuleFunctions = reachability.collectModule;
+const findFunctionForCall = reachability.findFunctionForCall;
 
 fn collectRelocations(
     allocator: std.mem.Allocator,
@@ -1626,7 +1877,7 @@ fn collectRelocations(
     while (lines.next()) |raw_line| {
         const line = std.mem.trim(u8, raw_line, "\r");
         const marker = try parseRelocationMarker(line) orelse continue;
-        const anchor_addr = label_map.map.get(marker.anchor) orelse return error.InvalidZag64ModuleRelocation;
+        const anchor_addr = label_map.map.get(marker.anchor) orelse return error.InvalidZeroPageModuleRelocation;
         const operand_addr = anchor_addr +% 1;
         const operand_size: u16 = switch (marker.kind) {
             .abs16 => 2,
@@ -1635,7 +1886,7 @@ fn collectRelocations(
         if (operand_addr < range.start or operand_addr + operand_size > range.end) continue;
         const target_section = try relocationTargetSection(sections, label_map, marker.target);
         if (label_map.map.get(marker.target)) |target_addr| {
-            if (target_addr < range.start or target_addr >= range.end) return error.InvalidZag64ModuleRelocation;
+            if (target_addr < range.start or target_addr >= range.end) return error.InvalidZeroPageModuleRelocation;
         }
         try relocations.append(allocator, .{
             .payload_offset = jump_table_bytes + @as(u32, operand_addr - range.start),
@@ -1660,7 +1911,7 @@ fn relocationTargetSection(sections: []const Section, label_map: *const LabelMap
 }
 
 fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
-    const prefix = "; zag64_relocation ";
+    const prefix = "; zeropage_relocation ";
     if (!std.mem.startsWith(u8, line, prefix)) return null;
     var kind: ?RelocationKind = null;
     var anchor: ?[]const u8 = null;
@@ -1680,7 +1931,7 @@ fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
             } else if (std.mem.eql(u8, value, "hi8")) {
                 kind = .hi8;
             } else {
-                return error.UnsupportedZag64ModuleRelocation;
+                return error.UnsupportedZeroPageModuleRelocation;
             }
         } else if (std.mem.eql(u8, key, "anchor")) {
             anchor = value;
@@ -1692,9 +1943,9 @@ fn parseRelocationMarker(line: []const u8) !?RelocationMarker {
     }
 
     return .{
-        .kind = kind orelse return error.InvalidZag64ModuleRelocation,
-        .anchor = anchor orelse return error.InvalidZag64ModuleRelocation,
-        .target = target orelse return error.InvalidZag64ModuleRelocation,
+        .kind = kind orelse return error.InvalidZeroPageModuleRelocation,
+        .anchor = anchor orelse return error.InvalidZeroPageModuleRelocation,
+        .target = target orelse return error.InvalidZeroPageModuleRelocation,
         .addend = addend,
     };
 }
@@ -1786,8 +2037,8 @@ fn typeByte(program: ast.Program, ty: ast.Type) !u8 {
         .i16 => 5,
         .usize => 6,
         .pointer => 7,
-        .custom => |name| if (program.findEnum(name) != null) 8 else error.UnsupportedZag64ModuleExport,
-        else => error.UnsupportedZag64ModuleExport,
+        .custom => |name| if (program.findEnum(name) != null) 8 else error.UnsupportedZeroPageModuleExport,
+        else => error.UnsupportedZeroPageModuleExport,
     };
 }
 
@@ -1857,13 +2108,13 @@ fn compareLabels(_: void, a: Label, b: Label) bool {
 }
 
 fn parseBegin(line: []const u8) !?SectionMarker {
-    const prefix = "; zag64_section_begin ";
+    const prefix = "; zeropage_section_begin ";
     if (!std.mem.startsWith(u8, line, prefix)) return null;
     return try parseMarkerFields(line[prefix.len..], true);
 }
 
 fn parseEnd(line: []const u8) ?SectionMarker {
-    const prefix = "; zag64_section_end ";
+    const prefix = "; zeropage_section_end ";
     if (!std.mem.startsWith(u8, line, prefix)) return null;
     return parseMarkerFields(line[prefix.len..], false) catch null;
 }
@@ -1986,20 +2237,20 @@ fn writeJsonType(writer: anytype, program: ast.Program, ty: ast.Type) !void {
 test "emits section map json from assembly and labels" {
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
         \\main:
         \\    jsr helper
         \\if_0_done:
         \\    rts
-        \\; zag64_section_end owner=function:main kind=code
-        \\; zag64_section_begin owner=function:main kind=static_frame lifetime=static address=near
+        \\; zeropage_section_end owner=function:main kind=code
+        \\; zeropage_section_begin owner=function:main kind=static_frame lifetime=static address=near
         \\main_value:
         \\    .byte 0
-        \\; zag64_section_end owner=function:main kind=static_frame
+        \\; zeropage_section_end owner=function:main kind=static_frame
         \\helper:
         \\    rts
-        \\; zag64_section_begin owner=function:empty kind=static_frame lifetime=static address=near
-        \\; zag64_section_end owner=function:empty kind=static_frame
+        \\; zeropage_section_begin owner=function:empty kind=static_frame lifetime=static address=near
+        \\; zeropage_section_end owner=function:empty kind=static_frame
         \\
     ;
     const labels_text =
@@ -2013,7 +2264,7 @@ test "emits section map json from assembly and labels" {
     const json = try emitJson(std.testing.allocator, asm_text, labels_text, "build/foo.prg", 0x0801, 32);
     defer std.testing.allocator.free(json);
 
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-map\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zeropage-map\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"owner\": \"function:main\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"code\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"start\": 2061") != null);
@@ -2027,7 +2278,7 @@ test "emits section map json from assembly and labels" {
 test "emits module metadata json from assembly sections and export declarations" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .functions = .{
         \\        .tick = .{ .frame = .stack },
@@ -2035,7 +2286,7 @@ test "emits module metadata json from assembly sections and export declarations"
         \\        .bump = .{ .frame = .stack },
         \\    } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_ai",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick, .score = score },
@@ -2050,30 +2301,30 @@ test "emits module metadata json from assembly sections and export declarations"
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=abs16 anchor=zeropage_module_reloc_0 target=bump addend=0
         \\    jsr bump
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:score kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:score kind=code lifetime=static address=near
         \\score:
         \\    rts
-        \\; zag64_section_end owner=function:score kind=code
-        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:score kind=code
+        \\; zeropage_section_begin owner=function:bump kind=code lifetime=static address=near
         \\bump:
         \\    rts
-        \\; zag64_section_end owner=function:bump kind=code
-        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:bump kind=code
+        \\; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
         \\main:
         \\    rts
-        \\; zag64_section_end owner=function:main kind=code
+        \\; zeropage_section_end owner=function:main kind=code
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .score
         \\al 0812 .bump
         \\al 0813 .main
@@ -2082,7 +2333,7 @@ test "emits module metadata json from assembly sections and export declarations"
     const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, 32);
     defer std.testing.allocator.free(json);
 
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-module-metadata\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zeropage-module-metadata\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"module_id\": \"enemy_ai\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"name\": \"tick\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0") != null);
@@ -2093,6 +2344,8 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"params\": [{ \"name\": \"value\", \"type\": \"u8\", \"offset\": 0 }]") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"frame_size\":") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"target_original\":") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"requires_kernal_rom\": false") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kernal_trampoline_safe\": false") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"payload\":") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"return\": \"u8\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"ordinal\": 0, \"id\": \"math\"") != null);
@@ -2104,10 +2357,53 @@ test "emits module metadata json from assembly sections and export declarations"
     try std.testing.expect(std.mem.indexOf(u8, json, "\"target_section\": 2") != null);
 }
 
-test "emits binary z64mod sidecar with jump-table-first payload" {
+test "module metadata marks console exports trampoline safe" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\const c64 = @import("c64");
+        \\pub const zeropage_options = .{
+        \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
+        \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .log = .{ .frame = .stack } } },
+        \\};
+        \\pub const zeropage_module = .{
+        \\    .id = "enemy_kernal_metadata",
+        \\    .abi = 1,
+        \\    .exports = .{ .tick = tick },
+        \\    .deps = .{},
+        \\};
+        \\fn log() void { c64.console.print("LOG\n", .{}); }
+        \\fn tick(value: u8) u8 { log(); return value + 1; }
+        \\export fn main() void {}
+    );
+    defer parsed.deinit(std.testing.allocator);
+
+    const asm_text =
+        \\; generated
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\tick:
+        \\    rts
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:log kind=code lifetime=static address=near
+        \\log:
+        \\    rts
+        \\; zeropage_section_end owner=function:log kind=code
+        \\
+    ;
+    const labels_text =
+        \\al 080d .tick
+        \\al 080e .log
+        \\
+    ;
+    const json = try emitModuleMetadataJson(std.testing.allocator, parsed.program, asm_text, labels_text, "out.prg", 0x0801, 8);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"requires_kernal_rom\": true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kernal_trampoline_safe\": true") != null);
+}
+
+test "emits binary zp64mod sidecar with jump-table-first payload" {
+    const parser = @import("../../parser.zig");
+    var parsed = try parser.parseSource(std.testing.allocator,
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .functions = .{
         \\        .tick = .{ .frame = .stack },
@@ -2115,7 +2411,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
         \\        .bump = .{ .frame = .stack },
         \\    } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_ai",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick, .score = score },
@@ -2130,35 +2426,35 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=abs16 anchor=zeropage_module_reloc_0 target=bump addend=0
         \\    jsr bump
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:score kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:score kind=code lifetime=static address=near
         \\score:
         \\    rts
-        \\; zag64_section_end owner=function:score kind=code
-        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:score kind=code
+        \\; zeropage_section_begin owner=function:bump kind=code lifetime=static address=near
         \\bump:
         \\    rts
-        \\; zag64_section_end owner=function:bump kind=code
-        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
-        \\zag64_str_title:
+        \\; zeropage_section_end owner=function:bump kind=code
+        \\; zeropage_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zeropage_str_title:
         \\    .byte 1
-        \\; zag64_section_end owner=module:main kind=rodata
+        \\; zeropage_section_end owner=module:main kind=rodata
         \\main:
         \\    rts
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .score
         \\al 0812 .bump
-        \\al 0813 .zag64_str_title
+        \\al 0813 .zeropage_str_title
         \\al 0814 .main
         \\
     ;
@@ -2176,7 +2472,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     const binary = try emitModuleBinary(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
     defer std.testing.allocator.free(binary);
 
-    try std.testing.expectEqualStrings("Z64M", binary[0..4]);
+    try std.testing.expectEqualStrings("ZPMD", binary[0..4]);
     try std.testing.expectEqual(module_binary_version, binary[4]);
     try std.testing.expectEqual(@as(u8, 1), binary[5]);
     try std.testing.expectEqual(@as(u16, module_binary_header_size), readLe16(binary, 8));
@@ -2195,7 +2491,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     cursor += 2;
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
-    cursor += 1;
+    cursor += 2;
     const first_param_count = binary[cursor];
     cursor += 1;
     try std.testing.expectEqual(@as(u8, 1), first_param_count);
@@ -2206,7 +2502,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
     cursor += 2;
     try std.testing.expectEqualStrings("score", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("score", readBinaryString(binary, &cursor));
-    cursor += 1;
+    cursor += 2;
     const second_param_count = binary[cursor];
     cursor += 1;
     try std.testing.expectEqual(@as(u8, 1), second_param_count);
@@ -2247,7 +2543,7 @@ test "emits binary z64mod sidecar with jump-table-first payload" {
 test "emits module loader requirements in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
@@ -2257,7 +2553,7 @@ test "emits module loader requirements in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_window",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2269,10 +2565,10 @@ test "emits module loader requirements in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2310,7 +2606,7 @@ test "emits module loader requirements in json and binary sidecars" {
 test "emits module multi-window metadata in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2327,7 +2623,7 @@ test "emits module multi-window metadata in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_multi_window",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2340,10 +2636,10 @@ test "emits module multi-window metadata in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2374,7 +2670,7 @@ test "emits module multi-window metadata in json and binary sidecars" {
 test "emits KERNAL-bank module window metadata in sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2388,7 +2684,7 @@ test "emits KERNAL-bank module window metadata in sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_kernal_bank",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2401,10 +2697,10 @@ test "emits KERNAL-bank module window metadata in sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2432,7 +2728,7 @@ test "emits KERNAL-bank module window metadata in sidecars" {
 test "emits module state snapshot plan in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2441,7 +2737,7 @@ test "emits module state snapshot plan in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_state",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2453,10 +2749,10 @@ test "emits module state snapshot plan in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2486,7 +2782,7 @@ test "emits module state snapshot plan in json and binary sidecars" {
 test "emits dependency module state snapshot plan in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2500,7 +2796,7 @@ test "emits dependency module state snapshot plan in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_state",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2513,10 +2809,10 @@ test "emits dependency module state snapshot plan in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2548,7 +2844,7 @@ test "emits dependency module state snapshot plan in json and binary sidecars" {
 test "emits module registry plan in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2557,7 +2853,7 @@ test "emits module registry plan in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_registry",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2570,10 +2866,10 @@ test "emits module registry plan in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\main:
         \\    rts
         \\
@@ -2605,7 +2901,7 @@ test "emits module registry plan in json and binary sidecars" {
     cursor += 2;
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
-    cursor += 1;
+    cursor += 2;
     const param_count = binary[cursor];
     cursor += 1;
     for (0..param_count) |_| {
@@ -2677,7 +2973,7 @@ test "emits module registry plan in json and binary sidecars" {
 test "emits module disk manifest in json binary and packaging sidecar" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2693,7 +2989,7 @@ test "emits module disk manifest in json binary and packaging sidecar" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_manifest",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2706,10 +3002,10 @@ test "emits module disk manifest in json binary and packaging sidecar" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\
     ;
     const labels_text =
@@ -2729,7 +3025,7 @@ test "emits module disk manifest in json binary and packaging sidecar" {
 
     const manifest_json = try emitModuleDiskManifestJson(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(manifest_json);
-    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"format\": \"zag64-module-disk-manifest\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"format\": \"zeropage-module-disk-manifest\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"module_id\": \"enemy_manifest\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, manifest_json, "\"cbm_filename\": \"ENEMYRT\"") != null);
 
@@ -2742,7 +3038,7 @@ test "emits module disk manifest in json binary and packaging sidecar" {
     cursor += 2;
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
     try std.testing.expectEqualStrings("tick", readBinaryString(binary, &cursor));
-    cursor += 1;
+    cursor += 2;
     const param_count = binary[cursor];
     cursor += 1;
     for (0..param_count) |_| {
@@ -2803,7 +3099,7 @@ test "emits module disk manifest in json binary and packaging sidecar" {
 test "emits module dependency graph plan in json and binary sidecars" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2825,7 +3121,7 @@ test "emits module dependency graph plan in json and binary sidecars" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_graph",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -2838,10 +3134,10 @@ test "emits module dependency graph plan in json and binary sidecars" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\
     ;
     const labels_text =
@@ -2875,10 +3171,10 @@ test "emits module dependency graph plan in json and binary sidecars" {
 test "rejects invalid module registry plans in sidecar emission" {
     const parser = @import("../../parser.zig");
     const asm_text =
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\
     ;
     const labels_text =
@@ -2890,7 +3186,7 @@ test "rejects invalid module registry plans in sidecar emission" {
     prg_bytes[1] = 0x08;
 
     var too_small = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2899,15 +3195,15 @@ test "rejects invalid module registry plans in sidecar emission" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math_core", "pathing" } };
+        \\pub const zeropage_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "math_core", "pathing" } };
         \\fn tick(value: u8) u8 { return value + 1; }
     );
     defer too_small.deinit(std.testing.allocator);
-    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleMetadataJson(std.testing.allocator, too_small.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
-    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleBinary(std.testing.allocator, too_small.program, asm_text, labels_text, 0x0801, &prg_bytes));
+    try std.testing.expectError(error.InvalidZeroPageModuleRegistry, emitModuleMetadataJson(std.testing.allocator, too_small.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
+    try std.testing.expectError(error.InvalidZeroPageModuleRegistry, emitModuleBinary(std.testing.allocator, too_small.program, asm_text, labels_text, 0x0801, &prg_bytes));
 
     var self_dep = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xc000, .size = 0x0800 },
@@ -2916,19 +3212,19 @@ test "rejects invalid module registry plans in sidecar emission" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "enemy_registry" } };
+        \\pub const zeropage_module = .{ .id = "enemy_registry", .abi = 1, .exports = .{ .tick = tick }, .deps = .{ "enemy_registry" } };
         \\fn tick(value: u8) u8 { return value + 1; }
     );
     defer self_dep.deinit(std.testing.allocator);
-    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleMetadataJson(std.testing.allocator, self_dep.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
-    try std.testing.expectError(error.InvalidZag64ModuleRegistry, emitModuleBinary(std.testing.allocator, self_dep.program, asm_text, labels_text, 0x0801, &prg_bytes));
+    try std.testing.expectError(error.InvalidZeroPageModuleRegistry, emitModuleMetadataJson(std.testing.allocator, self_dep.program, asm_text, labels_text, "out.prg", 0x0801, prg_bytes.len));
+    try std.testing.expectError(error.InvalidZeroPageModuleRegistry, emitModuleBinary(std.testing.allocator, self_dep.program, asm_text, labels_text, 0x0801, &prg_bytes));
 }
 
 test "emits relocation simulation report for loader modules" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
         \\const reloc_table = [_]u8{ 3, 5, 8, 13 };
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
@@ -2940,7 +3236,7 @@ test "emits relocation simulation report for loader modules" {
         \\        .bump = .{ .frame = .stack },
         \\    } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_reloc_sim",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick, .table_ptr = tablePtr },
@@ -2954,41 +3250,41 @@ test "emits relocation simulation report for loader modules" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=abs16 anchor=zeropage_module_reloc_0 target=bump addend=0
         \\    jsr bump
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:tablePtr kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:tablePtr kind=code lifetime=static address=near
         \\tablePtr:
-        \\zag64_module_reloc_1:
-        \\; zag64_relocation kind=hi8 anchor=zag64_module_reloc_1 target=zag64_arr_reloc_table addend=1
-        \\    ldx #>zag64_arr_reloc_table+1
-        \\zag64_module_reloc_2:
-        \\; zag64_relocation kind=lo8 anchor=zag64_module_reloc_2 target=zag64_arr_reloc_table addend=1
-        \\    lda #<zag64_arr_reloc_table+1
+        \\zeropage_module_reloc_1:
+        \\; zeropage_relocation kind=hi8 anchor=zeropage_module_reloc_1 target=zeropage_arr_reloc_table addend=1
+        \\    ldx #>zeropage_arr_reloc_table+1
+        \\zeropage_module_reloc_2:
+        \\; zeropage_relocation kind=lo8 anchor=zeropage_module_reloc_2 target=zeropage_arr_reloc_table addend=1
+        \\    lda #<zeropage_arr_reloc_table+1
         \\    rts
-        \\; zag64_section_end owner=function:tablePtr kind=code
-        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tablePtr kind=code
+        \\; zeropage_section_begin owner=function:bump kind=code lifetime=static address=near
         \\bump:
         \\    rts
-        \\; zag64_section_end owner=function:bump kind=code
-        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
-        \\zag64_arr_reloc_table:
+        \\; zeropage_section_end owner=function:bump kind=code
+        \\; zeropage_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zeropage_arr_reloc_table:
         \\    .byte 3,5,8,13
-        \\; zag64_section_end owner=module:main kind=rodata
+        \\; zeropage_section_end owner=module:main kind=rodata
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .tablePtr
-        \\al 0811 .zag64_module_reloc_1
-        \\al 0813 .zag64_module_reloc_2
+        \\al 0811 .zeropage_module_reloc_1
+        \\al 0813 .zeropage_module_reloc_2
         \\al 0816 .bump
-        \\al 0817 .zag64_arr_reloc_table
+        \\al 0817 .zeropage_arr_reloc_table
         \\
     ;
     var prg_bytes = [_]u8{0} ** 32;
@@ -3012,7 +3308,7 @@ test "emits relocation simulation report for loader modules" {
     const json = try emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes);
     defer std.testing.allocator.free(json);
 
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zag64-module-relocation-sim\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"format\": \"zeropage-module-relocation-sim\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"module_id\": \"enemy_reloc_sim\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_length\": ") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"abs16\"") != null);
@@ -3020,7 +3316,7 @@ test "emits relocation simulation report for loader modules" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"lo8\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"target_original\": 2070, \"target_runtime\": 40975") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [22, 8], \"after\": [15, 160]") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zag64_arr_reloc_table\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zeropage_arr_reloc_table\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"target_runtime\": 40977") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [24], \"after\": [160]") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"before\": [24], \"after\": [17]") != null);
@@ -3030,7 +3326,7 @@ test "emits relocation simulation report for loader modules" {
 test "relocation simulation uses configured load window base" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xb000, .size = 0x1000 },
@@ -3038,29 +3334,29 @@ test "relocation simulation uses configured load window base" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .bump = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_reloc_sim", .abi = 1, .exports = .{ .tick = tick } };
+        \\pub const zeropage_module = .{ .id = "enemy_reloc_sim", .abi = 1, .exports = .{ .tick = tick } };
         \\fn bump(value: u8) u8 { return value + 1; }
         \\fn tick(value: u8) u8 { return bump(value); }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
     const asm_text =
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=abs16 anchor=zeropage_module_reloc_0 target=bump addend=0
         \\    jsr bump
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:bump kind=code lifetime=static address=near
         \\bump:
         \\    rts
-        \\; zag64_section_end owner=function:bump kind=code
+        \\; zeropage_section_end owner=function:bump kind=code
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .bump
         \\
     ;
@@ -3081,7 +3377,7 @@ test "relocation simulation uses configured load window base" {
 test "relocation simulation emits empty report without relocations" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
@@ -3089,16 +3385,16 @@ test "relocation simulation emits empty report without relocations" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_empty_sim", .abi = 1, .exports = .{ .tick = tick } };
+        \\pub const zeropage_module = .{ .id = "enemy_empty_sim", .abi = 1, .exports = .{ .tick = tick } };
         \\fn tick(value: u8) u8 { return value + 1; }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
     const asm_text =
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\
     ;
     const labels_text =
@@ -3117,52 +3413,52 @@ test "relocation simulation emits empty report without relocations" {
 test "relocation simulation rejects missing loader metadata and unsupported marker kinds" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack }, .bump = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_no_loader", .abi = 1, .exports = .{ .tick = tick } };
+        \\pub const zeropage_module = .{ .id = "enemy_no_loader", .abi = 1, .exports = .{ .tick = tick } };
         \\fn bump(value: u8) u8 { return value + 1; }
         \\fn tick(value: u8) u8 { return bump(value); }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
     const asm_text =
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=bank8 anchor=zag64_module_reloc_0 target=bump addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=bank8 anchor=zeropage_module_reloc_0 target=bump addend=0
         \\    jsr bump
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:bump kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:bump kind=code lifetime=static address=near
         \\bump:
         \\    rts
-        \\; zag64_section_end owner=function:bump kind=code
+        \\; zeropage_section_end owner=function:bump kind=code
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .bump
         \\
     ;
     var prg_bytes = [_]u8{0} ** 24;
     prg_bytes[0] = 0x01;
     prg_bytes[1] = 0x08;
-    try std.testing.expectError(error.MissingZag64ModuleLoader, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
+    try std.testing.expectError(error.MissingZeroPageModuleLoader, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
 
-    parsed.program.zag64_options.modules = .{
+    parsed.program.zeropage_options.modules = .{
         .load_window = .{ .addr = 0xa000, .size = 0x1000 },
         .reu_cache = .{ .addr = 0x020000, .size = 0x010000 },
     };
-    try std.testing.expectError(error.UnsupportedZag64ModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
+    try std.testing.expectError(error.UnsupportedZeroPageModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
 }
 
 test "relocation simulation rejects targets outside selected payload" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
@@ -3170,41 +3466,41 @@ test "relocation simulation rejects targets outside selected payload" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{ .id = "enemy_bad_reloc", .abi = 1, .exports = .{ .tick = tick } };
+        \\pub const zeropage_module = .{ .id = "enemy_bad_reloc", .abi = 1, .exports = .{ .tick = tick } };
         \\fn tick(value: u8) u8 { return value + 1; }
         \\export fn main() void {}
     );
     defer parsed.deinit(std.testing.allocator);
     const asm_text =
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=abs16 anchor=zag64_module_reloc_0 target=main addend=0
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=abs16 anchor=zeropage_module_reloc_0 target=main addend=0
         \\    jsr main
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
-        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tick kind=code
+        \\; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
         \\main:
         \\    rts
-        \\; zag64_section_end owner=function:main kind=code
+        \\; zeropage_section_end owner=function:main kind=code
         \\
     ;
     const labels_text =
         \\al 080d .tick
-        \\al 080d .zag64_module_reloc_0
+        \\al 080d .zeropage_module_reloc_0
         \\al 0811 .main
         \\
     ;
     var prg_bytes = [_]u8{0} ** 24;
     prg_bytes[0] = 0x01;
     prg_bytes[1] = 0x08;
-    try std.testing.expectError(error.InvalidZag64ModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
+    try std.testing.expectError(error.InvalidZeroPageModuleRelocation, emitModuleRelocationSimulationJson(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, &prg_bytes));
 }
 
 test "rejects module payload larger than configured loader regions" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .modules = .{
         \\        .load_window = .{ .addr = 0xa000, .size = 1 },
@@ -3212,7 +3508,7 @@ test "rejects module payload larger than configured loader regions" {
         \\    },
         \\    .abi = .{ .functions = .{ .tick = .{ .frame = .stack } } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_window",
         \\    .abi = 1,
         \\    .exports = .{ .tick = tick },
@@ -3224,10 +3520,10 @@ test "rejects module payload larger than configured loader regions" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tick kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tick kind=code lifetime=static address=near
         \\tick:
         \\    rts
-        \\; zag64_section_end owner=function:tick kind=code
+        \\; zeropage_section_end owner=function:tick kind=code
         \\
     ;
     const labels_text =
@@ -3235,7 +3531,7 @@ test "rejects module payload larger than configured loader regions" {
         \\
     ;
     try std.testing.expectError(
-        error.Zag64ModulePayloadTooLarge,
+        error.ZeroPageModulePayloadTooLarge,
         validateModuleLoaderRequirements(std.testing.allocator, parsed.program, asm_text, labels_text, 0x0801, 32),
     );
 }
@@ -3244,14 +3540,14 @@ test "emits split address immediate relocations for module rodata" {
     const parser = @import("../../parser.zig");
     var parsed = try parser.parseSource(std.testing.allocator,
         \\const reloc_table = [_]u8{ 3, 5, 8, 13 };
-        \\pub const zag64_options = .{
+        \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc800, .size = 0x0400 },
         \\    .abi = .{ .functions = .{
         \\        .tablePtr = .{ .frame = .stack },
         \\        .bias = .{ .frame = .stack },
         \\    } },
         \\};
-        \\pub const zag64_module = .{
+        \\pub const zeropage_module = .{
         \\    .id = "enemy_rodata_relocs",
         \\    .abi = 1,
         \\    .exports = .{ .table_ptr = tablePtr, .bias = bias },
@@ -3264,36 +3560,36 @@ test "emits split address immediate relocations for module rodata" {
 
     const asm_text =
         \\; generated
-        \\; zag64_section_begin owner=function:tablePtr kind=code lifetime=static address=near
+        \\; zeropage_section_begin owner=function:tablePtr kind=code lifetime=static address=near
         \\tablePtr:
-        \\zag64_module_reloc_0:
-        \\; zag64_relocation kind=hi8 anchor=zag64_module_reloc_0 target=zag64_arr_reloc_table addend=1
-        \\    ldx #>zag64_arr_reloc_table+1
-        \\zag64_module_reloc_1:
-        \\; zag64_relocation kind=lo8 anchor=zag64_module_reloc_1 target=zag64_arr_reloc_table addend=1
-        \\    lda #<zag64_arr_reloc_table+1
+        \\zeropage_module_reloc_0:
+        \\; zeropage_relocation kind=hi8 anchor=zeropage_module_reloc_0 target=zeropage_arr_reloc_table addend=1
+        \\    ldx #>zeropage_arr_reloc_table+1
+        \\zeropage_module_reloc_1:
+        \\; zeropage_relocation kind=lo8 anchor=zeropage_module_reloc_1 target=zeropage_arr_reloc_table addend=1
+        \\    lda #<zeropage_arr_reloc_table+1
         \\    rts
-        \\; zag64_section_end owner=function:tablePtr kind=code
-        \\; zag64_section_begin owner=function:bias kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=function:tablePtr kind=code
+        \\; zeropage_section_begin owner=function:bias kind=code lifetime=static address=near
         \\bias:
         \\    rts
-        \\; zag64_section_end owner=function:bias kind=code
-        \\; zag64_section_begin owner=module:main kind=rodata lifetime=static address=near
-        \\zag64_arr_reloc_table:
+        \\; zeropage_section_end owner=function:bias kind=code
+        \\; zeropage_section_begin owner=module:main kind=rodata lifetime=static address=near
+        \\zeropage_arr_reloc_table:
         \\    .byte 3,5,8,13
-        \\; zag64_section_end owner=module:main kind=rodata
-        \\; zag64_section_begin owner=function:main kind=code lifetime=static address=near
+        \\; zeropage_section_end owner=module:main kind=rodata
+        \\; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
         \\main:
         \\    rts
-        \\; zag64_section_end owner=function:main kind=code
+        \\; zeropage_section_end owner=function:main kind=code
         \\
     ;
     const labels_text =
         \\al 080d .tablePtr
-        \\al 080d .zag64_module_reloc_0
-        \\al 080f .zag64_module_reloc_1
+        \\al 080d .zeropage_module_reloc_0
+        \\al 080f .zeropage_module_reloc_1
         \\al 0812 .bias
-        \\al 0813 .zag64_arr_reloc_table
+        \\al 0813 .zeropage_arr_reloc_table
         \\al 0817 .main
         \\
     ;
@@ -3306,7 +3602,7 @@ test "emits split address immediate relocations for module rodata" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"hi8\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"payload_offset\": 9") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\": \"lo8\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zag64_arr_reloc_table\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"target\": \"zeropage_arr_reloc_table\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"addend\": 1") != null);
 
     var prg_bytes = [_]u8{0} ** 32;
@@ -3323,7 +3619,7 @@ test "emits split address immediate relocations for module rodata" {
         cursor += 2;
         _ = readBinaryString(binary, &cursor);
         _ = readBinaryString(binary, &cursor);
-        cursor += 1;
+        cursor += 2;
         const param_count = binary[cursor];
         cursor += 1;
         for (0..param_count) |_| {
@@ -3345,7 +3641,7 @@ test "emits split address immediate relocations for module rodata" {
     cursor += 2;
     try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
     cursor += 2;
-    try std.testing.expectEqualStrings("zag64_arr_reloc_table", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("zeropage_arr_reloc_table", readBinaryString(binary, &cursor));
     try std.testing.expectEqual(@as(u32, 9), readLe32(binary, cursor));
     cursor += 4;
     try std.testing.expectEqual(@as(u8, @intFromEnum(RelocationKind.lo8)), binary[cursor]);
@@ -3353,7 +3649,7 @@ test "emits split address immediate relocations for module rodata" {
     cursor += 2;
     try std.testing.expectEqual(@as(u16, 1), readLe16(binary, cursor));
     cursor += 2;
-    try std.testing.expectEqualStrings("zag64_arr_reloc_table", readBinaryString(binary, &cursor));
+    try std.testing.expectEqualStrings("zeropage_arr_reloc_table", readBinaryString(binary, &cursor));
 }
 
 test "escapes json strings" {
@@ -3361,4 +3657,156 @@ test "escapes json strings" {
     defer out.deinit();
     try writeJsonString(&out.writer, "a\"b\\c");
     try std.testing.expectEqualStrings("\"a\\\"b\\\\c\"", out.written());
+}
+
+fn zeroPageMarkerField(line: []const u8, key: []const u8) ?[]const u8 {
+    var fields = std.mem.tokenizeAny(u8, line, " \t\r");
+    while (fields.next()) |field| {
+        if (field.len > key.len and std.mem.startsWith(u8, field, key) and field[key.len] == '=') return field[key.len + 1 ..];
+    }
+    return null;
+}
+
+fn writeZeroPageMask(writer: anytype, mask: [256]bool) !void {
+    try writer.writeAll("[");
+    var start: usize = 0;
+    var count: usize = 0;
+    while (start < 256) {
+        if (!mask[start]) {
+            start += 1;
+            continue;
+        }
+        var end = start + 1;
+        while (end < 256 and mask[end]) : (end += 1) {}
+        if (count != 0) try writer.writeAll(", ");
+        try writer.print("{{\"addr\":{d},\"size\":{d},\"end\":{d}}}", .{ start, end - start, end });
+        count += 1;
+        start = end;
+    }
+    try writer.writeAll("]");
+}
+
+fn writeZeroPageJson(allocator: std.mem.Allocator, writer: anytype, program: ast.Program, assembly: []const u8, labels: *const LabelMap) !void {
+    const options = program.zeropage_options.zero_page;
+    const stack: ?zero_page_policy.StackPairs = if (program.zeropage_options.stack) |configured| .{ .sp = configured.zp.sp, .fp = configured.zp.fp } else null;
+    var plan = try zero_page_policy.resolve(allocator, options, stack);
+    defer plan.deinit(allocator);
+    var markers: usize = 0;
+    var names: std.StringHashMap(void) = .init(allocator);
+    defer names.deinit();
+    var in_assembly = false;
+    var lines = std.mem.splitScalar(u8, assembly, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \t\r");
+        if (std.mem.startsWith(u8, line, "; inline asm from ZeroPage line ")) in_assembly = true;
+        if (std.mem.eql(u8, line, "; end inline asm")) in_assembly = false;
+        if (in_assembly or !std.mem.startsWith(u8, line, "; zeropage_zp_claim ")) continue;
+        const name = zeroPageMarkerField(line, "label") orelse return error.InvalidZeroPageClaimMap;
+        const addr = try std.fmt.parseInt(u16, zeroPageMarkerField(line, "addr") orelse return error.InvalidZeroPageClaimMap, 10);
+        const size = try std.fmt.parseInt(u16, zeroPageMarkerField(line, "size") orelse return error.InvalidZeroPageClaimMap, 10);
+        const benefit = try std.fmt.parseInt(u64, zeroPageMarkerField(line, "benefit") orelse return error.InvalidZeroPageClaimMap, 10);
+        const kind = std.meta.stringToEnum(zero_page_policy.ClaimKind, zeroPageMarkerField(line, "kind") orelse return error.InvalidZeroPageClaimMap) orelse return error.InvalidZeroPageClaimMap;
+        if ((try names.getOrPut(name)).found_existing) return error.InvalidZeroPageClaimMap;
+        if (plan.find(name)) |claim| {
+            if (claim.addr != addr or claim.size != size or claim.kind != kind) return error.InvalidZeroPageClaimMap;
+        } else {
+            const address = switch (kind) {
+                .scratch => try plan.claimScratch(allocator, name, size, benefit),
+                .parameter => if (size == 1 or size == 2) try plan.claimParameter(allocator, name, size, benefit) else return error.InvalidZeroPageClaimMap,
+                else => return error.InvalidZeroPageClaimMap,
+            };
+            const allocated = address orelse return error.InvalidZeroPageClaimMap;
+            if (allocated != addr) return error.InvalidZeroPageClaimMap;
+        }
+        if (labels.map.get(name) != addr) return error.InvalidZeroPageClaimMap;
+        markers += 1;
+    }
+    if (markers != plan.claims.items.len) return error.InvalidZeroPageClaimMap;
+    var owned: usize = 0;
+    var restored: usize = 0;
+    for (plan.owned) |selected| if (selected) {
+        owned += 1;
+    };
+    for (plan.restore) |selected| if (selected) {
+        restored += 1;
+    };
+    try writer.print(",\n  \"zero_page\": {{\"profile\":\"{s}\",\"allocation\":\"{s}\",\"interrupts\":\"{s}\",\"restore_basic\":{s},\"restoration_scope\":\"normal_exit\",\"async_basic_restore\":false,\"general_pointer\":{d},\"string_pointer\":{d},\"owned_bytes\":{d},\"restored_bytes\":{d},\"entry_lifecycle\":{s},\"candidate_ranges\":", .{
+        @tagName(options.profile), @tagName(options.allocation), @tagName(options.interrupts), if (options.restore_basic) "true" else "false", plan.ptr, plan.string_ptr, owned, restored, if (labels.map.get("zeropage_zp_enter") != null) "true" else "false",
+    });
+    try writeZeroPageMask(writer, plan.candidates);
+    try writer.writeAll(",\"reserved_ranges\":[");
+    for (options.reserve, 0..) |range, index| {
+        if (index != 0) try writer.writeAll(",");
+        try writer.print("{{\"addr\":{d},\"size\":{d},\"end\":{d}}}", .{ range.addr, range.size, @as(u32, range.addr) + range.size });
+    }
+    try writer.writeAll("],\"restored_ranges\":");
+    try writeZeroPageMask(writer, plan.restore);
+    try writer.writeAll(",\"claims\":[");
+    for (plan.claims.items, 0..) |claim, index| {
+        if (index != 0) try writer.writeAll(",");
+        try writer.writeAll("{\"label\":");
+        try writeJsonString(writer, claim.label);
+        try writer.print(",\"addr\":{d},\"size\":{d},\"kind\":\"{s}\",\"benefit\":{d}}}", .{ claim.addr, claim.size, @tagName(claim.kind), claim.benefit });
+    }
+    try writer.writeAll("],\"spills\":[");
+    lines = std.mem.splitScalar(u8, assembly, '\n');
+    var spill_count: usize = 0;
+    in_assembly = false;
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \t\r");
+        if (std.mem.startsWith(u8, line, "; inline asm from ZeroPage line ")) in_assembly = true;
+        if (std.mem.eql(u8, line, "; end inline asm")) in_assembly = false;
+        if (in_assembly or !std.mem.startsWith(u8, line, "; zeropage_zp_spill ")) continue;
+        if (spill_count != 0) try writer.writeAll(",");
+        try writer.writeAll("{\"label\":");
+        try writeJsonString(writer, zeroPageMarkerField(line, "label") orelse return error.InvalidZeroPageClaimMap);
+        const size = try std.fmt.parseInt(u16, zeroPageMarkerField(line, "size") orelse return error.InvalidZeroPageClaimMap, 10);
+        try writer.print(",\"size\":{d},\"reason\":", .{size});
+        try writeJsonString(writer, zeroPageMarkerField(line, "reason") orelse return error.InvalidZeroPageClaimMap);
+        try writer.writeAll("}");
+        spill_count += 1;
+    }
+    try writer.writeAll("]");
+    if (options.allocation == .scalars) {
+        var parameter_markers: std.ArrayList(zero_page_parameter_map.Marker) = .empty;
+        defer parameter_markers.deinit(allocator);
+        try writer.writeAll(",\"parameters\":[");
+        var parameter_count: usize = 0;
+        in_assembly = false;
+        lines = std.mem.splitScalar(u8, assembly, '\n');
+        while (lines.next()) |raw| {
+            const line = std.mem.trim(u8, raw, " \t\r");
+            if (std.mem.startsWith(u8, line, "; inline asm from ZeroPage line ")) in_assembly = true;
+            if (std.mem.eql(u8, line, "; end inline asm")) in_assembly = false;
+            if (in_assembly or !std.mem.startsWith(u8, line, "; zeropage_zp_parameter ")) continue;
+            if (parameter_count != 0) try writer.writeAll(",");
+            try writer.writeAll("{\"label\":");
+            const label = zeroPageMarkerField(line, "label") orelse return error.InvalidZeroPageClaimMap;
+            try writeJsonString(writer, label);
+            const size = try std.fmt.parseInt(u16, zeroPageMarkerField(line, "size") orelse return error.InvalidZeroPageClaimMap, 10);
+            const reason = std.meta.stringToEnum(zero_page_scalars.Reason, zeroPageMarkerField(line, "reason") orelse return error.InvalidZeroPageClaimMap) orelse return error.InvalidZeroPageClaimMap;
+            const status = std.meta.stringToEnum(zero_page_parameter_map.Status, zeroPageMarkerField(line, "status") orelse return error.InvalidZeroPageClaimMap) orelse return error.InvalidZeroPageClaimMap;
+            try parameter_markers.append(allocator, .{ .label = label, .size = size, .reason = reason, .status = status });
+            try writer.print(",\"size\":{d},\"reason\":", .{size});
+            try writeJsonString(writer, zeroPageMarkerField(line, "reason") orelse return error.InvalidZeroPageClaimMap);
+            try writer.writeAll(",\"status\":");
+            try writeJsonString(writer, zeroPageMarkerField(line, "status") orelse return error.InvalidZeroPageClaimMap);
+            try writer.writeAll("}");
+            parameter_count += 1;
+        }
+        try zero_page_parameter_map.validate(allocator, program, plan.claims.items, parameter_markers.items);
+        try writer.writeAll("]");
+    }
+    try writer.writeAll("}");
+}
+
+test "zero page masks retain explicit gaps and exclusive endpoints" {
+    var mask = [_]bool{false} ** 256;
+    mask[2] = true;
+    mask[3] = true;
+    mask[0xfe] = true;
+    var out: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer out.deinit();
+    try writeZeroPageMask(&out.writer, mask);
+    try std.testing.expectEqualStrings("[{\"addr\":2,\"size\":2,\"end\":4}, {\"addr\":254,\"size\":1,\"end\":255}]", out.written());
 }

@@ -1,0 +1,44 @@
+{
+  "status": "green",
+  "sources": 302,
+  "complete_prior_PRGs_identical": 295,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64"
+  ],
+  "full_prior_label_sequences_equal": 299,
+  "prior_source_label_sequences_equal": 302,
+  "added_runtime_labels": {
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64": [
+      "zeropage_array_fill_0"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64": [
+      "zeropage_array_fill_0"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64": [
+      "zeropage_array_fill_0"
+    ]
+  },
+  "prior_zero_page_policy_records_equal": 302,
+  "prior_physical_zero_page_layouts_equal": 302,
+  "non_code_section_shapes_equal": 302,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 302,
+  "relative_to_prior": {
+    "original_cases": 302,
+    "before_bytes": 337854,
+    "after_bytes": 337029,
+    "smaller": 7,
+    "same": 295,
+    "larger": 0,
+    "timed": 296,
+    "faster": 7,
+    "same_cycles": 289,
+    "slower": 0
+  }
+}

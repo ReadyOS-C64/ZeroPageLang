@@ -1,0 +1,148 @@
+{
+  "status": "green",
+  "compiler_sha256": "c805066f110bf88fd3e4de7fff103df671ae87c42f66ec275a99597173d4ef69",
+  "scope": "Full app maps and PRG payloads, including static frames. Four default fixed zero-page bytes inferred from the canonical pointer pairs. Core hardware stack measured through the Peddle pass hook and transferred to the byte-identical R47 images. Counts omit shared system workspace, VIC memory and IRQ/ROM stack.",
+  "full_apps": [
+    {
+      "source": "sampleapps/tictactoe/tictactoe.zp64",
+      "phases": [
+        {
+          "artifact": "build/opt-after/round47/memory-apps/tictactoe-before.prg",
+          "prg_sha256": "0d5a4830926486055af12f2945a11d931cd49cc82c6eb80c75837d7c57651700",
+          "prg_bytes": 9866,
+          "loaded_image_bytes": 9864,
+          "default_zero_page_bytes": 4,
+          "image_plus_zero_page_bytes": 9868,
+          "section_bytes": {
+            "code": 9516,
+            "data": 1,
+            "rodata": 33,
+            "scratch": 18,
+            "static_frame": 243
+          }
+        },
+        {
+          "artifact": "build/opt-after/round47/comparison/tictactoe.prg",
+          "prg_sha256": "78d388aafb44d15362aeaa00db38835cc8ddb8f35b2c774a362e44973eccef81",
+          "prg_bytes": 7518,
+          "loaded_image_bytes": 7516,
+          "default_zero_page_bytes": 4,
+          "image_plus_zero_page_bytes": 7520,
+          "section_bytes": {
+            "code": 7136,
+            "data": 1,
+            "rodata": 67,
+            "scratch": 16,
+            "static_frame": 243
+          }
+        }
+      ]
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe_idiomatic.zp64",
+      "phases": [
+        {
+          "artifact": "build/opt-after/round47/memory-apps/tictactoe-idiomatic-before.prg",
+          "prg_sha256": "7932bd9ab10d8d87d3b6dabd922a9a03e99be5987a8a202fbfa2e7f1b22937e5",
+          "prg_bytes": 9890,
+          "loaded_image_bytes": 9888,
+          "default_zero_page_bytes": 4,
+          "image_plus_zero_page_bytes": 9892,
+          "section_bytes": {
+            "code": 9552,
+            "data": 1,
+            "rodata": 33,
+            "scratch": 18,
+            "static_frame": 231
+          }
+        },
+        {
+          "artifact": "build/opt-after/round47/comparison/tictactoe_idiomatic.prg",
+          "prg_sha256": "94a44cc6b5fb7121806007646b4d927579982fa1c5656b2dd13bb77818fd340e",
+          "prg_bytes": 7677,
+          "loaded_image_bytes": 7675,
+          "default_zero_page_bytes": 4,
+          "image_plus_zero_page_bytes": 7679,
+          "section_bytes": {
+            "code": 7307,
+            "data": 1,
+            "rodata": 67,
+            "scratch": 16,
+            "static_frame": 231
+          }
+        }
+      ]
+    }
+  ],
+  "core_fixtures": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "phases": [
+        {
+          "round": "R3-before",
+          "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+          "artifact": "build/opt-after/round43/memory/core-original.prg",
+          "prg_sha256": "875993f669583c833bb2c216ffc22638760262a2d03cfc5e7c73a1a30d7217ff",
+          "loaded_image_bytes": 6765,
+          "claimed_zero_page_bytes": 4,
+          "image_plus_zero_page_bytes": 6769,
+          "restore_snapshot_bytes_in_image": 0,
+          "static_frame_bytes_in_image": 237,
+          "resident_scratch_bytes_in_image": 10,
+          "peak_hardware_stack_bytes": 15,
+          "peak_pc": 5746,
+          "cycles": 949154,
+          "instructions": 282867,
+          "intercepted_calls": 43
+        },
+        {
+          "phase": "R47",
+          "artifact": "build/opt-after/round47/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "prg_sha256": "787453a607cb0addb47d036a54f847114504b41a8115f89ee5fde4d071e2e241",
+          "prg_bytes": 4058,
+          "loaded_image_bytes": 4056,
+          "claimed_zero_page_bytes": 4,
+          "restore_snapshot_bytes_in_image": 0,
+          "image_plus_zero_page_bytes": 4060,
+          "peak_hardware_stack_bytes": 14,
+          "cycles": 535769
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "R47",
+          "artifact": "build/opt-after/round47/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "prg_sha256": "8ed575f95d7fa3cff34a566fbb1a01a7ff0ed3cd86641bd97416026c535d0e58",
+          "prg_bytes": 3743,
+          "loaded_image_bytes": 3741,
+          "claimed_zero_page_bytes": 46,
+          "restore_snapshot_bytes_in_image": 42,
+          "image_plus_zero_page_bytes": 3787,
+          "peak_hardware_stack_bytes": 16,
+          "cycles": 520357
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "R47",
+          "artifact": "build/opt-after/round47/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "prg_sha256": "d4d0e64f9f1175d941de8c166e703cb0b20144b170a730d27432b5a63235643e",
+          "prg_bytes": 4069,
+          "loaded_image_bytes": 4067,
+          "claimed_zero_page_bytes": 8,
+          "restore_snapshot_bytes_in_image": 4,
+          "image_plus_zero_page_bytes": 4075,
+          "peak_hardware_stack_bytes": 16,
+          "cycles": 534719
+        }
+      ]
+    }
+  ],
+  "core_hardware_stack_proof": "AgentWorking/optimization/round46-core-memory.json"
+}

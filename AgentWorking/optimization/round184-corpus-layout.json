@@ -1,0 +1,995 @@
+{
+  "status": "green",
+  "paired_cases": 24,
+  "executed_deleted_store_cycles": 2808,
+  "branch_page_cycle_delta": 0,
+  "indexed_page_cycle_delta": 0,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/imported_callconv.zp64",
+      "phases": [
+        {
+          "cycles": 57,
+          "categories": {
+            "retained_other": 54,
+            "deleted_stores": 3
+          },
+          "intercepted": 1,
+          "instructions": 20
+        },
+        {
+          "cycles": 54,
+          "categories": {
+            "retained_other": 54
+          },
+          "intercepted": 1,
+          "instructions": 19
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -3,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+      "phases": [
+        {
+          "cycles": 9958,
+          "categories": {
+            "retained_other": 9190,
+            "branch_base": 528,
+            "branch_page": 0,
+            "deleted_stores": 240
+          },
+          "intercepted": 1,
+          "instructions": 3162
+        },
+        {
+          "cycles": 9718,
+          "categories": {
+            "retained_other": 9190,
+            "branch_base": 528,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 3082
+        }
+      ],
+      "deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -240
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64",
+      "phases": [
+        {
+          "cycles": 8581,
+          "categories": {
+            "retained_other": 8258,
+            "branch_base": 131,
+            "branch_page": 0,
+            "deleted_stores": 192
+          },
+          "intercepted": 1,
+          "instructions": 2773
+        },
+        {
+          "cycles": 8389,
+          "categories": {
+            "retained_other": 8258,
+            "branch_base": 131,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 2709
+        }
+      ],
+      "deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -192
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+      "phases": [
+        {
+          "cycles": 15046,
+          "categories": {
+            "retained_other": 13938,
+            "branch_base": 243,
+            "branch_page": 1,
+            "deleted_stores": 864
+          },
+          "intercepted": 1,
+          "instructions": 5205
+        },
+        {
+          "cycles": 14181,
+          "categories": {
+            "retained_other": 13938,
+            "branch_base": 243,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 4917
+        }
+      ],
+      "deltas": {
+        "branch_page": -1,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -864
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/mixed_induction.zp64",
+      "phases": [
+        {
+          "cycles": 33658,
+          "categories": {
+            "retained_other": 32356,
+            "branch_base": 528,
+            "branch_page": 0,
+            "deleted_stores": 774
+          },
+          "intercepted": 4,
+          "instructions": 10428
+        },
+        {
+          "cycles": 32884,
+          "categories": {
+            "retained_other": 32356,
+            "branch_base": 528,
+            "branch_page": 0
+          },
+          "intercepted": 4,
+          "instructions": 10170
+        }
+      ],
+      "deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -774
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_byte_direct_math.zp64",
+      "phases": [
+        {
+          "cycles": 427,
+          "categories": {
+            "retained_other": 402,
+            "deleted_stores": 15,
+            "indexed_base": 10,
+            "indexed_page": 0
+          },
+          "intercepted": 8,
+          "instructions": 140
+        },
+        {
+          "cycles": 412,
+          "categories": {
+            "retained_other": 402,
+            "indexed_base": 10,
+            "indexed_page": 0
+          },
+          "intercepted": 8,
+          "instructions": 135
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -15
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_byte_conditions.zp64",
+      "phases": [
+        {
+          "cycles": 1643,
+          "categories": {
+            "retained_other": 1444,
+            "branch_base": 137,
+            "branch_page": 3,
+            "deleted_stores": 39,
+            "indexed_base": 20,
+            "indexed_page": 0
+          },
+          "intercepted": 7,
+          "instructions": 569
+        },
+        {
+          "cycles": 1601,
+          "categories": {
+            "retained_other": 1444,
+            "branch_base": 137,
+            "branch_page": 0,
+            "indexed_base": 20,
+            "indexed_page": 0
+          },
+          "intercepted": 7,
+          "instructions": 556
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "branch_base": 0,
+        "branch_page": -3,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -39
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_arithmetic.zp64",
+      "phases": [
+        {
+          "cycles": 487,
+          "categories": {
+            "retained_other": 484,
+            "deleted_stores": 3
+          },
+          "intercepted": 6,
+          "instructions": 168
+        },
+        {
+          "cycles": 484,
+          "categories": {
+            "retained_other": 484
+          },
+          "intercepted": 6,
+          "instructions": 167
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -3,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "phases": [
+        {
+          "cycles": 24149,
+          "categories": {
+            "retained_other": 21416,
+            "indexed_base": 205,
+            "indexed_page": 14,
+            "branch_base": 2493,
+            "branch_page": 3,
+            "deleted_stores": 18
+          },
+          "intercepted": 8,
+          "instructions": 8999
+        },
+        {
+          "cycles": 24131,
+          "categories": {
+            "retained_other": 21416,
+            "indexed_base": 205,
+            "indexed_page": 14,
+            "branch_base": 2493,
+            "branch_page": 3
+          },
+          "intercepted": 8,
+          "instructions": 8993
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "indexed_page": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -18
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare_exact.zp64",
+      "phases": [
+        {
+          "cycles": 278,
+          "categories": {
+            "retained_other": 252,
+            "branch_base": 20,
+            "branch_page": 0,
+            "deleted_stores": 6
+          },
+          "intercepted": 4,
+          "instructions": 92
+        },
+        {
+          "cycles": 272,
+          "categories": {
+            "retained_other": 252,
+            "branch_base": 20,
+            "branch_page": 0
+          },
+          "intercepted": 4,
+          "instructions": 90
+        }
+      ],
+      "deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -6
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_values.zp64",
+      "phases": [
+        {
+          "cycles": 2115,
+          "categories": {
+            "retained_other": 2002,
+            "branch_base": 41,
+            "branch_page": 0,
+            "deleted_stores": 57,
+            "indexed_base": 15,
+            "indexed_page": 0
+          },
+          "intercepted": 15,
+          "instructions": 737
+        },
+        {
+          "cycles": 2058,
+          "categories": {
+            "retained_other": 2002,
+            "branch_base": 41,
+            "branch_page": 0,
+            "indexed_base": 15,
+            "indexed_page": 0
+          },
+          "intercepted": 15,
+          "instructions": 718
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -57
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_bridges.zp64",
+      "phases": [
+        {
+          "cycles": 4452,
+          "categories": {
+            "retained_other": 4019,
+            "branch_base": 62,
+            "branch_page": 1,
+            "deleted_stores": 156,
+            "indexed_base": 210,
+            "indexed_page": 4
+          },
+          "intercepted": 5,
+          "instructions": 1456
+        },
+        {
+          "cycles": 4296,
+          "categories": {
+            "retained_other": 4019,
+            "branch_base": 62,
+            "branch_page": 1,
+            "indexed_base": 210,
+            "indexed_page": 4
+          },
+          "intercepted": 5,
+          "instructions": 1404
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -156
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_math_scratch_widths.zp64",
+      "phases": [
+        {
+          "cycles": 840,
+          "categories": {
+            "retained_other": 793,
+            "indexed_base": 25,
+            "indexed_page": 3,
+            "branch_base": 10,
+            "branch_page": 0,
+            "deleted_stores": 9
+          },
+          "intercepted": 12,
+          "instructions": 296
+        },
+        {
+          "cycles": 831,
+          "categories": {
+            "retained_other": 793,
+            "indexed_base": 25,
+            "indexed_page": 3,
+            "branch_base": 10,
+            "branch_page": 0
+          },
+          "intercepted": 12,
+          "instructions": 293
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "indexed_page": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -9
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_argument_scratch.zp64",
+      "phases": [
+        {
+          "cycles": 444,
+          "categories": {
+            "retained_other": 402,
+            "deleted_stores": 39,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 159
+        },
+        {
+          "cycles": 405,
+          "categories": {
+            "retained_other": 402,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 146
+        }
+      ],
+      "deltas": {
+        "branch_base": 0,
+        "branch_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -39
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_compact_exact_fit.zp64",
+      "phases": [
+        {
+          "cycles": 290,
+          "categories": {
+            "retained_other": 269,
+            "deleted_stores": 21
+          },
+          "intercepted": 1,
+          "instructions": 103
+        },
+        {
+          "cycles": 269,
+          "categories": {
+            "retained_other": 269
+          },
+          "intercepted": 1,
+          "instructions": 96
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -21,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_exact_fit.zp64",
+      "phases": [
+        {
+          "cycles": 290,
+          "categories": {
+            "retained_other": 269,
+            "deleted_stores": 21
+          },
+          "intercepted": 1,
+          "instructions": 103
+        },
+        {
+          "cycles": 269,
+          "categories": {
+            "retained_other": 269
+          },
+          "intercepted": 1,
+          "instructions": 96
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -21,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_forwarding.zp64",
+      "phases": [
+        {
+          "cycles": 1009,
+          "categories": {
+            "retained_other": 947,
+            "deleted_stores": 27,
+            "indexed_base": 10,
+            "indexed_page": 0,
+            "branch_base": 25,
+            "branch_page": 0
+          },
+          "intercepted": 13,
+          "instructions": 355
+        },
+        {
+          "cycles": 983,
+          "categories": {
+            "retained_other": 947,
+            "indexed_base": 10,
+            "indexed_page": 0,
+            "branch_base": 25,
+            "branch_page": 1
+          },
+          "intercepted": 13,
+          "instructions": 346
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "indexed_page": 0,
+        "branch_base": 0,
+        "branch_page": 1,
+        "retained_other": 0,
+        "deleted_stores": -27
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64",
+      "phases": [
+        {
+          "cycles": 1539,
+          "categories": {
+            "retained_other": 1317,
+            "branch_base": 27,
+            "branch_page": 0,
+            "deleted_stores": 150,
+            "indexed_base": 45,
+            "indexed_page": 0
+          },
+          "intercepted": 6,
+          "instructions": 554
+        },
+        {
+          "cycles": 1390,
+          "categories": {
+            "retained_other": 1317,
+            "branch_base": 27,
+            "branch_page": 1,
+            "indexed_base": 45,
+            "indexed_page": 0
+          },
+          "intercepted": 6,
+          "instructions": 504
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "branch_base": 0,
+        "branch_page": 1,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -150
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64",
+      "phases": [
+        {
+          "cycles": 1027,
+          "categories": {
+            "retained_other": 907,
+            "branch_base": 27,
+            "branch_page": 0,
+            "deleted_stores": 93
+          },
+          "intercepted": 6,
+          "instructions": 366
+        },
+        {
+          "cycles": 934,
+          "categories": {
+            "retained_other": 907,
+            "branch_base": 27,
+            "branch_page": 0
+          },
+          "intercepted": 6,
+          "instructions": 335
+        }
+      ],
+      "deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -93
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_exact_fit.zp64",
+      "phases": [
+        {
+          "cycles": 245,
+          "categories": {
+            "retained_other": 236,
+            "deleted_stores": 9
+          },
+          "intercepted": 3,
+          "instructions": 80
+        },
+        {
+          "cycles": 236,
+          "categories": {
+            "retained_other": 236
+          },
+          "intercepted": 3,
+          "instructions": 77
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -9,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_page_math.zp64",
+      "phases": [
+        {
+          "cycles": 435,
+          "categories": {
+            "retained_other": 414,
+            "deleted_stores": 21
+          },
+          "intercepted": 8,
+          "instructions": 155
+        },
+        {
+          "cycles": 414,
+          "categories": {
+            "retained_other": 414
+          },
+          "intercepted": 8,
+          "instructions": 148
+        }
+      ],
+      "deltas": {
+        "deleted_stores": -21,
+        "retained_other": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "phases": [
+        {
+          "cycles": 25018,
+          "categories": {
+            "retained_other": 22410,
+            "branch_base": 2592,
+            "branch_page": 1,
+            "deleted_stores": 15
+          },
+          "intercepted": 23,
+          "instructions": 9306
+        },
+        {
+          "cycles": 25005,
+          "categories": {
+            "retained_other": 22410,
+            "branch_base": 2592,
+            "branch_page": 3
+          },
+          "intercepted": 23,
+          "instructions": 9301
+        }
+      ],
+      "deltas": {
+        "branch_page": 2,
+        "branch_base": 0,
+        "retained_other": 0,
+        "deleted_stores": -15
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64",
+      "phases": [
+        {
+          "cycles": 1629,
+          "categories": {
+            "retained_other": 1513,
+            "indexed_base": 50,
+            "indexed_page": 2,
+            "deleted_stores": 27,
+            "branch_base": 37,
+            "branch_page": 0
+          },
+          "intercepted": 12,
+          "instructions": 565
+        },
+        {
+          "cycles": 1602,
+          "categories": {
+            "retained_other": 1513,
+            "indexed_base": 50,
+            "indexed_page": 2,
+            "branch_base": 37,
+            "branch_page": 0
+          },
+          "intercepted": 12,
+          "instructions": 556
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "indexed_page": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -27
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64",
+      "phases": [
+        {
+          "cycles": 217,
+          "categories": {
+            "retained_other": 198,
+            "branch_base": 5,
+            "branch_page": 0,
+            "deleted_stores": 9,
+            "indexed_base": 5,
+            "indexed_page": 0
+          },
+          "intercepted": 3,
+          "instructions": 75
+        },
+        {
+          "cycles": 208,
+          "categories": {
+            "retained_other": 198,
+            "branch_base": 5,
+            "branch_page": 0,
+            "indexed_base": 5,
+            "indexed_page": 0
+          },
+          "intercepted": 3,
+          "instructions": 72
+        }
+      ],
+      "deltas": {
+        "indexed_base": 0,
+        "branch_base": 0,
+        "branch_page": 0,
+        "indexed_page": 0,
+        "retained_other": 0,
+        "deleted_stores": -9
+      }
+    }
+  ],
+  "method": "Step all changed pure corpus fixtures using the same reset/main entry and zero-cost assertion-hook protocol as the full host runner. Independently validate numeric/hit assertions; instruction, hook and cycle counts must reproduce both saved host phases exactly. Label-and-reassemble width audit identifies actual removed store PCs. Separate executed deleted-store cycles from retained branch base/page and other instructions; expose all page-layout penalties and benefits rather than attributing every cycle delta to a replacement.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/corpus-layout.py": "e26e75292e9f5a8718c621e3983b003f9290324fc61ab84744355899264c2aad",
+    "build/opt-after/round184/store-bytes.json": "477da12c556ee67993a420c0e1f6fa0c9b2989a99bd5348ebc1527d0b9a0c8a6",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round184/corpus-before.json": "41859d941c1a13ee93d7c7b3b9b58b864221fba3d1de03c99152563526fee311",
+    "build/opt-after/round184/corpus-after.json": "67d6c21bf4d0a0168996cec683b704c9a9b1fd52f268dbee26a799ca559642ea",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg": "d5813a5cedd1caf083c9f4afd5ed6c7021425519b53a4c6fb23d9aa5d4af9f02",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.asm": "66e14b732468bb4a843200d674e20e5a035488738097537d308d94ebbedc6549",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.labels": "93ee58d38719bca2e6722f5fd9a420233b94528035563c62eed155c5d452284d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.zpmap.json": "0bed3dfcd2d0c1774c37ef97d833f74a30077cf9b2dccdd0bd7bf989e3433eb7",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg": "6d092622e8d8f4222e3dcbcd12990c78a74ea0d1e37bfabc55911b08903a4551",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.asm": "de78e6da87abd24a5fb1bffa5dad2160e804d7d5ca8fd6bf4d6c561eafcf2e1c",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.labels": "f7502069d85f1938f2836ef9080ae19df7e4e6426e49f2fe9bf266b4fd94e985",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_abi_imported_callconv_zp64.prg.zpmap.json": "a48d8abaea197bcaefed319efaa92d0bcc014c5854cae1cd980c09dab8e96a1a",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "c554c16c2ea3e0261728480b7336d4b49f518ccefa3d70123ba7a22113ccaca4",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "041f8da71b9a9587a35a4a723362b820886f25127864f3f599011e4cc99bee9c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "0756999a957a3cf10a929db3476e0a7edd21ea93b40da416bf730aec77a1bf94",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "b55ef891fa91519be30a7a7db5af144c47cd15d79494b398bb0db0c1f5c26045",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "8ca6fdfcf617b2d0c255e6d52a7dd4ed207331547f7e7d7363bead5a6611cccf",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "03597b5dda35739ffdc3f608b03d248179db68dd945ee8a3508dac02159ab81b",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "5a6e8b78cf95a8bd27dbb03e612c633731cef64fc13df834aed52669c6f5dbab",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "9ea8f203ebe717c6ac78ed9684712d0b987dcfcf7361594c4a531e729b6bab42",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg": "202a264feb854c96d437ab8ce40c73df15b7614d6eb2275e3f4ca3e2a54f3eb0",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.asm": "6ee7e74b5b986f5e94e913f9ae0e53ada9fc9e428a7ccd9379ae9c3cbb6a7795",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.labels": "dc4f22e07ac86106c3ea6f2954f0f0a517293d95707fcd3ebe40a5e2a37f2b9d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.zpmap.json": "ef097eb712f0cdc7f6a518ce3cb02652124360184ac2f982c3ad217ca39c5017",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg": "e54da150ab745bccef3571892f8cdc59f1934fcd3117a07fd67070fcc907540f",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.asm": "f35f63d4d29ee27e461deeb65a8c089f57678a3d4a79d4cda4d94af9abda2151",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.labels": "77c71c53a61343563a7fb732ce6bd30e66ef2e713d04a303e7fc6e2427cdc32b",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg.zpmap.json": "472aad0ef678a45cb2190fca8d8dc844fa9bc2f4f710f2fee21119d70a024cc6",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg": "9cf1c9318659eaa6f45baccedd64b39d5ce6ff0c0be9f722bc915cd3874d0cfd",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.asm": "d583e955dda532c218e39b14025c091fd05cccdabf5b122df77ccf534a028cff",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.labels": "b6980e85ec81fdad6ff4fce0f93cbf660773af04962e384fbe52595b20d5af84",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.zpmap.json": "a0aa5527170162af9908d167c5ca03429ecbc27103d8414768e7bb29ff5655b7",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg": "926b5a97bf1e6ed3778a96f7afcae9f69d536f3ac22d8372a02c81d26e53036a",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.asm": "ebefea2b5b42de6628e9484d6da3513517035d10ed0f8e5339f4086efffd67ec",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.labels": "06f36ef379399dc5489967c6ef67e0feeaea7301854f119372828c80e7c231ce",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg.zpmap.json": "e72660a95f62f84eb892a032289b77f955e26639c8950e43953557bce44cd232",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg": "37f4d04c245e045250a5ac4e636a6a364946a14f5b3fe6619b1b09208e9d7ad2",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.asm": "598f4aa97fffb5abf40d48babe42b828c2ab1df2b2c84596792f71c232c6f12d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.labels": "c14d48860712f92e0e860afd2ba07a0a932061c29ed81ef8435e5d03f8873722",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.zpmap.json": "90c76b46c24dd2a3d12f2d62720321c93f79acd1446b87110514a422704e2d66",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg": "f9aa4c638824e22953707495e23009e362d41d504b9fb5ee37b709156d5fa00f",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.asm": "236f6e9b378736c014f482c02033dc18eae42ce6a95ec74ce9cd8cc126cec0f1",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.labels": "c0fab9b72c46858cf23bec0a3892322737d53830893af7d945628ba0d50a6d7c",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg.zpmap.json": "db03016274de1f76213723f3adb69de2c22e55180688b1c4a7c31388c7b267f3",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg": "e5a1ab03d59872e717daddcd60685064510b5309c3cd9d7b0aeccbaf563c5ef9",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.asm": "ce09d5b89c3050ef1a728e82549356ce61c1d3600550f4d95bdc62a3f5ff59e6",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.labels": "a5dcfc91574b7b15a9529a64701f3823e529a5c9882a0bc7b138d81268bb16b4",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.zpmap.json": "13090837e6d1e99dd0a082733c1be422d4e15c66b383ad2f330c7b4f35dd01fb",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg": "5d44570b7d39686d401c2353ded84c2d0b286ba633db89a7fa957159b4cc0871",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.asm": "a2906b2b6c383a73e4f5154694c82899baaecd78283d62b54c3b810b6972bce9",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.labels": "1718b94a0b24b3fbb02f78cdb1634d93d02f35cb9ec7391ad58df5b8e1f94a09",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg.zpmap.json": "53c5b8293d36fecb80d38903bc5010fc097e5dbedc8443a3b23e41a1ea9ab629",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg": "f50a560f77ce37d1991aa53e0fff072450d7dc30ceba0b3e69cda51a5d29003c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.asm": "6a7dd2f83d108e392d7b1097bf931d9ac47f10b0af3367434ff0f2c2b8097179",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.labels": "bc9f58ea3e436e04883774c54d86af59cf600a1c46a042be44e7f944c7da3b32",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.zpmap.json": "73005a63c34da39b7d89b73b6bf3b3562bc4e092e9040c97780d0760b6fe74cf",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg": "2b2e35080ad66309ede64c70b09d7bfbb856a7b16316be27257f3c42c9a9bb1f",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.asm": "c97118bd414c8cc5cfbc7cd7708ece246fcd8a919f116502d593c3bba63ae6cf",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.labels": "a8baea3faabbcef8c63dace639a22ec20b7945deede86ec7f13a31ad41887767",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_byte_conditions_zp64.prg.zpmap.json": "a5cce4808e3a184dd06fffdb5cf7a4ec39208dcb6b32d083c05b5db6a3d6a186",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg": "2592c8b87959c585ddf87a7260afaf36d6b48b40ca720ed4b73a92c78c8834aa",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.asm": "7ec92477eb536c6f67e1c45675952f5e4975b317c5e98d3ba60be4fd7b58214b",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.labels": "0a006e4f27dc9f1d8b9a278db927a3b9d48247e5600495004ede9d033044c92f",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.zpmap.json": "a201d5537ea029016f3459fdc9aad18f55c8b18e2f8ff2fa889f360c529a4d71",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg": "af003ac0d4084ddabf27f122594f07fa64b090e25777e908527af230050347b5",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.asm": "213baae48e593a96b3aa713e44be0883ed162fb4f1a843d8bae0cc630a5bfe65",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.labels": "f6d2ab7b21e97db2593843c06fb34f18a902161052d694f9581f395b70167035",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_arithmetic_zp64.prg.zpmap.json": "6d3dca74ddba80bb070c55ac6e7c225ce5820aec6f06c64e11702dd6a999b31a",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg": "bf9318463d445567912fc252453203deeb8c3dbc1d8cc792f84579fb68b643c5",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.asm": "b2b182b680bd2de01800297b6507a1c0517d89dab2d8252f1908a17d05b1b1b0",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.labels": "d862632210d1ac15b77d52baef241b913821b5859180ede4f421f9f9a0a61ada",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.zpmap.json": "231aba422e7db798cc83f8ad31c2670b562c15e63789b1eb6ae9bda7e5402d45",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg": "3ca782fa00ea80ad3107fbcd01142cdd67ab18168d6f45482f714631b0380451",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.asm": "f37119e77d47d2fcb257c75f41be50d034041afd7e10057c37c756c988ea5a0e",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.labels": "e24f2b7183b6da042c259eaa05671739e8927d51a723758d442bc8de28c4fe11",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.zpmap.json": "c5d7181daf8d6124ff459882c8f3cb6cad77fb033588bfeb5a1b1c9d3414ecb9",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg": "874df29f17ee557bf06b4fcc653d2ed929c17a3d4888c2e52716339c83551f4e",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.asm": "c38ebe42892294139d3657742b1a42a755e1bb8b8c26bd0d45b7606e3b878e01",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.labels": "915d20dc73009de507e7773e87f97f468b12e7fa0eea6def5bf4f7230f38b70b",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.zpmap.json": "e472245202d80e2fcea718f173e803e34c58095e3d9d0f0d6b63736b9ea0c74c",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg": "b74719c3557cee7822957c38591b69c9317f30ec1c19dc63a50de88bcd409f15",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.asm": "43111ad308835bf1fbd25a00cdb0ae196fbb41a715af15dcb9c32ea252b9262d",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.labels": "eb50fcbc5660e2ad832ed1b8fc2eb141772636d3904c0b33675bf534784c2c06",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg.zpmap.json": "9b866bb12fe4f1f7cbab1198046cc94770ae8f8f50e0f63df6352a80b475df5c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg": "c0a177a7eb21afdeb208983639e40c7bf6223aedf2d20f73126c523bca803847",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.asm": "299d46c296ffb35692b7253aa19fbd76176feb69ee7eb2e1a6865a6932a6e800",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.labels": "fefec77b3a0f794844f4e64ed42b843bd2236c4522770d4294c01d4eee821a30",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.zpmap.json": "67245a29f80ea5c88e9a9f44d9ad35f78919958ed98331fae8b70991f60300b4",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg": "035c3cc06cfb0c37398719dff36757d09ff15d505bf5465e90b1fdeb4e2a67e6",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.asm": "7ede1f8ce5d603055de019c45d103ed07bc3e1a123befcaf0fb113db7c1613d6",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.labels": "ae7b956af5ea3426d6dcfe77cb33a170d34bc70e8aaa4c47a73f9b9e9448c524",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg.zpmap.json": "f29f88d7452227405438fa5204227757d75b9187423808b2e7717f578a9433ce",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg": "cc3c068ebaf2bb1f09a660bb9204c2c670dd29bd3b1da5e221d2a210165dd298",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.asm": "ad758ca5766e045f9c1e28f6370547134178d1db4739589587eb8a1d25f114b7",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.labels": "cff46a3d94a2160a7ebfac512ae65f5376e9bb68e3ef4acba2b34970275ecf61",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.zpmap.json": "8ccb67ac88630690070ec035d4d215fde945710a469a6fe930f4677894a831dc",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg": "32bb4f5ccf1a95a1c76a26ec2a82560266997bbc1486f50446c2ca9c60700214",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.asm": "d380cc0af31d8ccaa85c9e8b76d7d23ce5ece400394ced675ca62ee28734bc32",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.labels": "0aa5c93cd83583d9e369bb220ff49274d2258edf0790031f1d20fa1c97c09eb9",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg.zpmap.json": "b4da78d91840dae988509fc0f3a1dc627921bca7fdfa3a65f592753a06ffccc5",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg": "91670e14b0bfe374f72c58d3627be04c4ccc56dd07e0bc30e158e3b144901b59",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.asm": "5cb9d146f8116af8ad727a124e29f5ded3b7990debdbc10faf0568b8efa107a8",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.labels": "9d39259b5884d28a47560243d62d088a96667c5ba6cffa2060f8b0f0c0c9140e",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.zpmap.json": "58a4d8dc8a4d2d2554b972cda00a18627ee6c506852510d1ad877d847cca81cb",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg": "46c5aa948ca22bd3dd5a6da5dfd986453235b0bfe0bf742d08ba459784e7f6ec",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.asm": "126e180c3e0cbc302a0b351880a6382b439a69a88d5c3d5700028d31e33f6323",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.labels": "3453c19d6e340701e1e68f843ebe826ce5646a954686565075d44a38c780c3d0",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg.zpmap.json": "b19dec6bc57bd8dc6779e26f01938b1af5b899cb7bcfdba6ce102da9c3519f73",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg": "f3d7a4331f89b81fd142b4b83f11212069122c56b363f573ec788946f9a1c9d9",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.asm": "28e7ad40e9a05e69ab5a152a2669aa251bdfaa7a699526f3aa1f623980de5eaa",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.labels": "e4510cc392b8c9893a7201b706a302948ecb8225558bc83a5c5e340ac64bc6e9",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.zpmap.json": "a5722b0a96a9a7cae51a61657abd595c288fd3fee2b6707db2494bcc21a2d928",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg": "408a5de597391339f56f10c18783898805fee3b5218026791971d2ca5afd74ed",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.asm": "b64ca0dee75156a65550747a25a5a6b744235844077f4b5f6c66de40b022d1c1",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.labels": "4ff1deb93e3791acea229d0a8e2c13ff9a3b443b1dd7b4898c1bd5cc060c2765",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_argument_scratch_zp64.prg.zpmap.json": "5c6ef3cd4b5c9e6ac2a23e58a8d73f6f1085ef0d46fc029b763fa5cc5a835ba7",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg": "40d56d6e9209daea8b2d8144d24b4e8dff6ef630a2207ca692b5347c9ad6f3ab",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.asm": "e10685a09e3f7583c493ec70ebeb8b9328ad467005456a65c7ad05a351fd7e2c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.labels": "45338e55a1ac1fde52cda2bdcb1cbe83e28fc60c7b2369a35d5b997b0b689320",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.zpmap.json": "ca7d56f18fae8d50eb5a9ad898b4445ae39ffe39bd207a0c17872bee140269ab",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg": "1bbd7365750d04bac9711c46f319ace7966b3c8be751fc2165a6e52171d403ce",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.asm": "3b0f36e57e63c63a1f0f055363232a7d786ffa9731117d765b579cb8327d55a0",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.labels": "38f7ccb0fb494db2c39c3481b22d31cf57d47d861f2b5c1b7e1c18a0bc51e8b1",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_compact_exact_fit_zp64.prg.zpmap.json": "fc10532bbee63a4230de9ba68b9bf520de4572d9d7d9f0ea80f648a5c18a070d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg": "40d56d6e9209daea8b2d8144d24b4e8dff6ef630a2207ca692b5347c9ad6f3ab",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.asm": "e10685a09e3f7583c493ec70ebeb8b9328ad467005456a65c7ad05a351fd7e2c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.labels": "45338e55a1ac1fde52cda2bdcb1cbe83e28fc60c7b2369a35d5b997b0b689320",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.zpmap.json": "7817e40263a3d06ad179250dcb78150daa6698250c1c86bae8fd88283090b214",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg": "1bbd7365750d04bac9711c46f319ace7966b3c8be751fc2165a6e52171d403ce",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.asm": "3b0f36e57e63c63a1f0f055363232a7d786ffa9731117d765b579cb8327d55a0",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.labels": "38f7ccb0fb494db2c39c3481b22d31cf57d47d861f2b5c1b7e1c18a0bc51e8b1",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_nested_exact_fit_zp64.prg.zpmap.json": "518517fe87219f4eb462a327771b8c18c96be3514fcd2cb84f6f55f9d6c87a8a",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg": "be793429b53911785d8ca4dbcc1da1335ee3c1a3126c74c61a228c33b72a9329",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.asm": "32be4d9679e0363f76ce45140df80be1c77aa9c02fcc44be7c2e2e57519af1a9",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.labels": "7d895aa5be4b75cd73a6bea8231b11b78e9be6c0032fd4fc4def8641d65ccc76",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.zpmap.json": "55f1c4298659c55326e80d2971ac78f6c076862d652d2e16fe0c33ef5caed4c8",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg": "17adbf0196bcf6c9fb96fac0f28eddf7544886b4a73aa6ddcaa3f2ea511c9bb0",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.asm": "e8b58bb41f2247f2317451d419a2bc9136e1a6469ae86024004ba75928dc2625",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.labels": "30db5247b9b72fb37ba5a41ce34accbce91e87c7bea02ecce868a3be4eb3ec78",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg.zpmap.json": "c25bd21c2f7fd2518357875f9944d5a2aa14ee3651bc9ad69927088fb84fd674",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg": "03bd8c8c0dbccee25ac5d5ad312c6089a62974d300c47a077e77874e9b880bbc",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.asm": "594698d3cc4b2179a6b1da0d94888ad45e3772cf23569e95989dc6eb6bdef893",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.labels": "51755889421998f0ec11de072b29247ceb11c5e1e70ab49dfb96fd304208c110",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.zpmap.json": "3b6e4285a755b3f1c0dfc724517dcfba299198d178ade6ba310bc08c89057027",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg": "71e2150b7a0c8b4b0309485b96a3d64712b18916b2a25d6cdd2b978e90023ae9",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.asm": "66b15dc1cafa6d4591f38daa46bc738401f73ba409e23c6de275f25338a49289",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.labels": "bbdec238bb045a51a8c4fc7b81751f1e085e9eb5725daa801fdb7f679f094bce",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg.zpmap.json": "a11fcccc75329e47d9254de305c17c5a94f0df0513cb5ef72f75501a6e859a56",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg": "b92f2f2dc735738cfcee18557cdd6eaaa4a6b223e940190cc8496aa8ac441744",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.asm": "451585f8c4006673193a4235a9075c6e5817b339a5e53c0d0c25fa7f71427017",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.labels": "78bbcaa17514501fc5adc96f1be61b053da0f1f4566ef780d66a0852281bd2a5",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.zpmap.json": "111168a4ca125406482ce58be8c0904f514bd2c4cf765fda493b6624de1053b7",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg": "b5e0d9f0c8040687f16b73bb0b074b4e19730ed6a2f4505df49bcdd0d137e385",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.asm": "ec7822439326061b4ee62d63c327eb9ce5586ff6d0d0f4e679ee58890b1422d9",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.labels": "c78a4355432b0e49f466cdb7ce73a26497f1d243a4d72557aec007263cc11630",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg.zpmap.json": "2169efbd2f8d424379413cb0f654a579f3ac49359d2ecbb34866484486649faa",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg": "f6ee69c09aac9fa5e016b20de9d6d2bb630b89dd4030788a5fb425364a6ad14d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.asm": "6c54eee1de480d653463606623c0dd16ac710dd75d2b53ae0fc967d9155694d5",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.labels": "0bb898906fb6c28ff4be4ca42461a2646345cb5a8ccbde3e67ecfeb580a977e3",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.zpmap.json": "8e6d5502957ac121472ef01f9c93033a9d94f16c63f322b2434333664490dee4",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg": "bd50eab7906fe5c17a33538b1bb8eec878e88dc3bbf165d60f0e29f983307bf7",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.asm": "ff0f571497b2280b969e8e816cac2d102cae783338460a2b1ce5a66c512e014b",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.labels": "2b24a4492280700be3d0db5fcf897a30806f709412fbad2e20119e791df1eace",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_exact_fit_zp64.prg.zpmap.json": "8c5f2a21f712e5f9df967cc2a9c3c21eff2ba2d178cc1954b60551dfad1089f4",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg": "09f3152f45aa9d4da5942eeacdf80aa2aeeb72e8a64202ee37a2bc7e9aeec2a3",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.asm": "c53ba56007e24a7191c36daee1e4fdc613b7f15ea8ecb0d04c0499e52506d42a",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.labels": "0c8f32b0472e7c4f0eec3d2de18d50b8b1ccc4c74d0d1722c8aaf6a260da37a1",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.zpmap.json": "5b1a972075728544cd0dde24050e3f9aa97ee1a48b0d030e8e9bce9b057c6181",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg": "3d165c68b2bb4cfc5e0eb440659111adb1c779d8767b45f785ffe3b6486ee5e0",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.asm": "098ac07ebdcc24a571ec9cda1adee05231bb6f5a6451d906f7e3c75405c5e829",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.labels": "de81c6dcd26004022e2952136fc40f2c421c9231040663ea7d218514b85ee596",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg.zpmap.json": "fe3c696a9db3df4aabb215eea4995336e002f5b2c508a4cf9a9a470821a92e00",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg": "6cb19464c98168575153353585ed22deebf04e34dfa41193806b19014425e115",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.asm": "90b0c46eb393cddb833a13eb5ffcd690138a05d0555f58390c877a1b86f31ae0",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.labels": "4cecf8482647383812e4fe120798e98aa9dd8d0b282de6167082ae979680d10d",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.zpmap.json": "f41b1214f79bf3d5a6c0fd00f1e4551cbb65fa1a31e7127af87a4041aceed971",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg": "bb26c4b868e36b064e5c8f85c07adb4ec2a9e193b11da98480faf56b7674ae94",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.asm": "2ab9b90c4af24a21c11b98d1fb673f1f72afa40eed6a4b74079421552490bca5",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.labels": "f0b51b568a592b81a6d3e8e483f687e9d486cb815b0bd75a9cb89e6fa1d139cc",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg.zpmap.json": "3e524b963f209536df80aea5ee8289bef376b6fbdc0e1680ce938852adedb9c0",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg": "af7c11c9b966bb3fa11ffe8b17833ce3ef019ffc06683bd9dbcc4ba9b9e966a1",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.asm": "f555d79910a8f17b7c993d1bc99a4832466711f9448672bdfabc2800d52a605f",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.labels": "a29ce160d1d67ea49b045906e4fafb94a02380efad0a1f991edb460e73e47129",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.zpmap.json": "70735353987cc62ace3e912999572d8797bbf6fc8ca6cdd5bdb154e6c2a4758f",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg": "83e44559428e3adef6ab224669b3c000b834181edf0bdd71300e317a004be434",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.asm": "6e5746aed35b56cd4026fcb4d96d84772c46572430455656d7d66de4e28dda9f",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.labels": "a93e79c4726f3e0fc477478a6d598cc4f702cb567c85fae0e7d1c6748c4204bf",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg.zpmap.json": "2dec9b2f47cb8116ccf3e77ac9f7acc68e5f23c3fc72234b7b9d3af1fd115ed7",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg": "1933b7cf90b862455159c95f5d25c6d596d7fbcb18da3f7828f1dda9c5eff953",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.asm": "93c6cc8db4a0cb04d161831765c7c4c3d02beffe9774e3ee4da3b909aa63542c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.labels": "92e5275cd31fca43b529d4a8bc14dbaeb500d722d1f4658ed677f9abebd7cd37",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.zpmap.json": "e8d7e6d2ef46bbb4bd6e513eb6dfdae75d38aec08f8b7732f694cbf85a8f0a5b",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg": "8664339a79ab015195cc87a13aeb5dd90b211e08fd792b8f91d6fa4851ef67ef",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.asm": "bb35670e3fa7b01554469df749591f68f62bbe594c9247300b0599486d4b841d",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.labels": "856bc7f1c3124c6b510c64d62fbfa3783f0058e58a4abee23071b6f51d557e89",
+    "build/opt-after/round184/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg.zpmap.json": "6e13edfcb27d747f896f69207ca203eaef18c3b1d94288a65ad6593da31435ac"
+  }
+}

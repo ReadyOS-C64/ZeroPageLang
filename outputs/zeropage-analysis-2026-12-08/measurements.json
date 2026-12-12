@@ -1,0 +1,6838 @@
+{
+  "date": "2026-12-08",
+  "compiler": {
+    "description": "Current working source, R178 plus R179 candidate",
+    "binary": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/rebuild/bin/zp64c",
+    "sha256": "e3b535961d8a7f8eb4a3e9e2a93b514dcd6aa5cd712e0c990668b2aa9190dd10",
+    "original_installed_sha256": "5210996e7b33cab20be9795f9a983de4693271bf066f46fd88152f27d9d62bc0",
+    "source_manifest_sha256": "25fca112aee02c8f8d22d9105fed6e37101d64603df81a11557009bf8ebfc0ee",
+    "source_unchanged_during_measurement": true
+  },
+  "comparison_pins": {
+    "oscar64": "1.32.273, revision 443e3232275d43e02928c5f39681ccf4186afeb8",
+    "prog8": "12.3.5",
+    "llvm_mos_sdk": "23.4.0",
+    "llvm_archive_sha256": "089afeff92ad4a5321bea0118b678afa6c725206d32bd8e9691bbe65880f8b7c",
+    "primary_profiles": [
+      "Oscar64 -n -Os",
+      "Prog8 stock, basicsafe",
+      "LLVM-MOS -Oz -flto -lexit-return"
+    ],
+    "additional_profiles": [
+      "Oscar64 -O3",
+      "Prog8 no_sysinit",
+      "LLVM-MOS -Os and -O3, with LTO"
+    ]
+  },
+  "method": {
+    "cpu": "NMOS 6510, Peddle, decimal clear, inactive external interrupts",
+    "timing": "Benchmark first instruction through return, including nested calls; setup and teardown excluded",
+    "size": "Complete PRG including the two-byte load header and compiler launcher",
+    "launcher_shims": "Documented Prog8 KERNAL calls and one LLVM-MOS CHROUT are inert returns outside timed work",
+    "limitations": [
+      "Pinned comparator versions retained for historical continuity",
+      "Compiler zero-page budgets differ and are reported per workload",
+      "CPU cycles exclude VIC/CIA/IRQ/ROM elapsed timing",
+      "Sidetris ports use different state, arithmetic and library idioms",
+      "Wrapper adaptation is a diagnostic source change with 1740 native assertions and 110 fresh VICE steps",
+      "Tuned source is measured separately from original source",
+      "R179 is an in-progress working snapshot, identified by executable SHA"
+    ]
+  },
+  "verification": {
+    "native_benchmark_calls": 8867,
+    "sidetris_assertions_per_image": 1740,
+    "sidetris_images_verified": 5,
+    "original_sidetris_vice_status": "success",
+    "original_sidetris_vice_steps": 110,
+    "vice_manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_154617/manifest.json",
+    "vice_manifest_sha256": "b65b8c0d6a2d05475789387187028d16857ae8ce272163a2e0a18266fd0b0d4f",
+    "adapted_sidetris_vice": [
+      {
+        "source_stage": "library-wrappers",
+        "prg_sha256": "551ad77a23e33afa0effb061ec340dbf592aefdb6a5319b78b92d73c5a6276a1",
+        "status": "success",
+        "steps": 110,
+        "plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-library-wrappers/build/sidetris.vice.yaml",
+        "plan_sha256": "d6f36e4078851491eefa7f52c083e10ced568e5b7c2eda168d6a89adbabae24b",
+        "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-library-wrappers/logs/vice_auto_20261208_155329/manifest.json",
+        "manifest_sha256": "d7308dde82da48498edc311984023923630c2e8324cc740a9cdcbf92de3b892f"
+      },
+      {
+        "source_stage": "matched-tuned",
+        "prg_sha256": "8439042a76aae17d1c6bd2c34e58766b075835310aa41c9c7083dba3496da3b6",
+        "status": "success",
+        "steps": 110,
+        "plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-matched-tuned/build/sidetris.vice.yaml",
+        "plan_sha256": "637dfe89d464e56fa8229c23160b23637707411f16094c5a85f31d03b1393d72",
+        "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-matched-tuned/logs/vice_auto_20261208_155354/manifest.json",
+        "manifest_sha256": "7c4b10f5321428a2992629642e9eade470db3b29f3b8fdb889c72a271417d19f"
+      }
+    ],
+    "fresh_vice_steps": 330
+  },
+  "kernels": [
+    {
+      "compiler": "zeropage-current",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/zeropage-current/odd_constant_multiply/workload.prg",
+      "prg_sha256": "6d4af76893fb4d15f1c7bf4a35506fafd3184b9d409da9af6ab14684460afc71",
+      "sys_entry": 2061,
+      "benchmark_entry": 2065,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 262,
+        "startup_cycles": 1572,
+        "instructions": 39431,
+        "cycles": 114101,
+        "teardown_instructions": 262,
+        "teardown_cycles": 1572,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2355,
+        "prg_bytes": 308,
+        "loaded_ram_bytes": 306,
+        "timed_loaded_bytes_touched": 291,
+        "timed_loaded_bytes_written": 8,
+        "timed_zp_bytes": [
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 2,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            500,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 8,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-current",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/zeropage-current/bounded_reduction/workload.prg",
+      "prg_sha256": "3abcc357f8ba1e1d296f9dfbfd513386349d9e563ce17fb19adc7edcd218e218",
+      "sys_entry": 2061,
+      "benchmark_entry": 2508,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 33,
+        "startup_cycles": 198,
+        "instructions": 44124,
+        "cycles": 128106,
+        "teardown_instructions": 33,
+        "teardown_cycles": 198,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 5
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2673,
+        "prg_bytes": 626,
+        "loaded_ram_bytes": 624,
+        "timed_loaded_bytes_touched": 609,
+        "timed_loaded_bytes_written": 28,
+        "timed_zp_bytes": [
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 2,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 28,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-current",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/zeropage-current/page_cross_copy/workload.prg",
+      "prg_sha256": "04c37cb13bbfddb78cd8e0c7165cf5ee11890e57ebf8cd1434be91192abb5d70",
+      "sys_entry": 2061,
+      "benchmark_entry": 2338,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 18,
+        "startup_cycles": 108,
+        "instructions": 11857,
+        "cycles": 46499,
+        "teardown_instructions": 18,
+        "teardown_cycles": 108,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2542,
+        "prg_bytes": 495,
+        "loaded_ram_bytes": 493,
+        "timed_loaded_bytes_touched": 474,
+        "timed_loaded_bytes_written": 24,
+        "timed_zp_bytes": [
+          [
+            251,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 4,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            498,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "resident_working_bytes": 24,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-size/odd_constant_multiply/workload.prg",
+      "prg_sha256": "641ed9172406c8943ae2d9a5091d59cbe9713914eece1ee8712eaab1010d033b",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 5764,
+        "startup_cycles": 15720,
+        "instructions": 30053,
+        "cycles": 91383,
+        "teardown_instructions": 2882,
+        "teardown_cycles": 9170,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2396,
+        "prg_bytes": 349,
+        "loaded_ram_bytes": 347,
+        "timed_loaded_bytes_touched": 211,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ],
+          [
+            67,
+            71
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2396,
+              2396
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2400,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-size/bounded_reduction/workload.prg",
+      "prg_sha256": "63e4162da204e09e35a57dfd857ffafa696c0b26b7708ac0fb67ddc3c08776e8",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 726,
+        "startup_cycles": 1980,
+        "instructions": 51597,
+        "cycles": 138045,
+        "teardown_instructions": 363,
+        "teardown_cycles": 1155,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2510,
+        "prg_bytes": 463,
+        "loaded_ram_bytes": 461,
+        "timed_loaded_bytes_touched": 322,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            31
+          ],
+          [
+            67,
+            75
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2543,
+            2544
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2543,
+            2544
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2510,
+              2510
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2512,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-size/page_cross_copy/workload.prg",
+      "prg_sha256": "d20e2814c7c077270bd0ce6141ac3eb0636459413e9b43c2aee7415a17c2d13a",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 396,
+        "startup_cycles": 1080,
+        "instructions": 29250,
+        "cycles": 105630,
+        "teardown_instructions": 198,
+        "teardown_cycles": 630,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2273,
+        "prg_bytes": 226,
+        "loaded_ram_bytes": 224,
+        "timed_loaded_bytes_touched": 88,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ],
+          [
+            67,
+            75
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 17,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            49154,
+            49158
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            49154,
+            49158
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2273,
+              2273
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2280,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-speed/odd_constant_multiply/workload.prg",
+      "prg_sha256": "641ed9172406c8943ae2d9a5091d59cbe9713914eece1ee8712eaab1010d033b",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 5764,
+        "startup_cycles": 15720,
+        "instructions": 30053,
+        "cycles": 91383,
+        "teardown_instructions": 2882,
+        "teardown_cycles": 9170,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2396,
+        "prg_bytes": 349,
+        "loaded_ram_bytes": 347,
+        "timed_loaded_bytes_touched": 211,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ],
+          [
+            67,
+            71
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2396,
+              2396
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2400,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-speed/bounded_reduction/workload.prg",
+      "prg_sha256": "63e4162da204e09e35a57dfd857ffafa696c0b26b7708ac0fb67ddc3c08776e8",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 726,
+        "startup_cycles": 1980,
+        "instructions": 51597,
+        "cycles": 138045,
+        "teardown_instructions": 363,
+        "teardown_cycles": 1155,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2510,
+        "prg_bytes": 463,
+        "loaded_ram_bytes": 461,
+        "timed_loaded_bytes_touched": 322,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            31
+          ],
+          [
+            67,
+            75
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2543,
+            2544
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2543,
+            2544
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2510,
+              2510
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2512,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/oscar64-speed/page_cross_copy/workload.prg",
+      "prg_sha256": "55385596731436257a89ab1080dbe6800d13ae04b3a0b93212ccf7e9767b9bf6",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 396,
+        "startup_cycles": 1080,
+        "instructions": 28341,
+        "cycles": 102084,
+        "teardown_instructions": 198,
+        "teardown_cycles": 630,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2285,
+        "prg_bytes": 238,
+        "loaded_ram_bytes": 236,
+        "timed_loaded_bytes_touched": 100,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ],
+          [
+            67,
+            71
+          ],
+          [
+            72,
+            75
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 16,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2285,
+              2285
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2288,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8/odd_constant_multiply/workload.prg",
+      "prg_sha256": "12ef142f1a1f3ad5f6fc9b7046de064e6f40b007d9b2cc4e8f361e6edfa27942",
+      "sys_entry": 2071,
+      "benchmark_entry": 2166,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 20174,
+        "startup_cycles": 71788,
+        "instructions": 56068,
+        "cycles": 183662,
+        "teardown_instructions": 6812,
+        "teardown_cycles": 25414,
+        "lifecycle_rom_stub_calls": 1572,
+        "peak_hardware_stack_additional_bytes": 8
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2569,
+        "prg_bytes": 522,
+        "loaded_ram_bytes": 520,
+        "timed_loaded_bytes_touched": 304,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            251,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2569,
+            2574
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2569,
+            2574
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            495,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2570,
+            2574
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2569
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              6
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8/bounded_reduction/workload.prg",
+      "prg_sha256": "0fef4cc04aa2d0b9703468d1483ab9e4b742cacf250cf9ded0d403eca5e7f0f1",
+      "sys_entry": 2071,
+      "benchmark_entry": 2513,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 3927,
+        "startup_cycles": 14124,
+        "instructions": 129424,
+        "cycles": 396345,
+        "teardown_instructions": 858,
+        "teardown_cycles": 3201,
+        "lifecycle_rom_stub_calls": 198,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2790,
+        "prg_bytes": 743,
+        "loaded_ram_bytes": 741,
+        "timed_loaded_bytes_touched": 521,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            146,
+            147
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            251,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 16,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2791,
+            2805
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2790,
+            2809
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2790,
+            2809
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2791,
+            2809
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2790
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              146,
+              147
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8/page_cross_copy/workload.prg",
+      "prg_sha256": "d088ea1dcd49182caffc7fe78f4c403cfa38eead11b867cb07b874b41793b73c",
+      "sys_entry": 2071,
+      "benchmark_entry": 2170,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 1818,
+        "startup_cycles": 6516,
+        "instructions": 63303,
+        "cycles": 203431,
+        "teardown_instructions": 468,
+        "teardown_cycles": 1746,
+        "lifecycle_rom_stub_calls": 108,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2420,
+        "prg_bytes": 373,
+        "loaded_ram_bytes": 371,
+        "timed_loaded_bytes_touched": 154,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 12,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2421,
+            2429
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2420,
+            2433
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2420,
+            2433
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "declared_bss_range": [
+            2421,
+            2433
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2420
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              6
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8-nosysinit/odd_constant_multiply/workload.prg",
+      "prg_sha256": "2832d25c46f2f8d71036493a934aa45a624e8374fc50e725250affb16b047bee",
+      "sys_entry": 2071,
+      "benchmark_entry": 2163,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 10480,
+        "startup_cycles": 35894,
+        "instructions": 56068,
+        "cycles": 183662,
+        "teardown_instructions": 6812,
+        "teardown_cycles": 25414,
+        "lifecycle_rom_stub_calls": 524,
+        "peak_hardware_stack_additional_bytes": 8
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2496,
+        "prg_bytes": 449,
+        "loaded_ram_bytes": 447,
+        "timed_loaded_bytes_touched": 304,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            251,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2496,
+            2501
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2496,
+            2501
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            495,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2497,
+            2501
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2496
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              6
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8-nosysinit/bounded_reduction/workload.prg",
+      "prg_sha256": "5fb2989155ae5a7d0cd78a841627495ecbde24bf39fef2f1d2c5e727f8c68017",
+      "sys_entry": 2071,
+      "benchmark_entry": 2510,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 2706,
+        "startup_cycles": 9603,
+        "instructions": 129424,
+        "cycles": 396345,
+        "teardown_instructions": 858,
+        "teardown_cycles": 3201,
+        "lifecycle_rom_stub_calls": 66,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2717,
+        "prg_bytes": 670,
+        "loaded_ram_bytes": 668,
+        "timed_loaded_bytes_touched": 521,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            146,
+            147
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            251,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 16,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2718,
+            2732
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2717,
+            2736
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2717,
+            2736
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2718,
+            2736
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2717
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              146,
+              147
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/prog8-nosysinit/page_cross_copy/workload.prg",
+      "prg_sha256": "9ad3d2368841328a1f2ddd5e8d451ef6de185c7605b7bea20d408abe65e0b450",
+      "sys_entry": 2071,
+      "benchmark_entry": 2167,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 1152,
+        "startup_cycles": 4050,
+        "instructions": 63303,
+        "cycles": 203431,
+        "teardown_instructions": 468,
+        "teardown_cycles": 1746,
+        "lifecycle_rom_stub_calls": 36,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2347,
+        "prg_bytes": 300,
+        "loaded_ram_bytes": 298,
+        "timed_loaded_bytes_touched": 154,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 12,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2348,
+            2356
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2347,
+            2360
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2347,
+            2360
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "declared_bss_range": [
+            2348,
+            2360
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2347
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              6
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Oz/odd_constant_multiply/workload.prg",
+      "prg_sha256": "4c1f94de57f0b14f45e1a7a9cc616c4574fcd1b23bf1fcace31569eeec0a9505",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 3930,
+        "startup_cycles": 13624,
+        "instructions": 35370,
+        "cycles": 106110,
+        "teardown_instructions": 4978,
+        "teardown_cycles": 17554,
+        "lifecycle_rom_stub_calls": 262,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2390,
+        "prg_bytes": 343,
+        "loaded_ram_bytes": 341,
+        "timed_loaded_bytes_touched": 257,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 12,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2390,
+            2391
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2390,
+            2391
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2390,
+          "__bss_size": 0,
+          "__bss_start": 2390,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Oz/bounded_reduction/workload.prg",
+      "prg_sha256": "a165458b09c25c785d4025cd61fa4c1e644a7375482d8dacb5937a2f67cbf63e",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 495,
+        "startup_cycles": 1716,
+        "instructions": 31581,
+        "cycles": 94047,
+        "teardown_instructions": 627,
+        "teardown_cycles": 2211,
+        "lifecycle_rom_stub_calls": 33,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2977,
+        "prg_bytes": 930,
+        "loaded_ram_bytes": 928,
+        "timed_loaded_bytes_touched": 834,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            19,
+            20
+          ],
+          [
+            34,
+            50
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 31,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            3050,
+            3051
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2977,
+            2978
+          ],
+          [
+            3050,
+            3051
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2977,
+            2978
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2977,
+          "__bss_size": 0,
+          "__bss_start": 2977,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Oz/page_cross_copy/workload.prg",
+      "prg_sha256": "c532b86fd3223740287bf51e4173d1f99807d1f3cbbf07f89cfff63597ba5da3",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 270,
+        "startup_cycles": 936,
+        "instructions": 32946,
+        "cycles": 112848,
+        "teardown_instructions": 342,
+        "teardown_cycles": 1206,
+        "lifecycle_rom_stub_calls": 18,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2227,
+        "prg_bytes": 180,
+        "loaded_ram_bytes": 178,
+        "timed_loaded_bytes_touched": 94,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            13
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2227,
+            2228
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2227,
+            2228
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "__bss_end": 2227,
+          "__bss_size": 0,
+          "__bss_start": 2227,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Os/odd_constant_multiply/workload.prg",
+      "prg_sha256": "4c1f94de57f0b14f45e1a7a9cc616c4574fcd1b23bf1fcace31569eeec0a9505",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 3930,
+        "startup_cycles": 13624,
+        "instructions": 35370,
+        "cycles": 106110,
+        "teardown_instructions": 4978,
+        "teardown_cycles": 17554,
+        "lifecycle_rom_stub_calls": 262,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2390,
+        "prg_bytes": 343,
+        "loaded_ram_bytes": 341,
+        "timed_loaded_bytes_touched": 257,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 12,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2390,
+            2391
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2390,
+            2391
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2390,
+          "__bss_size": 0,
+          "__bss_start": 2390,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Os/bounded_reduction/workload.prg",
+      "prg_sha256": "9db28c71ed767f45182913310185690cbfbd228b94f7dc71be538dbc96c85e3e",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 495,
+        "startup_cycles": 1716,
+        "instructions": 29397,
+        "cycles": 87564,
+        "teardown_instructions": 627,
+        "teardown_cycles": 2211,
+        "lifecycle_rom_stub_calls": 33,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 3121,
+        "prg_bytes": 1074,
+        "loaded_ram_bytes": 1072,
+        "timed_loaded_bytes_touched": 982,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            19,
+            20
+          ],
+          [
+            34,
+            48
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 29,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            3302,
+            3303
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            3121,
+            3122
+          ],
+          [
+            3302,
+            3303
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            3121,
+            3122
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 3121,
+          "__bss_size": 0,
+          "__bss_start": 3121,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-Os/page_cross_copy/workload.prg",
+      "prg_sha256": "4fb50c4e6118268b3616b148ec29a858668f50197cea0904444b12d5fe5cc8b6",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 270,
+        "startup_cycles": 936,
+        "instructions": 30654,
+        "cycles": 103788,
+        "teardown_instructions": 342,
+        "teardown_cycles": 1206,
+        "lifecycle_rom_stub_calls": 18,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2238,
+        "prg_bytes": 191,
+        "loaded_ram_bytes": 189,
+        "timed_loaded_bytes_touched": 105,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            13
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2238,
+            2239
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2238,
+            2239
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "__bss_end": 2238,
+          "__bss_size": 0,
+          "__bss_start": 2238,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "odd_constant_multiply",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-O3/odd_constant_multiply/workload.prg",
+      "prg_sha256": "4c1f94de57f0b14f45e1a7a9cc616c4574fcd1b23bf1fcace31569eeec0a9505",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 262,
+      "metrics": {
+        "startup_instructions": 3930,
+        "startup_cycles": 13624,
+        "instructions": 35370,
+        "cycles": 106110,
+        "teardown_instructions": 4978,
+        "teardown_cycles": 17554,
+        "lifecycle_rom_stub_calls": 262,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2390,
+        "prg_bytes": 343,
+        "loaded_ram_bytes": 341,
+        "timed_loaded_bytes_touched": 257,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 12,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2390,
+            2391
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2390,
+            2391
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2390,
+          "__bss_size": 0,
+          "__bss_start": 2390,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "bounded_reduction",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-O3/bounded_reduction/workload.prg",
+      "prg_sha256": "37e2a396f213dbf113380c2f2170a139315e7b6960c28a5b79f93174aad4730a",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 33,
+      "metrics": {
+        "startup_instructions": 495,
+        "startup_cycles": 1716,
+        "instructions": 22689,
+        "cycles": 68742,
+        "teardown_instructions": 627,
+        "teardown_cycles": 2211,
+        "lifecycle_rom_stub_calls": 33,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 3091,
+        "prg_bytes": 1044,
+        "loaded_ram_bytes": 1042,
+        "timed_loaded_bytes_touched": 940,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            19,
+            20
+          ],
+          [
+            34,
+            46
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 27,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            3091,
+            3092
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            3091,
+            3092
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 3091,
+          "__bss_size": 0,
+          "__bss_start": 3091,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "page_cross_copy",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/kernels/llvm-O3/page_cross_copy/workload.prg",
+      "prg_sha256": "1c5cf863373442fe51866fe262518b6bea45b8866803da11b811b25cef8a7722",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 18,
+      "metrics": {
+        "startup_instructions": 270,
+        "startup_cycles": 936,
+        "instructions": 30685,
+        "cycles": 101596,
+        "teardown_instructions": 342,
+        "teardown_cycles": 1206,
+        "lifecycle_rom_stub_calls": 18,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "load_address": 2049,
+        "load_end_exclusive": 2255,
+        "prg_bytes": 208,
+        "loaded_ram_bytes": 206,
+        "timed_loaded_bytes_touched": 122,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            13
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2255,
+            2256
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2255,
+            2256
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 516,
+        "linker": {
+          "__bss_end": 2255,
+          "__bss_size": 0,
+          "__bss_start": 2255,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-static/branch/workload.prg",
+      "prg_sha256": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8",
+      "sys_entry": 2061,
+      "benchmark_entry": 2223,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 257,
+        "startup_cycles": 1542,
+        "instructions": 459018,
+        "cycles": 1520053,
+        "teardown_instructions": 257,
+        "teardown_cycles": 1542,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2376,
+        "prg_bytes": 329,
+        "loaded_ram_bytes": 327,
+        "timed_loaded_bytes_touched": 310,
+        "timed_loaded_bytes_written": 25,
+        "timed_zp_bytes": [
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 2,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 27,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-static/leaf/workload.prg",
+      "prg_sha256": "c5fe592e4531a3367087a61ae139f901aca10827324c5bdada4631d338873523",
+      "sys_entry": 2061,
+      "benchmark_entry": 2169,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 225,
+        "startup_cycles": 1350,
+        "instructions": 398520,
+        "cycles": 1105605,
+        "teardown_instructions": 225,
+        "teardown_cycles": 1350,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2288,
+        "prg_bytes": 241,
+        "loaded_ram_bytes": 239,
+        "timed_loaded_bytes_touched": 223,
+        "timed_loaded_bytes_written": 20,
+        "timed_zp_bytes": [
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 2,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 21,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-static/nested/workload.prg",
+      "prg_sha256": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457",
+      "sys_entry": 2061,
+      "benchmark_entry": 2244,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 225,
+        "startup_cycles": 1350,
+        "instructions": 742504,
+        "cycles": 2208565,
+        "teardown_instructions": 225,
+        "teardown_cycles": 1350,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2363,
+        "prg_bytes": 316,
+        "loaded_ram_bytes": 314,
+        "timed_loaded_bytes_touched": 298,
+        "timed_loaded_bytes_written": 28,
+        "timed_zp_bytes": [
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 2,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 29,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-stack/branch/workload.prg",
+      "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+      "sys_entry": 2061,
+      "benchmark_entry": 2236,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 1799,
+        "startup_cycles": 5654,
+        "instructions": 503275,
+        "cycles": 1633029,
+        "teardown_instructions": 257,
+        "teardown_cycles": 1542,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": {
+          "base": 51200,
+          "capacity": 256,
+          "zp_sp": 247,
+          "zp_fp": 249
+        },
+        "software_stack_timed_write_ranges": [
+          [
+            51200,
+            51203
+          ]
+        ],
+        "software_stack_written_high_water": 3,
+        "load_address": 2049,
+        "load_end_exclusive": 2393,
+        "prg_bytes": 346,
+        "loaded_ram_bytes": 344,
+        "timed_loaded_bytes_touched": 315,
+        "timed_loaded_bytes_written": 22,
+        "timed_zp_bytes": [
+          [
+            247,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            247,
+            251
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 6,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            51200,
+            51203
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            51200,
+            51203
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            51200,
+            51203
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 24,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-stack/leaf/workload.prg",
+      "prg_sha256": "86cc203915e7e3f442910091a2332c18afcf4ac938ec4453057f90aa5cf920ec",
+      "sys_entry": 2061,
+      "benchmark_entry": 2202,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 1575,
+        "startup_cycles": 4950,
+        "instructions": 475135,
+        "cycles": 1497375,
+        "teardown_instructions": 225,
+        "teardown_cycles": 1350,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": {
+          "base": 51200,
+          "capacity": 256,
+          "zp_sp": 247,
+          "zp_fp": 249
+        },
+        "software_stack_timed_write_ranges": [
+          [
+            51200,
+            51204
+          ]
+        ],
+        "software_stack_written_high_water": 4,
+        "load_address": 2049,
+        "load_end_exclusive": 2326,
+        "prg_bytes": 279,
+        "loaded_ram_bytes": 277,
+        "timed_loaded_bytes_touched": 249,
+        "timed_loaded_bytes_written": 18,
+        "timed_zp_bytes": [
+          [
+            247,
+            249
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            247,
+            251
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 6,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            51200,
+            51204
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            51200,
+            51204
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            51200,
+            51204
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 19,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/zeropage-stack/nested/workload.prg",
+      "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db",
+      "sys_entry": 2061,
+      "benchmark_entry": 2329,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 1575,
+        "startup_cycles": 4950,
+        "instructions": 1172239,
+        "cycles": 3413488,
+        "teardown_instructions": 225,
+        "teardown_cycles": 1350,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 8
+      },
+      "footprint": {
+        "software_stack": {
+          "base": 51200,
+          "capacity": 256,
+          "zp_sp": 247,
+          "zp_fp": 249
+        },
+        "software_stack_timed_write_ranges": [
+          [
+            51200,
+            51204
+          ],
+          [
+            51206,
+            51208
+          ],
+          [
+            51211,
+            51217
+          ]
+        ],
+        "software_stack_written_high_water": 17,
+        "load_address": 2049,
+        "load_end_exclusive": 2457,
+        "prg_bytes": 410,
+        "loaded_ram_bytes": 408,
+        "timed_loaded_bytes_touched": 377,
+        "timed_loaded_bytes_written": 18,
+        "timed_zp_bytes": [
+          [
+            247,
+            253
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            247,
+            251
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 6,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            51200,
+            51204
+          ],
+          [
+            51206,
+            51208
+          ],
+          [
+            51211,
+            51217
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            51200,
+            51204
+          ],
+          [
+            51206,
+            51208
+          ],
+          [
+            51211,
+            51217
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            51200,
+            51204
+          ],
+          [
+            51206,
+            51208
+          ],
+          [
+            51211,
+            51217
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            495,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "resident_working_bytes": 19,
+          "declared_ordinary_working_beyond_load": [],
+          "zero_page_policy": "compatibility default"
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-size/branch/workload.prg",
+      "prg_sha256": "4bbdde5ef3a27adf939eb6899b181dbf298bc174229e250e4602625dc7bd7304",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 5654,
+        "startup_cycles": 15420,
+        "instructions": 170690,
+        "cycles": 448967,
+        "teardown_instructions": 2827,
+        "teardown_cycles": 8995,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2255,
+        "prg_bytes": 208,
+        "loaded_ram_bytes": 206,
+        "timed_loaded_bytes_touched": 70,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 9,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2255,
+              2255
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2256,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-size/leaf/workload.prg",
+      "prg_sha256": "ad2291203055e2c6e20054dfbce1bf611bcb70c5eae7edc31e9f138e2430b5c3",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 4950,
+        "startup_cycles": 13500,
+        "instructions": 121038,
+        "cycles": 342606,
+        "teardown_instructions": 2475,
+        "teardown_cycles": 7875,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2238,
+        "prg_bytes": 191,
+        "loaded_ram_bytes": 189,
+        "timed_loaded_bytes_touched": 53,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            30
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2238,
+              2238
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2240,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-size/nested/workload.prg",
+      "prg_sha256": "3bb3f247e58fe0cb19971053698f647042c5c9816d897af450e874769e7d5ce1",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 4950,
+        "startup_cycles": 13500,
+        "instructions": 314562,
+        "cycles": 901144,
+        "teardown_instructions": 2475,
+        "teardown_cycles": 7875,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2282,
+        "prg_bytes": 235,
+        "loaded_ram_bytes": 233,
+        "timed_loaded_bytes_touched": 97,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            30
+          ],
+          [
+            67,
+            71
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2282,
+              2282
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2288,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-speed/branch/workload.prg",
+      "prg_sha256": "4bbdde5ef3a27adf939eb6899b181dbf298bc174229e250e4602625dc7bd7304",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 5654,
+        "startup_cycles": 15420,
+        "instructions": 170690,
+        "cycles": 448967,
+        "teardown_instructions": 2827,
+        "teardown_cycles": 8995,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2255,
+        "prg_bytes": 208,
+        "loaded_ram_bytes": 206,
+        "timed_loaded_bytes_touched": 70,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            29
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 9,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2255,
+              2255
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2256,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-speed/leaf/workload.prg",
+      "prg_sha256": "ad2291203055e2c6e20054dfbce1bf611bcb70c5eae7edc31e9f138e2430b5c3",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 4950,
+        "startup_cycles": 13500,
+        "instructions": 121038,
+        "cycles": 342606,
+        "teardown_instructions": 2475,
+        "teardown_cycles": 7875,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2238,
+        "prg_bytes": 191,
+        "loaded_ram_bytes": 189,
+        "timed_loaded_bytes_touched": 53,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            30
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2238,
+              2238
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2240,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/oscar64-speed/nested/workload.prg",
+      "prg_sha256": "3bb3f247e58fe0cb19971053698f647042c5c9816d897af450e874769e7d5ce1",
+      "sys_entry": 2061,
+      "benchmark_entry": 2186,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 4950,
+        "startup_cycles": 13500,
+        "instructions": 314562,
+        "cycles": 901144,
+        "teardown_instructions": 2475,
+        "teardown_cycles": 7875,
+        "lifecycle_rom_stub_calls": 0,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2282,
+        "prg_bytes": 235,
+        "loaded_ram_bytes": 233,
+        "timed_loaded_bytes_touched": 97,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            27,
+            30
+          ],
+          [
+            67,
+            71
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            25,
+            27
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            19,
+            20
+          ],
+          [
+            22,
+            23
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            84,
+            85
+          ]
+        ],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            52735,
+            52736
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "linker_section_intervals": {
+            "bss": [
+              2282,
+              2282
+            ],
+            "stack": [
+              36864,
+              40960
+            ],
+            "sstack": [
+              40960,
+              40960
+            ],
+            "zeropage": [
+              247,
+              247
+            ]
+          },
+          "heap_reserve_range_unallocated_by_workload": [
+            2288,
+            36864
+          ],
+          "zero_page_policy": "native default, no -xz",
+          "note": "Linker ZEROPAGE excludes native pseudo-register addresses. Compare separately traced byte sets."
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8/branch/workload.prg",
+      "prg_sha256": "34574da5af0382a31809eaf99df6e4db72974b3aa2a40f4b61789bdc347414a0",
+      "sys_entry": 2071,
+      "benchmark_entry": 2190,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 21331,
+        "startup_cycles": 76072,
+        "instructions": 349040,
+        "cycles": 1063678,
+        "teardown_instructions": 6682,
+        "teardown_cycles": 24929,
+        "lifecycle_rom_stub_calls": 1542,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2412,
+        "prg_bytes": 365,
+        "loaded_ram_bytes": 363,
+        "timed_loaded_bytes_touched": 146,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            146,
+            147
+          ],
+          [
+            150,
+            151
+          ],
+          [
+            156,
+            157
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            166,
+            167
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 17,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2413,
+            2415
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2412,
+            2419
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2412,
+            2419
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2413,
+            2419
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2412
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              146,
+              147
+            ],
+            [
+              150,
+              151
+            ],
+            [
+              156,
+              157
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              166,
+              167
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8/leaf/workload.prg",
+      "prg_sha256": "402bc7d436d323be42f2b4de649eba8131958ce84747f6248769a8da5a091317",
+      "sys_entry": 2071,
+      "benchmark_entry": 2209,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 22725,
+        "startup_cycles": 81450,
+        "instructions": 511972,
+        "cycles": 1540127,
+        "teardown_instructions": 5850,
+        "teardown_cycles": 21825,
+        "lifecycle_rom_stub_calls": 1350,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2426,
+        "prg_bytes": 379,
+        "loaded_ram_bytes": 377,
+        "timed_loaded_bytes_touched": 159,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2427,
+            2435
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2426,
+            2439
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2426,
+            2439
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2427,
+            2439
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2426
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8/nested/workload.prg",
+      "prg_sha256": "df0b9513361692c7fd7a6ecf3a34bb298e21165a4e0c593309cec06c7da1420b",
+      "sys_entry": 2071,
+      "benchmark_entry": 2289,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 29475,
+        "startup_cycles": 106200,
+        "instructions": 853716,
+        "cycles": 2897247,
+        "teardown_instructions": 5850,
+        "teardown_cycles": 21825,
+        "lifecycle_rom_stub_calls": 1350,
+        "peak_hardware_stack_additional_bytes": 8
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2506,
+        "prg_bytes": 459,
+        "loaded_ram_bytes": 457,
+        "timed_loaded_bytes_touched": 239,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [
+          [
+            53280,
+            53282
+          ]
+        ],
+        "known_c64_workspace_touched": [
+          [
+            646,
+            647
+          ],
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65409,
+          65412,
+          65418,
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2507,
+            2525
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2506,
+            2529
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65410,
+            65411
+          ],
+          [
+            65413,
+            65414
+          ],
+          [
+            65419,
+            65420
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2506,
+            2529
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            495,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2507,
+            2529
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2506
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": []
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8-nosysinit/branch/workload.prg",
+      "prg_sha256": "b5c4e972e5414fdba05c1926b2a8403b1af93d5f4a197ded10c48831cb0c7f19",
+      "sys_entry": 2071,
+      "benchmark_entry": 2187,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 11822,
+        "startup_cycles": 40863,
+        "instructions": 349040,
+        "cycles": 1063678,
+        "teardown_instructions": 6682,
+        "teardown_cycles": 24929,
+        "lifecycle_rom_stub_calls": 514,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2339,
+        "prg_bytes": 292,
+        "loaded_ram_bytes": 290,
+        "timed_loaded_bytes_touched": 146,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            146,
+            147
+          ],
+          [
+            150,
+            151
+          ],
+          [
+            156,
+            157
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            166,
+            167
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 17,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2340,
+            2342
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2339,
+            2346
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2339,
+            2346
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2340,
+            2346
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2339
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              146,
+              147
+            ],
+            [
+              150,
+              151
+            ],
+            [
+              156,
+              157
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              166,
+              167
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8-nosysinit/leaf/workload.prg",
+      "prg_sha256": "5be868c4b0a24950806f282feecd6a7e0decea255775f1be3e216e7df8f873ab",
+      "sys_entry": 2071,
+      "benchmark_entry": 2206,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 14400,
+        "startup_cycles": 50625,
+        "instructions": 511972,
+        "cycles": 1540127,
+        "teardown_instructions": 5850,
+        "teardown_cycles": 21825,
+        "lifecycle_rom_stub_calls": 450,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2353,
+        "prg_bytes": 306,
+        "loaded_ram_bytes": 304,
+        "timed_loaded_bytes_touched": 159,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2354,
+            2362
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2353,
+            2366
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2353,
+            2366
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2354,
+            2366
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2353
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/artifacts/prog8-nosysinit/nested/workload.prg",
+      "prg_sha256": "9aa647a5b23b593b1b691f480b8fdca7538a1a4181be93bb9b083d8a913252af",
+      "sys_entry": 2071,
+      "benchmark_entry": 2286,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 21150,
+        "startup_cycles": 75375,
+        "instructions": 853716,
+        "cycles": 2897247,
+        "teardown_instructions": 5850,
+        "teardown_cycles": 21825,
+        "lifecycle_rom_stub_calls": 450,
+        "peak_hardware_stack_additional_bytes": 8
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2433,
+        "prg_bytes": 386,
+        "loaded_ram_bytes": 384,
+        "timed_loaded_bytes_touched": 239,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            6,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            158,
+            160
+          ],
+          [
+            176,
+            178
+          ],
+          [
+            190,
+            192
+          ],
+          [
+            253,
+            255
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ],
+          [
+            251,
+            253
+          ]
+        ],
+        "teardown_zp_bytes": [],
+        "total_distinct_zp_bytes": 14,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [
+          [
+            650,
+            651
+          ],
+          [
+            657,
+            658
+          ],
+          [
+            808,
+            809
+          ]
+        ],
+        "rom_stub_entry_addresses": [
+          65433,
+          65484
+        ],
+        "ordinary_outside_loaded_timed_touched": [
+          [
+            2434,
+            2452
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2433,
+            2456
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65434,
+            65435
+          ],
+          [
+            65485,
+            65486
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2433,
+            2456
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            495,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "declared_bss_range": [
+            2434,
+            2456
+          ],
+          "bss_noclear_labels": {
+            "prog8_lib:orig_stackpointer": 2433
+          },
+          "zero_page_policy": "basicsafe",
+          "declared_variable_and_scratch_zp_ranges": [
+            [
+              2,
+              7
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              158,
+              160
+            ],
+            [
+              176,
+              178
+            ],
+            [
+              190,
+              192
+            ],
+            [
+              251,
+              255
+            ]
+          ],
+          "source_options": [
+            "no_sysinit"
+          ]
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Oz/branch/workload.prg",
+      "prg_sha256": "c108759334b674f0c00daa3f78d017cf396645f0d573ff2d93758f249a32e983",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 3855,
+        "startup_cycles": 13364,
+        "instructions": 307773,
+        "cycles": 795381,
+        "teardown_instructions": 4883,
+        "teardown_cycles": 17219,
+        "lifecycle_rom_stub_calls": 257,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2222,
+        "prg_bytes": 175,
+        "loaded_ram_bytes": 173,
+        "timed_loaded_bytes_touched": 89,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            10
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 10,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2222,
+            2223
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2222,
+            2223
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2222,
+          "__bss_size": 0,
+          "__bss_start": 2222,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Oz/leaf/workload.prg",
+      "prg_sha256": "b975278b890da8e32c2b1e39c7231627696383b854239e076fd0eaa962210d35",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 79783,
+        "cycles": 269511,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2404,
+        "prg_bytes": 357,
+        "loaded_ram_bytes": 355,
+        "timed_loaded_bytes_touched": 262,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            19,
+            20
+          ],
+          [
+            34,
+            40
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 21,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2404,
+            2405
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2404,
+            2405
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2404,
+          "__bss_size": 0,
+          "__bss_start": 2404,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Oz",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Oz/nested/workload.prg",
+      "prg_sha256": "a4002c90e8dbe116707135c658a91fdda1a7bcaa246cdc84e9c9ec97991e54f9",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 480220,
+        "cycles": 1439775,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2271,
+        "prg_bytes": 224,
+        "loaded_ram_bytes": 222,
+        "timed_loaded_bytes_touched": 138,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 13,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2271,
+            2272
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2271,
+            2272
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2271,
+          "__bss_size": 0,
+          "__bss_start": 2271,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Os/branch/workload.prg",
+      "prg_sha256": "bbfe555a3a5497319e048cd8f65ccd138977d0372c4ead3d7a2d50256c57e8fc",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 3855,
+        "startup_cycles": 13364,
+        "instructions": 295340,
+        "cycles": 746239,
+        "teardown_instructions": 4883,
+        "teardown_cycles": 17219,
+        "lifecycle_rom_stub_calls": 257,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2224,
+        "prg_bytes": 177,
+        "loaded_ram_bytes": 175,
+        "timed_loaded_bytes_touched": 91,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            7
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 8,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2224,
+            2225
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2224,
+            2225
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2224,
+          "__bss_size": 0,
+          "__bss_start": 2224,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Os/leaf/workload.prg",
+      "prg_sha256": "70baad7b290cba10d584105c202cd797507de460241136af11531a869e2988fd",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 84757,
+        "cycles": 283984,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2447,
+        "prg_bytes": 400,
+        "loaded_ram_bytes": 398,
+        "timed_loaded_bytes_touched": 303,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            34,
+            39
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2447,
+            2448
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2447,
+            2448
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2447,
+          "__bss_size": 0,
+          "__bss_start": 2447,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-Os",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/Os/nested/workload.prg",
+      "prg_sha256": "6e2f51a93fcd8dff8a5edbe0b62a86c943d8f83b609069b23e6b7128b0f685b1",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 530798,
+        "cycles": 1506874,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2319,
+        "prg_bytes": 272,
+        "loaded_ram_bytes": 270,
+        "timed_loaded_bytes_touched": 186,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            18
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2319,
+            2320
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2319,
+            2320
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2319,
+          "__bss_size": 0,
+          "__bss_start": 2319,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "branch",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/O3/branch/workload.prg",
+      "prg_sha256": "40dbd7b081b38a2f98e008c07739dc59f066ec1d631f77c612926c019ef16037",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 257,
+      "metrics": {
+        "startup_instructions": 3855,
+        "startup_cycles": 13364,
+        "instructions": 296758,
+        "cycles": 744551,
+        "teardown_instructions": 4883,
+        "teardown_cycles": 17219,
+        "lifecycle_rom_stub_calls": 257,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2224,
+        "prg_bytes": 177,
+        "loaded_ram_bytes": 175,
+        "timed_loaded_bytes_touched": 91,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            7
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 8,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2224,
+            2225
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2224,
+            2225
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2224,
+          "__bss_size": 0,
+          "__bss_start": 2224,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "leaf",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/O3/leaf/workload.prg",
+      "prg_sha256": "70baad7b290cba10d584105c202cd797507de460241136af11531a869e2988fd",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 84757,
+        "cycles": 283984,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 6
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2447,
+        "prg_bytes": 400,
+        "loaded_ram_bytes": 398,
+        "timed_loaded_bytes_touched": 303,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            12
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            34,
+            39
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2447,
+            2448
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2447,
+            2448
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            497,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2447,
+          "__bss_size": 0,
+          "__bss_start": 2447,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    },
+    {
+      "compiler": "llvm-O3",
+      "workload": "nested",
+      "image": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls/O3/nested/workload.prg",
+      "prg_sha256": "6e2f51a93fcd8dff8a5edbe0b62a86c943d8f83b609069b23e6b7128b0f685b1",
+      "sys_entry": 2061,
+      "benchmark_entry": 2128,
+      "cases": 225,
+      "metrics": {
+        "startup_instructions": 3375,
+        "startup_cycles": 11700,
+        "instructions": 530798,
+        "cycles": 1506874,
+        "teardown_instructions": 4275,
+        "teardown_cycles": 15075,
+        "lifecycle_rom_stub_calls": 225,
+        "peak_hardware_stack_additional_bytes": 4
+      },
+      "footprint": {
+        "software_stack": null,
+        "software_stack_timed_write_ranges": [],
+        "software_stack_written_high_water": 0,
+        "load_address": 2049,
+        "load_end_exclusive": 2319,
+        "prg_bytes": 272,
+        "loaded_ram_bytes": 270,
+        "timed_loaded_bytes_touched": 186,
+        "timed_loaded_bytes_written": 0,
+        "timed_zp_bytes": [
+          [
+            4,
+            18
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "startup_zp_bytes": [
+          [
+            2,
+            4
+          ]
+        ],
+        "teardown_zp_bytes": [
+          [
+            18,
+            19
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "total_distinct_zp_bytes": 19,
+        "cpu_port_bytes_touched": [],
+        "mmio_bytes_touched": [],
+        "known_c64_workspace_touched": [],
+        "rom_stub_entry_addresses": [
+          65490
+        ],
+        "ordinary_outside_loaded_timed_touched": [],
+        "ordinary_outside_loaded_lifecycle_touched": [
+          [
+            2319,
+            2320
+          ],
+          [
+            52735,
+            52736
+          ],
+          [
+            65491,
+            65492
+          ],
+          [
+            65532,
+            65534
+          ]
+        ],
+        "ordinary_outside_loaded_lifecycle_writes": [
+          [
+            2319,
+            2320
+          ]
+        ],
+        "hardware_stack_addresses_touched": [
+          [
+            499,
+            506
+          ]
+        ],
+        "harness_ports": [
+          49408,
+          49424
+        ],
+        "harness_buffer_bytes_per_copy_case": 0,
+        "linker": {
+          "__bss_end": 2319,
+          "__bss_size": 0,
+          "__bss_start": 2319,
+          "__zp_bss_size": 0,
+          "__zp_bss_start": 34
+        }
+      }
+    }
+  ],
+  "sidetris": [
+    {
+      "language": "zeropage",
+      "prg_sha256": "8d8762db68ce81bc960eb9847e9475abc82bcaeb76c147f6eac46355b286978d",
+      "prg_bytes": 16830,
+      "loaded_bytes": 16828,
+      "ordinary_mutable_bytes": 493,
+      "mutable_bytes_already_loaded": 493,
+      "extra_ram_outside_image": 0,
+      "zp_bytes_used": 2,
+      "zp_addresses": [
+        "fb",
+        "fc"
+      ],
+      "resident_bytes_excluding_stack_capacity": 16830,
+      "software_stack_reserved_bytes": 0,
+      "hardware_stack": "Shared CPU stack not included; no high-water mark claimed.",
+      "native": {
+        "hard_drop_empty_I": {
+          "instructions": 12791,
+          "cycles": 42777
+        },
+        "clear_four_columns": {
+          "instructions": 8678,
+          "cycles": 27460
+        },
+        "rotation_at_floor": {
+          "instructions": 830,
+          "cycles": 2782
+        },
+        "default_interval": {
+          "instructions": 96,
+          "cycles": 339
+        },
+        "layout_zero_score": {
+          "instructions": 113677,
+          "cycles": 386770
+        },
+        "move_and_flush": {
+          "instructions": 2132,
+          "cycles": 7305
+        }
+      },
+      "assertions": 1740,
+      "compiler_sha256": "e3b535961d8a7f8eb4a3e9e2a93b514dcd6aa5cd712e0c990668b2aa9190dd10",
+      "source_sha256": "bee67095b237dbc3fb305533a09e092c4cf788b198aceeb0880c09258345be29",
+      "source": "/Users/karlprosserpp/dev/c64projects/sidetris-compiler-comparison/zeropage/round2/sidetris.zp64"
+    },
+    {
+      "language": "oscar64",
+      "prg_sha256": "f7e9be81835be0272ad4c15e87624076ff6c64ad9c30484f992da64e9a8dba5e",
+      "prg_bytes": 3968,
+      "loaded_bytes": 3966,
+      "ordinary_mutable_bytes": 252,
+      "mutable_bytes_already_loaded": 232,
+      "extra_ram_outside_image": 20,
+      "zp_bytes_used": 38,
+      "zp_addresses": [
+        "03",
+        "04",
+        "05",
+        "06",
+        "0d",
+        "0e",
+        "0f",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "19",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "1e",
+        "1f",
+        "20",
+        "23",
+        "24",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "4a",
+        "4b",
+        "4c",
+        "4d",
+        "4e",
+        "4f",
+        "54"
+      ],
+      "resident_bytes_excluding_stack_capacity": 4024,
+      "software_stack_reserved_bytes": 0,
+      "hardware_stack": "Shared CPU stack not included; no high-water mark claimed.",
+      "native": {
+        "hard_drop_empty_I": {
+          "instructions": 3974,
+          "cycles": 10653
+        },
+        "clear_four_columns": {
+          "instructions": 2802,
+          "cycles": 8421
+        },
+        "rotation_at_floor": {
+          "instructions": 285,
+          "cycles": 745
+        },
+        "default_interval": {
+          "instructions": 31,
+          "cycles": 91
+        },
+        "layout_zero_score": {
+          "instructions": 35509,
+          "cycles": 108572
+        },
+        "move_and_flush": {
+          "instructions": 653,
+          "cycles": 1928
+        }
+      },
+      "assertions": 1740
+    },
+    {
+      "language": "prog8",
+      "prg_sha256": "9afd19fe9903eb0bd008890133766035d9e4fdb3a5309fc96788fd73cbb1b990",
+      "prg_bytes": 5380,
+      "loaded_bytes": 5378,
+      "ordinary_mutable_bytes": 373,
+      "mutable_bytes_already_loaded": 0,
+      "extra_ram_outside_image": 373,
+      "zp_bytes_used": 22,
+      "zp_addresses": [
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "0a",
+        "0e",
+        "92",
+        "96",
+        "9c",
+        "9e",
+        "9f",
+        "a6",
+        "b0",
+        "b1",
+        "be",
+        "bf",
+        "f9",
+        "fb",
+        "fc",
+        "fd",
+        "fe"
+      ],
+      "resident_bytes_excluding_stack_capacity": 5773,
+      "software_stack_reserved_bytes": 0,
+      "hardware_stack": "Shared CPU stack not included; no high-water mark claimed.",
+      "native": {
+        "hard_drop_empty_I": {
+          "instructions": 5833,
+          "cycles": 18492
+        },
+        "clear_four_columns": {
+          "instructions": 3186,
+          "cycles": 12382
+        },
+        "rotation_at_floor": {
+          "instructions": 433,
+          "cycles": 1373
+        },
+        "default_interval": {
+          "instructions": 47,
+          "cycles": 176
+        },
+        "layout_zero_score": {
+          "instructions": 66986,
+          "cycles": 216821
+        },
+        "move_and_flush": {
+          "instructions": 955,
+          "cycles": 3183
+        }
+      },
+      "assertions": 1740
+    }
+  ],
+  "sidetris_tuned": {
+    "language": "zeropage",
+    "prg_sha256": "8439042a76aae17d1c6bd2c34e58766b075835310aa41c9c7083dba3496da3b6",
+    "prg_bytes": 12927,
+    "loaded_bytes": 12925,
+    "ordinary_mutable_bytes": 493,
+    "mutable_bytes_already_loaded": 493,
+    "extra_ram_outside_image": 0,
+    "zp_bytes_used": 20,
+    "zp_addresses": [
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "2a",
+      "2b",
+      "2c",
+      "2d",
+      "2e",
+      "2f",
+      "fb",
+      "fc",
+      "fd",
+      "fe"
+    ],
+    "resident_bytes_excluding_stack_capacity": 12945,
+    "software_stack_reserved_bytes": 0,
+    "hardware_stack": "Shared CPU stack not included; no high-water mark claimed.",
+    "native": {
+      "hard_drop_empty_I": {
+        "instructions": 9639,
+        "cycles": 31684
+      },
+      "clear_four_columns": {
+        "instructions": 7136,
+        "cycles": 23883
+      },
+      "rotation_at_floor": {
+        "instructions": 728,
+        "cycles": 2361
+      },
+      "default_interval": {
+        "instructions": 65,
+        "cycles": 212
+      },
+      "layout_zero_score": {
+        "instructions": 83731,
+        "cycles": 277767
+      },
+      "move_and_flush": {
+        "instructions": 1913,
+        "cycles": 6353
+      }
+    },
+    "assertions": 1740,
+    "compiler_sha256": "e3b535961d8a7f8eb4a3e9e2a93b514dcd6aa5cd712e0c990668b2aa9190dd10",
+    "source_sha256": "5bfc6583602b8d5410262d36dfafe8e48125f8f8970698d961d3a889595b53f6",
+    "source": "/Users/karlprosserpp/dev/c64projects/sidetris-compiler-comparison/zeropage/matched-tuned/sidetris.zp64",
+    "historical_source": "/Users/karlprosserpp/dev/c64projects/sidetris-compiler-comparison/zeropage/matched-tuned/sidetris.zp64",
+    "source_stage": "matched-tuned"
+  },
+  "sidetris_library_wrappers": {
+    "language": "zeropage",
+    "prg_sha256": "551ad77a23e33afa0effb061ec340dbf592aefdb6a5319b78b92d73c5a6276a1",
+    "prg_bytes": 15891,
+    "loaded_bytes": 15889,
+    "ordinary_mutable_bytes": 491,
+    "mutable_bytes_already_loaded": 491,
+    "extra_ram_outside_image": 0,
+    "zp_bytes_used": 4,
+    "zp_addresses": [
+      "fb",
+      "fc",
+      "fd",
+      "fe"
+    ],
+    "resident_bytes_excluding_stack_capacity": 15893,
+    "software_stack_reserved_bytes": 0,
+    "hardware_stack": "Shared CPU stack not included; no high-water mark claimed.",
+    "native": {
+      "hard_drop_empty_I": {
+        "instructions": 12733,
+        "cycles": 42521
+      },
+      "clear_four_columns": {
+        "instructions": 8078,
+        "cycles": 26210
+      },
+      "rotation_at_floor": {
+        "instructions": 818,
+        "cycles": 2741
+      },
+      "default_interval": {
+        "instructions": 93,
+        "cycles": 328
+      },
+      "layout_zero_score": {
+        "instructions": 94363,
+        "cycles": 317209
+      },
+      "move_and_flush": {
+        "instructions": 2016,
+        "cycles": 6861
+      }
+    },
+    "assertions": 1740,
+    "compiler_sha256": "e3b535961d8a7f8eb4a3e9e2a93b514dcd6aa5cd712e0c990668b2aa9190dd10",
+    "source_sha256": "411e88109cfbd9925b6c928ef7389b49b5520c5c33a3ef78d28b4630d3277cfe",
+    "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-library-wrappers/zeropage/round2/sidetris.zp64",
+    "historical_source": "/Users/karlprosserpp/dev/c64projects/sidetris-compiler-comparison/zeropage/round2/sidetris.zp64",
+    "source_stage": "library-wrappers"
+  },
+  "historical_kernel_r82": [
+    {
+      "workload": "odd_constant_multiply",
+      "prg_bytes": 403,
+      "cycles": 157200
+    },
+    {
+      "workload": "bounded_reduction",
+      "prg_bytes": 664,
+      "cycles": 141054
+    },
+    {
+      "workload": "page_cross_copy",
+      "prg_bytes": 509,
+      "cycles": 48989
+    }
+  ],
+  "historical_corpus": [
+    {
+      "before_round": 82,
+      "after_round": 178,
+      "identical_inputs": 218,
+      "timed": 212,
+      "before_bytes": 213446,
+      "after_bytes": 207794,
+      "before_cycles": 6620124,
+      "after_cycles": 5760967,
+      "bytes_change_percent": -2.6479765373911945,
+      "cycles_change_percent": -12.97795932523318,
+      "faster": 101,
+      "slower": 0,
+      "median_cycles_change_percent": 0.0
+    },
+    {
+      "before_round": 137,
+      "after_round": 178,
+      "identical_inputs": 321,
+      "timed": 315,
+      "before_bytes": 406093,
+      "after_bytes": 401801,
+      "before_cycles": 8877336,
+      "after_cycles": 8813549,
+      "bytes_change_percent": -1.0569007591857082,
+      "cycles_change_percent": -0.7185376333620819,
+      "faster": 94,
+      "slower": 2,
+      "median_cycles_change_percent": 0.0
+    },
+    {
+      "before_round": 170,
+      "after_round": 178,
+      "identical_inputs": 344,
+      "timed": 338,
+      "before_bytes": 419918,
+      "after_bytes": 419333,
+      "before_cycles": 8965613,
+      "after_cycles": 8961842,
+      "bytes_change_percent": -0.1393129134735882,
+      "cycles_change_percent": -0.04206070460547329,
+      "faster": 42,
+      "slower": 0,
+      "median_cycles_change_percent": 0.0
+    },
+    {
+      "before_round": 173,
+      "after_round": 178,
+      "identical_inputs": 344,
+      "timed": 338,
+      "before_bytes": 419388,
+      "after_bytes": 419333,
+      "before_cycles": 8962272,
+      "after_cycles": 8961842,
+      "bytes_change_percent": -0.013114347573128793,
+      "cycles_change_percent": -0.004797890534902205,
+      "faster": 11,
+      "slower": 0,
+      "median_cycles_change_percent": 0.0
+    }
+  ],
+  "findings": [
+    "Original Sidetris is byte-identical to the R82 control; all six operation timings reproduce it.",
+    "The existing tuned native Sidetris source is also byte-identical to its archived image.",
+    "Current multiplication is smaller than all primary comparators; copy is fastest but largest.",
+    "Calling benchmark static ZeroPage takes 2.45 to 3.39 times Oscar64 cycles.",
+    "branch_layout.parseInternal returns incomplete immediately on any inline asm marker.",
+    "Two historical Sidetris CHROUT wrappers therefore exclude the program from consumers of that analysis.",
+    "Replacing the two wrappers with existing library APIs improves layout and image size while keeping 1740 native assertions.",
+    "A universal percent complete or number of remaining rounds is not supported by these workload-dependent results."
+  ],
+  "next_targets": [
+    "Replace program-wide opaque-assembly rejection with sound function-scoped control and effect summaries.",
+    "Track invariant typed Game field bases and index/stride ranges through loops and calls.",
+    "Use register/liveness and call-graph facts for private argument forwarding, inlining and parameter storage pruning.",
+    "Select compact byte-level MMIO, screen-string and fixed-stride loops before assembly expansion.",
+    "Use original and tuned Sidetris plus all six fixed benchmark families as acceptance gates."
+  ],
+  "evidence_sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/measure_current.py": "9dea45cf1a06986b33a826d5fb87a0af557e198af57c40f1b5a3a78dbb1f2457",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/measure_llvm_calls.py": "1a27cf36c41f7c984a902abf223317578690698efb730220488de8b93bc9f265",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/source-manifest.json": "25fca112aee02c8f8d22d9105fed6e37101d64603df81a11557009bf8ebfc0ee",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/core-builds.json": "553752a9f51ea076a7364a3a595bf3c42a98cc1a6b242a0a1a8841aab964a282",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-builds.json": "f3e58c9b5178fb7a6d9d85f9f43ffea14cbfe0837e4338b65f520ddf7d24ca9b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/core-measurements.json": "824840d4b0a1db9e8745de12e829269f4001cd980a93ec2a80d54471ce9c6342",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-measurements.json": "18e57895ba659c88c8008d8651539ba0e69e203b7ed368d632a0b7fb2b53cec3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/all-builds.json": "e8970aacbb859537cd572aa35cfd7bb144097bde4631bf35448607cf0d27ecc2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/calls/all-measurements.json": "1e25c5292689286d8db123ff0ce8342dd93cfd54e09b11158cea9edd23587fff",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls-builds.json": "f82e4f6a5621ec985012f50c8cb5790c6c610c2ebd84367b55383781321ad025",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/llvm-calls-measurements.json": "7efcb01c81800ddcd4868181815fa30d4de5e5fa2043b37901e87c6b92ef35e3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-measurements.json": "842ae1d07e8ee4eb0b2a1d91a8210486915f35c8dd0e64ca0d03a39dc521d3da",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-matched-tuned-measurements.json": "e58b61de184770dc982728c2a36472571484084bc02af3d35e03f2cb64d456cc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-library-wrappers-measurements.json": "8869307464fe0b813265e647877304b32fc831e6ece6afd58f1dffab6da4905b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-vice-plan.json": "c25f1d87b9611cb91c1b103019d7e4ad6389696244aacaea1f853374df7dc245",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/sidetris-vice.log": "7cd9cc571706a406afcf1ee5b53a2083ce6e4dcd762643498f9fd0aa400f2baa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/adapted-games-vice.json": "faa3129824a3d3486fbe85ae42707ce13fda5b81ace5703a296725390e59d012",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/analysis-2026-12-08/verify_adapted_games.py": "d192aad177d9d2924bdcb7cea97752769141c4b95c372e7a40057ca044d0f70e"
+  }
+}

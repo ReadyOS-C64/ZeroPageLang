@@ -1,0 +1,3077 @@
+{
+  "format": "zeropage-r33-integrated-source-entries-v1",
+  "status": "success",
+  "entry_phase_runs": 28,
+  "entry_source_pairs": 14,
+  "lifecycle_component_executions": 52,
+  "rows": [
+    {
+      "name": "separate_observer_off",
+      "phase": "before",
+      "case": "separate_observer",
+      "cycles": 129,
+      "enter_cycles": 0,
+      "body_cycles": 129,
+      "leave_cycles": 0,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "separate_observer_off",
+      "phase": "after",
+      "case": "separate_observer",
+      "cycles": 111,
+      "enter_cycles": 0,
+      "body_cycles": 111,
+      "leave_cycles": 0,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "separate_observer_scalars",
+      "phase": "before",
+      "case": "separate_observer",
+      "cycles": 477,
+      "enter_cycles": 220,
+      "body_cycles": 121,
+      "leave_cycles": 136,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "separate_observer_scalars",
+      "phase": "after",
+      "case": "separate_observer",
+      "cycles": 242,
+      "enter_cycles": 76,
+      "body_cycles": 107,
+      "leave_cycles": 59,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 6,
+        "initialized": 2,
+        "restored": 2,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        }
+      ]
+    },
+    {
+      "name": "computed_address_only_off",
+      "phase": "before",
+      "case": "computed_address_only",
+      "cycles": 95,
+      "enter_cycles": 0,
+      "body_cycles": 95,
+      "leave_cycles": 0,
+      "expected_u16_result": 35081,
+      "main_return_AXYP_SP": [
+        9,
+        137,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        9,
+        137,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_anchor": "00",
+        "leaf_value": "3481",
+        "leaf_address": "3d08"
+      },
+      "calls": [
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            8,
+            8,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_address": "3d08"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 35081,
+          "raw_AXYP_SP": [
+            9,
+            137,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "computed_address_only_off",
+      "phase": "after",
+      "case": "computed_address_only",
+      "cycles": 71,
+      "enter_cycles": 0,
+      "body_cycles": 71,
+      "leave_cycles": 0,
+      "expected_u16_result": 35103,
+      "main_return_AXYP_SP": [
+        31,
+        137,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        31,
+        137,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_anchor": "00",
+        "leaf_value": "3481",
+        "leaf_address": "2b08"
+      },
+      "calls": [
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            8,
+            8,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_address": "2b08"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 35103,
+          "raw_AXYP_SP": [
+            31,
+            137,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "computed_address_only_scalars",
+      "phase": "before",
+      "case": "computed_address_only",
+      "cycles": 328,
+      "enter_cycles": 133,
+      "body_cycles": 89,
+      "leave_cycles": 106,
+      "expected_u16_result": 35188,
+      "main_return_AXYP_SP": [
+        116,
+        137,
+        43,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        116,
+        137,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_anchor": "00",
+        "leaf_value": "3481",
+        "leaf_address": "4008"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            8,
+            8,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_address": "4008"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 35188,
+          "raw_AXYP_SP": [
+            116,
+            137,
+            43,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 8,
+        "initialized": 4,
+        "restored": 4,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "computed_address_only_scalars",
+      "phase": "after",
+      "case": "computed_address_only",
+      "cycles": 71,
+      "enter_cycles": 0,
+      "body_cycles": 71,
+      "leave_cycles": 0,
+      "expected_u16_result": 35103,
+      "main_return_AXYP_SP": [
+        31,
+        137,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        31,
+        137,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_anchor": "00",
+        "leaf_value": "3481",
+        "leaf_address": "2b08"
+      },
+      "calls": [
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            8,
+            8,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_address": "2b08"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 35103,
+          "raw_AXYP_SP": [
+            31,
+            137,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_pointer_read_off",
+      "phase": "before",
+      "case": "later_pointer_read",
+      "cycles": 174,
+      "enter_cycles": 0,
+      "body_cycles": 174,
+      "leave_cycles": 0,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_address": "8508",
+        "main_p": "8508",
+        "leaf_value": "3481",
+        "leaf_tag": "00",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            0,
+            8,
+            0,
+            34,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "00"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            0,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_pointer_read_off",
+      "phase": "after",
+      "case": "later_pointer_read",
+      "cycles": 174,
+      "enter_cycles": 0,
+      "body_cycles": 174,
+      "leave_cycles": 0,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_address": "8508",
+        "main_p": "8508",
+        "leaf_value": "3481",
+        "leaf_tag": "00",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            0,
+            8,
+            0,
+            34,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "00"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            0,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_pointer_read_scalars",
+      "phase": "before",
+      "case": "later_pointer_read",
+      "cycles": 520,
+      "enter_cycles": 220,
+      "body_cycles": 164,
+      "leave_cycles": 136,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_address": "8408",
+        "main_p": "8408",
+        "leaf_value": "3481",
+        "leaf_tag": "00",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            0,
+            8,
+            0,
+            34,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "00"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            0,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "later_pointer_read_scalars",
+      "phase": "after",
+      "case": "later_pointer_read",
+      "cycles": 520,
+      "enter_cycles": 220,
+      "body_cycles": 164,
+      "leave_cycles": 136,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_address": "8408",
+        "main_p": "8408",
+        "leaf_value": "3481",
+        "leaf_tag": "00",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            0,
+            8,
+            0,
+            34,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "00"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            0,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "first_volatile_read_off",
+      "phase": "before",
+      "case": "first_volatile_read",
+      "cycles": 170,
+      "enter_cycles": 0,
+      "body_cycles": 170,
+      "leave_cycles": 0,
+      "expected_u16_result": 23046,
+      "main_return_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "015a",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            90,
+            1,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "015a",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 23046,
+          "raw_AXYP_SP": [
+            6,
+            90,
+            1,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2083,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "first_volatile_read_off",
+      "phase": "after",
+      "case": "first_volatile_read",
+      "cycles": 152,
+      "enter_cycles": 0,
+      "body_cycles": 152,
+      "leave_cycles": 0,
+      "expected_u16_result": 23046,
+      "main_return_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "015a",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            90,
+            1,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "015a",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 23046,
+          "raw_AXYP_SP": [
+            6,
+            90,
+            1,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2083,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "first_volatile_read_scalars",
+      "phase": "before",
+      "case": "first_volatile_read",
+      "cycles": 518,
+      "enter_cycles": 220,
+      "body_cycles": 162,
+      "leave_cycles": 136,
+      "expected_u16_result": 23046,
+      "main_return_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "015a",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            90,
+            1,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "015a",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 23046,
+          "raw_AXYP_SP": [
+            6,
+            90,
+            1,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2092,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "first_volatile_read_scalars",
+      "phase": "after",
+      "case": "first_volatile_read",
+      "cycles": 283,
+      "enter_cycles": 76,
+      "body_cycles": 148,
+      "leave_cycles": 59,
+      "expected_u16_result": 23046,
+      "main_return_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        6,
+        90,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "015a",
+        "leaf_tag": "07",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            90,
+            1,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "015a",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 23046,
+          "raw_AXYP_SP": [
+            6,
+            90,
+            1,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2092,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 6,
+        "initialized": 2,
+        "restored": 2,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        }
+      ]
+    },
+    {
+      "name": "later_volatile_read_off",
+      "phase": "before",
+      "case": "later_volatile_read",
+      "cycles": 166,
+      "enter_cycles": 0,
+      "body_cycles": 166,
+      "leave_cycles": 0,
+      "expected_u16_result": 33077,
+      "main_return_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "3481",
+        "leaf_tag": "01",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            1,
+            220,
+            0,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "01"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33077,
+          "raw_AXYP_SP": [
+            53,
+            129,
+            0,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2096,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_volatile_read_off",
+      "phase": "after",
+      "case": "later_volatile_read",
+      "cycles": 166,
+      "enter_cycles": 0,
+      "body_cycles": 166,
+      "leave_cycles": 0,
+      "expected_u16_result": 33077,
+      "main_return_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "3481",
+        "leaf_tag": "01",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            1,
+            220,
+            0,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "01"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33077,
+          "raw_AXYP_SP": [
+            53,
+            129,
+            0,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2096,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_volatile_read_scalars",
+      "phase": "before",
+      "case": "later_volatile_read",
+      "cycles": 512,
+      "enter_cycles": 220,
+      "body_cycles": 156,
+      "leave_cycles": 136,
+      "expected_u16_result": 33077,
+      "main_return_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "3481",
+        "leaf_tag": "01",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            1,
+            220,
+            0,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "01"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33077,
+          "raw_AXYP_SP": [
+            53,
+            129,
+            0,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2103,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "later_volatile_read_scalars",
+      "phase": "after",
+      "case": "later_volatile_read",
+      "cycles": 512,
+      "enter_cycles": 220,
+      "body_cycles": 156,
+      "leave_cycles": 136,
+      "expected_u16_result": 33077,
+      "main_return_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        53,
+        129,
+        0,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "main_p": "04dc",
+        "leaf_value": "3481",
+        "leaf_tag": "01",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            1,
+            220,
+            0,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "01"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33077,
+          "raw_AXYP_SP": [
+            53,
+            129,
+            0,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 1,
+      "actual_CIA_read_instructions": [
+        {
+          "pc": 2103,
+          "opcode": 177,
+          "effective_address": 56324
+        }
+      ],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "direct_formal_escape_off",
+      "phase": "before",
+      "case": "direct_formal_escape",
+      "cycles": 115,
+      "enter_cycles": 0,
+      "body_cycles": 115,
+      "leave_cycles": 0,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "leaf_p": "4d08",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            1,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "direct_formal_escape_off",
+      "phase": "after",
+      "case": "direct_formal_escape",
+      "cycles": 115,
+      "enter_cycles": 0,
+      "body_cycles": 115,
+      "leave_cycles": 0,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "leaf_p": "4d08",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            1,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "direct_formal_escape_scalars",
+      "phase": "before",
+      "case": "direct_formal_escape",
+      "cycles": 350,
+      "enter_cycles": 133,
+      "body_cycles": 111,
+      "leave_cycles": 106,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "leaf_p": "5208",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            1,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 8,
+        "initialized": 4,
+        "restored": 4,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "direct_formal_escape_scalars",
+      "phase": "after",
+      "case": "direct_formal_escape",
+      "cycles": 350,
+      "enter_cycles": 133,
+      "body_cycles": 111,
+      "leave_cycles": 106,
+      "expected_u16_result": 33076,
+      "main_return_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        52,
+        129,
+        1,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "leaf_value": "3481",
+        "leaf_tag": "07",
+        "leaf_p": "5208",
+        "observer_local": "00"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33076,
+          "raw_AXYP_SP": [
+            52,
+            129,
+            1,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 8,
+        "initialized": 4,
+        "restored": 4,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "later_call_off",
+      "phase": "before",
+      "case": "later_call",
+      "cycles": 147,
+      "enter_cycles": 0,
+      "body_cycles": 147,
+      "leave_cycles": 0,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "observer_local": "00",
+        "leaf_value": "3481",
+        "leaf_tag": "07"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "later",
+          "raw_pre_JSR_AXYP_SP": [
+            52,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_call_off",
+      "phase": "after",
+      "case": "later_call",
+      "cycles": 147,
+      "enter_cycles": 0,
+      "body_cycles": 147,
+      "leave_cycles": 0,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "observer_local": "00",
+        "leaf_value": "3481",
+        "leaf_tag": "07"
+      },
+      "calls": [
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "later",
+          "raw_pre_JSR_AXYP_SP": [
+            52,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            249
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            247
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        }
+      ]
+    },
+    {
+      "name": "later_call_scalars",
+      "phase": "before",
+      "case": "later_call",
+      "cycles": 493,
+      "enter_cycles": 220,
+      "body_cycles": 137,
+      "leave_cycles": 136,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "observer_local": "00",
+        "leaf_value": "3481",
+        "leaf_tag": "07"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "later",
+          "raw_pre_JSR_AXYP_SP": [
+            52,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    },
+    {
+      "name": "later_call_scalars",
+      "phase": "after",
+      "case": "later_call",
+      "cycles": 493,
+      "enter_cycles": 220,
+      "body_cycles": 137,
+      "leave_cycles": 136,
+      "expected_u16_result": 33075,
+      "main_return_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        247
+      ],
+      "endpoint_AXYP_SP": [
+        51,
+        129,
+        43,
+        32,
+        249
+      ],
+      "source_bytes": {
+        "observer_local": "00",
+        "leaf_value": "3481",
+        "leaf_tag": "07"
+      },
+      "calls": [
+        {
+          "callee": "main",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "observer",
+          "raw_pre_JSR_AXYP_SP": [
+            231,
+            24,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "later",
+          "raw_pre_JSR_AXYP_SP": [
+            52,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {}
+        },
+        {
+          "callee": "leaf",
+          "raw_pre_JSR_AXYP_SP": [
+            7,
+            129,
+            43,
+            32,
+            247
+          ],
+          "parameters": {
+            "leaf_value": "3481",
+            "leaf_tag": "07"
+          }
+        }
+      ],
+      "leaf_returns": [
+        {
+          "function": "leaf",
+          "value": 33075,
+          "raw_AXYP_SP": [
+            51,
+            129,
+            43,
+            32,
+            245
+          ]
+        }
+      ],
+      "basic_bytes_restored": 142,
+      "stateful_CIA_timer_reads": 0,
+      "actual_CIA_read_instructions": [],
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "claims": [
+        {
+          "label": "zeropage_ptr_tmp",
+          "addr": 251,
+          "size": 2,
+          "kind": "pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_string_ptr",
+          "addr": 253,
+          "size": 2,
+          "kind": "string_pointer",
+          "benefit": 0
+        },
+        {
+          "label": "zeropage_call_arg_0",
+          "addr": 2,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_math_tmp",
+          "addr": 4,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 4
+        },
+        {
+          "label": "zeropage_call_arg_1",
+          "addr": 6,
+          "size": 2,
+          "kind": "scratch",
+          "benefit": 2
+        }
+      ]
+    }
+  ],
+  "scope": "Normal integrated CLI entries in D0, actual pre-JSR raw AXYP/SP recorded; every typed parameter and named local checked against an independent per-image source oracle, fixed stateful CIA reads counted, return u16 checked at leaf RTS, all BASIC142/unowned ZP/live caller stack/fixed RAM canaries and exact main-return-to-cleanup AXYP verified. Numeric address-valued usize remains raw and its current source-object address is independently modeled, never normalized. No claim of before/after raw CPU equality for address-observing or different-lifecycle layouts. Complete unchanged-origin copy-suffix exact CPU proof is separately provided by implementation worker. Native timing excludes final top RTS6cycles. No VICE or actual CIA-device claim."
+}

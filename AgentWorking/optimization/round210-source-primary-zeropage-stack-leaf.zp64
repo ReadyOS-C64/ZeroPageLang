@@ -1,0 +1,30 @@
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    region outputs: c64 at 0xc110 size 2;
+    region frames: c64 at 0xc800 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+
+fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
+    const adjusted: u16 = input + 0x8100;
+    return state + adjusted;
+}
+fn workload_run(seed: u16, count: u8) u16 {
+    var state: u16 = seed;
+    var i: u16 = 0;
+    while (i < count) {
+        state = workload_step(state, i + 3);
+        i += 1;
+    }
+    return state;
+}
+
+fn benchmark() callconv(.static) void {
+    const seed: *volatile u16 = @ptrFromInt(0xc100);
+    const count: *volatile u8 = @ptrFromInt(0xc102);
+    const output: *volatile u16 = @ptrFromInt(0xc110);
+    output.* = workload_run(seed.*, count.*);
+}
+
+export fn main() void { benchmark(); }

@@ -1,0 +1,28 @@
+{
+  "status": "green",
+  "sources": 302,
+  "complete_prior_PRGs_identical": 301,
+  "changed_prior_sources": [],
+  "full_prior_label_sequences_equal": 301,
+  "prior_source_label_sequences_equal": 301,
+  "prior_zero_page_policy_records_equal": 301,
+  "prior_physical_zero_page_layouts_equal": 301,
+  "non_code_section_shapes_equal": 301,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 301,
+  "new_fixtures": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64"
+  ],
+  "relative_to_prior": {
+    "original_cases": 301,
+    "before_bytes": 338991,
+    "after_bytes": 338991,
+    "smaller": 0,
+    "same": 301,
+    "larger": 0,
+    "timed": 295,
+    "faster": 0,
+    "same_cycles": 295,
+    "slower": 0
+  }
+}

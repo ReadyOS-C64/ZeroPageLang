@@ -1,6 +1,0 @@
-// zag64-emu-error: unsupported Zag64 subset construct
-const z64 = @import("z64");
-
-export fn main() void {
-    _ = z64.module.resolve("enemy_runtime");
-}

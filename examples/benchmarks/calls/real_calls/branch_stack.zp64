@@ -1,0 +1,35 @@
+// Explicit arithmetic-helper ABI profile; keep real parameter calls.
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    region outputs: c64 at 0xc110 size 2;
+    region frames: c64 at 0xc800 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+
+fn workload_charge(total: u16, sample: u8) callconv(.stack) u16 {
+    if (sample < 64) { return total + 3; }
+    if (sample < 160) { return total + 0x0100; }
+    return total + 0x0200;
+}
+fn workload_run(seed: u16, first: u8, count: u8) u16 {
+    var total: u16 = seed;
+    var sample: u8 = first;
+    var i: u8 = 0;
+    while (i < count) {
+        total = workload_charge(total, sample);
+        sample += 9;
+        i += 1;
+    }
+    return total;
+}
+
+fn benchmark() callconv(.static) void {
+    const seed: *volatile u16 = @ptrFromInt(0xc100);
+    const sample: *volatile u8 = @ptrFromInt(0xc102);
+    const count: *volatile u8 = @ptrFromInt(0xc103);
+    const output: *volatile u16 = @ptrFromInt(0xc110);
+    output.* = workload_run(seed.*, sample.*, count.*);
+}
+
+export fn main() void { benchmark(); }

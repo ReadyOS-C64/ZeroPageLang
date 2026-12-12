@@ -1,0 +1,397 @@
+{
+  "format": "zeropage-private-scalar-provenance-v1",
+  "status": "success",
+  "compilers": {
+    "before": {
+      "path": "build/scalar-qa-agent/zp64c-before",
+      "sha256": "98e54dac3a8976b604a63a3d8ae5091266c7bcef4b5a2a000750ef049f44f234"
+    },
+    "after": {
+      "path": "build/scalar-qa-agent/zp64c-after",
+      "sha256": "20b6ed53b8fae8744d8b20489995c247be5b253894079c057fd4e9696433bfaf"
+    }
+  },
+  "sources": [
+    {
+      "variant": "values",
+      "source": "tests/fixtures/optimization/zero_page_scalar_values.zp64",
+      "source_sha256": "786d1496cd3cc0953714d991195a9272121fec6bda6116c9d2d16bfbcd90ed81",
+      "input_sha256": "c8369e82cdf72b5cabdab69ab73377065886a7d05eaf517d631c9f9eb221d7bd",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_values.prg",
+            "sha256": "ea55632e699f03e6a29af662f023ab02d813995df4df8298c582411dc146802d"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_values.prg.asm",
+            "sha256": "b26f90d80b95f3ff680145b66225ea90bff9c5a03fbde389b32bbe628bfc7085"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_values.prg.labels",
+            "sha256": "7cb2e35322c4f74638b9ababf405e023d2b2ce9a9d409a9d5ba5fab843f4fb3a"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_values.prg.zpmap.json",
+            "sha256": "d9e0a5d2c34fdbc5600ab871e7667068de64ff1b2fd7bd6d7142025f129ba091"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_values.prg",
+            "sha256": "f284b447a7a6b088f0c485daacd2a622bd726dece1af81ff1d7ad0012b839264"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_values.prg.asm",
+            "sha256": "8f99c60016d179e4106de98c99485b9fb7a8942707930d30d8524b9f638c47b0"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_values.prg.labels",
+            "sha256": "6c3f51ab744805d0055989465d7f9c0bcdf1a362347e975d84199a8982650aba"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_values.prg.zpmap.json",
+            "sha256": "7b5f5f50c5cdaa611097dedb2f6a2b7ef3573deffea17085715fcfb8414f4792"
+          }
+        }
+      }
+    },
+    {
+      "variant": "scratch_control",
+      "source": "tests/fixtures/optimization/zero_page_scalar_scratch_control.zp64",
+      "source_sha256": "71f7e792dbfd71cc9a4d8c3167ac542e7578ac1cfeedc920d3453fe077c21dab",
+      "input_sha256": "323dd89c9ce8291b9f9e84fd05fe030b4f826489514a1a4370587a31481e9d97",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_scratch_control.prg",
+            "sha256": "ea55632e699f03e6a29af662f023ab02d813995df4df8298c582411dc146802d"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_scratch_control.prg.asm",
+            "sha256": "34fa0ef8c00960de3707d7be2f9edf282be6e35aa9b949acc74b9070e6ba47b0"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_scratch_control.prg.labels",
+            "sha256": "7cb2e35322c4f74638b9ababf405e023d2b2ce9a9d409a9d5ba5fab843f4fb3a"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_scratch_control.prg.zpmap.json",
+            "sha256": "9578ce307d0e018e73733cd7098f156fc7f941bc396301bea7fd281aeb5f87a8"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_scratch_control.prg",
+            "sha256": "ea55632e699f03e6a29af662f023ab02d813995df4df8298c582411dc146802d"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_scratch_control.prg.asm",
+            "sha256": "34fa0ef8c00960de3707d7be2f9edf282be6e35aa9b949acc74b9070e6ba47b0"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_scratch_control.prg.labels",
+            "sha256": "7cb2e35322c4f74638b9ababf405e023d2b2ce9a9d409a9d5ba5fab843f4fb3a"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_scratch_control.prg.zpmap.json",
+            "sha256": "063febbeb327dd96fb72db1668a008c54bdbc826986b6d964142f2f076d79be5"
+          }
+        }
+      }
+    },
+    {
+      "variant": "alias",
+      "source": "tests/fixtures/optimization/zero_page_scalar_alias.zp64",
+      "source_sha256": "754a2c4d5d89cb564e75e26307a03598a09a7c42535e3e51b378841d51750dcf",
+      "input_sha256": "21f24d3d23af092e79cf9493b84b8cca54ccfb56a5e6788dcfa0ce8faf5e63d4",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_alias.prg",
+            "sha256": "1e004c004d5ce762ffe73007586faf494c910db1424a18743516dff53a0e36e4"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_alias.prg.asm",
+            "sha256": "c7a1ed9d8c1217cb611153f4dbf99b31ac1d3583b06dd289e95492c3417a3e39"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_alias.prg.labels",
+            "sha256": "4e9e2a7001c098491405734d82c13ac781395767428eeb7346a8730e9a2850f4"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_alias.prg.zpmap.json",
+            "sha256": "73ac935a7691d5a04e0bad24e879bf83d177bfa1d98bb4869acf8fc151b4a0fc"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_alias.prg",
+            "sha256": "ebd4b95a9ab75b1b08343f8d4033b6e69fd3ce0fe502386719613952cc87efc7"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_alias.prg.asm",
+            "sha256": "fe651029030b47054b37ac1ccc0365e1bf4a2bebf60f9326e5a0ea3dc583cd25"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_alias.prg.labels",
+            "sha256": "4eb5b17b2547996bffe785136ad56b07b55163fa57574c2ac67dd0422b338897"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_alias.prg.zpmap.json",
+            "sha256": "b323a890874f837459b48164d227dab924f02a5fcf766d4970d3fe2bb813ebde"
+          }
+        }
+      }
+    },
+    {
+      "variant": "barriers",
+      "source": "tests/fixtures/optimization/zero_page_scalar_barriers.zp64",
+      "source_sha256": "55968450f95271e9488303581c749e864fd24ff4a5dde72a8097e08634c4828c",
+      "input_sha256": "db766af54e66ceaabdc353e24e279727af54b71dbb70c3405acea3f07ddc4dc8",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_barriers.prg",
+            "sha256": "649a1febb6b85bc588e13af2a2587d6880d1a038e6758a5256b9c28167c5d2c8"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_barriers.prg.asm",
+            "sha256": "9daa19e6d84f5eeaae8a1a031fff233c00b6e616ed7b62e35c31243af390eb54"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_barriers.prg.labels",
+            "sha256": "508074df56c22f329c3a252a17dd8f54abab6dd20139f9f3fbad05c1f1fe842a"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_barriers.prg.zpmap.json",
+            "sha256": "3eb3d1c2fb799dbd9cf6409c176d2f4cc704f7b849737e2ebd6e6e73710389f5"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_barriers.prg",
+            "sha256": "631f4add0d81b737da9d967cc42b1f901953514ded9cbb192706453f3edb83f7"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_barriers.prg.asm",
+            "sha256": "731149d91e552d522a7f8e88dbcc82e42354bc0aee28c377f8ad24e7ec5e1063"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_barriers.prg.labels",
+            "sha256": "66e03bebec1ba5709360452e70f9f66f2b12a7094a13da5d87bfd02f3d83af03"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_barriers.prg.zpmap.json",
+            "sha256": "97a5cd3bfecbec24b071cd8ca6b00b86c0223e9c5306b5b18c03e3982e767619"
+          }
+        }
+      }
+    },
+    {
+      "variant": "asm",
+      "source": "tests/fixtures/optimization/zero_page_scalar_asm.zp64",
+      "source_sha256": "64c4a3ac1ecc011d17738fe8c67c4d6a06f2a7aa0bc39e249ba304e13047c3f0",
+      "input_sha256": "11b13e1bdb7715f7e7477c3cc692f51c984916b7b6392092ce1c0e1bc4bfc100",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_asm.prg",
+            "sha256": "e507c5590503f194c2fbcc348b66518d20262a69e06eaf17ed1fcfa2780abc5b"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_asm.prg.asm",
+            "sha256": "86617aa28e28dc29c7943d42de9b0e4dd77aec3ab8ec1882f22243cbe771042e"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_asm.prg.labels",
+            "sha256": "723b5d9d7e2345c26afda0f2b3b17ffc8b357c28eccd55ff02dbeaec2054a0a4"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_asm.prg.zpmap.json",
+            "sha256": "7cb2338ea9f72d13400c8e507ca5c22da5c041fa2a4e64f4db52d2283767c5bc"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_asm.prg",
+            "sha256": "e507c5590503f194c2fbcc348b66518d20262a69e06eaf17ed1fcfa2780abc5b"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_asm.prg.asm",
+            "sha256": "86617aa28e28dc29c7943d42de9b0e4dd77aec3ab8ec1882f22243cbe771042e"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_asm.prg.labels",
+            "sha256": "723b5d9d7e2345c26afda0f2b3b17ffc8b357c28eccd55ff02dbeaec2054a0a4"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_asm.prg.zpmap.json",
+            "sha256": "7bef48af2d54c6e1738480f5e60a7860c88050f9d86a00b4b1866b5b32720d8b"
+          }
+        }
+      }
+    },
+    {
+      "variant": "main_export",
+      "source": "tests/fixtures/optimization/zero_page_scalar_main_export.zp64",
+      "source_sha256": "7a4eae8417d9a2ac9735b172ec9316d658a8b3e5c50e809208269234128e2f73",
+      "input_sha256": "d9cb749ab3dc7192138a5a0251b657cf7220ac0c607fafe6e25436629d9e46e3",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_main_export.prg",
+            "sha256": "716297782837fe529153d71b0d6756777b67553bd478766a95ce40ea011706f9"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_main_export.prg.asm",
+            "sha256": "b6702b4560a3a9c064127ee24953d931e9153410281f392a40c36a4f977a5b56"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_main_export.prg.labels",
+            "sha256": "24feff0fab08170cf0410286c8759a8f83f0c1e91f63709968a5ac6b643c082b"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_main_export.prg.zpmap.json",
+            "sha256": "af39e9a1c3db6f0379ff983715bbc2134f9e7340a3b47d6b0c20783b56bcdbf9"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_main_export.prg",
+            "sha256": "716297782837fe529153d71b0d6756777b67553bd478766a95ce40ea011706f9"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_main_export.prg.asm",
+            "sha256": "b6702b4560a3a9c064127ee24953d931e9153410281f392a40c36a4f977a5b56"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_main_export.prg.labels",
+            "sha256": "24feff0fab08170cf0410286c8759a8f83f0c1e91f63709968a5ac6b643c082b"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_main_export.prg.zpmap.json",
+            "sha256": "7a17fefbe43b90cccd95fb55afa5bdfb02e669719c26819ce4c9578380413cea"
+          }
+        }
+      }
+    },
+    {
+      "variant": "stack_bridge",
+      "source": "tests/fixtures/optimization/zero_page_scalar_stack_bridge.zp64",
+      "source_sha256": "54db94256baf4a8c5f33044c911d50927c86ff57c3a87f0c7ff98d9359823c86",
+      "input_sha256": "50df26dcb7491d389538944f8eee12fdecb0f126b1c2d9262c4169a6423cb87a",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_stack_bridge.prg",
+            "sha256": "09d10f90b28640f55132624dad2fd183989f04c9ed0b39089afeffa79121e74a"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_stack_bridge.prg.asm",
+            "sha256": "5fb4bec2f4fc5b795b221d217f2188bea6916d97a2f2be943eaf288dfc71a19c"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_stack_bridge.prg.labels",
+            "sha256": "e1eec4b2f72d9fc74e9d6cb70d1693db7bd9085efd54d1031dc2343a60a7c7fd"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_stack_bridge.prg.zpmap.json",
+            "sha256": "e9261e0085d7e95afe5227bbee469d3b4c940c3f7549ed91bbe65ef664abd46d"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_stack_bridge.prg",
+            "sha256": "7c005ddd99003539f68410df959139dfd0350bf380a9b6b24220e73df9afe09e"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_stack_bridge.prg.asm",
+            "sha256": "3a0817dd3f60cbee07d6d7f77617177254e63594d5b6b5e8e94b7a167201e790"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_stack_bridge.prg.labels",
+            "sha256": "23389b17296b7861cd0db7925b80a110a9f859e0e958c07023357432d9257819"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_stack_bridge.prg.zpmap.json",
+            "sha256": "2baa8e2334b3eedc79a6a15d47cdc58e2147b95dd6a9cef4a88d420e364e39d4"
+          }
+        }
+      }
+    },
+    {
+      "variant": "reserved",
+      "source": "tests/fixtures/optimization/zero_page_scalar_reserved.zp64",
+      "source_sha256": "c38bd7d01aee8770514edc14158cfd1568d48bb4a1640d2433134df7c52766c3",
+      "input_sha256": "3d05135865a97e0c8522f74a9d1a3f672fd1ae438b1868507264ffb54034de95",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_reserved.prg",
+            "sha256": "72b84c6dcc64cebd1231317da6fa4d9797b76ae48acc19c3010ed38f53087de3"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_reserved.prg.asm",
+            "sha256": "f1443f19b6b553225c4998a28c5efcc8621db100c65c03fff22a10a734289371"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_reserved.prg.labels",
+            "sha256": "a20c129414d04655c9ae65397b8c1cd7d81694e78feb7d45c79d48016ffef3f4"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/before/zero_page_scalar_reserved.prg.zpmap.json",
+            "sha256": "7abf8261591c080180a1992b420d5d5908fc434d5836a8df5c99ee9f65c516d0"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_reserved.prg",
+            "sha256": "0b7ef8b41d7acc77183bc2726c8135b15072f34012ebdf1efabece51e18c0764"
+          },
+          ".asm": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_reserved.prg.asm",
+            "sha256": "abdc63b9f027168f827533677cf6bc456e62fb3fdfed63d1c3b6a33c6e89ce54"
+          },
+          ".labels": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_reserved.prg.labels",
+            "sha256": "9e90e141088738370ab258d7edc702c2760462fd8bcd380c17bf03b031e3fa81"
+          },
+          ".zpmap.json": {
+            "path": "build/scalar-qa-agent/after/zero_page_scalar_reserved.prg.zpmap.json",
+            "sha256": "3cb161f395b26a1eab2b856fe9a729f8764704944f9edf8955ba45272f1e83d8"
+          }
+        }
+      }
+    }
+  ],
+  "proofs": {
+    "proof-initial.json": {
+      "path": "build/scalar-qa-agent/proof-initial.json",
+      "sha256": "b08553774f9d3e5ca1f904ea398c4049395167b6a6d74933f78cc6f3f4ce0fb6"
+    },
+    "proof-supplement.json": {
+      "path": "build/scalar-qa-agent/proof-supplement.json",
+      "sha256": "8a426abf804828abf8493d01a7b936543c4c88c4e0ba4933b55d44b6bc3de6c4"
+    },
+    "entry-partitions.json": {
+      "path": "build/scalar-qa-agent/entry-partitions.json",
+      "sha256": "b9fc6a8b8dee515bfce1aeae16f7842b4e7f6f69b49ce78b204b83fa74e222f1"
+    },
+    "verify-six-frozen.py": {
+      "path": "build/scalar-qa-agent/verify-six-frozen.py",
+      "sha256": "3ebebc9811af99e8591f60e4b3e07b21f1e8267110425ee6f176a6027abc0664"
+    },
+    "verify-supplement-frozen.py": {
+      "path": "build/scalar-qa-agent/verify-supplement-frozen.py",
+      "sha256": "054a45a38679f3877f15a503f2f1af129fed637386dde23b6bdf398194a4269c"
+    }
+  },
+  "commands": [
+    "python3 scripts/verify_zero_page_scalars.py --before build/scalar-qa-agent/before --after build/scalar-qa-agent/after --library build/opt-after/round13/peddle-profile.dylib --output build/scalar-qa-agent/proof-initial.json",
+    "python3 scripts/verify_zero_page_scalars.py --before build/scalar-qa-agent/before --after build/scalar-qa-agent/after --library build/opt-after/round13/peddle-profile.dylib --variants stack_bridge,reserved --output build/scalar-qa-agent/proof-supplement.json"
+  ],
+  "reserved_contract": "Ranges select compiler-exclusive candidate bytes, reservations remove app-owned bytes. The reserved $02 source store is expected to persist; $03 remains a canary. An unreserved known-low literal is outside this ownership contract, not a valid differential case.",
+  "normalization": "Pointer-typed object values and compiler pointer scratch compare verified named source-object identity/byte offset; all nonpointer object bytes compare exactly. No frame-relative masking.",
+  "decimal_scope": "Pure ALU and fixed-address dereference cases test exact CPU state and independent results with D set; software-stack bridge runs binary mode only because decimal stack-address arithmetic is outside this pass."
+}

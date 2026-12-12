@@ -1,0 +1,79 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 277,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64"
+  ],
+  "full_prior_label_sequences_equal": 278,
+  "prior_source_label_sequences_equal": 291,
+  "added_increment_labels": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64": [
+      "zeropage_word_increment_5"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64": [
+      "zeropage_word_increment_2"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64": [
+      "zeropage_word_increment_3"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64": [
+      "zeropage_word_increment_5"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64": [
+      "zeropage_word_increment_2"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64": [
+      "zeropage_word_increment_3"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64": [
+      "zeropage_word_increment_5"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64": [
+      "zeropage_word_increment_2"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64": [
+      "zeropage_word_increment_3"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64": [
+      "zeropage_word_increment_0"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64": [
+      "zeropage_word_increment_0"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64": [
+      "zeropage_word_increment_0"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64": [
+      "zeropage_word_increment_0"
+    ]
+  },
+  "prior_zero_page_policy_records_equal": 291,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 336644,
+    "after_bytes": 336508,
+    "smaller": 14,
+    "same": 277,
+    "larger": 0,
+    "timed": 285,
+    "faster": 14,
+    "same_cycles": 271,
+    "slower": 0
+  }
+}

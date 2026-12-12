@@ -1,0 +1,190 @@
+{
+  "status": "green",
+  "paired_cases": 5517312,
+  "rows": [
+    {
+      "name": "commute",
+      "mode": 0,
+      "changed": true,
+      "observed": {
+        "cases": 2097152,
+        "cycles": [
+          83886080,
+          67108864
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "double-dead",
+      "mode": 1,
+      "changed": true,
+      "observed": {
+        "cases": 65536,
+        "cycles": [
+          2228224,
+          1835008
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "double-live",
+      "mode": 2,
+      "changed": false,
+      "observed": {
+        "cases": 65536,
+        "cycles": [
+          2097152,
+          2097152
+        ],
+        "gain_range": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "chain-live-last",
+      "mode": 3,
+      "changed": true,
+      "observed": {
+        "cases": 65536,
+        "cycles": [
+          3801088,
+          3407872
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "commute-literal",
+      "mode": 4,
+      "changed": true,
+      "observed": {
+        "cases": 65536,
+        "cycles": [
+          2359296,
+          1835008
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "mixed-high-zero",
+      "mode": 5,
+      "changed": true,
+      "observed": {
+        "cases": 1052672,
+        "cycles": [
+          40001536,
+          31580160
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "mixed-low-ff",
+      "mode": 6,
+      "changed": true,
+      "observed": {
+        "cases": 1052672,
+        "cycles": [
+          40001536,
+          31580160
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "mixed-high-80",
+      "mode": 7,
+      "changed": true,
+      "observed": {
+        "cases": 1052672,
+        "cycles": [
+          40001536,
+          31580160
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    }
+  ],
+  "method": "Assemble actual before/after output from the production word packet pass. Exhaust every AX word against sixteen independent source-word edges in both roles, plus every word for dead/live-V doubling, adjacent doubling with demanded final V, a signed-edge literal word, and all AX words against sixteen source edges plus every dynamic source byte against sixteen AX edges for mixed high-zero/high-80/low-FF source words. Independent modular-result and C/V/low-NZ oracle, exact full A/X/Y/P/SP, ordered writes and all 256 arena bytes. D-clear, varied initial flags/Y. These are raw instruction semantic/performance tests; source-frame ownership and real calling contexts are separately covered by the whole-compiler native suite.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round172/primitives/generate.py": "518a27662ff764728f0d6c8f3f50909bd852c6236b983d85c050a715b0cddf2f",
+    "build/opt-after/round172/primitives/generator.zig": "ce70a45acc080759409861199def95d21d506577e210c2d304597093c040203c",
+    "build/opt-after/round172/primitives/compare.cpp": "568a06fdd86aedf8433b3d482a730f8c19d83f69f24f88b50cf5249c5929238e",
+    "build/opt-after/round172/primitives/compare": "c553d923c77f0dec71be641bf5b1bea77ca74bffb436a81bd3e8a9879494ab6e",
+    "src/codegen/tass64/word_add_packets.zig": "994da1a4b76478390efa6f840782f8dd82564828930b4cb67547036123ef1c02",
+    "build/opt-after/round172/primitives/commute-before.asm": "a39a675cd3a149f98fe55933ca6cc3ded86ebc0e8f7316b1cb38e750eb8995a8",
+    "build/opt-after/round172/primitives/commute-before.prg": "03b48abb18ca8b1333585bf2832f3ace28bf438da03cb15778b8ec315eec9a69",
+    "build/opt-after/round172/primitives/commute-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/commute-after.asm": "5a31d8561fe33c6d7d640a91a0c2e3e81dbb74877771bcf0e2665c168d2bcb1c",
+    "build/opt-after/round172/primitives/commute-after.prg": "35ff75c9bd3747bf21e6ddfb6b2137fc565ebb5664c28d34b0440ad79c8421f4",
+    "build/opt-after/round172/primitives/commute-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/double-dead-before.asm": "58e6f5eff984a6269968a5664ef10c069e2116767b6c15855a97715da285c84c",
+    "build/opt-after/round172/primitives/double-dead-before.prg": "449089b1d121a018fb10bb14b5061f73fddee691aa772227782c3edf5ba62ddb",
+    "build/opt-after/round172/primitives/double-dead-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/double-dead-after.asm": "906e22a0d46631e50dd899efe2a0c0a0a7c2ca49c22c5546ca446a7c8120f8a3",
+    "build/opt-after/round172/primitives/double-dead-after.prg": "feb8ca07f192a48b1f537e705cbca73804c941e4cad6db88fde0d88955a9f153",
+    "build/opt-after/round172/primitives/double-dead-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/double-live-before.asm": "474e90600db43cde1fb0186f3e22bb022c44fe3abc592ad5b1eb36817d0d4fb8",
+    "build/opt-after/round172/primitives/double-live-before.prg": "f3f1c645f9bc0f727f95e0a45d69ad47091ed74b9295ba164f42fa57028c8467",
+    "build/opt-after/round172/primitives/double-live-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/double-live-after.asm": "474e90600db43cde1fb0186f3e22bb022c44fe3abc592ad5b1eb36817d0d4fb8",
+    "build/opt-after/round172/primitives/double-live-after.prg": "f3f1c645f9bc0f727f95e0a45d69ad47091ed74b9295ba164f42fa57028c8467",
+    "build/opt-after/round172/primitives/double-live-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/chain-live-last-before.asm": "238c3c6906ace9532025dfc3daa18e24dffd97225ba6ff915269776afa30defc",
+    "build/opt-after/round172/primitives/chain-live-last-before.prg": "0abfc25708e30cc96bcfbf907436992435edcbfe4db183b6c6b3ce79db731456",
+    "build/opt-after/round172/primitives/chain-live-last-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/chain-live-last-after.asm": "2574f5d083cfcf7072ed37585704ac6aa4270028b9d0bd979f30eec22c4bd311",
+    "build/opt-after/round172/primitives/chain-live-last-after.prg": "a9ba603ae52328e87bab03b79ab2aa3754e7cf89c50eb5ea22752ab7a104053c",
+    "build/opt-after/round172/primitives/chain-live-last-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/commute-literal-before.asm": "53d743763ad03da22484f4d0a80bd3e581a16f5cd37deb18d1fd0722c9c7b69a",
+    "build/opt-after/round172/primitives/commute-literal-before.prg": "4884b6e7ae193c5aaed6d320de57fcc47fdf301122a45756d9d33573e51d50a4",
+    "build/opt-after/round172/primitives/commute-literal-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/commute-literal-after.asm": "25d806bc34f74e964892ac8b225baad221284a5b338801236c45c1a2e1886a75",
+    "build/opt-after/round172/primitives/commute-literal-after.prg": "ea8f0f9392a07381e878d000018e6c708d06202ac586ef4279d881d43ebc401b",
+    "build/opt-after/round172/primitives/commute-literal-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-high-zero-before.asm": "7d122c317bfeb0ba093ff61af431076528b9dcf17ecb96cc797ec9b5e1008904",
+    "build/opt-after/round172/primitives/mixed-high-zero-before.prg": "e1408e193c5c4b50194fdd2ef20eb84300c2f6c95a181649d9fd9ed9f96d37c7",
+    "build/opt-after/round172/primitives/mixed-high-zero-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-high-zero-after.asm": "c288eebc2a9bd74e9be9420f552e42a753a24609c20ef19e32557bef9dc2e028",
+    "build/opt-after/round172/primitives/mixed-high-zero-after.prg": "4030374d9ba8ab697eaec42a0df908690c31f71a95078b4624d4cd654c819103",
+    "build/opt-after/round172/primitives/mixed-high-zero-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-low-ff-before.asm": "8102c599a9eafc39b3ed5b92761328fafa5d55f7d8ef6378a7e6bcf0d39857f3",
+    "build/opt-after/round172/primitives/mixed-low-ff-before.prg": "aa3e8f2370c3b812a6a38dff6a79e1b1f1292a8ab0e3e4481384ef2aa853f0df",
+    "build/opt-after/round172/primitives/mixed-low-ff-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-low-ff-after.asm": "925a9909a9c52ed03340c00e2225e073ee8c9f89dcce77675438f2d67337920c",
+    "build/opt-after/round172/primitives/mixed-low-ff-after.prg": "becc8e1a7d9729d7388e84d9ad8f543536254a6e890424c54253f4799573647d",
+    "build/opt-after/round172/primitives/mixed-low-ff-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-high-80-before.asm": "2ce415f4f2be262e12c6a6aa5a8e137392e0274c856b173f20d9462bc519a876",
+    "build/opt-after/round172/primitives/mixed-high-80-before.prg": "94aa26f25fe7e3ed4dd2f8a1ac9f349940c006222b62b8909808aeee55dc4b7f",
+    "build/opt-after/round172/primitives/mixed-high-80-before.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572",
+    "build/opt-after/round172/primitives/mixed-high-80-after.asm": "500f1d819c0a751aaad7af433ab90acad5d951eef740ed5ebd35db9b68f3a6b0",
+    "build/opt-after/round172/primitives/mixed-high-80-after.prg": "8ba5c329e040a1340c65f2b8a2605d02f4da61acac44ce7cd1ef5ee72e2d103d",
+    "build/opt-after/round172/primitives/mixed-high-80-after.labels": "f3277f624136e4e98df415a943eb8bac6384f8f8f91e5729b607f61d71a5f572"
+  }
+}

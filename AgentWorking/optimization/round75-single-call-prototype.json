@@ -1,0 +1,1126 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "9c179497d8f8dcf8be30c230f341fa373ec3d79f54239f954f3d15dbcf971671",
+  "profiles": [
+    {
+      "profile": "resident",
+      "edits": [
+        {
+          "leaf": "times3",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times5",
+          "instruction_count": 20,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times7",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times9",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times10",
+          "instruction_count": 26,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "masked",
+          "instruction_count": 90,
+          "stack_bytes": 3
+        }
+      ],
+      "cases": 262,
+      "prg_bytes": [
+        486,
+        462
+      ],
+      "cycles": [
+        217198,
+        198334
+      ],
+      "artifacts": {
+        "build/opt-after/round75/calibration/artifacts/odd_constant_multiply/workload.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849",
+        "build/opt-after/round75/next-single-call-leaf/resident.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+        "build/opt-after/round75/next-single-call-leaf/resident.prg.asm": "d86a3e530bb0fd137b4d1f90bbff98c020c91905dd9139b5e49696ffeb4aff24"
+      }
+    },
+    {
+      "profile": "managed",
+      "edits": [
+        {
+          "leaf": "times3",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times5",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times7",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times9",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times10",
+          "instruction_count": 20,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "masked",
+          "instruction_count": 90,
+          "stack_bytes": 3
+        }
+      ],
+      "cases": 262,
+      "prg_bytes": [
+        512,
+        488
+      ],
+      "cycles": [
+        200430,
+        181566
+      ],
+      "artifacts": {
+        "build/opt-after/round75/managed-calibration/r75/workload.prg": "f417f747ae4146dc3818e87eab6b628e66348700cd310c30037eda642cf5d8d4",
+        "build/opt-after/round75/next-single-call-leaf/managed.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+        "build/opt-after/round75/next-single-call-leaf/managed.prg.asm": "28d5cc56ceeb45cbb38e4671b3405b2a13cdfc0cde1a399de86065a0feeab451"
+      }
+    }
+  ],
+  "scope": "Single textual call, contiguous straight-line register and direct-memory instructions, balanced private stack. Final source/ABI visibility and ownership require production proof.",
+  "summary": {
+    "images": 33,
+    "candidate_leaves": 90,
+    "assembled": 33,
+    "assembled_bytes_saved": 360,
+    "paired_images": 30,
+    "paired_cycles_saved": 8508,
+    "paired_slowers": []
+  },
+  "replay": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "edits": [
+        {
+          "leaf": "scale",
+          "instruction_count": 26,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "d40dab7da1d306edca8693c1206f2e58be9f4d046045fef2231b06ba7e03a92d",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "63ba73cbc00e4cbc6e0d2b5015a3ed64112d4d6200f8b10fa8da7e723c95b879"
+      },
+      "sizes": [
+        193,
+        189
+      ],
+      "cycles": [
+        297,
+        285
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+      "edits": [
+        {
+          "leaf": "transform",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "285e082dd81cba8fe4f76400391d150af51b74e17b2bec1e75ae9e4c064d6b59",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "45a56b3f7e235aef48e67e404ca3cdac33fed0a40091def39b7096de3b3efc25"
+      },
+      "sizes": [
+        247,
+        243
+      ],
+      "cycles": [
+        367,
+        355
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64",
+      "edits": [
+        {
+          "leaf": "setLow",
+          "instruction_count": 5,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "setHigh",
+          "instruction_count": 5,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_local_register_boolean_folds_zp64.prg": "c92bb8c40b760b0d5966b0c5c2f0fc6c6bb0d8d3565fb70a20005586e51d1bb4",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_local_register_boolean_folds_zp64.prg": "86b581530da99099969f3d3e0ff148826dd70d3c613749cd72874d6a62c08fec"
+      },
+      "sizes": [
+        221,
+        213
+      ],
+      "cycles": [
+        452,
+        428
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "edits": [
+        {
+          "leaf": "times3",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times5",
+          "instruction_count": 20,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times7",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times9",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times10",
+          "instruction_count": 26,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "7c79dfdb280f282f0cdad5a57c2348284d06d9cae09072253660df18475bc3ea",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "c7e815602c6cb88c5a5da64608c7a6af135d19392e9f70209e48f9d95b6dbd97"
+      },
+      "sizes": [
+        1577,
+        1557
+      ],
+      "cycles": [
+        7956,
+        7537
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+      "edits": [
+        {
+          "leaf": "scaled",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "masked",
+          "instruction_count": 48,
+          "stack_bytes": 3
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "8752ac00c30f7e810bf5e3bb611857cb3cb2597179541af10d90e7a24d0fcbf3",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "4ebb5fcbc7a09f8e6d608f817f2108aa705d8a53014588d66cf26942c2fa6eb4"
+      },
+      "sizes": [
+        265,
+        257
+      ],
+      "cycles": [
+        4698,
+        4302
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+      "edits": [
+        {
+          "leaf": "times3",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times5",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times7",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times9",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times10",
+          "instruction_count": 20,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "b557a1f451f4f687150347f4317ced8a6a6ef72b427bdddbfe5213912c87a704",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "952f5752d085aa6b60ec555e87d66b244c5827a5b73636b7076073f8a2006844"
+      },
+      "sizes": [
+        1468,
+        1448
+      ],
+      "cycles": [
+        8041,
+        7610
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "edits": [
+        {
+          "leaf": "times3",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times5",
+          "instruction_count": 14,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times7",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times9",
+          "instruction_count": 16,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "times10",
+          "instruction_count": 20,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "9b7ae906e04c4ba05275040a3a3bc595cd77fe2113858abcccabdef2a98d4fed",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "38d020b3de6abdd6467e2f0272bccd39b4a107f774908a6064270c8376ea09b1"
+      },
+      "sizes": [
+        1504,
+        1484
+      ],
+      "cycles": [
+        7713,
+        7300
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zp64",
+      "edits": [
+        {
+          "leaf": "add",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_frame_metadata_zp64.prg": "f43122f043631384700cdc09cfe174a0cdbf98fcbf0a144882468a10d8d72243",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_abi_static_frame_metadata_zp64.prg": "f0fb29dffc7c440ee54050ae2af6e98821e1f733ce62b1982142face99ae8cc6"
+      },
+      "sizes": [
+        73,
+        69
+      ],
+      "limits": [
+        "no test pass hook",
+        "no test pass hook"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "edits": [
+        {
+          "leaf": "sumArgs",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "27ac41ddbedffa755e8e68224989cc5e725b6b5fdd7f9179b7ba701daf43259f",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "93cc710a6842d85622606fe12fdab1113a04447a9b91a2c2abbce60e9f93dbc5"
+      },
+      "sizes": [
+        966,
+        962
+      ],
+      "cycles": [
+        1536,
+        1524
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+      "edits": [
+        {
+          "leaf": "plusOne",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "b291f42e3cdf018468a77e923cd75152617b38941244f952137dc811168b053b",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "4fd3aba0dcdacca8afb23ca957009f00919c4e6eef5e60580ee3169ab7d1aa82"
+      },
+      "sizes": [
+        1607,
+        1603
+      ],
+      "cycles": [
+        5394,
+        5346
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+      "edits": [
+        {
+          "leaf": "callArg",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg": "8950ccf6c731ab9a3e3d0953b8827c7f502e87bd4d1ad5396dd7764818a8290a",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg": "cd4aed4f4a98a9660e6bca999c44dde063a66470ea7c1c0ae7c378c18a7e14be"
+      },
+      "sizes": [
+        1281,
+        1277
+      ],
+      "cycles": [
+        2680,
+        2666
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64",
+      "edits": [
+        {
+          "leaf": "localVariables",
+          "instruction_count": 10,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_calls_function_params_locals_zp64.prg": "69bbeab3479aff9036f8c04af16f42b83e14d970c3bdd21a9c1b03c56d080e44",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_calls_function_params_locals_zp64.prg": "24958204f0221297df058b43efda2e79a0d4856a3b41217344faeae39eee0562"
+      },
+      "sizes": [
+        258,
+        254
+      ],
+      "cycles": [
+        502,
+        490
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64",
+      "edits": [
+        {
+          "leaf": "noArg",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_calls_functions_zp64.prg": "f656de1a370c96ab72b5c6547b34fdb14a2b96d380b73932f2b3078d570de91b",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_calls_functions_zp64.prg": "55804370c69df97a8bda3304a6d06d5297162d17fcd0ac2df7e62e85e5a1dfeb"
+      },
+      "sizes": [
+        418,
+        414
+      ],
+      "cycles": [
+        912,
+        900
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+      "edits": [
+        {
+          "leaf": "identity",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg": "eb854484b0689cbc30c04d065599c8f5f53272b5b3f1941db32290f53478c0a7",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg": "92c97d268f039b517e059e92a317f421a617d31a5917ed11ed3a0f7ba66444a0"
+      },
+      "sizes": [
+        396,
+        392
+      ],
+      "cycles": [
+        692,
+        680
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64",
+      "edits": [
+        {
+          "leaf": "makeRight",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_initializers_zp64.prg": "b8694b3dbeefca4a6dd00d7a16a0d1b0e295321cd20703fdebfac88a4608a404",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_composites_struct_initializers_zp64.prg": "6025e3a584063695905c927bf35753fbc321b48bd9e55038d6ecfce7ff961781"
+      },
+      "sizes": [
+        270,
+        266
+      ],
+      "cycles": [
+        447,
+        435
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+      "edits": [
+        {
+          "leaf": "cloneRow",
+          "instruction_count": 10,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "cloneBoard",
+          "instruction_count": 12,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "mutateCopy",
+          "instruction_count": 19,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg": "0dae9c8cc869ed55582227afcaf70eac32c90c371d2a42f426d965d6c3c8eafe",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg": "ff2f1ebbce9f1f1dfb68fbf339dab5c528414d160e1d148f600318331077296a"
+      },
+      "sizes": [
+        922,
+        910
+      ],
+      "cycles": [
+        1819,
+        1783
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64",
+      "edits": [
+        {
+          "leaf": "headerSize",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "wordOffset",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_comptime_layout_builtins_zp64.prg": "fdb060992131906a3f393ddfd430de22a6ae45a0daf8bb1e9993f6af8c811b6f",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_comptime_layout_builtins_zp64.prg": "24c07d4d48d5939bd224e1e2027b8cc718e82d6583dba0cd1228700f9b355f4c"
+      },
+      "sizes": [
+        451,
+        443
+      ],
+      "cycles": [
+        739,
+        715
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64",
+      "edits": [
+        {
+          "leaf": "signedByteOne",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedByteTwo",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWordOne",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWordTwo",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "callArg",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_control_block_expressions_zp64.prg": "4ea4dca0a6cd7a19ddefae234af8c7246fb0ede0a7d3a0a4c4d0a8bb200bc1b2",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_control_block_expressions_zp64.prg": "aef8dd7118edc261c432e98deecc199bcd4eab2630f96227cdb77d15afcbc74b"
+      },
+      "sizes": [
+        637,
+        617
+      ],
+      "cycles": [
+        1227,
+        1168
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64",
+      "edits": [
+        {
+          "leaf": "yes",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "no",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_control_conditions_zp64.prg": "b1681beb6133dbdc2a2b2ac39f7ac08cc8cd43da7cc7c7419ecf152ec5885d8a",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_control_conditions_zp64.prg": "8c148f9407419ad72e272899d607a717103bd48b835bd4724dabb8021ebd2b1a"
+      },
+      "sizes": [
+        341,
+        333
+      ],
+      "cycles": [
+        682,
+        658
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+      "edits": [
+        {
+          "leaf": "mutateParam",
+          "instruction_count": 7,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg": "374dcfa31fd1f04bb94c5b15f79e8634b230d2c575d815f2178a46c748a3a1b9",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg": "b7dc0a235de5cc2885725f8682205e212bb65eb292024e63238c7c8713c2a1fa"
+      },
+      "sizes": [
+        752,
+        748
+      ],
+      "cycles": [
+        1428,
+        1418
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "edits": [
+        {
+          "leaf": "sum8",
+          "instruction_count": 31,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "112a6274bb6a08115f2ac02c6d1db9cc02bb2eefdeb82f2f5ecc45e777fc8d98",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "7d9fca64931ca3ae502e2736a1eb4b2604053b2dea7c70861b992813e1f9b12f"
+      },
+      "sizes": [
+        1094,
+        1090
+      ],
+      "cycles": [
+        2172,
+        2160
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "edits": [
+        {
+          "leaf": "signedByteOne",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedByteTwo",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWordOne",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWordTwo",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg": "351fd8dc85b3be86350d5207c2808eda2e894c341c324197d5a7514dcd9f7c42",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg": "eef2c036febd3af201d121ee0ea18f3b8011a1e208efb75bcf6e8f5ee6728bba"
+      },
+      "sizes": [
+        1215,
+        1199
+      ],
+      "cycles": [
+        1926,
+        1877
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64",
+      "edits": [
+        {
+          "leaf": "math_a_sub8",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "math_b_sub8",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_modules_imports_extra_zp64.prg": "46e866b3013fbe74f71d27e3fd505860fc1c685c7af7861c486e3a960197da5b",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_modules_imports_extra_zp64.prg": "bd78ce0464472324169f0e7e86ea02ac5f07d4f6e5dbf6a1203d0fa21bb57f57"
+      },
+      "sizes": [
+        274,
+        266
+      ],
+      "cycles": [
+        487,
+        463
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64",
+      "edits": [
+        {
+          "leaf": "emptyFunctionWithComments",
+          "instruction_count": 0,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_basic_zp64.prg": "95d8ceebea5c1b975b010da914041c82e527ef04c1e8787c40ab8a2bc4868795",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_basic_zp64.prg": "fbd4e3723cb80fe3206fc7f501e73cc7148c6aa6c19fad79e99514b5b416330c"
+      },
+      "sizes": [
+        129,
+        125
+      ],
+      "cycles": [
+        217,
+        205
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "edits": [
+        {
+          "leaf": "maskByte",
+          "instruction_count": 6,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "mixByte",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "invertByte",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "maskWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg": "ccfbca14a3d50038a78a52ece468035e2294dff305c76f0485c835bbd273334e",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg": "091a7713fe34e1376e1a099ddc13d0a538578fbf16ca51c74cd2ccca1208ac88"
+      },
+      "sizes": [
+        1470,
+        1454
+      ],
+      "cycles": [
+        3539,
+        3491
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64",
+      "edits": [
+        {
+          "leaf": "wordSeed",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedByte",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWord",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_inferred_locals_zp64.prg": "079afa47e9f5d97f3a019bfb3f78065113dd18845ffa3992596dfd6faaaff144",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_inferred_locals_zp64.prg": "c9bbed62e230658e1d380716e48f8f518934e52ff64b38190b0cc57302b9853b"
+      },
+      "sizes": [
+        572,
+        560
+      ],
+      "cycles": [
+        1020,
+        984
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+      "edits": [
+        {
+          "leaf": "signedByteValue",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "signedWordValue",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "wordAdd",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "useConstParam",
+          "instruction_count": 5,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_local_consts_zp64.prg": "73a1eb079c7f68539ab498037a8ee967616599541f7b07011f2890114ceb9721",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_local_consts_zp64.prg": "0e6d4595e8ef913b9f8712b33a9d39911c8f2b61f77ea3019fb97c8e41d88050"
+      },
+      "sizes": [
+        599,
+        583
+      ],
+      "cycles": [
+        963,
+        915
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "edits": [
+        {
+          "leaf": "addWide",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "fd05253e4e14b2f3c6fcef28bc71891ec01cb81b8f33cde544f0e50acbfd97d6",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "f4498e7f3532e980189f6cdd5612dd52a3d2553a12c819258e135b9fb0f3e296"
+      },
+      "sizes": [
+        713,
+        709
+      ],
+      "cycles": [
+        1166,
+        1154
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+      "edits": [
+        {
+          "leaf": "sub16",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "addByte",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_u16_math_zp64.prg": "d0738d5729cfa140c2f0896354055518985d30bb1dd2ab0d33c6327e1c76c830",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_scalars_u16_math_zp64.prg": "3ecf34544ce87595bfc5b4a679f54e15e76db14b38c88d7434c282d4ad4d5c20"
+      },
+      "sizes": [
+        1003,
+        995
+      ],
+      "cycles": [
+        1753,
+        1729
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+      "edits": [
+        {
+          "leaf": "makeKey",
+          "instruction_count": 4,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "makeCell",
+          "instruction_count": 4,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "makePtr",
+          "instruction_count": 6,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_unions_tagged_unions_zp64.prg": "d64d4eb0ae8b3744759d428812e82a75cf9e159bc3a6c0a5b4f5c8252014704a",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_unions_tagged_unions_zp64.prg": "e646da942fee60666dd19b24780704cc08ed7225f3ec747575d54f2cd9f333e9"
+      },
+      "sizes": [
+        804,
+        792
+      ],
+      "limits": [
+        "zp"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+      "edits": [
+        {
+          "leaf": "addByte",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "subByte",
+          "instruction_count": 3,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "addWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "subWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "addMixed",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "subMixed",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "andByte",
+          "instruction_count": 6,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "orByte",
+          "instruction_count": 5,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "xorByte",
+          "instruction_count": 5,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "andWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "orWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "xorWord",
+          "instruction_count": 8,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "constantMask",
+          "instruction_count": 12,
+          "stack_bytes": 1
+        },
+        {
+          "leaf": "giveWord",
+          "instruction_count": 2,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "addAssign",
+          "instruction_count": 14,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "andAssign",
+          "instruction_count": 13,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "orAssign",
+          "instruction_count": 13,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "xorAssign",
+          "instruction_count": 13,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "a1f235463d291311e4120d9ef7e78855dc7e8bf1ccb6b610ace059921ff5a286",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "43a16830b6e40be89705f8bbecf75ddb282818cd433198277b867861828ff24d"
+      },
+      "sizes": [
+        1305,
+        1233
+      ],
+      "limits": [
+        "zp"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+      "edits": [
+        {
+          "leaf": "stackArray",
+          "instruction_count": 5,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "stackDecimal",
+          "instruction_count": 5,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "stackWord",
+          "instruction_count": 16,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg": "289ed6d0412462e94361cb0101ae15e13aded32c6e774d98b3790034c0a60a56",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg": "ce185aea45a143680f112b84d909abb5a1af6447d4afc4ca2af1c56bf819da28"
+      },
+      "sizes": [
+        438,
+        426
+      ],
+      "cycles": [
+        45215,
+        38975
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64",
+      "edits": [
+        {
+          "leaf": "emptyBoard",
+          "instruction_count": 18,
+          "stack_bytes": 0
+        },
+        {
+          "leaf": "firstCell",
+          "instruction_count": 1,
+          "stack_bytes": 0
+        }
+      ],
+      "artifacts": {
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_struct_copies_zp64.prg": "251554523a3be13ac77a9076a42a766ef6922a3240c0cf8f6dfa4da39a3056c7",
+        "build/opt-after/round75/next-single-call-leaf/corpus/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_struct_copies_zp64.prg": "6748d57b4cdc0ac9eb704473a7869198d2d61a29367a22b276c843114e5d54ed"
+      },
+      "sizes": [
+        697,
+        689
+      ],
+      "cycles": [
+        5243,
+        5222
+      ]
+    }
+  ],
+  "complete_replay_sha256": "87f13d435aca158259510a8ddde801d70e8ec3829df450149859aa2c179426ba"
+}

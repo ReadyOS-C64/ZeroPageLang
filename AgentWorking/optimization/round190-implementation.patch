@@ -1,0 +1,105 @@
+--- a/src/codegen/tass64/readonly_parameter_alias.zig
++++ b/src/codegen/tass64/readonly_parameter_alias.zig
+@@ -132,10 +132,25 @@
+     span: Span,
+ };
+ 
++// Earlier forwarding can keep a freshly published word in A/X instead of
++// reloading it. Both complete adjacent recipes establish exactly the bytes
++// consumed by the following formal STA/STX, without changing registers/flags.
++fn snapshotSource(lines: []const []const u8, stores: usize) ?[]const u8 {
++    if (stores < 2) return null;
++    const previous = machine.Instruction.parse(trim(lines[stores - 1])) orelse return null;
++    if (previous.operand != .direct) return null;
++    const reference = previous.operand.direct;
++    if (previous.op == .lda and reference.offset == 0 and
++        calls.exact(trim(lines[stores - 2]), .ldx, reference.name, 1)) return reference.name;
++    if (previous.op == .stx and reference.offset == 1 and
++        calls.exact(trim(lines[stores - 2]), .sta, reference.name, 0)) return reference.name;
++    return null;
++}
++
+ fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: []const u8, source: storage.Location) bool {
+     const lines = graph.raw.items;
+     if (stores < 2 or stores + 1 >= span.begin or !model.disjoint(source, 2, target, 2) or
+-        !calls.exact(trim(lines[stores - 2]), .ldx, actual, 1) or !calls.exact(trim(lines[stores - 1]), .lda, actual, 0) or
++        !same(snapshotSource(lines, stores) orelse return false, actual) or
+         !calls.exact(trim(lines[stores]), .sta, formal, 0) or !calls.exact(trim(lines[stores + 1]), .stx, formal, 1)) return false;
+     var reads: usize = 0;
+     // Every formal reference, including numeric/symbolic aliases and address
+@@ -192,11 +207,12 @@
+         }
+     }
+     if (reads == 0) return false;
+-    // Preserve all actual loads, raw registers, flags and source events. Only
+-    // the two stores disappear. No control entry or call may skip the snapshot;
+-    // no write may change either caller byte until the last inlined read.
++    // Keep the validated source loads/publication and all raw producers. The
++    // complete source word equals A/X immediately before the formal stores.
++    // Stability begins here, after both publication bytes exist; no control
++    // entry, call or later write may invalidate it through the last body read.
+     var stack_depth: usize = 0;
+-    for (lines[stores - 2 .. span.end], stores - 2..) |raw, index| {
++    for (lines[stores..span.end], stores..) |raw, index| {
+         const line = trim(raw);
+         if (line.len == 0 or line[0] == ';') continue;
+         const inst = machine.Instruction.parse(line) orelse return false;
+@@ -268,9 +284,7 @@
+             const definition = allocation(graph, model, formal, target) orelse continue;
+             for (graph.raw.items[0..span.begin], 0..) |line, stores| {
+                 if (!calls.exact(trim(line), .sta, formal, 0) or stores < 2) continue;
+-                const load = machine.Instruction.parse(trim(graph.raw.items[stores - 1])) orelse continue;
+-                if (load.op != .lda or load.operand != .direct or load.operand.direct.offset != 0) continue;
+-                const actual = load.operand.direct.name;
++                const actual = snapshotSource(graph.raw.items, stores) orelse continue;
+                 const source = ownedWord(model, span.caller, actual) orelse continue;
+                 var typed = false;
+                 for (plan.slots) |slot| {
+@@ -456,3 +470,47 @@
+     try text.writer.writeAll(body ++ test_tail);
+     try check(test_source, text.written(), false);
+ }
++test "readonly alias keeps a complete forwarded caller publication" {
++    const prefix = "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n    lda #17\n    ldx #129\n    sta run_state\n    stx run_state+1\n    sta leaf_state\n    stx leaf_state+1\n";
++    for ([_][]const u8{ "", "    pha\n    lda #3\n    pla\n" }) |argument| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ prefix, argument, body, test_tail });
++        defer test_allocator.free(text);
++        const parsed = try parser.parseSource(test_allocator, test_source);
++        defer parsed.deinit(test_allocator);
++        const result = (try rewrite(test_allocator, parsed.program, text)) orelse return error.ExpectedPublicationAlias;
++        defer test_allocator.free(result);
++        try std.testing.expect(std.mem.indexOf(u8, result, "    lda #17\n    ldx #129\n    sta run_state\n    stx run_state+1\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, result, "    sta leaf_state\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, result, "    adc run_state\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, result, "    adc run_state+1\n") != null);
++        try std.testing.expect((try rewrite(test_allocator, parsed.program, result)) == null);
++    }
++}
++test "readonly forwarded snapshots reject partial mismatched or interleaved publication" {
++    const prefix = "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n";
++    for ([_][]const u8{
++        "    sta run_state\n    sty run_state+1\n",
++        "    sta run_state\n    stx run_state\n",
++        "    sta run_state+1\n    stx run_state\n",
++        "    sta run_state\n    stx run_state+2\n",
++        "    sta run_state\n    stx leaf_state+1\n",
++        "    sta run_state\n    tax\n    stx run_state+1\n",
++        "    sta run_state\n    jsr helper\n    stx run_state+1\n",
++        "    sta run_state\nentry:\n    stx run_state+1\n",
++        "    sta run_state\n    stx run_state+1\n    inx\n",
++        "    sta run_state\n    stx run_state+1\nentry:\n",
++        "    sta leaf_state\n    stx leaf_state+1\n",
++    }) |publication| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ prefix, publication, "    sta leaf_state\n    stx leaf_state+1\n", body, test_tail });
++        defer test_allocator.free(text);
++        try check(test_source, text, false);
++    }
++}
++test "readonly forwarded snapshots retain mutation and stack barriers after publication" {
++    const prefix = "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n    sta run_state\n    stx run_state+1\n    sta leaf_state\n    stx leaf_state+1\n";
++    for ([_][]const u8{ "    inc run_state\n", "    inc run_state+1\n", "    sta run_state\n", "    stx run_state+1\n", "    jsr helper\n", "entry:\n", "    php\n    plp\n", "    pla\n" }) |clobber| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ prefix, clobber, body, test_tail });
++        defer test_allocator.free(text);
++        try check(test_source, text, false);
++    }
++}

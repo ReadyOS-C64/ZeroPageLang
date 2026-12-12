@@ -1,0 +1,43 @@
+{
+  "status": "green",
+  "sources": 302,
+  "complete_prior_PRGs_identical": 285,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64"
+  ],
+  "full_prior_label_sequences_equal": 302,
+  "prior_source_label_sequences_equal": 302,
+  "prior_zero_page_policy_records_equal": 302,
+  "prior_physical_zero_page_layouts_equal": 302,
+  "non_code_section_shapes_equal": 302,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 302,
+  "relative_to_prior": {
+    "original_cases": 302,
+    "before_bytes": 339429,
+    "after_bytes": 339403,
+    "smaller": 11,
+    "same": 291,
+    "larger": 0,
+    "timed": 296,
+    "faster": 17,
+    "same_cycles": 279,
+    "slower": 0
+  }
+}

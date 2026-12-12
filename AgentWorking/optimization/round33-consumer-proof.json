@@ -1,0 +1,30 @@
+{
+  "status": "frozen-private-candidate",
+  "root_unit_tests": 633,
+  "call_dependency_tests": 171,
+  "tdd_before": {
+    "passed": 2,
+    "failed": 4
+  },
+  "source_cases": 12,
+  "native_pairs": 45056,
+  "native_decimal_pairs": 22528,
+  "native_call_regions": 88,
+  "selected_arguments": 118,
+  "corpus_programs": 19,
+  "corpus_selected_arguments": 104,
+  "corpus_final_words": 33,
+  "all40_original_raw_and_counterfactual_native_buffers_identical": true,
+  "production_guard_sha256": "024e1a71d296d2fe2c405e48ce15c48102a55ac1d289dd7bfab451be234f827d",
+  "production_call_pass_sha256": "72917a29e95e7f8fa91b9c6208007d90076b10a7a08f7fdf729d99ac76ef6166",
+  "candidate_modules": {
+    "call_argument_rewrite.zig": "574c35451db2b4918047dc5acf7f9cfb620171feced1c6c4e502b3bc0658e969",
+    "call_argument_proof.zig": "a53f29276705f7560583d6836a6be6ac3f35f74c82e7489a7a098a393868572a"
+  },
+  "test_expectation_file_sha256": "04894857da4389822207b2c547941d6dd3928d2179d7f46c15a8645c08efed56",
+  "diffs": {
+    "candidate.diff": "5b113cba9651e96f26425af60f13138a100c8e8a398ece5840699f6d5343b35b",
+    "layout-observer-tests.diff": "4f57e484cece385f7879a1073500704190d8b7c5c593c6ff1061f3366a2cb066"
+  },
+  "scope": "Private complete grammar/type/storage proof + both visible frames + local layout-observer attempt only. No production modifications; no fullcorpus finalPRG/performance/ROM claim."
+}

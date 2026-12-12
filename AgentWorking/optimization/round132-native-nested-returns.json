@@ -1,0 +1,54 @@
+{
+  "results": {
+    "word_bridge": {
+      "cases": 196608,
+      "cycles_saved": [
+        9
+      ]
+    },
+    "byte_bridge": {
+      "cases": 768,
+      "cycles_saved": [
+        1
+      ]
+    },
+    "void_bridge": {
+      "cases": 768,
+      "cycles_saved": [
+        0
+      ]
+    }
+  },
+  "recursive": {
+    "before": {
+      "entries": 33,
+      "hardware_stack_peak": 66,
+      "result": 33058,
+      "cycles": 10175
+    },
+    "after": {
+      "entries": 33,
+      "hardware_stack_peak": 66,
+      "result": 33058,
+      "cycles": 9887
+    }
+  },
+  "sha256": {
+    "build/opt-after/round132/zp64c-refactored": "72e596106ffaf319aaff9dd7e07a3edb637acd1b1f5d49071d9d908896c573b2",
+    "build/opt-after/round132/zp64c-final": "71d743394a651b25982682b5ff71bd6e12006d46bcd81a6713d4004778f25124",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round132/native/returns.zp64": "4b7903638a95f13199054ec6e976afb336168f656e93c1951fc375733b4b63b4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round132/native/verify.py": "0a33cf6d01cd55bc406145a0deb98bdf98498c6d277d81e8eff897a47c0c11d5",
+    "build/opt-after/round132/native/before.prg": "36e587a993c7296d68d745436b9a2dac87ad828cc3332950720ab705da04a6e0",
+    "build/opt-after/round132/native/before.prg.labels": "b892eb0721fd89627636cb9621adaf2434457eb98697fa8cf491002c255e7229",
+    "build/opt-after/round132/native/before.prg.asm": "5117d5ab95fc0da9c71519ca907cec41f5b5d6fc365df30e6912b83459fada33",
+    "build/opt-after/round132/native/after.prg": "58974a85ddf471485232089ee53c9eb8ff83b3e8974b87628e29254850f98475",
+    "build/opt-after/round132/native/after.prg.labels": "e9f03dada3accf4a1e3a906dd75814e7606edd7b5cedb8f0fd3520a5dd06d681",
+    "build/opt-after/round132/native/after.prg.asm": "3a318418b9cf75d288423798fd111c83fece227b7fb532277a77243cbdab7437",
+    "build/opt-after/round132/native/recursive.zp64": "6f47553fd56fb72361194f534117a12683be19c54dc6b20ded6e821ae29e6d32",
+    "build/opt-after/round132/native/recursive-before.prg": "7262a82a1267ae4769bdc64f1f60ef370c1f54bee115e0009708bd48f7d0507f",
+    "build/opt-after/round132/native/recursive-before.prg.labels": "1f68f68bf427d325cb756022ad29442c9f999a3970800c731bdca474c4d99f28",
+    "build/opt-after/round132/native/recursive-after.prg": "07b06d83da59cd7350148b1acfe3f1c849c7b4a22bba84d545304ac403b669fe",
+    "build/opt-after/round132/native/recursive-after.prg.labels": "a061a33142864a04b8819b6ab7142e49346fdd47ab6a952f9d5204d89f087aa9"
+  }
+}

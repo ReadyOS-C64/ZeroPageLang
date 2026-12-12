@@ -1,0 +1,83 @@
+{
+  "status": "success",
+  "pairs": [
+    {
+      "source": "src/testdata/placement_domain/configured_pointer_read.zp64",
+      "source_sha256": "781d4767246b9aaff78df01214f319abd215dcdb4db271731087e2f44245ce9a",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/configured_pointer_read/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/configured_pointer_read/candidate.prg",
+      "prg_sha256": "9622000d8c163c2dc816057262e2302fc654963bb6934cf1f524371eac057440"
+    },
+    {
+      "source": "src/testdata/placement_domain/literal_index_wrap.zp64",
+      "source_sha256": "01723ad4adf8b3aef6b2015d36e9f18fa0c4f6419e2dfa6b8f5de2af06293a12",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/literal_index_wrap/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/literal_index_wrap/candidate.prg",
+      "prg_sha256": "86e0890bf7861cb2d694faaaf0e47340bda482fb6c2b0912463260936e3b7e7a"
+    },
+    {
+      "source": "src/testdata/placement_domain/literal_word_wrap.zp64",
+      "source_sha256": "3683947cb338a539e328e35c05747b4e5f61d1d4aa7026a9e2a7df1e5c1e0fab",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/literal_word_wrap/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/literal_word_wrap/candidate.prg",
+      "prg_sha256": "46ba6b3e5dfd8731cc57a3acdcad7c5faae454a73b55ba5060ade5ebba238353"
+    },
+    {
+      "source": "src/testdata/placement_domain/native_heap_free.zp64",
+      "source_sha256": "2f0d5cede74537705ac34f3ff25fa4b5197be293af2c5c9758262b350db15a4a",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/native_heap_free/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/native_heap_free/candidate.prg",
+      "prg_sha256": "f8f76980d574e27f879a90f988746a473bb2fe0fdeec95525cc8d200670d42b2"
+    },
+    {
+      "source": "src/testdata/placement_domain/public_optional_pointer.zp64",
+      "source_sha256": "f22e99f8cf0a6370699a1f29859ab969fbcf32c48a29573f1207fb505307eecf",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/public_optional_pointer/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/public_optional_pointer/candidate.prg",
+      "prg_sha256": "135b1bae1b54dae232962961f48124f0b1231b658bc6b63ea89a61529ac39c73"
+    },
+    {
+      "source": "src/testdata/placement_domain/public_pointer_passthrough.zp64",
+      "source_sha256": "f39f7e8fafee7f21d2ffa600f1ad482829ece1ecc300d3c43aca45a931137d11",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/public_pointer_passthrough/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/public_pointer_passthrough/candidate.prg",
+      "prg_sha256": "f5a5ad7a38aa110d728f40bf7f85f10acd4e3a33bed7fe4a73889750af5942dd"
+    },
+    {
+      "source": "src/testdata/placement_domain/public_pointer_read.zp64",
+      "source_sha256": "c49b91c95be870dabfed6de05cdcad23de5c0852cff63ef8d33f1342861c2e62",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/public_pointer_read/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/public_pointer_read/candidate.prg",
+      "prg_sha256": "9622000d8c163c2dc816057262e2302fc654963bb6934cf1f524371eac057440"
+    },
+    {
+      "source": "src/testdata/placement_domain/public_struct_pointer.zp64",
+      "source_sha256": "022e2b65fa39fcc55bf42dc3161802a4c9f98e1daffc805cfd06dee8969b4582",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/public_struct_pointer/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/public_struct_pointer/candidate.prg",
+      "prg_sha256": "ccdc1826fcfd9228ffa41bb955cd2334433d86e7b9cd3f114e5c9f1acd7df890"
+    },
+    {
+      "source": "src/testdata/placement_domain/public_union_pointer.zp64",
+      "source_sha256": "f5a8edbfc8f1eb0a2d115e606fc529797997ec47de3b634e21ae9f50969dc7d5",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/public_union_pointer/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/public_union_pointer/candidate.prg",
+      "prg_sha256": "13bdc7e10e5911e7f218bd73663567a07ed25696acd5985523bd39113fe16add"
+    },
+    {
+      "source": "src/testdata/placement_domain/reu_dynamic_u16_address.zp64",
+      "source_sha256": "c6e44e86b59e99ecdf25f1f00f98feecde8f9360104d68f7dfe273d6640ac2be",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/reu_dynamic_u16_address/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/reu_dynamic_u16_address/candidate.prg",
+      "prg_sha256": "f2e4e82a0f2bc8b6feedf08e23bf471df8687ca140c02c6baa06ac887df1576c"
+    },
+    {
+      "source": "src/testdata/placement_domain/screen_index_wrap.zp64",
+      "source_sha256": "30f35edf794e72dfb7b9cc11d0612d05ee1f37e209c08b34dbc7fb3080087c8f",
+      "main_prg": "build/opt-after/round37/domain-probe-identity/screen_index_wrap/actual.prg",
+      "private_prg": "build/placement-domain-implementation-agent/native-cases/screen_index_wrap/candidate.prg",
+      "prg_sha256": "e06a4d42b5e2dae971d32f496628b0e012f403c9cfbcf4838ce7b6b872e9bd2c"
+    }
+  ],
+  "scope": "Eleven complete actual-main/privatecandidate PRG identities after embeddedtest naming normalization. No new native runs; inherited pointerfield defect unchanged."
+}

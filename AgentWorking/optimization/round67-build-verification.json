@@ -1,0 +1,53 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "a4405b0d29e585365bfacacf7e00127e35de15448ed083e752e30187605409a4",
+  "baseline_sha256": "60d313c46782a761d704302ca48324108391ff8008b4553f34fee3e24da43d23",
+  "units": 902,
+  "host": {
+    "language": 186,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "calibration_cases": 313,
+  "prototype_actual_pairs": 8,
+  "synthetic_pairs": 15360,
+  "vice": {
+    "fresh_and_refreshed_steps": 5,
+    "exact_standard_inputs": 97,
+    "exact_prior_focused_inputs": 16
+  },
+  "artifacts": {
+    "AgentWorking/optimization/round67-native-verification.json": "66ad36b9a425cb40330ed3b8826d3c4e7baf479737dc3af364352a98085c052e",
+    "AgentWorking/COUNTED_STRUCT_BYTE_COPY.md": "186d43b852180f939f1393626646d3b86651bcf23e2d8d34f8900114c811c212",
+    "AgentWorking/optimization/native-assertion-rechecks.json": "23eedecd31fa9ec4879f9dfe23dcf687af0f1432a64e674fd896132dcafa904c",
+    "build/opt-after/round67/accept.py": "8e7e5d333c77829537fb68eca0801cc5edf903b967c70ee99517639c172d1e3f",
+    "build/opt-after/round67/tdd-before.log": "0578ef838d680e26dad3e7bcdbe14d6be2a0fbf1fcb09b954ef8b9fc716d0a08",
+    "build/opt-after/round67/tdd-final.log": "b289fe607174afa398838d48ad06e027576c133113a0ec44a533bc45d79e2ae6",
+    "build/opt-after/round67/corpus-freeze.log": "a87c5ac7deb19586ec975d202147cbbdda3a7c6f5b0f72a00641bd04b76d17ca",
+    "build/opt-after/round67/calibration/proof.json": "f8211710e587d8a4fdbb0f264a57e54d01f774edeb7432de1e18dd347fecedce",
+    "build/opt-after/round67/calibration/measurements.json": "80a28af305ab9c4d48b7a7197008cf80d5eb93d1ea7d1b6bc7c013dd0fd09be3",
+    "build/opt-after/round67/vice-verification.log": "3a7cdab8d2c4ecb9d48e92028d860f1a9e77f11c012e5d75cf6aaf3d41ba0ad7",
+    "build/opt-after/round67/targeted.log": "a68d5d1ad5c685e00bb077fb13d3f7d7536c5cc53765447b9e641243bb18480a",
+    "build/opt-after/round67/gates.log": "7431eeba49e7fe2a1df6a75d1733c951142bee2e0622a5ba9525aa7cb9a92dfd",
+    "build/opt-after/round67/host.log": "eb15b180cbd0b370ad8aaa90b3e90ed6f7ed7f7ba0533620be303f3ebcfafa4f",
+    "build/opt-after/round67/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round67/report-tests.log": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31",
+    "AgentWorking/optimization/round67-before.jsonl": "0d4e1e3d0a17f96d57ab813eed0ff7374be9f36759d43169ceba389a919ad7b4",
+    "AgentWorking/optimization/round67-extended-before.jsonl": "02c93d33d12c91b93b085262be22461871071c53873507a55c312555ef9c69b8",
+    "AgentWorking/optimization/round67-after.jsonl": "224f3880ae7c0a0211f2f831ca02db677e55bd73af92d27a8e9070fb1048fbf4",
+    "AgentWorking/optimization/round3-before-to-round67.md": "22ce09c34a49be832c036366851f4fa3dbdbf0e65c811eaa11874504306d2f77",
+    "AgentWorking/optimization/round67-corpus-invariants.json": "a87c5ac7deb19586ec975d202147cbbdda3a7c6f5b0f72a00641bd04b76d17ca",
+    "AgentWorking/optimization/round67-cumulative-summary.json": "066f1c7968dad180c121e9ff94396a6f161d930e01696ca577bc8691d316b757",
+    "AgentWorking/optimization/round67-source-freeze.json": "f750d4c34b664963e33a4403828e280b416463bac213b6aa46eac1475c79dfcc",
+    "AgentWorking/optimization/round67-calibration.json": "ea4ef5e4dc660e3e589a0299042dc900c616768a7a21bf1240e3f29d3467148b",
+    "AgentWorking/optimization/round67-vice-verification.json": "1a0f4ed2825b135756d8055448419342c5d129a3161761f20ad48328eebe655d",
+    "AgentWorking/optimization/round67-vice-counted-copy.json": "9d51b851c8ec9b434fa46e67bdb532aa1f2e79d89a4bce39f3e47b2c4ed25259",
+    "AgentWorking/optimization/round67-comparison.md": "1f02cb9f6eaabf6ac382d2a4b645f2b604d57b84c1a28b70ef27f5b017b4f949",
+    "AgentWorking/optimization/round68-before.jsonl": "617391ab5de5732e4ab3188d9cbc32d84a57123aaa8c2ffa506c8ef54e929d49"
+  }
+}

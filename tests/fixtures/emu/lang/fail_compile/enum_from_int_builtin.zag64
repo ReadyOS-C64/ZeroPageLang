@@ -1,7 +1,0 @@
-// zag64-emu-error: valid Zig syntax, but unsupported Zag64 subset construct
-const Cell = enum(u8) { empty = 0, x = 1 };
-
-export fn main() void {
-    const cell: Cell = @enumFromInt(1);
-    _ = cell;
-}

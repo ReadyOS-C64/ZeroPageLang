@@ -1,0 +1,339 @@
+{
+  "status": "green",
+  "paired_calls": 655360,
+  "rows": [
+    {
+      "profile": "known",
+      "function": "odd",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          70975488,
+          60948480
+        ],
+        "gain_range": [
+          153,
+          153
+        ],
+        "peak": [
+          14,
+          8
+        ],
+        "software_peak": [
+          42,
+          34
+        ],
+        "dead_frame_byte_differences": 1829384,
+        "max_dead_frame_bytes": 28
+      }
+    },
+    {
+      "profile": "known",
+      "function": "even",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          49152000,
+          42467328
+        ],
+        "gain_range": [
+          102,
+          102
+        ],
+        "peak": [
+          10,
+          6
+        ],
+        "software_peak": [
+          31,
+          25
+        ],
+        "dead_frame_byte_differences": 1111296,
+        "max_dead_frame_bytes": 17
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "odd",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          76283904,
+          66060288
+        ],
+        "gain_range": [
+          156,
+          156
+        ],
+        "peak": [
+          14,
+          8
+        ],
+        "software_peak": [
+          42,
+          34
+        ],
+        "dead_frame_byte_differences": 1829384,
+        "max_dead_frame_bytes": 28
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "odd",
+      "prefix": 7,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          76087296,
+          66060288
+        ],
+        "gain_range": [
+          153,
+          153
+        ],
+        "peak": [
+          14,
+          8
+        ],
+        "software_peak": [
+          49,
+          41
+        ],
+        "dead_frame_byte_differences": 1829384,
+        "max_dead_frame_bytes": 28
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "odd",
+      "prefix": 127,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          76087296,
+          66060288
+        ],
+        "gain_range": [
+          153,
+          153
+        ],
+        "peak": [
+          14,
+          8
+        ],
+        "software_peak": [
+          169,
+          161
+        ],
+        "dead_frame_byte_differences": 1829384,
+        "max_dead_frame_bytes": 28
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "odd",
+      "prefix": 193,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          76087296,
+          66060288
+        ],
+        "gain_range": [
+          153,
+          153
+        ],
+        "peak": [
+          14,
+          8
+        ],
+        "software_peak": [
+          235,
+          227
+        ],
+        "dead_frame_byte_differences": 1829384,
+        "max_dead_frame_bytes": 28
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "even",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          53936128,
+          47054848
+        ],
+        "gain_range": [
+          105,
+          105
+        ],
+        "peak": [
+          10,
+          6
+        ],
+        "software_peak": [
+          31,
+          25
+        ],
+        "dead_frame_byte_differences": 1111296,
+        "max_dead_frame_bytes": 17
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "even",
+      "prefix": 7,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          53739520,
+          47054848
+        ],
+        "gain_range": [
+          102,
+          102
+        ],
+        "peak": [
+          10,
+          6
+        ],
+        "software_peak": [
+          38,
+          32
+        ],
+        "dead_frame_byte_differences": 1111296,
+        "max_dead_frame_bytes": 17
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "even",
+      "prefix": 127,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          53739520,
+          47054848
+        ],
+        "gain_range": [
+          102,
+          102
+        ],
+        "peak": [
+          10,
+          6
+        ],
+        "software_peak": [
+          158,
+          152
+        ],
+        "dead_frame_byte_differences": 1111296,
+        "max_dead_frame_bytes": 17
+      }
+    },
+    {
+      "profile": "relative",
+      "function": "even",
+      "prefix": 193,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          53739520,
+          47054848
+        ],
+        "gain_range": [
+          102,
+          102
+        ],
+        "peak": [
+          10,
+          6
+        ],
+        "software_peak": [
+          224,
+          218
+        ],
+        "dead_frame_byte_differences": 1045760,
+        "max_dead_frame_bytes": 16
+      }
+    }
+  ],
+  "method": "Actual recursive reverse subtraction with odd/even depth. Every word input in five known/ambiguous FP and caller-prefix contexts; independent K-value and identity oracles. Frame sizes nine to seven, typed source parameters at every recursive entry, source values/returns, matching activation traces, saved-FP links, final registers/flags and ordinary RAM with only actual final dead owned-write exceptions. Live caller data and hardware/software peaks remain checked.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round160/native/recursive.py": "9188047de84157f4292c7f07c4a82b810acddcd74ec4d9223e838d8d6635676a",
+    "build/opt-after/round160/native/compare.cpp": "01b385dc049cc1d164466d66d3640cec91d17f001be43495782bc7e2c2a343ac",
+    "build/opt-after/round160/native/compare": "542ccb81532e3b8940356d8381ad35ff62e7616977672f20bab35818d8536055",
+    "build/opt-after/round160/zp64c-before": "1bf712cf6bc23c20eead10df748586a6e8decf73da7e0f4619a407bfbf3276f9",
+    "build/opt-after/round160/zp64c-after": "5d9ef66f00d18116b7376695cc0e99aa1ae5b79d8c43b49b1f8660d299a96733",
+    "build/opt-after/round160/native/recursive-known.zp64": "7f074074544a6f14b87038e6ad5ce6fd7bc70d7be9f564c0dee8ca1ed7c986d5",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round160/native/support.py": "a330239724f644b8550437bfded1df41b9790e9c66947aa4be997c992c86b119",
+    "build/opt-after/round160/native/frame_metadata.py": "0e3dc9992bcafb88626860eddcfdd053e7db745017c18d77d6b7f7ae6a5db4fd",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round160/frame_layout-before.zig": "f5e2b733e054ba573986e51a50dd00ef0da05443eb71c22f41586a92c862fef2",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round160/native/recursive-known-before-layouts.json": "63fbd27f4f56198ddecaf681c737c97425c771fe0a1945c57c382a1f15f70037",
+    "build/opt-after/round160/native/recursive-known-before-layouts.generator.zig": "5c3cf62fe5bd250328f6d139bdc8ae99ebdb6cd0beefd74c8063cdfa3b077f05",
+    "build/opt-after/round160/native/recursive-known-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/recursive-known-after-layouts.json": "47a0ef82a2cca43caa1ae913266f9579f9701dad89e01158d2d5806993274c1b",
+    "build/opt-after/round160/native/recursive-known-after-layouts.generator.zig": "98d20792f34eba4963b82093ee992ea532e06d13fa0c72c535cf38c5c535d065",
+    "build/opt-after/round160/native/recursive-known-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/recursive-known-before.prg": "815b090d1acfe120594d6f1fa3e7fa6ce99d04a66ff1600d6def19f9ed28a321",
+    "build/opt-after/round160/native/recursive-known-before.prg.asm": "860e21099527336ec1de3427993e56a98e87561a3adb237503acb466e0e6d90a",
+    "build/opt-after/round160/native/recursive-known-before.prg.labels": "166c69f0def7366c376a5d0665c2e5ed098dcaaab30cce39a9ac1f20621510a7",
+    "build/opt-after/round160/native/recursive-known-before.prg.zpmap.json": "9298022f8dc23c98e129cd1da1f8996e6dcd77b758d5c14d870381eb3d37884b",
+    "build/opt-after/round160/native/recursive-known-after.prg": "748d6064d146bfb197640edacf72f76f41cc23c66627694cac0411fb3a03d235",
+    "build/opt-after/round160/native/recursive-known-after.prg.asm": "26caaf777ee11f859f4507d51c7d074a281d3bd1ace83f559642ee395d9530eb",
+    "build/opt-after/round160/native/recursive-known-after.prg.labels": "2a1c62cd7ae1fcab4ef4a29ff7b718b862ea87bce1b1ac4fd4ae109a277fc9d3",
+    "build/opt-after/round160/native/recursive-known-after.prg.zpmap.json": "f37f383d43daaceb8a1f2d511af151f79f5e12956f1e06c42f738e44b4d0f9db",
+    "build/opt-after/round160/native/recursive-known-odd-0.txt": "b23ce749d6c53ce8aa01947d1dc9aa2cb30fb67ea6eb194bc61a0f9881b8138b",
+    "build/opt-after/round160/native/recursive-known-odd-0.log": "ec170dbcd5a88911365d908b5a9d9272ef13998e06e90f24c28117b4e2f2ff6c",
+    "build/opt-after/round160/native/recursive-known-even-0.txt": "ba7db8e9afb358b14366ad09ccb31f8a11c6c626a9adb414b24013cd4fb57c2a",
+    "build/opt-after/round160/native/recursive-known-even-0.log": "6b700067960012c3d19b519553601b5f5a3ecd01cb3539e969639176e2065857",
+    "build/opt-after/round160/native/recursive-relative.zp64": "647172e8f4a8e9fceb6c497711b8b3df924be66867423e97c61ff8f05e888d4a",
+    "build/opt-after/round160/native/recursive-relative-before-layouts.json": "deea492ad04bf25fca902e5fa1092f76ada90e13182f74160c806552e7f6826b",
+    "build/opt-after/round160/native/recursive-relative-before-layouts.generator.zig": "41d4a3f39a79626282a443b19497224c5bb330678f5cdccd0ebf491baae2a0eb",
+    "build/opt-after/round160/native/recursive-relative-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/recursive-relative-after-layouts.json": "dca4006f58ee1f08d97dae7a5baa539752a568c92204f230e55d566f8a5b4286",
+    "build/opt-after/round160/native/recursive-relative-after-layouts.generator.zig": "c70f96c974cbddf079d2b4085ef789480d5fa2688195fbc459838331d5bc0e24",
+    "build/opt-after/round160/native/recursive-relative-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/recursive-relative-before.prg": "6b5c1fe6caa05998aa405219dfa8a1527c6a7b011f311c1390224ccc6a682946",
+    "build/opt-after/round160/native/recursive-relative-before.prg.asm": "4ea89f9bc16130a84e6286c95ecfab6e1d1f2569040107086bfe7347e31c0db1",
+    "build/opt-after/round160/native/recursive-relative-before.prg.labels": "2b0a514f8184facca4f4d945a3b54a7b40c009229b335ddf469a18136dd0b90f",
+    "build/opt-after/round160/native/recursive-relative-before.prg.zpmap.json": "a4bd07f8d3c509fe3dd306935e6f0c86599d5c2b7e6d3644013695d69fd40766",
+    "build/opt-after/round160/native/recursive-relative-after.prg": "f7beb3cc6a7cf6a1cea85cb56d9e93a675f7d13eadf5e126fe2b1870157aed76",
+    "build/opt-after/round160/native/recursive-relative-after.prg.asm": "c5f880a638f31d84e350bdd139068eed3c0e5ff49de68df32df57d3f1755b4ec",
+    "build/opt-after/round160/native/recursive-relative-after.prg.labels": "e2e943ef3251442237143702a82237240c1ca2b7571bc54f3a2424a51adbe234",
+    "build/opt-after/round160/native/recursive-relative-after.prg.zpmap.json": "ed03aef1d79956ed4bc5e68713dcecd4ace30b9af9fbd2c203f97c4093bbc9d6",
+    "build/opt-after/round160/native/recursive-relative-odd-0.txt": "7b303be1571770fb344b013ca2f286856b3a294aedf4d89121c22917e90514d5",
+    "build/opt-after/round160/native/recursive-relative-odd-0.log": "f6880ed473bec500522d97afc1114c1a075d2bcec55f6cbcf5f1cf81fcfb1fdb",
+    "build/opt-after/round160/native/recursive-relative-odd-7.txt": "cf9b9b04aac268b146261c0d8b131ff6ab816cffd2b7ee094d5c7ac8ba28b8ca",
+    "build/opt-after/round160/native/recursive-relative-odd-7.log": "a17cc3822b215a1256306dc8dd1dcc64a3a6c3453526d4409ffdf1e805273c97",
+    "build/opt-after/round160/native/recursive-relative-odd-127.txt": "dc32d749bdf610319880f1606d0b72f0e9d6589853975f7efb16b343f66ae3b8",
+    "build/opt-after/round160/native/recursive-relative-odd-127.log": "1f334757f7b679563a729ba26b9787c879a1895f739259dcf6e0dc86932b447f",
+    "build/opt-after/round160/native/recursive-relative-odd-193.txt": "8910b40f33883a60072553bfffc40b96c094a15996f683fa871f2505244782dc",
+    "build/opt-after/round160/native/recursive-relative-odd-193.log": "66ffe98f484824dd4f9d20386ba2c50c916ec4f3dbab88b71a3a4c1ef7a21384",
+    "build/opt-after/round160/native/recursive-relative-even-0.txt": "a779e97ff63450741d4180988253ca2e9b96b0deb13d196b232ff7ebc6a7ea8b",
+    "build/opt-after/round160/native/recursive-relative-even-0.log": "897921f87a146a3dcae568f593eef40677d5785a5f036c0ed3c9380bec8d51c2",
+    "build/opt-after/round160/native/recursive-relative-even-7.txt": "e3d1966101a83800b61273752c9e6c821bbaf3c8f91a5fba0dbc435b55658212",
+    "build/opt-after/round160/native/recursive-relative-even-7.log": "c8008e2cda0768b754c0549027702c1e93d1cd7c4105c798939c078a20c4c190",
+    "build/opt-after/round160/native/recursive-relative-even-127.txt": "98d89d23775e9790b91068bb0e5410d83008e818b5d6996c5dd5439859548b41",
+    "build/opt-after/round160/native/recursive-relative-even-127.log": "b0082126bc6e3fdd00ffdec0fc1e0baba867fcfc2900ffbaaa1c6e1454f59f32",
+    "build/opt-after/round160/native/recursive-relative-even-193.txt": "71c849bc02fc62da79de1db47d6ad2b0753f56aed404fe94d7e3addab5601a6b",
+    "build/opt-after/round160/native/recursive-relative-even-193.log": "6c744647f87f113c7905333221d2e43d18aa22da70fb7f147003a967294e0bc2"
+  }
+}

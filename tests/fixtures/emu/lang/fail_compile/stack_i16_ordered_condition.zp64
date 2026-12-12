@@ -1,0 +1,4 @@
+// zeropage-emu-error: unsupported signed ordered comparison
+memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+fn greater(a: i16, b: i16) callconv(.stack) bool { if (a >= b) { return true; } return false; }
+export fn main() void { _ = greater(@as(i16, 0xffff), @as(i16, 0)); }

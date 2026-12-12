@@ -25,7 +25,7 @@ pub fn emitBuiltin(self: anytype, function_name: []const u8, builtin: ast.Builti
         .put_at => |put| try emitPutAt(self, function_name, put),
         .hex_at => |hex| try emitHexAt(self, function_name, hex),
         .hex16_at => |hex| try emitHex16At(self, function_name, hex),
-        .console_clear => try emitConsoleClear(self),
+        .console_clear => try emitConsoleClear(self, function_name),
         .console_print => |print| try emitConsolePrint(self, function_name, print),
         .console_puts => |value| try emitConsolePuts(self, function_name, value),
         .string_append => |append| try emitStringAppend(self, function_name, append),
@@ -37,10 +37,10 @@ pub fn emitBuiltin(self: anytype, function_name: []const u8, builtin: ast.Builti
     }
 }
 
-pub fn emitConsoleClear(self: anytype) !void {
+pub fn emitConsoleClear(self: anytype, function_name: []const u8) !void {
     self.uses_console = true;
     self.uses_clear_screen = true;
-    try self.out.writer.writeAll("    jsr consoleClear\n");
+    try self.emitConsoleRuntimeCall(function_name, "consoleClear");
 }
 
 pub fn emitConsolePrint(self: anytype, function_name: []const u8, print: ast.ConsolePrint) !void {
@@ -49,13 +49,13 @@ pub fn emitConsolePrint(self: anytype, function_name: []const u8, print: ast.Con
     var i: usize = 0;
     while (i < print.format.len) {
         if (print.format[i] == '\\' and i + 1 < print.format.len and print.format[i + 1] == 'n') {
-            try self.out.writer.writeAll("    jsr consoleNewline\n");
+            try self.emitConsoleRuntimeCall(function_name, "consoleNewline");
             i += 2;
         } else if (print.format[i] == '{') {
             if (std.mem.startsWith(u8, print.format[i..], "{s}")) {
                 const arg = try nextPrintArg(print, &arg_index);
                 switch (arg) {
-                    .string => |text| try emitConsoleLiteral(self, text),
+                    .string => |text| try emitConsoleLiteral(self, function_name, text),
                     .value => |expr| try emitConsoleStringExpr(self, function_name, expr),
                 }
                 i += 3;
@@ -77,36 +77,37 @@ pub fn emitConsolePrint(self: anytype, function_name: []const u8, print: ast.Con
                 return error.UnsupportedFormatString;
             }
         } else {
-            try emitConsoleChar(self, print.format[i]);
+            try emitConsoleChar(self, function_name, print.format[i]);
             i += 1;
         }
     }
     if (arg_index != print.args.len) return error.UnusedFormatArgument;
 }
 
-pub fn emitConsoleLiteral(self: anytype, text: []const u8) !void {
+pub fn emitConsoleLiteral(self: anytype, function_name: []const u8, text: []const u8) !void {
     var i: usize = 0;
     while (i < text.len) {
         if (text[i] == '\\' and i + 1 < text.len and text[i + 1] == 'n') {
-            try self.out.writer.writeAll("    jsr consoleNewline\n");
+            try self.emitConsoleRuntimeCall(function_name, "consoleNewline");
             i += 2;
         } else {
-            try emitConsoleChar(self, text[i]);
+            try emitConsoleChar(self, function_name, text[i]);
             i += 1;
         }
     }
 }
 
-pub fn emitConsoleChar(self: anytype, ch: u8) !void {
-    try self.out.writer.print("    lda #{d}\n    jsr consolePutChar\n", .{screenCode(ch)});
+pub fn emitConsoleChar(self: anytype, function_name: []const u8, ch: u8) !void {
+    try self.out.writer.print("    lda #{d}\n", .{screenCode(ch)});
+    try self.emitConsoleRuntimeCall(function_name, "consolePutChar");
 }
 
 pub fn emitConsolePuts(self: anytype, function_name: []const u8, value: ast.Value) !void {
     self.uses_console = true;
     const source = try resolveStringSource(self, function_name, value);
-    try emitLoadStringSourcePointer(self, "zag64_string_ptr", source);
+    try emitLoadStringSourcePointer(self, "zeropage_string_ptr", source);
     try emitStringSourceLenToA(self, source);
-    try self.out.writer.writeAll("    jsr consolePutString\n");
+    try self.emitConsoleRuntimeCall(function_name, "consolePutString");
 }
 
 pub fn emitConsoleStringExpr(self: anytype, function_name: []const u8, expr: ast.Expr) !void {
@@ -127,7 +128,7 @@ pub fn emitStringClear(self: anytype, function_name: []const u8, value: ast.Valu
 pub fn emitKernalPuts(self: anytype, function_name: []const u8, value: ast.Value) !void {
     self.uses_kernal_string = true;
     const source = try resolveStringSource(self, function_name, value);
-    try emitLoadStringSourcePointer(self, "zag64_kernal_ptr", source);
+    try emitLoadStringSourcePointer(self, "zeropage_kernal_ptr", source);
     try emitStringSourceLenToA(self, source);
     try self.out.writer.writeAll("    jsr kernalPutString\n");
 }
@@ -137,7 +138,7 @@ pub fn emitKernalSetName(self: anytype, function_name: []const u8, value: ast.Va
     try emitStringSourceLenToA(self, source);
     switch (source) {
         .constant => |constant| try self.out.writer.print(
-            "    ldx #<zag64_str_{s}\n    ldy #>zag64_str_{s}\n    jsr $ffbd\n",
+            "    ldx #<zeropage_str_{s}\n    ldy #>zeropage_str_{s}\n    jsr $ffbd\n",
             .{ constant.name, constant.name },
         ),
         .buffer => |buffer| try self.out.writer.print(
@@ -171,15 +172,15 @@ pub fn emitAppendByteToBuffer(self: anytype, buffer: StringBufferRef, byte: u8) 
 
 pub fn emitAppendStringSource(self: anytype, buffer: StringBufferRef, source: StringSource) !void {
     self.uses_string_runtime = true;
-    try emitLoadStringSourcePointer(self, "zag64_string_src_ptr", source);
+    try emitLoadStringSourcePointer(self, "zeropage_string_src_ptr", source);
     try self.out.writer.print(
-        "    lda #<{s}_{s}_data\n    sta zag64_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zag64_string_dst_ptr+1\n",
+        "    lda #<{s}_{s}_data\n    sta zeropage_string_dst_ptr\n    lda #>{s}_{s}_data\n    sta zeropage_string_dst_ptr+1\n",
         .{ buffer.function_name, buffer.name, buffer.function_name, buffer.name },
     );
     try emitStringSourceLenToA(self, source);
-    try self.out.writer.writeAll("    sta zag64_string_src_len\n");
+    try self.out.writer.writeAll("    sta zeropage_string_src_len\n");
     try self.out.writer.print(
-        "    lda {s}_{s}_len\n    sta zag64_string_dst_len\n    lda #{d}\n    sta zag64_string_dst_cap\n    jsr stringAppend\n    lda zag64_string_dst_len\n    sta {s}_{s}_len\n",
+        "    lda {s}_{s}_len\n    sta zeropage_string_dst_len\n    lda #{d}\n    sta zeropage_string_dst_cap\n    jsr stringAppend\n    lda zeropage_string_dst_len\n    sta {s}_{s}_len\n",
         .{ buffer.function_name, buffer.name, buffer.capacity, buffer.function_name, buffer.name },
     );
 }
@@ -187,7 +188,7 @@ pub fn emitAppendStringSource(self: anytype, buffer: StringBufferRef, source: St
 pub fn emitLoadStringSourcePointer(self: anytype, pointer_name: []const u8, source: StringSource) !void {
     switch (source) {
         .constant => |constant| try self.out.writer.print(
-            "    lda #<zag64_str_{s}\n    sta {s}\n    lda #>zag64_str_{s}\n    sta {s}+1\n",
+            "    lda #<zeropage_str_{s}\n    sta {s}\n    lda #>zeropage_str_{s}\n    sta {s}+1\n",
             .{ constant.name, pointer_name, constant.name, pointer_name },
         ),
         .buffer => |buffer| try self.out.writer.print(
@@ -229,7 +230,7 @@ pub fn emitConsoleHexExpr(self: anytype, function_name: []const u8, expr: ast.Ex
     self.uses_console_hex = true;
     if (exprNamesStringConstant(self, expr)) return error.UnsupportedFormatArgument;
     try self.emitExprToA(function_name, expr);
-    try self.out.writer.writeAll("    jsr consolePutHexByte\n");
+    try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
 }
 
 pub fn emitConsoleHex16Expr(self: anytype, function_name: []const u8, expr: ast.Expr) !void {
@@ -239,16 +240,22 @@ pub fn emitConsoleHex16Expr(self: anytype, function_name: []const u8, expr: ast.
     if (valueNamesStringConstant(self, value)) return error.UnsupportedFormatArgument;
     switch (value) {
         .int => |n| {
-            try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n >> 8))});
-            try self.out.writer.print("    lda #{d}\n    jsr consolePutHexByte\n", .{@as(u8, @truncate(n))});
+            try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n >> 8))});
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
+            try self.out.writer.print("    lda #{d}\n", .{@as(u8, @truncate(n))});
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
         },
         .ident => |ident| {
-            try self.out.writer.print("    lda {s}_{s}+1\n    jsr consolePutHexByte\n", .{ function_name, ident });
-            try self.out.writer.print("    lda {s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, ident });
+            try self.out.writer.print("    lda {s}_{s}+1\n", .{ function_name, ident });
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
+            try self.out.writer.print("    lda {s}_{s}\n", .{ function_name, ident });
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
         },
         .field => |field| {
-            try self.out.writer.writeAll("    lda #0\n    jsr consolePutHexByte\n");
-            try self.out.writer.print("    lda {s}_{s}_{s}\n    jsr consolePutHexByte\n", .{ function_name, field.base, field.field });
+            try self.out.writer.writeAll("    lda #0\n");
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
+            try self.out.writer.print("    lda {s}_{s}_{s}\n", .{ function_name, field.base, field.field });
+            try self.emitConsoleRuntimeCall(function_name, "consolePutHexByte");
         },
         else => return error.UnsupportedExpression,
     }
@@ -315,9 +322,9 @@ pub fn emitPutAt(self: anytype, function_name: []const u8, put: ast.PutAt) !void
             else => {
                 self.uses_screen_tmp = true;
                 try self.emitExprToA(function_name, put.ch);
-                try w.writeAll("    sta zag64_screen_tmp\n");
+                try w.writeAll("    sta zeropage_screen_tmp\n");
                 try emitValueToX(self, function_name, value);
-                try w.writeAll("    lda zag64_screen_tmp\n");
+                try w.writeAll("    lda zeropage_screen_tmp\n");
                 try w.print("    sta ${x:0>4},x\n", .{screenAddress(0, y)});
                 try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(0, y)});
             },
@@ -325,9 +332,9 @@ pub fn emitPutAt(self: anytype, function_name: []const u8, put: ast.PutAt) !void
         .base_plus => |base_plus| {
             self.uses_screen_tmp = true;
             try self.emitExprToA(function_name, put.ch);
-            try w.writeAll("    sta zag64_screen_tmp\n");
+            try w.writeAll("    sta zeropage_screen_tmp\n");
             try emitValueToX(self, function_name, base_plus.offset);
-            try w.writeAll("    lda zag64_screen_tmp\n");
+            try w.writeAll("    lda zeropage_screen_tmp\n");
             try w.print("    sta ${x:0>4},x\n", .{screenAddress(base_plus.base, y)});
             try w.print("    lda #3\n    sta ${x:0>4},x\n", .{colorAddress(base_plus.base, y)});
         },
@@ -374,10 +381,10 @@ pub fn emitHex16At(self: anytype, function_name: []const u8, hex: ast.HexAt) !vo
 
 pub fn emitHexByteAt(self: anytype, screen_start: u16) !void {
     const w = &self.out.writer;
-    try w.writeAll("    sta zag64_hex_tmp\n");
+    try w.writeAll("    sta zeropage_hex_tmp\n");
     try w.writeAll("    lsr\n    lsr\n    lsr\n    lsr\n    jsr hexNibbleToScreen\n");
     try w.print("    sta ${x:0>4}\n", .{screen_start});
-    try w.writeAll("    lda zag64_hex_tmp\n    jsr hexNibbleToScreen\n");
+    try w.writeAll("    lda zeropage_hex_tmp\n    jsr hexNibbleToScreen\n");
     try w.print("    sta ${x:0>4}\n", .{screen_start + 1});
     try w.print("    lda #7\n    sta ${x:0>4}\n    sta ${x:0>4}\n", .{ colorAddressFromScreen(screen_start), colorAddressFromScreen(screen_start + 1) });
 }

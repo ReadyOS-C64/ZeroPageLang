@@ -1,0 +1,1340 @@
+{
+  "status": "green",
+  "compiler_sha256": "1ca77bc1c533ee888b2b5a638998b5c572c479717175b675a0dad5ef89fc0887",
+  "baseline_sha256": "544aa9f0f4c3b43ae650054ebeed54d1249df8c83bdf1e8a214bc5a61b95a884",
+  "summary": {
+    "images": 13,
+    "sites": 44,
+    "bytes_saved": 100,
+    "cycles_saved": 25530
+  },
+  "native_pairs": 20480,
+  "decimal_pairs": 10240,
+  "artifacts": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round69/verify_actual.py": "05a3b34e15b1a7ce84f12b3d33b9b18fc32eaef5974f37806f72146ef3d0786b",
+    "build/r69-latch-not-agent/native": "f872e6d4df9d7fbd21977b4f66141482a6a5fe388cea7c8f5a4e61c8cc325a85",
+    "build/r69-latch-not-agent/native.cpp": "8f94b96c2a88470c5d44af8b996b045a7bf685f1ff7945a563417beab12e7e42",
+    "build/r69-latch-not-agent/native.prg": "02aac152d840ebb96d1207a064420153579680c3f509f46f4b5627f3d626a91e",
+    "build/r69-latch-not-agent/native-metadata.txt": "42d71958af7d31b4c358accd7974e368a02fc5989deb57d589e86434c7119a45",
+    "build/r69-latch-not-agent/native.log": "b75a8560aa3e83cd75cefbd01f5b3621c030c7e04cc23c23023ba75cf1024ada",
+    "build/r69-latch-not-agent/branch-bound.log": "643b77a8d8c11314ee33ad1427a079971be2e1dc0b98a5d3737351e7ef4166fa",
+    "build/r66-broad-profile-agent/counterfactual.py": "55a06db657519ae547e7dccddaba48095a9caf5cb12318f7ff0cc058b66c577b",
+    "build/cfg-identity-qa-agent/native_helpers.py": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619",
+    "build/cfg-identity-qa-agent/read-bulk.dylib": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 9,
+          "displacement": -43,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 1,
+          "count": 8,
+          "displacement": -77,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 3,
+          "count": 9,
+          "displacement": -22,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 6,
+          "count": 9,
+          "displacement": -30,
+          "first_load": true,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [],
+      "sizes": [
+        4013,
+        4009
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "sha256": "815f806ad235d994acdf041a37ac0164ce0eb9ea65ac5ffeaedbb960b06fbcc4",
+          "asm_sha256": "367208927766819fef38c003f01b34016f089177a8b4a64ec19c3a70ac3e5491",
+          "map_sha256": "d3f51f57f934739df5976ddb27cfc4ac9b9666f789894386f40715a2710ceae1",
+          "labels_sha256": "391a137a2bef6d1588bc6f1392f82e859ec192ebfa1e32ba95e576ba9bb0504f"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "sha256": "9f5024a7ce9b7bad6c473c47fcacf6a783999fbe97ab554e41644718608f9cd3",
+          "asm_sha256": "1176bda51cf7bb78ec17eb03f9e538b629dd81261050949d807ff0d1d04c0e1a",
+          "map_sha256": "c2e3fd3ef6088cca05dac7c0e1d974764f1be8939f7f77efd99fb3b65368d316",
+          "labels_sha256": "1c2bff500505be1bb441c57b81e2ef451aa179bc74e6bc762e2985168291ffaf"
+        }
+      ],
+      "before": {
+        "cycles": 494808,
+        "instructions": 142096,
+        "passing": [
+          494790,
+          142093
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "b3e6a18e7e515957c4324fb53ed2a6e66b1e3eef27e93516556faa51af1e258c"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000760d000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 486554,
+        "instructions": 138639,
+        "passing": [
+          486536,
+          138636
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "b3e6a18e7e515957c4324fb53ed2a6e66b1e3eef27e93516556faa51af1e258c"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000760d000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/counted_struct_byte_copy.zp64",
+      "sites": [
+        {
+          "id": 1,
+          "count": 16,
+          "displacement": -31,
+          "first_load": true,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [],
+      "sizes": [
+        445,
+        444
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_counted_struct_byte_copy_zp64.prg",
+          "sha256": "fc19d893e478a83281b4d432a238351a86e84a1b25729c3839f54f2526ccb893",
+          "asm_sha256": "8f82644e219745439332a7217d27988c8f24c90a8ad1f76d16a456490a84a709",
+          "map_sha256": "3cd0e8e56e35345c6d7dd9e000d37d07ba96ee3ab9f7ea0d61914901d5ff832b",
+          "labels_sha256": "ddb17492075532cc00c424d34a39f23aa2b0843eb1eb3d68c57565b2cca5038f"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_counted_struct_byte_copy_zp64.prg",
+          "sha256": "f817454aa743b23c45f7cb22281765c7f7856f24cc409cf1b4a987330a690d27",
+          "asm_sha256": "faaa53f9cc3a7ec19fbc54ba28ada6fe4ebad971f8eba7fda00aa2fc20001d17",
+          "map_sha256": "9e531786b97eda35aacd838b26c9796c1ec988eaa09ea02147f781ac1f9a7454",
+          "labels_sha256": "880c816f85d09fac4d7035c14ebc65feb1b411c03f3bed0b1be1943717716d9a"
+        }
+      ],
+      "before": {
+        "cycles": 3773,
+        "instructions": 1117,
+        "passing": [
+          3589,
+          1059
+        ],
+        "entry_state": [
+          1,
+          8,
+          15,
+          33,
+          251
+        ],
+        "hooks": [
+          3,
+          "358b1ab96f951eb5ea3c0d0b4b1967bc07eaaffb50c52c8967ed3f2613e907a4"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 3693,
+        "instructions": 1081,
+        "passing": [
+          3509,
+          1023
+        ],
+        "entry_state": [
+          1,
+          8,
+          15,
+          33,
+          251
+        ],
+        "hooks": [
+          3,
+          "358b1ab96f951eb5ea3c0d0b4b1967bc07eaaffb50c52c8967ed3f2613e907a4"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 9,
+          "displacement": -41,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 1,
+          "count": 8,
+          "displacement": -77,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 3,
+          "count": 9,
+          "displacement": -22,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 6,
+          "count": 9,
+          "displacement": -30,
+          "first_load": true,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [],
+      "sizes": [
+        3698,
+        3694
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "sha256": "cf1ee88efedb054a66c8d85d71f2785e8ad4d9b1f620220e7ea8020cf7fe51bd",
+          "asm_sha256": "17b2c55d6fd83423958abd56c81deb1a46575b92cd711544400aeba223549363",
+          "map_sha256": "da513071def66e0ef5c3a231894c7154cda7bf12c2c5c3a0e3df0dde8837b053",
+          "labels_sha256": "f644f6ee76c1b838fd05e98fc22859588d335f0fe4ebbb5af546bc623740a6cb"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "sha256": "9d7b71fa6fc3489711ccba1191273ac0fa257c7a71ccd0c1da879766f6619177",
+          "asm_sha256": "25c4953a148bb613e25bbd5f5db3281dcf004f8a2b4fef4ae6fcbc85707374a6",
+          "map_sha256": "55cc3dfd11b4ef0e10101bb2e80fab6914925b350b8b266e9545b1ff51d54eb1",
+          "labels_sha256": "472941608ef6035b25822a0a7259bc203988716eccc6d5087e0412a863723465"
+        }
+      ],
+      "before": {
+        "cycles": 482109,
+        "instructions": 142717,
+        "passing": [
+          481415,
+          142489
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "ad5204dd8216b16ee5798f489a7a9762986c220efb50d65d15bc4a41e8a9e355"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e10c000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 473783,
+        "instructions": 139260,
+        "passing": [
+          473089,
+          139032
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "ad5204dd8216b16ee5798f489a7a9762986c220efb50d65d15bc4a41e8a9e355"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e10c000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 9,
+          "displacement": -43,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 1,
+          "count": 8,
+          "displacement": -77,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 3,
+          "count": 9,
+          "displacement": -22,
+          "first_load": true,
+          "first_compare": false
+        },
+        {
+          "id": 6,
+          "count": 9,
+          "displacement": -30,
+          "first_load": true,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [],
+      "sizes": [
+        4024,
+        4020
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "sha256": "04d04bedd140421461076a47389cd8e01db36f7bcf2a9a04bf9c4eb827c64187",
+          "asm_sha256": "9068c653cccdbd5d2196beb32c74b1301db551192ddda48d60b5cf664a0783b5",
+          "map_sha256": "86b04cbf8bedcf2da624af1566a3eed25efc5bb97a2e5b07475807c6b9e56049",
+          "labels_sha256": "cff440c6535c47fa396d56c77486bd4bf0e9ff52c4752d6279ded7ebb5c60177"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "sha256": "1c78a423f2af0d1f3473ef2eefe1d5c932d950740dbd74f9e174ec7e6acda3dc",
+          "asm_sha256": "391507707b2291da5020703a1274bd60ed362ee0b86b1403e5444a88596533c1",
+          "map_sha256": "25d55c470744c6246771517f2e989d2494eced6d2d99227891a938c0238bed79",
+          "labels_sha256": "f24e669f65074c4436a3b7e181cdfa376b919a6591c6a7a4af7f90b297e35a5b"
+        }
+      ],
+      "before": {
+        "cycles": 493784,
+        "instructions": 142172,
+        "passing": [
+          493660,
+          142134
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "ae8068f84777086782d80553655841d2953f602dac0b0dc43b26d2079c440ecf"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007f0d000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 485533,
+        "instructions": 138715,
+        "passing": [
+          485409,
+          138677
+        ],
+        "entry_state": [
+          2,
+          1,
+          63,
+          32,
+          251
+        ],
+        "hooks": [
+          43,
+          "ae8068f84777086782d80553655841d2953f602dac0b0dc43b26d2079c440ecf"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007f0d000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64",
+      "sites": [
+        {
+          "id": 2,
+          "count": 3,
+          "displacement": -36,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 3,
+          "count": 4,
+          "displacement": -108,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_2_top",
+          "for_2_body"
+        ],
+        [
+          "for_3_top",
+          "for_3_body"
+        ]
+      ],
+      "sizes": [
+        602,
+        596
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_edge_cases_extra_zp64.prg",
+          "sha256": "4caf8d738ed1e1d1f391e8dc2121e98f1bd0ef12a8fae68d73fd414a44090701",
+          "asm_sha256": "c8e5ce164c5dcb702a2a2fac3064a30c92b3e791f1995ae0b93d89cdd90bf1bb",
+          "map_sha256": "6273463c2edb73a54d3bf4676fbe38ccaf9ef7e6a6d247917bbdaf734c3c3cb4",
+          "labels_sha256": "90bb73b6390caa7e0291427ca92f99072a1a9988b33435b771e61a24b1c3a3a2"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_edge_cases_extra_zp64.prg",
+          "sha256": "868e7037ad1df0e209f002dab0a53a892d7deffa24e3d08c0692226f688b5a19",
+          "asm_sha256": "4e347184246856130aa5c81907c1b86f337cfb426e4bea096826d0a170dbe446",
+          "map_sha256": "5771eef543fc7578f6803fa446a2c5484954f2c1303fd0876115f77b6afb3569",
+          "labels_sha256": "e9615021e7350b4b9342db1500b574b875ae76fbad440f871a1d75ecd0269b6e"
+        }
+      ],
+      "before": {
+        "cycles": 1216,
+        "instructions": 340,
+        "passing": [
+          1198,
+          337
+        ],
+        "entry_state": [
+          9,
+          0,
+          3,
+          33,
+          251
+        ],
+        "hooks": [
+          13,
+          "416922724414a1443605578e94db7a0e633b8b0aa2bc8ba995da06112307e5ca"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1192,
+        "instructions": 330,
+        "passing": [
+          1174,
+          327
+        ],
+        "entry_state": [
+          9,
+          0,
+          3,
+          33,
+          251
+        ],
+        "hooks": [
+          13,
+          "416922724414a1443605578e94db7a0e633b8b0aa2bc8ba995da06112307e5ca"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+      "sites": [
+        {
+          "id": 12,
+          "count": 4,
+          "displacement": -43,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 13,
+          "count": 4,
+          "displacement": -31,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 14,
+          "count": 3,
+          "displacement": -77,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 15,
+          "count": 4,
+          "displacement": -42,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 16,
+          "count": 3,
+          "displacement": -42,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 17,
+          "count": 3,
+          "displacement": -66,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 18,
+          "count": 4,
+          "displacement": -61,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 0,
+          "count": 4,
+          "displacement": -26,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 1,
+          "count": 4,
+          "displacement": -39,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 2,
+          "count": 6,
+          "displacement": -29,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 3,
+          "count": 4,
+          "displacement": -24,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 4,
+          "count": 4,
+          "displacement": -46,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 6,
+          "count": 4,
+          "displacement": -64,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 7,
+          "count": 3,
+          "displacement": -51,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 8,
+          "count": 4,
+          "displacement": -32,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 9,
+          "count": 4,
+          "displacement": -19,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 10,
+          "count": 4,
+          "displacement": -20,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 11,
+          "count": 4,
+          "displacement": -32,
+          "first_load": false,
+          "first_compare": true
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_12_top",
+          "for_12_body"
+        ],
+        [
+          "for_13_top",
+          "for_13_body"
+        ],
+        [
+          "for_14_top",
+          "for_14_body"
+        ],
+        [
+          "for_15_top",
+          "for_15_body"
+        ],
+        [
+          "for_16_top",
+          "for_16_body"
+        ],
+        [
+          "for_17_top",
+          "for_17_body"
+        ],
+        [
+          "for_18_top",
+          "for_18_body"
+        ],
+        [
+          "for_0_top",
+          "for_0_body"
+        ],
+        [
+          "for_1_top",
+          "for_1_body"
+        ],
+        [
+          "for_2_top",
+          "for_2_body"
+        ],
+        [
+          "for_3_top",
+          "for_3_body"
+        ],
+        [
+          "for_4_top",
+          "for_4_body"
+        ],
+        [
+          "for_6_top",
+          "for_6_body"
+        ],
+        [
+          "for_7_top",
+          "for_7_body"
+        ],
+        [
+          "for_8_top",
+          "for_8_body"
+        ],
+        [
+          "for_9_top",
+          "for_9_body"
+        ],
+        [
+          "for_10_top",
+          "for_10_body"
+        ]
+      ],
+      "sizes": [
+        1661,
+        1609
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg",
+          "sha256": "bcd75bea43888611025ac0a46be434c83e32b23911c42a80486cc17f4bbbe911",
+          "asm_sha256": "9c9ff3a1c6312fc39d9bf60bcc7d4175783b42db309760967c2d13a3f19a58c2",
+          "map_sha256": "da7b4f6fc02fb2cbf2bbf130e6fc4e8f8087274d0d794bdea5c0a3841924f966",
+          "labels_sha256": "abbcedf847257cf4b11c5636aed8a708db86692a2d7894d0eac99ecbd706080e"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg",
+          "sha256": "601272afa39d51977a60965048300952ca4a01c733ed3fc37192710adade3784",
+          "asm_sha256": "268aab634905049f89bb5a5638de6b639bfd832767ea0990a2ed385a060ad84a",
+          "map_sha256": "338726a9a5ba9c2618c07eae87a762b518f2e670b19bc7027ebc311cdda9a063",
+          "labels_sha256": "22c7cefacb64c05b8f94c8a170997fadd16bba75652371313dd4d6ed3692a2a7"
+        }
+      ],
+      "before": {
+        "cycles": 5742,
+        "instructions": 1680,
+        "passing": [
+          5724,
+          1677
+        ],
+        "entry_state": [
+          12,
+          0,
+          7,
+          33,
+          251
+        ],
+        "hooks": [
+          30,
+          "e75bc10732eeaf7a70cc6a48bb20f41d374eef789a4796f70af0bab39583ff15"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 5412,
+        "instructions": 1547,
+        "passing": [
+          5394,
+          1544
+        ],
+        "entry_state": [
+          12,
+          0,
+          7,
+          33,
+          251
+        ],
+        "hooks": [
+          30,
+          "e75bc10732eeaf7a70cc6a48bb20f41d374eef789a4796f70af0bab39583ff15"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/composite_structs.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 9,
+          "displacement": -30,
+          "first_load": false,
+          "first_compare": true
+        }
+      ],
+      "coincident_map_labels": [],
+      "sizes": [
+        517,
+        516
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_composites_composite_structs_zp64.prg",
+          "sha256": "d37c8bc9df8b32c5b5ce352d7a527cd63bf4634577ecc642ac062c47bf8d6fcb",
+          "asm_sha256": "571b9e41c2e90128837750ff5785f8bd07f56e9930c78fd59d74386079b84615",
+          "map_sha256": "9b4058e4a0c372807cb52ee5d026bfbbd590e213cf65bbd60a4ae6667ef233f6",
+          "labels_sha256": "25d3a4a67dd77d1c4d20d9bef2ba6d03f640981325160d9c6f0cc41512c12a9e"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_composites_composite_structs_zp64.prg",
+          "sha256": "a157418b81ceceb3443edae5539f2635e8fe2d25826ea8b3dfc4cd98ffc3bdf0",
+          "asm_sha256": "7a13cd645f56300d33ad698c76fc7fab4353560b5cadf8756633e1712b96a9c8",
+          "map_sha256": "0bb077c7fae8de746cb8e47260a27dc7f77a374db8ff2c568b2e9ab577823173",
+          "labels_sha256": "1000335cf4c1b8eebc5719b8fde73bc9c6f210674415baf171840565cbe915e8"
+        }
+      ],
+      "before": {
+        "cycles": 1237,
+        "instructions": 352,
+        "passing": [
+          1219,
+          349
+        ],
+        "entry_state": [
+          4,
+          0,
+          1,
+          33,
+          251
+        ],
+        "hooks": [
+          12,
+          "c7fea33bd348164b36f87b02f50bd651eb1f03127dd3a67afedc902d05790f62"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1211,
+        "instructions": 341,
+        "passing": [
+          1193,
+          338
+        ],
+        "entry_state": [
+          4,
+          0,
+          1,
+          33,
+          251
+        ],
+        "hooks": [
+          12,
+          "c7fea33bd348164b36f87b02f50bd651eb1f03127dd3a67afedc902d05790f62"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_arrays.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 4,
+          "displacement": -32,
+          "first_load": false,
+          "first_compare": true
+        },
+        {
+          "id": 1,
+          "count": 4,
+          "displacement": -54,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 2,
+          "count": 4,
+          "displacement": -40,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_1_top",
+          "for_1_body"
+        ],
+        [
+          "for_2_top",
+          "for_2_body"
+        ]
+      ],
+      "sizes": [
+        423,
+        416
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_arrays_zp64.prg",
+          "sha256": "278f098889abda350d6b9c672cd9f245587084c9d3ce00f139c5f885073ef173",
+          "asm_sha256": "fc679fb16e7a7e8bc63868568a591ca5c3c0124fe4c135b045750fcbf381b3ad",
+          "map_sha256": "68ee4eb82546fedeeefad8ef7bbdf2f109f3312f5710472a93817ff80747004f",
+          "labels_sha256": "066ccbc49c01aa202190c36cba4bad6f30261c73c00cd15d79e9aa2e3fdee866"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_arrays_zp64.prg",
+          "sha256": "92c2b62b7c126d5d72249f43e6ef751aacd896f7f69a0b26042f55442fec85e6",
+          "asm_sha256": "4dfb7e7d0373ffd2e23e3bbe90ed4c2fe75aa5e35dba61d6478db3881472fdac",
+          "map_sha256": "b69f0b66d8a07a61ab4dfd91733d8ad4cafb3f30fb004b778d75c54875eb5bdc",
+          "labels_sha256": "991ef79c39de605cc9ca22c100bc9494c17b6054d1be78d8d4d5affe3eae4e63"
+        }
+      ],
+      "before": {
+        "cycles": 1256,
+        "instructions": 343,
+        "passing": [
+          1238,
+          340
+        ],
+        "entry_state": [
+          1,
+          0,
+          3,
+          33,
+          251
+        ],
+        "hooks": [
+          14,
+          "3895cac5e2b7646ab3f574430c735ed4bbee480834542dbf578c29380c6e5cb0"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1203,
+        "instructions": 323,
+        "passing": [
+          1185,
+          320
+        ],
+        "entry_state": [
+          1,
+          0,
+          3,
+          33,
+          251
+        ],
+        "hooks": [
+          14,
+          "3895cac5e2b7646ab3f574430c735ed4bbee480834542dbf578c29380c6e5cb0"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 3,
+          "displacement": -37,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_0_top",
+          "for_0_body"
+        ]
+      ],
+      "sizes": [
+        515,
+        512
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+          "sha256": "77fbdb76256f5a5da69b6abfa75742a6eab03a974f6035301224cd3bde7915f6",
+          "asm_sha256": "339037c82fd7414aab2f1c4944200128444aa82a87677d5f6fcce06354d64229",
+          "map_sha256": "1178c29f52aa4cc72e17d791ee34c48301dff73569d96f5cf99aff09d59e51ac",
+          "labels_sha256": "e5c778320751a1da9bb6599f740bf3311e24b5b1f3300c07eec91ee9af820bd7"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+          "sha256": "39900230952a9d6ffeb9a3b08645bad0e3a2f65b7b196a9cd94041b3b4c60a24",
+          "asm_sha256": "23385f8209c15154d245e19e19cbdd1b670e681b062db83bea06b68df774edc1",
+          "map_sha256": "254b27fa791f76dcd59c8047e0b747786ce140c3a44ad701fc0d71b5d7727e32",
+          "labels_sha256": "6196b26b04b9a37155d87aaf96651c3a97563dcd94abe9cd408eaaa71bd8441c"
+        }
+      ],
+      "before": {
+        "cycles": 1229,
+        "instructions": 339,
+        "passing": [
+          1211,
+          336
+        ],
+        "entry_state": [
+          7,
+          4,
+          2,
+          33,
+          251
+        ],
+        "hooks": [
+          20,
+          "9832ef9ca0d460a49a7a7e490750d089207da0dce8cc664caf25b187dee75734"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1181,
+        "instructions": 321,
+        "passing": [
+          1163,
+          318
+        ],
+        "entry_state": [
+          7,
+          4,
+          2,
+          33,
+          251
+        ],
+        "hooks": [
+          20,
+          "9832ef9ca0d460a49a7a7e490750d089207da0dce8cc664caf25b187dee75734"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 3,
+          "displacement": -37,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_0_top",
+          "for_0_body"
+        ]
+      ],
+      "sizes": [
+        926,
+        923
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg",
+          "sha256": "8a330137247722ea0b44b77327e4b9c2cb60bc96456d9995f522b1bb16076e71",
+          "asm_sha256": "71f15137849dc67a62249298ef5092f80f34256f42a9e381ff698aa5ad1b2f69",
+          "map_sha256": "fabd223e7067d230a9cd0c18995c63fcff97d9e70e260c5577d1e7cecfbbb956",
+          "labels_sha256": "026a119c98847ac8d9ecfb96bb55962b2491b29dc8f8be3087016eafdad45f41"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg",
+          "sha256": "733063feb6dd34d1ae4f811013b3cc85998dfbbab28a672e21cea818f979a1d1",
+          "asm_sha256": "2e91390dffd3c3a2f832fedabc5a0262d9e3a8cdce85f82f97f004482df1d469",
+          "map_sha256": "c9c327fdaeeab5f2ee5f3a734a0bd6d4c9f11681c949757e376bba06e7197de8",
+          "labels_sha256": "f913115cae273b875e9ec39aec7be17956417d76cc69b8cf8469c90f0c007ef1"
+        }
+      ],
+      "before": {
+        "cycles": 1869,
+        "instructions": 490,
+        "passing": [
+          1851,
+          487
+        ],
+        "entry_state": [
+          5,
+          0,
+          2,
+          32,
+          251
+        ],
+        "hooks": [
+          18,
+          "1bd56c64bcc11720ac0cbf3b27c5cb4ebdf400161714cbb2e187f6c41d582e95"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1821,
+        "instructions": 472,
+        "passing": [
+          1803,
+          469
+        ],
+        "entry_state": [
+          5,
+          0,
+          2,
+          32,
+          251
+        ],
+        "hooks": [
+          18,
+          "1bd56c64bcc11720ac0cbf3b27c5cb4ebdf400161714cbb2e187f6c41d582e95"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 9,
+          "displacement": -61,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_0_top",
+          "for_0_body"
+        ]
+      ],
+      "sizes": [
+        1443,
+        1440
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointer_in_place_game_zp64.prg",
+          "sha256": "154751a801cc36f4ab6df0f7f9b5b49912385867cb14f5fa4355dc929b759cc8",
+          "asm_sha256": "bd7248a04dcd0acd8313f1e1cd1d5689d119a48556288d5027087d2527643057",
+          "map_sha256": "79853343217cbc188fab5e9057adc0f5fc072172b96ab5a2dae9c049ffd3314a",
+          "labels_sha256": "01eeb39f293d8c3d1d8f372619fe81006ff178dbc8967e662e96ef5597c9ee72"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointer_in_place_game_zp64.prg",
+          "sha256": "4ed567ffdccf25cea41e64ad055e9acd025bfebf842fe84862e05ba8b6af7c41",
+          "asm_sha256": "881163024d0ce8c94cfffdaf372c06ec18d830c8c42785e39e9f2d192755ebdc",
+          "map_sha256": "2c6d92cba2325614eaf5b988a985886d1b69e24b03e0a25ca181cb408e18e878",
+          "labels_sha256": "ab1337e87a8340521d56df85bf526f9b828e639f845599a0dec956fd581fbf57"
+        }
+      ],
+      "before": {
+        "cycles": 3093,
+        "instructions": 892,
+        "passing": [
+          3075,
+          889
+        ],
+        "entry_state": [
+          0,
+          9,
+          21,
+          35,
+          251
+        ],
+        "hooks": [
+          11,
+          "4ef4e89074aca82421bacdeb95030395a801a0d4370d9d01737872f8db497d00"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b509000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 3072,
+        "instructions": 880,
+        "passing": [
+          3054,
+          877
+        ],
+        "entry_state": [
+          0,
+          9,
+          21,
+          35,
+          251
+        ],
+        "hooks": [
+          11,
+          "4ef4e89074aca82421bacdeb95030395a801a0d4370d9d01737872f8db497d00"
+        ],
+        "zp": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b509000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/for_switch_lowering.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 3,
+          "displacement": -26,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 1,
+          "count": 3,
+          "displacement": -39,
+          "first_load": false,
+          "first_compare": false
+        },
+        {
+          "id": 2,
+          "count": 3,
+          "displacement": -40,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_0_top",
+          "for_0_body"
+        ],
+        [
+          "for_1_top",
+          "for_1_body"
+        ],
+        [
+          "for_2_top",
+          "for_2_body"
+        ]
+      ],
+      "sizes": [
+        686,
+        677
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_for_switch_lowering_zp64.prg",
+          "sha256": "046fe22e130593910aca9bc6726de2258638101a6c1a2980a8bd70ef4e1ea60d",
+          "asm_sha256": "9760933ee1b641ee2818e4ef0bdc4f9070825e8bd8c5d18c76342dd92201dd79",
+          "map_sha256": "0e315207063b2c764f880e05b308ad56d8898fa69633509f6af3480405202b7f",
+          "labels_sha256": "a679c93dc3b7788da51e28753b154ecfa6770a7af2fbccaac2f336e47f20d2cd"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_for_switch_lowering_zp64.prg",
+          "sha256": "f5c0b6cb5dec70ab893e143001ae32b7c568e86221ada120a9a820e1abad79d8",
+          "asm_sha256": "a426540fe8913b118cb7b6136b321bc70dcb2691d277abe883484f4fcb1e30d6",
+          "map_sha256": "61b0c4731276e8ffee0aeb733d1012409bcb9562df7ab7006d3d8bfd8476ddc1",
+          "labels_sha256": "fef524880c780eba4bfbd99c5877b92c90801289c499c21d78762f6aa80b66a0"
+        }
+      ],
+      "before": {
+        "cycles": 1397,
+        "instructions": 407,
+        "passing": [
+          1379,
+          404
+        ],
+        "entry_state": [
+          1,
+          4,
+          2,
+          32,
+          251
+        ],
+        "hooks": [
+          15,
+          "d127d3cd75eced188bdb3494190b1fface72b7bb857f61ca4385c843a29f2aec"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 1354,
+        "instructions": 390,
+        "passing": [
+          1336,
+          387
+        ],
+        "entry_state": [
+          1,
+          4,
+          2,
+          32,
+          251
+        ],
+        "hooks": [
+          15,
+          "d127d3cd75eced188bdb3494190b1fface72b7bb857f61ca4385c843a29f2aec"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+      "sites": [
+        {
+          "id": 0,
+          "count": 8,
+          "displacement": -61,
+          "first_load": false,
+          "first_compare": false
+        }
+      ],
+      "coincident_map_labels": [
+        [
+          "for_0_top",
+          "for_0_body"
+        ]
+      ],
+      "sizes": [
+        441,
+        438
+      ],
+      "artifacts": [
+        {
+          "prg": "build/opt-after/round68/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg",
+          "sha256": "3cdfa42d0341b61b1ec88ba4e9abaad8bd281831494fb9ee7de3cb5243ecd5b4",
+          "asm_sha256": "8a0b8e470b04b2aab79284d869d476cd6aea30bcc88779f8c198541c614aeb62",
+          "map_sha256": "88696cbf2de2bcab4dd116e2eac867b5b227c5846c609afd3954fe83dd4b9d20",
+          "labels_sha256": "4f0b769c9b64a8c066f86a960592237619cc9321e6484164355609e0b1bda68d"
+        },
+        {
+          "prg": "build/opt-after/round69/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg",
+          "sha256": "289ed6d0412462e94361cb0101ae15e13aded32c6e774d98b3790034c0a60a56",
+          "asm_sha256": "bb3630fa6a95c456446dba8219e0a35e996475d7305e9e8b9086d9a91907939d",
+          "map_sha256": "993baa54578178bc78439528afbb16ea6bd20d76fc2f3461555769abec3ba530",
+          "labels_sha256": "56f2c8e65feaca8af9c09a6cb2230fffb77e4d7dcf6da11dc44f957ce2f67529"
+        }
+      ],
+      "before": {
+        "cycles": 45241,
+        "instructions": 11932,
+        "passing": [
+          45223,
+          11929
+        ],
+        "entry_state": [
+          8,
+          255,
+          15,
+          35,
+          251
+        ],
+        "hooks": [
+          521,
+          "984561400b6fe753e3a74ab136020f421c879a34bdc87595f2bdea086f5df80f"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      },
+      "after": {
+        "cycles": 45215,
+        "instructions": 11921,
+        "passing": [
+          45197,
+          11918
+        ],
+        "entry_state": [
+          8,
+          255,
+          15,
+          35,
+          251
+        ],
+        "hooks": [
+          521,
+          "984561400b6fe753e3a74ab136020f421c879a34bdc87595f2bdea086f5df80f"
+        ],
+        "zp": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "external_ram": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+      }
+    }
+  ]
+}

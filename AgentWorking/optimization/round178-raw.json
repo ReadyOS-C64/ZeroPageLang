@@ -1,0 +1,194 @@
+{
+  "status": "green",
+  "paired_cases": 8388608,
+  "decimal_cases": 4194304,
+  "rows": [
+    {
+      "name": "known-mask",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          26214400,
+          19922944
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "unknown-mask",
+      "selected": false,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          28311552,
+          28311552
+        ],
+        "gain_range": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "known-mask-shift",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          37748736,
+          31457280
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "unknown-mask-shift",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          46137344,
+          39845888
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "unknown-mask-y",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          42991616,
+          34603008
+        ],
+        "gain_range": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "known-mask-twice",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          39845888,
+          27262976
+        ],
+        "gain_range": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "name": "unknown-then-mask",
+      "selected": true,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          41943040,
+          35651584
+        ],
+        "gain_range": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "name": "nonzero-high-mask",
+      "selected": false,
+      "observed": {
+        "cases": 1048576,
+        "cycles": [
+          26214400,
+          26214400
+        ],
+        "gain_range": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "method": "Actual independent R177 and R178 production transformation output, including new late mask cleanup, independently assembled. Every incoming AX word, four status contexts (half D-set), two Y edges, four SP contexts and two code bases. Known-zero mask cleanup, unknown/nonzero high fallback, learned output-zero for a second mask, byte and unknown-word bounded shifts under Y/hardware packets. Exact AXYP/SP, independent result and Y oracle, all hardware bytes and ordered stack/input events, exact retained PHA counts and one input read; all writes remain confined to those stack events. Live flags at RTS; negative images byte-identical.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round178/raw/generate.py": "c2b8565f7c8f9544eb77111dc40c9d9c390c0397433d94417b35e7db5ace434f",
+    "build/opt-after/round178/raw/generator.zig": "a37f44608beb0fa67f259bbc74a7d8815f4bf391eb2b2d23cac47879354c43cd",
+    "build/opt-after/round178/raw/generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round178/raw/compare.cpp": "949a0a901c421d4d51ac4b70c50bcfa5abcee2bfd5e89f3d62f0cd137c506a67",
+    "build/opt-after/round178/raw/compare": "5c68b82cfbff62d5e573671596705ae8ac0a670723f7ca263c808610ef3de5a5",
+    "build/opt-after/round178/raw/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round178/word_shift_high_zero-before.zig": "f976ca523e0da943b003664257d13530db0fcefe62d92ac081d9d423b9eedae6",
+    "src/codegen/tass64/word_shift_high_zero.zig": "c0b5d9fd09bc112fe64c54af055d306567c7ffdc355b136492fc533747af2eca",
+    "build/opt-after/round178/raw/known-mask-before.asm": "196672740bd657400732fadc527aef9201599037714b515c32961963f2e4cfb7",
+    "build/opt-after/round178/raw/known-mask-before.prg": "73a74a69810434a7b1b6659ff29b5c8fa14750787e539ada4505e65e08345a73",
+    "build/opt-after/round178/raw/known-mask-before-assemble.log": "414d8e05a6c289241209d08c5720c244ce01686abd313774fccec5f2ac35afee",
+    "build/opt-after/round178/raw/known-mask-after.asm": "7b56ab462c7b00fc96e59d5e8b987add6aeedc968c8b53a5aa1c11972f2980b7",
+    "build/opt-after/round178/raw/known-mask-after.prg": "a05e4c9b6dc926caf21efc24c9176e7c273b8f99ce1c0bc4a7aba998e4766bff",
+    "build/opt-after/round178/raw/known-mask-after-assemble.log": "2f80bdfec2aa5bb8b9df72672a7d9ab71a04c1f6b81e903a9fe22be7724e3abc",
+    "build/opt-after/round178/raw/known-mask-compare.log": "10286d599530e7ff4c5fcb97d023711baee6ee2810830bd14e2f65562280deff",
+    "build/opt-after/round178/raw/unknown-mask-before.asm": "40b7fcac249dbfe96a7966d96fdf849feab9269ba742b983009e4068e37ad095",
+    "build/opt-after/round178/raw/unknown-mask-before.prg": "be1e5feca55c119b4844756205dda011a706447f0ac45cb439bc1dae007b4fd9",
+    "build/opt-after/round178/raw/unknown-mask-before-assemble.log": "1054657cfe9590f7b44ff7aa978e0b7d31d3034be615d79f203e1a10c7265232",
+    "build/opt-after/round178/raw/unknown-mask-after.asm": "40b7fcac249dbfe96a7966d96fdf849feab9269ba742b983009e4068e37ad095",
+    "build/opt-after/round178/raw/unknown-mask-after.prg": "be1e5feca55c119b4844756205dda011a706447f0ac45cb439bc1dae007b4fd9",
+    "build/opt-after/round178/raw/unknown-mask-after-assemble.log": "2b3ca9d0a92f2ba520e635bc42d90a55f69d37f0a69051b2a0a28c684843f61c",
+    "build/opt-after/round178/raw/unknown-mask-compare.log": "1847def9827616148d4e9875d26730186229deaec1b8f781ce196e32cba95f82",
+    "build/opt-after/round178/raw/known-mask-shift-before.asm": "11a0ea987f1ada2c128756beabcfe3ebe3b73634e0bada44f905f717c226b176",
+    "build/opt-after/round178/raw/known-mask-shift-before.prg": "980d83d603e2a8bd62866955f68c0b8b62efdcb7ab2ff2b2b0eba42d578961b0",
+    "build/opt-after/round178/raw/known-mask-shift-before-assemble.log": "d560efd6e9157b40dd0cff29ea6c167626e05176273da13cd1c2289650890dec",
+    "build/opt-after/round178/raw/known-mask-shift-after.asm": "4179453141c7798b8943d3ab27cd36580da495b85d4c646ab7a19f123b0c4822",
+    "build/opt-after/round178/raw/known-mask-shift-after.prg": "2e91084a8691678ffb2f2ac28b27af025d1dfe348726d10203cb4265799c256f",
+    "build/opt-after/round178/raw/known-mask-shift-after-assemble.log": "c94977efe205c3a9a3de2c4139c26ee779710291e4905d7b61d6320586f3b701",
+    "build/opt-after/round178/raw/known-mask-shift-compare.log": "fdb6b3cb56dec3e19cc35b04c9a5cfe9bfe42e8e8f36a54cef0c91cf34ea64c7",
+    "build/opt-after/round178/raw/unknown-mask-shift-before.asm": "a837e2ea8c1e4d336437a88ea23ae3a3222bcf8901cd239f145e3391b6ff56b2",
+    "build/opt-after/round178/raw/unknown-mask-shift-before.prg": "7a5d131cc2991d6f7643efd97bee15b34b81d6e769bf0dd1772ad2b226dfb89f",
+    "build/opt-after/round178/raw/unknown-mask-shift-before-assemble.log": "62d4b24141112b7306022b17827e96da131d7489be58d7f60ef58ed582f39234",
+    "build/opt-after/round178/raw/unknown-mask-shift-after.asm": "07f6a02ac1b1c714d6598a2619b22769e217bfb7a6245cc72b1f96897aec0f3b",
+    "build/opt-after/round178/raw/unknown-mask-shift-after.prg": "41b3a52f93d89b942a6ccded5a80401cf7b570c61c49e84da05e0550ae94df11",
+    "build/opt-after/round178/raw/unknown-mask-shift-after-assemble.log": "a51ebd443ec8a1b1a16c19dfa1fcd904d020664fd49e5f027a8ff42967fb6eae",
+    "build/opt-after/round178/raw/unknown-mask-shift-compare.log": "fc96c0160a059a49a7c1e89aff972fa1fd70f45007c839a8f1d89791216cb977",
+    "build/opt-after/round178/raw/unknown-mask-y-before.asm": "f722cf7751e0f5ba76110bbc6bf635743667d3670b7b3c16c1f382f485aa3849",
+    "build/opt-after/round178/raw/unknown-mask-y-before.prg": "37eff6d7df82a7486b901a48aa9e4f6caba3f45388f02c2337e864817e69de72",
+    "build/opt-after/round178/raw/unknown-mask-y-before-assemble.log": "cb10ecafd372b45ba93b419d3117ada9316068aa621165fee15bce1ed0c92098",
+    "build/opt-after/round178/raw/unknown-mask-y-after.asm": "4340ec0d82731b3a52cd2470866c296e9534a776a052bec2e50562023b5ec93c",
+    "build/opt-after/round178/raw/unknown-mask-y-after.prg": "c911ee60a58a80e17174760c2c60009f18af9ad5bdbf2f676a23e8a304394ef6",
+    "build/opt-after/round178/raw/unknown-mask-y-after-assemble.log": "86ac61306cab884efa0c21062eb10e33f071c6b2696bb7f44926b8721150a130",
+    "build/opt-after/round178/raw/unknown-mask-y-compare.log": "d56e4ef83884e765730ccf16b16b0c08030d1d59b7a1492f0f4429fddc9d49d6",
+    "build/opt-after/round178/raw/known-mask-twice-before.asm": "234a1977db9e4b7352d13c698ad3d8cbc3692b22818670f3bb896dd059051b29",
+    "build/opt-after/round178/raw/known-mask-twice-before.prg": "bafc0749701150afddd23deaaec7a41b3f7120ba1a0aa0b70493971797ffe548",
+    "build/opt-after/round178/raw/known-mask-twice-before-assemble.log": "31bfddd98f118177a1c2766794c5c6b06cc484ba6cd6e85a1ffff7819c4ee371",
+    "build/opt-after/round178/raw/known-mask-twice-after.asm": "add12c414f609e6f2a1ad009226dd8f639a496d01a9a63a01f4f4cc28ac0f570",
+    "build/opt-after/round178/raw/known-mask-twice-after.prg": "7b67191e0ab683678b355fbfe12672cfe972e70384a19c12a61f181c7387f115",
+    "build/opt-after/round178/raw/known-mask-twice-after-assemble.log": "46fdffeff79df0dcb4c41859c46214ef89cd1e5799060e7c41f7762786fb7245",
+    "build/opt-after/round178/raw/known-mask-twice-compare.log": "1ec8e8506c50d77fd1393bdd84c7bf5ca118adbd0a4884362f29d39e7b9fa47e",
+    "build/opt-after/round178/raw/unknown-then-mask-before.asm": "fbaf685b9e8025f8ab4be5d1a78b4cfea921287614baf633c3b040a6287e9d1e",
+    "build/opt-after/round178/raw/unknown-then-mask-before.prg": "a9fed8bba63c1b1169fc6f7ca44ac8e742e205dd5457bc516b45a92f5fa5ad5b",
+    "build/opt-after/round178/raw/unknown-then-mask-before-assemble.log": "c3bbbba02357ef3c6934972157248267a06f47c79f2a60b350c5ac87e402dc94",
+    "build/opt-after/round178/raw/unknown-then-mask-after.asm": "18d414f43dc44fe6763fa3c7cc8d5c48bb2a0874029dbd493d3c5399eadc8ddb",
+    "build/opt-after/round178/raw/unknown-then-mask-after.prg": "2cbe174ca6bc212f0e43d9ea50fc0ed71595ae908f71125bd08efe371dbce375",
+    "build/opt-after/round178/raw/unknown-then-mask-after-assemble.log": "d0d4a7841ae871ddfbabee2162f14ccb304fc230389ad5cf834471b2f11c1097",
+    "build/opt-after/round178/raw/unknown-then-mask-compare.log": "99b6230e5c38194beac30d49a2395d1202b87c976ab3f8feae9120f60450d950",
+    "build/opt-after/round178/raw/nonzero-high-mask-before.asm": "991d93b37001f61d9ce2c6d19660f0b032873c536e7b04685c5abb764ad12245",
+    "build/opt-after/round178/raw/nonzero-high-mask-before.prg": "739c5be3a4efc9a8ca861310962c9b2dcb7626c45eacc79964e8f412ef2039fb",
+    "build/opt-after/round178/raw/nonzero-high-mask-before-assemble.log": "c9e18fcf57719e5090a49373fe6405654c30b8f77f9bfc8c9ea5c338af0c2f94",
+    "build/opt-after/round178/raw/nonzero-high-mask-after.asm": "991d93b37001f61d9ce2c6d19660f0b032873c536e7b04685c5abb764ad12245",
+    "build/opt-after/round178/raw/nonzero-high-mask-after.prg": "739c5be3a4efc9a8ca861310962c9b2dcb7626c45eacc79964e8f412ef2039fb",
+    "build/opt-after/round178/raw/nonzero-high-mask-after-assemble.log": "a19f61fc32861b7562a9122028414b79068c3ccae4c747c2505c55603946431e",
+    "build/opt-after/round178/raw/nonzero-high-mask-compare.log": "064db5397d049819d35be23f485409f8498a03e63fedecbfcd0c17530f55a0d0"
+  }
+}

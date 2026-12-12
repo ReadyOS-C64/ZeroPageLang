@@ -1,0 +1,6 @@
+"""Fresh full original normal-CLI before/after execution, no injected CPU/data."""
+import json,re,subprocess,sys
+from pathlib import Path
+w=Path('build/opt-after/round251');name=sys.argv[1];assert name in('original','idiomatic')
+for mode in('renderer','startup','keys','kernels'):
+ args=[str(w/'native'),*[str(w/'applications'/('tictactoe_'+name+'-'+p+'.prg'))for p in('before','after')],str(w/('native-'+name+'.plan')),mode,str(w/('native-'+name+'-'+mode+'.jsonl'))];q=subprocess.run(args,capture_output=True,text=True);(w/('native-'+name+'-'+mode+'.log')).write_text(q.stdout);(w/('native-'+name+'-'+mode+'-diagnostics.log')).write_text(q.stderr);q.check_returncode();r=json.loads(q.stdout);assert r['status']=='green';m=re.fullmatch(r'inline-proof entries=(\d+) exits=(\d+) removedReturnWrites=(\d+) physicalCuts=(\d+)/(\d+) actualJsrs=(\d+)/(\d+)\n',q.stderr);assert m;keys=['inline_entries','inline_exits','removed_return_payload_writes','physical_source_cuts_before','physical_source_cuts_after','actual_jsrs_before','actual_jsrs_after'];e=dict(zip(keys,map(int,m.groups()),strict=True));assert e['inline_entries']==e['inline_exits']and e['removed_return_payload_writes']==2*e['inline_entries'];(w/('native-'+name+'-'+mode+'-inline.json')).write_text(json.dumps(e,indent=2)+'\n');print(name,mode,r['cycles'],e,flush=True)

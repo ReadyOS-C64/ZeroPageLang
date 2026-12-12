@@ -1,8 +1,0 @@
-// zag64-emu-error: unsupported zag64_options metadata
-pub const zag64_options = .{
-    .modules = .{
-        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
-    },
-};
-
-export fn main() void {}

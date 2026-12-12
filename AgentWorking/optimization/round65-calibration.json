@@ -1,0 +1,112 @@
+{
+  "status": "green",
+  "prior_measurement_sha256": "de4e34a98429933d67143f7273689a978c9dcace3321f06507dc6e4ba5bc91a7",
+  "base_proof_sha256": "b1c6149561f5da878a97b6b3537c5a6ad80f3e71611571836b6ede3c98e93546",
+  "compiler_sha256": "5622503e49feb593c02bce8e700fbcf9614d87feaf25679f682816eff3add73c",
+  "measurement_sha256": "9a8362e841c88d373739ba931354ed754f5d47c18e346da6586063a3d9ff2376",
+  "build_manifest_sha256": "86d8a25590fbabd8db891e1c5d7803bb7433e42264a9ec3875739e5366d42eb4",
+  "deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        534,
+        500
+      ],
+      "cycles": [
+        250210,
+        229774
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "05c160c976350437347c1bf82dc0f754cdcf97a25cf7c29d0bca230eefa713be",
+        "8ac8e70695d21b02715f3f2689d27b11fc26da4b2ba88be32de998d1e83c6fdb"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        676,
+        676
+      ],
+      "cycles": [
+        141810,
+        141810
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471",
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "cycles": [
+        48989,
+        48989
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            255
+          ]
+        ],
+        [
+          [
+            251,
+            255
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c"
+      ]
+    }
+  ],
+  "proof": "build/opt-after/round65/calibration/proof.json",
+  "proof_sha256": "1beecad50d3d92fe928f53cf80238bde951670246218668d05390737b28bc8bf",
+  "supplemental_artifacts": {
+    "build/r64-masked-multiply-review-agent/retain-width-narrow.prg": "8ac8e70695d21b02715f3f2689d27b11fc26da4b2ba88be32de998d1e83c6fdb",
+    "build/r64-masked-multiply-review-agent/retain-width-proof.json": "bc5ceb06bbcf20cd24a04cb9ea72f711623a07f17a4651edca040f86ac94f902",
+    "build/r64-masked-multiply-review-agent/retain-width-checkpoints-proof.json": "94640de7cb4fc462336f8cec1d726054587d055060f28e356221045a5a37ccac",
+    "build/r65-decimal-review-agent/proof.json": "bb77b917de52c2acb6398ec19c6ecb433ae410a3027803b2168cc530465a067f"
+  },
+  "matched_checkpoint_pairs": 524,
+  "matched_internal_checkpoints": 3144,
+  "isolated_decimal_test_pairs": 1343488,
+  "isolated_d_set_pairs": 671744
+}

@@ -3,37 +3,37 @@ const std = @import("std");
 pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     if (std.mem.indexOf(u8, prg_path, "core_demo") != null) return emitCoreDemoPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "text_demo") != null) return emitTextDemoPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "ticzagtoe") != null) return emitTicZagToePlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
-    if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
-    if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
-    if (std.mem.indexOf(u8, prg_path, "05_struct_fields") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_struct_smoke", "STRUCT DEMO", "FIELDS OK", "X Y CH");
-    if (std.mem.indexOf(u8, prg_path, "06_module_main") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_module_smoke", "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07");
-    if (std.mem.indexOf(u8, prg_path, "07_loop_control") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_loop_control_smoke", "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05");
-    if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
-    if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
-    if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
-    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
-    if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
-    if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zag64_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
+    if (std.mem.indexOf(u8, prg_path, "tictactoe") != null) return emitTicTacToePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "02_flow") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_flow_smoke", "FLOW DEMO", "IF WHILE OK");
+    if (std.mem.indexOf(u8, prg_path, "03_functions") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_functions_smoke", "FUNCTION DEMO", "FUNCTION OK", "TOTAL=06");
+    if (std.mem.indexOf(u8, prg_path, "04_types") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_types_smoke", "TYPES DEMO", "BOOL U8 I8 U16", "U16=0400");
+    if (std.mem.indexOf(u8, prg_path, "05_struct_fields") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_struct_smoke", "STRUCT DEMO", "FIELDS OK", "X Y CH");
+    if (std.mem.indexOf(u8, prg_path, "06_module_main") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_module_smoke", "MODULE DEMO", "IMPORT CALL OK", "TOTAL=07");
+    if (std.mem.indexOf(u8, prg_path, "07_loop_control") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_loop_control_smoke", "LOOP CONTROL DEMO", "BREAK CONTINUE OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "08_assignment_math") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_assignment_math_smoke", "ASSIGN MATH DEMO", "SUB ASSIGN OK", "X=05");
+    if (std.mem.indexOf(u8, prg_path, "09_console_scroll") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_console_scroll_smoke", "LINE 1D", "DONE 1E", "LINE 1C");
+    if (std.mem.indexOf(u8, prg_path, "10_inline_asm") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_inline_asm_smoke", "INLINE ASM DEMO", "LABEL LOOP OK", "JSR PRESERVE OK", "ASM PARAMS OK");
+    if (std.mem.indexOf(u8, prg_path, "11_strings_petscii") != null) return emitFiveTextPlan(allocator, prg_path, "zeropage_small_strings_petscii_smoke", "STRING DEMO", "HELLO, WORLD", "CONSOLE PUTS OK", "KERNAL CHROUT OK", "SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "12_mutable_strings") != null) return emitFiveTextPlan(allocator, prg_path, "zeropage_small_mutable_strings_smoke", "MUTABLE STRING DEMO", "HELLO, MUTABLE OK", "RUNTIME APPEND", "KERNAL BUFFER OK", "BUFFER SETNAM OK");
+    if (std.mem.indexOf(u8, prg_path, "13_string_controls") != null) return emitFiveTextPlan(allocator, prg_path, "zeropage_small_string_controls_smoke", "CONTROLS DEMO", "REVERSE", "RAW BYTE: A", "BUFFER", "ASCII PROXY: OK");
     if (std.mem.indexOf(u8, prg_path, "14_keyboard_input") != null) return emitKeyboardInputPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
-    if (std.mem.indexOf(u8, prg_path, "16_inline_asm_strings") != null) return emitThreeTextPlan(allocator, prg_path, "zag64_small_inline_asm_strings_smoke", "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE");
-    if (std.mem.indexOf(u8, prg_path, "17_for_array_loop") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_for_array_loop_smoke", "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK");
-    if (std.mem.indexOf(u8, prg_path, "18_switch_dispatch") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_switch_dispatch_smoke", "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK");
+    if (std.mem.indexOf(u8, prg_path, "15_array_lookup") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_array_lookup_smoke", "ARRAY DEMO", "LOOKUP 04 07 09", "WORD 0101", "ARRAY OK");
+    if (std.mem.indexOf(u8, prg_path, "16_inline_asm_strings") != null) return emitThreeTextPlan(allocator, prg_path, "zeropage_small_inline_asm_strings_smoke", "INLINE ASM STRINGS", "ASM STRING O!", "ASM STRING DONE");
+    if (std.mem.indexOf(u8, prg_path, "17_for_array_loop") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_for_array_loop_smoke", "FOR LOOP DEMO", "SUM 20", "INDEXED 04 08 0B", "FOR OK");
+    if (std.mem.indexOf(u8, prg_path, "18_switch_dispatch") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_switch_dispatch_smoke", "SWITCH DISPATCH", "DISPATCH 27", "WORD 0200", "SWITCH OK");
     if (std.mem.indexOf(u8, prg_path, "19_enum_struct_game") != null) return emitEnumStructGamePlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "20_struct_value_helpers") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_struct_value_helpers_smoke", "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK");
-    if (std.mem.indexOf(u8, prg_path, "21_pointer_mmio") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_pointer_mmio_smoke", "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK");
-    if (std.mem.indexOf(u8, prg_path, "22_pointer_indexing") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_pointer_indexing_smoke", "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK");
-    if (std.mem.indexOf(u8, prg_path, "23_as_casts") != null) return emitFourTextPlan(allocator, prg_path, "zag64_small_as_casts_smoke", "AS CASTS", "BYTE 09 WORD 0109", "AO!", "AS OK");
+    if (std.mem.indexOf(u8, prg_path, "20_struct_value_helpers") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_struct_value_helpers_smoke", "STRUCT VALUES", "CELLS 01 02 01", "HIST 00 04 08", "STRUCT VALUE OK");
+    if (std.mem.indexOf(u8, prg_path, "21_pointer_mmio") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_pointer_mmio_smoke", "POINTER MMIO", "LOCAL 21", "MMIO!", "POKE OK");
+    if (std.mem.indexOf(u8, prg_path, "22_pointer_indexing") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_pointer_indexing_smoke", "POINTER INDEXING", "LOCAL 2A 2B", "INDEX! OK", "INDEX OK");
+    if (std.mem.indexOf(u8, prg_path, "23_as_casts") != null) return emitFourTextPlan(allocator, prg_path, "zeropage_small_as_casts_smoke", "AS CASTS", "BYTE 09 WORD 0109", "AO!", "AS OK");
     if (std.mem.indexOf(u8, prg_path, "24_optional_union_event") != null) return emitOptionalUnionEventPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "26_static_abi_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_static_abi_metadata_smoke", "ABI METADATA", "STATIC OK");
-    if (std.mem.indexOf(u8, prg_path, "27_stack_main_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_main_border_smoke", 5);
-    if (std.mem.indexOf(u8, prg_path, "28_static_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_static_to_stack_bridge_smoke", 5);
-    if (std.mem.indexOf(u8, prg_path, "29_module_rodata_assets") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_rodata_assets_smoke", "RODATA MODULE", "ASSET OK");
-    if (std.mem.indexOf(u8, prg_path, "30_stack_main_calls_static_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_to_static_bridge_smoke", 5);
-    if (std.mem.indexOf(u8, prg_path, "31_stack_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_to_stack_bridge_smoke", 5);
-    if (std.mem.indexOf(u8, prg_path, "32_stack_recursive_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zag64_small_stack_recursion_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "26_static_abi_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_static_abi_metadata_smoke", "ABI METADATA", "STATIC OK");
+    if (std.mem.indexOf(u8, prg_path, "27_stack_main_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zeropage_small_stack_main_border_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "28_static_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zeropage_small_static_to_stack_bridge_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "29_module_rodata_assets") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_module_rodata_assets_smoke", "RODATA MODULE", "ASSET OK");
+    if (std.mem.indexOf(u8, prg_path, "30_stack_main_calls_static_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zeropage_small_stack_to_static_bridge_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "31_stack_calls_stack_helper") != null) return emitBorderAssertPlan(allocator, prg_path, "zeropage_small_stack_to_stack_bridge_smoke", 5);
+    if (std.mem.indexOf(u8, prg_path, "32_stack_recursive_border") != null) return emitBorderAssertPlan(allocator, prg_path, "zeropage_small_stack_recursion_smoke", 5);
     if (std.mem.indexOf(u8, prg_path, "33_reu_copy_smoke") != null) return emitReuCopySmokePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "34_near_heap_arena") != null) return emitNearHeapArenaPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "35_fixed_heap_blocks") != null) return emitFixedHeapBlocksPlan(allocator, prg_path);
@@ -81,22 +81,27 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     if (std.mem.indexOf(u8, prg_path, "77_module_dependency_graph_acquire") != null) return emitModuleDependencyGraphAcquirePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "78_module_dependency_graph_release") != null) return emitModuleDependencyGraphReleasePlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "79_module_typed_dependency_graph_ownership") != null) return emitModuleTypedDependencyGraphOwnershipPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "80_module_graph_node_sidecars") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_graph_node_sidecars_smoke", "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK");
+    if (std.mem.indexOf(u8, prg_path, "80_module_graph_node_sidecars") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_module_graph_node_sidecars_smoke", "MODULE GRAPH SIDECARS", "GRAPH SIDECARS OK");
     if (std.mem.indexOf(u8, prg_path, "81_module_graph_node_call") != null) return emitModuleGraphNodeCallPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "82_module_typed_graph_node_binding") != null) return emitModuleTypedGraphNodeBindingPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "83_module_multi_window_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_multi_window_metadata_smoke", "MODULE MULTI WINDOW", "WINDOW METADATA OK");
+    if (std.mem.indexOf(u8, prg_path, "83_module_multi_window_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_module_multi_window_metadata_smoke", "MODULE MULTI WINDOW", "WINDOW METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "84_module_multi_window_dispatch") != null) return emitModuleMultiWindowDispatchPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "85_module_typed_multi_window_binding") != null) return emitModuleTypedMultiWindowBindingPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "86_module_basic_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_basic_bank_metadata_smoke", "MODULE BASIC BANK", "BANK METADATA OK");
+    if (std.mem.indexOf(u8, prg_path, "86_module_basic_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_module_basic_bank_metadata_smoke", "MODULE BASIC BANK", "BANK METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "87_module_current_basic_bank") != null) return emitModuleCurrentBasicBankPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "88_module_typed_basic_bank_window") != null) return emitModuleTypedBasicBankWindowPlan(allocator, prg_path);
-    if (std.mem.indexOf(u8, prg_path, "89_module_kernal_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zag64_small_module_kernal_bank_metadata_smoke", "MODULE KERNAL BANK", "BANK METADATA OK");
+    if (std.mem.indexOf(u8, prg_path, "89_module_kernal_bank_metadata") != null) return emitTwoTextPlan(allocator, prg_path, "zeropage_small_module_kernal_bank_metadata_smoke", "MODULE KERNAL BANK", "BANK METADATA OK");
     if (std.mem.indexOf(u8, prg_path, "90_module_current_kernal_bank") != null) return emitModuleCurrentKernalBankPlan(allocator, prg_path);
     if (std.mem.indexOf(u8, prg_path, "91_module_typed_kernal_bank_window") != null) return emitModuleTypedKernalBankWindowPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "92_module_kernal_bank_hardening") != null) return emitModuleKernalBankHardeningPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "93_module_kernal_console_trampoline") != null) return emitModuleKernalConsoleTrampolinePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "94_module_dependency_kernal_console_trampoline") != null) return emitModuleDependencyKernalConsoleTrampolinePlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "95_memory_regions_placement") != null) return emitMemoryRegionsPlacementPlan(allocator, prg_path);
+    if (std.mem.indexOf(u8, prg_path, "96_memory_regions_dll") != null) return emitMemoryRegionsDllPlan(allocator, prg_path);
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_border_smoke
+        \\plan_id: zeropage_border_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -134,11 +139,158 @@ pub fn emitBorderPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 
     , .{prg_path});
 }
 
+fn emitMemoryRegionsPlacementPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zeropage_small_memory_regions_placement_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MEMORY REGIONS"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_result
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "PLACEMENT ARENA OK"
+        \\  - id: assert_direct_code
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 8192
+        \\      end: 8192
+        \\      equals_hex: "ad"
+        \\  - id: assert_arena_byte0
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 36864
+        \\      end: 36864
+        \\      equals_hex: "55"
+        \\  - id: assert_arena_byte1
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 36865
+        \\      end: 36865
+        \\      equals_hex: "aa"
+        \\  - id: assert_port_restored
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 1
+        \\      end: 1
+        \\      equals_hex: "37"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
+}
+
+fn emitMemoryRegionsDllPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zeropage_small_memory_regions_dll_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "REGION ARENA DLL"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_result
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "REGION DLL CACHE OK"
+        \\  - id: assert_arena_byte0
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 36864
+        \\      end: 36864
+        \\      equals_hex: "55"
+        \\  - id: assert_arena_byte1
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 36865
+        \\      end: 36865
+        \\      equals_hex: "aa"
+        \\  - id: assert_module_window
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 49152
+        \\      end: 49152
+        \\      equals_hex: "4c"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\  - id: dump_reu_cache
+        \\    type: dump.reu
+        \\    params:
+        \\      mode: sampled
+        \\      deep_reu: false
+        \\
+    , .{prg_path});
+}
+
 fn emitReuCopySmokePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_reu_copy_smoke
+        \\plan_id: zeropage_small_reu_copy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -189,7 +341,7 @@ fn emitNearHeapArenaPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_near_heap_arena_smoke
+        \\plan_id: zeropage_small_near_heap_arena_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -243,7 +395,7 @@ fn emitFixedHeapBlocksPlan(allocator: std.mem.Allocator, prg_path: []const u8) !
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_fixed_heap_blocks_smoke
+        \\plan_id: zeropage_small_fixed_heap_blocks_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -297,7 +449,7 @@ fn emitFarReuArenaPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_far_reu_arena_smoke
+        \\plan_id: zeropage_small_far_reu_arena_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -352,7 +504,7 @@ fn emitFarReuStructViewPlan(allocator: std.mem.Allocator, prg_path: []const u8) 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_far_reu_struct_view_smoke
+        \\plan_id: zeropage_small_far_reu_struct_view_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -407,7 +559,7 @@ fn emitFarReuMaterializeFlushPlan(allocator: std.mem.Allocator, prg_path: []cons
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_far_reu_materialize_flush_smoke
+        \\plan_id: zeropage_small_far_reu_materialize_flush_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -462,7 +614,7 @@ fn emitFarReuMaterializeRangePlan(allocator: std.mem.Allocator, prg_path: []cons
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_far_reu_materialize_range_smoke
+        \\plan_id: zeropage_small_far_reu_materialize_range_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -544,13 +696,12 @@ fn emitBorderAssertPlan(allocator: std.mem.Allocator, prg_path: []const u8, plan
         \\    type: vice.launch
         \\    params:
         \\      kill_stale: true
-        \\  - id: settle
-        \\    type: input.key
-        \\    params:
-        \\      key: "SPACE"
-        \\      post_delay_s: 1.0
         \\  - id: assert_border
         \\    type: assert.memory
+        \\    retry:
+        \\      max_attempts: 10
+        \\      backoff_ms: 250
+        \\      jitter: false
         \\    params:
         \\      start: 53280
         \\      end: 53280
@@ -563,7 +714,7 @@ fn emitModuleMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_metadata_smoke
+        \\plan_id: zeropage_small_module_metadata_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -613,7 +764,7 @@ fn emitModuleStateMetadataPlan(allocator: std.mem.Allocator, prg_path: []const u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_state_metadata_smoke
+        \\plan_id: zeropage_small_module_state_metadata_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -663,7 +814,7 @@ fn emitModuleStateRuntimePlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_state_runtime_smoke
+        \\plan_id: zeropage_small_module_state_runtime_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -725,7 +876,7 @@ fn emitModuleDependencyStateMetadataPlan(allocator: std.mem.Allocator, prg_path:
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_state_metadata_smoke
+        \\plan_id: zeropage_small_module_dependency_state_metadata_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -775,7 +926,7 @@ fn emitModuleDependencyStateRuntimePlan(allocator: std.mem.Allocator, prg_path: 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_state_runtime_smoke
+        \\plan_id: zeropage_small_module_dependency_state_runtime_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -839,7 +990,7 @@ fn emitModuleDependencyPreloadPolicyPlan(allocator: std.mem.Allocator, prg_path:
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_preload_policy_smoke
+        \\plan_id: zeropage_small_module_dependency_preload_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -897,7 +1048,7 @@ fn emitModuleDependencyOnDemandPolicyPlan(allocator: std.mem.Allocator, prg_path
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_on_demand_policy_smoke
+        \\plan_id: zeropage_small_module_dependency_on_demand_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -961,7 +1112,7 @@ fn emitModuleDependencyRefcountPlan(allocator: std.mem.Allocator, prg_path: []co
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_refcount_smoke
+        \\plan_id: zeropage_small_module_dependency_refcount_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1025,7 +1176,7 @@ fn emitModuleDependencyGraphMetadataPlan(allocator: std.mem.Allocator, prg_path:
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_metadata_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_metadata_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1075,7 +1226,7 @@ fn emitModuleTypedDependencyGraphLifecyclePlan(allocator: std.mem.Allocator, prg
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_dependency_graph_lifecycle_smoke
+        \\plan_id: zeropage_small_module_typed_dependency_graph_lifecycle_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1144,7 +1295,7 @@ fn emitModuleDependencyGraphPreloadPolicyPlan(allocator: std.mem.Allocator, prg_
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_preload_policy_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_preload_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1213,7 +1364,7 @@ fn emitModuleDependencyGraphOnDemandPolicyPlan(allocator: std.mem.Allocator, prg
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_on_demand_policy_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_on_demand_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1282,7 +1433,7 @@ fn emitModuleDependencyGraphLoadPlan(allocator: std.mem.Allocator, prg_path: []c
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_load_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_load_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1351,7 +1502,7 @@ fn emitModuleDependencyGraphAcquirePlan(allocator: std.mem.Allocator, prg_path: 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_acquire_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_acquire_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1420,7 +1571,7 @@ fn emitModuleDependencyGraphReleasePlan(allocator: std.mem.Allocator, prg_path: 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_graph_release_smoke
+        \\plan_id: zeropage_small_module_dependency_graph_release_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1489,7 +1640,7 @@ fn emitModuleTypedDependencyGraphOwnershipPlan(allocator: std.mem.Allocator, prg
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_dependency_graph_ownership_smoke
+        \\plan_id: zeropage_small_module_typed_dependency_graph_ownership_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1558,7 +1709,7 @@ fn emitModuleGraphNodeCallPlan(allocator: std.mem.Allocator, prg_path: []const u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_graph_node_call_smoke
+        \\plan_id: zeropage_small_module_graph_node_call_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1621,7 +1772,7 @@ fn emitModuleTypedMultiWindowBindingPlan(allocator: std.mem.Allocator, prg_path:
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_multi_window_binding_smoke
+        \\plan_id: zeropage_small_module_typed_multi_window_binding_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1685,7 +1836,7 @@ fn emitModuleTypedBasicBankWindowPlan(allocator: std.mem.Allocator, prg_path: []
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_basic_bank_window_smoke
+        \\plan_id: zeropage_small_module_typed_basic_bank_window_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1743,7 +1894,7 @@ fn emitModuleTypedKernalBankWindowPlan(allocator: std.mem.Allocator, prg_path: [
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_kernal_bank_window_smoke
+        \\plan_id: zeropage_small_module_typed_kernal_bank_window_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1801,7 +1952,7 @@ fn emitModuleMultiWindowDispatchPlan(allocator: std.mem.Allocator, prg_path: []c
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_multi_window_dispatch_smoke
+        \\plan_id: zeropage_small_module_multi_window_dispatch_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1859,7 +2010,7 @@ fn emitModuleTypedGraphNodeBindingPlan(allocator: std.mem.Allocator, prg_path: [
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_graph_node_binding_smoke
+        \\plan_id: zeropage_small_module_typed_graph_node_binding_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1922,7 +2073,7 @@ fn emitModuleDependencyMetadataPlan(allocator: std.mem.Allocator, prg_path: []co
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_metadata_smoke
+        \\plan_id: zeropage_small_module_dependency_metadata_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -1972,7 +2123,7 @@ fn emitModuleRegistryPlanPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_registry_plan_smoke
+        \\plan_id: zeropage_small_module_registry_plan_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2022,7 +2173,7 @@ fn emitModuleBinaryPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_binary_smoke
+        \\plan_id: zeropage_small_module_binary_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2072,7 +2223,7 @@ fn emitModuleOrdinalsRelocsPlan(allocator: std.mem.Allocator, prg_path: []const 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_ordinals_relocs_smoke
+        \\plan_id: zeropage_small_module_ordinals_relocs_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2122,7 +2273,7 @@ fn emitModuleRodataRelocsPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_rodata_relocs_smoke
+        \\plan_id: zeropage_small_module_rodata_relocs_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2172,7 +2323,7 @@ fn emitModuleLoaderWindowPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_loader_window_smoke
+        \\plan_id: zeropage_small_module_loader_window_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2222,7 +2373,7 @@ fn emitModuleRelocationSimPlan(allocator: std.mem.Allocator, prg_path: []const u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_relocation_sim_smoke
+        \\plan_id: zeropage_small_module_relocation_sim_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2272,7 +2423,7 @@ fn emitModuleRuntimeLoadWindowPlan(allocator: std.mem.Allocator, prg_path: []con
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_runtime_load_window_smoke
+        \\plan_id: zeropage_small_module_runtime_load_window_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2328,7 +2479,7 @@ fn emitModuleCurrentBasicBankPlan(allocator: std.mem.Allocator, prg_path: []cons
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_current_basic_bank_smoke
+        \\plan_id: zeropage_small_module_current_basic_bank_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2384,7 +2535,7 @@ fn emitModuleCurrentKernalBankPlan(allocator: std.mem.Allocator, prg_path: []con
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_current_kernal_bank_smoke
+        \\plan_id: zeropage_small_module_current_kernal_bank_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2436,11 +2587,204 @@ fn emitModuleCurrentKernalBankPlan(allocator: std.mem.Allocator, prg_path: []con
     , .{prg_path});
 }
 
+fn emitModuleKernalBankHardeningPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: zeropage_small_module_kernal_bank_hardening_smoke
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_title
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "MODULE KERNAL HARDEN"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_load_dispatch_unload
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "KERNAL HARDEN OK"
+        \\  - id: assert_port_restored
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 1
+        \\      end: 1
+        \\      equals_hex: "37"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{prg_path});
+}
+
+fn emitModuleKernalConsoleTrampolinePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return emitKernalConsoleTrampolinePlan(allocator, prg_path, "zeropage_small_module_kernal_console_trampoline_smoke", "MODULE KERNAL TRAMP", "TRAMP EXPORT", "TRAMP OK", false);
+}
+
+fn emitModuleDependencyKernalConsoleTrampolinePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+    return emitKernalConsoleTrampolinePlan(allocator, prg_path, "zeropage_small_module_dependency_kernal_console_trampoline_smoke", "MODULE DEP KERNAL TRAMP", "DEP TRAMP EXPORT", "DEP TRAMP OK", true);
+}
+
+fn emitKernalConsoleTrampolinePlan(
+    allocator: std.mem.Allocator,
+    prg_path: []const u8,
+    plan_id: []const u8,
+    title: []const u8,
+    export_text: []const u8,
+    ok_text: []const u8,
+    attach_disk: bool,
+) ![]u8 {
+    if (attach_disk) {
+        return std.fmt.allocPrint(allocator,
+            \\version: 1
+            \\kind: vice_task_plan
+            \\plan_id: {s}
+            \\run_mode: gui_vice
+            \\global_defaults:
+            \\  monitor_host: 127.0.0.1
+            \\  monitor_port_start: 6702
+            \\  monitor_port_span: 40
+            \\  retry_policy:
+            \\    max_attempts: 1
+            \\    backoff_ms: 250
+            \\    jitter: false
+            \\  timeouts:
+            \\    launch_s: 45
+            \\    step_s: 45
+            \\    read_s: 2
+            \\  artifact_policy:
+            \\    capture_screen: true
+            \\    capture_state: true
+            \\    capture_dump: false
+            \\  vice:
+            \\    autostart_prg: "{s}"
+            \\    disk8: "{s}.disk.d64"
+            \\    close_vice: true
+            \\    headless: true
+            \\steps:
+            \\  - id: launch
+            \\    type: vice.launch
+            \\    params:
+            \\      kill_stale: true
+            \\  - id: wait_export_text
+            \\    type: screen.wait_contains
+            \\    params:
+            \\      text: "{s}"
+            \\      wait_timeout_s: 10
+            \\  - id: assert_title
+            \\    type: assert.screen
+            \\    params:
+            \\      contains: "{s}"
+            \\  - id: assert_ok
+            \\    type: assert.screen
+            \\    params:
+            \\      contains: "{s}"
+            \\  - id: assert_port_restored
+            \\    type: assert.memory
+            \\    params:
+            \\      start: 1
+            \\      end: 1
+            \\      equals_hex: "37"
+            \\  - id: assert_border
+            \\    type: assert.memory
+            \\    params:
+            \\      start: 53280
+            \\      end: 53280
+            \\      equals_hex: "f5"
+            \\
+        , .{ plan_id, prg_path, prg_path, export_text, title, ok_text });
+    }
+
+    return std.fmt.allocPrint(allocator,
+        \\version: 1
+        \\kind: vice_task_plan
+        \\plan_id: {s}
+        \\run_mode: gui_vice
+        \\global_defaults:
+        \\  monitor_host: 127.0.0.1
+        \\  monitor_port_start: 6702
+        \\  monitor_port_span: 40
+        \\  retry_policy:
+        \\    max_attempts: 1
+        \\    backoff_ms: 250
+        \\    jitter: false
+        \\  timeouts:
+        \\    launch_s: 45
+        \\    step_s: 45
+        \\    read_s: 2
+        \\  artifact_policy:
+        \\    capture_screen: true
+        \\    capture_state: true
+        \\    capture_dump: false
+        \\  vice:
+        \\    autostart_prg: "{s}"
+        \\    close_vice: true
+        \\    headless: true
+        \\steps:
+        \\  - id: launch
+        \\    type: vice.launch
+        \\    params:
+        \\      kill_stale: true
+        \\  - id: wait_export_text
+        \\    type: screen.wait_contains
+        \\    params:
+        \\      text: "{s}"
+        \\      wait_timeout_s: 10
+        \\  - id: assert_title
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_ok
+        \\    type: assert.screen
+        \\    params:
+        \\      contains: "{s}"
+        \\  - id: assert_port_restored
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 1
+        \\      end: 1
+        \\      equals_hex: "37"
+        \\  - id: assert_border
+        \\    type: assert.memory
+        \\    params:
+        \\      start: 53280
+        \\      end: 53280
+        \\      equals_hex: "f5"
+        \\
+    , .{ plan_id, prg_path, export_text, title, ok_text });
+}
+
 fn emitModuleRegistryStatePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_registry_state_smoke
+        \\plan_id: zeropage_small_module_registry_state_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2496,7 +2840,7 @@ fn emitModuleUnloadStatePlan(allocator: std.mem.Allocator, prg_path: []const u8)
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_unload_state_smoke
+        \\plan_id: zeropage_small_module_unload_state_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2552,7 +2896,7 @@ fn emitModuleDynamicCallPlan(allocator: std.mem.Allocator, prg_path: []const u8)
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dynamic_call_smoke
+        \\plan_id: zeropage_small_module_dynamic_call_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2608,7 +2952,7 @@ fn emitModuleDiskLoadPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_disk_load_smoke
+        \\plan_id: zeropage_small_module_disk_load_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2665,7 +3009,7 @@ fn emitModuleDiskLoadRealPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_disk_load_real_smoke
+        \\plan_id: zeropage_small_module_disk_load_real_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2724,7 +3068,7 @@ fn emitModulePreloadPolicyPlan(allocator: std.mem.Allocator, prg_path: []const u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_preload_policy_smoke
+        \\plan_id: zeropage_small_module_preload_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2783,7 +3127,7 @@ fn emitModuleOnDemandPolicyPlan(allocator: std.mem.Allocator, prg_path: []const 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_on_demand_policy_smoke
+        \\plan_id: zeropage_small_module_on_demand_policy_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2842,7 +3186,7 @@ fn emitModuleDiskReloadMatrixPlan(allocator: std.mem.Allocator, prg_path: []cons
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_disk_reload_matrix_smoke
+        \\plan_id: zeropage_small_module_disk_reload_matrix_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2901,7 +3245,7 @@ fn emitModuleDiskManifestPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_disk_manifest_smoke
+        \\plan_id: zeropage_small_module_disk_manifest_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -2951,7 +3295,7 @@ fn emitModuleRegistryRowsPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_registry_rows_smoke
+        \\plan_id: zeropage_small_module_registry_rows_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3001,7 +3345,7 @@ fn emitModuleDependencyDiskLoadPlan(allocator: std.mem.Allocator, prg_path: []co
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_disk_load_smoke
+        \\plan_id: zeropage_small_module_dependency_disk_load_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3059,7 +3403,7 @@ fn emitModuleDependencyCallPlan(allocator: std.mem.Allocator, prg_path: []const 
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_call_smoke
+        \\plan_id: zeropage_small_module_dependency_call_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3129,7 +3473,7 @@ fn emitModuleDependencyUnloadPlan(allocator: std.mem.Allocator, prg_path: []cons
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_dependency_unload_smoke
+        \\plan_id: zeropage_small_module_dependency_unload_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3199,7 +3543,7 @@ fn emitModuleTypedDependencyCallPlan(allocator: std.mem.Allocator, prg_path: []c
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_dependency_call_smoke
+        \\plan_id: zeropage_small_module_typed_dependency_call_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3269,7 +3613,7 @@ fn emitModuleTypedDependencyLifecyclePlan(allocator: std.mem.Allocator, prg_path
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_dependency_lifecycle_smoke
+        \\plan_id: zeropage_small_module_typed_dependency_lifecycle_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3339,7 +3683,7 @@ fn emitModuleTypedCurrentBindingPlan(allocator: std.mem.Allocator, prg_path: []c
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_module_typed_current_binding_smoke
+        \\plan_id: zeropage_small_module_typed_current_binding_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3403,7 +3747,7 @@ fn emitOptionalUnionEventPlan(allocator: std.mem.Allocator, prg_path: []const u8
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_optional_union_event_smoke
+        \\plan_id: zeropage_small_optional_union_event_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3453,11 +3797,11 @@ fn emitOptionalUnionEventPlan(allocator: std.mem.Allocator, prg_path: []const u8
     , .{prg_path});
 }
 
-fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
+fn emitTicTacToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_sample_ticzagtoe
+        \\plan_id: zeropage_sample_tictactoe
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3480,7 +3824,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    close_vice: true
         \\    headless: true
         \\steps:
-        \\  - id: launch_ticzagtoe
+        \\  - id: launch_tictactoe
         \\    type: vice.launch
         \\    params:
         \\      kill_stale: true
@@ -3492,7 +3836,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\  - id: assert_title
         \\    type: assert.screen
         \\    params:
-        \\      contains: "TICZAGTOE"
+        \\      contains: "TICTACTOE"
         \\  - id: invalid_move
         \\    type: input.sequence
         \\    params:
@@ -3503,6 +3847,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    params:
         \\      text: "INVALID MOVE"
         \\      wait_timeout_s: 10
+        \\      capture_label: tictactoe_invalid_move
         \\  - id: assert_selected_x_block
         \\    type: assert.memory
         \\    params:
@@ -3519,6 +3864,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    params:
         \\      text: "2P X WINS"
         \\      wait_timeout_s: 10
+        \\      capture_label: tictactoe_2p_x_win
         \\  - id: play_2p_o_win
         \\    type: input.sequence
         \\    params:
@@ -3539,6 +3885,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    params:
         \\      text: "2P DRAW"
         \\      wait_timeout_s: 10
+        \\      capture_label: tictactoe_2p_draw
         \\  - id: play_2p_dead_draw
         \\    type: input.sequence
         \\    params:
@@ -3569,6 +3916,7 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    params:
         \\      text: "AI O WINS"
         \\      wait_timeout_s: 10
+        \\      capture_label: tictactoe_ai_o_win
         \\  - id: play_ai_draw
         \\    type: input.sequence
         \\    params:
@@ -3589,14 +3937,15 @@ fn emitTicZagToePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u8 {
         \\    params:
         \\      text: "AI DEAD DRAW"
         \\      wait_timeout_s: 10
+        \\      capture_label: tictactoe_ai_dead_draw
         \\  - id: dump_board
         \\    type: dump.memory_ranges
         \\    params:
         \\      ranges:
-        \\        - label: ticzagtoe_screen
+        \\        - label: tictactoe_screen
         \\          start: 1238
         \\          end: 1648
-        \\        - label: ticzagtoe_color
+        \\        - label: tictactoe_color
         \\          start: 55510
         \\          end: 55920
         \\
@@ -3807,7 +4156,7 @@ fn emitKeyboardInputPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_keyboard_input_smoke
+        \\plan_id: zeropage_small_keyboard_input_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3871,7 +4220,7 @@ fn emitEnumStructGamePlan(allocator: std.mem.Allocator, prg_path: []const u8) ![
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_small_enum_struct_game_smoke
+        \\plan_id: zeropage_small_enum_struct_game_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3933,7 +4282,7 @@ pub fn emitCoreDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_core_demo_smoke
+        \\plan_id: zeropage_core_demo_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -3991,7 +4340,7 @@ pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
     return std.fmt.allocPrint(allocator,
         \\version: 1
         \\kind: vice_task_plan
-        \\plan_id: zag64_text_demo_smoke
+        \\plan_id: zeropage_text_demo_smoke
         \\run_mode: gui_vice
         \\global_defaults:
         \\  monitor_host: 127.0.0.1
@@ -4021,7 +4370,7 @@ pub fn emitTextDemoPlan(allocator: std.mem.Allocator, prg_path: []const u8) ![]u
         \\  - id: wait_title
         \\    type: screen.wait_contains
         \\    params:
-        \\      text: "ZAG64 TEXT DEMO"
+        \\      text: "ZEROPAGE TEXT DEMO"
         \\      wait_timeout_s: 10
         \\  - id: assert_branch
         \\    type: assert.screen
@@ -4051,15 +4400,15 @@ test "VICE plan uses supported task schema" {
 test "VICE text demo plan asserts visible text" {
     const yaml = try emitTextDemoPlan(std.testing.allocator, "/tmp/text_demo.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "ZAG64 TEXT DEMO") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "ZEROPAGE TEXT DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IF BRANCH OK") != null);
 }
 
-test "VICE TicZagToe sample plan drives UI scenarios" {
-    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/sampleapps/ticzagtoe.prg");
+test "VICE TicTacToe sample plan drives UI scenarios" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/sampleapps/tictactoe.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_sample_ticzagtoe") != null);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "TICZAGTOE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_sample_tictactoe") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TICTACTOE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [133, 32, 32]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INVALID MOVE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "2P X WINS") != null);
@@ -4070,9 +4419,11 @@ test "VICE TicZagToe sample plan drives UI scenarios" {
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AI O WINS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AI DRAW") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AI DEAD DRAW") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "capture_label: tictactoe_2p_x_win") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "capture_label: tictactoe_ai_dead_draw") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"A0\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "ticzagtoe_color") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "tictactoe_color") != null);
 }
 
 test "VICE core demo plan asserts module and bool output" {
@@ -4086,7 +4437,7 @@ test "VICE core demo plan asserts module and bool output" {
 test "VICE small demo plans assert visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/06_module_main.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "IMPORT CALL OK") != null);
 }
@@ -4094,7 +4445,7 @@ test "VICE small demo plans assert visible text" {
 test "VICE keyboard demo plan injects PETSCII keys" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/14_keyboard_input.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_keyboard_input_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_keyboard_input_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.sequence") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [65]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [17]") != null);
@@ -4104,7 +4455,7 @@ test "VICE keyboard demo plan injects PETSCII keys" {
 test "VICE array lookup demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/15_array_lookup.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_array_lookup_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_array_lookup_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ARRAY DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOOKUP 04 07 09") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0101") != null);
@@ -4114,7 +4465,7 @@ test "VICE array lookup demo plan asserts visible text" {
 test "VICE inline asm strings demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/16_inline_asm_strings.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_inline_asm_strings_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_inline_asm_strings_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INLINE ASM STRINGS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ASM STRING O!") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ASM STRING DONE") != null);
@@ -4123,7 +4474,7 @@ test "VICE inline asm strings demo plan asserts visible text" {
 test "VICE for array loop demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/17_for_array_loop.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_for_array_loop_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_for_array_loop_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "FOR LOOP DEMO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "SUM 20") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INDEXED 04 08 0B") != null);
@@ -4133,7 +4484,7 @@ test "VICE for array loop demo plan asserts visible text" {
 test "VICE switch dispatch demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/18_switch_dispatch.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_switch_dispatch_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_switch_dispatch_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "SWITCH DISPATCH") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DISPATCH 27") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WORD 0200") != null);
@@ -4143,7 +4494,7 @@ test "VICE switch dispatch demo plan asserts visible text" {
 test "VICE enum struct game demo plan injects moves and asserts visible state" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/19_enum_struct_game.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_enum_struct_game_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_enum_struct_game_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.sequence") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [49, 53, 57]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "CELLS 01 02 01") != null);
@@ -4154,7 +4505,7 @@ test "VICE enum struct game demo plan injects moves and asserts visible state" {
 test "VICE optional union event demo plan injects keys and asserts visible state" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/24_optional_union_event.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_optional_union_event_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_optional_union_event_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "keys: [49, 50]") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "OPTIONAL UNION EVENT") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "RESULT 17") != null);
@@ -4164,7 +4515,7 @@ test "VICE optional union event demo plan injects keys and asserts visible state
 test "VICE struct value helper demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/20_struct_value_helpers.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_struct_value_helpers_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_struct_value_helpers_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "STRUCT VALUES") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "CELLS 01 02 01") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "HIST 00 04 08") != null);
@@ -4174,7 +4525,7 @@ test "VICE struct value helper demo plan asserts visible text" {
 test "VICE pointer MMIO demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/21_pointer_mmio.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_pointer_mmio_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_pointer_mmio_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "POINTER MMIO") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOCAL 21") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MMIO!") != null);
@@ -4184,7 +4535,7 @@ test "VICE pointer MMIO demo plan asserts visible text" {
 test "VICE pointer indexing demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/22_pointer_indexing.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_pointer_indexing_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_pointer_indexing_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "POINTER INDEXING") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOCAL 2A 2B") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "INDEX! OK") != null);
@@ -4194,7 +4545,7 @@ test "VICE pointer indexing demo plan asserts visible text" {
 test "VICE as casts demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/23_as_casts.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_as_casts_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_as_casts_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AS CASTS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "BYTE 09 WORD 0109") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "AO!") != null);
@@ -4204,7 +4555,7 @@ test "VICE as casts demo plan asserts visible text" {
 test "VICE static ABI metadata demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/26_static_abi_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_static_abi_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_static_abi_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ABI METADATA") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "STATIC OK") != null);
 }
@@ -4212,16 +4563,18 @@ test "VICE static ABI metadata demo plan asserts visible text" {
 test "VICE stack main demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/27_stack_main_border.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_stack_main_border_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_stack_main_border_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "max_attempts: 10") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: input.key") == null);
 }
 
 test "VICE static-to-stack bridge demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/28_static_calls_stack_helper.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_static_to_stack_bridge_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_static_to_stack_bridge_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
@@ -4230,7 +4583,7 @@ test "VICE static-to-stack bridge demo plan asserts border register" {
 test "VICE module rodata assets demo plan asserts visible text" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/29_module_rodata_assets.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_rodata_assets_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_rodata_assets_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "RODATA MODULE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ASSET OK") != null);
 }
@@ -4238,7 +4591,7 @@ test "VICE module rodata assets demo plan asserts visible text" {
 test "VICE stack-to-static bridge demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/30_stack_main_calls_static_helper.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_stack_to_static_bridge_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_stack_to_static_bridge_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
@@ -4247,7 +4600,7 @@ test "VICE stack-to-static bridge demo plan asserts border register" {
 test "VICE stack-to-stack bridge demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/31_stack_calls_stack_helper.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_stack_to_stack_bridge_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_stack_to_stack_bridge_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
@@ -4256,7 +4609,7 @@ test "VICE stack-to-stack bridge demo plan asserts border register" {
 test "VICE recursive stack demo plan asserts border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/32_stack_recursive_border.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_stack_recursion_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_stack_recursion_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
@@ -4265,7 +4618,7 @@ test "VICE recursive stack demo plan asserts border register" {
 test "VICE module metadata demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/40_module_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE METADATA") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "METADATA OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4276,7 +4629,7 @@ test "VICE module metadata demo plan asserts visible text and border register" {
 test "VICE module binary demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/41_module_binary.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_binary_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_binary_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE BINARY") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "BINARY OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4287,7 +4640,7 @@ test "VICE module binary demo plan asserts visible text and border register" {
 test "VICE module ordinals relocation demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/42_module_ordinals_relocs.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_ordinals_relocs_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_ordinals_relocs_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE RELOCS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ORDINALS OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4298,7 +4651,7 @@ test "VICE module ordinals relocation demo plan asserts visible text and border 
 test "VICE module rodata relocation demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/43_module_rodata_relocs.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_rodata_relocs_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_rodata_relocs_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE RODATA RELOCS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "RODATA RELOCS OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4309,7 +4662,7 @@ test "VICE module rodata relocation demo plan asserts visible text and border re
 test "VICE module loader window demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/44_module_loader_window.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_loader_window_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_loader_window_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE WINDOW") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "WINDOW OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4320,7 +4673,7 @@ test "VICE module loader window demo plan asserts visible text and border regist
 test "VICE module relocation simulator demo plan asserts visible text and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/45_module_relocation_sim.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_relocation_sim_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_relocation_sim_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE RELOC SIM") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "SIM OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "type: assert.memory") != null);
@@ -4331,7 +4684,7 @@ test "VICE module relocation simulator demo plan asserts visible text and border
 test "VICE module runtime load window demo plan asserts visible text, window, and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/46_module_runtime_load_window.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_runtime_load_window_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_runtime_load_window_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE LOAD WINDOW") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOAD OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
@@ -4342,7 +4695,7 @@ test "VICE module runtime load window demo plan asserts visible text, window, an
 test "VICE module registry state demo plan asserts visible text, window, and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/47_module_registry_state.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_registry_state_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_registry_state_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE REGISTRY") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "LOADED OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
@@ -4353,7 +4706,7 @@ test "VICE module registry state demo plan asserts visible text, window, and bor
 test "VICE module unload state demo plan asserts visible text, window, and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/48_module_unload_state.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_unload_state_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_unload_state_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE UNLOAD") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "UNLOAD OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
@@ -4364,7 +4717,7 @@ test "VICE module unload state demo plan asserts visible text, window, and borde
 test "VICE module dynamic call demo plan asserts visible text, window, and border register" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/49_module_dynamic_call.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dynamic_call_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dynamic_call_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE CALL") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "CALL OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
@@ -4375,7 +4728,7 @@ test "VICE module dynamic call demo plan asserts visible text, window, and borde
 test "VICE module real disk load demo plan attaches disk and asserts success" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/51_module_disk_load_real.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_disk_load_real_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_disk_load_real_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/51_module_disk_load_real.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DISK LOAD REAL") != null);
@@ -4388,7 +4741,7 @@ test "VICE module real disk load demo plan attaches disk and asserts success" {
 test "VICE module preload policy demo plan attaches disk and asserts success" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/52_module_preload_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_preload_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_preload_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/52_module_preload_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE PRELOAD") != null);
@@ -4401,7 +4754,7 @@ test "VICE module preload policy demo plan attaches disk and asserts success" {
 test "VICE module on-demand policy demo plan attaches disk and asserts success" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/53_module_on_demand_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_on_demand_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_on_demand_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/53_module_on_demand_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE ON DEMAND") != null);
@@ -4414,7 +4767,7 @@ test "VICE module on-demand policy demo plan attaches disk and asserts success" 
 test "VICE module dependency metadata demo plan asserts visible metadata proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/54_module_dependency_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEPS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEPS OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4424,7 +4777,7 @@ test "VICE module dependency metadata demo plan asserts visible metadata proof" 
 test "VICE module registry plan demo asserts visible metadata proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/55_module_registry_plan.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_registry_plan_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_registry_plan_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE REGISTRY PLAN") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "REGISTRY PLAN OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4434,7 +4787,7 @@ test "VICE module registry plan demo asserts visible metadata proof" {
 test "VICE module disk reload matrix demo attaches disk and asserts reload success" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/56_module_disk_reload_matrix.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_disk_reload_matrix_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_disk_reload_matrix_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/56_module_disk_reload_matrix.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DISK RELOAD") != null);
@@ -4447,7 +4800,7 @@ test "VICE module disk reload matrix demo attaches disk and asserts reload succe
 test "VICE module disk manifest demo asserts visible metadata proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/57_module_disk_manifest.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_disk_manifest_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_disk_manifest_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DISK MANIFEST") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MANIFEST OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4457,7 +4810,7 @@ test "VICE module disk manifest demo asserts visible metadata proof" {
 test "VICE module registry rows demo asserts visible row proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/58_module_registry_rows.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_registry_rows_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_registry_rows_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE REGISTRY ROWS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "ROWS OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4467,7 +4820,7 @@ test "VICE module registry rows demo asserts visible row proof" {
 test "VICE module dependency disk load demo attaches disk and dumps REU proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/59_module_dependency_disk_load.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_disk_load_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_disk_load_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/59_module_dependency_disk_load.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP LOAD") != null);
@@ -4480,7 +4833,7 @@ test "VICE module dependency disk load demo attaches disk and dumps REU proof" {
 test "VICE module dependency call demo attaches disk and asserts ordinal dispatch proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/60_module_dependency_call.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_call_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_call_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/60_module_dependency_call.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP CALL") != null);
@@ -4497,7 +4850,7 @@ test "VICE module dependency call demo attaches disk and asserts ordinal dispatc
 test "VICE module dependency unload demo attaches disk and asserts reload proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/61_module_dependency_unload.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_unload_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_unload_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/61_module_dependency_unload.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP UNLOAD") != null);
@@ -4514,7 +4867,7 @@ test "VICE module dependency unload demo attaches disk and asserts reload proof"
 test "VICE typed dependency call demo attaches disk and asserts ordinal dispatch proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/62_module_typed_dependency_call.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_dependency_call_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_dependency_call_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/62_module_typed_dependency_call.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED CALL") != null);
@@ -4531,7 +4884,7 @@ test "VICE typed dependency call demo attaches disk and asserts ordinal dispatch
 test "VICE typed dependency lifecycle demo attaches disk and asserts reload proof" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/63_module_typed_dependency_lifecycle.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_dependency_lifecycle_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_dependency_lifecycle_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/63_module_typed_dependency_lifecycle.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED LIFE") != null);
@@ -4548,7 +4901,7 @@ test "VICE typed dependency lifecycle demo attaches disk and asserts reload proo
 test "VICE typed current binding demo attaches disk and asserts loaded window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/64_module_typed_current_binding.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_current_binding_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_current_binding_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/64_module_typed_current_binding.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "drive8_type: 1541") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED CURRENT") != null);
@@ -4563,7 +4916,7 @@ test "VICE typed current binding demo attaches disk and asserts loaded window" {
 test "VICE module state metadata demo asserts visible output" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/65_module_state_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_state_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_state_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE STATE META") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "STATE META OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4573,7 +4926,7 @@ test "VICE module state metadata demo asserts visible output" {
 test "VICE module state runtime demo asserts restored window bytes" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/66_module_state_runtime.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_state_runtime_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_state_runtime_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE STATE RUNTIME") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "STATE RESTORE OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49408") != null);
@@ -4586,7 +4939,7 @@ test "VICE module state runtime demo asserts restored window bytes" {
 test "VICE dependency module state metadata demo asserts visible output" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/67_module_dependency_state_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_state_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_state_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP STATE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP STATE META OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 53280") != null);
@@ -4596,7 +4949,7 @@ test "VICE dependency module state metadata demo asserts visible output" {
 test "VICE dependency module state runtime demo attaches disk and asserts restored bytes" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/68_module_dependency_state_runtime.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_state_runtime_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_state_runtime_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/68_module_dependency_state_runtime.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP STATE RUNTIME") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP STATE RESTORE OK") != null);
@@ -4608,7 +4961,7 @@ test "VICE dependency module state runtime demo attaches disk and asserts restor
 test "VICE dependency preload policy demo attaches disk and asserts loaded window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/69_module_dependency_preload_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_preload_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_preload_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/69_module_dependency_preload_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP PRELOAD") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP PRELOAD OK") != null);
@@ -4619,7 +4972,7 @@ test "VICE dependency preload policy demo attaches disk and asserts loaded windo
 test "VICE dependency on-demand policy demo attaches disk and asserts loaded window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/70_module_dependency_on_demand_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_on_demand_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_on_demand_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/70_module_dependency_on_demand_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP ON DEMAND") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP ON DEMAND OK") != null);
@@ -4631,7 +4984,7 @@ test "VICE dependency on-demand policy demo attaches disk and asserts loaded win
 test "VICE dependency refcount demo attaches disk and asserts loaded window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/71_module_dependency_refcount.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_refcount_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_refcount_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/71_module_dependency_refcount.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP REFCOUNT") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "REFCOUNT OK") != null);
@@ -4643,7 +4996,7 @@ test "VICE dependency refcount demo attaches disk and asserts loaded window" {
 test "VICE dependency graph metadata demo asserts visible output" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/72_module_dependency_graph_metadata.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_metadata_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_metadata_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP GRAPH") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH META OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
@@ -4652,7 +5005,7 @@ test "VICE dependency graph metadata demo asserts visible output" {
 test "VICE dependency graph load demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/73_module_dependency_graph_load.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_load_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_load_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/73_module_dependency_graph_load.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH LOAD") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH LOAD OK") != null);
@@ -4665,7 +5018,7 @@ test "VICE dependency graph load demo attaches disk and asserts active window" {
 test "VICE graph on-demand dependency policy demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/74_module_dependency_graph_on_demand_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_on_demand_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_on_demand_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/74_module_dependency_graph_on_demand_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH ON DEMAND") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH ON DEMAND OK") != null);
@@ -4678,7 +5031,7 @@ test "VICE graph on-demand dependency policy demo attaches disk and asserts acti
 test "VICE graph preload dependency policy demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/75_module_dependency_graph_preload_policy.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_preload_policy_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_preload_policy_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/75_module_dependency_graph_preload_policy.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH PRELOAD") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH PRELOAD OK") != null);
@@ -4691,7 +5044,7 @@ test "VICE graph preload dependency policy demo attaches disk and asserts active
 test "VICE typed dependency graph lifecycle demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/76_module_typed_dependency_graph_lifecycle.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_dependency_graph_lifecycle_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_dependency_graph_lifecycle_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/76_module_typed_dependency_graph_lifecycle.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED GRAPH") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "TYPED GRAPH OK") != null);
@@ -4704,7 +5057,7 @@ test "VICE typed dependency graph lifecycle demo attaches disk and asserts activ
 test "VICE dependency graph acquire demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/77_module_dependency_graph_acquire.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_acquire_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_acquire_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/77_module_dependency_graph_acquire.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH ACQUIRE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH ACQUIRE OK") != null);
@@ -4717,7 +5070,7 @@ test "VICE dependency graph acquire demo attaches disk and asserts active window
 test "VICE dependency graph release demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/78_module_dependency_graph_release.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_dependency_graph_release_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_graph_release_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/78_module_dependency_graph_release.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH RELEASE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH RELEASE OK") != null);
@@ -4730,7 +5083,7 @@ test "VICE dependency graph release demo attaches disk and asserts active window
 test "VICE typed dependency graph ownership demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/79_module_typed_dependency_graph_ownership.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_dependency_graph_ownership_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_dependency_graph_ownership_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/79_module_typed_dependency_graph_ownership.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED GRAPH OWNERSHIP") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "TYPED GRAPH OWNERSHIP OK") != null);
@@ -4743,7 +5096,7 @@ test "VICE typed dependency graph ownership demo attaches disk and asserts activ
 test "VICE graph node sidecar demo asserts visible success" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/80_module_graph_node_sidecars.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_graph_node_sidecars_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_graph_node_sidecars_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH SIDECARS") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH SIDECARS OK") != null);
 }
@@ -4751,7 +5104,7 @@ test "VICE graph node sidecar demo asserts visible success" {
 test "VICE graph node call demo attaches disk and asserts stale active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/81_module_graph_node_call.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_graph_node_call_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_graph_node_call_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/81_module_graph_node_call.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE GRAPH NODE CALL") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "GRAPH NODE CALL OK") != null);
@@ -4763,11 +5116,54 @@ test "VICE graph node call demo attaches disk and asserts stale active window" {
 test "VICE typed graph node binding demo attaches disk and asserts active window" {
     const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/82_module_typed_graph_node_binding.prg");
     defer std.testing.allocator.free(yaml);
-    try std.testing.expect(std.mem.indexOf(u8, yaml, "zag64_small_module_typed_graph_node_binding_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_typed_graph_node_binding_smoke") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/82_module_typed_graph_node_binding.prg.disk.d64\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE TYPED GRAPH NODE") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "TYPED GRAPH NODE OK") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "start: 49152") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "dump.reu") != null);
     try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE current KERNAL console trampoline demo asserts visible export text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/93_module_kernal_console_trampoline.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_kernal_console_trampoline_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE KERNAL TRAMP") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TRAMP EXPORT") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "TRAMP OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"37\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE dependency KERNAL console trampoline demo attaches disk and asserts visible export text" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/94_module_dependency_kernal_console_trampoline.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_module_dependency_kernal_console_trampoline_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "disk8: \"/tmp/94_module_dependency_kernal_console_trampoline.prg.disk.d64\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "MODULE DEP KERNAL TRAMP") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP TRAMP EXPORT") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "DEP TRAMP OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"37\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"f5\"") != null);
+}
+
+test "VICE named memory placement demo asserts direct, arena, and bank restoration" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/95_memory_regions_placement.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_memory_regions_placement_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "PLACEMENT ARENA OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"55\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"aa\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"37\"") != null);
+}
+
+test "VICE named memory DLL demo asserts arena, load window, and REU dump" {
+    const yaml = try emitBorderPlan(std.testing.allocator, "/tmp/96_memory_regions_dll.prg");
+    defer std.testing.allocator.free(yaml);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "zeropage_small_memory_regions_dll_smoke") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "REGION DLL CACHE OK") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "equals_hex: \"4c\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, yaml, "type: dump.reu") != null);
 }

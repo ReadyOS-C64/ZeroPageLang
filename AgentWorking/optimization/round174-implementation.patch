@@ -1,0 +1,220 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -47,6 +47,7 @@
+ const word_add_packets = @import("word_add_packets.zig");
+ const private_local_stores = @import("private_local_stores.zig");
+ const arena_local_stores = @import("arena_local_stores.zig");
++const word_shift_high_zero = @import("word_shift_high_zero.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -644,6 +645,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const narrow_shifts = word_shift_high_zero.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (narrow_shifts) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -72,6 +72,7 @@
+     _ = @import("stack_pointer_constants_tests.zig");
+     _ = @import("stack_pointer_load_tests.zig");
+     _ = @import("word_add_packet_tests.zig");
++    _ = @import("word_shift_high_zero_tests.zig");
+     _ = @import("arena_load_value_tests.zig");
+     _ = @import("managed_load_value_tests.zig");
+     _ = @import("private_local_store_tests.zig");
+--- /dev/null
++++ b/src/codegen/tass64/word_shift_high_zero.zig
+@@ -0,0 +1,101 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++const Plan = struct { first: usize, serial: usize };
++const Edit = union(enum) { keep, drop, branch: usize, increment, label: usize };
++const prefix = "zeropage_shift_high_zero_";
++
++fn packet(graph: layout.Analysis, first: usize) bool {
++    const ops = [_]machine.Op{ .asl, .tay, .txa, .rol, .tax, .tya };
++    if (first + ops.len > graph.nodes.items.len) return false;
++    const nodes = graph.nodes.items[first..][0..ops.len];
++    for (nodes, ops, 0..) |node, op, i| {
++        if (node.zone != .code or node.runtime or node.scope != nodes[0].scope) return false;
++        const inst = machine.Instruction.parse(node.text) orelse return false;
++        if (inst.op != op or inst.operand != .none) return false;
++        if (i != 0) for (graph.raw.items[nodes[i - 1].index + 1 .. node.index]) |raw| {
++            // Source assignment/debug events inside the machine packet would
++            // observe intermediate registers. Do not move those observations.
++            if (std.mem.startsWith(u8, std.mem.trim(u8, raw, " \t\r"), "; zeropage_")) return false;
++        };
++    }
++    return true;
++}
++
++/// A zero high byte lets ASL/TAY/BCC/INX replace the general AX word shift.
++/// A/X/Y and all memory events agree. C/N/Z must be overwritten on every
++/// continuation before observation; other flags and SP are always preserved.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "    asl") == null or std.mem.indexOf(u8, assembly, "    rol") == null or
++        std.mem.indexOf(u8, assembly, prefix) != null) return null;
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    var plans: std.ArrayList(Plan) = .empty;
++    defer plans.deinit(a);
++    var zero_x = false;
++    var scope: usize = 0;
++    var index: usize = 0;
++    while (index < graph.nodes.items.len) : (index += 1) {
++        const node = graph.nodes.items[index];
++        if (node.scope != scope) zero_x = false;
++        scope = node.scope;
++        if (node.zone != .code or node.runtime or layout.label(node.text) != null) {
++            zero_x = false;
++            continue;
++        }
++        if (zero_x and packet(graph, index)) {
++            try plans.append(a, .{ .first = index, .serial = plans.items.len });
++            zero_x = false; // Shifted high byte is now zero or one, not known zero.
++            index += 5;
++            continue;
++        }
++        const inst = machine.Instruction.parse(node.text) orelse {
++            zero_x = false;
++            continue;
++        };
++        const effects = inst.effects();
++        if (effects.barrier or effects.writes & machine.x != 0) zero_x = false;
++        if (inst.op == .ldx and inst.operand == .immediate)
++            zero_x = machine.integer(inst.operand.immediate) == 0;
++    }
++    if (plans.items.len == 0) return null;
++    // Protect both movable image addresses and physical return-address/stack
++    // observers. No private fixed-input or calling-context assumptions are used.
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
++    defer query.deinit();
++    for (plans.items) |plan| for (graph.nodes.items[plan.first + 2 ..][0..4]) |node| query.markRemoved(node.index);
++    const edits = try a.alloc(Edit, graph.raw.items.len);
++    defer a.free(edits);
++    @memset(edits, .keep);
++    var changed = false;
++    for (plans.items) |plan| {
++        const part = graph.nodes.items[plan.first..][0..6];
++        if (!try query.deadAfterLine(part[5].index, machine.c | machine.nz)) continue;
++        edits[part[2].index] = .{ .branch = plan.serial };
++        edits[part[3].index] = .increment;
++        edits[part[4].index] = .{ .label = plan.serial };
++        edits[part[5].index] = .drop;
++        changed = true;
++    }
++    if (!changed) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (graph.raw.items, edits, 0..) |raw, edit, i| {
++        switch (edit) {
++            .keep => try out.writer.writeAll(raw),
++            .drop => continue,
++            .branch => |serial| try out.writer.print("    bcc " ++ prefix ++ "{d}_done", .{serial}),
++            .increment => try out.writer.writeAll("    inx"),
++            .label => |serial| try out.writer.print(prefix ++ "{d}_done:", .{serial}),
++        }
++        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
+--- /dev/null
++++ b/src/word_shift_high_zero_tests.zig
+@@ -0,0 +1,78 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/word_shift_high_zero.zig");
++const a = std.testing.allocator;
++const source = "fn f() void {} export fn main() void {f();}";
++const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const shift = "    asl\n    tay\n    txa\n    rol\n    tax\n    tya\n";
++const tail = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++fn check(text: []const u8, body: []const u8, count: usize) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, tail });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |v| a.free(v);
++    if (count == 0) {
++        try std.testing.expect(result == null);
++        return;
++    }
++    const output = result orelse return error.ExpectedWordShift;
++    try std.testing.expectEqual(count, std.mem.count(u8, output, "    bcc zeropage_shift_high_zero_"));
++    try std.testing.expect(std.mem.indexOf(u8, output, "    asl\n    tay\n    bcc zeropage_shift_high_zero_") != null);
++    try std.testing.expect(std.mem.indexOf(u8, output, "    inx\nzeropage_shift_high_zero_") != null);
++}
++test "zero high word shift keeps AX Y and source records when C NZ are dead" {
++    try check(source, "    ldx #0\n    lda $c100\n; zeropage_private_local_store owner=f binding=value label=f_value byte=0 register=a\n" ++ shift ++ "; zeropage_private_local_store owner=f binding=value label=f_value byte=1 register=x\n    clc\n    ora #0\n", 1);
++}
++test "zero high word shift accepts an exported function without fixed input assumptions" {
++    try check("export fn f() void {} export fn main() void {f();}", "    ldx #0\n    lda $c100\n" ++ shift ++ "    clc\n    ora #0\n", 1);
++}
++test "zero high word shift requires a zero reaching X definition across every entry" {
++    for ([_][]const u8{ "    ldx #1\n    lda $c100\n", "    lda $c100\n", "    ldx #0\njoined:\n    lda $c100\n", "    ldx #0\n    inx\n    lda $c100\n", "    ldx #0\n    lda $c100\n    tax\n", "    ldx #0\n    jsr g\n    lda $c100\n" }) |setup| {
++        const body = try std.mem.concat(a, u8, &.{ setup, shift, "    clc\n    ora #0\n" });
++        defer a.free(body);
++        try check(source, body, 0);
++    }
++}
++test "zero high word shift retains live C NZ status snapshots and raw return flags" {
++    for ([_][]const u8{ "", "    php\n    pla\n    clc\n    ora #0\n", "    bcs done\ndone:\n    clc\n    ora #0\n", "    beq done\ndone:\n    clc\n    ora #0\n", "    clc\n", "    ora #0\n" }) |suffix| {
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda $c100\n", shift, suffix });
++        defer a.free(body);
++        try check(source, body, 0);
++    }
++}
++test "zero high word shift requires flags dead on both CFG continuations" {
++    try check(source, "    ldx #0\n    lda $c100\n" ++ shift ++ "    bvc other\n    clc\n    ora #0\n    jmp done\nother:\n    clc\n    ora #0\ndone:\n", 1);
++    try check(source, "    ldx #0\n    lda $c100\n" ++ shift ++ "    bvc other\n    clc\n    ora #0\n    jmp done\nother:\n    clc\ndone:\n", 0);
++}
++test "zero high word shift rejects interior control entries and intermediate source observations" {
++    for ([_][]const u8{ "mid:\n", "; zeropage_private_local_store owner=f binding=value label=f_value byte=0 register=a\n" }) |event| {
++        const insertion = try std.mem.concat(a, u8, &.{ event, "    rol\n" });
++        defer a.free(insertion);
++        const packet = try std.mem.replaceOwned(u8, a, shift, "    rol\n", insertion);
++        defer a.free(packet);
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda $c100\n", packet, "    clc\n    ora #0\n" });
++        defer a.free(body);
++        try check(source, body, 0);
++    }
++}
++test "zero high word shift preserves V and source labels through consecutive packets" {
++    try check(source, "    ldx #0\n    lda $c100\n" ++ shift ++ shift ++ "    bvs done\ndone:\n    clc\n    ora #0\n", 1);
++}
++test "zero high word shift declines physical image stack observers and label collisions" {
++    const body = "    ldx #0\n    lda $c100\n" ++ shift ++ "    clc\n    ora #0\n";
++    for ([_][]const u8{ "0x2000", "0x0100" }) |addr| {
++        const text = try std.fmt.allocPrint(a, "fn f() void {{}} export fn main() void {{const p:*volatile u8=@ptrFromInt({s});_=p.*;f();}}", .{addr});
++        defer a.free(text);
++        try check(text, body, 0);
++    }
++    try check(source, body ++ "zeropage_shift_high_zero_0_done:\n", 0);
++}
++
++test "zero high word shift invalidates X across a real call and can prove a later reload" {
++    const call = "    ldx #0\n    jsr helper\n    lda $c100\n";
++    const suffix = "    clc\n    ora #0\n    rts\nhelper:\n    inx\n    rts\n";
++    try check(source, call ++ shift ++ suffix, 0);
++    try check(source, call ++ "    ldx #0\n" ++ shift ++ suffix, 1);
++}

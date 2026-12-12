@@ -1,0 +1,128 @@
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -519,6 +519,49 @@
+     return null;
+ }
+ 
++/// Final source-aware pure-value cleanup. Read-free cycles need not reach a
++/// kill, but every reachable read, source publication, call, return and unknown
++/// boundary still participates. Retain the legacy conservative query defaults.
++pub fn rewriteUnreadCycles(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or
++        std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const permitted = if (options.stack != null)
++        try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)
++    else
++        try image.permitsPrivateStackRewrite(a, graph, program);
++    if (!permitted) return null;
++    var query = try OutputQuery.initWithSourceConsumers(a, assembly);
++    defer query.deinit();
++    query.allowUnreadCycles();
++    var count: usize = 0;
++    var raw = query.analysis.nodes.items.len;
++    while (raw != 0) {
++        raw -= 1;
++        const inst = candidate(query.analysis.nodes.items[raw], true) orelse continue;
++        // Its own backedge write disappears too. All earlier accepted removals
++        // remain visible, so no proof depends on a disappearing overwrite.
++        query.markRemoved(raw);
++        if (!try query.deadAfterLine(raw, outputMask(inst))) {
++            query.restoreLine(raw);
++            continue;
++        }
++        count += 1;
++    }
++    if (count == 0) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (query.analysis.raw_lines.items, query.removed, 0..) |line, removed, index| {
++        if (removed) continue;
++        try out.writer.writeAll(line);
++        if (index + 1 < query.removed.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
++
+ fn rewriteForPhase(allocator: std.mem.Allocator, assembly: []const u8, late: bool) !Result {
+     if (std.mem.indexOf(u8, assembly, "; inline asm") != null)
+         return .{ .assembly = try allocator.dupe(u8, assembly), .stats = .{} };
+@@ -582,6 +625,58 @@
+ const late_test_end = "    rts\n; zeropage_section_end owner=function:main kind=code\n";
+ const late_test_packet = "    ldx #$c1\n    lda #$99\n    adc #1\n    ora #0\n    sta $c110,y\n    ldx #7\n";
+ 
++const cycle_test_body = "loop:\n    ldx #0\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n";
++fn expectCycleRewrite(body: []const u8, expected: ?[]const u8) !void {
++    const a = std.testing.allocator;
++    const parsed = try @import("../../parser.zig").parseSource(a, "export fn main() void {}");
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ late_test_header, body, late_test_end });
++    defer a.free(input);
++    const result = try rewriteUnreadCycles(a, parsed.program, input);
++    defer if (result) |text| a.free(text);
++    if (expected) |text| {
++        const want = try std.mem.concat(a, u8, &.{ late_test_header, text, late_test_end });
++        defer a.free(want);
++        try std.testing.expectEqualStrings(want, result orelse return error.ExpectedUnreadCycleRewrite);
++    } else try std.testing.expect(result == null);
++}
++test "unread-cycle cleanup removes a load whose own backedge write is gone" {
++    try expectCycleRewrite(cycle_test_body, "loop:\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
++}
++test "unread-cycle cleanup keeps actual register flags and exit consumers" {
++    for ([_][2][]const u8{
++        .{ "    lda $c100\n", "    stx $c001\n    lda $c100\n" },
++        .{ "    lda $c100\n", "    bne done\n    lda $c100\n" },
++        .{ "    ldx #7\n", "" },
++        .{ "    dec $c100\n", "    dex\n    dec $c100\n" },
++    }) |edit| {
++        const text = try std.mem.replaceOwned(u8, std.testing.allocator, cycle_test_body, edit[0], edit[1]);
++        defer std.testing.allocator.free(text);
++        try expectCycleRewrite(text, null);
++    }
++}
++test "unread-cycle cleanup observes source events and unknown notes before kills" {
++    for ([_][]const u8{
++        "    ; zeropage_private_local_store owner=main binding=value label=main_value byte=0 register=x\n",
++        "    ; zeropage_unrecognized value=x\n",
++        "    php\n    pla\n",
++        "    lda $c100,x\n",
++    }) |consumer| {
++        const replacement = try std.mem.concat(std.testing.allocator, u8, &.{ consumer, "    lda $c100\n" });
++        defer std.testing.allocator.free(replacement);
++        const text = try std.mem.replaceOwned(u8, std.testing.allocator, cycle_test_body, "    lda $c100\n", replacement);
++        defer std.testing.allocator.free(text);
++        try expectCycleRewrite(text, null);
++    }
++}
++test "unread-cycle cleanup proves the entire retained removal set" {
++    try expectCycleRewrite("loop:\n    ldx #0\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n", "loop:\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
++    try expectCycleRewrite("loop:\n    ldx #0\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    stx $c001\n    lda #0\n", "loop:\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    stx $c001\n    lda #0\n");
++}
++test "unread-cycle cleanup retains CLV zero-trip behavior and all source labels" {
++    try expectCycleRewrite("    bvs done\nloop:\n    ldx #0\n    lda $c100\n    beq done\n    dec $c100\n    clv\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n", "    bvs done\nloop:\n    lda $c100\n    beq done\n    dec $c100\n    clv\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
++}
++
+ test "late CFG removes dead values across a literal indexed store" {
+     const a = std.testing.allocator;
+     const parsed = try @import("../../parser.zig").parseSource(a, "export fn main() void {}");
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -915,6 +915,14 @@
+         allocator.free(optimized);
+         optimized = text;
+     }
++    const cycle_values = cfg_dead_values.rewriteUnreadCycles(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (cycle_values) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     return optimized;
+ }
+ 

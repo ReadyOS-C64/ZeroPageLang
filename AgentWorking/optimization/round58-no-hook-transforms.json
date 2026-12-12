@@ -1,0 +1,57 @@
+{
+  "status": "green",
+  "compiler_sha256": "b17c5e92341dc3ac8b2a3e7bc95f7b690d9b4ebed44db00461317886374e1758",
+  "baseline_sha256": "7f6a1aede0221ef0296bd47271f90ff60288c576b979b5cd90bf98cb6d60bedd",
+  "rows": [
+    {
+      "tag": "ordinary_last_out_default",
+      "bytes": [
+        247,
+        224
+      ],
+      "cycles": [
+        291644,
+        42333
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/sources/ordinary_last_out_default.zp64": "fd0d07cb841d522e868385666d0d103ed2b8641a651e12127d8b5b5e3f6bb89a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/before/ordinary_last_out_default.prg": "dcb2eac61ef722234996ea206d9b4e15f57e8120c8ecafbb0c2bf1bf424c3693",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/final/ordinary_last_out_default/after.prg": "b46a52a04d66b332045bb5fbfbdebdf86d99349f409a6f964eb37baf3eb068cb"
+      }
+    },
+    {
+      "tag": "ordinary_last_out_remapped",
+      "bytes": [
+        312,
+        291
+      ],
+      "cycles": [
+        286819,
+        42626
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/sources/ordinary_last_out_remapped.zp64": "f72257c5254bd5c331f0d0d0a87e38e74c55c06de97fef8b4785932f486b2b0f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/before/ordinary_last_out_remapped.prg": "ab9b0462b06fad918f521f1bfadb3ec3f2d45370d1e18d761f9d6b48603ecd89",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/final/ordinary_last_out_remapped/after.prg": "e28345895ac6401a7b9349e2e576a88565cdcce42197adfe8f92b13620bbe6cf"
+      }
+    },
+    {
+      "tag": "cross_group_overlap_default",
+      "bytes": [
+        251,
+        226
+      ],
+      "cycles": [
+        296764,
+        42335
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/sources/cross_group_overlap_default.zp64": "00eb9b2508c07e79bd5ad803e2d610ad52e98ab0513e60bde99128241aedf550",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/before/cross_group_overlap_default.prg": "4f0784ecd4259081e401b259d5aae2bb03e415b044a4964e8a5a506bb5480d50",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/page-clone-r58-qa-agent/final/cross_group_overlap_default/after.prg": "97e4fec55b11caeed8ccc7ba804082ef9b0c44aca083dba0f504c3a391a76676"
+      }
+    }
+  ],
+  "native_proof": "build/page-clone-r58-qa-agent/final/verified.json",
+  "native_proof_sha256": "1d5f303cf7d998ccd7151676cb26f99bf71d164dd5e9d316440a3a15b32ff57c"
+}

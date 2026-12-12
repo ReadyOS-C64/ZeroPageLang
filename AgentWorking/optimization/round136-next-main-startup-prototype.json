@@ -1,0 +1,101 @@
+[
+  {
+    "workload": "27_stack_main_border",
+    "before": {
+      "bytes": 174,
+      "cycles": 400,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "cd159ebc71befb9e5af7a332afaacdbe019bd806f2a99769b11351f77013eb05"
+    },
+    "after": {
+      "bytes": 128,
+      "cycles": 353,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "afd6be7e599f39f0e54887def43512c529d6e68b9c61d87b834d39035bc364db"
+    }
+  },
+  {
+    "workload": "31_stack_calls_stack_helper",
+    "before": {
+      "bytes": 260,
+      "cycles": 349,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "6fa619cbcc18b8583e9a28521f0a402dc0b5841022b43b1b4a04b4c1401c9396"
+    },
+    "after": {
+      "bytes": 218,
+      "cycles": 302,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "db8762f1951b257fe2b52319a54b570ac86c5a3e8249022eda429aa431277409"
+    }
+  },
+  {
+    "workload": "32_stack_recursive_border",
+    "before": {
+      "bytes": 345,
+      "cycles": 1112,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "a01a0aa6585df35f093a9b486e41af9ce0c8f3d9779cfbb38c443be4c66cfea8"
+    },
+    "after": {
+      "bytes": 303,
+      "cycles": 1061,
+      "state": [
+        5,
+        255,
+        [
+          0,
+          200,
+          0,
+          200
+        ]
+      ],
+      "sha256": "d9eb1e86cedc7c3c7698bbb018ec9e6b3272bf55e74a849784e223d1362d7cab"
+    }
+  }
+]

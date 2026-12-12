@@ -1,0 +1,1139 @@
+{
+  "status": "green",
+  "paired_cases": 24,
+  "rows": [
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "branch",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_sample_129_count_0",
+      "observed": [
+        {
+          "cycles": 237,
+          "categories": {
+            "other": 226,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8"
+        },
+        {
+          "cycles": 237,
+          "categories": {
+            "other": 226,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "branch",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_sample_159_count_1",
+      "observed": [
+        {
+          "cycles": 359,
+          "categories": {
+            "other": 338,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8"
+        },
+        {
+          "cycles": 355,
+          "categories": {
+            "other": 334,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -4,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "branch",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_sample_128_count_255",
+      "observed": [
+        {
+          "cycles": 30995,
+          "categories": {
+            "other": 28530,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8"
+        },
+        {
+          "cycles": 29975,
+          "categories": {
+            "other": 27510,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -1020,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "nested",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_count_0",
+      "observed": [
+        {
+          "cycles": 197,
+          "categories": {
+            "other": 190,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457"
+        },
+        {
+          "cycles": 197,
+          "categories": {
+            "other": 190,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "nested",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_count_1",
+      "observed": [
+        {
+          "cycles": 399,
+          "categories": {
+            "other": 384,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457"
+        },
+        {
+          "cycles": 397,
+          "categories": {
+            "other": 382,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -2,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "static",
+      "workload": "nested",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_count_255",
+      "observed": [
+        {
+          "cycles": 51834,
+          "categories": {
+            "other": 49914,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457"
+        },
+        {
+          "cycles": 51324,
+          "categories": {
+            "other": 49404,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -510,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_sample_129_count_0",
+      "observed": [
+        {
+          "cycles": 264,
+          "categories": {
+            "other": 241,
+            "indexed_base": 20,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 264,
+          "categories": {
+            "other": 241,
+            "indexed_base": 20,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_sample_159_count_1",
+      "observed": [
+        {
+          "cycles": 394,
+          "categories": {
+            "other": 356,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 394,
+          "categories": {
+            "other": 356,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_sample_128_count_255",
+      "observed": [
+        {
+          "cycles": 33254,
+          "categories": {
+            "other": 29822,
+            "indexed_base": 975,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 33254,
+          "categories": {
+            "other": 29822,
+            "indexed_base": 975,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_count_0",
+      "observed": [
+        {
+          "cycles": 224,
+          "categories": {
+            "other": 205,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 1
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 224,
+          "categories": {
+            "other": 205,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 1
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_count_1",
+      "observed": [
+        {
+          "cycles": 538,
+          "categories": {
+            "other": 511,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 538,
+          "categories": {
+            "other": 511,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_count_255",
+      "observed": [
+        {
+          "cycles": 80421,
+          "categories": {
+            "other": 78489,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 1,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 80421,
+          "categories": {
+            "other": 78489,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 1,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "branch",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_sample_129_count_0",
+      "observed": [
+        {
+          "cycles": 175,
+          "categories": {
+            "other": 164,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c"
+        },
+        {
+          "cycles": 175,
+          "categories": {
+            "other": 164,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "branch",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_sample_159_count_1",
+      "observed": [
+        {
+          "cycles": 295,
+          "categories": {
+            "other": 274,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c"
+        },
+        {
+          "cycles": 291,
+          "categories": {
+            "other": 270,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -4,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "branch",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_sample_128_count_255",
+      "observed": [
+        {
+          "cycles": 30423,
+          "categories": {
+            "other": 27958,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c"
+        },
+        {
+          "cycles": 29403,
+          "categories": {
+            "other": 26938,
+            "indexed_base": 8,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -1020,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "nested",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_count_0",
+      "observed": [
+        {
+          "cycles": 157,
+          "categories": {
+            "other": 150,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87"
+        },
+        {
+          "cycles": 157,
+          "categories": {
+            "other": 150,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "nested",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_count_1",
+      "observed": [
+        {
+          "cycles": 389,
+          "categories": {
+            "other": 374,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87"
+        },
+        {
+          "cycles": 387,
+          "categories": {
+            "other": 372,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -2,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "static",
+      "workload": "nested",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_count_255",
+      "observed": [
+        {
+          "cycles": 59444,
+          "categories": {
+            "other": 57524,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87"
+        },
+        {
+          "cycles": 58934,
+          "categories": {
+            "other": 57014,
+            "indexed_base": 4,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": -510,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_sample_129_count_0",
+      "observed": [
+        {
+          "cycles": 264,
+          "categories": {
+            "other": 241,
+            "indexed_base": 20,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 264,
+          "categories": {
+            "other": 241,
+            "indexed_base": 20,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 0
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_sample_159_count_1",
+      "observed": [
+        {
+          "cycles": 394,
+          "categories": {
+            "other": 356,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 394,
+          "categories": {
+            "other": 356,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 10,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "branch",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_sample_128_count_255",
+      "observed": [
+        {
+          "cycles": 33254,
+          "categories": {
+            "other": 29822,
+            "indexed_base": 975,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        },
+        {
+          "cycles": 33254,
+          "categories": {
+            "other": 29822,
+            "indexed_base": 975,
+            "indexed_page": 0,
+            "branch_base": 1692,
+            "branch_page": 0,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {},
+          "prg_sha256": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 0,
+      "seed": 65535,
+      "case": "seed_65535_count_0",
+      "observed": [
+        {
+          "cycles": 224,
+          "categories": {
+            "other": 205,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 1
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 224,
+          "categories": {
+            "other": 205,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 3,
+            "branch_page": 1
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 1,
+      "seed": 65535,
+      "case": "seed_65535_count_1",
+      "observed": [
+        {
+          "cycles": 538,
+          "categories": {
+            "other": 511,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 538,
+          "categories": {
+            "other": 511,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 8,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    },
+    {
+      "profile": "default-entry",
+      "abi": "stack",
+      "workload": "nested",
+      "count": 255,
+      "seed": 65535,
+      "case": "seed_65535_count_255",
+      "observed": [
+        {
+          "cycles": 80421,
+          "categories": {
+            "other": 78489,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 1,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        },
+        {
+          "cycles": 80421,
+          "categories": {
+            "other": 78489,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 1151,
+            "branch_page": 1,
+            "JMP_absolute": 765
+          },
+          "branch_page_sites": {
+            "2261": 1
+          },
+          "prg_sha256": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db"
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "indexed_base": 0,
+        "branch_page": 0,
+        "other": 0,
+        "indexed_page": 0
+      }
+    }
+  ],
+  "method": "Independent instruction stepping of primary/default nested static and stack controls plus primary static leaf at zero/one/255 counts. Full cycles match source recurrence and saved per-case measurements. Static branch and nested entry loads save four/two cycles per iteration in primary/default profiles. All stack controls remain identical. Branch-page penalties and all retained timing categories agree",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/trace-benchmark-layout.py": "08c7c8d30b58423a5e95d2b8b16a2c28f31bcf7a1a52a81de9f2f9400b94959d",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round179/calls/zeropage-builds.json": "c36ed7228660855f7b59620ffad88fe9d738a20f320aa77c3b8ab8ee0cb39980",
+    "build/opt-after/round180/calls/zeropage-builds.json": "b466dff4047bd455867203d55b52ae18390053db95b86e8499353167b271ea4a",
+    "build/opt-after/round179/calls/zeropage-measurements.json": "e5ca0399f64b86c52b2d57022bc5e8b34067ccc67cf1ed47254841465b8815f5",
+    "build/opt-after/round180/calls/zeropage-measurements.json": "442b136e95a5c27ebbd5e0a495cfe45e43d4d2a544cc82b6427322df07cbcffe",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/branch/workload.prg": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/branch/workload.prg.asm": "203135bf915b243d01600633f95c2e4eed887fe16aea50e1e59a3cfd4b0258ae",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/branch/workload.prg.labels": "f3bb928583eba67bb36425ed5a751f82834602dfc73280ad74f62cf946664b16",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "9eda257acb23f1980c6273cdffea4e4beabe2e24ab6da1ebccf85af21bd2bf1c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.asm": "2e1998083e158a92de7fee3b59c58a5540e9010e014852613830f992726686cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.labels": "4574c7b5444877874289c4d23af56cf8eb0952234eae5e77d15d8dac5768b2a1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "9606f87234ac5bcb8d81fae33d5e67beda31f1ad7d1583e2b9e6cd8e65f75324",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/nested/workload.prg": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/nested/workload.prg.asm": "0a60b34c8f63f4e85505af7ff159b0eae6f6998b46694f2316a1c1b9642476c4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/nested/workload.prg.labels": "2862c4eb24751c11cdfff98a4c9e4e7268d40d21aac78aa024b79bf9b3a14d5c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "87e7bd2d444ea9e613c821bcd31a364a5fa577d964dfab1ce3a0ce1396e3dfbd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/nested/workload.prg": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/nested/workload.prg.asm": "ecb65c73f85b09daa19748ebfd1f9bfab638827fb6d87df11739716d55ec5daa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/nested/workload.prg.labels": "e9475828cba3b8fc3069f449dcd3683cf325df44484ad18263307f108b298aaa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "27f7dcf0e6aea41419f90d7be6354150df7925b846a074f8e826227ef9cb37b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/branch/workload.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "ff21103f595d8f47ef7c96818b2f3b9af5400dcc4d22dac8042eb65f80e73516",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/branch/workload.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "d3b050dd64897eed322b7c6690d9f5aef7b501b39109c8bc9ff4eab5431db364",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/nested/workload.prg": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "d841ea8b4af30972fbfc342fde53ae6d4410cdb7a98c28c33cd6c76501d6fc62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "1790122bdbcf21e1c8210838eb8de38b442925c4feb16402ca4e9696c4ea75db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "d85baec5411e8ff32cf18f570ec8679796500f04d1ea8391e0e49095f1d71e79",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/nested/workload.prg": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "d841ea8b4af30972fbfc342fde53ae6d4410cdb7a98c28c33cd6c76501d6fc62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "1790122bdbcf21e1c8210838eb8de38b442925c4feb16402ca4e9696c4ea75db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "2d120f24cfa9930eb4dde097f8c259a68d8ee8cbc3a300c0c4d848c2dabb9d4f",
+    "build/opt-after/round180/controls-before-builds.json": "fce416a9afd4a755b22282619d29854d354f57ce26908d3d1044fe95f052f749",
+    "build/opt-after/round180/controls-after-builds.json": "e5637ade5d46b10e614261e8a0da1bcaedd37332172227e9ef7b25b9b28d37fa",
+    "build/opt-after/round179/controls-measurements.json": "7236d2b0a04aea0fa3c318e744face35c0f046f43e326554a1bc5da0baaf156e",
+    "build/opt-after/round180/controls-measurements.json": "8f98f999e091400d09def38d0d56f105bca5dd6f9fde4901730a1eb97e8b5689",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/branch.prg": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/branch.prg.asm": "e771c719073b7a50e0defed66a4231f392686ad8d4dedf76b37f5b40f13d50a9",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/branch.prg.labels": "467dd7cb5ed483824f11143a7cdc9f435dcd6a128b64cc11380ed6d065385856",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/branch.prg.zpmap.json": "64acdf30a049ac54f4207216a7974a568bb50ee77ef38a7eb4fa26923e6d75ff",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/branch.prg": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.asm": "19ba9278a77bb4cf753fb4bb29d19cc54f9508ed6f5648e248468c9901020a0c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.labels": "58cf6841666b19c9159859bbdb8dc7f1fd694332f3f935ca9ae861be533b8c6b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.zpmap.json": "b0a8cf7721ca5107913837c81c36ae20729d131562cff58174dc8345892270a4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/nested.prg": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/nested.prg.asm": "cd05c540ecc6bfd391713fc179dc685c3a3bd8721ad593261269bd18c552f350",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/nested.prg.labels": "714fe75db08d280d48d26013c1bb37c804050c77f61437c07aef90df6d7ff347",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/nested.prg.zpmap.json": "dc65a37ee7e0f1f9090d34a3e068b0e628386cef0b496e3454d0a2b32e358d88",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/nested.prg": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/nested.prg.asm": "ffda36cb2e53f386d8af852a58a9fb575419c3998865c3ba893c307ac5d9bc40",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/nested.prg.labels": "4850b95ef07439f8438014b8ae719a429ff3fba6aaac77d7dfb41369577a4b84",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/nested.prg.zpmap.json": "0a153936888a5cc39672739ed9241b2a1b08b43ca780089e2b66a063a1fbfe11",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/branch.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/branch.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/branch.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/branch.prg.zpmap.json": "0015a5cbf322d6ea87fb16fe8b8dcddfab246d35630267280afe956835e16707",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/branch.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/branch.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/branch.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "7e799674e5689831ffbd8e23d33cd088e69202be75a4111308ff6cb159d9b6cc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/nested.prg": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/nested.prg.asm": "d841ea8b4af30972fbfc342fde53ae6d4410cdb7a98c28c33cd6c76501d6fc62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/nested.prg.labels": "1790122bdbcf21e1c8210838eb8de38b442925c4feb16402ca4e9696c4ea75db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-stack/nested.prg.zpmap.json": "fb581d30b7dc1f66b4e52beffc4be00e3476ef7752bf6089ea76325e455ee699",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/nested.prg": "e5dfa1941b62734dbb14033801ed82faffe16349d5a766570bf818b11e9396db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/nested.prg.asm": "d841ea8b4af30972fbfc342fde53ae6d4410cdb7a98c28c33cd6c76501d6fc62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/nested.prg.labels": "1790122bdbcf21e1c8210838eb8de38b442925c4feb16402ca4e9696c4ea75db",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-stack/nested.prg.zpmap.json": "79cbc776069a5f6bb119bb63867645079de6e82ba103f757e24c130435993fa5"
+  }
+}

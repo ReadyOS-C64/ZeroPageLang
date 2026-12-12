@@ -1,0 +1,282 @@
+{
+  "status": "green",
+  "compiler_sha256": "3c7a7fae3adff9dd8174736b13be57ec22d5d6cc00e251090a49b2b0cf736c3c",
+  "summary": {
+    "images": 16,
+    "instructions_removed": 30,
+    "bytes_saved": 59,
+    "cycles_saved": 77
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64",
+      "prg_bytes": [
+        383,
+        382
+      ],
+      "cycles": [
+        25226,
+        25220
+      ],
+      "before_assembly_sha256": "466e85ff69158c5b82c2cd6bb17aa46bdf17ccc11bce8bc9d76f788a457fc1ce",
+      "after_assembly_sha256": "17e1b11982cd9035a1bd9d99f5dda5c9ab0e6af0f20ddb772d4953fe0c0d8817",
+      "removed_instructions": [
+        "sec"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "prg_bytes": [
+        189,
+        187
+      ],
+      "cycles": [
+        231,
+        229
+      ],
+      "before_assembly_sha256": "3e6a2c7a35403381705382a9ff9ad556b1bdbf86a7cb92cb49ad8707a6fb5942",
+      "after_assembly_sha256": "07e11c9838fcb7f3f43bf5daa92e75090fdb78282b3ed68773d30ba9c24fad48",
+      "removed_instructions": [
+        "ldx #$c1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/grouped_affine_reduction.zp64",
+      "prg_bytes": [
+        684,
+        680
+      ],
+      "cycles": [
+        15748,
+        15742
+      ],
+      "before_assembly_sha256": "26dd23c973807fe64a1ecbf630943bd973eee2b9403323f679ea56851ad6ea49",
+      "after_assembly_sha256": "e050dfe8f154b84c94c5423e9ccf10a648a91c59ee72138954ffa4918e4814f9",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/masked_multiply_ranges.zp64",
+      "prg_bytes": [
+        483,
+        479
+      ],
+      "cycles": [
+        2106,
+        2092
+      ],
+      "before_assembly_sha256": "13abd81fef5e06dd9557412cb6361f4f586246216b2caf4b9e2ecea8c9bc4e5d",
+      "after_assembly_sha256": "0952ca502ec2fe0968678820200ec350dc599620cb0d8b43bca176ea6771c3e0",
+      "removed_instructions": [
+        "ora #0",
+        "ora #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "prg_bytes": [
+        479,
+        475
+      ],
+      "cycles": [
+        1505,
+        1501
+      ],
+      "before_assembly_sha256": "afa817600b37fdb6fefb138e51f75429d78b0c857dcd828e8035e946176909b1",
+      "after_assembly_sha256": "4b39d15490c7a72f10481c41e120d9e56bb97f736880226c6b700dc8e4769b2e",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+      "prg_bytes": [
+        253,
+        251
+      ],
+      "cycles": [
+        4229,
+        4227
+      ],
+      "before_assembly_sha256": "900b98aa85f06f1c7ae32c161486f82e0419dca20e2b0d21eace954d911e665a",
+      "after_assembly_sha256": "9c645311592311a4b2be8215505cf0c6cb838ec2b6ebfa00c18c98effe2e774a",
+      "removed_instructions": [
+        "ora #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+      "prg_bytes": [
+        468,
+        464
+      ],
+      "cycles": [
+        1916,
+        1912
+      ],
+      "before_assembly_sha256": "cb43f91ea2c431cba2d0ad1181193cf87e7d5a7a527ad024941e9cce1b49bd7e",
+      "after_assembly_sha256": "7c406351d43756f6c483f1b6c919c9a595e12f9b01cd36113e2fe1a1845c38d8",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "prg_bytes": [
+        438,
+        432
+      ],
+      "cycles": [
+        613,
+        607
+      ],
+      "before_assembly_sha256": "500fc1b8918ccb0ff373fccb881f4711d602089e0854c0cdae1f5fc4a44b6dde",
+      "after_assembly_sha256": "13ef88785c7550058acf5dddeeec4f4940b07da8337c3f46d258ffca06c4cbbd",
+      "removed_instructions": [
+        "ldx #$c1",
+        "ora #0",
+        "ldx #$c1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "prg_bytes": [
+        534,
+        530
+      ],
+      "cycles": [
+        1608,
+        1604
+      ],
+      "before_assembly_sha256": "c6728a8f65e446998dc0e967661d4b60a687a178ea006fd55b202c20d8ed12db",
+      "after_assembly_sha256": "5f19f094c07d15b749fdd6871162c0c1340c6567005b6f140c2ad3baf6951318",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "prg_bytes": [
+        1093,
+        1091
+      ],
+      "cycles": [
+        1810,
+        1807
+      ],
+      "before_assembly_sha256": "5d4930d59f66c247b8cb002f4a3821603a5283817882127c2e6a3699b31488f1",
+      "after_assembly_sha256": "98dc82d1f62b0eb50c32e5d70899a7874f07087bc4be2549332819afe91e3e32",
+      "removed_instructions": [
+        "lda #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "prg_bytes": [
+        1198,
+        1196
+      ],
+      "cycles": [
+        1481,
+        1479
+      ],
+      "before_assembly_sha256": "9ce58651b62db84f9a5b8ffa2f0476575aa4e0520f84daac2d4de3b8bfa37bef",
+      "after_assembly_sha256": "f41bc3c4eeb6c4ef1606b36956fb2266b3fa88c645ab6c06431c828837470b71",
+      "removed_instructions": [
+        "lda #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+      "prg_bytes": [
+        657,
+        655
+      ],
+      "cycles": [
+        889,
+        887
+      ],
+      "before_assembly_sha256": "0c21eb0bfb15e51629b63819c80dc49beb723da78282c8357621290047692432",
+      "after_assembly_sha256": "409ab7afa91c2ce4cc4eb6cf32deda2ba2e4919ea6c80293c41a1b0de57d0124",
+      "removed_instructions": [
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "prg_bytes": [
+        1418,
+        1404
+      ],
+      "cycles": [
+        2692,
+        2678
+      ],
+      "before_assembly_sha256": "0fd6321604030852eab383bb280b19e1b8a841b1bf028e9191b33c7fd1038d6f",
+      "after_assembly_sha256": "6a3596a512d03ab14c3d7ec31e6a8f46d5a4c5ffe660655f2b4e5e3956fd481f",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0",
+        "ldx #0",
+        "ldx #0",
+        "ldx #0",
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "prg_bytes": [
+        697,
+        693
+      ],
+      "cycles": [
+        854,
+        850
+      ],
+      "before_assembly_sha256": "f30eed1c7b275fa5939b80d0ca131007967840b4173eb84597d3496c642b406b",
+      "after_assembly_sha256": "d8a78898bf646e9832e541b388ec8656b564aad96f95d1115dc02503fb9c4b35",
+      "removed_instructions": [
+        "ldx #0",
+        "ldx #0"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64",
+      "prg_bytes": [
+        797,
+        795
+      ],
+      "cycles": [
+        35410,
+        35408
+      ],
+      "before_assembly_sha256": "1fff6c235436ca228afb0487a45bbdce7493364c9ccc28eae52674291278e503",
+      "after_assembly_sha256": "17f82298f6d4680540fa6f80715d9bae4f37540e311814d8529e2d9a251fe3bb",
+      "removed_instructions": [
+        "lda #255"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+      "prg_bytes": [
+        1227,
+        1225
+      ],
+      "cycles": [
+        1611,
+        1609
+      ],
+      "before_assembly_sha256": "c38692fa42c47ea8465cf30287e632ddd7f981e50a17e8d627c999d54d74491a",
+      "after_assembly_sha256": "c96978cdd4a38de45c90b9a73d78a9de0e699cd423d3becb6cbdd32e2dc4357d",
+      "removed_instructions": [
+        "ldx #0"
+      ]
+    }
+  ]
+}

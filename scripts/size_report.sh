@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASELINE="${ZAG64C_SIZE_BASELINE:-build/opt-baseline/round1/prg-sizes.tsv}"
+BASELINE="${ZEROPAGE_SIZE_BASELINE:-build/opt-baseline/round1/prg-sizes.tsv}"
 OUT_DIR="$ROOT_DIR/build/size-report"
 TSV="$OUT_DIR/prg-sizes.tsv"
 SUMMARY="$OUT_DIR/summary.md"
@@ -46,7 +46,7 @@ total_bytes="$(awk -F '\t' 'NR > 1 { sum += $2 } END { print sum + 0 }' "$TSV")"
 total_delta="$(awk -F '\t' 'NR > 1 && $5 != "" { sum += $5 } END { print sum + 0 }' "$TSV")"
 
 {
-  echo "# Zag64 PRG Size Report"
+  echo "# ZeroPage PRG Size Report"
   echo
   echo "- PRG count: $total_count"
   echo "- Total PRG bytes: $total_bytes"
@@ -57,11 +57,12 @@ total_delta="$(awk -F '\t' 'NR > 1 && $5 != "" { sum += $5 } END { print sum + 0
     echo "- Baseline: none"
   fi
   echo
+  python3 scripts/optimization_report.py abi-sizes "$TSV"
   echo "## Largest PRGs"
   echo
   echo "| PRG | Bytes | Delta |"
   echo "| --- | ---: | ---: |"
-  awk -F '\t' 'NR > 1 { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k2,2nr | head -20 | while IFS=$'\t' read -r path size delta; do
+  awk -F '\t' 'NR > 1 { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k2,2nr | awk 'NR <= 20' | while IFS=$'\t' read -r path size delta; do
     [[ -z "$delta" ]] && delta="-"
     echo "| \`$path\` | $size | $delta |"
   done
@@ -70,7 +71,7 @@ total_delta="$(awk -F '\t' 'NR > 1 && $5 != "" { sum += $5 } END { print sum + 0
   echo
   echo "| PRG | Bytes | Delta |"
   echo "| --- | ---: | ---: |"
-  awk -F '\t' 'NR > 1 && $5 != "" { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k3,3n | head -20 | while IFS=$'\t' read -r path size delta; do
+  awk -F '\t' 'NR > 1 && $5 != "" { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k3,3n | awk 'NR <= 20' | while IFS=$'\t' read -r path size delta; do
     echo "| \`$path\` | $size | $delta |"
   done
   echo
@@ -78,7 +79,7 @@ total_delta="$(awk -F '\t' 'NR > 1 && $5 != "" { sum += $5 } END { print sum + 0
   echo
   echo "| PRG | Bytes | Delta |"
   echo "| --- | ---: | ---: |"
-  awk -F '\t' 'NR > 1 && $5 != "" { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k3,3nr | head -20 | while IFS=$'\t' read -r path size delta; do
+  awk -F '\t' 'NR > 1 && $5 != "" { print $1 "\t" $2 "\t" $5 }' "$TSV" | sort -t $'\t' -k3,3nr | awk 'NR <= 20' | while IFS=$'\t' read -r path size delta; do
     echo "| \`$path\` | $size | $delta |"
   done
 } > "$SUMMARY"

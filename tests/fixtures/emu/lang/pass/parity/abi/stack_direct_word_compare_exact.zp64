@@ -1,0 +1,10 @@
+const test6502 = @import("test6502");
+memory { region frames: c64 at 0xcffc size 4; stack in frames zp sp 0xe0 fp 0xe2; }
+fn eq(a: u16, b: u16) callconv(.stack) bool { return a == b; }
+fn less(a: u16) callconv(.stack) bool { return a < 0x0100; }
+export fn main() void {
+    test6502.expectEqualBool(1, false, eq(0x0100, 0));
+    test6502.expectEqualBool(2, true, eq(0xffff, 0xffff));
+    test6502.expectEqualBool(3, true, less(0x00ff));
+    test6502.expectEqualBool(4, false, less(0x0100));
+}

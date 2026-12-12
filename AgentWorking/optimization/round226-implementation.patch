@@ -1,0 +1,88 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -1723,7 +1723,20 @@
+     fn emitSoftwareStackCondition(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !void {
+         if (try self.tryEmitSoftwareStackCompareBranch(function_name, layout, expr, no)) return;
+         try self.emitSoftwareStackExpr(function_name, layout, expr);
+-        try self.out.writer.print("    cmp #0\n    beq {s}\n", .{no});
++        try self.out.writer.writeAll("    cmp #0\n");
++        try self.emitSoftwareStackConditionFlags(.ne, no);
++    }
++
++    // Source bodies may exceed the signed branch range. Keep the predicate
++    // adjacent and let the existing range-proved late pass shorten safe cases.
++    // This counter is independent of source while/if/for label numbering.
++    fn emitSoftwareStackConditionFlags(self: *Emitter, op: CompareOp, no: []const u8) !void {
++        const id = self.condition_label_id;
++        self.condition_label_id += 1;
++        var label: [64]u8 = undefined;
++        const yes = try std.fmt.bufPrint(&label, "zeropage_stack_cond_{d}_body", .{id});
++        try self.emitConditionFlags(op, yes, no, true);
++        try self.out.writer.print("{s}:\n", .{yes});
+     }
+ 
+     fn tryEmitSoftwareStackCompareBranch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
+@@ -1773,7 +1786,9 @@
+         try self.storeSoftwareStackSlot(layout, index_name, .usize);
+         try self.out.writer.print("for_{d}_start:\n", .{for_stmt.id});
+         try self.loadSoftwareStackSlotA(layout, index_name);
+-        try self.out.writer.print("    cmp #${x:0>2}\n    bcs for_{d}_end\n", .{ @as(u8, @truncate(range_end)), for_stmt.id });
++        try self.out.writer.print("    cmp #${x:0>2}\n", .{@as(u8, @truncate(range_end))});
++        var target: [64]u8 = undefined;
++        try self.emitSoftwareStackConditionFlags(.lt, try std.fmt.bufPrint(&target, "for_{d}_end", .{for_stmt.id}));
+         if (for_stmt.item_name) |name| {
+             try self.loadSoftwareStackSlotAX(layout, index_name);
+             try self.storeSoftwareStackSlot(layout, name, .usize);
+--- a/src/short_branch_backend_tests.zig
++++ b/src/short_branch_backend_tests.zig
+@@ -67,3 +67,50 @@
+         try std.testing.expect(std.mem.indexOf(u8, final, "bcs if_0_else") == null);
+     }
+ }
++
++const stack_range_prefix = "memory { region frames:c64 at 0xc8f9 size 256; stack in frames zp sp 0xe0 fp 0xe2; image prg {address_limit=0xc000;} }\n";
++fn stackRangeSource(observer: bool) ![]u8 {
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    try out.writer.writeAll(stack_range_prefix ++ "fn run(count:u8,seed:u16) callconv(.stack) u16 { var index:u16=0;var total:u16=seed;while(index<count){");
++    for (0..12) |_| try out.writer.writeAll("total+=513;");
++    try out.writer.writeAll("index+=1;}if(total!=0){");
++    for (0..12) |_| try out.writer.writeAll("total+=513;");
++    try out.writer.writeAll("}for(0..2)|_|{");
++    for (0..12) |_| try out.writer.writeAll("total+=513;");
++    try out.writer.writeAll("}return total;}export fn main() void {_=run(2,65535);");
++    if (observer) try out.writer.writeAll("\nasm {\nnop\n}\n");
++    try out.writer.writeAll("}");
++    return out.toOwnedSlice();
++}
++
++test "stack conditions keep distant while if and for edges behind local predicates" {
++    const source = try stackRangeSource(false);
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const raw = try emitter.emitProgram(a, parsed.program);
++    defer a.free(raw);
++    try std.testing.expect(std.mem.indexOf(u8, raw, "bne zeropage_stack_cond_0_body\n    jmp while_") != null);
++    try std.testing.expect(std.mem.indexOf(u8, raw, "bne zeropage_stack_cond_1_body\n    jmp if_") != null);
++    try std.testing.expect(std.mem.indexOf(u8, raw, "bcc zeropage_stack_cond_2_body\n    jmp for_") != null);
++    // Scratch condition labels must not perturb source-structure sequences.
++    const expected = try labels(raw);
++    defer a.free(expected);
++    const final = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(final);
++    const actual = try labels(final);
++    defer a.free(actual);
++    try std.testing.expectEqualStrings(expected, actual);
++}
++
++test "stack conditions remain range safe when inline assembly prevents branch shortening" {
++    const source = try stackRangeSource(true);
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const final = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(final);
++    try std.testing.expect(std.mem.indexOf(u8, final, "bne zeropage_stack_cond_0_body\n    jmp while_") != null);
++    try std.testing.expect(std.mem.indexOf(u8, final, "bcc zeropage_stack_cond_2_body\n    jmp for_") != null);
++}

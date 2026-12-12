@@ -1,0 +1,68 @@
+[
+  {
+    "sample": "27_stack_main_border",
+    "before": {
+      "bytes": 109,
+      "cycles": 260,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "software_stack_peak": 5,
+      "hardware_stack_peak": 0,
+      "sha256": "99c6c6a02f4b4b3264262fe2359005df43f6807ba059eadcda1b5ed7baea4b17"
+    },
+    "after": {
+      "bytes": 109,
+      "cycles": 260,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "software_stack_peak": 3,
+      "hardware_stack_peak": 0,
+      "sha256": "43256df107d9f5145a6806adf840a3e5d3c61efd8b840b78095e6e2aeff12461"
+    }
+  },
+  {
+    "sample": "32_stack_recursive_border",
+    "before": {
+      "bytes": 295,
+      "cycles": 1001,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "software_stack_peak": 38,
+      "hardware_stack_peak": 10,
+      "sha256": "362de04093611786509118dda9b8e24bbe506bb1de407858a892cde41281eaaa"
+    },
+    "after": {
+      "bytes": 295,
+      "cycles": 1001,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "software_stack_peak": 28,
+      "hardware_stack_peak": 10,
+      "sha256": "b54578044cae91a0fdbc6a21f406a7b55893bbc9a7ce4451266bca94b42af9d5"
+    }
+  }
+]

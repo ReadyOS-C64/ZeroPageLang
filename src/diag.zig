@@ -24,7 +24,7 @@ pub const Diagnostic = struct {
 pub fn unsupportedStdImport(path: []const u8) Diagnostic {
     return .{
         .path = path,
-        .message = "full Zig standard library is not available for target c64-6510; use @import(\"c64\") or @import(\"z64\")",
+        .message = "full Zig standard library is not available for target c64-6510; use @import(\"c64\") or @import(\"ZeroPage\")",
     };
 }
 
@@ -41,13 +41,13 @@ test "diagnostic renders zig-like location and note" {
     defer out.deinit();
 
     try (Diagnostic{
-        .path = "bad.zag64",
+        .path = "bad.zp64",
         .line = 12,
         .column = 17,
         .message = "unsupported feature: generic function",
-        .note = "Zag64 v0 does not support generic functions; use a concrete type",
+        .note = "ZeroPage v0 does not support generic functions; use a concrete type",
     }).render(&out.writer);
 
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "bad.zag64:12:17: error") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out.written(), "note: Zag64 v0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "bad.zp64:12:17: error") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.written(), "note: ZeroPage v0") != null);
 }

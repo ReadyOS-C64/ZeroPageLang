@@ -1,0 +1,1098 @@
+{
+  "format": "zeropage-round30-native-provenance-v1",
+  "status": "success",
+  "round": 30,
+  "compilers": {
+    "before": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/zp64c-before",
+      "sha256": "90951b5f8a84a39ff17bb1c670f593487f7505e27784a44af5d6c94104aa738d"
+    },
+    "after": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/zp64c-after",
+      "sha256": "209eb8883c852e44140c566b81a5d20d48383b13095f29c8f032d0270e7d52ed"
+    }
+  },
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "default",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_default.zp64",
+      "source_sha256": "46d9b1214efb4e0035d68a3d0a566ad58a0a1203804d835be5f37b1188ddef0e",
+      "before": "build/cfg-identity-qa-agent/before/branch_loop_default.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_default.prg",
+            "sha256": "2a9fd0db2d9df550f995faec3bc27148f0370c0fb14b7ddbfb5b4f88803db138"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_default.prg.asm",
+            "sha256": "cd9a84c4c112b873ba458f8facc58b9ac785d4f7c3086f45772cbda469f9d577"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_default.prg.labels",
+            "sha256": "c2ac33f71055c4d3c00f4d93648f047d9c24d06baf7c566c71b6e2f764492c6a"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_default.prg.zpmap.json",
+            "sha256": "99834c9ca5c8543a834c25c0e6aa51d2c4ce389a20628a4aeea06e16c4c569b0"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_default.prg",
+            "sha256": "164ed92ce1712639979531d613046c89bd39e4cab488259a50ca47edd335f21e"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_default.prg.asm",
+            "sha256": "e3b0303f0a399c408e2b0110f8df3528e1598475b6defe6b00bf016cbecaae59"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_default.prg.labels",
+            "sha256": "f32d0f235de29e3c34a08843777864f20b4c1ba350eb1815b5286d79604d15e9"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_default.prg.zpmap.json",
+            "sha256": "0c5302efa4759e560d9296ef3a0a72356e6adea095233f985a807c2c27367324"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "scratch",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_scratch.zp64",
+      "source_sha256": "bc1229150f2d34488eca2e68878b38964e1645494c3e3df21a928d3397ed2af5",
+      "before": "build/cfg-identity-qa-agent/before/branch_loop_scratch.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scratch.prg",
+            "sha256": "2a9fd0db2d9df550f995faec3bc27148f0370c0fb14b7ddbfb5b4f88803db138"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scratch.prg.asm",
+            "sha256": "55a3aa5484c3ef7e6bd352c720a42fd0d87ad83a9ddc827f510edea864223a1c"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scratch.prg.labels",
+            "sha256": "c1121e6e4b9371cecfcf9f079ceefb64f1d8fa8553a3367927a9a37fd8534b15"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scratch.prg.zpmap.json",
+            "sha256": "29fddf9480cd0f0e5b32a9fd2ac4eceb3f4aae46d73063fc4bd4117b6d722881"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scratch.prg",
+            "sha256": "164ed92ce1712639979531d613046c89bd39e4cab488259a50ca47edd335f21e"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scratch.prg.asm",
+            "sha256": "4090d5b34417f60150f47718f8a39ce80f2f606ea3128fcf6136649823338669"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scratch.prg.labels",
+            "sha256": "05495a56fbbc944392e91728cbcc1898e3d2ecbeddecbd538b7a91a0b312415b"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scratch.prg.zpmap.json",
+            "sha256": "f387ef42a87357f5b3b73333697530c4cc4fd5b5268253c2375338cbc9f2868a"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "scalars",
+      "source": "build/branch-a-qa-agent/sources/branch_loop_scalars.zp64",
+      "source_sha256": "669c2585860cd2a8b56783424c84d0294ff5c0f5725656e87070c36d87f20dbe",
+      "before": "build/cfg-identity-qa-agent/before/branch_loop_scalars.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scalars.prg",
+            "sha256": "3cef10ffe07b51d8c6c476a7573fef230c01c1a61da79fe45397554c7e2e2b14"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scalars.prg.asm",
+            "sha256": "606b2c7f5330cb091f763a0fc668b2e7d4c9073a6fbef1ca2192094532749a3a"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scalars.prg.labels",
+            "sha256": "d843e873d0a3794deb304f68d9c2f740de433f95d348d6aadce787f481686d25"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/branch_loop_scalars.prg.zpmap.json",
+            "sha256": "1ddd498851b4e7d3f1efcd66672a170a33a7513747e26b3bfe28b20472ac536e"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scalars.prg",
+            "sha256": "78fe6e3fa9f039fb08f1a173108390be8dc02d2adeccb14babfa747008fe748c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scalars.prg.asm",
+            "sha256": "4d7c8579cc410261a151e76e9947a9136ff3909c0e8fd27a5484e862462347eb"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scalars.prg.labels",
+            "sha256": "9052b15fdda2db092fb07fd36daaebccafb6d98df83b4f2d7d2b1342bce45aee"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/branch_loop_scalars.prg.zpmap.json",
+            "sha256": "93629a6384e0df983a6a53f67b632a2d945e363f6675a2b3b376a141ce0a0bfa"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_default",
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "source_sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+      "before": "build/cfg-identity-qa-agent/before/tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/tictactoe_core.prg",
+            "sha256": "ed3f84cfd6ac36a312468f2f6ad7325859c46e00d620086638caf4704856f48c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/tictactoe_core.prg.asm",
+            "sha256": "806cde2765bf45766cdb6ebc43edc0e046bfb99dff2a7719abf4f28dee95232e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/tictactoe_core.prg.labels",
+            "sha256": "55be0aa88bcd01ff4f385bd30e670e3fa08af9df7fc02b560ad04ab30cea96c0"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/tictactoe_core.prg.zpmap.json",
+            "sha256": "e3cb09c405c8910ad2e05b3622df7b7116c223648ec2dbd747507d464cb4c03c"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/tictactoe_core.prg",
+            "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/tictactoe_core.prg.asm",
+            "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/tictactoe_core.prg.labels",
+            "sha256": "4161ea417179d4a80a61978f959afd7d7ba722d753b675e87ed991142f23c449"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/tictactoe_core.prg.zpmap.json",
+            "sha256": "e7be9ed3a24a368348abb1f09af0ee6fb0d3fe40ada016da594531912dd30894"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scalars",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "source_sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6",
+      "before": "build/cfg-identity-qa-agent/before/scalars_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/scalars_tictactoe_core.prg",
+            "sha256": "79b01a1c5cfe3c211bf91b1b697005498fa400273ed8d482440983a11c15a627"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/scalars_tictactoe_core.prg.asm",
+            "sha256": "da8447b6246cae3e60dcefc25d15921b3c75fa4027a7706200d69f30622f9a60"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/scalars_tictactoe_core.prg.labels",
+            "sha256": "a856a9b36bce8f8b91439a57d25c732334adea5c7c2cb15821a13a874ece3cc2"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "c89f430277483d7bd7dd5470f6298528aa76bd326764e8be1955b493cc3f66cf"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/scalars_tictactoe_core.prg",
+            "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/scalars_tictactoe_core.prg.asm",
+            "sha256": "62a9b4eaadfdceb6a39816adb35c192867eee4ad1331a1e5d4f90e953a32ffe6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/scalars_tictactoe_core.prg.labels",
+            "sha256": "db7d96d22b39b03d68a792e7d7129f0ab36df38274e2debef1cecb6390ef608e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "45315e030026386fd212352854fc8487f272f2867bcfcdfc710390bc9c149080"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scratch",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "source_sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c",
+      "before": "build/cfg-identity-qa-agent/before/zero_page_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/zero_page_tictactoe_core.prg",
+            "sha256": "77aca659b3183d4f2e898d9f597af5d01de673ff0f1c5bd2e74eb70b9a7a3ab2"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/zero_page_tictactoe_core.prg.asm",
+            "sha256": "9b0f75dde02220597efb6982a9395b641abec31f0ffdc518d0dfdb79736d6313"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/zero_page_tictactoe_core.prg.labels",
+            "sha256": "f319fe8e1e91905027398ea4df86d0fe4448654001f1b651aec2debb53b763ea"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "a2e469c48c2f0ce132f7436e0d5c3f13dce2415b505cb96ae331ef7034cc8aea"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/zero_page_tictactoe_core.prg",
+            "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/zero_page_tictactoe_core.prg.asm",
+            "sha256": "e57c5207b0349c35f41beeef46859a5c28851ff5a629131388b5d3168a149c82"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/zero_page_tictactoe_core.prg.labels",
+            "sha256": "fa47824e94f5601bf0eba9f48191a1da8bd0eb252102091084bbc075ebeca0b6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "922d0ca046e0133b4cbff3f2d41fd51ddd739a40c74486d2336084f04e138a3f"
+          }
+        }
+      }
+    },
+    {
+      "family": "rom",
+      "variant": "rom_roundtrip",
+      "source": "build/cfg-identity-qa-agent/sources/cfg_identity_rom_roundtrip.zp64",
+      "source_sha256": "9121a687a93b81e68c967cf2be9769013c0152159d296314879e58a680cb73c6",
+      "before": "build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg",
+            "sha256": "70f6bcd094f87baa08d393401bd8652a36776e6fcbf18bb77b32769d4e46185b"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.asm",
+            "sha256": "0e6de78c3f718617161e84df2f1a720c6d09a0c29d40d6ad66246cfa212fee15"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.labels",
+            "sha256": "49782655f1434d7081b3b969266c138e9a6b9f72030cda98d6cb1a677ab5c966"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.zpmap.json",
+            "sha256": "852708a9c58db6bd168d7abb891a24e74788a1d0ba441c094fb2bd40861765dc"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_rom_roundtrip.prg",
+            "sha256": "a23ae46ba53c29325480023a7ad877ee0c2038b1dfb1d7b1fd72f45caef887a2"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_rom_roundtrip.prg.asm",
+            "sha256": "3662f8ddb050574aa9637927f6cfff0c90bb62b83ed5636b793a2245bc3061ad"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_rom_roundtrip.prg.labels",
+            "sha256": "9b359c22fe69df3f07f9b9a3092f94f70b50e8cd396f74bf547e4a937006f4b9"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_rom_roundtrip.prg.zpmap.json",
+            "sha256": "041ea2e88f2d2e280947188577ef9e39d03acae3019e496d04666494d0f497cb"
+          }
+        }
+      },
+      "source_text": "// Real-ROM scalar residency gate: BASIC SYS, normal RTS, stock IRQ enabled.\n// Both private parameters remain live across CHROUT, GETIN and a jiffy tick.\nconst c64 = @import(\"c64\");\nconst title = \"ZP SCALARS ROM\\r\";\nconst done = \"KERNAL RETURN MARKER\\r\";\npub const zeropage_options = .{\n    .zero_page = .{ .profile = .kernal, .allocation = .scalars, .ranges = .{ .{ .addr = 0x20, .size = 0x50 } }, .reserve = .{ .{ .addr = 0x20, .size = 4 } } },\n};\nfn consume(value: u16) u16 { return value; }\nfn fold(value: u16) u16 {\n    var total: u16 = 0;\n    for (0..9) |index| { total ^= value ^ index; }\n    return total;\n}\nfn liveAcrossRom(value: u16, mask: u16) u16 {\n    c64.kernal.puts(title);\n    const key: u8 = c64.keyboard.readPetscii();\n    const observed_key: *u8 = @ptrFromInt(0xc106);\n    observed_key.* = key;\n    const tick: *volatile u8 = @ptrFromInt(0xa2);\n    const before: u8 = tick.*;\n    while (tick.* == before) {}\n    const tick_before: *u8 = @ptrFromInt(0xc104);\n    const tick_after: *u8 = @ptrFromInt(0xc105);\n    tick_before.* = before;\n    tick_after.* = tick.*;\n    return consume(fold(value ^ mask));\n}\nexport fn main() void {\n    const complete: *u8 = @ptrFromInt(0xc102);\n    complete.* = 0;\n    const output: *u16 = @ptrFromInt(0xc100);\n    output.* = liveAcrossRom(0x81ff, 0xda5f);\n    complete.* = 0x5a;\n    c64.kernal.puts(done);\n}\n"
+    },
+    {
+      "family": "logical",
+      "variant": "words_default",
+      "source": "build/cfg-identity-qa-agent/sources/cfg_identity_words_default.zp64",
+      "source_sha256": "1a24419748b13b2677d25ce0ab1972181924aeb642ce6075cabb0c0e0ce503e1",
+      "before": "build/cfg-identity-qa-agent/before/cfg_identity_words_default.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_default.prg",
+            "sha256": "036bbf25b93dba516a6480da5f9ea1260874dc07e909c93c9eb1d0d432d54152"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_default.prg.asm",
+            "sha256": "3df34e38096f27940f57da4483fa3cfa55a52688459119eb5c4696f0bfa84351"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_default.prg.labels",
+            "sha256": "c2c775fd1c54e29668ed94f483ab9bbbbf606e3c77a388a93a2f7f90cc21f7cd"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_default.prg.zpmap.json",
+            "sha256": "df91e88b92c9edf39893680bb26f081293e4c148ca8508e2f5db9ce8401f635f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_default.prg",
+            "sha256": "88ce89cd773b481ead7a0dc348e00a6c706b2971eb48744d8626c33a7ab3f6ff"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_default.prg.asm",
+            "sha256": "f213f954976c18f3cea0b4c42bb4f3859b94ce013a67371504983f831e13a6df"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_default.prg.labels",
+            "sha256": "8f82aed119fef78e432abd3d6ffbb897b34948f6e00392ae2c601325519fba6e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_default.prg.zpmap.json",
+            "sha256": "10594e29104a5785731a44c3f9bbc7f8a9c853c97fe040156b549fe6a027ceb8"
+          }
+        }
+      },
+      "source_text": "const test6502 = @import(\"test6502\");\nfn masked(value: u16) u16 { return value & 0x81ff; }\nfn mixedOr(value: u16, mask: u8) u16 { return value | mask; }\nfn mixedXor(value: u16, mask: u8) u16 { return value ^ mask; }\nexport fn main() void {\n    test6502.expectEqualU16(1,0x81ff,masked(0xffff));\n    test6502.expectEqualU16(2,0x81ff,mixedOr(0x8100,0xff));\n    test6502.expectEqualU16(3,0x81aa,mixedXor(0x81ff,0x55));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "logical",
+      "variant": "words_scratch",
+      "source": "build/cfg-identity-qa-agent/sources/cfg_identity_words_scratch.zp64",
+      "source_sha256": "c4efa7f333ced65b83c9576a51c9d6326e0eb315707044e37a610a9fc0349744",
+      "before": "build/cfg-identity-qa-agent/before/cfg_identity_words_scratch.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scratch.prg",
+            "sha256": "036bbf25b93dba516a6480da5f9ea1260874dc07e909c93c9eb1d0d432d54152"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scratch.prg.asm",
+            "sha256": "dc109462b93a2aef1a22c5c087c49936be263c36b1e20d7506574efb20993554"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scratch.prg.labels",
+            "sha256": "22c4d01853f3e6a1b47ab61e94bc0535c2825c1208c76d5ce462e4231d100c29"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scratch.prg.zpmap.json",
+            "sha256": "c4912d2de87d12c43afe548d185f0f1d2e849785c1b7626062a433d51d2e7147"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scratch.prg",
+            "sha256": "88ce89cd773b481ead7a0dc348e00a6c706b2971eb48744d8626c33a7ab3f6ff"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scratch.prg.asm",
+            "sha256": "c0f31e55ad56b9d675e68d666d0153d188f8731053b90a2b9f9b0c6e19916d22"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scratch.prg.labels",
+            "sha256": "9b1075f57574b568490346b707a412899776fbf237d5ea7b351b5c782621801d"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scratch.prg.zpmap.json",
+            "sha256": "aaad607793f9e5682b5eeb3776b165cf0dfae7001984665e104471571a8e0129"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scratch } };\nconst test6502 = @import(\"test6502\");\nfn masked(value: u16) u16 { return value & 0x81ff; }\nfn mixedOr(value: u16, mask: u8) u16 { return value | mask; }\nfn mixedXor(value: u16, mask: u8) u16 { return value ^ mask; }\nexport fn main() void {\n    test6502.expectEqualU16(1,0x81ff,masked(0xffff));\n    test6502.expectEqualU16(2,0x81ff,mixedOr(0x8100,0xff));\n    test6502.expectEqualU16(3,0x81aa,mixedXor(0x81ff,0x55));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "logical",
+      "variant": "words_scalars",
+      "source": "build/cfg-identity-qa-agent/sources/cfg_identity_words_scalars.zp64",
+      "source_sha256": "d5300eda359cf1bae18d6221a017c40dbe5b689148cbb699b2d16a6d787546a0",
+      "before": "build/cfg-identity-qa-agent/before/cfg_identity_words_scalars.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scalars.prg",
+            "sha256": "42d00ed688669207ade031307bb75b49713818d90a16e359cde004eb1602b9a2"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scalars.prg.asm",
+            "sha256": "ad470a3923f15b4eb61d989636c612b1b0ee19e88c3514ff2dd9cdb0525c8bd8"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scalars.prg.labels",
+            "sha256": "e8ec2f747b76724bf33484e62a5455670bc0b8dc58d95d05e986d048dcba6541"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_words_scalars.prg.zpmap.json",
+            "sha256": "1425d45e6c13255fd2a148fab8da930a990fe1fd32d8ab4df69cc5f54da69a4c"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scalars.prg",
+            "sha256": "d3a5501310d2d7be7e7ee880a2319b2a864077c4058500329ac5da55a30eeb4c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scalars.prg.asm",
+            "sha256": "78e16887e7d57d6ab231f692db58b9f7ff66bdb1153ed1197f120392cfecb1a8"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scalars.prg.labels",
+            "sha256": "2aad371b4da4ac8c59f1cea8227b34dd36db4c420a0c77aef32ca9a1cedfd93f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/after/cfg_identity_words_scalars.prg.zpmap.json",
+            "sha256": "6638a34496f460c745636b935e7a370b8bb47f99d98a313bf16b195490a9a717"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nconst test6502 = @import(\"test6502\");\nfn masked(value: u16) u16 { return value & 0x81ff; }\nfn mixedOr(value: u16, mask: u8) u16 { return value | mask; }\nfn mixedXor(value: u16, mask: u8) u16 { return value ^ mask; }\nexport fn main() void {\n    test6502.expectEqualU16(1,0x81ff,masked(0xffff));\n    test6502.expectEqualU16(2,0x81ff,mixedOr(0x8100,0xff));\n    test6502.expectEqualU16(3,0x81aa,mixedXor(0x81ff,0x55));\n    test6502.pass();\n}\n"
+    }
+  ],
+  "source_count": 10,
+  "counts": {
+    "graph_pairs": 1474560,
+    "graph_decimal_pairs": 737280,
+    "loop_pairs": 147456,
+    "loop_decimal_pairs": 73728,
+    "logical_word_pairs": 1205568,
+    "logical_word_decimal_pairs": 602784,
+    "ROM_fold_D0_pairs": 512,
+    "total_paired_native_cases": 2828096,
+    "total_decimal_paired_cases": 1413792,
+    "total_individual_before_after_phase_executions": 5656192,
+    "source_entry_pairs": 9,
+    "source_entry_phase_runs": 18,
+    "modeled_ROM_entry_pairs": 1,
+    "modeled_ROM_entry_phase_runs": 2,
+    "actual_ROM_app_executions": 1,
+    "unsafe_text_mocks_rejected": 24,
+    "text_positive_controls": 5
+  },
+  "proofs": {
+    "graphs": {
+      "path": "AgentWorking/optimization/round30-native-graphs.json",
+      "sha256": "e97351c71279463f0380934c927c778dc7b31da4091b7578f49baa0e22e37a45"
+    },
+    "loops": {
+      "path": "AgentWorking/optimization/round30-native-loops.json",
+      "sha256": "22d5a581c54f82ca01eb519dc5f41a29994eea3a96b9c09cc979326b18821294"
+    },
+    "logical-words": {
+      "path": "AgentWorking/optimization/round30-native-logical-words.json",
+      "sha256": "4a9d9989a8e629ed7c66611d6ab8ca3051e3d6882dd0f8287a7d083579134d78"
+    },
+    "rom-source": {
+      "path": "AgentWorking/optimization/round30-native-rom-source.json",
+      "sha256": "7b45adec4cd3f9e16783a1a0e3769b13d916d73135d598ed5f53bb52e9f27cce"
+    },
+    "entry-partitions": {
+      "path": "AgentWorking/optimization/round30-native-entry-partitions.json",
+      "sha256": "c7eacf7b0abffdfbff3cd3589ee6f95f6a6a5bd5551d50ad39cdb49e1b9e45fe"
+    },
+    "cfg-stages": {
+      "path": "AgentWorking/optimization/round30-cfg-proof.json",
+      "sha256": "8df4456df8142f0ab66f7d5893fcfeb1fcfad3ed614fe4200670029a7a821def"
+    },
+    "alias-validator": {
+      "path": "AgentWorking/optimization/round30-alias-validator.json",
+      "sha256": "e046fb412af7578c1dd6f02fd1328ece71e46db375bedf960d67385f9aadc516"
+    },
+    "targeted-vice": {
+      "path": "AgentWorking/optimization/round30-targeted-vice.json",
+      "sha256": "0737586834f63a64af5cf1fcc28dda328b0982f93e4c709dbccf7ce6e646d318"
+    },
+    "vice-provenance": {
+      "path": "AgentWorking/optimization/round30-targeted-vice-provenance.json",
+      "sha256": "97adc778160d985ce3d72ad34d48471a051000a5836420f7488097bf0ec4b8ae"
+    }
+  },
+  "old_cfg": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/old-cfg/cfg_dead_values.zig",
+    "sha256": "0574d88c8230aa09d6ab7529fb74f03498f64ff34f3cc80919ee09bcc784c898",
+    "coherent_R29_snapshot": "build/x-trace-agent/round29/frozen-src/codegen/tass64/cfg_dead_values.zig"
+  },
+  "new_cfg": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/new-cfg/cfg_dead_values.zig",
+    "sha256": "c9ac6cf84d815e03778493ecafaea670328aa33bd306b8829d134aa8457e1fe3",
+    "coherent_R30_snapshot": "build/x-trace-agent/round30/frozen-src/codegen/tass64/cfg_dead_values.zig"
+  },
+  "branch_producer": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/branch-pass/branch_a_forwarding.zig",
+    "sha256": "e1893d7d149f1e33ba6b45a32a03b6ff1c6b6ace309cd331c7dc549047f21490"
+  },
+  "graph_generation": {
+    "generator": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/generate-graphs.zig",
+    "sha256": "0dcc90c9b798531432dba68b249f7ac99146cc91c97f6e3b1be7199c2c1992c0",
+    "old_new_receive_same_branch_output": true,
+    "new_relative_old_removal_kinds": {
+      "identity": 44,
+      "literal": 1
+    },
+    "graph_files": {
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-pre-cfg.asm": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-before.asm": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-input.asm": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-input.asm": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-input.asm": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-input.asm": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-before.asm": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-before.asm": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-before.asm": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-pre-cfg.asm": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-before.asm": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-input.asm": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-before.asm": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-after.asm": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-input.asm": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-input.asm": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-input.asm": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-pre-cfg.asm": "a816e63b0cefdf3c3fdcdd939e5f823f345676c0f5b80c57513d81a76ddbf5ce",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-input.asm": "f90863d6e522983ba59ae3260d8fbd1d476cbb7723feab8c1e6d50a060121b20",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-pre-cfg.asm": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-after.asm": "08b013b1254954d651ec8b63a3bd1d90ed1db35a883c18f080a024d2f1ef50c1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-before.asm": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-input.asm": "aeda9205c1cbcc0b06bb6254ef00cdd9a2211c5abcfd9e4c5ecf875f98c64f76",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-after.asm": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-pre-cfg.asm": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-before.asm": "a816e63b0cefdf3c3fdcdd939e5f823f345676c0f5b80c57513d81a76ddbf5ce",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-input.asm": "4dca440dd2d82505c4f242a3c5048836b9c84d6980a0614382f8b5eba15bef28",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-input.asm": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-input.asm": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-pre-cfg.asm": "6568670ee21eeaa33c6d5c8fdd16906c49f42240d8f2973604674a2ad148a345",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-pre-cfg.asm": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-pre-cfg.asm": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-before.asm": "8dc9d0a01ef3ce8b38a5e67cfb9ef4c9ab89f2116a41ff91d745b864ed84de5e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-input.asm": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-pre-cfg.asm": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-before.asm": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-before.asm": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-pre-cfg.asm": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-after.asm": "bd79c4077c8f212fb2e275402a8b536c95a85203b4a9d4edef34fe56faab1b05",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-before.asm": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-pre-cfg.asm": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-before.asm": "1bb988f27b496474c3697cdb63bf9566f37482367b91d8fb0df5227e745feeaa",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-pre-cfg.asm": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-input.asm": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-pre-cfg.asm": "ec98b1ae5b9497596a057a1ab2c5f8ca176d26f9cdbc3860a62c9f443a1c9462",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-after.asm": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-after.asm": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-input.asm": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-before.asm": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-after.asm": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-after.asm": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-input.asm": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-input.asm": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-pre-cfg.asm": "6ed3763dad4466f7d12e91b3ed1cb52dd1b89d2a5c63ae1298f8ceba1b92bf92",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-pre-cfg.asm": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-input.asm": "4220a8a4e1397c2954375fc67dedabba3cb442980a027005f97366a5b9841459",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-pre-cfg.asm": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-input.asm": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-after.asm": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-input.asm": "17ab65c12f812556ef19e8d2e0fcdc5715125384a653b8cfeadc8324911a74ac",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-pre-cfg.asm": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-pre-cfg.asm": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-before.asm": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-input.asm": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-before.asm": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-pre-cfg.asm": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-pre-cfg.asm": "3853888ff5a00bdecc38c41b0fcc0cf77fcddef4e65a6270c179d38a7222fe93",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-before.asm": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-pre-cfg.asm": "13f962bf920b22a9aeb1433b361bba9168c49582533e2d22ddb395f9c7ab80e8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-pre-cfg.asm": "2d5a06c606072c9fbad520f98f56310234ef8dbeda9e5e04b13a8337547f4e13",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-after.asm": "b5e7e27e844d3dac3b4dd73dbd0d28e137326e7cd71b8edf4b83b7c805dff89c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-input.asm": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-before.asm": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-pre-cfg.asm": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-input.asm": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-after.asm": "f1a2419f196385f22dc2550c9619b45a76690687aac5210052bf9bba8c550335",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-pre-cfg.asm": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-after.asm": "98ee7c69e9c9054f9fb1af7258a016b37fabaad89dd12e058b9c37583dcb62e7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-before.asm": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-before.asm": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-input.asm": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-before.asm": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-input.asm": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-pre-cfg.asm": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-before.asm": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-after.asm": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-before.asm": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-before.asm": "133725bd8defdc532003640af94cce2b5785860dcfc517a24044f8d336edada8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-pre-cfg.asm": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-pre-cfg.asm": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-input.asm": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-after.asm": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-after.asm": "6e6ce0994ee75b2184c65e1fce845ed8c7a2a658083c9ed0b44c8650456657ef",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-before.asm": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-pre-cfg.asm": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-pre-cfg.asm": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-after.asm": "510f1db436b92cda4e61a67592c3ebb5a5dadb7a745ff1926250a047ce3d1653",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-after.asm": "4e90817d52f61e31a154d1d6611f52c0aec778f058e1935dfaf343517fc5a023",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-input.asm": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-after.asm": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-before.asm": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-before.asm": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-pre-cfg.asm": "73711014582e0c49330fedc2084de18a855e15d5680dfbb42f981aea3cbdfcda",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-input.asm": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-before.asm": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-after.asm": "ec6738693c4dc0cee89946e9a02f7d3ffc0e6a090c3aa6dae2444ab4971f92a8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-after.asm": "65bb5b6d7a79850c283f3c61ac4decc92a6771b13b392b0e9572215e1500c8d8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-after.asm": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-input.asm": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-after.asm": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-input.asm": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-before.asm": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-input.asm": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-after.asm": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-input.asm": "340359f4d159a94505d01a8944382187199d30a8b64a28c70d11903743fae86a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-pre-cfg.asm": "46c2180f0f557eee46ec594e15c47158b8b18b01f223a7a11763a91c3bb3e3fb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-before.asm": "3853888ff5a00bdecc38c41b0fcc0cf77fcddef4e65a6270c179d38a7222fe93",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-before.asm": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-pre-cfg.asm": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-input.asm": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-before.asm": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-after.asm": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-pre-cfg.asm": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-input.asm": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-pre-cfg.asm": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-pre-cfg.asm": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-pre-cfg.asm": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-after.asm": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-before.asm": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-pre-cfg.asm": "f87fff25b0b68c3972ca129117979d7b6dbd077c1c89401a50e5eabfeeaea5cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-before.asm": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-input.asm": "5b84a13c11928120278a1cf904dc372a212f19133771ffc9a1c3be28442cc860",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-after.asm": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-before.asm": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-pre-cfg.asm": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-before.asm": "6ed3763dad4466f7d12e91b3ed1cb52dd1b89d2a5c63ae1298f8ceba1b92bf92",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-after.asm": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-pre-cfg.asm": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-pre-cfg.asm": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-before.asm": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-pre-cfg.asm": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-before.asm": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-input.asm": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-input.asm": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-input.asm": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-before.asm": "92e115912fd77a9f0049de093cdfa3fa628a1263c20620c27300327e7446fc54",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-pre-cfg.asm": "92e115912fd77a9f0049de093cdfa3fa628a1263c20620c27300327e7446fc54",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-pre-cfg.asm": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-after.asm": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-after.asm": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-after.asm": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-after.asm": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-after.asm": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-input.asm": "b300bd9338ec498361df30eff183f2ffce11ec1618485c9cac6295c7ad6d37e4",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-after.asm": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-after.asm": "6cccd416230872ee9a463cf226cd7489854b38b7d6b20ac086d169db07b54c7d",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-pre-cfg.asm": "84d362918788df3a5821fff0d2b638002cc559af4ff360455ad0ac1abf016112",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-pre-cfg.asm": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-input.asm": "ee8a07fd1b4efd23a0ea6fc6f8d13b8ef4ed29799d71def8a3680275db8fd5a1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-pre-cfg.asm": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-input.asm": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-input.asm": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-before.asm": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-input.asm": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-pre-cfg.asm": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-before.asm": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-pre-cfg.asm": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-input.asm": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-input.asm": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-after.asm": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-after.asm": "ca44c22823f1e4720146087f0679fb61c0398e86225116d087a139d339be591c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-input.asm": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-before.asm": "757f1206af2eca97dd4c70dac6ebfe7a987cd4cbe52f95473c03ed1cc17ed359",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-after.asm": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-pre-cfg.asm": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-pre-cfg.asm": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-after.asm": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-after.asm": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-pre-cfg.asm": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-before.asm": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-before.asm": "6cc2c71075e5bf8d188f4db5e22da2a57e6576947746d708f47c4758f0fc8e67",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-before.asm": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-before.asm": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-input.asm": "af2188cb8ef11e8e56a9fbe638f911a2b76ec3d3e0e22c730e3def5346dfe843",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-pre-cfg.asm": "b373d465c92f399866f73f94d0b572b8f363de763ab2457b1b29fb31c63982ae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-after.asm": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-before.asm": "6568670ee21eeaa33c6d5c8fdd16906c49f42240d8f2973604674a2ad148a345",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-after.asm": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-pre-cfg.asm": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-input.asm": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-after.asm": "7083ed946d74b0148fc675757d86ff20da2503614a5233ffb65ff5cd85adb81f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-input.asm": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-input.asm": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-input.asm": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-input.asm": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-pre-cfg.asm": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-before.asm": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-after.asm": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-before.asm": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-input.asm": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-after.asm": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-before.asm": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-before.asm": "ec98b1ae5b9497596a057a1ab2c5f8ca176d26f9cdbc3860a62c9f443a1c9462",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-input.asm": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-before.asm": "84d362918788df3a5821fff0d2b638002cc559af4ff360455ad0ac1abf016112",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-after.asm": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-before.asm": "f87fff25b0b68c3972ca129117979d7b6dbd077c1c89401a50e5eabfeeaea5cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-input.asm": "c5100293c0750b6f9355f4fc592add5e06bb1566e41a0c0f9581bca73966ee91",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-after.asm": "0c03b10fb95d8441df313372c0265ba46ff177eac79f4a69229d4645574e9555",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-after.asm": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-after.asm": "84b009c3bb5748b4da4bc156a286f04585b70cc89a5c2f2b3e400718663b0a8b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-input.asm": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-input.asm": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-before.asm": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-pre-cfg.asm": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-pre-cfg.asm": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-input.asm": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-input.asm": "e29fc83b47ed6ffcb7afc5190f010d84cc6aa571f5b69f378ac2cc8ef3edd91a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-pre-cfg.asm": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-input.asm": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-input.asm": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-pre-cfg.asm": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-pre-cfg.asm": "8dc9d0a01ef3ce8b38a5e67cfb9ef4c9ab89f2116a41ff91d745b864ed84de5e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-after.asm": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-after.asm": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-pre-cfg.asm": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-before.asm": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-after.asm": "62f1a83e2500b61896ab494954d211abf745e37eba20f8a8c59af11fb4ead247",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-input.asm": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-before.asm": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-before.asm": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-before.asm": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-input.asm": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-after.asm": "1a8d227cbbd8aa91f0a21e5ec514298055e2c9b9e06bc8573e6b291d49a92c1d",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-after.asm": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-pre-cfg.asm": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-after.asm": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-pre-cfg.asm": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-input.asm": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-before.asm": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-before.asm": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-input.asm": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-after.asm": "248713e479b312a21cfe9316c670d1fa24b60617d0318f1d6974bb4a666247c3",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-before.asm": "ef56cc10f355d07b835393d6f30691685ff7c41bbecc85a1b53ade1beb449241",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-pre-cfg.asm": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-pre-cfg.asm": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-pre-cfg.asm": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-pre-cfg.asm": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-input.asm": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-before.asm": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-before.asm": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-after.asm": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-pre-cfg.asm": "133725bd8defdc532003640af94cce2b5785860dcfc517a24044f8d336edada8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-pre-cfg.asm": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-after.asm": "020514b180a7c2db02d24c23c48732b776358428828587def64dbe4dcc487ddc",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-pre-cfg.asm": "ef56cc10f355d07b835393d6f30691685ff7c41bbecc85a1b53ade1beb449241",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-before.asm": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-input.asm": "edb6fad73ab511e2f8481fd19c051b8a6610bb478b5da4e87bcf4b2eb0959fbd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-input.asm": "f4d76a5e40886ce10c575d0decc77b334f0d1ca511850f63600bc4db3f6563e0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-input.asm": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-before.asm": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-input.asm": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-after.asm": "5fc406c93c7f5e78e53f8d268e3488971caaacc68c0dce230f7bb549defa787c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-before.asm": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-before.asm": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-input.asm": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-after.asm": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-pre-cfg.asm": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-after.asm": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-pre-cfg.asm": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-pre-cfg.asm": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-after.asm": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-pre-cfg.asm": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-input.asm": "524edfaa3bddf92485e5bf99d1806271238c12913a744a392a5bfa07f1ec174c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-input.asm": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-after.asm": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-pre-cfg.asm": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-after.asm": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-input.asm": "ef359dd987fd84e0cde1c8cde2524e7e3333f4326d6300bc637c8fb1b7c44706",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-after.asm": "6dbb937000a842beee52e56979d6c8e97f979e80842e9e49653c0502daf9774a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-input.asm": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-pre-cfg.asm": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-input.asm": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-before.asm": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-input.asm": "02664c743a4b79f5ec7d069770f8cdf2a9153d132951d6cefd4b36a4085a081b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-before.asm": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-after.asm": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-input.asm": "dddef16c2a9f9753f501320d7c728edfd6490584823812aa3ab723560aa71f73",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-after.asm": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-after.asm": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-input.asm": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-before.asm": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-before.asm": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-before.asm": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-after.asm": "1a8d227cbbd8aa91f0a21e5ec514298055e2c9b9e06bc8573e6b291d49a92c1d",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-before.asm": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-after.asm": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-input.asm": "b373d465c92f399866f73f94d0b572b8f363de763ab2457b1b29fb31c63982ae",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-pre-cfg.asm": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-pre-cfg.asm": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-before.asm": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-input.asm": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-before.asm": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-after.asm": "b89a40e99f896af3aae9aa12134567e223acbce1650ea49f1839940c7a63fdf6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-pre-cfg.asm": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-after.asm": "98ee7c69e9c9054f9fb1af7258a016b37fabaad89dd12e058b9c37583dcb62e7",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-pre-cfg.asm": "1bb988f27b496474c3697cdb63bf9566f37482367b91d8fb0df5227e745feeaa",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-pre-cfg.asm": "6cc2c71075e5bf8d188f4db5e22da2a57e6576947746d708f47c4758f0fc8e67",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-after.asm": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-before.asm": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-pre-cfg.asm": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-before.asm": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-before.asm": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-input.asm": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-input.asm": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-after.asm": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-after.asm": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-after.asm": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-input.asm": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-before.asm": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-pre-cfg.asm": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-before.asm": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-before.asm": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-after.asm": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-pre-cfg.asm": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-input.asm": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-pre-cfg.asm": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-after.asm": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-before.asm": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-before.asm": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-input.asm": "fa61b9d9da3d2e6f25de18549ac60f96ad0cd187658a36522c32c6026d3447b6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-pre-cfg.asm": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-before.asm": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-pre-cfg.asm": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-after.asm": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-after.asm": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-after.asm": "a27552a3b5c568ce8c6649a4207371aa8c7dfefaf55b64d2d2fafe815b2dd63a",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-after.asm": "d99ed8d1267120e5f020bdb63f11e08d2b8ea2b4e2740c5904ad2975304c2ae4",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-after.asm": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-pre-cfg.asm": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-before.asm": "46c2180f0f557eee46ec594e15c47158b8b18b01f223a7a11763a91c3bb3e3fb",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-after.asm": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-before.asm": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-after.asm": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-before.asm": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-before.asm": "73711014582e0c49330fedc2084de18a855e15d5680dfbb42f981aea3cbdfcda",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-before.asm": "13f962bf920b22a9aeb1433b361bba9168c49582533e2d22ddb395f9c7ab80e8",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-after.asm": "a65f217d5f03d0cd027031ed16222fb67898b3c1cb394515eb8b037588561b08",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-input.asm": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-input.asm": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-before.asm": "2d5a06c606072c9fbad520f98f56310234ef8dbeda9e5e04b13a8337547f4e13",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-pre-cfg.asm": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-after.asm": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-after.asm": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-after.asm": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-after.asm": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-pre-cfg.asm": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-after.asm": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-input.asm": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-pre-cfg.asm": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-counts.json": "9ba095b6323d1b4a03b800a175587de875b950447810a6f9fce509d70f4302e4",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-counts.json": "51103ee2b5a86522159a045fe9a6b85f643b44472d9af7f2dbf56de6f04def03",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-counts.json": "f66ba4cfdf4f48b387c36de91b8a8fb899db6505a5fcd072e1fb2b55686d7231",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-counts.json": "376aafb4a3fcca56e6e242a23613d2f3a1f12aff4c907a78c5d2d68b847cd8b1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-counts.json": "2220fc210027e50ee321edf9cb8bc5a0291a8071eeee70ebd2d740658d4a88af"
+    }
+  },
+  "verifiers": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/freeze-proofs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/freeze-proofs.py",
+      "sha256": "84240346f88e0d8164926405085fc618d4cc414741285bea787968a59abe6954"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/run-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/run-graphs.py",
+      "sha256": "93fb66a52b7ef18c41150e033240cda7d5445bc44f14170db6eaa30d455d31be"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-rom-native.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-rom-native.py",
+      "sha256": "41358f2ece378882954e12ad4891a38c5a03d6fe553ed2b27ea49a1924d4bf04"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-logical-words.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-logical-words.py",
+      "sha256": "f02299c6e79b37022bf879ff44fe07570d81484c50480e79f852db64bb36522d"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-cli-stages.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-cli-stages.py",
+      "sha256": "a44b921332b46957591594c0efda44390d9ca88509d117df0be2178ce5119eec"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-cfg-proof.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-cfg-proof.py",
+      "sha256": "91c6729fc22f1d251aa5e755fcb1ca8ee91418221adb1dac54cfecbd31db3f10"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-loops.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-loops.py",
+      "sha256": "36984b94ea9a04e0846418ca2aa31f0ff6975dfc40a18421b397a06c0e1e2c50"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/native_helpers.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/native_helpers.py",
+      "sha256": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-validator-mocks.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/verify-validator-mocks.py",
+      "sha256": "5e547e187ebe7ddb6c70f77cb9282ff8f5e03007eac18bc35090940916938352"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/make-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/make-graphs.py",
+      "sha256": "db752fdbf1b319963b71ddd03159812626210c4e0794a07874513091c5e8eb32"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/generate-graphs.zig": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/generate-graphs.zig",
+      "sha256": "0dcc90c9b798531432dba68b249f7ac99146cc91c97f6e3b1be7199c2c1992c0"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/read-bulk.c": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/read-bulk.c",
+      "sha256": "132fed23cb10d8e15c358bd1c3108c6560085ab049243a037208fc3974e7c879"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/read-bulk.dylib": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/read-bulk.dylib",
+      "sha256": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c"
+    },
+    "scripts/verify_x_value_forwarding.py": {
+      "path": "scripts/verify_x_value_forwarding.py",
+      "sha256": "9797729b55d89081645033c922a746b0d55bf23e05898ac0bfd05afd77fd4bd0"
+    },
+    "scripts/verify_pointer_reuse.py": {
+      "path": "scripts/verify_pointer_reuse.py",
+      "sha256": "22b0e9a841ea70d6831923b81879786157e627f6250ff7da38610e2d43960c18"
+    },
+    "scripts/verify_runtime_loop_pages.py": {
+      "path": "scripts/verify_runtime_loop_pages.py",
+      "sha256": "5bb79f8b0288f3db12c93db3574fc65c64922c251674839d70532d3db317784e"
+    }
+  },
+  "trace_artifacts": {
+    "build/x-trace-agent/round30/native-manifest.json": {
+      "path": "build/x-trace-agent/round30/native-manifest.json",
+      "sha256": "43e04d2041d27b6dc4905d219f1f5a979331ec65d4102e9f137ff2889a840dac"
+    },
+    "build/x-trace-agent/round30/corpus-manifest.json": {
+      "path": "build/x-trace-agent/round30/corpus-manifest.json",
+      "sha256": "84a184e5169abe02a94b74b3354c016624dad4e4e4cdc7a0c1bd0ae820dfe965"
+    },
+    "build/x-trace-agent/round30/build-provenance.json": {
+      "path": "build/x-trace-agent/round30/build-provenance.json",
+      "sha256": "ca568020d176477919f571aa96e1e0bfe6ae1508c623bf053edb4f70d2526fa5"
+    },
+    "build/x-trace-agent/round30/pipeline-trace.diff": {
+      "path": "build/x-trace-agent/round30/pipeline-trace.diff",
+      "sha256": "80a620462808b28339d810becda31422582fb450af54257400eef62dddd9c359"
+    }
+  },
+  "peddle_library": {
+    "path": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  },
+  "pair_count_scope": "Countsarepairedcaseexecutions:eachcaseexecutesbeforeandafter. 2,828,096pairs=5,656,192individualphaseexecutions. Sourceentries18phaseruns+modeledROM2runs+actualVICE1areseparateandnotinflatedintopairedmatrix. Parametercasescanoverlapacrossseparatesuites/selectedflagedgematrices; notaclaimofuniqueinputtriples.",
+  "native_scope": "EveryrawAXYP/SPandindividuallyverifiedsource/formalbytecompared; graphsalsocompareallZP/fullstack/fullC000-C2FFRAM/allframes, sourcefunctionsallZP/livecaller/appguards. Onlysourcepointer-typedparametersexplicitlynamed-objectcanonicalizedincoreentries. NoCPUstatusorordinaryword/frameRAMmasks.",
+  "decimal_scope": "Graphsall256A/inputbytes\u00d764physicalflags. Logicalwordsall65536u16atD0/D1plus15edges\u00d764flags/fourbytemasks. Focusedloopspurebitwise/INC/directrodataindexwithoutADC/SBC. Corepointer/frameaddresswholeentriesandROMfoldD0only.",
+  "static_scope": "Actualpre/postCFGstagestriplecompletePRGidentity, independentsemanticoutputmaskNZonlyforidentity/registerNZforliteral/Cforcarry. EverydeletedcandidateprovedagainstfinalsurvivingCFGonallpathswithread-before-kill/loop/unknown/scope/call/return/modeguards. NewrelativeoldCLI:43native+107corpusidentitiesonly; allotherrawassemblylines/comments/source/data/labels/fullpolicy/claims/parameterfacts/lifecycleidentical. Syntheticprogressivecaseindependentlyprovesonenewliteraldeletion.",
+  "VICE_scope": "OneactualkeyboardSYS2061/normalRTSgate, stockROMCHROUT/GETINandIRQjiffytick. All142BASICbytesandall14claimedbytesacross7claimsrestored. SubsequentBASICPOKEmarkerA8andPRINT1000/READY. Normalreturnonly; noasyncSTOP/RESTORE/NMIguarantee.",
+  "frozen_utc": "2026-11-10T14:36:03.469938+00:00"
+}

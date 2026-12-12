@@ -5,7 +5,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const exe = b.addExecutable(.{
-        .name = "zag64c",
+        .name = "zp64c",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
             .target = target,
@@ -16,7 +16,7 @@ pub fn build(b: *std.Build) void {
 
     const run_cmd = b.addRunArtifact(exe);
     if (b.args) |args| run_cmd.addArgs(args);
-    const run_step = b.step("run", "Run zag64c");
+    const run_step = b.step("run", "Run zp64c");
     run_step.dependOn(&run_cmd.step);
 
     const tests = b.addTest(.{
@@ -29,6 +29,18 @@ pub fn build(b: *std.Build) void {
     const test_run = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&test_run.step);
+
+    const optimization_report_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_optimization_report.py" });
+    const optimization_report_test_step = b.step("optimization-report-test", "Test optimization measurement and comparison reports");
+    optimization_report_test_step.dependOn(&optimization_report_tests.step);
+    const byte_protocol_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_byte_call_protocol.py" });
+    const byte_protocol_test_step = b.step("byte-call-protocol-test", "Test byte calling benchmark oracles");
+    byte_protocol_test_step.dependOn(&byte_protocol_tests.step);
+    optimization_report_test_step.dependOn(&byte_protocol_tests.step);
+    const real_call_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_real_call_calibration.py" });
+    const real_call_test_step = b.step("real-call-calibration-test", "Test explicit static/stack benchmark contracts and history");
+    real_call_test_step.dependOn(&real_call_tests.step);
+    optimization_report_test_step.dependOn(&real_call_tests.step);
 
     const e2e_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
     e2e_cmd.step.dependOn(b.getInstallStep());
@@ -43,7 +55,7 @@ pub fn build(b: *std.Build) void {
     asm_step.dependOn(&asm_cmd.step);
 
     const emu_runner = b.addExecutable(.{
-        .name = "zag64_emu_tests",
+        .name = "zeropage_emu_tests",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/emu_test_runner.zig"),
             .target = target,
@@ -54,7 +66,7 @@ pub fn build(b: *std.Build) void {
     emu_runner.root_module.addIncludePath(b.path("third_party/peddle/Peddle"));
     emu_runner.root_module.addCSourceFiles(.{
         .files = &.{
-            "third_party/peddle/zag64_peddle.cpp",
+            "third_party/peddle/zeropage_peddle.cpp",
             "third_party/peddle/Peddle/Peddle.cpp",
             "third_party/peddle/Peddle/PeddleDebugger.cpp",
             "third_party/peddle/Peddle/PeddleDisassembler.cpp",
@@ -79,7 +91,7 @@ pub fn build(b: *std.Build) void {
     emu_runner_tests.root_module.addIncludePath(b.path("third_party/peddle/Peddle"));
     emu_runner_tests.root_module.addCSourceFiles(.{
         .files = &.{
-            "third_party/peddle/zag64_peddle.cpp",
+            "third_party/peddle/zeropage_peddle.cpp",
             "third_party/peddle/Peddle/Peddle.cpp",
             "third_party/peddle/Peddle/PeddleDebugger.cpp",
             "third_party/peddle/Peddle/PeddleDisassembler.cpp",
@@ -115,6 +127,16 @@ pub fn build(b: *std.Build) void {
 
     const sampleapps_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_sampleapps.sh", "--skip-build" });
     sampleapps_cmd.step.dependOn(b.getInstallStep());
+
+    const sheet_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_spreadsheet.sh" });
+    sheet_cmd.step.dependOn(b.getInstallStep());
+    const sheet_step = b.step("spreadsheet", "Build the standalone and available ReadyOS spreadsheet images");
+    sheet_step.dependOn(&sheet_cmd.step);
+
+    const sheet_vice_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_spreadsheet.sh", "--vice" });
+    sheet_vice_cmd.step.dependOn(b.getInstallStep());
+    const sheet_vice_step = b.step("spreadsheet-vice", "Run optional spreadsheet VICE integration plans");
+    sheet_vice_step.dependOn(&sheet_vice_cmd.step);
 
     const size_cmd = b.addSystemCommand(&.{ "bash", "scripts/size_report.sh" });
     size_cmd.step.dependOn(&e2e_cmd.step);

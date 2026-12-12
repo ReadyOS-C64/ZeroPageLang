@@ -1,0 +1,291 @@
+{
+  "status": "green",
+  "paired_calls": 417792,
+  "rows": [
+    {
+      "workload": "leaf",
+      "base": 51453,
+      "capacity": 7,
+      "zp": 224,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          108953600,
+          108953600
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "workload": "leaf",
+      "base": 53241,
+      "capacity": 7,
+      "zp": 247,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          108953600,
+          108953600
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "workload": "nested",
+      "base": 51453,
+      "capacity": 20,
+      "zp": 224,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          267653120,
+          255897600
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "workload": "nested",
+      "base": 53228,
+      "capacity": 20,
+      "zp": 247,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          264714240,
+          252958720
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "workload": "nested",
+      "base": 51453,
+      "capacity": 21,
+      "zp": 224,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          267653120,
+          255897600
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "workload": "nested",
+      "base": 53227,
+      "capacity": 21,
+      "zp": 247,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          264714240,
+          252958720
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    }
+  ],
+  "method": "Original leaf and nested sources placed in seven/twenty-byte exact-fit and twenty-one-byte sufficient arenas crossing a page at C8FD with E0/E2 and ending at D000 with F7/F9. Every word seed at count one, sixteen edge seeds at all byte counts; independent integer oracle, full machine state and source-role/frame ownership and raw callee entry/return register and flag checks from the R166 native engine. Active source bytes and all ordinary RAM match; caller stack and arena canaries retained.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/native/placements.py": "c66100e62abc60706b852d0e063fe973cd13a1892065335f4e944411232fa19d",
+    "build/opt-after/round166/native/compare.cpp": "254b40d6baa1e0fc6dfa053ab25911e61bfc12e0c6972461fa3b1f89442960ec",
+    "build/opt-after/round166/native/compare": "f94846d15774e61040dffcac6608af6518fb239d41015e252af574ddb2d8ee0e",
+    "build/opt-after/round166/zp64c-before": "768fec652dc734861056581e619ba452107870a1d8102b87ad3160373cba0bca",
+    "build/opt-after/round166/zp64c-after": "dfaa78e3248db5ea8f6435dada14467804578a9bc983dc8e37d0135ddef124eb",
+    "examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0.zp64": "7676efa281319599404e36905b9ca93914b1c2821d813c8598340cfb2e3f8f1d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/native/support.py": "0b07a6a78a7c38804eeb6246ae034c2a1e2e30f75cc48565f6ef7f5597e665e3",
+    "build/opt-after/round166/native/frame_metadata.py": "5ea50e035bad4547fbe41ca2446603b797947b9d86d64487faf3eb43f851b57f",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round166/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before-layouts.json": "b382ac1af13e26589a6564f9d1a038c954eca7624f7f2a549ec32dcb0096d634",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before-layouts.generator.zig": "27d8ff598aa742e4318da3b6b708fad278701fd11f228677a541236c2b7da97d",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after-layouts.json": "b382ac1af13e26589a6564f9d1a038c954eca7624f7f2a549ec32dcb0096d634",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after-layouts.generator.zig": "f9c7f13e0a13fbf654ad97f21bc83ccf1876df5e44f9e8373d3d1f08d43226bc",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before.prg": "6e7b09e1566239aaccee7f23712b9a29d2395118fb254e7f419949aa35fde4db",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before.prg.asm": "325ec30ddfd13ef92877ac6c408b361d06ea7ae8011aca8d8c52028ea4a19415",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before.prg.labels": "ecde9f6beaafac5ee3f91042a5223fe7b4e21ec6325bed519462c83c1688263c",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-before.prg.zpmap.json": "a3bfbdd4a7025e9442f58c9a8fbf37368ec1908cc9c9b3e61ddb40dca76a866f",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after.prg": "6e7b09e1566239aaccee7f23712b9a29d2395118fb254e7f419949aa35fde4db",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after.prg.asm": "325ec30ddfd13ef92877ac6c408b361d06ea7ae8011aca8d8c52028ea4a19415",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after.prg.labels": "ecde9f6beaafac5ee3f91042a5223fe7b4e21ec6325bed519462c83c1688263c",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0-after.prg.zpmap.json": "4e86c7373878934789d867ee06f667feb883a4ab6e9bd1d6057bb9318984f700",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0.txt": "a2725379ac9fbcc32fec652bc81d52ef29ca360bea7e97743bd550fc92f1f8d7",
+    "build/opt-after/round166/native/placement-leaf-7-c8fd-e0.log": "6bef8157e14ae98937a418c3cccd90f9910de1c87303b91edd331b5575cce7f3",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7.zp64": "ce6446e10b032de3262e2cff500f140be272f0b060df45b38f0bb31619d7f90d",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before-layouts.json": "2355a318d7e1a611d920fc9e885c316156f48c2c5082eec6e211564ca7b44c4a",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before-layouts.generator.zig": "f8eb79d7fb2e3d0fbd3c58409b13e951936e6eb7ecd2b6e05c3d0ab1df300252",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after-layouts.json": "2355a318d7e1a611d920fc9e885c316156f48c2c5082eec6e211564ca7b44c4a",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after-layouts.generator.zig": "a700651018133d4ddfe5b997092f7a3c21a58c090381d57ca02a3988f38cb402",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before.prg": "4b7498f7f4be7b88bac4509f8c36f5873d1126c58a5fae0e414339fbcce9a13c",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before.prg.asm": "c78d4f03aa92104cf4d24af734d59bd35419f41147d1937c0c59147eab07caa6",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before.prg.labels": "ecde9f6beaafac5ee3f91042a5223fe7b4e21ec6325bed519462c83c1688263c",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-before.prg.zpmap.json": "c07d5653189523d46ad386df0f5684a1914c373935f5fa5a9298a02b8adb3e6b",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after.prg": "4b7498f7f4be7b88bac4509f8c36f5873d1126c58a5fae0e414339fbcce9a13c",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after.prg.asm": "c78d4f03aa92104cf4d24af734d59bd35419f41147d1937c0c59147eab07caa6",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after.prg.labels": "ecde9f6beaafac5ee3f91042a5223fe7b4e21ec6325bed519462c83c1688263c",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7-after.prg.zpmap.json": "2a53beb87ee38e2929b89777600176b14fcbf3621405c21c8c9eeb13bcf49b3f",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7.txt": "c2bb346fbd9b8e8b079af99fb4f6e69336ca22e65bc9e84f8a0922374e553aae",
+    "build/opt-after/round166/native/placement-leaf-7-cff9-f7.log": "6bef8157e14ae98937a418c3cccd90f9910de1c87303b91edd331b5575cce7f3",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0.zp64": "9f9ae2fbfe73aa309f75023c51d8ffd05213fa0749e8671da609d8c21806f970",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before-layouts.json": "498c75667989724a58eeb23ac990166305c9cbc08146f28e733824c56ea08bef",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before-layouts.generator.zig": "f8a243ad6d997e04e643cc746ff2cee1744bdb42fa0bafe73a94748e0cbafdac",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after-layouts.json": "498c75667989724a58eeb23ac990166305c9cbc08146f28e733824c56ea08bef",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after-layouts.generator.zig": "964efde14cc04db7f1d2e5bad06991ee65b37ad855178226a730cfd8f1c4dccb",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before.prg": "1a209330e875ea460c1b2220ecae1ffabce8cb49096d3b8d38e95aae1a874c63",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before.prg.asm": "c790faaf095ded2eea56fc9f984d857f47212fa7a5534842c3864f9c939e9bb3",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before.prg.labels": "a9ada72f9ec4eafdab42039ee211c766234b932572dba1634d8623c770ad128b",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-before.prg.zpmap.json": "97cea76d4911d07d73d91b31942e03528fdb9af289e841dd1ead419c9875c218",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after.prg": "3c012754ec1e214d01ac35393f4180b130adf55a2e56aa79a620f459d39a1eca",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after.prg.asm": "58ca238366cc53cd255b114a55ea2794512d7334d1833937eca43de16c4e1dd3",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after.prg.labels": "faf67c7d6c32792ec115ce96079a92744db6619c7437c487616747baf37285cb",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0-after.prg.zpmap.json": "0de5d3aebcb94d13b8cffe9b9e7c5c0cff22c69a6b170a89be615fe39aad765f",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0.txt": "3c5c6cda5d18bce95361a57bb31b17b71dc2d0960bb8d92b2b516354ab3e3039",
+    "build/opt-after/round166/native/placement-nested-20-c8fd-e0.log": "c282394dd01c5a27ee02c466ee8db21acc25113e3ce9a3f27ebec71b83512d73",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7.zp64": "95dffef02039509f7f9942dc08dd694261edef8f1e63c9b275d46ad1ad5093ff",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before-layouts.json": "6f891491513632ff411e5007afc8a8cf55cf66c589ad589cc1de99eae16a76d2",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before-layouts.generator.zig": "3a0aea0ae5736d97f3a7d17520ad441b89dbb00f4fa8f7e7b6263ea021e5657c",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after-layouts.json": "6f891491513632ff411e5007afc8a8cf55cf66c589ad589cc1de99eae16a76d2",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after-layouts.generator.zig": "fe92b499e8100eb1cd6823254740821b8818d877b761a60faeecd457b5337b92",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before.prg": "7bda934a5ca5907b34bb4fa26c7ca080810780737958c38c8653baa74beca8f7",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before.prg.asm": "e38ca064bc7e1b4a8df7095152d0dcc3aa06ebfa4221fdcc6b62ebce7f0e484d",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before.prg.labels": "f512d8b7a8b0e8670a12cee97706b77f5f6159c4ced185a481494e9b2afb3f72",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-before.prg.zpmap.json": "640582b0a98bac3d5500e18bced6a775048389112bec4bfa3ac682b214955e5c",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after.prg": "f6a3b497c19c400236a4e999bd619bb98114547aaeb1b782669b31d53d3373c9",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after.prg.asm": "2c2fa7b5fd0e227856312f9356dad917626dd40cff63366f2b69ba5a1a7d202a",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after.prg.labels": "440e9e563dcc72da115b89f2106681bffc228d60592a21752199a135f27b62ab",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7-after.prg.zpmap.json": "a2dd6a0c37749082074df936eaa18fbca54c5b4e2235224a4d78be4446e09de6",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7.txt": "8d4bc5c9359a10b184c22973d1df50c9033c466a52b364ba822e0f6bfcf95229",
+    "build/opt-after/round166/native/placement-nested-20-cfec-f7.log": "d04e13a23c0a655272c3ad77286efb70c72a9b90732ac92efe10eef6ed56bdc6",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0.zp64": "187be09fa66d6e084969c454478815bcf1145b4eeae0b47cdde610fe5714afb5",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before-layouts.json": "b29d6ce9e2b0a97946ba13ba378a18b2b9fa863cd5053c55ef3abaa9e6fc6e9d",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before-layouts.generator.zig": "1f9aea5003df9254d8ef56175642d9bc0c90791e871dc7e0e78706cae5eca1ca",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after-layouts.json": "b29d6ce9e2b0a97946ba13ba378a18b2b9fa863cd5053c55ef3abaa9e6fc6e9d",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after-layouts.generator.zig": "0a1c2f080a492db5e46e5080e21cd93261898f108fbf9b1cfd415599c8382dc6",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before.prg": "1a209330e875ea460c1b2220ecae1ffabce8cb49096d3b8d38e95aae1a874c63",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before.prg.asm": "c790faaf095ded2eea56fc9f984d857f47212fa7a5534842c3864f9c939e9bb3",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before.prg.labels": "a9ada72f9ec4eafdab42039ee211c766234b932572dba1634d8623c770ad128b",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-before.prg.zpmap.json": "7987036e488f0653c323ae0cce907c955159abd2b40cfd5750ed2d7404084bc6",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after.prg": "3c012754ec1e214d01ac35393f4180b130adf55a2e56aa79a620f459d39a1eca",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after.prg.asm": "58ca238366cc53cd255b114a55ea2794512d7334d1833937eca43de16c4e1dd3",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after.prg.labels": "faf67c7d6c32792ec115ce96079a92744db6619c7437c487616747baf37285cb",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0-after.prg.zpmap.json": "bb79283bd8318f535c4564e90081d35d12414041f774e7561a447910ca679a16",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0.txt": "5888830f52260ebb92a90e8c749c47e99e103151fbb16bc419726716b82e0b97",
+    "build/opt-after/round166/native/placement-nested-21-c8fd-e0.log": "c282394dd01c5a27ee02c466ee8db21acc25113e3ce9a3f27ebec71b83512d73",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7.zp64": "85a709b84ca9ad56ca1fff0710acc21c20df3e8bac64c19c3e5ae8956a798c7c",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before-layouts.json": "80bffd98037b9d7d2a387404ecd693bc5ded50fb1c34ce6253c8811d414b18fb",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before-layouts.generator.zig": "d2e9f29eb0dcd6cb2727db7198f1148217557729bef07651e68eccce9583730f",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after-layouts.json": "80bffd98037b9d7d2a387404ecd693bc5ded50fb1c34ce6253c8811d414b18fb",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after-layouts.generator.zig": "481b92bc800e9236ffd4f9d396fae3c55f2dc0e91ee87eb2eb95e92caeb28fee",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before.prg": "810b4b84efedcf37549ed6e14a7629cdc71343b2b7653ab643f7862f39d33b4c",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before.prg.asm": "84e5be1a19411cf39ae90d3cb9b46fd6be659452ab3e45cd6f02cfe83f6f0380",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before.prg.labels": "f512d8b7a8b0e8670a12cee97706b77f5f6159c4ced185a481494e9b2afb3f72",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-before.prg.zpmap.json": "b214304a86a27b665a8b78668e87afa02e6d5fc4d96d2a7aada2a8d0f6c15074",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after.prg": "e79080f5cc309c59fdc460967eafe74e8fa8a116949fc1f1028a5353b4d4292a",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after.prg.asm": "5a9fd6e5d7ca1d475b82ca6563cc04522b29bc9575d238200eeed109a230b644",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after.prg.labels": "440e9e563dcc72da115b89f2106681bffc228d60592a21752199a135f27b62ab",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7-after.prg.zpmap.json": "4bb62725bde1d5d68ec3462e1d4010cf48c75cb8cdbe9a68abd01d05daafd163",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7.txt": "187c13be4975936145e167469f408cee2c3bc9f80880545628acbdbad88c688e",
+    "build/opt-after/round166/native/placement-nested-21-cfeb-f7.log": "d04e13a23c0a655272c3ad77286efb70c72a9b90732ac92efe10eef6ed56bdc6"
+  }
+}

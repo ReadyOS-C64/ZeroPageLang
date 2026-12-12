@@ -1,0 +1,424 @@
+{
+  "status": "measured_prototype",
+  "compiler_sha256": "c0698a7fa9a65677bd39a2fe461add940b11c2be1eba511430f377c3ccf79972",
+  "rows": [
+    {
+      "name": "exact-implicit",
+      "counts": [
+        257
+      ],
+      "prg_bytes": [
+        357,
+        346
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3349
+            ],
+            [
+              3331
+            ]
+          ],
+          "whole_program_cycles": [
+            3672,
+            3654
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3349
+            ],
+            [
+              3331
+            ]
+          ],
+          "whole_program_cycles": [
+            3672,
+            3654
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3349
+            ],
+            [
+              3331
+            ]
+          ],
+          "whole_program_cycles": [
+            3672,
+            3654
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3349
+            ],
+            [
+              3331
+            ]
+          ],
+          "whole_program_cycles": [
+            3672,
+            3654
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round115/native/exact-implicit/case.zp64": "96cc2f8b460ae2af3be160b3d17e1ccc1f3a387df64c4be831e47ce427a2b933",
+        "build/opt-after/round115/native/exact-implicit/after.prg": "81d3c57b96107182bb3fcc6900565601db8025121e1214cc30cba2d143824bf0",
+        "build/opt-after/round115/native/exact-implicit/constant-exit.prg": "d375b7a082b0d8c9b12ba292b6afef9ba40c9da619a657b3a23fd432939b52b8",
+        "build/opt-after/round115/native/exact-implicit/constant-exit.prg.asm": "d42f2e15ebada4d939f9ded29aaa12e0e4524789c83554a0c2ab2b0e058322b4",
+        "build/opt-after/round115/native/exact-implicit/constant-exit.prg.labels": "ee52ca921703cf8c848cb41ee8abfadce613117642fd99cd3813c4d94c405201",
+        "build/opt-after/round115/native/exact-implicit/constant-exit.prg.zpmap.json": "c32956197158b82966629d8a8eef04d6aa1a59bb06de3e6b873e676383c42740"
+      }
+    },
+    {
+      "name": "exact-remapped",
+      "counts": [
+        257
+      ],
+      "prg_bytes": [
+        418,
+        407
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3410
+            ],
+            [
+              3392
+            ]
+          ],
+          "whole_program_cycles": [
+            4086,
+            4068
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3410
+            ],
+            [
+              3392
+            ]
+          ],
+          "whole_program_cycles": [
+            4086,
+            4068
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3410
+            ],
+            [
+              3392
+            ]
+          ],
+          "whole_program_cycles": [
+            4086,
+            4068
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3410
+            ],
+            [
+              3392
+            ]
+          ],
+          "whole_program_cycles": [
+            4086,
+            4068
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round115/native/exact-remapped/case.zp64": "9c88b94c3cbdbd3e41c6bd6d6ad10d2a5488c94e7bd9314db5fe16df9618a055",
+        "build/opt-after/round115/native/exact-remapped/after.prg": "40b840f9dcad4136ecaad73181062514b9caedeb4b7f6ea102acdbb498460da6",
+        "build/opt-after/round115/native/exact-remapped/constant-exit.prg": "b1742ba60564b22cc7c93230b94fe0bad2510343e566048b6b9221e45be7fcc7",
+        "build/opt-after/round115/native/exact-remapped/constant-exit.prg.asm": "88ba17aa17478ad3fc25ab9f110027f7aef6ce66ab11c15d484d15859657f999",
+        "build/opt-after/round115/native/exact-remapped/constant-exit.prg.labels": "24c421550f86ae26805c076d9f1c8869f989c693ad8293134638a37e83f6356e",
+        "build/opt-after/round115/native/exact-remapped/constant-exit.prg.zpmap.json": "2fa13013f7f8157b24326bbaffba4349fa87775760ce8b70edee4fe96a7d2e80"
+      }
+    },
+    {
+      "name": "exact-overlap",
+      "counts": [
+        257,
+        257
+      ],
+      "prg_bytes": [
+        435,
+        424
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3347,
+              3347
+            ],
+            [
+              3329,
+              3329
+            ]
+          ],
+          "whole_program_cycles": [
+            7608,
+            7572
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3347,
+              3347
+            ],
+            [
+              3329,
+              3329
+            ]
+          ],
+          "whole_program_cycles": [
+            7608,
+            7572
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3347,
+              3347
+            ],
+            [
+              3329,
+              3329
+            ]
+          ],
+          "whole_program_cycles": [
+            7608,
+            7572
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3347,
+              3347
+            ],
+            [
+              3329,
+              3329
+            ]
+          ],
+          "whole_program_cycles": [
+            7608,
+            7572
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round115/native/exact-overlap/case.zp64": "71c5bf9b386849bd601911eb8b0f45a3d69fba477989c394e99f34d9b1a6a9b2",
+        "build/opt-after/round115/native/exact-overlap/after.prg": "8598c5e3f9336a47d16f5f27c4b1eaaac313dc3948561ad38fb53341a211a963",
+        "build/opt-after/round115/native/exact-overlap/constant-exit.prg": "b51e5823f18fb4620d6a91602a03a6067a9a466c3d1b71425880ac0394e811a5",
+        "build/opt-after/round115/native/exact-overlap/constant-exit.prg.asm": "a303867568d39093a4b2c7b7308181eb761b54f2fab563ef2938e2d1afdaa280",
+        "build/opt-after/round115/native/exact-overlap/constant-exit.prg.labels": "ec6bbfe4a94f5c865650202f767755ca3c27a0d3192a2cabe0d61ed8fcc69796",
+        "build/opt-after/round115/native/exact-overlap/constant-exit.prg.zpmap.json": "afd9fc3c6cbb8adcc6239ea248860835eb030e6a2a66e5300c53ab1ed2402434"
+      }
+    },
+    {
+      "name": "exact-aligned",
+      "counts": [
+        257,
+        257
+      ],
+      "prg_bytes": [
+        431,
+        420
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3094,
+              3094
+            ],
+            [
+              3076,
+              3076
+            ]
+          ],
+          "whole_program_cycles": [
+            6978,
+            6942
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3094,
+              3094
+            ],
+            [
+              3076,
+              3076
+            ]
+          ],
+          "whole_program_cycles": [
+            6978,
+            6942
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3094,
+              3094
+            ],
+            [
+              3076,
+              3076
+            ]
+          ],
+          "whole_program_cycles": [
+            6978,
+            6942
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3094,
+              3094
+            ],
+            [
+              3076,
+              3076
+            ]
+          ],
+          "whole_program_cycles": [
+            6978,
+            6942
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round115/native/exact-aligned/case.zp64": "ab680d05a514ce819f0f992909d4e7efa3f683e33d7b1380c6caae48295b2cd9",
+        "build/opt-after/round115/native/exact-aligned/after.prg": "e21e4281170c18898baab611cf592993c710939a1d79c1cd2548728f683d74b0",
+        "build/opt-after/round115/native/exact-aligned/constant-exit.prg": "ef475dcf4c1ccc4df60d9b7b0390627654abeed6e3f452572b496aae43b50c00",
+        "build/opt-after/round115/native/exact-aligned/constant-exit.prg.asm": "4a580daa7ef7f178c6faf73f179ef2adb862f5b27ca94ab373c7a8f4fef53504",
+        "build/opt-after/round115/native/exact-aligned/constant-exit.prg.labels": "dddeb57cb7a935bc01eaad24796221ef912698854d922932eac344cdbca253f1",
+        "build/opt-after/round115/native/exact-aligned/constant-exit.prg.zpmap.json": "feca2122cf11cfb34d110b4a4fa47c2c8b3230eec1cc1140676023ee22e53bc8"
+      }
+    },
+    {
+      "name": "exact-ram-edge",
+      "counts": [
+        257
+      ],
+      "prg_bytes": [
+        357,
+        346
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3350
+            ],
+            [
+              3332
+            ]
+          ],
+          "whole_program_cycles": [
+            3673,
+            3655
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3350
+            ],
+            [
+              3332
+            ]
+          ],
+          "whole_program_cycles": [
+            3673,
+            3655
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3350
+            ],
+            [
+              3332
+            ]
+          ],
+          "whole_program_cycles": [
+            3673,
+            3655
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3350
+            ],
+            [
+              3332
+            ]
+          ],
+          "whole_program_cycles": [
+            3673,
+            3655
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round115/native/exact-ram-edge/case.zp64": "0bb8d4da4b32044b567a6d987fa8b99bf1531041076b851f128f0350a2ffe8fb",
+        "build/opt-after/round115/native/exact-ram-edge/after.prg": "38d1bbf8d20244e4f4d8445e19f22730845ebf6b2d758f56b6673f9b34db22e6",
+        "build/opt-after/round115/native/exact-ram-edge/constant-exit.prg": "1359cdf11fc3130434bd96d5ad653eee2d068cb3d9d52490a0dbef8026633033",
+        "build/opt-after/round115/native/exact-ram-edge/constant-exit.prg.asm": "fbcabb360f9900b44630b30c108b80e284fcda92c8f52d2320ee805053342f01",
+        "build/opt-after/round115/native/exact-ram-edge/constant-exit.prg.labels": "ee52ca921703cf8c848cb41ee8abfadce613117642fd99cd3813c4d94c405201",
+        "build/opt-after/round115/native/exact-ram-edge/constant-exit.prg.zpmap.json": "abc283a72ccfba797667e169587d4dfe1b28f4eeaed5ae0f77bab808032a468f"
+      }
+    }
+  ]
+}

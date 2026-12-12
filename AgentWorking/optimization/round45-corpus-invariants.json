@@ -1,0 +1,74 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 288,
+  "changed_prior_sources": [
+    "examples/small/15_array_lookup.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+    "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64"
+  ],
+  "full_prior_label_sequences_equal": 288,
+  "prior_non_arithmetic_label_sequences_equal": 291,
+  "runtime_label_changes": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_math_tmp"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_math_tmp"
+      ]
+    },
+    {
+      "source": "examples/small/15_array_lookup.zp64",
+      "before": [
+        "zeropage_mul16",
+        "zeropage_mul16_loop",
+        "zeropage_mul16_skip_add",
+        "zeropage_math_tmp",
+        "zeropage_mul_lhs",
+        "zeropage_mul_rhs",
+        "zeropage_mul_result"
+      ],
+      "after": [
+        "zeropage_math_tmp"
+      ]
+    }
+  ],
+  "prior_zero_page_policy_records_equal": 291,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 338380,
+    "after_bytes": 338075,
+    "smaller": 3,
+    "same": 288,
+    "larger": 0,
+    "timed": 285,
+    "faster": 3,
+    "same_cycles": 282,
+    "slower": 0
+  }
+}

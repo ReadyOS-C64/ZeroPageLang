@@ -1,0 +1,30 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8fd size 128;
+    stack in frames;
+}
+
+fn add(a: u8, b: u8) callconv(.stack) u8 { return a + b; }
+fn subtract(a: u8, b: u8) callconv(.stack) u8 { return a - b; }
+fn same(a: u8) callconv(.stack) u8 { return a - a; }
+fn literal(a: u8) callconv(.stack) u8 { return a + 0x81; }
+fn letter(a: u8) callconv(.stack) u8 { return a - 'A'; }
+fn update(a: u8, b: u8) callconv(.stack) u8 {
+    var value: u8 = a;
+    value += b;
+    value -= 3;
+    return value;
+}
+fn computed(a: u8, b: u8) callconv(.stack) u8 { return a - (b + 1); }
+
+export fn main() void {
+    test6502.expectEqualU8(1, 0, add(255, 1));
+    test6502.expectEqualU8(2, 255, subtract(0, 1));
+    test6502.expectEqualU8(3, 0, same(129));
+    test6502.expectEqualU8(4, 0, literal(127));
+    test6502.expectEqualU8(5, 1, letter(66));
+    test6502.expectEqualU8(6, 255, update(255, 3));
+    test6502.expectEqualU8(7, 1, computed(0, 254));
+    test6502.expectEqualU8(8, 0, computed(0, 255));
+}

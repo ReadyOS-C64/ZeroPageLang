@@ -1,0 +1,59 @@
+{
+  "status": "private-source-counter-refinement-frozen",
+  "production_changes": false,
+  "allocation_authorized": false,
+  "compiler": "build/opt-after/round32/zp64c",
+  "compiler_sha256": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a",
+  "frozen_checkpoint_verified_unchanged": {
+    "proof.json": "1b7c894d7865464423f19754e1e2b167862c4d33071710464abd739b6e1cc759",
+    "prototype-source.diff": "08074616549ee7f5392867f696a9ce51074a28e2057fac7832058a5c843e2fc7",
+    "core-gap-matrix.json": "c25bd3fc1a5a28cba3329b281149cc78a4dedc407706af7d525f200835ec938a"
+  },
+  "inputs": {
+    "build/local-facts-agent/alias-proof/cases/core_default/retained-typed-program.json": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b",
+    "build/local-facts-agent/alias-proof/cases/core_default/typed-static-facts.json": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db",
+    "build/local-facts-agent/alias-proof/cases/core_default/source-bound-joins.json": "838c263e57f8179c8ec0df707cd0335651ad0623b0ba0f2ea0b846bc59bf3eee",
+    "build/local-facts-agent/alias-proof/cases/core_default/counter-frontier.json": "12f97cc44ddb50fef3277124ab6d052e23067a6cce3625fe9bfe5a87aa73b2dc",
+    "build/local-facts-agent/alias-proof/cases/core_default/alias-decisions.json": "330adb064f428915a621448550f09d41e384983877a9253bffd1af530b6a0a40",
+    "build/local-facts-agent/alias-proof/cases/core_default/actual-canonical-model.json": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/retained-typed-program.json": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/typed-static-facts.json": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/source-bound-joins.json": "838c263e57f8179c8ec0df707cd0335651ad0623b0ba0f2ea0b846bc59bf3eee",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/counter-frontier.json": "12f97cc44ddb50fef3277124ab6d052e23067a6cce3625fe9bfe5a87aa73b2dc",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/alias-decisions.json": "f5cc07f16a2709467f673bb3ccbc88b2a43db05692ccd6fdc4a56c69ba4e778e",
+    "build/local-facts-agent/alias-proof/cases/core_scalars/actual-canonical-model.json": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/retained-typed-program.json": "b927043815e58f28e1a867194305b95e3aa0442488cf7c6620be6786e6097b7b",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/typed-static-facts.json": "07f168eac066f29b7a8065046c07fa6189d575ec52f49f8ff8ddbaaf6d1e96db",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/source-bound-joins.json": "838c263e57f8179c8ec0df707cd0335651ad0623b0ba0f2ea0b846bc59bf3eee",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/counter-frontier.json": "12f97cc44ddb50fef3277124ab6d052e23067a6cce3625fe9bfe5a87aa73b2dc",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/alias-decisions.json": "2d50b3ad06e045f5356b2a00822842a23d9e9b1e56e9af71fdf7ece1e1ab32db",
+    "build/local-facts-agent/alias-proof/cases/core_scratch/actual-canonical-model.json": "789df6cf44ec75d1349ff450071fce1f87cf44b298c39e8124ffc78dabac303a",
+    "build/local-facts-agent/alias-proof/audit.py": "27d242c793383f8c064c2f1581a4afe9d216e5130f3cc7ce1e89746c49b2b7e2",
+    "build/local-facts-agent/alias-proof/case-manifest.json": "182a49ba878d82381708c58db99d6dd38d1ca71d6feddbe044d6a594148c8c4e",
+    "build/local-facts-agent/alias-proof/proof.json": "1b7c894d7865464423f19754e1e2b167862c4d33071710464abd739b6e1cc759",
+    "build/local-facts-agent/alias-proof/prototype-source.diff": "08074616549ee7f5392867f696a9ce51074a28e2057fac7832058a5c843e2fc7",
+    "build/local-facts-agent/alias-proof/core-gap-matrix.json": "c25bd3fc1a5a28cba3329b281149cc78a4dedc407706af7d525f200835ec938a"
+  },
+  "outputs": {
+    "build/local-facts-agent/counter-refinement/README.md": "a25683eef646be7009566b5be15ba34608cca71a3e073838155c76d9052e1afe",
+    "build/local-facts-agent/counter-refinement/core_default.json": "e34f17444716090d5712a88157f21c7580abed53d670924c217e450b850ca369",
+    "build/local-facts-agent/counter-refinement/core_scalars.json": "e34f17444716090d5712a88157f21c7580abed53d670924c217e450b850ca369",
+    "build/local-facts-agent/counter-refinement/core_scratch.json": "e34f17444716090d5712a88157f21c7580abed53d670924c217e450b850ca369",
+    "build/local-facts-agent/counter-refinement/effect_trace.py": "c7029aae5f344a97bba757476abd7ce4637a4e5f892d9ae664ad80a4e7583300",
+    "build/local-facts-agent/counter-refinement/gap-delta.json": "cb52278c41cedfc5f1386db3c77c6724c9acbb27136753890e18a78a9e6dfab9",
+    "build/local-facts-agent/counter-refinement/summary.json": "be90c8d2e9f69547fda6fda7541aa163c3c88146c8dcad072b8da85c2842d107",
+    "build/local-facts-agent/counter-refinement/test_effect_trace.py": "ec76003543e7447761108e42ccb68a70204c41f36fd9fcd9e0f1fc1db39e710e",
+    "build/local-facts-agent/counter-refinement/tests.log": "fe34c1284994f366397e8c51b8eac0c0eb9b18f266063ff81156b76fadd0f18a",
+    "build/local-facts-agent/counter-refinement/trace.log": "09951c7e6edc915589166e7104dedb7d85f2f99c8c3ae928d850390858c4448e"
+  },
+  "test_groups_passed": 11,
+  "policy_cases": 3,
+  "old_conditionally_contained_source_records": 70,
+  "new_conditionally_contained_source_records": 73,
+  "proved_local_allocations": 0,
+  "proved_parameter_allocations": 0,
+  "reproduction": [
+    "python3 -B build/local-facts-agent/counter-refinement/effect_trace.py",
+    "python3 -B build/local-facts-agent/counter-refinement/test_effect_trace.py"
+  ]
+}

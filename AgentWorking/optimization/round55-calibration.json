@@ -1,0 +1,103 @@
+{
+  "status": "green",
+  "prior_measurement_sha256": "e98e33dba4e79bbc5d952ab1d5cdbe2e1d77aa91b87f8cc1f025e5073caa6ee0",
+  "base_proof_sha256": "b1c6149561f5da878a97b6b3537c5a6ad80f3e71611571836b6ede3c98e93546",
+  "compiler_sha256": "dd2c513340a904fea64334c4d968a761e3565d1637982e62c1d0cb9bb7309ad0",
+  "measurement_sha256": "97e9ac0535785d53d0021dbb98a346b82707711a39a394bab1d2c433e0ac7d80",
+  "build_manifest_sha256": "a2f4c4040d44eb59ab43d0f3f571ee9f2d5ee42c067490f4549ed66b968b900f",
+  "deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        768,
+        768
+      ],
+      "cycles": [
+        332478,
+        332478
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "955195b433e29b4be99e1bc7d7041a61ee3f521c91b92e1e479e9af58dfbf2f7",
+        "955195b433e29b4be99e1bc7d7041a61ee3f521c91b92e1e479e9af58dfbf2f7"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        859,
+        859
+      ],
+      "cycles": [
+        421470,
+        421470
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "815b42770a7d000f87ccf588a2b6e27843c86bb6c6cad9999febc32482e9daa7",
+        "815b42770a7d000f87ccf588a2b6e27843c86bb6c6cad9999febc32482e9daa7"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "cycles": [
+        48989,
+        48989
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            255
+          ]
+        ],
+        [
+          [
+            251,
+            255
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c"
+      ]
+    }
+  ],
+  "root": "build/opt-after/round55/calibration",
+  "prior_proof": "AgentWorking/optimization/round54-calibration.json",
+  "prior_proof_sha256": "cb813199fd2f76595d3de121944f96c311c98677014064f2b94bef44966f2d5e"
+}

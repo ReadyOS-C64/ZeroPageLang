@@ -1,0 +1,277 @@
+{
+  "format": "zeropage-switch-result-equivalence-v1",
+  "status": "success",
+  "cases": 623616,
+  "decimal_cases": 311808,
+  "functions": {
+    "dense": {
+      "cases": 16384,
+      "before_cycles": 1553664,
+      "after_cycles": 249792,
+      "before_instructions": 565952,
+      "after_instructions": 98880,
+      "slower_cases": 0,
+      "changed_y": 576,
+      "changed_cnz": 576
+    },
+    "biased": {
+      "cases": 16384,
+      "before_cycles": 1426432,
+      "after_cycles": 260608,
+      "before_instructions": 518400,
+      "after_instructions": 102912,
+      "slower_cases": 0,
+      "changed_y": 504,
+      "changed_cnz": 512
+    },
+    "holes": {
+      "cases": 16384,
+      "before_cycles": 1393728,
+      "after_cycles": 298432,
+      "before_instructions": 502016,
+      "after_instructions": 114752,
+      "slower_cases": 0,
+      "changed_y": 1344,
+      "changed_cnz": 512
+    },
+    "signedByte": {
+      "cases": 16384,
+      "before_cycles": 1393664,
+      "after_cycles": 256512,
+      "before_instructions": 502016,
+      "after_instructions": 98816,
+      "slower_cases": 0,
+      "changed_y": 512,
+      "changed_cnz": 512
+    },
+    "adjacentRanges": {
+      "cases": 16384,
+      "before_cycles": 810112,
+      "after_cycles": 292032,
+      "before_instructions": 306240,
+      "after_instructions": 113408,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 128
+    },
+    "boolean": {
+      "cases": 16384,
+      "before_cycles": 491392,
+      "after_cycles": 213056,
+      "before_instructions": 163776,
+      "after_instructions": 81920,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 0
+    },
+    "enumResult": {
+      "cases": 16384,
+      "before_cycles": 1010048,
+      "after_cycles": 214592,
+      "before_instructions": 358208,
+      "after_instructions": 82240,
+      "slower_cases": 0,
+      "changed_y": 320,
+      "changed_cnz": 320
+    },
+    "enumSelector": {
+      "cases": 16384,
+      "before_cycles": 1042816,
+      "after_cycles": 323200,
+      "before_instructions": 374592,
+      "after_instructions": 128832,
+      "slower_cases": 0,
+      "changed_y": 320,
+      "changed_cnz": 320
+    },
+    "charResult": {
+      "cases": 16384,
+      "before_cycles": 751744,
+      "after_cycles": 213952,
+      "before_instructions": 261376,
+      "after_instructions": 82112,
+      "slower_cases": 0,
+      "changed_y": 192,
+      "changed_cnz": 192
+    },
+    "castResults": {
+      "cases": 16384,
+      "before_cycles": 914048,
+      "after_cycles": 247552,
+      "before_instructions": 326272,
+      "after_instructions": 98560,
+      "slower_cases": 0,
+      "changed_y": 256,
+      "changed_cnz": 256
+    },
+    "nested": {
+      "cases": 16384,
+      "before_cycles": 3475840,
+      "after_cycles": 908672,
+      "before_instructions": 1200704,
+      "after_instructions": 296640,
+      "slower_cases": 0,
+      "changed_y": 576,
+      "changed_cnz": 256
+    },
+    "dynamicValue": {
+      "cases": 16384,
+      "before_cycles": 654848,
+      "after_cycles": 654848,
+      "before_instructions": 229056,
+      "after_instructions": 229056,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 0
+    },
+    "consume": {
+      "cases": 16384,
+      "before_cycles": 2766080,
+      "after_cycles": 1462208,
+      "before_instructions": 910016,
+      "after_instructions": 442944,
+      "slower_cases": 0,
+      "changed_y": 576,
+      "changed_cnz": 0
+    },
+    "fullByte": {
+      "cases": 16384,
+      "before_cycles": 19314944,
+      "after_cycles": 224576,
+      "before_instructions": 6430720,
+      "after_instructions": 65536,
+      "slower_cases": 0,
+      "changed_y": 16320,
+      "changed_cnz": 8192
+    },
+    "wordPage": {
+      "cases": 65536,
+      "before_cycles": 6507718,
+      "after_cycles": 1246520,
+      "before_instructions": 2105132,
+      "after_instructions": 459272,
+      "slower_cases": 0,
+      "changed_y": 8,
+      "changed_cnz": 8
+    },
+    "signedWord": {
+      "cases": 65536,
+      "before_cycles": 6442440,
+      "after_cycles": 1246520,
+      "before_instructions": 2105132,
+      "after_instructions": 459272,
+      "slower_cases": 0,
+      "changed_y": 8,
+      "changed_cnz": 8
+    },
+    "wordInterval": {
+      "cases": 65536,
+      "before_cycles": 3342907,
+      "after_cycles": 1901561,
+      "before_instructions": 1114545,
+      "after_instructions": 721376,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 0
+    },
+    "uniform": {
+      "cases": 65536,
+      "before_cycles": 4526074,
+      "after_cycles": 786432,
+      "before_instructions": 1509212,
+      "after_instructions": 262144,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 32560
+    },
+    "payload": {
+      "cases": 65536,
+      "before_cycles": 4721147,
+      "after_cycles": 4721147,
+      "before_instructions": 1442814,
+      "after_instructions": 1442814,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 0
+    },
+    "crossPage": {
+      "cases": 65536,
+      "before_cycles": 15036120,
+      "after_cycles": 1771489,
+      "before_instructions": 5165522,
+      "after_instructions": 655891,
+      "slower_cases": 0,
+      "changed_y": 255,
+      "changed_cnz": 7
+    },
+    "knownSelector": {
+      "cases": 256,
+      "before_cycles": 14080,
+      "after_cycles": 2048,
+      "before_instructions": 5120,
+      "after_instructions": 1024,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 128
+    },
+    "selectorEffect": {
+      "cases": 256,
+      "before_cycles": 38898,
+      "after_cycles": 30720,
+      "before_instructions": 11258,
+      "after_instructions": 8448,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 201
+    },
+    "volatileLookup": {
+      "cases": 256,
+      "before_cycles": 17920,
+      "after_cycles": 16640,
+      "before_instructions": 5632,
+      "after_instructions": 5376,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 256
+    },
+    "volatileUniform": {
+      "cases": 256,
+      "before_cycles": 43520,
+      "after_cycles": 35328,
+      "before_instructions": 13312,
+      "after_instructions": 10752,
+      "slower_cases": 0,
+      "changed_y": 0,
+      "changed_cnz": 0
+    }
+  },
+  "before_sha256": "e969620ee0d6bde7297e444a387e94c627ce0ae3e7b45bb1b29fee807e8fb4f9",
+  "after_sha256": "b3cd44605b999d579a2f5dff6a7c702800b126f83a3bdbdffac806349f8348e5",
+  "before_large_sha256": "0167afafd19f0030a0ae6f58315ce6aef6a603bf09b14935c9346e0f331e65d9",
+  "after_large_sha256": "c0a214d000bc802f4cfdcecf91aa80a2f09eb6cf1802f809a2624bb441f2391f",
+  "checks": [
+    "A/X/SP",
+    "I/D/V",
+    "complete current frame",
+    "visible RAM",
+    "pointer scratch identity",
+    "independent result oracles",
+    "all byte/64-flag combinations",
+    "all word selectors",
+    "signed raw representations",
+    "bool/enum/char and cast results",
+    "holes and biased tables",
+    "full byte table",
+    "full 256-entry cross-page word window",
+    "uniform and known-selector folding",
+    "range merging",
+    "payload/dynamic-result fallback",
+    "selector effects",
+    "volatile word read width",
+    "second CIA read proves selector was evaluated",
+    "source caller consumes results"
+  ],
+  "clobber_contract": "Y and C/N/Z are not ABI return results; their changes are counted explicitly, not compared as invariants.",
+  "supplementary_assembler": "Both large probes use pinned 64tass -B; excluded from normal-corpus size/cycle claims because old CLI did not relax large switches.",
+  "cycle_scope": "Peddle CPU cycles excluding final top-level RTS"
+}

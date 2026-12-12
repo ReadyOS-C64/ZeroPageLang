@@ -1,0 +1,12 @@
+"""Separate host compiler cost from emulated target performance."""
+import json,os,subprocess,sys,time,statistics
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round254');folder=w/'compile-time';folder.mkdir(exist_ok=True);rows=[]
+for name,source in [('original','sampleapps/tictactoe/tictactoe.zp64'),('idiomatic','sampleapps/tictactoe/tictactoe_idiomatic.zp64')]:
+ samples={'before':[],'after':[]}
+ for repeat in range(5):
+  for phase in (('before','after')if repeat%2==0 else('after','before')):
+   dest=folder/(name+'-'+phase+'.prg');start=time.perf_counter();q=subprocess.run([str(w/('zp64c-'+phase)),'compile',source,'-o',str(dest)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));elapsed=time.perf_counter()-start;q.check_returncode();assert dest.read_bytes()==(w/'applications'/('tictactoe_'+name+'-'+phase+'.prg')).read_bytes();samples[phase].append(elapsed)
+ rows.append(dict(name=name,wall_seconds=samples,median_seconds={p:statistics.median(v)for p,v in samples.items()}));print(name,rows[-1]['median_seconds'],flush=True)
+(w/'compile-time.json').write_text(json.dumps(dict(status='green',rows=rows,method='Five alternating before/after normal CLI compile+64tass calls/app, each PRG exact accepted image. Host wall seconds include process/assembler work and local noise; separate from target cycles, no target performance claim.'),indent=2)+'\n')

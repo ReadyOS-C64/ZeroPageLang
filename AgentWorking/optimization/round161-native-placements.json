@@ -1,0 +1,108 @@
+{
+  "status": "green",
+  "paired_calls": 139264,
+  "rows": [
+    {
+      "base": 51453,
+      "capacity": 7,
+      "zp": 224,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          125489152,
+          109649920
+        ],
+        "gain_range": [
+          8,
+          6638
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "base": 53241,
+      "capacity": 7,
+      "zp": 247,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          125489152,
+          109649920
+        ],
+        "gain_range": [
+          8,
+          6638
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    }
+  ],
+  "method": "Original leaf source separately placed in exact-fit seven-byte arenas crossing a page at C8FD with E0/E2 and ending at D000 with F7/F9. Every word seed at count one, sixteen edge seeds at all byte counts; independent integer oracle, full machine state and source-role/frame ownership checks from the R160 native engine. Active source bytes and all ordinary RAM match; caller stack and arena canaries retained.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round161/native/placements.py": "623c7d57638af731fd4b2a734757abd2725ab1001b5df65341b4fdfe9e8d0659",
+    "build/opt-after/round161/native/compare.cpp": "01b385dc049cc1d164466d66d3640cec91d17f001be43495782bc7e2c2a343ac",
+    "build/opt-after/round161/native/compare": "542ccb81532e3b8940356d8381ad35ff62e7616977672f20bab35818d8536055",
+    "build/opt-after/round161/zp64c-before": "5d9ef66f00d18116b7376695cc0e99aa1ae5b79d8c43b49b1f8660d299a96733",
+    "build/opt-after/round161/zp64c-after": "6b2aa345ecc9e56b7ba6a740bd9d31ed5bbb5002f57729573bcc7df6ad12f8aa",
+    "examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "build/opt-after/round161/native/placement-c8fd-e0.zp64": "7676efa281319599404e36905b9ca93914b1c2821d813c8598340cfb2e3f8f1d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round161/native/support.py": "8999237d63c3d21163c4ddd8f0fa5d7fe44914c784cbc3b72ca27bd3cd676bc9",
+    "build/opt-after/round161/native/frame_metadata.py": "5d7bc23a30dad937e87571a72f594b1ef226da19cd269424a0188d84b7435711",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round161/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round161/native/placement-c8fd-e0-before-layouts.json": "b382ac1af13e26589a6564f9d1a038c954eca7624f7f2a549ec32dcb0096d634",
+    "build/opt-after/round161/native/placement-c8fd-e0-before-layouts.generator.zig": "4641e8b5d2f5cee4680886dc1f2e27af4783805e1860e0f0f50428caaaa36b3a",
+    "build/opt-after/round161/native/placement-c8fd-e0-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round161/native/placement-c8fd-e0-after-layouts.json": "b382ac1af13e26589a6564f9d1a038c954eca7624f7f2a549ec32dcb0096d634",
+    "build/opt-after/round161/native/placement-c8fd-e0-after-layouts.generator.zig": "418c0d20e26d8f9b6baff60b1573a3fdaec14fe21f223d568f0bf64e82884b0b",
+    "build/opt-after/round161/native/placement-c8fd-e0-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round161/native/placement-c8fd-e0-before.prg": "26110be3b5ef9b7c9867782dae7fdb1549fd536f2547675dc26c03713a9d8b2b",
+    "build/opt-after/round161/native/placement-c8fd-e0-before.prg.asm": "5a36ec83fad082bbfee1d1d331eed9d080b11c7dda3c19798a822997f3aed0f6",
+    "build/opt-after/round161/native/placement-c8fd-e0-before.prg.labels": "53e8b7a77a2120e095685dcc7896fb35d115feb59a5165a51886b66b46c234f8",
+    "build/opt-after/round161/native/placement-c8fd-e0-before.prg.zpmap.json": "74d308828362bca7b987255a8264673e2073448ab2101d6f404d2d073ee2f2b3",
+    "build/opt-after/round161/native/placement-c8fd-e0-after.prg": "a1678890792ae78cde316df1f12f0c91f57d799d74a4fa5c61f1024cb1df7c12",
+    "build/opt-after/round161/native/placement-c8fd-e0-after.prg.asm": "700cc530604510534a25afa6d021313aa9511df16ae28a367e45ac87c67b8184",
+    "build/opt-after/round161/native/placement-c8fd-e0-after.prg.labels": "d63080a56f6ad24c7a3a92bc704e5aa9de9a076f968e8799f94248b30e16adec",
+    "build/opt-after/round161/native/placement-c8fd-e0-after.prg.zpmap.json": "6691f4ea60d7cc45f55fc407900fbe6c6ba133df0439ff28ffc55b872d2f2e7b",
+    "build/opt-after/round161/native/placement-c8fd-e0.txt": "db5780f643d5ff6237a0397cd1d79b2740a3a4eb1b844b9964f03d58a2bdfd9c",
+    "build/opt-after/round161/native/placement-c8fd-e0.log": "366edad3b960969af7c17ce11dfb85275aac3b08bdf8bffc719ae3313f46920b",
+    "build/opt-after/round161/native/placement-cff9-f7.zp64": "ce6446e10b032de3262e2cff500f140be272f0b060df45b38f0bb31619d7f90d",
+    "build/opt-after/round161/native/placement-cff9-f7-before-layouts.json": "2355a318d7e1a611d920fc9e885c316156f48c2c5082eec6e211564ca7b44c4a",
+    "build/opt-after/round161/native/placement-cff9-f7-before-layouts.generator.zig": "6adb1028596ed00f9d21f2df20ff92ff7b83696fd8b76ff93f97f150b0044d4e",
+    "build/opt-after/round161/native/placement-cff9-f7-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round161/native/placement-cff9-f7-after-layouts.json": "2355a318d7e1a611d920fc9e885c316156f48c2c5082eec6e211564ca7b44c4a",
+    "build/opt-after/round161/native/placement-cff9-f7-after-layouts.generator.zig": "44ba44dec1c0718007c568ca6c09995b06cee33b543520822b149fee1407f9c8",
+    "build/opt-after/round161/native/placement-cff9-f7-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round161/native/placement-cff9-f7-before.prg": "71770a53776d911d7af6e9aa3b8fbbf997a23cd02a78d9545f437b8f8f25a478",
+    "build/opt-after/round161/native/placement-cff9-f7-before.prg.asm": "c89505903ebdcb29010bf3435e8683ddb06276b5bf9350798aebfc5c58f3c649",
+    "build/opt-after/round161/native/placement-cff9-f7-before.prg.labels": "53e8b7a77a2120e095685dcc7896fb35d115feb59a5165a51886b66b46c234f8",
+    "build/opt-after/round161/native/placement-cff9-f7-before.prg.zpmap.json": "5a3fcc3009762bb5013e0618124729a955003fda4739faa83c6b618c2fa34c5e",
+    "build/opt-after/round161/native/placement-cff9-f7-after.prg": "cc9c2cf0243081aeed4f47cfc6944ac8b610d06ff945c0d03ad219e46aa1f64a",
+    "build/opt-after/round161/native/placement-cff9-f7-after.prg.asm": "58220cd6cf56b0bac9c2490fc846ada38b0d50596ba2342390c8d8ff19342d13",
+    "build/opt-after/round161/native/placement-cff9-f7-after.prg.labels": "d63080a56f6ad24c7a3a92bc704e5aa9de9a076f968e8799f94248b30e16adec",
+    "build/opt-after/round161/native/placement-cff9-f7-after.prg.zpmap.json": "0545b0b5dbeac87e31e5481625dbc11fb25ebeefc81cd41ca47e974fc92f6324",
+    "build/opt-after/round161/native/placement-cff9-f7.txt": "2bfd4fd3861e708e9cdf1aba6f0ad0f677f5ec331aee23af93e82dc9000d51bf",
+    "build/opt-after/round161/native/placement-cff9-f7.log": "366edad3b960969af7c17ce11dfb85275aac3b08bdf8bffc719ae3313f46920b"
+  }
+}

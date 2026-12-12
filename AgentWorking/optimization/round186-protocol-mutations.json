@@ -1,0 +1,49 @@
+{
+  "status": "green",
+  "mutation_cases": 6,
+  "rows": [
+    {
+      "mutation": "marker-register",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/marker-register.txt'), 1, 'markers')"
+    },
+    {
+      "mutation": "control-order",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/control-order.txt'), 1, 'controls')"
+    },
+    {
+      "mutation": "call-target",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/call-target.txt'), 1, 'calls')"
+    },
+    {
+      "mutation": "source-cell-width",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/source-cell-width.txt'), 0, 'cells')"
+    },
+    {
+      "mutation": "frame-slot-offset",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/frame-slot-offset.txt'), 1, 'frames')"
+    },
+    {
+      "mutation": "virtual-source-cell",
+      "detected": true,
+      "reason": "('source protocol identity', PosixPath('build/opt-after/round186/native/protocol-mutations/virtual-source-cell.txt'), 1, 'cells')"
+    }
+  ],
+  "method": "Six altered source protocols with the same real images and unchanged old header checks. Complete phase projection must reject changed logical source registers, control ordering, callee targets, source widths, frame offsets and virtualization before transferring any prior oracle. Baseline actual current two-phase plan matches the saved after plan.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/native/protocol-mutations.py": "b233aacb9353fa8c0f8b92b07687e3b064723b31c0279f5cfc18a1d37685fc7a",
+    "build/opt-after/round186/native/protocol_identity.py": "3783c931056f7a1f9d6065e2f2430abde8c7ecd3685e7375c03bffd83b822f03",
+    "build/opt-after/round186/native/placement-leaf-7-c8fd-e0.txt": "dc666b8dc0af3f5833bf9b04e6ac640c5c2f4580918b4412dfa76658199e2ffd",
+    "build/opt-after/round184/native/placement-leaf-7-c8fd-e0.txt": "dc666b8dc0af3f5833bf9b04e6ac640c5c2f4580918b4412dfa76658199e2ffd",
+    "build/opt-after/round186/native/protocol-mutations/marker-register.txt": "2582753e9b1c1ff9304d3f200f7803252ad66e47886e4861c1d11cd21e591d15",
+    "build/opt-after/round186/native/protocol-mutations/control-order.txt": "ff27ddd225201ae6b783a23e000f7bb69026ffac9872e2709e1240f8d04fef7f",
+    "build/opt-after/round186/native/protocol-mutations/call-target.txt": "1068576f95a8f0c0dba7a557ce41134d7704416af624829edfa203a7289c472d",
+    "build/opt-after/round186/native/protocol-mutations/source-cell-width.txt": "59894c87c2d9736b430e3a9c87c0423a9fe12baf2a2a066fffc54593719561b4",
+    "build/opt-after/round186/native/protocol-mutations/frame-slot-offset.txt": "705e761de50d4cb15a611048034d4abdf6830cb4ef5a2dfe365344f22763a621",
+    "build/opt-after/round186/native/protocol-mutations/virtual-source-cell.txt": "17d9d71610d3b3d54bbb554a5eef8435a931f0620d15b23b93de8f32f9589632"
+  }
+}

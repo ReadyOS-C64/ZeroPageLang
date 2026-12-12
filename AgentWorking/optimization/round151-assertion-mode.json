@@ -1,0 +1,46 @@
+[
+  {
+    "command": [
+      "python3",
+      "-O",
+      "scripts/run_call_calibration.py",
+      "--help"
+    ],
+    "returncode": 1,
+    "message": "Native calibration verification requires assertions; run Python without -O.",
+    "sha256": "e36b6cc6718bb39525df1bff848dd51b045be14f88a9fda573197a2d62e0ac87"
+  },
+  {
+    "command": [
+      "python3",
+      "-O",
+      "scripts/call_calibration_measure.py",
+      "--help"
+    ],
+    "returncode": 1,
+    "message": "Native calibration verification requires assertions; run Python without -O.",
+    "sha256": "e58a487faf249b7fb627870e177c08bcc5e57a68035c5ffd660ee559d8105d46"
+  },
+  {
+    "command": [
+      "python3",
+      "-O",
+      "build/opt-after/round151/profile.py",
+      "--help"
+    ],
+    "returncode": 1,
+    "message": "Native calibration verification requires assertions; run Python without -O.",
+    "sha256": "e3cf07c3b8618b6a9acdd434ef71c5fb5ac028cf6542c335d12853d0a5212931"
+  },
+  {
+    "command": [
+      "python3",
+      "-O",
+      "build/opt-after/round151/finalize.py",
+      "--help"
+    ],
+    "returncode": 1,
+    "message": "Native calibration verification requires assertions; run Python without -O.",
+    "sha256": "721425b27f72a49edc8aceb696f38257faf6a341891e57acc56d15b98c0fd586"
+  }
+]

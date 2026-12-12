@@ -1,0 +1,60 @@
+{
+  "format": "zeropage-private-cfg-query-refactor-v1",
+  "status": "success",
+  "scope": "Accepted R31 integration support: extracted shared parser/query, production source matches private prototype, complete rewrite output/all-stat no-op evidence. Does not itself claim machine optimization or authorize instruction deletion.",
+  "baseline_cfg": {
+    "path": "build/cfg-query-agent/cfg_before.zig",
+    "sha256": "c9ac6cf84d815e03778493ecafaea670328aa33bd306b8829d134aa8457e1fe3"
+  },
+  "prototype_cfg": {
+    "path": "build/cfg-query-agent/cfg_dead_values.zig",
+    "sha256": "0f5b4837e12372ddb0ae2bd7c062193cf03ac3c66bb17bbea3d12f93ad871542"
+  },
+  "instruction": {
+    "path": "build/cfg-query-agent/instruction.zig",
+    "sha256": "c31edc4f8f10384c1fd46479572d67277f21c939d064b2a8e6899e85171cad2d"
+  },
+  "query_tests": {
+    "path": "build/cfg-query-agent/query_tests.zig",
+    "sha256": "94297667598b2f8e285da650b40eda9a3264792e3839cb0d2f6890641ca68082"
+  },
+  "combined_unit_tests": 36,
+  "identity_cases": 820,
+  "identity_domains": {
+    "R30-native-actual-preCFG": 10,
+    "native-graph-adversarial": 508,
+    "synthetic": 14,
+    "R30-corpus-actual-preCFG": 288
+  },
+  "identity_nontrivial_inputs": 199,
+  "identity_removed_instructions": 489,
+  "identity_identities_removed": 264,
+  "identity_checks": "Complete returned assembly bytes plus every field of Stats: removed, loads_removed, carry_removed, identities_removed, bytes_saved",
+  "input_manifest": {
+    "path": "build/cfg-query-agent/inputs.json",
+    "sha256": "412f6486c22be724b37788cba1c601a61798da2ca294fd95ad0f8942952cd597"
+  },
+  "read_only_query": {
+    "actual_postcfg_buffers": 288,
+    "shape_candidates": 43,
+    "nz_dead": 37,
+    "results_sha256": "8840e819d95dd35d207288a0d3b2e49a8a4a17f5384ed9d19ce603f6590dfd58",
+    "scope": "Existing real Proof, all-false removed array, original current post-CFG buffers; no rewriting performed"
+  },
+  "logs": {
+    "all-unit.log": {
+      "path": "build/cfg-query-agent/all-unit.log",
+      "sha256": "dc5a929db50b4598ff8cd54b8f1b20e6bad5981b077a57c0585aae18a822bd66"
+    },
+    "identity.log": {
+      "path": "build/cfg-query-agent/identity.log",
+      "sha256": "452ad20f48816886ef69cbb810b0f7322a39b06e705aa29dfceadc9ead2f3604"
+    },
+    "query-actual.log": {
+      "path": "build/cfg-query-agent/query-actual.log",
+      "sha256": "b90df0b5386a038532b62e4e606228a06d9ab320f87f7275dc09aa141d9452cf"
+    }
+  },
+  "production_cfg": "src/codegen/tass64/cfg_dead_values.zig",
+  "production_query_tests": "src/codegen/tass64/cfg_query_tests.zig"
+}

@@ -1,0 +1,17 @@
+import hashlib,json,shutil,subprocess,os
+from pathlib import Path
+w=Path('build/opt-after/round272');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();build=json.load(open(w/'build-proof.json'));old=json.load(open('AgentWorking/optimization/round271-recurrence-inline.json'));installed=Path('zig-out/bin/zp64c');discovery=json.load(open(w/'discovery.json'));native=json.load(open(w/'native-proof.json'));adverse=json.load(open(w/'adverse/proof.json'));vice=json.load(open(w/'vice/proof.json'));resources=json.load(open(w/'division-resources.json'))
+assert sha(installed)==sha(w/'zp64c-before')==old['compiler_after_sha256'];assert sha(w/'zp64c-candidate')==build['compiler_sha256'];assert len(build['production_sha256'])==273 and all(sha(p)==h for p,h in build['production_sha256'].items());assert not list(Path('src').rglob('.r272*'))
+assert 'All 1709 tests passed.'in(w/'unit-root.log').read_text()and 'All 8 tests passed.'in(w/'unit-targeted.log').read_text()and '74 fixtures'in(w/'sections.log').read_text()
+assert native['pairs']==sum(r['pairs']for r in native['rows'])==165147 and len(native['rows'])==32 and all(r['regressions']==0 and r['hardware_peak_including_external_caller'][0]==r['hardware_peak_including_external_caller'][1]and r['allocated_stack_high_water'][0]==r['allocated_stack_high_water'][1]for r in native['rows']);assert native['engine_sha256']==adverse['engine_sha256']==sha(w/'native-compare')
+assert adverse['status']=='green'and len(adverse['actual_opcode_faults'])==6 and adverse['real_equal_value_status_observer_rejections']==adverse['only_php_guard_disabled_controls']==adverse['separate_hardware_provenance_metadata_faults']==1
+assert vice['status']=='green'and vice['source_cases']==108 and vice['steps']==24;assert resources['status']=='green'and resources['resource_cases_per_phase']==5687 and len(resources['rows'])==4
+assert json.load(open(w/'compile-time.json'))['status']=='green';host=json.load(open(w/'host-corpus-proof.json'));assert host['status']=='green'and host['changed']==59 and not host['per_case_regressions'];assert json.load(open(w/'history-layout-proof.json'))['status']=='green';assert len(discovery['rows'])==41 and sum(r['changed']for r in discovery['rows'])==15
+shutil.copy2(w/'zp64c-candidate',installed);rows=[]
+for i,r in enumerate(discovery['rows']):
+ out=w/'installed'/str(i)/'workload.prg';out.parent.mkdir(parents=True,exist_ok=True);q=subprocess.run([str(installed),'compile',r['source'],'-o',str(out)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));Path(str(out)+'.log').write_text(q.stdout+q.stderr);q.check_returncode()
+ for suffix in('','.asm','.labels'):assert Path(r['after']+suffix).read_bytes()==Path(str(out)+suffix).read_bytes()
+ maps=[json.load(open(str(p)+'.zpmap.json'))for p in[r['after'],out]]
+ for m in maps:m['prg'].pop('path')
+ assert maps[0]==maps[1];rows.append(dict(r,installed_artifact=str(out),installed_prg_sha256=sha(out)))
+assert sha(installed)==build['compiler_sha256']and all(sha(p)==h for p,h in build['production_sha256'].items());(w/'installation.json').write_text(json.dumps(dict(status='green',installed_sha256=sha(installed),before_sha256=old['compiler_after_sha256'],rows=rows,exact_installed_cli_emissions=41,changed_cli_images=15,unchanged_cli_images=26,fullapps_exact_R271=True,generic_control_gates_unchanged=True,goal_status='active'),indent=2)+'\n');print('Installed R272,41 fresh exact CLI emissions',sha(installed),flush=True)

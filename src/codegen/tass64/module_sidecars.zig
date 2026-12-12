@@ -15,6 +15,8 @@ pub const DependencyExport = struct {
     return_type: ast.Type,
     params: []const DependencyParam,
     frame_size: u16,
+    requires_kernal_rom: bool = false,
+    kernal_trampoline_safe: bool = false,
 
     pub fn deinit(self: DependencyExport, allocator: std.mem.Allocator) void {
         allocator.free(self.name);
@@ -87,7 +89,7 @@ pub const RelocSimSidecar = struct {
 };
 
 pub fn mergeSidecars(allocator: std.mem.Allocator, metadata: MetadataSidecar, relocsim: RelocSimSidecar) !DependencyModule {
-    if (!std.mem.eql(u8, metadata.id, relocsim.id)) return error.InvalidZag64DependencySidecar;
+    if (!std.mem.eql(u8, metadata.id, relocsim.id)) return error.InvalidZeroPageDependencySidecar;
     return .{
         .id = try allocator.dupe(u8, metadata.id),
         .payload_start = metadata.payload_start,
@@ -101,17 +103,17 @@ pub fn mergeSidecars(allocator: std.mem.Allocator, metadata: MetadataSidecar, re
 }
 
 pub fn parseMetadataJson(allocator: std.mem.Allocator, json: []const u8) !MetadataSidecar {
-    try expectStringField(json, "format", "zag64-module-metadata");
+    try expectStringField(json, "format", "zeropage-module-metadata");
     const version = try intField(json, "version");
-    if (version != 1) return error.InvalidZag64DependencySidecar;
+    if (version != 1) return error.InvalidZeroPageDependencySidecar;
     const abi = try intField(json, "abi_version");
-    if (abi != 1) return error.InvalidZag64DependencySidecar;
+    if (abi != 1) return error.InvalidZeroPageDependencySidecar;
     const id = try stringFieldOwned(allocator, json, "module_id");
     errdefer allocator.free(id);
     const payload = try objectBody(json, "payload");
     const payload_start = try intField(payload, "start");
     const jump_table_bytes = try intField(payload, "jump_table_bytes");
-    if (payload_start > 0xffff or jump_table_bytes > 0xffff) return error.InvalidZag64DependencySidecar;
+    if (payload_start > 0xffff or jump_table_bytes > 0xffff) return error.InvalidZeroPageDependencySidecar;
 
     const exports_body = try arrayBody(json, "exports");
     var exports: std.ArrayList(DependencyExport) = .empty;
@@ -125,9 +127,9 @@ pub fn parseMetadataJson(allocator: std.mem.Allocator, json: []const u8) !Metada
         errdefer allocator.free(name);
         const ordinal = try intField(object, "ordinal");
         const target_original = try intField(object, "target_original");
-        if (target_original > 0xffff) return error.InvalidZag64DependencySidecar;
+        if (target_original > 0xffff) return error.InvalidZeroPageDependencySidecar;
         const frame = try stringField(object, "frame");
-        if (!std.mem.eql(u8, frame, "stack")) return error.UnsupportedZag64ModuleExport;
+        if (!std.mem.eql(u8, frame, "stack")) return error.UnsupportedZeroPageModuleExport;
         const return_type = try typeField(object, "return");
         try validateScalarModuleType(return_type);
         const frame_size = try intField(object, "frame_size");
@@ -152,6 +154,12 @@ pub fn parseMetadataJson(allocator: std.mem.Allocator, json: []const u8) !Metada
             .return_type = return_type,
             .params = try params.toOwnedSlice(allocator),
             .frame_size = @intCast(frame_size),
+            .requires_kernal_rom = optionalBoolField(object, "requires_kernal_rom") catch |err| switch (err) {
+                error.InvalidZeroPageDependencySidecar => false,
+            },
+            .kernal_trampoline_safe = optionalBoolField(object, "kernal_trampoline_safe") catch |err| switch (err) {
+                error.InvalidZeroPageDependencySidecar => false,
+            },
         });
     }
     return .{
@@ -163,17 +171,17 @@ pub fn parseMetadataJson(allocator: std.mem.Allocator, json: []const u8) !Metada
 }
 
 pub fn parseRelocSimJson(allocator: std.mem.Allocator, json: []const u8) !RelocSimSidecar {
-    try expectStringField(json, "format", "zag64-module-relocation-sim");
+    try expectStringField(json, "format", "zeropage-module-relocation-sim");
     const version = try intField(json, "version");
-    if (version != 1) return error.InvalidZag64DependencySidecar;
+    if (version != 1) return error.InvalidZeroPageDependencySidecar;
     const id = try stringFieldOwned(allocator, json, "module_id");
     errdefer allocator.free(id);
     const load_window = try objectBody(json, "load_window");
     const addr = try intField(load_window, "addr");
     const size = try intField(load_window, "size");
-    if (addr > 0xffff or size == 0 or size > 0xffff) return error.InvalidZag64DependencySidecar;
+    if (addr > 0xffff or size == 0 or size > 0xffff) return error.InvalidZeroPageDependencySidecar;
     const payload_length = try intField(json, "payload_length");
-    if (payload_length == 0 or payload_length > 0xffff) return error.Zag64ModulePayloadTooLarge;
+    if (payload_length == 0 or payload_length > 0xffff) return error.ZeroPageModulePayloadTooLarge;
 
     const relocs_body = try arrayBody(json, "applied_relocations");
     var relocs: std.ArrayList(RelocationPatch) = .empty;
@@ -181,22 +189,22 @@ pub fn parseRelocSimJson(allocator: std.mem.Allocator, json: []const u8) !RelocS
     var it = ObjectIterator{ .body = relocs_body };
     while (try it.next()) |object| {
         const offset = try intField(object, "payload_offset");
-        if (offset >= payload_length or offset > 0xffff) return error.InvalidZag64ModuleRelocation;
+        if (offset >= payload_length or offset > 0xffff) return error.InvalidZeroPageModuleRelocation;
         const kind_name = try stringField(object, "kind");
-        const kind = parseRelocationKind(kind_name) orelse return error.UnsupportedZag64ModuleRelocation;
+        const kind = parseRelocationKind(kind_name) orelse return error.UnsupportedZeroPageModuleRelocation;
         const target_original = intField(object, "target_original") catch |err| switch (err) {
-            error.InvalidZag64DependencySidecar => 0,
+            error.InvalidZeroPageDependencySidecar => 0,
             else => return err,
         };
-        if (target_original > 0xffff) return error.InvalidZag64ModuleRelocation;
+        if (target_original > 0xffff) return error.InvalidZeroPageModuleRelocation;
         const addend_value = signedIntField(object, "addend") catch |err| switch (err) {
-            error.InvalidZag64DependencySidecar => 0,
+            error.InvalidZeroPageDependencySidecar => 0,
             else => return err,
         };
-        if (addend_value < -32768 or addend_value > 32767) return error.InvalidZag64ModuleRelocation;
+        if (addend_value < -32768 or addend_value > 32767) return error.InvalidZeroPageModuleRelocation;
         const after = try byteArrayField(object, "after");
         const expected_size: u8 = if (kind == .abs16) 2 else 1;
-        if (after.size != expected_size) return error.InvalidZag64ModuleRelocation;
+        if (after.size != expected_size) return error.InvalidZeroPageModuleRelocation;
         try relocs.append(allocator, .{
             .payload_offset = @intCast(offset),
             .kind = kind,
@@ -227,6 +235,8 @@ fn cloneExports(allocator: std.mem.Allocator, exports: []const DependencyExport)
             .return_type = export_decl.return_type,
             .params = try allocator.dupe(DependencyParam, export_decl.params),
             .frame_size = export_decl.frame_size,
+            .requires_kernal_rom = export_decl.requires_kernal_rom,
+            .kernal_trampoline_safe = export_decl.kernal_trampoline_safe,
         };
     }
     return out;
@@ -235,7 +245,7 @@ fn cloneExports(allocator: std.mem.Allocator, exports: []const DependencyExport)
 fn validateScalarModuleType(ty: ast.Type) !void {
     return switch (ty) {
         .bool, .u8, .i8, .u16, .i16, .usize => {},
-        else => error.UnsupportedZag64ModuleExport,
+        else => error.UnsupportedZeroPageModuleExport,
     };
 }
 
@@ -254,7 +264,7 @@ fn typeField(json: []const u8, key: []const u8) !ast.Type {
     if (std.mem.eql(u8, name, "u16")) return .u16;
     if (std.mem.eql(u8, name, "i16")) return .i16;
     if (std.mem.eql(u8, name, "usize")) return .usize;
-    return error.UnsupportedZag64ModuleExport;
+    return error.UnsupportedZeroPageModuleExport;
 }
 
 const ByteArray = struct { bytes: [2]u8, size: u8 };
@@ -267,21 +277,21 @@ fn byteArrayField(json: []const u8, key: []const u8) !ByteArray {
     while (i < body.len) {
         skipSpaces(body, &i);
         if (i >= body.len) break;
-        if (count >= 2) return error.InvalidZag64ModuleRelocation;
+        if (count >= 2) return error.InvalidZeroPageModuleRelocation;
         const value = try parseIntAt(body, &i);
-        if (value > 255) return error.InvalidZag64ModuleRelocation;
+        if (value > 255) return error.InvalidZeroPageModuleRelocation;
         result[count] = @intCast(value);
         count += 1;
         skipSpaces(body, &i);
         if (i < body.len and body[i] == ',') i += 1;
     }
-    if (count == 0) return error.InvalidZag64ModuleRelocation;
+    if (count == 0) return error.InvalidZeroPageModuleRelocation;
     return .{ .bytes = result, .size = @intCast(count) };
 }
 
 fn expectStringField(json: []const u8, key: []const u8, expected: []const u8) !void {
     const actual = try stringField(json, key);
-    if (!std.mem.eql(u8, actual, expected)) return error.InvalidZag64DependencySidecar;
+    if (!std.mem.eql(u8, actual, expected)) return error.InvalidZeroPageDependencySidecar;
 }
 
 fn stringFieldOwned(allocator: std.mem.Allocator, json: []const u8, key: []const u8) ![]u8 {
@@ -291,11 +301,11 @@ fn stringFieldOwned(allocator: std.mem.Allocator, json: []const u8, key: []const
 fn stringField(json: []const u8, key: []const u8) ![]const u8 {
     var i = try fieldValueIndex(json, key);
     skipSpaces(json, &i);
-    if (i >= json.len or json[i] != '"') return error.InvalidZag64DependencySidecar;
+    if (i >= json.len or json[i] != '"') return error.InvalidZeroPageDependencySidecar;
     i += 1;
     const start = i;
     while (i < json.len and json[i] != '"') : (i += 1) {}
-    if (i >= json.len) return error.InvalidZag64DependencySidecar;
+    if (i >= json.len) return error.InvalidZeroPageDependencySidecar;
     return json[start..i];
 }
 
@@ -314,15 +324,23 @@ fn signedIntField(json: []const u8, key: []const u8) !isize {
         i += 1;
     }
     const value = try parseIntAt(json, &i);
-    if (value > @as(usize, @intCast(std.math.maxInt(isize)))) return error.InvalidZag64DependencySidecar;
+    if (value > @as(usize, @intCast(std.math.maxInt(isize)))) return error.InvalidZeroPageDependencySidecar;
     const signed: isize = @intCast(value);
     return if (negative) -signed else signed;
+}
+
+fn optionalBoolField(json: []const u8, key: []const u8) !bool {
+    var i = try fieldValueIndex(json, key);
+    skipSpaces(json, &i);
+    if (std.mem.startsWith(u8, json[i..], "true")) return true;
+    if (std.mem.startsWith(u8, json[i..], "false")) return false;
+    return error.InvalidZeroPageDependencySidecar;
 }
 
 fn objectBody(json: []const u8, key: []const u8) ![]const u8 {
     var i = try fieldValueIndex(json, key);
     skipSpaces(json, &i);
-    if (i >= json.len or json[i] != '{') return error.InvalidZag64DependencySidecar;
+    if (i >= json.len or json[i] != '{') return error.InvalidZeroPageDependencySidecar;
     const end = try matching(json, i, '{', '}');
     return json[i + 1 .. end];
 }
@@ -330,22 +348,22 @@ fn objectBody(json: []const u8, key: []const u8) ![]const u8 {
 fn arrayBody(json: []const u8, key: []const u8) ![]const u8 {
     var i = try fieldValueIndex(json, key);
     skipSpaces(json, &i);
-    if (i >= json.len or json[i] != '[') return error.InvalidZag64DependencySidecar;
+    if (i >= json.len or json[i] != '[') return error.InvalidZeroPageDependencySidecar;
     const end = try matching(json, i, '[', ']');
     return json[i + 1 .. end];
 }
 
 fn fieldValueIndex(json: []const u8, key: []const u8) !usize {
     var needle_buf: [128]u8 = undefined;
-    if (key.len + 2 > needle_buf.len) return error.InvalidZag64DependencySidecar;
+    if (key.len + 2 > needle_buf.len) return error.InvalidZeroPageDependencySidecar;
     needle_buf[0] = '"';
     @memcpy(needle_buf[1 .. 1 + key.len], key);
     needle_buf[1 + key.len] = '"';
     const needle = needle_buf[0 .. key.len + 2];
-    const field = std.mem.indexOf(u8, json, needle) orelse return error.InvalidZag64DependencySidecar;
+    const field = std.mem.indexOf(u8, json, needle) orelse return error.InvalidZeroPageDependencySidecar;
     var i = field + needle.len;
     skipSpaces(json, &i);
-    if (i >= json.len or json[i] != ':') return error.InvalidZag64DependencySidecar;
+    if (i >= json.len or json[i] != ':') return error.InvalidZeroPageDependencySidecar;
     return i + 1;
 }
 
@@ -353,7 +371,7 @@ fn parseIntAt(json: []const u8, i: *usize) !usize {
     skipSpaces(json, i);
     const start = i.*;
     while (i.* < json.len and json[i.*] >= '0' and json[i.*] <= '9') : (i.* += 1) {}
-    if (i.* == start) return error.InvalidZag64DependencySidecar;
+    if (i.* == start) return error.InvalidZeroPageDependencySidecar;
     return try std.fmt.parseInt(usize, json[start..i.*], 10);
 }
 
@@ -378,7 +396,7 @@ fn matching(bytes: []const u8, start: usize, open: u8, close: u8) !usize {
             if (depth == 0) return i;
         }
     }
-    return error.InvalidZag64DependencySidecar;
+    return error.InvalidZeroPageDependencySidecar;
 }
 
 const ObjectIterator = struct {
@@ -394,3 +412,25 @@ const ObjectIterator = struct {
         return self.body[start + 1 .. end];
     }
 };
+
+test "metadata sidecar parses optional KERNAL ROM export flags" {
+    const json =
+        \\{
+        \\  "format": "zeropage-module-metadata",
+        \\  "version": 1,
+        \\  "module_id": "math_core",
+        \\  "abi_version": 1,
+        \\  "payload": { "start": 8192, "length": 8, "jump_table_bytes": 6 },
+        \\  "exports": [
+        \\    { "name": "add", "ordinal": 0, "label": "add", "target_original": 8192, "requires_kernal_rom": true, "kernal_trampoline_safe": true, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "u8" },
+        \\    { "name": "sub", "ordinal": 1, "label": "sub", "target_original": 8195, "frame": "stack", "frame_size": 3, "params": [{ "name": "value", "type": "u8", "offset": 0 }], "return": "u8" }
+        \\  ]
+        \\}
+    ;
+    const parsed = try parseMetadataJson(std.testing.allocator, json);
+    defer parsed.deinit(std.testing.allocator);
+    try std.testing.expect(parsed.exports[0].requires_kernal_rom);
+    try std.testing.expect(parsed.exports[0].kernal_trampoline_safe);
+    try std.testing.expect(!parsed.exports[1].requires_kernal_rom);
+    try std.testing.expect(!parsed.exports[1].kernal_trampoline_safe);
+}

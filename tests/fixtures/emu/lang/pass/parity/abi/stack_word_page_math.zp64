@@ -1,0 +1,31 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8fd size 128;
+    stack in frames;
+}
+
+fn plus(a: u16) callconv(.stack) u16 { return a + 0x8100; }
+fn minus(a: u16) callconv(.stack) u16 { return a - 0x8100; }
+fn plus_wrap(a: u16) callconv(.stack) u16 { return a + 0xff00; }
+fn minus_wrap(a: u16) callconv(.stack) u16 { return a - 0xff00; }
+fn plus_zero(a: u16) callconv(.stack) u16 { return a + 0; }
+fn minus_zero(a: u16) callconv(.stack) u16 { return a - 0; }
+fn compound(a: u16) callconv(.stack) u16 {
+    var value: u16 = a;
+    value += 0x8100;
+    value -= 0x0100;
+    return value;
+}
+fn nonpage(a: u16) callconv(.stack) u16 { return a + 0x8101; }
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x805a, plus(0xff5a));
+    test6502.expectEqualU16(2, 0x805a, minus(0x015a));
+    test6502.expectEqualU16(3, 0x005a, plus_wrap(0x015a));
+    test6502.expectEqualU16(4, 0x015a, minus_wrap(0x005a));
+    test6502.expectEqualU16(5, 0xff5a, plus_zero(0xff5a));
+    test6502.expectEqualU16(6, 0x005a, minus_zero(0x005a));
+    test6502.expectEqualU16(7, 0x005a, compound(0x805a));
+    test6502.expectEqualU16(8, 0x8100, nonpage(0xffff));
+}

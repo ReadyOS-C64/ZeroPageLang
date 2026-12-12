@@ -16,7 +16,7 @@ pub fn emitBlock(self: anytype, function_name: []const u8, block: ast.InlineAsm)
     const save_p = analyzed.clobbers.flags or save_a or save_x or save_y;
     const w = &self.out.writer;
 
-    try w.print("    ; inline asm from Zag64 line {d}\n", .{block.source_line});
+    try w.print("    ; inline asm from ZeroPage line {d}\n", .{block.source_line});
     if (save_p) try w.writeAll("    php\n");
     if (save_a) try w.writeAll("    pha\n");
     if (save_x) try w.writeAll("    txa\n    pha\n");
@@ -24,7 +24,7 @@ pub fn emitBlock(self: anytype, function_name: []const u8, block: ast.InlineAsm)
 
     for (analyzed.lines) |line| {
         switch (line) {
-            .label => |label| try w.print("zag64_asm_{d}_{s}:\n", .{ id, label }),
+            .label => |label| try w.print("zeropage_asm_{d}_{s}:\n", .{ id, label }),
             .instruction => |inst| try emitInstruction(self, function, analyzed, id, inst),
         }
     }
@@ -39,7 +39,7 @@ pub fn emitBlock(self: anytype, function_name: []const u8, block: ast.InlineAsm)
 pub fn emitInstruction(self: anytype, function: ast.Function, analyzed: inline_asm.AnalyzedBlock, id: usize, inst: inline_asm.Instruction) !void {
     const w = &self.out.writer;
     if (inst.operand.len != 0 and inline_asm.isLabelReference(analyzed, inst.operand)) {
-        try w.print("    {s} zag64_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
+        try w.print("    {s} zeropage_asm_{d}_{s}\n", .{ inst.mnemonic, id, inst.operand });
     } else if (inst.operand.len != 0) {
         const operand = try rewriteOperand(self, function, inst.mnemonic, inst.operand);
         defer self.allocator.free(operand);
@@ -81,7 +81,7 @@ pub fn rewriteOperand(self: anytype, function: ast.Function, mnemonic: []const u
                 if (plain_immediate) return error.UnsupportedInlineAsmStringOperand;
                 if (self.program.findString(name)) |_| {
                     if (mnemonicWritesMemory(mnemonic, operand)) return error.UnsupportedInlineAsmConstStringWrite;
-                    const symbol = try std.fmt.allocPrint(self.allocator, "zag64_str_{s}", .{name});
+                    const symbol = try std.fmt.allocPrint(self.allocator, "zeropage_str_{s}", .{name});
                     defer self.allocator.free(symbol);
                     try rewritten.appendSlice(self.allocator, symbol);
                 } else if (self.findStringBuffer(function.name, name)) |buffer| {

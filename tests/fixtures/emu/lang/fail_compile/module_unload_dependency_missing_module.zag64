@@ -1,6 +1,0 @@
-// zag64-emu-error: unknown z64.module id
-const z64 = @import("z64");
-
-export fn main() void {
-    z64.module.unloadDependency("math_core");
-}

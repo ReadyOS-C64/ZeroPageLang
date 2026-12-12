@@ -1,0 +1,478 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "name": "original",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            97970072,
+            94984088
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5400576,
+            5400576
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            949152,
+            928416
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            38784,
+            38784
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            23270301,
+            22778469
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            937590,
+            937590
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56341651,
+            56341651
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "idiomatic",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            98965400,
+            95979416
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5336064,
+            5336064
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            948704,
+            927968
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            37888,
+            37888
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            23258575,
+            22766743
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            916338,
+            916338
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56435554,
+            56435554
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "total_pairs": 1492518,
+  "method": "Fresh current source-bound checked normal CLI entire source applications, both before/after already accepted R255/R256/R257/R258 algorithms. Independent whole-image probe equality and actual source/typed parameter/call/inline rawAXYP/SP cuts, actual ownPC+2/RTS, source state/display/IO/finalRAM compare. All actual compiler scratch and mask writes journaled now; prior stage and mask protocols still validate exact actual writer/value/order with no filtering. Raw flags compare; inherited C/V-deadness monitor does not mask comparisons. Real hardware bytes exactly equal. No source, memory-read or CPU substitution. Kernel values include full source helper domains, direct competitor refresh deferred.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round259/native-final.py": "8a0da9535f1c8907d95e1d973ea574a66ec49823771596a1ecf8c9793c3daaec",
+    "build/opt-after/round259/native-final.cpp": "1c654579de6f22cb61cf1eea43b7a06922b133e716e491a7df754a22dacae855",
+    "build/opt-after/round259/native-final": "fe169135c7b72135e854d6dac1f7044fb3a6191093d095657508bf2e11f86589",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleExec_cpp.h": "a934618eef43a234578e9d8f32632af7357296277b78c2d561031c7266c43581",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "build/opt-after/round259/native-original-renderer.log": "de5197f0f3e51269e0bf7e8b9ad53a6b81a337496bfff7bac0dd1c8c6017404e",
+    "build/opt-after/round259/native-original-renderer-diagnostics.log": "af8c7eb31164fee8d5666594a2c4b062f859ac0bf5f7f98c76709004e46359da",
+    "build/opt-after/round259/native-original-renderer.jsonl": "0419bc90f3c4a92b439afbb34190ea26dc0f771954983342cb8d2bc35546452a",
+    "build/opt-after/round259/native-original-startup.log": "dd2780b395ce6f7c9da8b3a082c859b9ac9067dcd8d1f18378e706324c4f717a",
+    "build/opt-after/round259/native-original-startup-diagnostics.log": "e088dc60c2fe63699219fe3e44ca83eb7bb8c3da63a421b3526d534f22906c55",
+    "build/opt-after/round259/native-original-startup.jsonl": "54d807e98ef2dbaa5ff2529dead54a5b8370cfdd514d04dfed340777e316a825",
+    "build/opt-after/round259/native-original-keys.log": "3d35bd693eef9025571056888beb3366678a5570c5585787d43f7f5bb38abc06",
+    "build/opt-after/round259/native-original-keys-diagnostics.log": "4f3c6a3bfbbcf51be70471d9bb4efb08c116844247d7840a6687648cb7b71614",
+    "build/opt-after/round259/native-original-keys.jsonl": "3afb014b619d53c5b8425bea8bcfecd06257ff6192402ea68dbdc8d75a0dfb7e",
+    "build/opt-after/round259/native-original-kernels.log": "f8b48ecf83a1a55a04d089053fc9658d17e2c6ff3f6cb0f2f9a2b1180fbdac93",
+    "build/opt-after/round259/native-original-kernels-diagnostics.log": "8ff80c3bf20f30b76b2eadde4ec1231315494fea6525fb7cabffe41d87737cfe",
+    "build/opt-after/round259/native-original-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round259/prototype/original.plan": "84fcc924140203e87095af892e80efe6e242d9640fcc256ee8f4ae9ebd160e8e",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg": "975e9f24937b3741ba683c42b9879f19a691126af1def706ebf4b2184646e479",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.asm": "da588a26fde22dd7f26c5d13a993a673a62ec9a43de5f45badd68571084063b3",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.labels": "3830d165197170a58efca5aa59cab104c096dfc29e7cf77e43d4e3876b0feb61",
+    "build/opt-after/round259/applications/tictactoe_original-before.prg.zpmap.json": "11207a5a6102a9b2954c66364d057f751cc3a40ff56a755922e643220edfb59d",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg": "06b3bda3a76bfbee253a16c4f701e03534ff343dbbb47b303466f3fe41845847",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.asm": "33afb1a4739da0286878ea33fbef5ab39bfdaa58eae5352486971c559c48d766",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.labels": "5727a217dedfb796a840fa6ab6ad54fb6915e1e064b6907796cdb4659393f910",
+    "build/opt-after/round259/applications/tictactoe_original-after.prg.zpmap.json": "1e69a97274cc2543e5c1f276190484923f35162c405041a20f7220c4331f33a9",
+    "build/opt-after/round259/native-idiomatic-renderer.log": "3525b307ace4fb905dd4b69a4038e62f6f3f87a0e9aed56a3fc7319c78ed15e3",
+    "build/opt-after/round259/native-idiomatic-renderer-diagnostics.log": "af8c7eb31164fee8d5666594a2c4b062f859ac0bf5f7f98c76709004e46359da",
+    "build/opt-after/round259/native-idiomatic-renderer.jsonl": "247ab3a73956af47e8f40fa07d964fcfd12793baead49ecabbe82940856d022e",
+    "build/opt-after/round259/native-idiomatic-startup.log": "8a2620210ed52e9648d35d479ae965e91ca8b0911a0fc4dbb62881fdf418ab5f",
+    "build/opt-after/round259/native-idiomatic-startup-diagnostics.log": "e088dc60c2fe63699219fe3e44ca83eb7bb8c3da63a421b3526d534f22906c55",
+    "build/opt-after/round259/native-idiomatic-startup.jsonl": "9af21f6802ebe40dc42c5e074e897bffdb89ddbe4f160bcb5e002c1fe0cdb592",
+    "build/opt-after/round259/native-idiomatic-keys.log": "eda56ef275354a3292fc15a1ddbb49f543f49942eba39e52c9c2245ff689f0b9",
+    "build/opt-after/round259/native-idiomatic-keys-diagnostics.log": "4f3c6a3bfbbcf51be70471d9bb4efb08c116844247d7840a6687648cb7b71614",
+    "build/opt-after/round259/native-idiomatic-keys.jsonl": "7f65a93efb6905146a703feaf033419e27af45c4bda2398c0a60c5f197a544c2",
+    "build/opt-after/round259/native-idiomatic-kernels.log": "a8532ea4fb22d03a220dd77324349a08a8324f338f4c3c1ac9a03d867e25900e",
+    "build/opt-after/round259/native-idiomatic-kernels-diagnostics.log": "8ff80c3bf20f30b76b2eadde4ec1231315494fea6525fb7cabffe41d87737cfe",
+    "build/opt-after/round259/native-idiomatic-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round259/prototype/idiomatic.plan": "d616ecda91aae283172eb7dc96faaa1cc90e2a992b76d955fef21b10245eca4b",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg": "d704cd4422edaadb19a1d6d198489938d580b46e6c9aa825c0d617c0b714560a",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.asm": "88252e58eaa3b954b18399f7cacc7982a59ab32b83b8e6819ff946416b96e2a8",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.labels": "d71697b4fd431406296ca7fca82e4e75cb82adaa7244821f2205cdb5f9358e5f",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-before.prg.zpmap.json": "6bd8d637914831d320cee02caa54b2eaace1526354cb77001b360951da943236",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg": "d485306558ed54fda3c43aeecb9d7df8ca5cd753fc4633a6c4c268c0cb498f1d",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.asm": "0eaa7103de96cf9d37434cc62adb37ce5cc46687101efe2a9b14bf5b816b40f3",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.labels": "8d01ac9e2464094861c94400e13933f78c340ed8639210cba9b1559f3987cd26",
+    "build/opt-after/round259/applications/tictactoe_idiomatic-after.prg.zpmap.json": "92638f02b29fc4c366da82f2ac57e77e2608e1a5ae4b40c83097152b23e21e59"
+  }
+}

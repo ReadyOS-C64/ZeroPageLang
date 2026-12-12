@@ -1,8 +1,8 @@
-# Zag64 REU, Heap, Stack, And Dynamic Module Roadmap
+# ZeroPage REU, Heap, Stack, And Dynamic Module Roadmap
 
 ## Summary
 
-This document records the staged roadmap for Zag64's memory evolution. It is a planning artifact only: this pass does not implement compiler, runtime, emulator, or module-loader changes.
+This document records the staged roadmap for ZeroPage's memory evolution. It is a planning artifact only: this pass does not implement compiler, runtime, emulator, or module-loader changes.
 
 The long-term direction is:
 
@@ -13,7 +13,7 @@ The long-term direction is:
 5. far REU heaps and storage views,
 6. REU-backed dynamic modules / DLL-style loading.
 
-Zig syntax remains the front door wherever possible. REU heaps, far pointers, loadable modules, relocation, registries, and module lifetimes are Zag64-specific semantics layered on top of valid Zig-shaped source.
+Zig syntax remains the front door wherever possible. REU heaps, far pointers, loadable modules, relocation, registries, and module lifetimes are ZeroPage-specific semantics layered on top of valid Zig-shaped source.
 
 ## Guiding Constraints
 
@@ -37,7 +37,7 @@ The order is deliberate:
 
 This roadmap intentionally avoids starting with dynamic modules. Doing so would force unresolved decisions about storage lifetime, frame ABI, staging buffers, and REU simulation into one large change.
 
-## Zig-Natural Boundaries Versus Zag64 Runtime Boundaries
+## Zig-Natural Boundaries Versus ZeroPage Runtime Boundaries
 
 Normal Zig modules are source/package/namespace boundaries, not runtime loading units. In Zig, this:
 
@@ -47,32 +47,32 @@ const ai = @import("enemy_ai.zig");
 
 means compile-time source composition. `pub` declarations form the public API of that namespace, private declarations stay private, and the compiler can analyze/specialize the whole dependency graph.
 
-Zag64 should preserve that natural source shape:
+ZeroPage should preserve that natural source shape:
 
 ```zig
-const ai = @import("enemy_ai.zag64");
+const ai = @import("enemy_ai.zp64");
 
 pub fn main() void {
     ai.updateEnemies();
 }
 ```
 
-The runtime-loadable module boundary is custom Zag64 linkage. It should be opt-in metadata layered over valid Zig-shaped source, not a changed `@import` syntax. Most imports remain static. A loadable import becomes a separately compiled relocatable object with concrete exports, dependency metadata, and runtime loader participation.
+The runtime-loadable module boundary is custom ZeroPage linkage. It should be opt-in metadata layered over valid Zig-shaped source, not a changed `@import` syntax. Most imports remain static. A loadable import becomes a separately compiled relocatable object with concrete exports, dependency metadata, and runtime loader participation.
 
 Good initial split:
 
 - Static Zig-shaped modules: constants, types, small helpers, generic/comptime-like patterns, and code that must always be resident.
-- Loadable Zag64 modules: optional screens, drivers, large subsystems, debug tools, alternate implementations, AI passes, editors, content loaders, and DLL-like services.
+- Loadable ZeroPage modules: optional screens, drivers, large subsystems, debug tools, alternate implementations, AI passes, editors, content loaders, and DLL-like services.
 - REU data heaps: large mutable datasets that may be used by static or loadable code but are not themselves code modules.
 
-Loadable modules should initially export only concrete functions and concrete data layouts. Generic/template-like declarations remain statically linked until Zag64 has a deliberate specialization and export model.
+Loadable modules should initially export only concrete functions and concrete data layouts. Generic/template-like declarations remain statically linked until ZeroPage has a deliberate specialization and export model.
 
 ## Shared Metadata Model
 
 All later stages should use one source metadata model rather than unrelated feature-specific knobs. Start with valid Zig-shaped declarations:
 
 ```zig
-pub const zag64_options = .{
+pub const zeropage_options = .{
     .memory = .{
         .reserved = .{
             .loader_buffer = .{ .addr = 0xc000, .size = 0x0100 },
@@ -93,7 +93,7 @@ Minimum validation rules:
 - Runtime buffers, stack, heaps, module windows, screen RAM, color RAM, KERNAL/BASIC-visible areas, and raw/banked areas must be checked in one memory-layout pass.
 - Source metadata is primary in v1. CLI/linker overrides may come later, but must define clear precedence and must be recorded in the map output.
 
-Map output should grow into a durable contract. `out.z64map.json` should eventually record:
+Map output should grow into a durable contract. `out.zpmap.json` should eventually record:
 
 - target profile and memory reservations,
 - section ranges by owner and lifetime,
@@ -139,7 +139,7 @@ Initial acceptance shape:
 Implementation slices:
 
 1. Done: introduce internal section ownership metadata without changing emitted assembly order.
-2. Done: emit `.z64map.json` metadata from that ownership model.
+2. Done: emit `.zpmap.json` metadata from that ownership model.
 3. Done: move function-owned static slots next to function-owned emission where safe.
 4. Done: move source-module-owned rodata constants into module groups.
 5. Keep loadable-module section grouping and binary sidecars loader-free until relocation records and a runtime loader exist.
@@ -151,7 +151,7 @@ Add an optional software stack ABI for scalar params, locals, and compiler scrat
 Example metadata:
 
 ```zig
-pub const zag64_options = .{
+pub const zeropage_options = .{
     .stack = .{ .base = 0xc800, .size = 0x0400 },
     .abi = .{ .default_frame = .static },
 };
@@ -166,7 +166,7 @@ Frame policies:
 Function-level metadata should allow method-by-method control without inventing non-Zig annotation syntax:
 
 ```zig
-pub const zag64_options = .{
+pub const zeropage_options = .{
     .abi = .{
         .default_frame = .static,
         .functions = .{
@@ -190,7 +190,7 @@ Scope for v1:
 
 Important nuance:
 
-The 6502 hardware stack remains too small and too special-purpose for normal Zag64 frames. The software stack should live in normal RAM and use configured zero-page state for its pointer.
+The 6502 hardware stack remains too small and too special-purpose for normal ZeroPage frames. The software stack should live in normal RAM and use configured zero-page state for its pointer.
 
 Expected policy choices:
 
@@ -209,7 +209,7 @@ Implementation slices:
 
 1. Done: add metadata parsing/validation for stack base, stack size, and per-function frame policy, while keeping `.static` as the only executable policy.
 2. Done: add a frame-layout planner for scalar params/locals/scratch without changing codegen.
-3. Done: emit prologue/epilogue for leaf `export fn main`, with explicit Zag64 software stack `sp`/`fp` zero-page reservations, upward growth, frame-relative scalar loads/stores, and leaf-only diagnostics.
+3. Done: emit prologue/epilogue for leaf `export fn main`, with explicit ZeroPage software stack `sp`/`fp` zero-page reservations, upward growth, frame-relative scalar loads/stores, and leaf-only diagnostics.
 4. Done: support static caller to non-exported leaf stack helper bridges, including scalar argument copy, caller-owned frame release, and return-register preservation through compiler scratch.
 5. Done: support stack caller to static callee bridges, including scalar argument copy into static param slots, software-stack `fp` save/restore, and nested static-to-stack preservation.
 6. Done: support direct stack-to-stack calls with nested frame ownership, caller-frame argument scratch, and caller `fp` preservation.
@@ -225,12 +225,12 @@ Add low-level REU helpers before heaps or dynamic modules depend on them.
 Initial API surface:
 
 ```zig
-z64.reu.present() bool
-z64.reu.copyC64ToReu(c64_addr: u16, reu_addr: u24, len: u16) void
-z64.reu.copyReuToC64(reu_addr: u24, c64_addr: u16, len: u16) void
-z64.reu.swap(c64_addr: u16, reu_addr: u24, len: u16) void
-z64.reu.compare(c64_addr: u16, reu_addr: u24, len: u16) bool
-z64.reu.fill(reu_addr: u24, value: u8, len: u16) void
+ZeroPage.reu.present() bool
+ZeroPage.reu.copyC64ToReu(c64_addr: u16, reu_addr: u24, len: u16) void
+ZeroPage.reu.copyReuToC64(reu_addr: u24, c64_addr: u16, len: u16) void
+ZeroPage.reu.swap(c64_addr: u16, reu_addr: u24, len: u16) void
+ZeroPage.reu.compare(c64_addr: u16, reu_addr: u24, len: u16) bool
+ZeroPage.reu.fill(reu_addr: u24, value: u8, len: u16) void
 ```
 
 Additional helper families to consider after the raw core:
@@ -263,7 +263,7 @@ Implementation slices:
 1. Done: define REU register constants and host-emulator register behavior.
 2. Done: add a 16 MB host REU memory simulation and tests for register-driven copy/swap/compare/fill.
 3. Done: add target runtime routines for present/copy/swap/compare/fill using `$DF00-$DF0A`.
-4. Done: add Zag64 built-in module surface for `z64.reu`, with literal-only 24-bit REU addresses for v1.
+4. Done: add ZeroPage built-in module surface for `ZeroPage.reu`, with literal-only 24-bit REU addresses for v1.
 5. Done: add a VICE smoke test for real REU transfer through the existing 16 MB REU harness path.
 6. Add transfer counters/checksum helpers only after the core copy path is stable.
 
@@ -276,7 +276,7 @@ Add ordinary C64 RAM heaps before far heaps so allocator APIs and ownership rule
 Example metadata:
 
 ```zig
-pub const zag64_options = .{
+pub const zeropage_options = .{
     .heaps = .{
         .main = .{ .region = .{ .addr = 0x9000, .size = 0x2000 }, .kind = .arena },
         .sprites = .{ .region = .{ .addr = 0xc000, .size = 0x0800 }, .kind = .fixed, .block = 64 },
@@ -295,7 +295,7 @@ Rules:
 - Multiple named near heaps may exist.
 - Near heap allocations may return ordinary near pointers/slices because the CPU can directly address the memory.
 - Heap regions must be checked against code, static sections, stack regions, zero-page reservations, screen/color RAM, and configured runtime buffers.
-- Allocation failure currently returns `null` through `?[*]u8`; `error.OutOfMemory` should wait until Zag64 has error unions and `try`.
+- Allocation failure currently returns `null` through `?[*]u8`; `error.OutOfMemory` should wait until ZeroPage has error unions and `try`.
 - No library or language feature may allocate implicitly.
 
 Implementation slices:
@@ -316,12 +316,12 @@ Add REU-backed allocators for large data, including arrays of structs, without p
 Example source shape:
 
 ```zig
-var far = try z64.reu.heap("assets").alloc(Enemy, 100);
-var local = try z64.heap("main").alloc(Enemy, 100);
+var far = try ZeroPage.reu.heap("assets").alloc(Enemy, 100);
+var local = try ZeroPage.heap("main").alloc(Enemy, 100);
 
-try z64.mem.copy(local, far);
+try ZeroPage.mem.copy(local, far);
 updateEnemies(local);
-try z64.mem.copy(far, local);
+try ZeroPage.mem.copy(far, local);
 ```
 
 Types and APIs:
@@ -357,7 +357,7 @@ Implementation slices:
 
 1. Done: add internal 24-bit REU heap region support without exposing broad user-level `u24` arithmetic.
 2. Done: add an opaque compiler-known far byte handle and compile-fail near-pointer conversion/index/deref tests.
-3. Done: add far arena allocation with explicit `zag64_options.reu.heaps` metadata.
+3. Done: add far arena allocation with explicit `zeropage_options.reu.heaps` metadata.
 4. Done: add raw `copyToC64`/`copyFromC64` for far byte handles.
 5. Done: add typed struct-array layout for `get`/`set` using opaque far views and runtime-owned staging storage.
 6. Done: add whole-view `materialize`/`flush` through a named near arena heap using opaque `NearView(T)` handles.
@@ -371,7 +371,7 @@ Add DLL-like modules after colocated storage, stack frames, REU transfer, and he
 
 File and loading model:
 
-- Add `.z64mod` as a custom SEQ-like module payload, not a PRG wrapper.
+- Add `.zpmod` as a custom SEQ-like module payload, not a PRG wrapper.
 - All dynamic libraries load through REU first, then into page-aligned C64 RAM windows for execution.
 - Use KERNAL disk file loading first.
 - Reserve future UCI/Ultimate direct-load paths behind the same loader API.
@@ -421,12 +421,12 @@ Loader buffers:
 Suggested source shape:
 
 ```zig
-const EnemyAI = z64.module.import(.enemy_ai, .{
+const EnemyAI = ZeroPage.module.import(.enemy_ai, .{
     .score = fn (u8) u8,
     .think = fn (u8, u8) bool,
 });
 
-pub const zag64_options = .{
+pub const zeropage_options = .{
     .modules = .{
         .enemy_ai = .{
             .linkage = .loadable,
@@ -447,27 +447,27 @@ pub fn main() void {
 }
 ```
 
-The long-term ergonomic target is a typed module binding/interface, not stringly runtime dispatch. Source may eventually name modules with comptime identifiers such as `.enemy_ai` and call exports through generated bindings like `EnemyAI.score(value)`. Those bindings are sugar over the same compile-time-known facts already proven by `z64.module.call`: dependency row, export ordinal, scalar signature, frame offsets, return shape, payload length, and relocation patch records. Runtime must still do only residency work: loaded-row checks, optional activation from REU into the load window, relocation patching when activation is needed, and `JSR load_window + ordinal * 3`. The target C64 runtime should never parse module names, method names, signatures, JSON, binary metadata, or reflection tables.
+The long-term ergonomic target is a typed module binding/interface, not stringly runtime dispatch. Source may eventually name modules with comptime identifiers such as `.enemy_ai` and call exports through generated bindings like `EnemyAI.score(value)`. Those bindings are sugar over the same compile-time-known facts already proven by `ZeroPage.module.call`: dependency row, export ordinal, scalar signature, frame offsets, return shape, payload length, and relocation patch records. Runtime must still do only residency work: loaded-row checks, optional activation from REU into the load window, relocation patching when activation is needed, and `JSR load_window + ordinal * 3`. The target C64 runtime should never parse module names, method names, signatures, JSON, binary metadata, or reflection tables.
 
-The explicit `z64.module.call("id", "export", .{...})` API remains the bring-up and diagnostic surface while loader semantics are still evolving. A future typed-binding slice should lower to that proven machinery without changing the ABI. It should happen after dependency lifecycle and active-window ownership rules settle, so a nicer public API does not freeze the wrong failure or refcount semantics.
+The explicit `ZeroPage.module.call("id", "export", .{...})` API remains the bring-up and diagnostic surface while loader semantics are still evolving. A future typed-binding slice should lower to that proven machinery without changing the ABI. It should happen after dependency lifecycle and active-window ownership rules settle, so a nicer public API does not freeze the wrong failure or refcount semantics.
 
 Implementation slices:
 
-1. Done: emit metadata-only main-source module descriptors and `out.prg.z64mod.json` sidecars with scalar stack exports, dependency records, section ranges, and an empty relocation table.
-2. Done: add a binary `.z64mod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
+1. Done: emit metadata-only main-source module descriptors and `out.prg.zpmod.json` sidecars with scalar stack exports, dependency records, section ranges, and an empty relocation table.
+2. Done: add a binary `.zpmod` writer for one module with deterministic header/tables, additive checksum, jump-table-first payload, no runtime loading, and no relocations/imports beyond the metadata table.
 3. Done: add stable source-order export ordinals and metadata-only relocation-record discovery for module-local `abs16` references.
 4. Done: refine relocation records for split label-address immediates targeting module rodata, with distinct `lo8`/`hi8` records and diagnostics for unsupported address targets.
 5. Done: add loader-window and REU-cache metadata validation, plus JSON/binary sidecar loader requirement records, before runtime loading.
-6. Done: add a non-executing relocation-application simulator that copies selected payload bytes into a configured window image and applies records off-target, emitting `.z64mod.relocsim.json`.
-7. Done: add first runtime `z64.module.load("id")` for the current module, copying a jump-table-first payload through the configured REU cache into one C64 load window and applying `abs16`/`lo8`/`hi8` relocation patches.
-8. Done: add a minimal current-module registry record with loaded state, reserved refcount, REU cache/window constants, idempotent `load`, and `z64.module.isLoaded("id")`.
-9. Done: add explicit `z64.module.unload` for the one current-module record, clearing loaded/refcount state without erasing the load window or REU cache.
-10. Refine relocation records for imported module stubs and any remaining selected-payload edge cases discovered by runtime load-window tests.
-11. Done: lower static-frame calls to current-module scalar stack exports through checked `z64.module.call`, loaded-state guards, and relocated jump-table dispatch.
-12. Done: add first KERNAL-backed `z64.module.loadFromDisk("id", "filename")`, with a configured C64 staging buffer, generated disk-payload PRG sidecar, KERNAL `SETNAM`/`SETLFS`/`LOAD`, REU proxying, and the existing relocation patch path.
+6. Done: add a non-executing relocation-application simulator that copies selected payload bytes into a configured window image and applies records off-target, emitting `.zpmod.relocsim.json`.
+7. Done: add first runtime `ZeroPage.module.load("id")` for the current module, copying a jump-table-first payload through the configured REU cache into one C64 load window and applying `abs16`/`lo8`/`hi8` relocation patches.
+8. Done: add a minimal current-module registry record with loaded state, reserved refcount, REU cache/window constants, idempotent `load`, and `ZeroPage.module.isLoaded("id")`.
+9. Done: add explicit `ZeroPage.module.unload` for the one current-module record, clearing loaded/refcount state without erasing the load window or REU cache.
+10. Done: keep selected-payload relocation records covered by the runtime load-window bring-up slices; any remaining imported-stub and selected-payload closure work is tracked explicitly in final slice 61 below.
+11. Done: lower static-frame calls to current-module scalar stack exports through checked `ZeroPage.module.call`, loaded-state guards, and relocated jump-table dispatch.
+12. Done: add first KERNAL-backed `ZeroPage.module.loadFromDisk("id", "filename")`, with a configured C64 staging buffer, generated disk-payload PRG sidecar, KERNAL `SETNAM`/`SETLFS`/`LOAD`, REU proxying, and the existing relocation patch path.
 13. Done: add mounted-disk/D64 VICE proof for successful KERNAL file loading without embedded fallback, including generated D64 packaging and C64 filename-byte validation.
 14. Done: add current-module load policy metadata with `.manual` and startup `.preload`, using the existing mounted-D64 disk loader path before `main`.
-15. Done: add `.on_demand` policy for explicit `z64.module.call` sites, reusing the mounted-D64 disk loader when the current module is unloaded and returning `null` if the lazy load still fails.
+15. Done: add `.on_demand` policy for explicit `ZeroPage.module.call` sites, reusing the mounted-D64 disk loader when the current module is unloaded and returning `null` if the lazy load still fails.
 16. Done: add dependency metadata validation with duplicate rejection, stable source-order dependency ordinals, and JSON/binary sidecar parity while keeping executable loader APIs empty-deps-only.
 17. Done: add the first multi-module registry metadata plan with explicit capacity, current/dependency rows, dependency edges, JSON/binary sidecar records, and no dependency runtime behavior.
 18. Done: backfill the host EMU loader harness so KERNAL `LOAD`, startup preload, on-demand disk loading, unload/reload, REU-cache bytes, load-window bytes, registry state, and separately compiled ABI-compatible module payloads are proven under Peddle as well as VICE.
@@ -475,8 +475,8 @@ Implementation slices:
 20. Done: add target-side dependency registry rows with current/dependency loaded/refcount bytes, row `0` compatibility labels, dependency-row `isLoaded`, manifest filename comments, and planned REU cache slot constants.
 21. Done: add manifest-driven dependency disk loading into dependency REU cache slots, using disk-manifest filenames, target-side dependency rows, KERNAL staging, and REU cache-slot copies while keeping dependency rows non-callable.
 22. Done: add compile-time-known dependency late dispatch through jump-table ordinals, with dependency sidecar validation, row activation from REU cache into the shared load window, active-row ownership, and no runtime reflection.
-23. Done: add dependency unload/refcount ownership for the current target-side registry table, with `z64.module.unloadDependency("dep_id")`, dependency row loaded/refcount clearing, active-row clearing only for the owning dependency row, stale bytes remaining non-callable, and reload-after-unload proof.
-24. Done: add typed dependency method bindings, e.g. `const MathCore = z64.module.import(.math_core, .{ .add = fn (u8) u8 });`, lowering dotted calls to existing dependency ordinal dispatch with no runtime reflection.
+23. Done: add dependency unload/refcount ownership for the current target-side registry table, with `ZeroPage.module.unloadDependency("dep_id")`, dependency row loaded/refcount clearing, active-row clearing only for the owning dependency row, stale bytes remaining non-callable, and reload-after-unload proof.
+24. Done: add typed dependency method bindings, e.g. `const MathCore = ZeroPage.module.import(.math_core, .{ .add = fn (u8) u8 });`, lowering dotted calls to existing dependency ordinal dispatch with no runtime reflection.
 25. Done: add typed dependency lifecycle methods (`Binding.load()`, `Binding.acquire()`, `Binding.isLoaded()`, `Binding.release()`, `Binding.unload()`) over the existing dependency row helpers.
 26. Done: add typed current-module binding parity over current `load`, `loadFromDisk`, `isLoaded`, `unload`, and checked ordinal dispatch.
 27. Done: add current-module persistent-state snapshot metadata with `.modules.state.current`, sidecar-visible load-window-relative ranges, and an extra REU snapshot slot after planned registry rows.
@@ -491,11 +491,11 @@ Implementation slices:
 36. Done: add graph-aware dependency on-demand policy, where `.modules.policy.deps.<id> = .{ .mode = .on_demand, .graph = true }` routes only the cold unloaded explicit-call path through `loadDependencyGraph`, then activates the direct dependency through the existing ordinal dispatch path.
 37. Done: add graph-aware dependency preload policy, where `.modules.policy.deps.<id> = .{ .mode = .preload, .graph = true }` runs the graph loader from startup so prerequisites and the direct dependency become REU-cache-resident before `main` without activating the shared load window.
 38. Done: add typed dependency graph lifecycle binding, where `Binding.loadGraph()` lowers to the same explicit `loadDependencyGraph` helper without target-side names, reflection, transitive export calls, or new runtime state.
-39. Done: add explicit dependency graph acquire ownership, where `z64.module.acquireDependencyGraph("dep_id")` loads or increments every row in the requested graph, rolls back refs acquired by the call on failure, and keeps transitive rows non-callable until an explicit direct dependency activation.
-40. Done: add explicit dependency graph release ownership, where `z64.module.releaseDependencyGraph("dep_id")` releases graph rows in reverse topological order, clears active-row ownership only on final row release, and leaves stale REU/load-window bytes non-authoritative.
+39. Done: add explicit dependency graph acquire ownership, where `ZeroPage.module.acquireDependencyGraph("dep_id")` loads or increments every row in the requested graph, rolls back refs acquired by the call on failure, and keeps transitive rows non-callable until an explicit direct dependency activation.
+40. Done: add explicit dependency graph release ownership, where `ZeroPage.module.releaseDependencyGraph("dep_id")` releases graph rows in reverse topological order, clears active-row ownership only on final row release, and leaves stale REU/load-window bytes non-authoritative.
 41. Done: add typed dependency graph ownership bindings, where `Binding.acquireGraph()` and `Binding.releaseGraph()` lower to the same explicit graph ownership helpers while preserving compile-time-known ordinal dispatch and zero target-side reflection.
 42. Done: add graph-node dependency sidecar validation, where compile-time sidecars may describe transitive dependency graph rows before those rows become callable, while unknown graph-node ids and invalid sidecar ABI/window/signature data are rejected.
-43. Done: add low-level graph-node dependency calls, where explicit `z64.module.call("graph_node", "export", .{...})` uses compile-time sidecars to resolve the transitive row, export ordinal, scalar frame, and relocation bytes; runtime only checks loaded/active state and never parses graph metadata.
+43. Done: add low-level graph-node dependency calls, where explicit `ZeroPage.module.call("graph_node", "export", .{...})` uses compile-time sidecars to resolve the transitive row, export ordinal, scalar frame, and relocation bytes; runtime only checks loaded/active state and never parses graph metadata.
 44. Done: add typed graph-node module bindings, where module-scope imports for transitive graph rows validate against compile-time sidecars and lower dotted calls to the same row/ordinal dispatch path, while lifecycle and graph ownership methods remain direct-root-only.
 45. Done: add multi-window metadata, where `.extra_load_windows` and `.window_assignments` validate ordinary C64 RAM windows and expose row-to-window planning in sidecars before runtime activation uses more than `.main`.
 46. Done: add window-aware module activation, where dependency and graph-node rows activate into their assigned C64 RAM window, patch relocations against that window base, use per-window active-row bytes, and dispatch through `assigned_window.addr + ordinal * 3` without target-side window names or reflection.
@@ -506,8 +506,30 @@ Implementation slices:
 51. Done: add KERNAL-under-RAM module window metadata, where `.bank = .ram_under_kernal` is parsed, validated for `$e000-$ffff`, recorded in JSON/binary sidecars, and covered by demo `89` before executable HIRAM wrappers land.
 52. Done: add current-module KERNAL-bank runtime, where row `0` load, disk-load, reactivation, unload state-save, and ordinal dispatch locally save/restore `$0001` and processor status while executing from RAM under KERNAL.
 53. Done: add dependency KERNAL-bank module windows, where direct dependency and graph-node activation, typed bindings, state save/restore, and ordinal dispatch use assigned `$e000-$ffff` windows with local HIRAM wrappers and per-window active-row ownership.
+54. Done: add KERNAL-ROM export safety metadata, where JSON and binary sidecars record `requires_kernal_rom`, sidecar parsing defaults older metadata to false, and current/dependency exports assigned to `.ram_under_kernal` reject unsafe reachable KERNAL-backed helpers unless a narrow trampoline-safe path exists.
+55. Done: deduplicate BASIC/KERNAL bank wrappers, where load, activation, state, and ordinal dispatch paths call shared enter/exit helpers, KERNAL status is saved in runtime data instead of left on the hardware stack, and return `A`/`X` remain preserved across bank restoration.
+56. Done: add KERNAL-bank hardening coverage across unit/backend validation, parser/sidecar compatibility, compile-fail diagnostics, host emu, small-demo e2e, section markers, and VICE plan assertions for `$0001` restoration, stale-call non-callability, and visible success output.
+57. Done: add current-module KERNAL console trampolines, where `.ram_under_kernal` exports may print literal/string console output through payload-local trampoline helpers while keyboard, disk, raw KERNAL, inline asm, and unsupported value-format paths remain compile-fail boundaries.
+58. Done: add dependency KERNAL console trampolines, where dependency sidecars preserve `kernal_trampoline_safe`, assigned KERNAL-bank activation relocates console helper data and internal helper branches, and dependency exports can print through `$e000-$ffff` trampoline code before returning scalar values.
+59. Done: add full hardening/trampoline coverage across sidecar JSON/binary metadata, dependency sidecar parsing, backend and parser diagnostics, host emu fixtures, demos `92` through `94`, section-marker assertions, and VICE plans with `$0001` restoration checks.
 
-First `.z64mod` implementation should avoid:
+Final pre-UCI/Ultimate slices:
+
+60. Add KERNAL trampoline ABI cleanup and payload-size pass, documenting/enforcing payload-local console state, emitting only reachable console trampoline helper bodies, keeping all helper data/internal jump operands relocation-anchored, and recording the cost before adding broader KERNAL-backed APIs.
+61. Close relocation/imported-stub/selected-payload gaps, including any imported module stub records and edge cases discovered by multi-window or KERNAL-trampoline activation, while proving patchers only write inside the active load-window payload.
+62. Consolidate the banked module safety matrix for visible, BASIC-under-RAM, and KERNAL-under-RAM windows across current-module, dependency, and graph-node rows, preserving `$0001`, processor status, per-window active rows, state save/restore, and stale non-callability.
+63. Reconcile roadmap and current-state documentation after the final banking/trampoline cleanup, including `AgentWorking/NEXT_FEATURE_PLAN.md`, overlay/memory/language/ABI docs, testing coverage notes, and durable learnings.
+64. Run the pre-UCI stabilization gate: full relevant build, host emu, sidecar/section-marker, optional VICE, and size/liveness checks, then leave only explicitly post-core work in the backlog.
+
+Post-core parking lot:
+
+- UCI/Ultimate direct loading and any direct disk-to-REU backend behind the existing loader abstraction.
+- Broad disk, keyboard, or raw-KERNAL trampolines from hidden-KERNAL module code.
+- Automatic overlay scheduling, implicit dotted-call autoload, runtime sidecar parsing, or target-side reflection.
+- Multiple instances of the same module, self-modifying module code, aggregate stack-frame exports, and generic exports.
+- Public `FarPtr(T)`, `FarSlice(T)`, dirty tracking, and any broader far-storage ergonomics not already required by the current loader.
+
+First `.zpmod` implementation should avoid:
 
 - multiple instances of the same module,
 - self-modifying module code,
@@ -524,13 +546,13 @@ The runtime should stay separately linkable and emit only helpers that are actua
 
 Likely helper groups:
 
-- `z64.mem`: near copy/fill/zero, chunked copy, compare, checksum.
-- `z64.reu`: present, copy, swap, compare, fill, probe size, debug counters.
-- `z64.heap`: arena, fixed-block, optional free-list, region validation support.
-- `z64.far`: typed far handles, materialize/flush, staging helpers.
-- `z64.module`: registry, load/unload, resolve, call/export stubs, dependency handling.
-- `z64.disk`: KERNAL file open/read/close wrappers used by module loading.
-- `z64.uci`: future Ultimate direct-load backend behind the same loader abstraction.
+- `ZeroPage.mem`: near copy/fill/zero, chunked copy, compare, checksum.
+- `ZeroPage.reu`: present, copy, swap, compare, fill, probe size, debug counters.
+- `ZeroPage.heap`: arena, fixed-block, optional free-list, region validation support.
+- `ZeroPage.far`: typed far handles, materialize/flush, staging helpers.
+- `ZeroPage.module`: registry, load/unload, resolve, call/export stubs, dependency handling.
+- `ZeroPage.disk`: KERNAL file open/read/close wrappers used by module loading.
+- `ZeroPage.uci`: future Ultimate direct-load backend behind the same loader abstraction.
 
 Each helper group should have a liveness test proving unused helpers are not linked into PRGs.
 
@@ -560,13 +582,13 @@ C64 OS is a useful design reference for:
 - shared-library refcounts,
 - module and library lifecycle discipline.
 
-Zag64 should not target C64 OS binary compatibility in this roadmap. Because Zag64 controls compilation and object metadata, explicit relocation records are a better first fit than C64 OS-style unused-byte page substitution.
+ZeroPage should not target C64 OS binary compatibility in this roadmap. Because ZeroPage controls compilation and object metadata, explicit relocation records are a better first fit than C64 OS-style unused-byte page substitution.
 
 C64 OS nuance to keep in mind:
 
 - Its relocation approach is beautifully compact for hand-designed page-aligned components, but it depends on page-byte substitution constraints that are fragile for compiler-generated code.
 - Its jump-table-first pattern is still valuable: callers depend on stable entry positions rather than raw internal labels.
-- Its registry/refcount model is the right mental model for shared services, even if Zag64's object format differs.
+- Its registry/refcount model is the right mental model for shared services, even if ZeroPage's object format differs.
 
 Reference reading:
 
@@ -595,7 +617,7 @@ Required documentation and notes:
 - Update `docs/abi.md` as frame policies, stack ABI, mixed-call bridges, module export ABI, and relocation rules land.
 - Update `docs/memory-model.md` as section ownership, stack regions, heap regions, runtime buffers, and REU/far memory classes land.
 - Update `docs/reu-overlays.md` as raw REU APIs, far heap APIs, module cache behavior, and loader behavior land.
-- Update `docs/language.md` as valid Zig syntax boundaries, Zag64 metadata declarations, far pointer restrictions, and dynamic-module rules land.
+- Update `docs/language.md` as valid Zig syntax boundaries, ZeroPage metadata declarations, far pointer restrictions, and dynamic-module rules land.
 - Update `AgentWorking/LEARNINGS.md` with durable design lessons, tradeoffs, and future-agent guidance after each feature pass.
 - Update `AgentWorking/NEXT_FEATURE_PLAN.md` after each landed iteration so it points to the next step, not the completed one.
 - If a stage changes generated PRG size, record the baseline and explain the tradeoff rather than hiding it.
@@ -632,9 +654,9 @@ These should not block the roadmap document, but each must be decided before its
 - Whether CLI/linker overrides are allowed in v1, and their precedence over source metadata.
 - Exact zero-page locations for software stack pointers and REU/module-loader scratch.
 - Whether far data scalar field access sugar is accepted in v1 or deferred until `get`/`set` and materialization are stable.
-- Production-grade `.z64mod` checksum algorithm beyond the current simple additive `u16` format-contract checksum.
+- Production-grade `.zpmod` checksum algorithm beyond the current simple additive `u16` format-contract checksum.
 - Exact export id policy beyond v1 generated source-order ordinals, such as explicit source ordinals or separately versioned ABI ids.
 - Whether module ids are numeric-only on target with debug names in maps, or whether target registry stores names.
 - Exact module persistence policy names: `discard_on_unload`, `persist_in_reu`, `resident_only`, or equivalents.
-- How much of `z64.disk` is public API versus private module-loader runtime.
+- How much of `ZeroPage.disk` is public API versus private module-loader runtime.
 - When to introduce Ultimate/UCI direct loading, and how to test it without making it mandatory.

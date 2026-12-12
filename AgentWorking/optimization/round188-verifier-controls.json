@@ -1,0 +1,75 @@
+{
+  "status": "green",
+  "paired_replays": 131072,
+  "rows": [
+    {
+      "name": "public-shift-static-0",
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          2981888,
+          2981888
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          1,
+          1
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "name": "word_bounded-shift-stack-252",
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          20971520,
+          20971520
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          5,
+          5
+        ],
+        "software_peak": [
+          256,
+          256
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    }
+  ],
+  "method": "Additional fresh positive engine-compatibility replays of two unchanged public protocols: ordinary static exported entry and a word-bounded public kernel through a software-stack bridge at the252-byte exact-fit prefix. No READS extension is present. Full source/raw CPU/all256 hardware bytes and ordered stack-bus trace remain checked. These repeat already covered source/input domains and are not added to distinct coverage or optimization gains.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round188/native/verifier-controls.py": "b605d57f4fdda234b679cccf8313c72bca628e712e8cde99ef937597bf7938de",
+    "build/opt-after/round188/native/compare-public.cpp": "e852a2490c3874c4944c2bb57ea20e6c5bd8de79418614d931baf628bf5724b7",
+    "build/opt-after/round188/native/compare-public": "cd46a1efdba61294cd9df0a1a21edf8af97b58ef94a15be35e1657ee36300030",
+    "build/opt-after/round188/native/build-public-provenance.json": "3863b05c02e65d3f1a3cab6be696f8ee6f96d08ccc2b7fe6c8afefed1cc9ff8f",
+    "build/opt-after/round188/native/public-shift-static-0.txt": "1cd28650975d80d3b0bea7ad7eef0fe846b383a87ea6f53e29a1508ae63f8761",
+    "build/opt-after/round188/native/verifier-controls/public-shift-static-0.log": "9c4737c6ab1733e3ea12c36cc8af808994b66a915f23616b2b7c5c4a206cf3f9",
+    "build/opt-after/round188/public/public-static-before.prg": "d7888695b8aee06c9068c1387c32c95b5a2c5dfa30545a82c87d117c494ddb8b",
+    "build/opt-after/round188/public/public-static-after.prg": "d7888695b8aee06c9068c1387c32c95b5a2c5dfa30545a82c87d117c494ddb8b",
+    "build/opt-after/round188/native/word_bounded-shift-stack-252.txt": "dc0c050f4af7329b2e407ae0f13196a82d96111a8e7fc8c1d73618cc9b065c85",
+    "build/opt-after/round188/native/verifier-controls/word_bounded-shift-stack-252.log": "c08262439ea9b9136f4ff96ff972d360aabc215d67fb73ff0c75089bc6242b37",
+    "build/opt-after/round188/public/word_bounded-stack-before.prg": "b82eb2c0b9da15d86a07d2d57d551110d5b427cfc7c4b4dec06f95edf01e7398",
+    "build/opt-after/round188/public/word_bounded-stack-after.prg": "b82eb2c0b9da15d86a07d2d57d551110d5b427cfc7c4b4dec06f95edf01e7398"
+  }
+}

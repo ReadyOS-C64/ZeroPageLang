@@ -1,0 +1,38 @@
+{
+  "status": "green",
+  "compiler_sha256": "a4405b0d29e585365bfacacf7e00127e35de15448ed083e752e30187605409a4",
+  "baseline_sha256": "60d313c46782a761d704302ca48324108391ff8008b4553f34fee3e24da43d23",
+  "source_cases": 21,
+  "prototype_actual_pairs": 8,
+  "additional_normal_pairs": 4,
+  "exact_controls": 7,
+  "exact_rejections": 2,
+  "actual_native": {
+    "images": 8,
+    "pairs": 2048,
+    "decimal": 1024,
+    "source_bus": 636992,
+    "source_dummy": 125504,
+    "dest_dummy": 170496,
+    "rmw_writes": 340992,
+    "stack": 340992,
+    "scratch_before": 340992,
+    "scratch_after": 4096
+  },
+  "synthetic_checked_pairs": 15360,
+  "synthetic_decimal_pairs": 7680,
+  "verified_file_references": 0,
+  "artifacts": {
+    "build/counted-copy-r67-qa-agent/provenance.json": "d9a976b391aa94767706d2983c30516fb4cd2ff7868196618c17d556400ea909",
+    "build/counted-copy-r67-qa-agent/manifest.json": "9febd28947823699a75df2813ba1a60b7e7ae9fec4d3a8eb6c5d185f258b4acc",
+    "build/counted-copy-r67-qa-agent/replay.json": "60bab05c518eb2c21788d1172ca06fdcc109814b79388e2cf1f420f06e0e0423",
+    "build/counted-copy-r67-qa-agent/native.log": "677fea5a6cc4c732e189e4e3c9c549a479be1a0ab0a8debd520dff199b9142de",
+    "build/counted-copy-r67-qa-agent/README.md": "59ba345353719544b48131996f450289ade7964e5473062f54c586eefda5e102",
+    "build/r67-core-loop-agent/README.md": "fcb6ab67e74f6536a692eb42fc0b1f7e165900bad9c10b9f1bc74ee3f033b022",
+    "build/r67-core-loop-agent/counterfactual.json": "e3022f56aa058c74f91d92df1034051bea411a47d601f28cfb9610d9a8dc948e",
+    "build/r67-core-loop-agent/native.cpp": "fdc410a01f38a8561dee0c772019dcb278dca5a7c3e4a808631dcdf16b3b49aa",
+    "build/r67-core-loop-agent/native": "da5835d8a63790089ae6b262c77eb1a283e05b09f1ec3d35c4cfeecf98bfc5d5",
+    "build/r67-core-loop-agent/native.prg": "50edabd2328c3dcff9b0068a3e147ff1b8283267f8c3a3e06c76dc5d2bc59e00",
+    "build/r67-core-loop-agent/native.log": "0d168e2365fca352fc0e15aca04c519ca944df89d826eb1ed74baec720b1a4ef"
+  }
+}

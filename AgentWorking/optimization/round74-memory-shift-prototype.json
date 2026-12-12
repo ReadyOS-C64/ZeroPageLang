@@ -1,0 +1,273 @@
+{
+  "compiler_sha256": "be8b94ab14bde91eb2dac711b33af4127c392089b00463eebef4ea5e065e2472",
+  "measurement": {
+    "status": "prototype",
+    "compiler_sha256": "be8b94ab14bde91eb2dac711b33af4127c392089b00463eebef4ea5e065e2472",
+    "profiles": [
+      {
+        "profile": "resident",
+        "storage": "zeropage_math_tmp+1",
+        "edits": [
+          {
+            "leaf": "times7",
+            "shifts": 3,
+            "alu": "sbc"
+          },
+          {
+            "leaf": "times9",
+            "shifts": 3,
+            "alu": "adc"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          486,
+          486
+        ],
+        "cycles": [
+          224010,
+          217198
+        ],
+        "artifacts": {
+          "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "build/opt-after/round74/next-shift-memory/resident.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849",
+          "build/opt-after/round74/next-shift-memory/resident.prg.asm": "8572ef3ce224a08b8ebe6a460c2132d6e2025a91c8da680daba5259f32641fbf"
+        }
+      },
+      {
+        "profile": "prototype-zp",
+        "storage": "$fd",
+        "edits": [
+          {
+            "leaf": "times5",
+            "shifts": 2,
+            "alu": "adc"
+          },
+          {
+            "leaf": "times7",
+            "shifts": 3,
+            "alu": "sbc"
+          },
+          {
+            "leaf": "times9",
+            "shifts": 3,
+            "alu": "adc"
+          },
+          {
+            "leaf": "times10",
+            "shifts": 2,
+            "alu": "adc"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          486,
+          472
+        ],
+        "cycles": [
+          224010,
+          209338
+        ],
+        "artifacts": {
+          "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "build/opt-after/round74/next-shift-memory/prototype-zp.prg": "bbbc0e2f2ca78e6c618662698511de6e5a3207d287a98d9d57244f274403bcaa",
+          "build/opt-after/round74/next-shift-memory/prototype-zp.prg.asm": "a6316b8c9bacc91f85832baa248563a5422972aa664c1a51a2243d840b0d45ff"
+        }
+      }
+    ],
+    "scope": "Fixed calibration leaf and literal assembly census. The resident prototype borrows an existing private byte whose post-call contents are overwritten before read. The ZP prototype consumes one additional byte solely in this isolated image.",
+    "summary": {
+      "leaf_shift_lengths": {
+        "3": 8,
+        "1": 3,
+        "2": 6
+      },
+      "multi_shift_lengths": {
+        "3": 9,
+        "2": 6
+      },
+      "logical_sites": 4
+    },
+    "census": {
+      "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64": {
+        "terminal": [
+          [
+            "scale",
+            3
+          ]
+        ],
+        "direct_chains": [
+          3
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/optimization_reference/grouped_affine_reduction.zp64": {
+        "terminal": [],
+        "direct_chains": [
+          3
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": {
+        "terminal": [
+          [
+            "times3",
+            1
+          ],
+          [
+            "times5",
+            2
+          ],
+          [
+            "times7",
+            3
+          ],
+          [
+            "times9",
+            3
+          ],
+          [
+            "times10",
+            2
+          ]
+        ],
+        "direct_chains": [
+          2,
+          3,
+          3,
+          2
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": {
+        "terminal": [
+          [
+            "scaled",
+            3
+          ]
+        ],
+        "direct_chains": [
+          3
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": {
+        "terminal": [
+          [
+            "times3",
+            1
+          ],
+          [
+            "times5",
+            2
+          ],
+          [
+            "times7",
+            3
+          ],
+          [
+            "times9",
+            3
+          ],
+          [
+            "times10",
+            2
+          ]
+        ],
+        "direct_chains": [
+          2,
+          3,
+          3,
+          2
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": {
+        "terminal": [
+          [
+            "times3",
+            1
+          ],
+          [
+            "times5",
+            2
+          ],
+          [
+            "times7",
+            3
+          ],
+          [
+            "times9",
+            3
+          ],
+          [
+            "times10",
+            2
+          ]
+        ],
+        "direct_chains": [
+          2,
+          3,
+          3,
+          2
+        ],
+        "logical": 0
+      },
+      "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64": {
+        "terminal": [],
+        "direct_chains": [],
+        "logical": 1
+      },
+      "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64": {
+        "terminal": [],
+        "direct_chains": [],
+        "logical": 3
+      }
+    }
+  },
+  "native": {
+    "status": "green",
+    "scope": "Frozen benchmark prototype only. A/X/Y/P/SP, ordered input reads, binary products and writes to only private RAM or the unused stack byte are checked.",
+    "profiles": {
+      "resident": {
+        "observed": {
+          "sites": 2,
+          "pairs": 262144,
+          "decimal_pairs": 131072
+        },
+        "evidence": {
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident-old-labeled.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident-new-labeled.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident-leaves.txt": "720428df3fac23fa5380d6e4388977b9467adab6566dd9add7e9d5a8c1d70cbf",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident-old-labeled.prg.labels": "5964226dfe874123f884b154f15a57584896d73d9be7cb9b1d1be917cfb6557d",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident-new-labeled.prg.labels": "5964226dfe874123f884b154f15a57584896d73d9be7cb9b1d1be917cfb6557d",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/resident.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849"
+        }
+      },
+      "prototype-zp": {
+        "observed": {
+          "sites": 4,
+          "pairs": 524288,
+          "decimal_pairs": 262144
+        },
+        "evidence": {
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp-old-labeled.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp-new-labeled.prg": "bbbc0e2f2ca78e6c618662698511de6e5a3207d287a98d9d57244f274403bcaa",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp-leaves.txt": "9ae488169a503280217f11a257ae5cef013b75eb2ef934532a312d5b642ceb01",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp-old-labeled.prg.labels": "785f0d21cb40ac5e11c6140795934ae93f015a99e58e67ae58f50c0f18602aa5",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp-new-labeled.prg.labels": "bca21be73ecda97a1466dea9623b9cd782087f8d2d997d393a577e1de05759e0",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+          "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/prototype-zp.prg": "bbbc0e2f2ca78e6c618662698511de6e5a3207d287a98d9d57244f274403bcaa"
+        }
+      }
+    },
+    "evidence": {
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/verify_leaf.py": "1ac157e9ef11dc48e7bbfd521550a66c211bb19d498729ea422590d4d194f2d6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/leaf.cpp": "24627913d961eb95809054c2d603f9eff2057b975b73258a3bb63ab7f5510784",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/leaf": "c59df4571210890f17026af1f041ffbee018933d94ca78113ccfcf4d4c8fcf8c",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round74/next-shift-memory/replay.json": "b711de103a9345d69ac8bc27d0af97974b07113bd5712bdc4af521febe1edc84",
+      "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2"
+    }
+  }
+}

@@ -1,0 +1,838 @@
+{
+  "format": "zeropage-round31-native-provenance-v1",
+  "status": "success",
+  "round": 31,
+  "compilers": {
+    "before": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/zp64c-before",
+      "sha256": "209eb8883c852e44140c566b81a5d20d48383b13095f29c8f032d0270e7d52ed"
+    },
+    "after": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/zp64c-after",
+      "sha256": "399fbe175432d40e8c9c2c317eaef2fa3d623560688060f6571307153fe7af1c"
+    }
+  },
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "default",
+      "source": "build/word-zero-qa-agent/sources/word_zero_default.zp64",
+      "source_sha256": "5cf30ec5b87be0830c37ebe227dd08425ff14bf24294db52a3574e04e838225a",
+      "before": "build/word-zero-qa-agent/before/word_zero_default.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_default.prg",
+            "sha256": "f95e4a35c725d1ae14cdc65ec6936f35283678fcfe3d3e1f8dc722e039daf913"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_default.prg.asm",
+            "sha256": "316312ff1ee394073aad9b31362f0c401207f09afc6571efd03b5b7a96bb99d1"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_default.prg.labels",
+            "sha256": "791a8be6da92315eb1f92d7cd794dff8dfe27052f20ce4def8c07805ba3bfa2d"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_default.prg.zpmap.json",
+            "sha256": "2c06e5f40ee274f8be3eb34786ed5a4db656b5401b071bd4652c1e274d2b454a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_default.prg",
+            "sha256": "ddfe5c788f4d9dcb1212edec35f9347be6edbffb0b5fc8e1ab4103f0b299e697"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_default.prg.asm",
+            "sha256": "875fa64b4092cda8e148321681662cc4c74994b9f7b4592dbe5186c1db6476e8"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_default.prg.labels",
+            "sha256": "3b800f96792eeaf6e5be9b279529acf7c6bd1791b4a4ca538c4992a804ec3b37"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_default.prg.zpmap.json",
+            "sha256": "e0e837a6076197e1b898fbcd1a8e1ff5b9eb91c2604cd6cf7b9c64f85b72443a"
+          }
+        }
+      },
+      "source_text": "const test6502 = @import(\"test6502\");\nfn below0(value: u16) u8 { if (value < 0) { return 1; } return 0; }\nfn atLeast0(value: u16) u8 { if (value >= 0) { return 1; } return 0; }\nfn below1(value: u16) u8 { if (value < 256) { return 1; } return 0; }\nfn atLeast1(value: u16) u8 { if (value >= 256) { return 1; } return 0; }\nfn below2(value: u16) u8 { if (value < 512) { return 1; } return 0; }\nfn atLeast2(value: u16) u8 { if (value >= 512) { return 1; } return 0; }\nfn below127(value: u16) u8 { if (value < 32512) { return 1; } return 0; }\nfn atLeast127(value: u16) u8 { if (value >= 32512) { return 1; } return 0; }\nfn below128(value: u16) u8 { if (value < 32768) { return 1; } return 0; }\nfn atLeast128(value: u16) u8 { if (value >= 32768) { return 1; } return 0; }\nfn below255(value: u16) u8 { if (value < 65280) { return 1; } return 0; }\nfn atLeast255(value: u16) u8 { if (value >= 65280) { return 1; } return 0; }\nfn voidBelow(value: u16) void { while (value < 256) { value = 256; } }\nfn voidAtLeast(value: u16) void { while (value >= 32768) { value = 0; } }\nfn equal256(value: u16) u8 { if (value == 256) { return 1; } return 0; }\nfn below257(value: u16) u8 { if (value < 257) { return 1; } return 0; }\nexport fn main() void {\n    test6502.expectEqualU8(1,0,below0(0));\n    test6502.expectEqualU8(2,1,atLeast0(65535));\n    test6502.expectEqualU8(3,1,below1(0));\n    test6502.expectEqualU8(4,1,atLeast1(65535));\n    test6502.expectEqualU8(5,1,below2(0));\n    test6502.expectEqualU8(6,1,atLeast2(65535));\n    test6502.expectEqualU8(7,1,below127(0));\n    test6502.expectEqualU8(8,1,atLeast127(65535));\n    test6502.expectEqualU8(9,1,below128(0));\n    test6502.expectEqualU8(10,1,atLeast128(65535));\n    test6502.expectEqualU8(11,1,below255(0));\n    test6502.expectEqualU8(12,1,atLeast255(65535));\n    voidBelow(256);\n    voidAtLeast(65535);\n    test6502.expectEqualU8(13,1,equal256(256));\n    test6502.expectEqualU8(14,1,below257(256));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "focused",
+      "variant": "scratch",
+      "source": "build/word-zero-qa-agent/sources/word_zero_scratch.zp64",
+      "source_sha256": "aca3ff6393d6f5700b0122a6bd88a6d0b1eb695b69717fde34f97eacdd113c58",
+      "before": "build/word-zero-qa-agent/before/word_zero_scratch.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scratch.prg",
+            "sha256": "f95e4a35c725d1ae14cdc65ec6936f35283678fcfe3d3e1f8dc722e039daf913"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scratch.prg.asm",
+            "sha256": "592106887c8af90cb2116d6240c40ced2e8e52bfb8d308e07d0bd3eec5f4b34e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scratch.prg.labels",
+            "sha256": "85ffbe6bb260fca30675da3b060cbcc99909c3d0219213104ce105ae1bcd1d6f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scratch.prg.zpmap.json",
+            "sha256": "101febc5eb9f1099ec120874014588e2bbbf7a91696ddc2035de998dfa6b3184"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scratch.prg",
+            "sha256": "ddfe5c788f4d9dcb1212edec35f9347be6edbffb0b5fc8e1ab4103f0b299e697"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scratch.prg.asm",
+            "sha256": "30a70e53a6f75e6b2f99b81db953cf52bc4d72fb2a5c3008a7c7d96ad2ae7e49"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scratch.prg.labels",
+            "sha256": "68c667948fb1512080d633463f3bdfe9cb3a05f9d1ca731401dd74039f0f5d11"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scratch.prg.zpmap.json",
+            "sha256": "4fefa8661d64ea1dde27b99d68350f89ab22e75b04811f800e5bf080c7033a7c"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scratch } };\nconst test6502 = @import(\"test6502\");\nfn below0(value: u16) u8 { if (value < 0) { return 1; } return 0; }\nfn atLeast0(value: u16) u8 { if (value >= 0) { return 1; } return 0; }\nfn below1(value: u16) u8 { if (value < 256) { return 1; } return 0; }\nfn atLeast1(value: u16) u8 { if (value >= 256) { return 1; } return 0; }\nfn below2(value: u16) u8 { if (value < 512) { return 1; } return 0; }\nfn atLeast2(value: u16) u8 { if (value >= 512) { return 1; } return 0; }\nfn below127(value: u16) u8 { if (value < 32512) { return 1; } return 0; }\nfn atLeast127(value: u16) u8 { if (value >= 32512) { return 1; } return 0; }\nfn below128(value: u16) u8 { if (value < 32768) { return 1; } return 0; }\nfn atLeast128(value: u16) u8 { if (value >= 32768) { return 1; } return 0; }\nfn below255(value: u16) u8 { if (value < 65280) { return 1; } return 0; }\nfn atLeast255(value: u16) u8 { if (value >= 65280) { return 1; } return 0; }\nfn voidBelow(value: u16) void { while (value < 256) { value = 256; } }\nfn voidAtLeast(value: u16) void { while (value >= 32768) { value = 0; } }\nfn equal256(value: u16) u8 { if (value == 256) { return 1; } return 0; }\nfn below257(value: u16) u8 { if (value < 257) { return 1; } return 0; }\nexport fn main() void {\n    test6502.expectEqualU8(1,0,below0(0));\n    test6502.expectEqualU8(2,1,atLeast0(65535));\n    test6502.expectEqualU8(3,1,below1(0));\n    test6502.expectEqualU8(4,1,atLeast1(65535));\n    test6502.expectEqualU8(5,1,below2(0));\n    test6502.expectEqualU8(6,1,atLeast2(65535));\n    test6502.expectEqualU8(7,1,below127(0));\n    test6502.expectEqualU8(8,1,atLeast127(65535));\n    test6502.expectEqualU8(9,1,below128(0));\n    test6502.expectEqualU8(10,1,atLeast128(65535));\n    test6502.expectEqualU8(11,1,below255(0));\n    test6502.expectEqualU8(12,1,atLeast255(65535));\n    voidBelow(256);\n    voidAtLeast(65535);\n    test6502.expectEqualU8(13,1,equal256(256));\n    test6502.expectEqualU8(14,1,below257(256));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "focused",
+      "variant": "scalars",
+      "source": "build/word-zero-qa-agent/sources/word_zero_scalars.zp64",
+      "source_sha256": "27c295d1cbe294862359d55391bb7c845b03c7fc8bf79c79c49c2f114951e983",
+      "before": "build/word-zero-qa-agent/before/word_zero_scalars.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scalars.prg",
+            "sha256": "d771eccd1b5e236858a0822ae1832476721100d309f4e8efeb34f6034d57e673"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scalars.prg.asm",
+            "sha256": "7ee3311022772277db05f58b5e93f60269b47690d87aab44ef151c34cce62b70"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scalars.prg.labels",
+            "sha256": "fc90090238b076c5599b996092878554c2d107ec3a25f34ff28071bb5a8bad69"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/word_zero_scalars.prg.zpmap.json",
+            "sha256": "aa3f9a44401966d5811ca3db68287575909a2fadabbaee2b37a2cd491885d71b"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scalars.prg",
+            "sha256": "bc65f5537dfca5dd9e3e99ee14c24042df20910964cad9a5c2855da953a32d61"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scalars.prg.asm",
+            "sha256": "04cb1c9f2e08e53577b832dc7cae598c78c53ea69fd9a20fad4bebf176d7fd81"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scalars.prg.labels",
+            "sha256": "595bdb8f08e9ca7e6840f446de1e347f3aba090f8757dc35f052001d7e607dd6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/word_zero_scalars.prg.zpmap.json",
+            "sha256": "48f83bb768f161b97df37696b0f16ad913e0574b250308b221cb5645cb2138ee"
+          }
+        }
+      },
+      "source_text": "pub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nconst test6502 = @import(\"test6502\");\nfn below0(value: u16) u8 { if (value < 0) { return 1; } return 0; }\nfn atLeast0(value: u16) u8 { if (value >= 0) { return 1; } return 0; }\nfn below1(value: u16) u8 { if (value < 256) { return 1; } return 0; }\nfn atLeast1(value: u16) u8 { if (value >= 256) { return 1; } return 0; }\nfn below2(value: u16) u8 { if (value < 512) { return 1; } return 0; }\nfn atLeast2(value: u16) u8 { if (value >= 512) { return 1; } return 0; }\nfn below127(value: u16) u8 { if (value < 32512) { return 1; } return 0; }\nfn atLeast127(value: u16) u8 { if (value >= 32512) { return 1; } return 0; }\nfn below128(value: u16) u8 { if (value < 32768) { return 1; } return 0; }\nfn atLeast128(value: u16) u8 { if (value >= 32768) { return 1; } return 0; }\nfn below255(value: u16) u8 { if (value < 65280) { return 1; } return 0; }\nfn atLeast255(value: u16) u8 { if (value >= 65280) { return 1; } return 0; }\nfn voidBelow(value: u16) void { while (value < 256) { value = 256; } }\nfn voidAtLeast(value: u16) void { while (value >= 32768) { value = 0; } }\nfn equal256(value: u16) u8 { if (value == 256) { return 1; } return 0; }\nfn below257(value: u16) u8 { if (value < 257) { return 1; } return 0; }\nexport fn main() void {\n    test6502.expectEqualU8(1,0,below0(0));\n    test6502.expectEqualU8(2,1,atLeast0(65535));\n    test6502.expectEqualU8(3,1,below1(0));\n    test6502.expectEqualU8(4,1,atLeast1(65535));\n    test6502.expectEqualU8(5,1,below2(0));\n    test6502.expectEqualU8(6,1,atLeast2(65535));\n    test6502.expectEqualU8(7,1,below127(0));\n    test6502.expectEqualU8(8,1,atLeast127(65535));\n    test6502.expectEqualU8(9,1,below128(0));\n    test6502.expectEqualU8(10,1,atLeast128(65535));\n    test6502.expectEqualU8(11,1,below255(0));\n    test6502.expectEqualU8(12,1,atLeast255(65535));\n    voidBelow(256);\n    voidAtLeast(65535);\n    test6502.expectEqualU8(13,1,equal256(256));\n    test6502.expectEqualU8(14,1,below257(256));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "wide",
+      "variant": "wide_default",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "source_sha256": "7c04b6d03b854c488fa48e46fe7190623248811d4ef411bdabe117cf31c3209a",
+      "before": "build/word-zero-qa-agent/before/oscar64_wide_index_rebase.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/oscar64_wide_index_rebase.prg",
+            "sha256": "601621db3ec0b66568a17d560627bad4b07edef0940eb00111890ff2f525711f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/oscar64_wide_index_rebase.prg.asm",
+            "sha256": "c901eeeb5d4e3e866e5fc9a4feb01e8acaa709927fdeaa39843efca362ad3de7"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/oscar64_wide_index_rebase.prg.labels",
+            "sha256": "5b088bb104495386ce96cfd38b30a1d1272c5efb017f97c6cbb330b905da8ef7"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "76ac63897796441554538790cbd67b900369d97f35b7c4783071173678efaa2b"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/oscar64_wide_index_rebase.prg",
+            "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/oscar64_wide_index_rebase.prg.asm",
+            "sha256": "078bd0998228b9132c552cd465a3d0e6280600fc836af0e9447c35a4ee19e1dd"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/oscar64_wide_index_rebase.prg.labels",
+            "sha256": "039811364942b030aa24a848d3b4f1417dd38d94109bbbd75a8cf88edd4cd5ba"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "6e08d4bdadad61d87d57f783cfbcb7dc1eede7afae4442149609de9b1e084611"
+          }
+        }
+      }
+    },
+    {
+      "family": "wide",
+      "variant": "wide_scalars",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "source_sha256": "cddd9364caf4b176e5aba6d86fadebb66bc034ed2d1a83ec9af3b0ed6f805d4c",
+      "before": "build/word-zero-qa-agent/before/scalars_oscar64_wide_index_rebase.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_oscar64_wide_index_rebase.prg",
+            "sha256": "c72af8d261634d4c098c3893d8c5c6c9ebdb89b3aec83710f50e425c0058860a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_oscar64_wide_index_rebase.prg.asm",
+            "sha256": "2261c179b7b55a9a66485676ab94bf178e0755fa567a9e43585b960af1b6e02d"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_oscar64_wide_index_rebase.prg.labels",
+            "sha256": "e503c5b81eff018c0bb88b9c6714d45ecbd57daa27fcd5ede6653450ee9d1d5e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "c3362105fefb10781565f22449dde6cda5dadbe47b4440919708d8a8615b09e0"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_oscar64_wide_index_rebase.prg",
+            "sha256": "be0166a5f808110077fe54a41c385d97269be0d7c19a53afc37e73431c9d9959"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_oscar64_wide_index_rebase.prg.asm",
+            "sha256": "84bd4317095cf9ff58c3c4325bad537a15541d47857e8f0b446acd3530ffafb2"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_oscar64_wide_index_rebase.prg.labels",
+            "sha256": "9b729771e0a0f44d38f26162a21d2c74e67a822d58648e5a5b76f4bc43476d3c"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "7f5267f2fa8734c3e34fda765930f7a6d6f18080105f8bf564d56c5556e15a08"
+          }
+        }
+      }
+    },
+    {
+      "family": "wide",
+      "variant": "wide_scratch",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "source_sha256": "d026da9199219c9b694eabdb373d4c0ddaf6064bf2c9560a15deacd64db4b24c",
+      "before": "build/word-zero-qa-agent/before/zero_page_oscar64_wide_index_rebase.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_oscar64_wide_index_rebase.prg",
+            "sha256": "18950086ef90eaf8fd23eaeb09c243fd187b8f514e572ee58a1fc2344b686a70"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_oscar64_wide_index_rebase.prg.asm",
+            "sha256": "ab500f5859299855aa9062f884515b8972d05453c1cdd71f77da2adc961dd3bd"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_oscar64_wide_index_rebase.prg.labels",
+            "sha256": "31435ebab17670531260921862f66c2d960e0d3776548ff9e0d80aeba7978807"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "c99de34b55cbe072fb5b6e464432b1b3d1e5a9abff29b78130c32d1decfe979e"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_oscar64_wide_index_rebase.prg",
+            "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_oscar64_wide_index_rebase.prg.asm",
+            "sha256": "4947583e0ab62d1d36c2bc84e7399ed873695bc6a9eacb9f33f502dad03f7165"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_oscar64_wide_index_rebase.prg.labels",
+            "sha256": "ee2e66d994eb0d24f5ab7af06bac6510692b4b7170b7ce58f382c814715af59f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_oscar64_wide_index_rebase.prg.zpmap.json",
+            "sha256": "0633833ce261842b8620f7a732226371697ad324cfcfe84dc777f60c1d99b56c"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_default",
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "source_sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+      "before": "build/word-zero-qa-agent/before/tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/tictactoe_core.prg",
+            "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/tictactoe_core.prg.asm",
+            "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/tictactoe_core.prg.labels",
+            "sha256": "4161ea417179d4a80a61978f959afd7d7ba722d753b675e87ed991142f23c449"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/tictactoe_core.prg.zpmap.json",
+            "sha256": "16051ec6485361afe1ed46e1386accdf6935eb9f23cdbbb29ef9f8c08ff8d7b2"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/tictactoe_core.prg",
+            "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/tictactoe_core.prg.asm",
+            "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/tictactoe_core.prg.labels",
+            "sha256": "4161ea417179d4a80a61978f959afd7d7ba722d753b675e87ed991142f23c449"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/tictactoe_core.prg.zpmap.json",
+            "sha256": "9b67d8e4207b6b23e71b5bc2bcc96a3c39ec6ec341f707224e58bf1275393a83"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scalars",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "source_sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6",
+      "before": "build/word-zero-qa-agent/before/scalars_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_tictactoe_core.prg",
+            "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_tictactoe_core.prg.asm",
+            "sha256": "62a9b4eaadfdceb6a39816adb35c192867eee4ad1331a1e5d4f90e953a32ffe6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_tictactoe_core.prg.labels",
+            "sha256": "db7d96d22b39b03d68a792e7d7129f0ab36df38274e2debef1cecb6390ef608e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "e887eaf8e2d26a06880faf31c7853f641b656d794691481915fde7373685572c"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_tictactoe_core.prg",
+            "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_tictactoe_core.prg.asm",
+            "sha256": "62a9b4eaadfdceb6a39816adb35c192867eee4ad1331a1e5d4f90e953a32ffe6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_tictactoe_core.prg.labels",
+            "sha256": "db7d96d22b39b03d68a792e7d7129f0ab36df38274e2debef1cecb6390ef608e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_tictactoe_core.prg.zpmap.json",
+            "sha256": "c25b184165710aed50cfef21f6852c6e93bb2de2091ce7332898c0bf5768a3f8"
+          }
+        }
+      }
+    },
+    {
+      "family": "core",
+      "variant": "core_scratch",
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "source_sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c",
+      "before": "build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg",
+            "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg.asm",
+            "sha256": "e57c5207b0349c35f41beeef46859a5c28851ff5a629131388b5d3168a149c82"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg.labels",
+            "sha256": "fa47824e94f5601bf0eba9f48191a1da8bd0eb252102091084bbc075ebeca0b6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "3d3912f1f151972b95bfb9d407a3b01243dd2b13ae949eac5561e33ad22bbcfb"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_tictactoe_core.prg",
+            "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_tictactoe_core.prg.asm",
+            "sha256": "e57c5207b0349c35f41beeef46859a5c28851ff5a629131388b5d3168a149c82"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_tictactoe_core.prg.labels",
+            "sha256": "fa47824e94f5601bf0eba9f48191a1da8bd0eb252102091084bbc075ebeca0b6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_tictactoe_core.prg.zpmap.json",
+            "sha256": "5b2528eecd86469f74d36fd79ed8977f423b9e72d62e222f0e1cb46fe36e8792"
+          }
+        }
+      }
+    }
+  ],
+  "source_count": 9,
+  "counts": {
+    "graphs": 37,
+    "graph_pairs": 1702784,
+    "graph_decimal_pairs": 851392,
+    "source_word_pairs": 841728,
+    "source_word_decimal_pairs": 420864,
+    "total_paired_native_cases": 2544512,
+    "total_decimal_paired_cases": 1272256,
+    "total_individual_before_after_phase_executions": 5089024,
+    "source_entry_pairs": 6,
+    "source_entry_phase_runs": 12,
+    "core_complete_binary_identity_controls": 3,
+    "unsafe_text_mocks_rejected": 28
+  },
+  "proofs": {
+    "graphs": {
+      "path": "AgentWorking/optimization/round31-native-graphs.json",
+      "sha256": "c75da8ae9e797ca6d22a2814e89a7ed73bb63f24a3962d5d9e069d6b058d671b"
+    },
+    "words": {
+      "path": "AgentWorking/optimization/round31-native-words.json",
+      "sha256": "eda0c55e57c3fc343ad82fcaec9185e2304722b9e6240e639ca0b3dd4342d752"
+    },
+    "entry-partitions": {
+      "path": "AgentWorking/optimization/round31-native-entry-partitions.json",
+      "sha256": "94d5e570142c93be7a2200c5c79e0dd7c6a87be526e388c06e8fb42e27538969"
+    },
+    "alias-validator": {
+      "path": "AgentWorking/optimization/round31-alias-validator.json",
+      "sha256": "08eb0701ed182524ec673ff09f4e7295b2a41735d5e9a75dbe95783a207bb2ef"
+    },
+    "word-stages": {
+      "path": "AgentWorking/optimization/round31-word-proof.json",
+      "sha256": "5f6de7f636b536b2d84a9d7a0d69528553adb29bf493be9d3eb206129c8bacb4"
+    }
+  },
+  "coherent_graph_dependency_sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/coherent/word_zero_compare_plan.zig": "2d3623bf6077eba542c18912529a03ba05fe7c1ec8be3a93e110f705f8c1ae52",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/coherent/word_zero_compare_rewrite.zig": "d731954fe18939823d29391c5453abf55133efe2c2da43452d594e1f5f1fb126",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/coherent/instruction.zig": "c31edc4f8f10384c1fd46479572d67277f21c939d064b2a8e6899e85171cad2d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/coherent/cfg_dead_values.zig": "0f5b4837e12372ddb0ae2bd7c062193cf03ac3c66bb17bbea3d12f93ad871542"
+  },
+  "graph_inputs_and_outputs": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h2-before.asm": "367acc8096c2dd136932565cd7734e719447dac33e6e02ac8255c3b72a5d9fa7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h127-before.asm": "a68c00b13b6b30f7da5e4df8086f343f81267c191637fc07de8b711951dfee98",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/numeric_control-before.asm": "ce92b003937e277d4efff1a56b0f088973d9918073023df0299a5933a10d0a14",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_memory_read-before.asm": "087772d76debd5ffe55e8a50def025f56d5d26ea8555ec786b7c95380898340f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h1-before.asm": "4423f9537c2fc2b7471286bd5888b7a25549f81446ddd46ebe916f549a3c6ee0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unknown_code-after.asm": "f9faaa5efabf7aad413b9df7f8ee0ba0e4e494e335472b890a097ff48e0daef3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_memory_read-after.asm": "087772d76debd5ffe55e8a50def025f56d5d26ea8555ec786b7c95380898340f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/php_one_path-after.asm": "89129277d9ad292c9474a30c6aca04fd85614716fe0c92fd24d1f0ea4ef3edb6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/header_entry_label-after.asm": "661401f4bbe598a0090d47bd33c2dde01659b0816e5c184b1476318a50c264bd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_unused_aliases-before.asm": "6b3c7ce934a4460e0fa58dc627ca53741c60be124dc98e3d8936029325288a90",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h1-after.asm": "b5f7d0dd0552473d3ff84c01b21e79394bbc79037ca2dcab327f5f9bd2d88d21",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/one_path_return-before.asm": "35f955f9ce672f7a7428c9744520fed0e73150db1f6cfd836d21281e0e90d9c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/global_asm-before.asm": "ca314b08349cc33bcedd1a32b084d5a31f1f7cb947bfe4c896dc0db476d7930a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/call_before_kill-after.asm": "fbed5e65d149f113f89951760ddb766ec3dffe213ca54dcf5b81e5427b9d9bf3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/php_one_path-before.asm": "89129277d9ad292c9474a30c6aca04fd85614716fe0c92fd24d1f0ea4ef3edb6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonzero_low-before.asm": "880684b3fcae403768c2df64f760d2f913d85b03159c782db9ab6b2310218ce6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h0-before.asm": "9db0a7fc66b76e506111819a4be3ddbb79425bbe34a6ef8e836dc4e37966abc4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/void_flags_live-before.asm": "447d0232a3687bd25cd9985778c3018ba89907ad1e6de96231065b8785366ac4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_alias_reference-before.asm": "abd0f9c23d68ecea51034672de1858202cf913205217de6790ad4bd7835527a0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h127-after.asm": "186bc825020153fc64950008250a2a7bef48682cde2dad699db1d5d682d8ecda",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h128-before.asm": "c61de46075c2abd000651131457e0af1d47a5d3e531a97a50ec2d017148b6727",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unreachable_live_cycle-after.asm": "e5a05a96804225dd786970d4a477c723d0fe0a4c4f07f8d6d6e6c26d3a6c4c00",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonliteral_high-after.asm": "d8ece9a9c6ddefe4645759cd7ee98765c520857fd872f4f89068aa21e97698f4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h2-after.asm": "c897595e016d36f6a7779a9b4332a9ea66b2806288449879e48cda97c6e9c499",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h0-after.asm": "63828cc4313a3cbe196e1a7c10587cb9dd364f3bb6603b2ed21ac1386c4b99bf",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h128-after.asm": "f9b68a62f920e8e349a5cb98468eb89ef95f053625a2398956283f86a6f2dc24",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h255-before.asm": "8ec673901f0f74ee3982fca0254d40cb33d2a812d0bb571e28881031a424f88b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/offset_control-after.asm": "c20d9952e2a98edb8703c540b0118285d78c0b2bce073b814d151c78bf116a93",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/void_flags_live-after.asm": "447d0232a3687bd25cd9985778c3018ba89907ad1e6de96231065b8785366ac4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/indirect_control-after.asm": "3f58e9b2217e1080ae7b60c8f93214459959ce479db59e0444c9795f3d422cd8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/one_path_return-after.asm": "35f955f9ce672f7a7428c9744520fed0e73150db1f6cfd836d21281e0e90d9c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_entry_label-before.asm": "a6c0ef4bdf42281db4baaa12446eb35feacecf6c6162fb774ec58443a0100111",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h255-after.asm": "9e92e4cf30f5622060ce439dc902a51c4edfa663ce158b67593604e7ac9ce01f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonzero_low-after.asm": "880684b3fcae403768c2df64f760d2f913d85b03159c782db9ab6b2310218ce6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/mode_before_kill-before.asm": "625794c593a7a841732a7559f8c19336b3f2e46a63d6cbc744b822899d5fad91",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h255-before.asm": "be100041fe155c94293af65867e07d9b7abbde2371259ca402dbb1163651cb80",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/code_offset_exposed-before.asm": "3f53ca904a0b0b8eb8d72081a06207344033ef852af1b9b21c93d3f6ef38627f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/rawdata_control-before.asm": "ef762f8ae3693d118817ddc2c7804c20411a7f9e8637aa9f3d6ea9847202d772",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/rawdata_control-after.asm": "ef762f8ae3693d118817ddc2c7804c20411a7f9e8637aa9f3d6ea9847202d772",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h1-after.asm": "df56c65098c3a1b82ad5487d5cca418b054ce794f387e7b8cadb284deb6652d7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h128-before.asm": "55a38eb10708bdf96b31d86334302882c312a0cd6851891141e6106aceac66fb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_address_exposed-after.asm": "6268968742439e197464bd32f99a00469c78ed8c2356b7f4d75a9357884b04fd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/code_offset_exposed-after.asm": "3f53ca904a0b0b8eb8d72081a06207344033ef852af1b9b21c93d3f6ef38627f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_extra_entry-before.asm": "dcb28d803eeb4449248f739342fe8c8d90bc10357741cf7fbc336f18607d2863",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h0-before.asm": "a41471eb0ed9639750055cd278e40c4db979f807ffd9834b8c8d7183ea6b3883",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_address_exposed-before.asm": "6268968742439e197464bd32f99a00469c78ed8c2356b7f4d75a9357884b04fd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_extra_entry-after.asm": "dcb28d803eeb4449248f739342fe8c8d90bc10357741cf7fbc336f18607d2863",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/header_entry_label-before.asm": "661401f4bbe598a0090d47bd33c2dde01659b0816e5c184b1476318a50c264bd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/n_observer-after.asm": "f847ea02b4e007473615d85d8c864c940fc44c042b870c92500b072f1ffdf582",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h128-after.asm": "9e09af305d9326e0f33b6c9ac9e55d491f4be6c54d1cc01542a52f4a301f826c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/numeric_control-after.asm": "ce92b003937e277d4efff1a56b0f088973d9918073023df0299a5933a10d0a14",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unknown_code-before.asm": "f9faaa5efabf7aad413b9df7f8ee0ba0e4e494e335472b890a097ff48e0daef3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/equality_consumer-before.asm": "5a9bf8e24d1700db5501390d56a9395f0ff032bab4db42e92fd3e7dfe8eacb58",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/n_observer-before.asm": "f847ea02b4e007473615d85d8c864c940fc44c042b870c92500b072f1ffdf582",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/equality_consumer-after.asm": "5a9bf8e24d1700db5501390d56a9395f0ff032bab4db42e92fd3e7dfe8eacb58",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h255-after.asm": "89e4e75e30368caf7d1777d79cad7d002c233f4cdc8dac17fb8106b41e75e735",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonliteral_high-before.asm": "d8ece9a9c6ddefe4645759cd7ee98765c520857fd872f4f89068aa21e97698f4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/indirect_control-before.asm": "3f58e9b2217e1080ae7b60c8f93214459959ce479db59e0444c9795f3d422cd8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h2-after.asm": "e90a33e714653d80b7d5c6eb35ab214f2d8b2e70570066ac527bb87348423c88",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/z_observer-before.asm": "67572a47ad4e18027a97de68b4a4c930699c083834448e053f26bd9e687715b1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h0-after.asm": "fd54a567d1d7a02864420fe5cd53d41e39eabf91bd3d411b2f6169618f6289d2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unreachable_live_cycle-before.asm": "e5a05a96804225dd786970d4a477c723d0fe0a4c4f07f8d6d6e6c26d3a6c4c00",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/call_before_kill-before.asm": "fbed5e65d149f113f89951760ddb766ec3dffe213ca54dcf5b81e5427b9d9bf3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_unused_aliases-after.asm": "4166c3b3b2ff6d1055d1580dc7799ef252b36a59e5d6e27d43e7061f173d0b14",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/offset_control-before.asm": "c20d9952e2a98edb8703c540b0118285d78c0b2bce073b814d151c78bf116a93",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h1-before.asm": "e4e1571a944298483ee7663fc7f56109f2ab22d50930579c841a7846660cbafa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_entry_label-after.asm": "a6c0ef4bdf42281db4baaa12446eb35feacecf6c6162fb774ec58443a0100111",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_alias_reference-after.asm": "abd0f9c23d68ecea51034672de1858202cf913205217de6790ad4bd7835527a0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h127-after.asm": "36a5278e55440e4916ab854c18af6a1c92088bcffdad2288896910d4fd495f43",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/mode_before_kill-after.asm": "625794c593a7a841732a7559f8c19336b3f2e46a63d6cbc744b822899d5fad91",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/global_asm-after.asm": "ca314b08349cc33bcedd1a32b084d5a31f1f7cb947bfe4c896dc0db476d7930a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/z_observer-after.asm": "67572a47ad4e18027a97de68b4a4c930699c083834448e053f26bd9e687715b1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h127-before.asm": "0963d253193dfdf0288528e91a7c916b2c6394b6cf7203897b0ef3894e23d7a6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h2-before.asm": "88b3799d9ce41109963983add3426918b2b9dcef623a232f5820ced4cf534601",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonliteral_high-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h127-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h2-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/code_offset_exposed-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/numeric_control-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/php_one_path-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/one_path_return-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_entry_label-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h127-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unknown_code-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/void_flags_live-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/nonzero_low-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/call_before_kill-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h128-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/n_observer-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h128-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h0-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/unreachable_live_cycle-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/z_observer-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h1-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/rawdata_control-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/indirect_control-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/offset_control-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/global_asm-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/mode_before_kill-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h2-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_alias_reference-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h0-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h255-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcs_h1-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_address_exposed-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_extra_entry-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/join_unused_aliases-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/low_memory_read-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/equality_consumer-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/header_entry_label-counts.json": "87933e30b9f6312172574c0c601d20855f60fc85339b46500f17fe4894c9c688",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/graphs/bcc_h255-counts.json": "5457f004d46ed7e84846e17719fee35a26c820a37d4c6c81c5bdfee2b9e29bfb"
+  },
+  "final_graph_independent_replay": {
+    "status": "success",
+    "graphs": 37,
+    "rows": [
+      {
+        "name": "bcc_h0",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h0",
+        "diamonds": 1
+      },
+      {
+        "name": "bcc_h1",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h1",
+        "diamonds": 1
+      },
+      {
+        "name": "bcc_h2",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h2",
+        "diamonds": 1
+      },
+      {
+        "name": "bcc_h127",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h127",
+        "diamonds": 1
+      },
+      {
+        "name": "bcc_h128",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h128",
+        "diamonds": 1
+      },
+      {
+        "name": "bcc_h255",
+        "diamonds": 1
+      },
+      {
+        "name": "bcs_h255",
+        "diamonds": 1
+      },
+      {
+        "name": "void_flags_live",
+        "diamonds": 0
+      },
+      {
+        "name": "php_one_path",
+        "diamonds": 0
+      },
+      {
+        "name": "one_path_return",
+        "diamonds": 0
+      },
+      {
+        "name": "z_observer",
+        "diamonds": 0
+      },
+      {
+        "name": "n_observer",
+        "diamonds": 0
+      },
+      {
+        "name": "header_entry_label",
+        "diamonds": 0
+      },
+      {
+        "name": "low_entry_label",
+        "diamonds": 0
+      },
+      {
+        "name": "join_extra_entry",
+        "diamonds": 0
+      },
+      {
+        "name": "join_unused_aliases",
+        "diamonds": 1
+      },
+      {
+        "name": "join_alias_reference",
+        "diamonds": 0
+      },
+      {
+        "name": "nonzero_low",
+        "diamonds": 0
+      },
+      {
+        "name": "equality_consumer",
+        "diamonds": 0
+      },
+      {
+        "name": "nonliteral_high",
+        "diamonds": 0
+      },
+      {
+        "name": "low_memory_read",
+        "diamonds": 0
+      },
+      {
+        "name": "global_asm",
+        "diamonds": 0
+      },
+      {
+        "name": "unknown_code",
+        "diamonds": 0
+      },
+      {
+        "name": "numeric_control",
+        "diamonds": 0
+      },
+      {
+        "name": "offset_control",
+        "diamonds": 0
+      },
+      {
+        "name": "indirect_control",
+        "diamonds": 0
+      },
+      {
+        "name": "rawdata_control",
+        "diamonds": 0
+      },
+      {
+        "name": "join_address_exposed",
+        "diamonds": 0
+      },
+      {
+        "name": "code_offset_exposed",
+        "diamonds": 0
+      },
+      {
+        "name": "call_before_kill",
+        "diamonds": 0
+      },
+      {
+        "name": "mode_before_kill",
+        "diamonds": 0
+      },
+      {
+        "name": "unreachable_live_cycle",
+        "diamonds": 0
+      }
+    ]
+  },
+  "verifiers": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/freeze-proofs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/freeze-proofs.py",
+      "sha256": "95d6bbbe302d22c000d2de86818495dcc357d373bb519a9a5321b87fc006b905"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/run-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/run-graphs.py",
+      "sha256": "43f47d1501f09ced87d475688d5ffcc5b5b7666272d09d0f0ab98a6a7aa81ec1"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-cli-stages.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-cli-stages.py",
+      "sha256": "ffdcdd5d47040fe2cdf45269c09e4c1a1eb4be8ef261617ad747e74e2c6c6fa2"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/native_helpers.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/native_helpers.py",
+      "sha256": "9a854c33f14fd4b1318728079193595744a59259a74c9bf87625e55f134255d6"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-validator-mocks.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-validator-mocks.py",
+      "sha256": "0fdcbdce96ac5ff504cb2e9de8059f080e70c05c54f3610b928ae8121db63693"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-words.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-words.py",
+      "sha256": "81659985e15ca6ae40d24e7b50e83c4026d6dde70bc9f62b5c6fb815fa0916c5"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/make-graphs.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/make-graphs.py",
+      "sha256": "9e2ff979f0d97495fe1ec8a56527362f255e6094bb28d6a5cf69c0bd41cbbaab"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-entries.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-entries.py",
+      "sha256": "105eaeeaeb735d619e54ca85008c41324ce4616850c499f92dd7ad5616070bf6"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-word-proof.py": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/verify-word-proof.py",
+      "sha256": "da3a4f13ea6653e58af31f870eb65ac720209bf0138f451c5ebf76f9398c297e"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/generate-graphs.zig": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/generate-graphs.zig",
+      "sha256": "455fa30bc31a7792e9bf663f28f819a69b288e54196ae7224a1921f4ef3b6a0d"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/scatter.c": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/scatter.c",
+      "sha256": "7d19a7a0146a63278d25af5119cf9a8e8ca5ad197f22c8edc4af89f68be4b7d6"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/scatter.dylib": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/scatter.dylib",
+      "sha256": "b61eade8a54bfe957308c4e0d08ae1fb1b2888eb0af09cd0302c720c63039c3d"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/read-bulk.c": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/read-bulk.c",
+      "sha256": "132fed23cb10d8e15c358bd1c3108c6560085ab049243a037208fc3974e7c879"
+    },
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/read-bulk.dylib": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/read-bulk.dylib",
+      "sha256": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c"
+    },
+    "scripts/verify_x_value_forwarding.py": {
+      "path": "scripts/verify_x_value_forwarding.py",
+      "sha256": "9797729b55d89081645033c922a746b0d55bf23e05898ac0bfd05afd77fd4bd0"
+    },
+    "scripts/verify_pointer_reuse.py": {
+      "path": "scripts/verify_pointer_reuse.py",
+      "sha256": "22b0e9a841ea70d6831923b81879786157e627f6250ff7da38610e2d43960c18"
+    },
+    "scripts/verify_runtime_loop_pages.py": {
+      "path": "scripts/verify_runtime_loop_pages.py",
+      "sha256": "5bb79f8b0288f3db12c93db3574fc65c64922c251674839d70532d3db317784e"
+    },
+    "build/cfg-identity-qa-agent/verify-cfg-proof.py": {
+      "path": "build/cfg-identity-qa-agent/verify-cfg-proof.py",
+      "sha256": "91c6729fc22f1d251aa5e755fcb1ca8ee91418221adb1dac54cfecbd31db3f10"
+    }
+  },
+  "trace_artifacts": {
+    "build/x-trace-agent/round31/native-manifest.json": {
+      "path": "build/x-trace-agent/round31/native-manifest.json",
+      "sha256": "af1337430410b52e6f7ca8963b9a1ccfd46c916dd0687587ccc895e0d9f8af1e"
+    },
+    "build/x-trace-agent/round31/corpus-manifest.json": {
+      "path": "build/x-trace-agent/round31/corpus-manifest.json",
+      "sha256": "14fd44feeccbe786879e03f59a5b5e4c6606ffe52168d5b5743e7fde5b48ca86"
+    },
+    "build/x-trace-agent/round31/build-provenance.json": {
+      "path": "build/x-trace-agent/round31/build-provenance.json",
+      "sha256": "fd7115456212a6451e590b03e8517f26c652f95deb48bef9b62d360630eca243"
+    },
+    "build/x-trace-agent/round31/pipeline-trace.diff": {
+      "path": "build/x-trace-agent/round31/pipeline-trace.diff",
+      "sha256": "3e72fd3d881c8851a97ce79debdc09b009204321896bb0d23cc508c4ce8cd46f"
+    }
+  },
+  "peddle_library": {
+    "path": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  },
+  "pair_count_scope": "2,544,512pairedcaseexecutions=5,089,024individualbefore/afterphaseexecutions. Sixcompleteentrypairs(12runs)separate. ThreecorebinaryidentitycontrolsreuseR30entryproof, notaddednativecases. Selectedflag/edgeinputscanoverlapexhaustivedomain; countsarenotuniqueinputclaims.",
+  "graph_scope": "12BCC/BCS\u00d7H0/1/2/127/128/255graphscoverall65536AXpairsD0/D1. All37graphscoverselectedAXedgesatall64physicalflags. FullAXYP/SP/allZP/fullstack/fullC000-C2FFRAM; independentunsignedrelation/carry/formalstoreoracles. Primaryfixed2000origingraphssaveexact3cycleswhenX!=H,4whenX==H. KeepcontrolsrequirecompletePRGbyteidentity. FixedC100datameansnosyntheticPRGsizeclaim.",
+  "source_scope": "Threeallocationprofiles. below1/atLeast128exhaustall65536u16D0/D1; all16functionsat18wordedges\u00d764flags. IndependentlyassertcompletephysicalP/AXY/SP, unsignedresultsandvoidformalmutations, everysourcebyte/allZP/fullstack/applicationguards. NoADC/SBCandnoordinaryword/address/CPUflagmasks. SixD0entriesinclude3078hookwideprofiles+full1280bytearrayoracles. Typedsourcepointeridentityonlyforwidefunctionparameterswithfixedexternaladdresses.",
+  "static_scope": "Actualpre/postwordstagestriplecompletePRGidentity. Independentalgebra C=CPX forallA/X/HandD, plusliteral/entry/alias/codeaddress/globalcontrolguardsandfreshall-successorNZdeadproofonfinalsurvivingCFG. Exactfinalselectionmatchesstage60native/37corpus; onlyBNE/CMP0pairdeletions, everyotherrawline/comment/data/label/fullpolicy/claims/parameter/lifecycleidentical. Core3wholePRGsunchanged,103module/placementcontrolsunchanged.",
+  "unsupported_source_scope": "Bare return;remainsunsupportedandwasnotadmitted. Finalvalidvoidcontrolsusefinitecompare-onlywhileloopswithliteralformalassignment, sofalseexitNZisobservableatRTSwithoutaddinggrammarorADC/SBC. Initialunsupportedfixtureprobeisnotpartofacceptedsourcecorpus.",
+  "VICE_scope": "NoR31VICE. LastactualstockROM/SYS/RTSgateisR30, independentlyrecorded; noasynchronousSTOP/RESTORE/NMIguarantee.",
+  "frozen_utc": "2026-11-10T15:16:54.240671+00:00"
+}

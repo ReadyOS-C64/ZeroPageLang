@@ -1,0 +1,1944 @@
+{
+  "calibration_deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "prg_bytes": [
+        313,
+        308
+      ],
+      "cycles": [
+        115673,
+        114101
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "prg_bytes": [
+        635,
+        629
+      ],
+      "cycles": [
+        128394,
+        128262
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "prg_bytes": [
+        495,
+        495
+      ],
+      "cycles": [
+        46499,
+        46499
+      ]
+    }
+  ],
+  "slower_fixtures": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64": 8,
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64": 10,
+    "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64": 1
+  },
+  "common_artifacts": 339,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/apps/spreadsheet_numbers.zp64": {
+      "bytes": -15,
+      "cycles": -768
+    },
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64": {
+      "bytes": -5,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_static.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_static.zp64": {
+      "bytes": -4,
+      "cycles": -256
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_static.zp64": {
+      "bytes": -16,
+      "cycles": -960
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64": {
+      "bytes": -7,
+      "cycles": -6
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64": {
+      "bytes": -3,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/grouped_affine_reduction.zp64": {
+      "bytes": -6,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64": {
+      "bytes": -11,
+      "cycles": -14
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64": {
+      "bytes": -9,
+      "cycles": -12
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/masked_multiply_ranges.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64": {
+      "bytes": -7,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64": {
+      "bytes": -6,
+      "cycles": -40
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": {
+      "bytes": -36,
+      "cycles": -246
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64": {
+      "bytes": -8,
+      "cycles": -67
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64": {
+      "bytes": -1,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64": {
+      "bytes": -4,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64": {
+      "bytes": -8,
+      "cycles": 8
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64": {
+      "bytes": -7,
+      "cycles": -61
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": {
+      "bytes": -10,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_aos.zp64": {
+      "bytes": -9,
+      "cycles": -65
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_private_aos.zp64": {
+      "bytes": -9,
+      "cycles": -64
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64": {
+      "bytes": -5,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64": {
+      "bytes": -23,
+      "cycles": -30
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64": {
+      "bytes": -7,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64": {
+      "bytes": -6,
+      "cycles": -50
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": {
+      "bytes": -38,
+      "cycles": -266
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64": {
+      "bytes": -9,
+      "cycles": -65
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64": {
+      "bytes": -4,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64": {
+      "bytes": -5,
+      "cycles": -305
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zp64": {
+      "bytes": -2,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64": {
+      "bytes": -17,
+      "cycles": -26
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64": {
+      "bytes": -3,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64": {
+      "bytes": -10,
+      "cycles": -18
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64": {
+      "bytes": -10,
+      "cycles": -12
+    },
+    "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64": {
+      "bytes": -7,
+      "cycles": -6
+    },
+    "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64": {
+      "bytes": -2,
+      "cycles": -2
+    },
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64": {
+      "bytes": -8,
+      "cycles": -12
+    },
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64": {
+      "bytes": -2,
+      "cycles": 10
+    },
+    "tests/fixtures/emu/lang/pass/parity/composites/structs.zp64": {
+      "bytes": -2,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64": {
+      "bytes": -6,
+      "cycles": -6
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64": {
+      "bytes": -9,
+      "cycles": -11
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64": {
+      "bytes": -3,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64": {
+      "bytes": -11,
+      "cycles": -16
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64": {
+      "bytes": -3,
+      "cycles": 1
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64": {
+      "bytes": -4,
+      "cycles": -1
+    },
+    "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64": {
+      "bytes": -2,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64": {
+      "bytes": -5,
+      "cycles": -6
+    },
+    "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64": {
+      "bytes": -2,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointers.zp64": {
+      "bytes": -3,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/assignments.zp64": {
+      "bytes": -1,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64": {
+      "bytes": -33,
+      "cycles": -56
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/bool.zp64": {
+      "bytes": -1,
+      "cycles": -2
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/comparisons.zp64": {
+      "bytes": -22,
+      "cycles": -27
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64": {
+      "bytes": -7,
+      "cycles": -6
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64": {
+      "bytes": -3,
+      "cycles": -2
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64": {
+      "bytes": -10,
+      "cycles": -8
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/scalars.zp64": {
+      "bytes": -4,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64": {
+      "bytes": -37,
+      "cycles": -36
+    },
+    "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64": {
+      "bytes": -30,
+      "cycles": -51
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64": {
+      "bytes": -1,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64": {
+      "bytes": -2,
+      "cycles": -48
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64": {
+      "bytes": -63,
+      "cycles": -90
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_flags_and_branches.zp64": {
+      "bytes": -3,
+      "cycles": -2
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64": {
+      "bytes": -6,
+      "cycles": -4
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64": {
+      "bytes": -21,
+      "cycles": -3145
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64": {
+      "bytes": -1,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64": {
+      "bytes": -11,
+      "cycles": -13
+    }
+  },
+  "total_size_delta": -657,
+  "total_cycles_delta": -6882,
+  "matrices": [
+    {
+      "profile": "primary",
+      "rows": [
+        {
+          "compiler": "zeropage-static",
+          "workload": "branch",
+          "cases": 257,
+          "prg_bytes": [
+            341,
+            333
+          ],
+          "cycles": [
+            1540151,
+            1538095
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            27,
+            27
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-static",
+          "workload": "leaf",
+          "cases": 225,
+          "prg_bytes": [
+            277,
+            265
+          ],
+          "cycles": [
+            1449995,
+            1384325
+          ],
+          "hardware_peak": [
+            4,
+            4
+          ],
+          "working_ram": [
+            25,
+            25
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-static",
+          "workload": "nested",
+          "cases": 225,
+          "prg_bytes": [
+            399,
+            377
+          ],
+          "cycles": [
+            3246396,
+            3030741
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            35,
+            35
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-stack",
+          "workload": "branch",
+          "cases": 257,
+          "prg_bytes": [
+            363,
+            363
+          ],
+          "cycles": [
+            1699697,
+            1699697
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            24,
+            24
+          ],
+          "pha_sites": [
+            1,
+            1
+          ]
+        },
+        {
+          "compiler": "zeropage-stack",
+          "workload": "leaf",
+          "cases": 225,
+          "prg_bytes": [
+            326,
+            326
+          ],
+          "cycles": [
+            1974905,
+            1974905
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            2,
+            2
+          ]
+        },
+        {
+          "compiler": "zeropage-stack",
+          "workload": "nested",
+          "cases": 225,
+          "prg_bytes": [
+            561,
+            561
+          ],
+          "cycles": [
+            5664921,
+            5664921
+          ],
+          "hardware_peak": [
+            8,
+            8
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "default-entry",
+      "rows": [
+        {
+          "compiler": "zeropage-default-static",
+          "workload": "branch",
+          "cases": 257,
+          "prg_bytes": [
+            272,
+            272
+          ],
+          "cycles": [
+            1497961,
+            1497961
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-default-static",
+          "workload": "leaf",
+          "cases": 225,
+          "prg_bytes": [
+            229,
+            223
+          ],
+          "cycles": [
+            1353885,
+            1289565
+          ],
+          "hardware_peak": [
+            4,
+            4
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-default-static",
+          "workload": "nested",
+          "cases": 225,
+          "prg_bytes": [
+            351,
+            333
+          ],
+          "cycles": [
+            3150189,
+            2914701
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            29,
+            29
+          ],
+          "pha_sites": [
+            0,
+            0
+          ]
+        },
+        {
+          "compiler": "zeropage-default-stack",
+          "workload": "branch",
+          "cases": 257,
+          "prg_bytes": [
+            363,
+            363
+          ],
+          "cycles": [
+            1699697,
+            1699697
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            24,
+            24
+          ],
+          "pha_sites": [
+            1,
+            1
+          ]
+        },
+        {
+          "compiler": "zeropage-default-stack",
+          "workload": "leaf",
+          "cases": 225,
+          "prg_bytes": [
+            326,
+            326
+          ],
+          "cycles": [
+            1974905,
+            1974905
+          ],
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            2,
+            2
+          ]
+        },
+        {
+          "compiler": "zeropage-default-stack",
+          "workload": "nested",
+          "cases": 225,
+          "prg_bytes": [
+            561,
+            561
+          ],
+          "cycles": [
+            5664921,
+            5664921
+          ],
+          "hardware_peak": [
+            8,
+            8
+          ],
+          "working_ram": [
+            19,
+            19
+          ],
+          "pha_sites": [
+            2,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "targeted_paired_calls": 4535104,
+  "decimal_cases": 2265920,
+  "primary_cases": 1414,
+  "default_entry_cases": 1414,
+  "older_calibration_calls": 626,
+  "module_placement_prgs_equal": 103,
+  "module_sidecars_equal": 818,
+  "compiler_before_sha256": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+  "compiler_after_sha256": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+  "method": "Straight-line available byte values across A/X/Y, constants, canonical RAM cells and copies. Stores/frame storage remain. Overlapping or unknown effects invalidate memory facts, controls/labels/calls/mode/stack boundaries reset facts, and only full visible RAM frames qualify. Each forwarding instruction has identical register/NZ outputs; redundant loads require maximally-removed NZ demand proof. Entirely static policies, including unused arena reservations, can qualify; actual stack/module/placement/extra-export paths retain guards. An independent whole-image shrink proof applies. Three small timing regressions are retained and explained by independently traced page penalties",
+  "proofs": {
+    "native": {
+      "status": "green",
+      "paired_calls": 832320,
+      "decimal_cases": 414528,
+      "rows": [
+        {
+          "profile": "primary",
+          "workload": "branch",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 1632,
+            "cases": 137632,
+            "decimal_cases": 68000,
+            "cycles": [
+              128253004,
+              127151948
+            ],
+            "cycle_gain_range": [
+              8,
+              8
+            ],
+            "entry_hardware_peak": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "profile": "primary",
+          "workload": "leaf",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              182267904,
+              174379008
+            ],
+            "cycle_gain_range": [
+              6,
+              1536
+            ],
+            "entry_hardware_peak": [
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "profile": "primary",
+          "workload": "nested",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              379899904,
+              355414016
+            ],
+            "cycle_gain_range": [
+              7,
+              5107
+            ],
+            "entry_hardware_peak": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "profile": "default",
+          "workload": "branch",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 1632,
+            "cases": 137632,
+            "decimal_cases": 68000,
+            "cycles": [
+              117067340,
+              117067340
+            ],
+            "cycle_gain_range": [
+              0,
+              0
+            ],
+            "entry_hardware_peak": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "profile": "default",
+          "workload": "leaf",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              166457344,
+              159404032
+            ],
+            "cycle_gain_range": [
+              0,
+              1530
+            ],
+            "entry_hardware_peak": [
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "profile": "default",
+          "workload": "nested",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              363950080,
+              338087936
+            ],
+            "cycle_gain_range": [
+              0,
+              5610
+            ],
+            "entry_hardware_peak": [
+              4,
+              4
+            ]
+          }
+        }
+      ],
+      "method": "Exact primary and default-entry benchmark images. All 65536 word seeds at count 1 in both decimal modes, plus sixteen edge seeds at every byte count in binary mode and all terminating baseline byte counts in decimal mode. Branching D1 counts 154..255 are excluded: its existing ADC byte latch cannot reach those counts; source ABI requires D clear. Other profiles cover every count in both modes. Independent integer oracle in binary mode; decimal cases are exact baseline/current behavior checks. Complete benchmark entry through RTS, four hardware SP contexts with enough call space, nonzero writable cells, exact A/X/Y/P/SP, port bus events, live caller stack and ordinary RAM/non-code storage. Inactive hardware-stack bytes and executable images are excluded from memory equality; measured peak depth and all live bytes are checked.",
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/native/run.py": "03154aac234e63f68b212ceb6bde2fdca893e9281278fa051b03f99c08c283de",
+        "build/opt-after/round156/native/compare.cpp": "6bee7f6a886769222461fee2bb921053e4b0574adcb261d0df973ad9bc367e70",
+        "build/opt-after/round156/native/compare": "cb0ac2b08a2033c5ca1ce6c4aa5f93088b9ac12505589c62f9fb99224af4f2aa",
+        "build/opt-after/round156/zp64c-before": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+        "build/opt-after/round156/zp64c-after": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+        "build/opt-after/round155/calls/zeropage-builds.json": "47fd110ea9b5b6cbea679eef123ef5aadf3ab8e7e2bcbbf6801a5b0a83a091c0",
+        "build/opt-after/round156/calls/zeropage-builds.json": "f77ac5844f17cd1ac0de7b5070ae5d03cd4986e7853877732a64de68397ee16c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/branch/workload.prg": "1dd064daf890170bf2ef61edffbb7a4d547ef05fbe2a41b91f0e9c8d0d75924b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/branch/workload.prg.asm": "77c2c1b6500a4c6a45a7aaac946419b027ad8ab87a0eee9daaefb984b693c6eb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/branch/workload.prg.labels": "d399674b7ebe8ec7a578446be44efc836573e7060b68d1e88f8d4a277e4e1fe1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "de587b09712aca42060792f7682b612ca640e69a178501b5df97e788774c2cef",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/branch/workload.prg": "f978ccc14266f094ed4b4e459b52ffc5844a5b4267be3c415d9946c08b7974ce",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/branch/workload.prg.asm": "fd6b7c6ee949d36f1532af9e9db96f3111200cc05ca171db67b83f5d4bd6d15d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/branch/workload.prg.labels": "d35d32d4c7f54c2afd632c6a9486d09eb0c5e5a07c797de7a061fbfe498e65a1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "6047f0dd95a751129fec94dcc265e83c31ddd9360378ab60a9ceab0edcb5c69e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+        "build/opt-after/round156/native/primary-branch.txt": "a68d4b5ecdec40e19f8fbc0cf7beb90d26d4c508fc2fba9fdb1c1ed467a2c636",
+        "build/opt-after/round156/native/primary-branch.log": "d1d76ad3ccea81c244e870d99b11a7bed9631288307558e4aa6b0206941078e4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/leaf/workload.prg": "b61b155565659871f002a1787c3b00bfc6993f0c78942c6022b84551e897b47e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "4837d0518168f9b994783424c24873415fadef2d31d66eeafe66070ea5627f9e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "9c5cf900f440abc04e7bcb44dfc4bee71886a832a0ca9bd621257e997441b152",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "7f1039bbba1b099204cebf057d8828065c5c09986c0ad53fbab75541ae7303e1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/leaf/workload.prg": "22bad3857e452e5cad5c1cfc9eb123bdc62e1eaec57f217a06652d2bf0db85dc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "b4a3460793d06b0ad8a29acd9e13eb247748b87c877abd4c418c53ad6d5d097e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "594e52fc7227e631d47ba73458d603fa4c0013f42c5576c8c369f9f3c89da603",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "cbaeff4130dbb1347cd8d9c1ac9e8c4339c25d5751a68dc2f2f59ec51779f533",
+        "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+        "build/opt-after/round156/native/primary-leaf.txt": "011b60048e01e959f89e7fe92b9d99527b6d13b1065871c252d5b23b2a8199ae",
+        "build/opt-after/round156/native/primary-leaf.log": "84e52540f8a423951cf39e06e8d76686172f5324ac7eb101a4ba1747ed01bfea",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/nested/workload.prg": "465023e4a9298f41ae839a43ca171250236adefe6b81b1939227e0126598a2de",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/nested/workload.prg.asm": "48b40cf43689b131d0074a248c7a238b66bb896ef11cb2453e66b0b4ece86c7b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/nested/workload.prg.labels": "8992f6f3ce17f8f38e8f9d4e4985963d59b1635de4bbac3f558ef99f051914f0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "2f6a69673f61533cca6fc7ed928b458f5b23aabe67689b876ad7fb399f4b7b6b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/nested/workload.prg": "8e841230491328ecf222f59384a1a7ea5a7a20b5e2d7a146d077930f00f00905",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/nested/workload.prg.asm": "9252cc94650c1a7704b14cb9b6424bef53820e138dd70ba98b09331498649a47",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/nested/workload.prg.labels": "84466d323a3701feae9a1f4e683b05e91d27e090e5cfcd604cffcc833b81be38",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "63c78465109279d2b3651d6512348536abc5c40c85691d96dc38f04fed936ffe",
+        "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+        "build/opt-after/round156/native/primary-nested.txt": "e4fbdd4a8234ccd841b3564e9fca805ff99393125c080e4981eab6ecf4f2dc4f",
+        "build/opt-after/round156/native/primary-nested.log": "40d79883ef2ecfa23c8ee5583abe405e6562dcc313cace134aaf981d7fb37c9b",
+        "build/opt-after/round156/controls-before-builds.json": "22d2708c58e2a7bba9ae1be947356ff3ceef1c04bd73fa898635c6930d1ef7bc",
+        "build/opt-after/round156/controls-after-builds.json": "3716d980f0ba932bfa084f9676a181e82eb66b1303337af77ddafd8ce431af82",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/branch.prg": "4ca539fffa728a0b414af4ec23781b9ccdfad3a0524519101fca8d779a3a1bac",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/branch.prg.asm": "593c35223fd98da9e017ca2b0de9ae8b2956878ef08e07a13b373f8c1407c7b0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/branch.prg.labels": "1eb7e72b336c02c3b913645e5d6ea3ae4a1e7e49df6ddb3a8325df236e07ac42",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/branch.prg.zpmap.json": "51a03710eba2ad3b95fb8be6624c30e773fc85bfe617b9244dab6cb45f936160",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/branch.prg": "4ca539fffa728a0b414af4ec23781b9ccdfad3a0524519101fca8d779a3a1bac",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/branch.prg.asm": "593c35223fd98da9e017ca2b0de9ae8b2956878ef08e07a13b373f8c1407c7b0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/branch.prg.labels": "1eb7e72b336c02c3b913645e5d6ea3ae4a1e7e49df6ddb3a8325df236e07ac42",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/branch.prg.zpmap.json": "de6fa06b8fb368bc25b8956723646a4259b39d5e59d1840cfc95990b5bc07177",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+        "build/opt-after/round156/native/default-branch.txt": "304197c11c82a01d131cf8c37b65065dec4d19c3ce5c03c63a06a9a6e718c261",
+        "build/opt-after/round156/native/default-branch.log": "f9d7b3d3c0eef62915f4cbd6b297a347ed15b7c30b601202df773a5371327bda",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/leaf.prg": "1d459b94d1cc6036e0b6465f2134ffc1769953cbe1c785f50d16788aa5f8e920",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/leaf.prg.asm": "2c383826968f903fb00db7d54f37465a4a19ac311aaa2bc69ff4a33bfb7634fd",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/leaf.prg.labels": "1bd07a7c7e7da9ac02608185f5414baacfe950e1d26da1b30884924a9b47a6a2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/leaf.prg.zpmap.json": "ee23f3a7dae7738298006102f02e5dfdafa94c2e942b9808f46ab3a7204a0b34",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/leaf.prg": "a0eec658b4f9b0e11222aa835e4c6cae2248628e338ba654a530da7e180b04d6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/leaf.prg.asm": "06d3b64578936325c7272f1bf7c3d4dc195e5b26966e7358cbae580f01ce1583",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/leaf.prg.labels": "7ad5bebd243ea796b91ce0bd559944e890271850ee33bdb6e6ca1fdf8b9ff5b4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/leaf.prg.zpmap.json": "a2c805fbd8c4148281e417c1ded88dfca75f5d7e514e289215db527202a44f92",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+        "build/opt-after/round156/native/default-leaf.txt": "036c0904392cb361972ebf7a9be985c4fe0f46b079361953796fd1b9bd5c5c58",
+        "build/opt-after/round156/native/default-leaf.log": "19e073d41ed8ca7250f41e3c09a1834f77b5e302cb8ef4ecef9351622a3c5e90",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/nested.prg": "94bae7a7668307fa2410be2abab08cf4dd3e04ab683c1528ca74be99e464f8a3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/nested.prg.asm": "482a455806eb677c00b37f70a79a06d996bf9849316f2270c8c72117003f9f5e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/nested.prg.labels": "ba8ee605ae485b7052c3cb1b8dd95e12b9647a433fa30c1e390e87e41e2bf8a4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-before/zeropage-default-static/nested.prg.zpmap.json": "4ce10f803bc8865d80b4355467504fb2b85d67c5181486ed06406bed07d8b6cf",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/nested.prg": "fbcd326c9f38ef0cc4f5a312d1e780282e5e9d698f5e277e0e5de02f1f872ea4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/nested.prg.asm": "665d139f789311af6205d5e40f38b1f2c95256fd48442566ae49c8692cead322",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/nested.prg.labels": "79c6766f35454d0d0c6b9ec2433dac86d730a7d5668a76c9bcd2a409b57631d3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/controls-after/zeropage-default-static/nested.prg.zpmap.json": "29598bcfb529cf782f0a994ba36f941be0700772a83dcfd4db8a6ef16b43b6ea",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+        "build/opt-after/round156/native/default-nested.txt": "e15a9af6fa5929c3a787ba55ddf2c80abd242b5b1ee6b1b752e6ae19c6f428d8",
+        "build/opt-after/round156/native/default-nested.log": "df20efe8bcf90225434f1c1e3d8bacb6439a655be611a524382abcac47bf3e08"
+      }
+    },
+    "direct_abi": {
+      "status": "green",
+      "paired_calls": 557056,
+      "decimal_cases": 278528,
+      "rows": [
+        {
+          "function": "counter",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              32468992,
+              32468992
+            ],
+            "cycle_gain_range": [
+              0,
+              0
+            ],
+            "entry_hardware_peak": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "function": "partial",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              12030464,
+              12030464
+            ],
+            "cycle_gain_range": [
+              0,
+              0
+            ],
+            "entry_hardware_peak": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "function": "continued",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              85028864,
+              85028864
+            ],
+            "cycle_gain_range": [
+              0,
+              0
+            ],
+            "entry_hardware_peak": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "function": "nonzero",
+          "observed": {
+            "excluded_nonterminating_decimal_cases": 0,
+            "cases": 139264,
+            "decimal_cases": 69632,
+            "cycles": [
+              6281040,
+              6281040
+            ],
+            "cycle_gain_range": [
+              0,
+              0
+            ],
+            "entry_hardware_peak": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "method": "Actual explicit static ABI roots, directly entered through RTS. Four public count parameters cover zero/unit/254/255, early break, continue and nonzero-init fallback. Nonzero writable storage, full returned A/X, exact CPU flags and remaining registers, owner-relative RAM, live caller stack and bus events. Every byte count in both D modes over sixteen incoming register seeds; all 65536 seeds at count one in D0/D1. Independent integer return oracle for D0; D1 checks prior/current only. All frames remain the same shape. Inactive hardware stack and executable image bytes excluded. Fallback page-crossing timing changes are retained.",
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/native/abi.py": "97e3de765da954b33f7d1a612e0515b1370ba0a908c6269d4f64d8732ca0d16f",
+        "build/opt-after/round156/native/compare.cpp": "6bee7f6a886769222461fee2bb921053e4b0574adcb261d0df973ad9bc367e70",
+        "build/opt-after/round156/native/compare": "cb0ac2b08a2033c5ca1ce6c4aa5f93088b9ac12505589c62f9fb99224af4f2aa",
+        "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64": "e168a3eb073a33898145af53e14e9ac64e4272909368d28f99e85f699c54c58e",
+        "build/opt-after/round156/zp64c-before": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+        "build/opt-after/round156/native/abi-before.prg": "788d353150955f81fa149d5cbbaae6754665931d5ff266eebde07fd0e0c5414d",
+        "build/opt-after/round156/native/abi-before.prg.asm": "27f3b59f82e7f84d3b834857961f5f92890651878f70adf30260c535510c35e4",
+        "build/opt-after/round156/native/abi-before.prg.labels": "bdd20b4f27d0cfce94646f52b548597a03b5610a987d32fe6d06dfd24ec92319",
+        "build/opt-after/round156/native/abi-before.prg.zpmap.json": "ca493178eea8acca0451f8f047cc1f5a106aff77e6a4aaea85a6c1a46031f37e",
+        "build/opt-after/round156/zp64c-after": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+        "build/opt-after/round156/native/abi-after.prg": "ba116b2feb116ad52c3a1f68921d87803e785773b05c2038775f9add48fe26a4",
+        "build/opt-after/round156/native/abi-after.prg.asm": "76e1d71cfd9891821908dc54f755a7a1cd7735435c685d32bd27b6ec1f9a168a",
+        "build/opt-after/round156/native/abi-after.prg.labels": "b50c0f292fc276126f0e3e25c7bfd1cb50d4ef04aaa749205953ba2df6f48ac9",
+        "build/opt-after/round156/native/abi-after.prg.zpmap.json": "39dbec2590b68d3a3ec4f60d838c6a5036a618596a6c833d232f1dfb33f92200",
+        "build/opt-after/round156/native/abi-counter.txt": "d01b34d34cb19e20b47ca4d148cf51365502adf4f39b654c4304084a5f3d3205",
+        "build/opt-after/round156/native/abi-counter.log": "71199818e7ebd6e720c7944cadeb27fd9067a54463eedfed4dc74f4ad175c784",
+        "build/opt-after/round156/native/abi-partial.txt": "8e71ecec7cca1a12c590e730f0e9ccf88ef084e1fc8cd0c0b3765f815f6f1863",
+        "build/opt-after/round156/native/abi-partial.log": "5c0e3397e1fc736495916df302cb8d5e7c15deda8437023cb82d4b3276a5e21b",
+        "build/opt-after/round156/native/abi-continued.txt": "45f2167cc7d4161f710c233e6cb9b63d33a40686f8afcd642913ede2897645b5",
+        "build/opt-after/round156/native/abi-continued.log": "d753d74d38b86171588b14a4e2a82cec459690b063c8df8fb4647373ecfdce1c",
+        "build/opt-after/round156/native/abi-nonzero.txt": "430dbe66957724676ba1346b1368e283bc5f0fa871f91da1a99614b3f1481ef8",
+        "build/opt-after/round156/native/abi-nonzero.log": "0539d199d83d4883cfefdb40bae5a0bb36c37d338deb3a7d1b5260f6086e79da"
+      }
+    },
+    "packets": {
+      "status": "green",
+      "paired_calls": 3145728,
+      "decimal_cases": 1572864,
+      "rows": [
+        {
+          "name": "a-x",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "a-y",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "x-a",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "y-a",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "copied-values",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              3407872,
+              2883584
+            ]
+          }
+        },
+        {
+          "name": "alias-disjoint",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2883584,
+              2621440
+            ]
+          }
+        },
+        {
+          "name": "overwritten-alias",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              3145728,
+              3145728
+            ]
+          }
+        },
+        {
+          "name": "rmw-overlap",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2621440,
+              2621440
+            ]
+          }
+        },
+        {
+          "name": "rmw-disjoint",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2621440,
+              2359296
+            ]
+          }
+        },
+        {
+          "name": "constant-memory",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "literal-transfer",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              1310720,
+              1310720
+            ]
+          }
+        },
+        {
+          "name": "zero-transfer",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              1310720,
+              1310720
+            ]
+          }
+        },
+        {
+          "name": "y-repeat",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2621440,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "literal-repeat",
+          "changed": true,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              1835008,
+              1572864
+            ]
+          }
+        },
+        {
+          "name": "live-nz",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2359296
+            ]
+          }
+        },
+        {
+          "name": "all-removed-nz",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2883584,
+              2883584
+            ]
+          }
+        },
+        {
+          "name": "no-x-y",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2359296
+            ]
+          }
+        },
+        {
+          "name": "unknown-read",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2359296
+            ]
+          }
+        },
+        {
+          "name": "unknown-write",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2359296,
+              2359296
+            ]
+          }
+        },
+        {
+          "name": "label",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              1835008,
+              1835008
+            ]
+          }
+        },
+        {
+          "name": "flag-consumer",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2884096,
+              2884096
+            ]
+          }
+        },
+        {
+          "name": "store-keeps-old-register",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2621440,
+              2621440
+            ]
+          }
+        },
+        {
+          "name": "mode-reset",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2097152,
+              2097152
+            ]
+          }
+        },
+        {
+          "name": "stack-reset",
+          "changed": false,
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "cycles": [
+              2752512,
+              2752512
+            ]
+          }
+        }
+      ],
+      "method": "24 actual rewrite windows assembled with pinned 64tass, including 12 selections and 12 fallback controls. Every initial A/X byte pair in D0/D1; Y, status and five owned RAM bytes vary with the seed. Four entry-SP contexts, nonzero surrounding RAM, exact A/X/Y/P/SP, all ordinary RAM and live caller bytes, IO/port bus order. Executable byte ranges and inactive hardware-stack bytes excluded; storage addresses fixed and no stores removed. Complementary to CLI source benchmarks, not a source-language BCD claim.",
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/native/packets.py": "d9b1b833ffb77d4620617376441f8a2c37be30d0f1844c1cd95400b11f0b5b4c",
+        "build/opt-after/round156/native/packet-generator.zig": "3aebba5fcb82092825a0232dd23579142ea31ce24f740d32641361ee3fe9274a",
+        "build/opt-after/round156/native/packet-generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build/opt-after/round156/native/packets.cpp": "d12d4cd51da6d50cb4496e7d008da6cadac1c6a520f4ee4e2554d847e1817031",
+        "build/opt-after/round156/native/packets-compare": "ae70842ea612bdf80789b37ffbc8cc3e5a67d2bdf047727790edf402547e4828",
+        "src/codegen/tass64/register_values.zig": "a56e9c3cdf53472404abd8e79f80a019a9a19bfaaa67f91993eda91c34a0bd7a",
+        "build/opt-after/round156/native/packets/0-0.asm": "db326cb820a10d45e833e911c919fd5e83f4990f9116098175b6d925507d330c",
+        "build/opt-after/round156/native/packets/0-0.prg": "7362c9e439469c778c94df40372eff69ddd2e656510ab51b2e149994f24ccaea",
+        "build/opt-after/round156/native/packets/0-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/0-1.asm": "b48eb3dc28a1c3da4912424b7bddce9d823b969070b0ab97bf34660c58856d61",
+        "build/opt-after/round156/native/packets/0-1.prg": "35e45c18ddc8f69e2a3b3ac2ffbb7cf4052cdd0c1e99019ff9d2e407ad864ba1",
+        "build/opt-after/round156/native/packets/0-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/a-x.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+        "build/opt-after/round156/native/packets/1-0.asm": "84f46845544211693a97324a083ccc3dbca2b5f5a906661cd8c665b0f964830c",
+        "build/opt-after/round156/native/packets/1-0.prg": "abf2871d528bb531d7d15aff0135d0b58f165280e6ed4a0145f3286cf221b39f",
+        "build/opt-after/round156/native/packets/1-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/1-1.asm": "b9238f6a3fd0e3562ad12f2fafa59d77d3e5a2b886c4f0af50524f6b41f4ea2d",
+        "build/opt-after/round156/native/packets/1-1.prg": "573477e45a6a61a4ed132fe96609677a35d29927a0e9917f2f2a3323b14068c9",
+        "build/opt-after/round156/native/packets/1-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/a-y.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+        "build/opt-after/round156/native/packets/2-0.asm": "1f09374aeaa0a878a0a106edf16dc7b57cf732ff13e1d1eb32fcaf78b98e79d0",
+        "build/opt-after/round156/native/packets/2-0.prg": "d6e6ebf1af9260684e10a6dd0d626df6865967c7938d2861ccbed99c2fa270b5",
+        "build/opt-after/round156/native/packets/2-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/2-1.asm": "643f157285eb0d042bcfc3dac0feac84b0f5e311a869dc7595e7c825aeac8bbf",
+        "build/opt-after/round156/native/packets/2-1.prg": "2a260bf946472c49a4dff6c724ab8d84cdef29d39bebfd3b27ce2c22ce35b787",
+        "build/opt-after/round156/native/packets/2-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/x-a.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+        "build/opt-after/round156/native/packets/3-0.asm": "0de9a1f2a9160aeb44ced3ad8d1922df9f8a3699e0a942e0feae70f5c8c3823a",
+        "build/opt-after/round156/native/packets/3-0.prg": "49eb054cecf1761ae3fe6b9614b53578b49a1b0ca399753877104df67cdb34ba",
+        "build/opt-after/round156/native/packets/3-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/3-1.asm": "fe68694ae02b642d16cfe36016a81cef4e7b83ba270063fc06158a46130c5371",
+        "build/opt-after/round156/native/packets/3-1.prg": "d9162a82e159257148d8dc156e566ec6e82db75b8dd4d20c905a8af9efb520bd",
+        "build/opt-after/round156/native/packets/3-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/y-a.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+        "build/opt-after/round156/native/packets/4-0.asm": "34f16f00944c642663e0489e63bed05cb38d7d60eb0cd15db0589b0fd2ebeb7a",
+        "build/opt-after/round156/native/packets/4-0.prg": "96fcb0b9097945814bee359d26ad1858f1ed43822b91a0539d599c42e5766e0c",
+        "build/opt-after/round156/native/packets/4-0.labels": "8c0d217f902ddd049a098be64f34afeb91856ee04270ae3250859913640596d7",
+        "build/opt-after/round156/native/packets/4-1.asm": "87cfd2b2fd17872fc6051a2682456d71ab2c54f7d6582c071a254537e5a41d05",
+        "build/opt-after/round156/native/packets/4-1.prg": "ad41812a8fc75cfafbc7c4596e32ff4d1a99fe5395edf1bd9d3bd1cb2d51362e",
+        "build/opt-after/round156/native/packets/4-1.labels": "a6a3717ce9a10fda0cde3123eba5578fec640a6210e68ae2d3299787bf443013",
+        "build/opt-after/round156/native/packets/copied-values.log": "961cb9e42187256f9f3b28f3723d1291e543b2cb1c105e8150e7a2a86fdac7f4",
+        "build/opt-after/round156/native/packets/5-0.asm": "9fe965f865f79ba7a95a3cc23da6093192c3683adc120af1b92086d304f11658",
+        "build/opt-after/round156/native/packets/5-0.prg": "a1b6777bf9514ddb621c8c41e3dd22ecc9905087de5a89db0c9fa427ea616ef6",
+        "build/opt-after/round156/native/packets/5-0.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+        "build/opt-after/round156/native/packets/5-1.asm": "eda6dd76b70e6a217c0c2b27e5f3377a2c60807588dd009fc8ad3e4de63a6027",
+        "build/opt-after/round156/native/packets/5-1.prg": "1014c9d4a63ee53ae2a872e87524fd3f189c4458672d69bf47097abcbf9e55cc",
+        "build/opt-after/round156/native/packets/5-1.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+        "build/opt-after/round156/native/packets/alias-disjoint.log": "c397bee5906c0304574aebd79f9b4f736f8e6c952e02f013e2b7d1c777752c2b",
+        "build/opt-after/round156/native/packets/6-0.asm": "028e247f5bef2b1d4bc92442fe36e98e084dbacf1643244b96ba02e3ad80ce11",
+        "build/opt-after/round156/native/packets/6-0.prg": "d33774b031a981565daba12b7295c6431228d0b741216e53cdde5eec9f06aeef",
+        "build/opt-after/round156/native/packets/6-0.labels": "3b42706acc5e6d84abbc1fc6dac10ea50055f9f1a4319fa586cc689752293cc3",
+        "build/opt-after/round156/native/packets/6-1.asm": "028e247f5bef2b1d4bc92442fe36e98e084dbacf1643244b96ba02e3ad80ce11",
+        "build/opt-after/round156/native/packets/6-1.prg": "d33774b031a981565daba12b7295c6431228d0b741216e53cdde5eec9f06aeef",
+        "build/opt-after/round156/native/packets/6-1.labels": "3b42706acc5e6d84abbc1fc6dac10ea50055f9f1a4319fa586cc689752293cc3",
+        "build/opt-after/round156/native/packets/overwritten-alias.log": "951c4b149435b1849da4d750e44cc71cb17f99ab20cc14cfbd2a2ec3b5305983",
+        "build/opt-after/round156/native/packets/7-0.asm": "ca632ba892cd6531dea99c142f606e9a379f7b483a25220d65a3f37ad377d043",
+        "build/opt-after/round156/native/packets/7-0.prg": "5221aa3415f9bfec1910ff84328972516add0b105860da0b4d23496bc1700abf",
+        "build/opt-after/round156/native/packets/7-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/7-1.asm": "ca632ba892cd6531dea99c142f606e9a379f7b483a25220d65a3f37ad377d043",
+        "build/opt-after/round156/native/packets/7-1.prg": "5221aa3415f9bfec1910ff84328972516add0b105860da0b4d23496bc1700abf",
+        "build/opt-after/round156/native/packets/7-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/rmw-overlap.log": "e1f7e1e5444ac16fb7d6f29e42d0b2165cb4b5dcedc2be7efe2e19b74f126979",
+        "build/opt-after/round156/native/packets/8-0.asm": "35b7735ac4897e8085a34f60f0d5ef869f8d4a81accd4c0f5546fb6f9b9755e1",
+        "build/opt-after/round156/native/packets/8-0.prg": "22bab66a148fa4a1bfd9294a2b12ee9145c6c44e3034f60788af6e7f559ea702",
+        "build/opt-after/round156/native/packets/8-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/8-1.asm": "003d4753765302999db6ee566e0068d10c74b973f2d9f6063a603b6ea6868442",
+        "build/opt-after/round156/native/packets/8-1.prg": "f2f8a061d445ed4346d5e172a016caa9803f4df9d6ffa1e461ba8a8be2bf1c6b",
+        "build/opt-after/round156/native/packets/8-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/rmw-disjoint.log": "ab290682b03745884fb2bc3a7be883a62c7ca6c52091ce476a8697037393274c",
+        "build/opt-after/round156/native/packets/9-0.asm": "498f195ea8753f2a13ccb5d07164a7d3ffd6ead565e52863b8bfc2110b2238dc",
+        "build/opt-after/round156/native/packets/9-0.prg": "af1f2ef4fe0a5d543572eb94a43d0c28eb1a062612a74a5424753d51b4ac1ac3",
+        "build/opt-after/round156/native/packets/9-0.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+        "build/opt-after/round156/native/packets/9-1.asm": "9288b90f1507505b2d49d1be787a8933637e4efcc8b615f893d5fe7c8707d136",
+        "build/opt-after/round156/native/packets/9-1.prg": "86d353a238c99fb52e5e77dcac1389be8df88b7e7520c7c1c13adc013e4f2670",
+        "build/opt-after/round156/native/packets/9-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/constant-memory.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+        "build/opt-after/round156/native/packets/10-0.asm": "19f1c9bc24e93204d5509b1acbadd3a483ab74ab1f00264d4273e18bfbfb0456",
+        "build/opt-after/round156/native/packets/10-0.prg": "2d37ed04bf78483b9b6324614ca4e9148a4754d3aa7858160428ff316a29f989",
+        "build/opt-after/round156/native/packets/10-0.labels": "3abf3cdef870136360d4e98a2b5504eeaf54edf4249f08c16e39f02fa95024ac",
+        "build/opt-after/round156/native/packets/10-1.asm": "5af77037d1206dcc7fc87b80362c9694ab675909abeef360ba1d3f36d2399e08",
+        "build/opt-after/round156/native/packets/10-1.prg": "7e8e5dbc9e188d3581426b0e0a81e16154429f48d5b326db3f3c5bb7b2139fbe",
+        "build/opt-after/round156/native/packets/10-1.labels": "98609389a3b66c379b009ddfdf6a29fc37d28d905b394ef49bce8d10177f9e11",
+        "build/opt-after/round156/native/packets/literal-transfer.log": "60bf129ebc5b693d9f79108167ecc0ad640cd4c00c9715b80e768734f56782da",
+        "build/opt-after/round156/native/packets/11-0.asm": "a091f55e0a6599c2ea5b86befce592d60c0e24d700c0b9f7a74a448489551596",
+        "build/opt-after/round156/native/packets/11-0.prg": "00f9526b04994c3562102594d4e699004c1688a5c673faf0bb73918cd65ee017",
+        "build/opt-after/round156/native/packets/11-0.labels": "3abf3cdef870136360d4e98a2b5504eeaf54edf4249f08c16e39f02fa95024ac",
+        "build/opt-after/round156/native/packets/11-1.asm": "9da8db7438023cd2a23b53b19e3715ff1420de5d72d1962934dbe7259138cbd7",
+        "build/opt-after/round156/native/packets/11-1.prg": "4811b6b42f9d4e1b67c77ca4ff443e08946f68657d9fd1f229cc706f8e19b75a",
+        "build/opt-after/round156/native/packets/11-1.labels": "98609389a3b66c379b009ddfdf6a29fc37d28d905b394ef49bce8d10177f9e11",
+        "build/opt-after/round156/native/packets/zero-transfer.log": "60bf129ebc5b693d9f79108167ecc0ad640cd4c00c9715b80e768734f56782da",
+        "build/opt-after/round156/native/packets/12-0.asm": "1c89f1dba5cd2feec0de59504418021bfb36e1f9c65a6aed450156e77a84879c",
+        "build/opt-after/round156/native/packets/12-0.prg": "6b19ed3dc45b0db4fc1a3423381073084bcbc8ad64fa6b8c091a2f7a766e891b",
+        "build/opt-after/round156/native/packets/12-0.labels": "a6a3717ce9a10fda0cde3123eba5578fec640a6210e68ae2d3299787bf443013",
+        "build/opt-after/round156/native/packets/12-1.asm": "c0b4577a13775185c6f0003cc48b965065655bd3868d7d248d69e49dd624ef4d",
+        "build/opt-after/round156/native/packets/12-1.prg": "3fc8a4a419a0044a663b9a98c3d5fbee3a0ae41625e182d96f8e6bfb8b789224",
+        "build/opt-after/round156/native/packets/12-1.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+        "build/opt-after/round156/native/packets/y-repeat.log": "cbeff6de189bd5f38f5a201153f5a2895fa5351aaab76dba80e940b82d09e87b",
+        "build/opt-after/round156/native/packets/13-0.asm": "047182dbf03e512808224585efdbcd943e91ad024981d54215f176c3624d4b0a",
+        "build/opt-after/round156/native/packets/13-0.prg": "9a4c69b9d5e5320bb4f69935bd83d93eab7f1de199e2fce7c8007a7471e6ca04",
+        "build/opt-after/round156/native/packets/13-0.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+        "build/opt-after/round156/native/packets/13-1.asm": "7d8948790612926046288dd129ad3540707f6780fa40201c09322b9bb8ddbfca",
+        "build/opt-after/round156/native/packets/13-1.prg": "71e495bb6c10d751bf537f362e8c36eb6991e0474180c5485309993f7f53038e",
+        "build/opt-after/round156/native/packets/13-1.labels": "4b9f8b47d1544c4b2203939d4a47f961144541d61361bfd59bf9426b97317e63",
+        "build/opt-after/round156/native/packets/literal-repeat.log": "5045241648b33e98586acfd6ce777f5b652160102e12833c433ee74f2903c1cb",
+        "build/opt-after/round156/native/packets/14-0.asm": "156ab8858057f89fc7b230c52a5939e52f594bbf8bf0dacf20084b0f1e11715d",
+        "build/opt-after/round156/native/packets/14-0.prg": "18a959d23b3300cc510291b4edde8ac5af11782add91a0fbf5325e72509369af",
+        "build/opt-after/round156/native/packets/14-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/14-1.asm": "156ab8858057f89fc7b230c52a5939e52f594bbf8bf0dacf20084b0f1e11715d",
+        "build/opt-after/round156/native/packets/14-1.prg": "18a959d23b3300cc510291b4edde8ac5af11782add91a0fbf5325e72509369af",
+        "build/opt-after/round156/native/packets/14-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/live-nz.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+        "build/opt-after/round156/native/packets/15-0.asm": "03f38ffa2560329352ce2a95e5c84e7695ebbd1f15c5b6100d749c19398d5b94",
+        "build/opt-after/round156/native/packets/15-0.prg": "c661c4fc6cc7037164f88ed17cc83f873f6afde1a5bf40a5202fa296abddf14e",
+        "build/opt-after/round156/native/packets/15-0.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+        "build/opt-after/round156/native/packets/15-1.asm": "03f38ffa2560329352ce2a95e5c84e7695ebbd1f15c5b6100d749c19398d5b94",
+        "build/opt-after/round156/native/packets/15-1.prg": "c661c4fc6cc7037164f88ed17cc83f873f6afde1a5bf40a5202fa296abddf14e",
+        "build/opt-after/round156/native/packets/15-1.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+        "build/opt-after/round156/native/packets/all-removed-nz.log": "d94715fe443bc45e695a2659115a78bf3b39194792406b243729b542300eeb74",
+        "build/opt-after/round156/native/packets/16-0.asm": "af010733665bc72cf0c815134521f5ae68450d24c47d41a8870aa3be4aa39e73",
+        "build/opt-after/round156/native/packets/16-0.prg": "c0db152ced31c216539b84035b27f3458906e3056589b7cb6a9c474975fd5d28",
+        "build/opt-after/round156/native/packets/16-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/16-1.asm": "af010733665bc72cf0c815134521f5ae68450d24c47d41a8870aa3be4aa39e73",
+        "build/opt-after/round156/native/packets/16-1.prg": "c0db152ced31c216539b84035b27f3458906e3056589b7cb6a9c474975fd5d28",
+        "build/opt-after/round156/native/packets/16-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/no-x-y.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+        "build/opt-after/round156/native/packets/17-0.asm": "31aa3fc6ec426a85579eb15931ae3ae58dedc5cce419f99eb76e8082b2a36acb",
+        "build/opt-after/round156/native/packets/17-0.prg": "54cfc433b708c11ba845f99b66063db3b3af3e96a9a02c0e372f7037495fc4c8",
+        "build/opt-after/round156/native/packets/17-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/17-1.asm": "31aa3fc6ec426a85579eb15931ae3ae58dedc5cce419f99eb76e8082b2a36acb",
+        "build/opt-after/round156/native/packets/17-1.prg": "54cfc433b708c11ba845f99b66063db3b3af3e96a9a02c0e372f7037495fc4c8",
+        "build/opt-after/round156/native/packets/17-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/unknown-read.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+        "build/opt-after/round156/native/packets/18-0.asm": "1b93e1e426f63d394885aa13b42d38e280f14d197de311aa89d8a27a16854ba3",
+        "build/opt-after/round156/native/packets/18-0.prg": "99ded044c221d11542bd4d5f7c033075bcf82e60600d2a11023f56807f3a3138",
+        "build/opt-after/round156/native/packets/18-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/18-1.asm": "1b93e1e426f63d394885aa13b42d38e280f14d197de311aa89d8a27a16854ba3",
+        "build/opt-after/round156/native/packets/18-1.prg": "99ded044c221d11542bd4d5f7c033075bcf82e60600d2a11023f56807f3a3138",
+        "build/opt-after/round156/native/packets/18-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+        "build/opt-after/round156/native/packets/unknown-write.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+        "build/opt-after/round156/native/packets/19-0.asm": "e969a933d12cefc6c8383dbd1bef270a7386d23fdb2821cc518b67e4d32cb7d5",
+        "build/opt-after/round156/native/packets/19-0.prg": "c913bcf944bcba2d0520ce29d9ef341f2ad195f8b16ed8f868533a2c18e111eb",
+        "build/opt-after/round156/native/packets/19-0.labels": "b81c42f11da23bea1bcab752e25c54f8e5efee8b85c5a37753c7247ef9ebe384",
+        "build/opt-after/round156/native/packets/19-1.asm": "e969a933d12cefc6c8383dbd1bef270a7386d23fdb2821cc518b67e4d32cb7d5",
+        "build/opt-after/round156/native/packets/19-1.prg": "c913bcf944bcba2d0520ce29d9ef341f2ad195f8b16ed8f868533a2c18e111eb",
+        "build/opt-after/round156/native/packets/19-1.labels": "b81c42f11da23bea1bcab752e25c54f8e5efee8b85c5a37753c7247ef9ebe384",
+        "build/opt-after/round156/native/packets/label.log": "b0c2fe0a8f8cecf88d48c38ff41c185d1396fc166cd6fe265b1c44c5248afa3f",
+        "build/opt-after/round156/native/packets/20-0.asm": "bd43356fdcda0f0a212732e4c06a5cd9ef8bdb2780702c4cecdf067e4b14f728",
+        "build/opt-after/round156/native/packets/20-0.prg": "111b12b16d69005a0f087954814ef2be38ac52237ae759d126d1901ea2569b86",
+        "build/opt-after/round156/native/packets/20-0.labels": "4fb861a3d01c01b550ffff1d2ad0a4e5a1914933e8426c8fe773732132877cae",
+        "build/opt-after/round156/native/packets/20-1.asm": "bd43356fdcda0f0a212732e4c06a5cd9ef8bdb2780702c4cecdf067e4b14f728",
+        "build/opt-after/round156/native/packets/20-1.prg": "111b12b16d69005a0f087954814ef2be38ac52237ae759d126d1901ea2569b86",
+        "build/opt-after/round156/native/packets/20-1.labels": "4fb861a3d01c01b550ffff1d2ad0a4e5a1914933e8426c8fe773732132877cae",
+        "build/opt-after/round156/native/packets/flag-consumer.log": "5d754a8282152d1427d30699f41dbb9b655402d4459800fe8c455ddf4946fe77",
+        "build/opt-after/round156/native/packets/21-0.asm": "c07890afeacb168335d67660bb4fd6d65bfdadbda700d70821ecd305c7560876",
+        "build/opt-after/round156/native/packets/21-0.prg": "96b261aa916b3476f4d6e2bc6cb85f97288afe8ceabc9b58aed1ca36f676adf6",
+        "build/opt-after/round156/native/packets/21-0.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+        "build/opt-after/round156/native/packets/21-1.asm": "c07890afeacb168335d67660bb4fd6d65bfdadbda700d70821ecd305c7560876",
+        "build/opt-after/round156/native/packets/21-1.prg": "96b261aa916b3476f4d6e2bc6cb85f97288afe8ceabc9b58aed1ca36f676adf6",
+        "build/opt-after/round156/native/packets/21-1.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+        "build/opt-after/round156/native/packets/store-keeps-old-register.log": "e1f7e1e5444ac16fb7d6f29e42d0b2165cb4b5dcedc2be7efe2e19b74f126979",
+        "build/opt-after/round156/native/packets/22-0.asm": "6d1e219d74a31c83af3690a10461cd5f81b2287bcad0d0e260b3a9c7676be53e",
+        "build/opt-after/round156/native/packets/22-0.prg": "1c8b1bbe97e43b8a244fedaa64167c2e699ba1b9fbce8aad738a78df89f5a1c1",
+        "build/opt-after/round156/native/packets/22-0.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/22-1.asm": "6d1e219d74a31c83af3690a10461cd5f81b2287bcad0d0e260b3a9c7676be53e",
+        "build/opt-after/round156/native/packets/22-1.prg": "1c8b1bbe97e43b8a244fedaa64167c2e699ba1b9fbce8aad738a78df89f5a1c1",
+        "build/opt-after/round156/native/packets/22-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+        "build/opt-after/round156/native/packets/mode-reset.log": "8eb7808d52b98f9c26f15d5c40c6281d55ffe86db81d70d7d87d934668455a1a",
+        "build/opt-after/round156/native/packets/23-0.asm": "32b8f2644ff4667e739118965bf8a42acac3e27175717c4696d601ea372ed281",
+        "build/opt-after/round156/native/packets/23-0.prg": "5a67950a29c9bfb3886cdbd28a491bec0e26377cabb660e43c45f6c0850c4b87",
+        "build/opt-after/round156/native/packets/23-0.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+        "build/opt-after/round156/native/packets/23-1.asm": "32b8f2644ff4667e739118965bf8a42acac3e27175717c4696d601ea372ed281",
+        "build/opt-after/round156/native/packets/23-1.prg": "5a67950a29c9bfb3886cdbd28a491bec0e26377cabb660e43c45f6c0850c4b87",
+        "build/opt-after/round156/native/packets/23-1.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+        "build/opt-after/round156/native/packets/stack-reset.log": "3823bd8e9fc6182030784a46dd970b6d1073f544fe5f09ef6b8d61253ec36ec4"
+      }
+    },
+    "layout": {
+      "status": "green",
+      "rows": [
+        {
+          "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+          "phases": [
+            {
+              "phase": "before",
+              "artifact": "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg",
+              "prg_sha256": "664eb73acf188770d33beda7cd16e4ab43ea4d37a4a87046347b2082b3f4d9f2",
+              "cycles": 27790,
+              "assertions": 27,
+              "categories": {
+                "other": 25862,
+                "branch_base": 1219,
+                "branch_page": 8,
+                "indexed_base": 224,
+                "indexed_page": 0,
+                "JMP_absolute": 477
+              },
+              "page_sites": [
+                {
+                  "kind": "branch",
+                  "pc": 2542,
+                  "extra_cycles": 8
+                }
+              ]
+            },
+            {
+              "phase": "after",
+              "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg",
+              "prg_sha256": "daa8fae9da95fb0e20b8c203a3108ca326393aaebce68520dc25f34911f395da",
+              "cycles": 27798,
+              "assertions": 27,
+              "categories": {
+                "other": 25862,
+                "branch_base": 1219,
+                "branch_page": 16,
+                "indexed_base": 224,
+                "indexed_page": 0,
+                "JMP_absolute": 477
+              },
+              "page_sites": [
+                {
+                  "kind": "branch",
+                  "pc": 2537,
+                  "extra_cycles": 8
+                },
+                {
+                  "kind": "branch",
+                  "pc": 2300,
+                  "extra_cycles": 8
+                }
+              ]
+            }
+          ],
+          "category_deltas": {
+            "indexed_base": 0,
+            "other": 0,
+            "branch_page": 8,
+            "JMP_absolute": 0,
+            "indexed_page": 0,
+            "branch_base": 0
+          }
+        },
+        {
+          "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64",
+          "phases": [
+            {
+              "phase": "before",
+              "artifact": "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg",
+              "prg_sha256": "6578583e5f405a86fb81ca6d7bb9ca487525fdacf162efdce00b5f47992c3e08",
+              "cycles": 930,
+              "assertions": 16,
+              "categories": {
+                "other": 764,
+                "indexed_base": 96,
+                "indexed_page": 0,
+                "branch_base": 70,
+                "branch_page": 0
+              },
+              "page_sites": []
+            },
+            {
+              "phase": "after",
+              "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg",
+              "prg_sha256": "eeceab55efea02c1deab343e5641efd72ca40b0c03c1c74396de821bd5526808",
+              "cycles": 940,
+              "assertions": 16,
+              "categories": {
+                "other": 764,
+                "indexed_base": 96,
+                "indexed_page": 10,
+                "branch_base": 70,
+                "branch_page": 0
+              },
+              "page_sites": [
+                {
+                  "kind": "indexed",
+                  "pc": 2307,
+                  "extra_cycles": 10
+                }
+              ]
+            }
+          ],
+          "category_deltas": {
+            "indexed_base": 0,
+            "other": 0,
+            "branch_page": 0,
+            "indexed_page": 10,
+            "branch_base": 0
+          }
+        },
+        {
+          "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+          "phases": [
+            {
+              "phase": "before",
+              "artifact": "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+              "prg_sha256": "3e70f2bbf6d489d13f4dfa3181a5e6fac5050569db81787c5ed429f11b10ef61",
+              "cycles": 1779,
+              "assertions": 25,
+              "categories": {
+                "other": 1478,
+                "branch_base": 213,
+                "branch_page": 1,
+                "JMP_absolute": 87
+              },
+              "page_sites": [
+                {
+                  "kind": "branch",
+                  "pc": 2556,
+                  "extra_cycles": 1
+                }
+              ]
+            },
+            {
+              "phase": "after",
+              "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+              "prg_sha256": "32f05b3547b03dae47b6e46a060840737f036ddc5841016ddc226a355b10d0c5",
+              "cycles": 1780,
+              "assertions": 25,
+              "categories": {
+                "other": 1478,
+                "branch_base": 213,
+                "branch_page": 2,
+                "JMP_absolute": 87
+              },
+              "page_sites": [
+                {
+                  "kind": "branch",
+                  "pc": 3069,
+                  "extra_cycles": 1
+                },
+                {
+                  "kind": "branch",
+                  "pc": 2556,
+                  "extra_cycles": 1
+                }
+              ]
+            }
+          ],
+          "category_deltas": {
+            "other": 0,
+            "branch_page": 1,
+            "JMP_absolute": 0,
+            "branch_base": 0
+          }
+        }
+      ],
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-layout.py": "269f407f79984e6f834b41c431cf5d9fe80571ca0b481b89801e4374e7d4e4db",
+        "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg": "664eb73acf188770d33beda7cd16e4ab43ea4d37a4a87046347b2082b3f4d9f2",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.labels": "f252475a2e0a03e1fa9153c489be45c95b3422d0a08d1b5a02098a6977a78a11",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.asm": "6b4338fc87ccddc1976e783e980c8a261e9d302d179c5192358281c31059cafe",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.zpmap.json": "7f7e40089c30e04721bcd48ab5092956547602e8ae644721545cf818abec28ee",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg": "daa8fae9da95fb0e20b8c203a3108ca326393aaebce68520dc25f34911f395da",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.labels": "296af7e18db377829e90ff39af04568ffc0140ad8aed3419360bdcebb41010ac",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.asm": "5143fe5bbd03807cd0893c5c053d5c267f17eda7e46b311accad1910d778adf4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg.zpmap.json": "33d75284b93dd11cf3b09bd37ec963b436ec78ddbdd8af448b014db144b490c9",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg": "6578583e5f405a86fb81ca6d7bb9ca487525fdacf162efdce00b5f47992c3e08",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.labels": "95f04761ebbaf04500bfac8ce10a4199cdf7f85c64959e82781d480595821e02",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.asm": "90a84d9c219adcff0c2d770579933c860610372e4fa6c4f54829a07bb1b2d596",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.zpmap.json": "cef2e871621003837b1b35b7d96b570a60cff34088cf2c6163ec24dd69a263be",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg": "eeceab55efea02c1deab343e5641efd72ca40b0c03c1c74396de821bd5526808",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.labels": "0be5b72006008b99a327f294b2f9458f8c03f0a4ab7707231b123325e8745e69",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.asm": "b22fc6ca03ffdb340797d639f30774f3ca4c7d63acc1d7d005e05d94fd8cf784",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg.zpmap.json": "626dfe9a19fac34b8f90d9ed1e706c014a0a30836287883e6054f9df335e3669",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "3e70f2bbf6d489d13f4dfa3181a5e6fac5050569db81787c5ed429f11b10ef61",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.labels": "051d656449d2f0d254c437ae840b0f755c79700eba3b99e49b9565c5bad23f8c",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.asm": "c921b8c865edfe6cd86c04c148c1f22311d2f11f0479eb357ec25c6ae27937db",
+        "build/opt-after/round155/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.zpmap.json": "e3e7d8222445440a638ec3f57c5aaba7c584db70fac3cc4dc9af7aeed55ccb1a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "32f05b3547b03dae47b6e46a060840737f036ddc5841016ddc226a355b10d0c5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.labels": "abd7d6f53b503c454753f7f2796cc1fb700b167fa9857ba59ca1d0d2827b86d9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.asm": "f1bae93e9431da86a60001e3d7570171a618f6fe2b58940b4deb397b18c8af13",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/trace-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.zpmap.json": "8bb781af4567dfff87c03be5ef693a81ddee5caa111d7fe0cb9e6a4e02f0c8d4"
+      },
+      "scope": "Six actual host-fixture executions, matching assertion counts and independently measured original/final metrics. Per-instruction timing buckets separate structural changes from branch/indexed page penalties in the three smaller but slower images; not universal timing or ROM proof."
+    },
+    "vice": {
+      "status": "green",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_024530/manifest.json",
+      "steps": 2,
+      "method": "One combined real-C64 probe executes all three runtime-input algorithms, verifies their results in a RAM status byte. Paired assembly confirms selected register reload forwarding while each explicit benchmark entry remains.",
+      "sha256": {
+        "build/opt-after/round156/vice/private-y-loops.zp64": "caa055f6af8be6c33dbcc1f361f9e76a1bf4e1a5290bb769d8e273143214cd6f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/vice/run.py": "63bf29642dc83406afef3ac7791890334d32b8155e0b13ced95c2b030984f057",
+        "build/opt-after/round156/vice/loops-before.prg": "e01da84249c7fd7cc38e09a642c2ea65858e61696a1dd11d7b6d8af53dff93da",
+        "build/opt-after/round156/vice/loops-before.prg.asm": "cdb2dd066cb71fa1f475cd71f5996099b83653b6f35fdd030d295bd8c00df5bf",
+        "build/opt-after/round156/vice/loops-after.prg": "ac63228389af8231be84583b3b79c29b8449ab160e47eb0e08e8263da6079709",
+        "build/opt-after/round156/vice/loops-after.prg.asm": "aa2967177c3f031ee8fee834c5a4e1a4c577b2b97084d7e3c42b97a234c1a355",
+        "build/opt-after/round156/vice/private-y-loops.vice.yaml": "53a3b11a1dc5233baa4d788706d59e4d14646100f6de212c05d71f534f5d4fc5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_024530/manifest.json": "0a5315ee535e46101b3320b52ed57b8da08bb3dc2912063c0d7f9fa387af9727"
+      }
+    },
+    "calibration": {
+      "status": "green",
+      "cases": 626,
+      "method": "The three frozen original calibration sources are freshly compiled with actual R155/R156 compilers. Before images reproduce R150 byte-for-byte. Only internal pairs are measured; no competitors are rebuilt or re-ranked. Shared repo-owned R151 native runner previously reproduces the complete old calibration.",
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibrate.py": "7019c9d184fa40c4d591252862b463129d8f578dec7d117843168f0c9901802c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/zp64c-before": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/zp64c-after": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibration/measure.py": "c130cebec17c1e6651be034134d36a495ce146f754130254094fb2a1caf93a1c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibration/protocol.py": "0d9dbbd0a92df924fbc79117c69426ad235c022d1aa68c02b248e1bc8cd272f6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibration/calibration-peddle.dylib": "049ad1d83349e1047bad3adc29ac0c8b871e352a66b7780787004f5ea1a8bf6c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibration/builds.json": "b6f24563304608aab25c586860c421e52cb69bf6249dafe800032adc4739aa3c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/calibration/measurements.json": "dd51a93f84b2f9bd389106b2c7792ef620be677bea088ffbf00350d2f0ec878f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/workload.zp64": "99db665e33fed27bc19c2c69041b96da6a6aa056f94ae10e2550f85425397c30",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/workload.zp64": "661503d0b9c5884e0e404ca014d0e641e7bc68f9d030c07af7e69f4d60f66a68",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/workload.zp64": "c761efb9e897dd43588b4ce96faff9b0844104e86e5b9069439b342c4f38a17e"
+      }
+    },
+    "host_compile_cost": {
+      "method": "Final Debug compiler subprocess wall time for asm, excluding 64tass. Alternating phase order, two warm-up pairs discarded. Ten measured pairs per small static example and three per larger/stack control; raw dispersion retained. Indicative local timings, not target CPU timing or a statistical guarantee.",
+      "rows": [
+        {
+          "source": "examples/benchmarks/calls/branch_static.zp64",
+          "before": {
+            "samples_ms": [
+              83.53425,
+              83.924208,
+              83.764167,
+              84.069292,
+              86.423625,
+              84.5035,
+              84.086083,
+              84.522667,
+              83.988708,
+              84.563958
+            ],
+            "median_ms": 84.0776875,
+            "minimum_ms": 83.53425,
+            "maximum_ms": 86.423625
+          },
+          "after": {
+            "samples_ms": [
+              89.101084,
+              89.585833,
+              89.124583,
+              88.703584,
+              95.600958,
+              90.552,
+              89.77775,
+              89.770042,
+              90.08675,
+              90.175792
+            ],
+            "median_ms": 89.77389600000001,
+            "minimum_ms": 88.703584,
+            "maximum_ms": 95.600958
+          },
+          "median_percent_change": 6.774934788733344
+        },
+        {
+          "source": "examples/benchmarks/calls/leaf_static.zp64",
+          "before": {
+            "samples_ms": [
+              79.522291,
+              80.024542,
+              79.977208,
+              80.010708,
+              79.597541,
+              80.199083,
+              79.681792,
+              80.504458,
+              79.191417,
+              79.550459
+            ],
+            "median_ms": 79.8295,
+            "minimum_ms": 79.191417,
+            "maximum_ms": 80.504458
+          },
+          "after": {
+            "samples_ms": [
+              84.661542,
+              83.484708,
+              83.871917,
+              83.814958,
+              84.407833,
+              84.136583,
+              84.359958,
+              84.715542,
+              84.107042,
+              84.557833
+            ],
+            "median_ms": 84.2482705,
+            "minimum_ms": 83.484708,
+            "maximum_ms": 84.715542
+          },
+          "median_percent_change": 5.535260148190835
+        },
+        {
+          "source": "examples/benchmarks/calls/nested_static.zp64",
+          "before": {
+            "samples_ms": [
+              95.74775,
+              96.167709,
+              95.658375,
+              96.125458,
+              95.656084,
+              96.490209,
+              95.202458,
+              96.172917,
+              95.880584,
+              96.621958
+            ],
+            "median_ms": 96.00302099999999,
+            "minimum_ms": 95.202458,
+            "maximum_ms": 96.621958
+          },
+          "after": {
+            "samples_ms": [
+              101.737208,
+              101.418958,
+              101.942875,
+              101.638083,
+              101.936209,
+              100.60075,
+              101.698167,
+              101.866042,
+              101.495042,
+              101.213583
+            ],
+            "median_ms": 101.668125,
+            "minimum_ms": 100.60075,
+            "maximum_ms": 101.942875
+          },
+          "median_percent_change": 5.900964304029577
+        },
+        {
+          "source": "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64",
+          "before": {
+            "samples_ms": [
+              7177.550583,
+              7174.214291,
+              7181.992667
+            ],
+            "median_ms": 7177.550583,
+            "minimum_ms": 7174.214291,
+            "maximum_ms": 7181.992667
+          },
+          "after": {
+            "samples_ms": [
+              7109.128333,
+              7133.492833,
+              7127.992375
+            ],
+            "median_ms": 7127.992375,
+            "minimum_ms": 7109.128333,
+            "maximum_ms": 7133.492833
+          },
+          "median_percent_change": -0.6904612851824199
+        },
+        {
+          "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+          "before": {
+            "samples_ms": [
+              4944.557584,
+              4943.185958,
+              4982.545625
+            ],
+            "median_ms": 4944.557584,
+            "minimum_ms": 4943.185958,
+            "maximum_ms": 4982.545625
+          },
+          "after": {
+            "samples_ms": [
+              5201.730292,
+              5222.063,
+              5199.369167
+            ],
+            "median_ms": 5201.730292,
+            "minimum_ms": 5199.369167,
+            "maximum_ms": 5222.063
+          },
+          "median_percent_change": 5.201126766774444
+        },
+        {
+          "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+          "before": {
+            "samples_ms": [
+              47.524,
+              47.627542,
+              48.137708
+            ],
+            "median_ms": 47.627542,
+            "minimum_ms": 47.524,
+            "maximum_ms": 48.137708
+          },
+          "after": {
+            "samples_ms": [
+              48.397041,
+              47.815625,
+              47.876708
+            ],
+            "median_ms": 47.876708,
+            "minimum_ms": 47.815625,
+            "maximum_ms": 48.397041
+          },
+          "median_percent_change": 0.5231552785151194
+        }
+      ],
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/host-cost.py": "0bc623ae8c49eeb880ddd8ea9aa77e8132c035ea5ea8c0bb9b12dee724caebfc",
+        "build/opt-after/round156/zp64c-before": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+        "build/opt-after/round156/zp64c-after": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+        "examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+        "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+        "examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+        "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64": "5b74e40fc2b428c7b4f284af87a91a6e365714fa3f70139e49bb17ffe5e10e97",
+        "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+        "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": "1bf1e2cb8d6cf492ae1be6cb95932ff21397ceec92ceadf38af511a4c0da06b9"
+      }
+    }
+  },
+  "combined_rounds137_156": {
+    "common_artifacts": 321,
+    "size_delta": -2881,
+    "cycles_delta": -46654
+  },
+  "sha256": {
+    "build/opt-after/round156/record.py": "b4688a46692ee3fc23a7898f214f8f06f1606ccce54c810ca16ab411abdd1cab",
+    "build/opt-after/round156/unit-disabled.log": "033eedb5a315272bda6abb005c90c14d09c33bb6d8d4be440ab8051182007506",
+    "build/opt-after/round156/unit-targeted.log": "610ada68dc844b887e67adf9ce47a49afb257508c3bd0d64d04e85c6129ce532",
+    "build/opt-after/round156/unit-current.log": "0a9d41e975151fd3cccef9df31122486c3088d868faa5b9e31ca8b20dd298424",
+    "build/opt-after/round156/unit-replay.log": "f257a2e9f877ac4030fd1a2555ebd02bd1608d44aa88016981ce4741fe7b7b66",
+    "build/opt-after/round156/host-current.log": "d04406a51e77e997b973214920cc8d7ef7d28c72809e602e66e0d3548a9dac6c",
+    "build/opt-after/round156/sections-current.log": "80a90b2c7ac582abf4676089c71e23671b09f1ab07e486648bc992e8250946c2",
+    "build/opt-after/round156/native/abi.py": "97e3de765da954b33f7d1a612e0515b1370ba0a908c6269d4f64d8732ca0d16f",
+    "build/opt-after/round156/native/abi-proof.json": "a01da585f3c3716d36272432f853e164dab4003dd9db3a863fdb56a612630ee3",
+    "build/opt-after/round156/native/run.py": "03154aac234e63f68b212ceb6bde2fdca893e9281278fa051b03f99c08c283de",
+    "build/opt-after/round156/native/compare.cpp": "6bee7f6a886769222461fee2bb921053e4b0574adcb261d0df973ad9bc367e70",
+    "build/opt-after/round156/native/compare": "cb0ac2b08a2033c5ca1ce6c4aa5f93088b9ac12505589c62f9fb99224af4f2aa",
+    "build/opt-after/round156/native/proof.json": "84a0a7baed5f660e7688cc97fb40151baf5116b1276cafd6a5975426e8f62008",
+    "build/opt-after/round156/native/packets.py": "d9b1b833ffb77d4620617376441f8a2c37be30d0f1844c1cd95400b11f0b5b4c",
+    "build/opt-after/round156/native/packets.cpp": "d12d4cd51da6d50cb4496e7d008da6cadac1c6a520f4ee4e2554d847e1817031",
+    "build/opt-after/round156/native/packets-compare": "ae70842ea612bdf80789b37ffbc8cc3e5a67d2bdf047727790edf402547e4828",
+    "build/opt-after/round156/native/packet-generator.zig": "3aebba5fcb82092825a0232dd23579142ea31ce24f740d32641361ee3fe9274a",
+    "build/opt-after/round156/native/packets-proof.json": "ae428fc4d7a4a0425ffd5dde1912ad44eed6201c653ad4fca2925d8ce2d81172",
+    "build/opt-after/round156/controls.py": "00c8c836e9db1daea301555fe0ed26d18e09e38bb4acbdcea59bb151a2558fae",
+    "build/opt-after/round156/controls-measurements.json": "0a345735b89e1046e46923e6ee6ebdf5ed7e528f3f9dc83c5baac246c4365ed6",
+    "build/opt-after/round156/vice/run.py": "63bf29642dc83406afef3ac7791890334d32b8155e0b13ced95c2b030984f057",
+    "build/opt-after/round156/vice/results.json": "9dc726aaeabf3c93b2b8f5d5904905396be1ae455072ab45c8edc77d6e56de91",
+    "build/opt-after/round156/calibrate.py": "7019c9d184fa40c4d591252862b463129d8f578dec7d117843168f0c9901802c",
+    "build/opt-after/round156/calibration/proof.json": "665f24310ffd5b6ede59d9f773de5d1bb521b73c83abbe944bd041c651000227",
+    "build/opt-after/round156/calibration/measurements.json": "dd51a93f84b2f9bd389106b2c7792ef620be677bea088ffbf00350d2f0ec878f",
+    "build/opt-after/round156/host-cost.py": "0bc623ae8c49eeb880ddd8ea9aa77e8132c035ea5ea8c0bb9b12dee724caebfc",
+    "build/opt-after/round156/host-cost.json": "56d21205a2b84f019b29a046e04f59c0dead846e2ae961a37c720e877621fe70",
+    "build/opt-after/round156/calls/zeropage-measurements.json": "bf9d2aab92f3cee30afc596e0d94700e4af8e63c5b7de4b5cf90291eb1b9f9dc",
+    "build/opt-after/round156/trace-layout.py": "269f407f79984e6f834b41c431cf5d9fe80571ca0b481b89801e4374e7d4e4db",
+    "build/opt-after/round156/slower-layout-proof.json": "2443dd514cc3a7cbe01e902e4367c01eaa9e6a57a73384172239003fe8b57149",
+    "build/opt-after/round156/native/branch-diagnostic.log": "e14b05a8a74eec5507d1b67bda5eef5ef01561fee66506dea3ae2ad5ca55a767",
+    "build/opt-after/round156/native/run-first.log": "4c91ceed9f18a23ad05e54ad4c61ed302854532503b803cb4ad0e277d542f08f",
+    "build/opt-after/round156/zp64c-before": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+    "build/opt-after/round156/zp64c-after": "23441efd9ebd80df5479e7105df1b961619bb03141a5cd63a71fb80e243fceb1",
+    "build/opt-after/round155/calls/zeropage-builds.json": "47fd110ea9b5b6cbea679eef123ef5aadf3ab8e7e2bcbbf6801a5b0a83a091c0",
+    "build/opt-after/round156/calls/zeropage-builds.json": "f77ac5844f17cd1ac0de7b5070ae5d03cd4986e7853877732a64de68397ee16c",
+    "build/opt-after/round156/controls-before-builds.json": "22d2708c58e2a7bba9ae1be947356ff3ceef1c04bd73fa898635c6930d1ef7bc",
+    "build/opt-after/round156/controls-after-builds.json": "3716d980f0ba932bfa084f9676a181e82eb66b1303337af77ddafd8ce431af82",
+    "src/codegen/tass64/pipeline.zig": "7777d4942641ab1fcbe3660b468dda111891d38ee3e6e0cb2fd95c28233fb530",
+    "src/root.zig": "7d61b859a98c402130099f7d56ca928bcad18e22bbf9108b091dc843046fa841",
+    "src/codegen/tass64/backend_tests.zig": "a561c35f13aaccfc601c3e85aae04096b2c4229dcfda74fc58c1339a22300b95",
+    "src/literal_increment_tests.zig": "1bace63583f1ddd74cb6c0563a7976693f6eb718f65a081dbc7cb384429cfa2a",
+    "src/unreachable_backend_tests.zig": "667831233c525514c6d1122ea134a4985b0e3f40d106aaddbed32c73747be09b",
+    "src/codegen/tass64/boolean_materialization_backend_tests.zig": "64bae29191f185259cfa4900f6d0aba2fbe719ac431775ba614df6bf7e4c1591",
+    "src/codegen/tass64/branch_a_forwarding_backend_tests.zig": "430e5963e0045604c5020d756fdd6b2eab865f58bc6fc89b585673852f143315",
+    "src/codegen/tass64/word_zero_compare_backend_tests.zig": "6e3ba95237c55cb79f48eed54b87e6ac067ae01be71634415ac9e7633c8bcd4a",
+    "src/codegen/tass64/register_values.zig": "a56e9c3cdf53472404abd8e79f80a019a9a19bfaaa67f91993eda91c34a0bd7a"
+  }
+}

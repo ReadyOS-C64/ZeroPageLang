@@ -1,0 +1,552 @@
+--- a/src/codegen/tass64/loop_formal_bytes.zig
++++ b/src/codegen/tass64/loop_formal_bytes.zig
+@@ -0,0 +1,311 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const loops = @import("loop_invariants.zig");
++const formals = @import("loop_formal_invariants.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn direct(node: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .direct and same(inst.operand.direct.name, name) and inst.operand.direct.offset == offset;
++}
++fn immediate(node: layout.Line, op: machine.Op, value: u32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .immediate and machine.integer(inst.operand.immediate) == value;
++}
++fn byteType(p: ast.Program, ty: ast.Type) bool {
++    return ty == .u8 or ty == .bool or (ty == .custom and p.findEnum(ty.custom) != null);
++}
++
++// A prefix call may observe an early-published formal even when it never
++// writes it. Check every actual native effect, transitively and without
++// recursive assumptions. Indexed reads need the original source/native
++// guarded lookup certificate, not a blanket 255-byte approximation.
++const Prefix = struct {
++    a: std.mem.Allocator,
++    context: regions.Context,
++    functions: []const loops.Function,
++    targets: []const storage.Location,
++    active: std.ArrayList([]const u8) = .empty,
++    fn instruction(self: *Prefix, inst: machine.Instruction, raw: ?usize) anyerror!bool {
++        if (inst.op == .jsr) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++            const name = inst.operand.direct.name;
++            for (self.active.items) |one| if (same(one, name)) return false;
++            const f = for (self.functions) |one| {
++                if (same(one.name, name)) break one;
++            } else return false;
++            const text = try std.mem.join(self.a, "\n", self.context.lines[f.first - 1 .. f.end + 1]);
++            const graph = try layout.parseForSize(self.a, text);
++            if (!self.context.admits(name, f.first - 1, f.end, graph)) return false;
++            try self.active.append(self.a, name);
++            defer _ = self.active.pop();
++            for (graph.nodes.items) |node| {
++                if (layout.label(node.text) != null) continue;
++                const next = machine.Instruction.parse(node.text) orelse return false;
++                if (!try self.instruction(next, f.first - 1 + node.index)) return false;
++            }
++            return true;
++        }
++        if (inst.op == .rts or inst.op == .jmp or layout.conditional(inst.op)) return true; // admits validated local control.
++        const effect = inst.effects();
++        if (effect.barrier or effect.writes & (machine.i | machine.d) != 0) return false;
++        if (effect.memory == .none) return true;
++        if (effect.memory == .stack) return inst.op == .pha or inst.op == .pla or inst.op == .php; // disjoint hardware page, preserved.
++        var location: storage.Location = undefined;
++        var width: u32 = 1;
++        if (inst.operand == .direct) {
++            location = self.context.model.resolveObject(inst.operand.direct, 1) orelse return false;
++        } else if (inst.operand == .indexed and effect.memory == .read and raw != null) {
++            const lookup = for (self.context.lookups) |one| {
++                if (one.raw_load == raw.?) break one;
++            } else return false;
++            location = .{ .frame = lookup.frame, .offset = 0 };
++            width = std.math.cast(u32, lookup.count) orelse return false;
++            const actual = self.context.model.resolveObject(inst.operand.indexed.base, width) orelse return false;
++            if (actual.frame != location.frame or actual.offset != 0) return false;
++            // A crossing NMOS absolute-indexed read also reads the old page
++            // with the new low byte. That dummy address can precede the table,
++            // never follow the guarded final address. Restrict this admission
++            // to complete target frames following the table in the same
++            // monotonic RAM segment; ordinary object disjointness alone would
++            // not exclude an earlier target on the dummy-read page.
++            const table = self.context.model.frames.items[location.frame];
++            const physical = self.context.bounds.frames[location.frame] orelse return false;
++            if (table.domain == 0 or physical.first < 0x200 or physical.end >= 0x8000) return false;
++            for (self.targets) |target| {
++                const frame = self.context.model.frames.items[target.frame];
++                if (target.frame <= location.frame or frame.domain != table.domain) return false;
++            }
++        } else return false;
++        const frame = self.context.model.frames.items[location.frame];
++        if (!frame.valid or !frame.ordinary_ram) return false;
++        for (self.targets) |target| if (!self.context.model.disjoint(location, width, target, 1)) return false;
++        return true;
++    }
++};
++
++/// Move two complete private invariant byte formals across a mandatory real
++/// prefix call. Keep argument scratch writes, source events and every JSR.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; loop invariant byte formals ") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const context = try regions.prepare(a, program, assembly) orelse return null;
++    const functions = try loops.collectFunctions(a, context.lines);
++    var cursor: usize = 0;
++    while (cursor < context.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(context.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        var end = cursor + 1;
++        while (end < context.lines.len and !std.mem.startsWith(u8, trim(context.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == context.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", context.lines[cursor .. end + 1]));
++        if (!context.admits(owner, cursor, end, graph)) continue;
++        const function = for (functions.items) |one| {
++            if (same(one.name, owner)) break one;
++        } else continue;
++        for (f.body) |stmt| {
++            if (stmt != .for_stmt) continue;
++            const loop = stmt.for_stmt;
++            if (loop.source != .range or loop.source.range != .int or loop.source.range.int < 2 or loop.source.range.int > 255 or loop.body.len < 2 or loop.body[0] != .var_decl or loop.body[1] != .if_stmt) continue;
++            const first = loop.body[0].var_decl;
++            if (first.init != .call) continue;
++            const condition = loop.body[1].if_stmt.condition;
++            if (condition != .call or condition.call.args.len != 3) continue;
++            const helper = program.findFunction(condition.call.target) orelse continue;
++            if (helper.exported or same(helper.name, owner) or helper.params.len != 3 or !byteType(program, helper.params[0].ty) or !byteType(program, helper.params[1].ty) or !byteType(program, helper.params[2].ty)) continue;
++            var sources: [2][]const u8 = undefined;
++            var targets: [2][]const u8 = undefined;
++            var source_locs: [2]storage.Location = undefined;
++            var target_locs: [2]storage.Location = undefined;
++            var safe = true;
++            for (0..2) |i| {
++                const arg = condition.call.args[i];
++                if (arg != .value or arg.value != .ident) {
++                    safe = false;
++                    break;
++                }
++                sources[i] = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, arg.value.ident });
++                targets[i] = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, helper.params[i].name });
++                source_locs[i] = context.model.resolveObject(.{ .name = sources[i] }, 1) orelse {
++                    safe = false;
++                    break;
++                };
++                target_locs[i] = context.model.resolveObject(.{ .name = targets[i] }, 1) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!same(context.model.frames.items[source_locs[i].frame].owner, owner) or !same(context.model.frames.items[target_locs[i].frame].owner, helper.name) or !formals.protectedOrigins(context, source_locs[i]) or !formals.protectedOrigins(context, target_locs[i])) {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe) continue;
++            for (source_locs) |source| for (target_locs) |target| {
++                if (!context.model.disjoint(source, 1, target, 1)) safe = false;
++            };
++            if (!safe or !context.model.disjoint(target_locs[0], 1, target_locs[1], 1)) continue;
++            const ns = graph.nodes.items;
++            const top_name = try std.fmt.allocPrint(a, "for_{d}_top", .{loop.id});
++            const body_name = try std.fmt.allocPrint(a, "for_{d}_body", .{loop.id});
++            const next_name = try std.fmt.allocPrint(a, "for_{d}_next", .{loop.id});
++            const done_name = try std.fmt.allocPrint(a, "for_{d}_done", .{loop.id});
++            const top = graph.target(top_name) orelse continue;
++            const body = graph.target(body_name) orelse continue;
++            const next = graph.target(next_name) orelse continue;
++            const done = graph.target(done_name) orelse continue;
++            if (top < 3 or body <= top or next <= body or done != next + 3) continue;
++            const index_inst = machine.Instruction.parse(ns[top + 1].text) orelse continue;
++            if (index_inst.op != .lda or index_inst.operand != .direct or index_inst.operand.direct.offset != 0) continue;
++            const index = index_inst.operand.direct.name;
++            const index_loc = context.model.resolveObject(.{ .name = index }, 2) orelse continue;
++            if (!same(context.model.frames.items[index_loc.frame].owner, owner) or !immediate(ns[top - 3], .lda, 0) or !direct(ns[top - 2], .sta, index, 0) or !direct(ns[top - 1], .sta, index, 1) or !immediate(ns[top + 2], .cmp, loop.source.range.int) or !direct(ns[next + 1], .inc, index, 0) or !direct(ns[next + 2], .jmp, top_name, 0)) continue;
++            for (source_locs) |loc| {
++                if (!context.model.disjoint(index_loc, 2, loc, 1)) safe = false;
++            }
++            for (target_locs) |loc| {
++                if (!context.model.disjoint(index_loc, 2, loc, 1)) safe = false;
++            }
++            if (!safe or !((body == top + 4 and direct(ns[top + 3], .bcs, done_name, 0)) or (body == top + 5 and direct(ns[top + 3], .bcc, body_name, 0) and direct(ns[top + 4], .jmp, done_name, 0)))) continue;
++            for (ns, 0..) |node, at| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (inst.op != .jsr and inst.op != .jmp and !layout.conditional(inst.op)) continue;
++                if (inst.operand != .direct or inst.operand.direct.offset != 0) {
++                    safe = false;
++                    break;
++                }
++                if (graph.target(inst.operand.direct.name)) |to| {
++                    if (to >= top and to < done and (at < top or at >= done)) safe = false;
++                    if (to == top and at != next + 2) safe = false;
++                }
++            }
++            if (!safe) continue;
++            const last_target = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, helper.params[2].name });
++            var packet: ?usize = null;
++            for (body + 1..next) |at| {
++                if (at + 12 >= next or !direct(ns[at], .lda, sources[0], 0) or !direct(ns[at + 2], .lda, sources[1], 0) or !direct(ns[at + 7], .sta, targets[0], 0) or !direct(ns[at + 9], .sta, targets[1], 0) or !direct(ns[at + 11], .sta, last_target, 0) or !direct(ns[at + 12], .jsr, helper.name, 0)) continue;
++                var scratch: [3][]const u8 = undefined;
++                var complete = true;
++                for (0..3) |i| {
++                    const store = machine.Instruction.parse(ns[at + i * 2 + 1].text) orelse {
++                        complete = false;
++                        break;
++                    };
++                    if (store.op != .sta or store.operand != .direct or store.operand.direct.offset != 0) {
++                        complete = false;
++                        break;
++                    }
++                    scratch[i] = store.operand.direct.name;
++                    const loc = context.model.resolveObject(store.operand.direct, 1) orelse {
++                        complete = false;
++                        break;
++                    };
++                    if (!same(context.model.frames.items[loc.frame].owner, "compiler:scratch") or !direct(ns[at + 6 + i * 2], .lda, scratch[i], 0)) {
++                        complete = false;
++                        break;
++                    }
++                    for (0..i) |j| if (same(scratch[i], scratch[j])) {
++                        complete = false;
++                    };
++                }
++                const last_load = machine.Instruction.parse(ns[at + 4].text) orelse continue;
++                if (!complete or last_load.op != .lda or last_load.operand != .direct or context.model.resolveObject(last_load.operand.direct, 1) == null) continue;
++                for (graph.raw.items[ns[at].index + 1 .. ns[at + 11].index]) |raw| if (std.mem.startsWith(u8, trim(raw), "; zeropage_")) {
++                    complete = false;
++                };
++                if (complete) {
++                    packet = at;
++                    break;
++                }
++            }
++            const p = packet orelse continue;
++            // All branch spans are non-growing under the exact +12/-3 edit.
++            for (ns, 0..) |node, from| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (!layout.conditional(inst.op)) continue;
++                const to = graph.target(inst.operand.direct.name) orelse {
++                    safe = false;
++                    break;
++                };
++                const fd: i8 = if (from < top - 3) 0 else if (from < p + 6) 12 else -3;
++                const td: i8 = if (to < top - 3) 0 else if (to < p + 6) 12 else -3;
++                if ((to > from and td > fd) or (to < from and fd > td)) safe = false;
++            }
++            if (!safe) continue;
++            var prefix = Prefix{ .a = a, .context = context, .functions = functions.items, .targets = &target_locs };
++            var prefix_calls: usize = 0;
++            for (ns[body + 1 .. p]) |node| {
++                const inst = machine.Instruction.parse(node.text) orelse {
++                    safe = false;
++                    break;
++                };
++                if (inst.op == .jmp or inst.op == .rts or layout.conditional(inst.op)) {
++                    safe = false;
++                    break;
++                }
++                if (inst.op == .jsr) prefix_calls += 1;
++                if (!try prefix.instruction(inst, cursor + node.index)) {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe or prefix_calls == 0) continue;
++            var protected: std.ArrayList(formals.Protected) = .empty;
++            for (source_locs) |loc| try protected.append(a, .{ .location = loc, .width = 1 });
++            for (target_locs) |loc| try protected.append(a, .{ .location = loc, .width = 1 });
++            try protected.append(a, .{ .location = index_loc, .width = 2 });
++            for (f.params) |param| if (param.ty == .pointer) {
++                const symbol = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, param.name });
++                const loc = context.model.resolveObject(.{ .name = symbol }, 2) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!formals.protectedOrigins(context, loc)) {
++                    safe = false;
++                    break;
++                }
++                try protected.append(a, .{ .location = loc, .width = 2 });
++            };
++            const indirect = try a.alloc(bool, ns.len);
++            @memset(indirect, false);
++            for (ns[body + 1 .. next], body + 1..) |node, at| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (inst.effects().memory == .write and inst.operand == .indirect) {
++                    if (!try formals.sourceIndirect(a, context, graph, f, loop.body, first.name, at)) {
++                        safe = false;
++                        break;
++                    }
++                    indirect[at] = true;
++                }
++            }
++            if (!safe or !try formals.writesSafe(a, context, graph, functions.items, function, body + 1, next, &.{ p + 7, p + 9 }, protected.items, indirect)) continue;
++            var out: std.Io.Writer.Allocating = .init(a);
++            for (graph.raw.items, 0..) |raw, at| {
++                if (at == ns[top - 3].index) try out.writer.print("; loop invariant byte formals owner={s} callee={s} source0={s} target0={s} source1={s} target1={s} count={d}\n    lda {s}\n    sta {s}\n    lda {s}\n    sta {s}\n", .{ owner, helper.name, sources[0], targets[0], sources[1], targets[1], loop.source.range.int, sources[0], targets[0], sources[1], targets[1] });
++                var dropped = false;
++                for (ns[p + 6 .. p + 11]) |one| if (one.index == at) {
++                    dropped = true;
++                };
++                if (!dropped) try out.writer.print("{s}\n", .{raw});
++            }
++            if (!context.admits(owner, cursor, end, try layout.parseForSize(a, out.written()))) continue;
++            var full: std.Io.Writer.Allocating = .init(a);
++            for (context.lines[0..cursor]) |raw| try full.writer.print("{s}\n", .{raw});
++            try full.writer.writeAll(out.written());
++            try full.writer.print("; fixed-extent loop byte formal padding owner={s} bytes=3\n    .fill 3,0\n", .{owner});
++            for (context.lines[end + 1 ..]) |raw| try full.writer.print("{s}\n", .{raw});
++            return try allocator.dupe(u8, full.written());
++        }
++        cursor = end;
++    }
++    return null;
++}
+--- a/src/codegen/tass64/loop_formal_invariants.zig
++++ b/src/codegen/tass64/loop_formal_invariants.zig
+@@ -50,19 +50,19 @@
+ // Couple every projected indirect store to the original source pointer/index
+ // and complete unchanged native address packet. Arbitrary numeric P setups,
+ // alternate index modes, clobbered base words and unknown writes decline.
+-fn sourceIndirect(a: std.mem.Allocator, context: regions.Context, graph: layout.Analysis, f: ast.Function, shape: Shape, at: usize) !bool {
++pub fn sourceIndirect(a: std.mem.Allocator, context: regions.Context, graph: layout.Analysis, f: ast.Function, source_body: []const ast.Stmt, source_offset: []const u8, at: usize) !bool {
+     const ns = graph.nodes.items;
+     if (at < 12 or !same(ns[at].text, "sta (zeropage_ptr_tmp),y") or !same(ns[at - 1].text, "pla") or !immediate(ns[at - 2], .ldy, 0) or !direct(ns[at - 3], .sta, "zeropage_ptr_tmp", 1) or !same(ns[at - 5].text, "txa") or !direct(ns[at - 6], .sta, "zeropage_ptr_tmp", 0) or !same(ns[at - 8].text, "clc") or !direct(ns[at - 9], .stx, "zeropage_ptr_value", 1) or !direct(ns[at - 10], .sta, "zeropage_ptr_value", 0)) return false;
+-    const offset = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, shape.offset });
++    const offset = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, source_offset });
+     if (!direct(ns[at - 11], .lda, offset, 0) or context.model.resolveObject(.{ .name = offset }, 2) == null or hasNotes(graph, ns[at - 11].index + 1, ns[at].index)) return false;
+     for (f.params) |param| {
+-        if (param.ty != .pointer or param.ty.pointer.child != .scalar or param.ty.pointer.child.scalar != .u8 or !sourceWrite(shape.body, param.name, shape.offset)) continue;
++        if (param.ty != .pointer or param.ty.pointer.child != .scalar or param.ty.pointer.child.scalar != .u8 or !sourceWrite(source_body, param.name, source_offset)) continue;
+         const pointer = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, param.name });
+         if (direct(ns[at - 7], .adc, pointer, 0) and direct(ns[at - 4], .adc, pointer, 1)) return true;
+     }
+     return false;
+ }
+-fn protectedOrigins(context: regions.Context, loc: storage.Location) bool {
++pub fn protectedOrigins(context: regions.Context, loc: storage.Location) bool {
+     const frame = context.model.frames.items[loc.frame];
+     const span = context.bounds.frames[loc.frame] orelse return false;
+     if (!frame.valid or !frame.ordinary_ram or span.first < 0x200 or span.end >= 0x8000) return false;
+@@ -103,12 +103,13 @@
+ // All direct effects and transitive calls must preserve each protected word.
+ // Only source/native-certified nonaliasing indirect writes can be projected
+ // out of this query. Unknown/numeric effects and recursive calls still fail.
+-fn writesSafe(a: std.mem.Allocator, context: regions.Context, graph: layout.Analysis, functions: []const loops.Function, f: loops.Function, first: usize, end: usize, packet: usize, protected: []const storage.Location, indirect: []const bool) !bool {
++pub const Protected = struct { location: storage.Location, width: u32 };
++pub fn writesSafe(a: std.mem.Allocator, context: regions.Context, graph: layout.Analysis, functions: []const loops.Function, f: loops.Function, first: usize, end: usize, skipped: []const usize, protected: []const Protected, indirect: []const bool) !bool {
+     for (protected) |source| {
+-        var query = loops.Analysis{ .allocator = a, .model = &context.model, .lines = context.lines, .functions = functions, .source = source, .source_width = 2, .allow_pointer_scratch_writes = true, .preserve_decimal_mode = true, .require_closed_calls = true };
++        var query = loops.Analysis{ .allocator = a, .model = &context.model, .lines = context.lines, .functions = functions, .source = source.location, .source_width = source.width, .allow_pointer_scratch_writes = true, .preserve_decimal_mode = true, .require_closed_calls = true };
+         defer query.callers.deinit(a);
+         for (graph.nodes.items[first..end], first..) |node, at| {
+-            if (at == packet + 1 or at == packet + 3 or layout.label(node.text) != null) continue;
++            if (std.mem.indexOfScalar(usize, skipped, at) != null or layout.label(node.text) != null) continue;
+             const inst = machine.Instruction.parse(node.text) orelse return false;
+             if (at < indirect.len and indirect[at]) continue;
+             if (!try query.instructionSafe(inst, f)) return false;
+@@ -251,8 +252,8 @@
+                 }
+             }
+             if (!safe) continue;
+-            var protected: std.ArrayList(storage.Location) = .empty;
+-            try protected.appendSlice(a, &.{ source_loc, target_loc, index_loc });
++            var protected: std.ArrayList(Protected) = .empty;
++            try protected.appendSlice(a, &.{ .{ .location = source_loc, .width = 2 }, .{ .location = target_loc, .width = 2 }, .{ .location = index_loc, .width = 2 } });
+             for (f.params) |param| if (param.ty == .pointer) {
+                 const pointer = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, param.name });
+                 const loc = context.model.resolveObject(.{ .name = pointer }, 2) orelse {
+@@ -263,21 +264,21 @@
+                     safe = false;
+                     break;
+                 }
+-                try protected.append(a, loc);
++                try protected.append(a, .{ .location = loc, .width = 2 });
+             };
+             const indirect = try a.alloc(bool, ns.len);
+             @memset(indirect, false);
+             for (ns[body + 1 .. next], body + 1..) |node, at| {
+                 const inst = machine.Instruction.parse(node.text) orelse continue;
+                 if (inst.effects().memory == .write and inst.operand == .indirect) {
+-                    if (!try sourceIndirect(a, context, graph, f, shape, at)) {
++                    if (!try sourceIndirect(a, context, graph, f, shape.body, shape.offset, at)) {
+                         safe = false;
+                         break;
+                     }
+                     indirect[at] = true;
+                 }
+             }
+-            if (!safe or !try writesSafe(a, context, graph, functions.items, function, body + 1, next, p, protected.items, indirect)) continue;
++            if (!safe or !try writesSafe(a, context, graph, functions.items, function, body + 1, next, &.{ p + 1, p + 3 }, protected.items, indirect)) continue;
+             var out: std.Io.Writer.Allocating = .init(a);
+             for (graph.raw.items, 0..) |raw, at| {
+                 if (at == ns[top - 3].index) try out.writer.print("; loop invariant formal owner={s} callee={s} source={s} target={s} width=2 count={d}\n    lda {s}\n    sta {s}\n    lda {s}+1\n    sta {s}+1\n", .{ owner, callee.name, source, target, shape.count, source, target, source, target });
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, final };
++
++pub fn emitBeforeLoopBytesForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_loop_bytes);
++}
+ 
+ pub fn emitBeforeLoopFormalsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_loop_formals);
+@@ -1096,6 +1100,15 @@
+         return err;
+     };
+     if (loop_formals) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_loop_bytes) return optimized;
++    const loop_bytes = @import("loop_formal_bytes.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (loop_bytes) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/loop_formal_byte_tests.zig
++++ b/src/loop_formal_byte_tests.zig
+@@ -0,0 +1,115 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/loop_formal_bytes.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "loop byte formals cross actual guarded prefix call without changing full source types or calls" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const original = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(original);
++        const before = try pipeline.emitBeforeLoopBytesForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; loop invariant byte formals owner=drawCell callee=glyphFilled") != null);
++        for ([_][]const u8{ "glyphFilled_cell", "glyphFilled_selected" }) |target| {
++            const store = try std.fmt.allocPrint(a, "    sta {s}\n", .{target});
++            defer a.free(store);
++            try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, store));
++        }
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++        }
++        const final = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(final);
++        try std.testing.expectEqualStrings(original, final);
++        const again = try pass.rewrite(a, parsed.program, after);
++        defer if (again) |s| a.free(s);
++        try std.testing.expect(again == null);
++    }
++}
++test "loop byte formals reject early reads writes recursion unknown indexed origins and changed guards" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeLoopBytesForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "pixelOffset:\n", "pixelOffset:\n    lda glyphFilled_cell\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    sta glyphFilled_selected\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    inc glyphFilled_cell\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    jsr pixelOffset\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    lda glyphFilled_cell,x\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    lda $df00\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    lda (zeropage_ptr_tmp),y\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    sta drawCell_selected\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    sta glyphFilled_cell\n" },
++        .{ "    cmp #9\n    bcs zeropage_selector_add_20_done", "    cmp #10\n    bcs zeropage_selector_add_20_done" },
++        .{ "    lda zeropage_call_arg_0\n    sta glyphFilled_cell", "    lda zeropage_call_arg_1\n    sta glyphFilled_cell" },
++        .{ "    sta glyphFilled_selected\n", "; zeropage_future_observer\n    sta glyphFilled_selected\n" },
++        .{ "    jsr drawCell\n", "    jsr for_8_top\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(changed);
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
++test "loop byte formals decline earlier target frames potentially covered by indexed dummy reads" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    const pixel = std.mem.indexOf(u8, source, "fn pixelOffset(").?;
++    const glyph = std.mem.indexOf(u8, source, "fn glyphFilled(").?;
++    const color = std.mem.indexOf(u8, source, "fn glyphColor(").?;
++    const changed = try std.mem.concat(a, u8, &.{ source[0..pixel], source[glyph..color], source[pixel..glyph], source[color..] });
++    defer a.free(changed);
++    const parsed = try parser.parseSource(a, changed);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeLoopBytesForTest(a, parsed.program);
++    defer a.free(before);
++    // The original source/native bounded table still exists; its target
++    // formals now precede it, so this particular dummy-read proof declines.
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const context = try @import("codegen/tass64/regional_control.zig").prepare(arena.allocator(), parsed.program, before) orelse return error.ExpectedContext;
++    try std.testing.expectEqual(@as(usize, 1), context.lookups.len);
++    const target = context.model.resolveObject(.{ .name = "glyphFilled_cell" }, 1) orelse return error.ExpectedFormal;
++    try std.testing.expect(target.frame < context.lookups[0].frame);
++    const result = try pass.rewrite(a, parsed.program, before);
++    defer if (result) |s| a.free(s);
++    try std.testing.expect(result == null);
++}
++test "loop byte formals retain public zero-trip varying and observer source fallbacks" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn glyphFilled(", "export fn glyphFilled(" },
++        .{ "for (0..9) |pixel|", "for (0..0) |pixel|" },
++        .{ "glyphFilled(cell, selected, pixel)", "glyphFilled(cell, pixel == 1, pixel)" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, source, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeLoopBytesForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -16,6 +16,7 @@
+     _ = @import("regional_control_tests.zig");
+     _ = @import("regional_boolean_tests.zig");
+     _ = @import("loop_formal_invariant_tests.zig");
++    _ = @import("loop_formal_byte_tests.zig");
+     _ = @import("regional_ram_availability_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");

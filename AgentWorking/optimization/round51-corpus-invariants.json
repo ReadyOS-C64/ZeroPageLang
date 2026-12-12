@@ -1,0 +1,91 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 288,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64"
+  ],
+  "full_prior_label_sequences_equal": 288,
+  "prior_source_label_sequences_equal": 291,
+  "static_copy_labels": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64": {
+      "removed": [
+        "zeropage_stream_copy_2_bounds",
+        "zeropage_stream_copy_2_fallback",
+        "zeropage_stream_copy_2_fast",
+        "zeropage_stream_copy_2_page",
+        "zeropage_stream_copy_2_tail_setup",
+        "zeropage_stream_copy_2_tail",
+        "zeropage_stream_copy_2_finish",
+        "zeropage_stream_copy_2_last_page",
+        "zeropage_stream_copy_2_last_address"
+      ],
+      "added": [
+        "zeropage_static_copy_short",
+        "zeropage_static_copy_page",
+        "zeropage_static_copy_full",
+        "zeropage_static_copy_finish",
+        "zeropage_static_copy_zero"
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64": {
+      "removed": [
+        "zeropage_stream_copy_2_bounds",
+        "zeropage_stream_copy_2_fallback",
+        "zeropage_stream_copy_2_fast",
+        "zeropage_stream_copy_2_page",
+        "zeropage_stream_copy_2_tail_setup",
+        "zeropage_stream_copy_2_tail",
+        "zeropage_stream_copy_2_finish",
+        "zeropage_stream_copy_2_last_page",
+        "zeropage_stream_copy_2_last_address"
+      ],
+      "added": [
+        "zeropage_static_copy_short",
+        "zeropage_static_copy_page",
+        "zeropage_static_copy_full",
+        "zeropage_static_copy_finish",
+        "zeropage_static_copy_zero"
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64": {
+      "removed": [
+        "zeropage_stream_copy_2_bounds",
+        "zeropage_stream_copy_2_fallback",
+        "zeropage_stream_copy_2_fast",
+        "zeropage_stream_copy_2_page",
+        "zeropage_stream_copy_2_tail_setup",
+        "zeropage_stream_copy_2_tail",
+        "zeropage_stream_copy_2_finish",
+        "zeropage_stream_copy_2_last_page",
+        "zeropage_stream_copy_2_last_address"
+      ],
+      "added": [
+        "zeropage_static_copy_short",
+        "zeropage_static_copy_page",
+        "zeropage_static_copy_full",
+        "zeropage_static_copy_finish",
+        "zeropage_static_copy_zero"
+      ]
+    }
+  },
+  "prior_zero_page_policy_records_equal": 291,
+  "prior_physical_zero_page_layouts_equal": 291,
+  "scratch_benefit_changes": {},
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 336999,
+    "after_bytes": 336511,
+    "smaller": 3,
+    "same": 288,
+    "larger": 0,
+    "timed": 285,
+    "faster": 3,
+    "same_cycles": 282,
+    "slower": 0
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg",
+      "functions": [
+        {
+          "name": "classifyByte",
+          "declared_parameters": "value: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "classifyWord",
+          "declared_parameters": "value: u16",
+          "mode": 0,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 2
+        },
+        {
+          "name": "classifyUsize",
+          "declared_parameters": "value: usize",
+          "mode": 0,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 2
+        },
+        {
+          "name": "invert",
+          "declared_parameters": "flag: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "boolElse",
+          "declared_parameters": "flag: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "signedByteClass",
+          "declared_parameters": "value: i8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "signedWordClass",
+          "declared_parameters": "value: i16",
+          "mode": 0,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 2
+        },
+        {
+          "name": "charClass",
+          "declared_parameters": "ch: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "blockProng",
+          "declared_parameters": "value: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "nestedSwitch",
+          "declared_parameters": "value: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 1583136,
+        "cycles": [
+          88912780,
+          86269822
+        ],
+        "regressions": 0,
+        "improved": 1053017,
+        "delta_range": [
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+      "functions": [
+        {
+          "name": "chooseCell",
+          "declared_parameters": "flag: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 16,
+        "cycles": [
+          384,
+          360
+        ],
+        "regressions": 0,
+        "improved": 8,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg",
+      "functions": [
+        {
+          "name": "next",
+          "declared_parameters": "cell: Cell",
+          "mode": 0,
+          "domain_cases": 3,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "blockChoice",
+          "declared_parameters": "flag: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "turnScore",
+          "declared_parameters": "turn: Turn",
+          "mode": 6,
+          "domain_cases": 3,
+          "full_parameter_bytes": 1
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 64,
+        "cycles": [
+          1890,
+          1785
+        ],
+        "regressions": 0,
+        "improved": 35,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+      "functions": [
+        {
+          "name": "boolPair",
+          "declared_parameters": "a: bool, b: bool",
+          "mode": 2,
+          "domain_cases": 4,
+          "full_parameter_bytes": 2
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 32,
+        "cycles": [
+          880,
+          856
+        ],
+        "regressions": 0,
+        "improved": 8,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg",
+      "functions": [
+        {
+          "name": "signedByte",
+          "declared_parameters": "ok: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "signedWord",
+          "declared_parameters": "ok: bool",
+          "mode": 0,
+          "domain_cases": 2,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "nestedPick",
+          "declared_parameters": "value: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "boolFromIf",
+          "declared_parameters": "value: u8",
+          "mode": 0,
+          "domain_cases": 256,
+          "full_parameter_bytes": 1
+        },
+        {
+          "name": "wordFromComparison",
+          "declared_parameters": "a: u16, b: u16",
+          "mode": 4,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 4
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 528416,
+        "cycles": [
+          35814032,
+          35024384
+        ],
+        "regressions": 0,
+        "improved": 263216,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg",
+      "functions": [
+        {
+          "name": "countSomeSwitch",
+          "declared_parameters": "input: ?u8",
+          "mode": 5,
+          "domain_cases": 512,
+          "full_parameter_bytes": 2
+        },
+        {
+          "name": "wordSwitch",
+          "declared_parameters": "input: ?u16",
+          "mode": 5,
+          "domain_cases": 131072,
+          "full_parameter_bytes": 3
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 1052672,
+        "cycles": [
+          82032640,
+          80453632
+        ],
+        "regressions": 0,
+        "improved": 526336,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg",
+      "functions": [
+        {
+          "name": "chooseByte",
+          "declared_parameters": "flag: bool, a: u8, b: u8",
+          "mode": 3,
+          "domain_cases": 512,
+          "full_parameter_bytes": 3
+        },
+        {
+          "name": "blockWord",
+          "declared_parameters": "a: u16, b: u16",
+          "mode": 4,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 4
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 528384,
+        "cycles": [
+          31041736,
+          31035532
+        ],
+        "regressions": 0,
+        "improved": 2068,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    },
+    {
+      "source": "examples/small/03_functions.zp64",
+      "before": "build/opt-after/round257/production/corpus-artifacts/examples_small_03_functions_zp64.prg",
+      "after": "build/opt-after/round258/production/corpus-artifacts/examples_small_03_functions_zp64.prg",
+      "functions": [
+        {
+          "name": "isEqual8",
+          "declared_parameters": "value: u8, expected: u8",
+          "mode": 1,
+          "domain_cases": 65536,
+          "full_parameter_bytes": 2
+        }
+      ],
+      "result": {
+        "status": "green",
+        "pairs": 524288,
+        "cycles": [
+          14151680,
+          12584960
+        ],
+        "regressions": 0,
+        "improved": 522240,
+        "delta_range": [
+          -3,
+          0
+        ]
+      }
+    }
+  ],
+  "total_pairs": 4217008,
+  "functions": 25,
+  "method": "Actual unmodified normal CLI before/after functions through a real hardware JSR/RTS. Full declared scalar/enum/bool/optional parameter bytes. All single byte/word raw domains and optional tags/payloads, selected two-parameter full domains; 8 seeded CPU states per tuple, SP0/127/249/253, binary/decimal. Exact raw AXYP/SP/ordered writes/final actual dirty RAM/peak hardware and valid own return payload. Original selected functions must be leaves; no code/source/CPU read substitutions or flag masks. Complete original pointer/IO/called functions remain full host-fixture coverage, not claimed exhaustive here.",
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64": "c58f7c0d65f27a0bb81a70e1be8570c95823a1f30a43e8cfb95df57d506cd5d5",
+    "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64": "85501babdca649561c09e8df7ea6b07b15ba040a6afeb4d16bb23f31539ca6df",
+    "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64": "aa434a21212ae4d74eb18f14a7822acf75ae11f11a766894dc5fc83d0f1037be",
+    "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64": "42f9c99ca5b2b2bd32fce96c7288dc525986e8366b32d4c17a30d6866dde4159",
+    "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64": "f4107f1269a28a58da8f7716d2401668c65b12c331d7a0fc7f379f689330e0d2",
+    "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64": "fd4777e4b52844ecea53b404b12d32de042271f0f1e8437c10dbcb7fbe88651b",
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64": "3ca7e3ac08122307cd006ab0002f5d3b341f35df57f39674826f5d489747b67f",
+    "examples/small/03_functions.zp64": "bb9c3e20ab2e9394729a3bf12f9bd18cd1a9e7552e3978dffeded55049fa227d",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg": "58af33b8b49f1979fad3783b4e011c6ffe55e80e14e77c27eb40ecb0ad0b2ad4",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.asm": "e35464ec0447fa4e8877b30cd0742e6fa2129da67acb2cc9f5bb49635e5bc7f0",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.labels": "d9f4fbdb24dc6a1a36f79b47b2145d3f6f28fe022b1b0d01141cb37490dfd19b",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.zpmap.json": "e63f234f50116031876122479e5443ad3dfd171a8861cd58d92a2212934c6ff4",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg": "66158ebee3af68c6856d30427262d1c764e0207fd6404a2169329589bb0b3688",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.asm": "8193a9f2db7e9ba75c4f81819f4a168eafdc745cf464aa87bff11233d246653f",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.labels": "a8c3cf2955110c3040cca8282196e6dc16659747facc6f22c698f5c52445d8da",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg.zpmap.json": "e63f234f50116031876122479e5443ad3dfd171a8861cd58d92a2212934c6ff4",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg": "da09f263e1a53fe850e756bd8b96ffe66dea69096e20f73a67cc7430e3e7f534",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.asm": "afecf6470922443f11fad71bc0962c3fbced59ec23b0f3058cb67685816abfad",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.labels": "3a7728288e1113e90c61c7a8164c329d08f0f4a88580b229b669b3a8b469fe0a",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.zpmap.json": "b9bc967e756c149a8eb7874f4634c08bbd9bffb00779730454409aabf0ca8184",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg": "a6e8a171b7ebb9c75a59cef76413446b83881a0e1286964f33b511116276f5eb",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.asm": "3a450a82cfd46af6b401def240173ac787369fc173b0e40a9948381e654d843e",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.labels": "3a7728288e1113e90c61c7a8164c329d08f0f4a88580b229b669b3a8b469fe0a",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg.zpmap.json": "b9bc967e756c149a8eb7874f4634c08bbd9bffb00779730454409aabf0ca8184",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg": "dedf2d209d86d8d481acafe9ef35447fa15b110086bf36afad3bf64f1d0b9ef9",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.asm": "e94d4529a271755b019ede0724f57ab252b24cd0afe868c372bf7c516d6e730d",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.labels": "3542784df8a7730a46b41a5f85f2c3e9636c411b383598b2737f7998ff43b1b4",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.zpmap.json": "302241b47070d29312425c76d8cf570f38668b58a27f3d418340290bb605f9e2",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg": "990843fc6c36f2a5ef713590fa49fb7f477bc4d379cade3e8290996b897a71ef",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.asm": "54745bee6a8416015f8a85349df046b69073ced8ccf68595ce35a2a366cccd12",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.labels": "3542784df8a7730a46b41a5f85f2c3e9636c411b383598b2737f7998ff43b1b4",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg.zpmap.json": "302241b47070d29312425c76d8cf570f38668b58a27f3d418340290bb605f9e2",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "e19b551801152deecd056a8023499297f18df10ff5967d7f4f83f70988aa1feb",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.asm": "887eca8c4372641a9e1aa2ad8be9001eb7b1fede7f6829ad9fa8156acaa38bb6",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.labels": "0feea3aa02a3d0608c8dd5a789e5277bd538310d46d6bd765675c236354bbb1b",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.zpmap.json": "9fa1c06d0f7739341abc732ab60140069fe349494adba8843fb9b7f18819e8cc",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg": "7a13e0ad11adddbea594d772d9730e5b2f867dbef7897a87bc9ed23826c390c7",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.asm": "c118b0bcbc783d603f24b67edff8d5179f1784b042568c32652427c81d8a02dd",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.labels": "0feea3aa02a3d0608c8dd5a789e5277bd538310d46d6bd765675c236354bbb1b",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg.zpmap.json": "9fa1c06d0f7739341abc732ab60140069fe349494adba8843fb9b7f18819e8cc",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg": "236dd6b86a2ee7f4b2f337d4b43fe284a9dee48bb285b31f8667f2b832fe2baf",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.asm": "d3dcc35f0fc7ef1b66ac48b5ab61ba5a088c8363be2ee7102e1f7b8e7b4f026f",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.labels": "d98084a6c2143df7511f952de06b3055fe2016a573fe53fa8fda64347d07e1b0",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.zpmap.json": "836c3b7e5488a696e8f0ebd1babd1a2d63a0e6ea637c24c52a9671baad69724d",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg": "507674781a8c7e79242d36924bebc236a5c2841a195fad02e7f09f63c9f70805",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.asm": "6d35f7590b587e60f15f9f96d54826345285cff1387ea95ab5fe8ef3c7d03f35",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.labels": "d98084a6c2143df7511f952de06b3055fe2016a573fe53fa8fda64347d07e1b0",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg.zpmap.json": "836c3b7e5488a696e8f0ebd1babd1a2d63a0e6ea637c24c52a9671baad69724d",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg": "e34788a675cb7bee504455bc373b17e4f8242667dc450689d2cea50f98eb1ba2",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.asm": "1c39cd4e4694319764f946bea133741e1ff80b18e2ebc264526b64eb6926b0e1",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.labels": "c5b405194add5c22315613a61875a089d8a24812ad0c3ebaa76c8bbb6807558e",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.zpmap.json": "703007b42ed87a0abf14ef0abf1b5ffae1ea1d9bacf42301219d64fd0ee5a079",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg": "e839c9f39e3491d192384d134ee903aaa71eefd5c39d8ca8b8d1402166c7a60b",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.asm": "15aedb5d8aed0f9e9e1297e246b192c1a49eb8d9f100610f05a991478ad42cfe",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.labels": "c5b405194add5c22315613a61875a089d8a24812ad0c3ebaa76c8bbb6807558e",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg.zpmap.json": "703007b42ed87a0abf14ef0abf1b5ffae1ea1d9bacf42301219d64fd0ee5a079",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "10d3c40fc48fa5e1bc996335080119a72b72d0fb7525612731c45c66e791881c",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.asm": "5b73e915578460ac8680905ecd913574d1b6215b146f2affe89fd26c0289705c",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.labels": "bac0f26b8662a903b723fbc6bdcd29719a2be0b0b66701e82f5f83dcf3e7aba7",
+    "build/opt-after/round257/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.zpmap.json": "e811eef7fd29ffa5df887ff373567ce624c56f5a259267f978044255c8542210",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "b115828a8a9990210b3e6b6fc655b09bc2ef32dd3987a063d781f6342b59bd3e",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.asm": "cf60154cfccd22fd5158871b95a6115b03bc15710493008a4adb851bcd83f6e8",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.labels": "bac0f26b8662a903b723fbc6bdcd29719a2be0b0b66701e82f5f83dcf3e7aba7",
+    "build/opt-after/round258/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg.zpmap.json": "e811eef7fd29ffa5df887ff373567ce624c56f5a259267f978044255c8542210",
+    "build/opt-after/round257/production/corpus-artifacts/examples_small_03_functions_zp64.prg": "9be9a78fefeb763c365339069f5628aee68439278d0318272a079336f488d0a0",
+    "build/opt-after/round257/production/corpus-artifacts/examples_small_03_functions_zp64.prg.asm": "e739e4a09ee39c10277b7a4cc55bf7df5098f92e749c3d348ce301e7fedced1e",
+    "build/opt-after/round257/production/corpus-artifacts/examples_small_03_functions_zp64.prg.labels": "66b089669c95b8241d59ad32c07f15131c13be01c78673a99b8be27f9b0c6c92",
+    "build/opt-after/round257/production/corpus-artifacts/examples_small_03_functions_zp64.prg.zpmap.json": "17edcf38620ac4190f1246a23d0c377520ab22243efe5fd4774146029c72a3b0",
+    "build/opt-after/round258/production/corpus-artifacts/examples_small_03_functions_zp64.prg": "1017ea2a027e71fba62218041db0709b70eb30bc7e9186ccdcbe84243486dcb3",
+    "build/opt-after/round258/production/corpus-artifacts/examples_small_03_functions_zp64.prg.asm": "dd6874a50961733b7e77ef9363373c2764e36ab5cb49e826dc4959c0481edf4f",
+    "build/opt-after/round258/production/corpus-artifacts/examples_small_03_functions_zp64.prg.labels": "dc60d92e513f48a76336bed4cb71ecf50e4d11c3435064df6ef4167fb925521b",
+    "build/opt-after/round258/production/corpus-artifacts/examples_small_03_functions_zp64.prg.zpmap.json": "17edcf38620ac4190f1246a23d0c377520ab22243efe5fd4774146029c72a3b0",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleExec_cpp.h": "a934618eef43a234578e9d8f32632af7357296277b78c2d561031c7266c43581",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round258/focused.py": "166e66244956e667225f567d1053b58f2d330028992302a205e9683777898781",
+    "build/opt-after/round258/focused.cpp": "f5cbec5bf56017d1aeb21e2dffe299338ef3a5c3808d0b49431c48de5ea8aa54",
+    "build/opt-after/round258/focused": "b112c90edc83f7e170025d53b58bb7db43767a18d9c48ae075369763994a64d2",
+    "build/opt-after/round258/switch_scalars.plan": "0d16cfeb6dc074ab3a041ed103788f55b09e00aada612a2edd9374de4e9552a3",
+    "build/opt-after/round258/enum_struct_extra.plan": "98c14dab2b083afb8ec2b9dde965e70e56251392b1bc157df76911cd577fb456",
+    "build/opt-after/round258/enums.plan": "c2c6c8386ff56e316494a3bbaf8a3b6471772bb251c07b7a9cc99f6ef08dd44d",
+    "build/opt-after/round258/loops_calls_conditions_extra.plan": "a2fbdfeb1a59cf1a0c35a089848560663aff09a29de405bb1b29fd92049109c3",
+    "build/opt-after/round258/scalar_if_expressions.plan": "7b6fa23e0249ce0973d3bb13f58d518105e1edcb355a9c7574f362a7c4680834",
+    "build/opt-after/round258/optionals_scalars.plan": "8741633975acbf11fe4ef2c8604c7a80a779bb14a318fa66562a4d325eac4393",
+    "build/opt-after/round258/operator_precedence_extra.plan": "8fbfd572b685973fd82d3ece10a43dd2869bb70011b5f065a6e78d0d55e700e5",
+    "build/opt-after/round258/03_functions.plan": "57cf2d7ed9e91db3a85ef36a0de4e32fe2a79cbbc94d5cc09af0d059de52a352",
+    "build/opt-after/round258/switch_scalars-focused.log": "9e1c186ba4f730beaec755148e73013bdc98559f325718e6316d0a80b0cf55d0",
+    "build/opt-after/round258/enum_struct_extra-focused.log": "af2e74b6ace33463fcf730635a6e7f94fa692388b2591053e3b551f7bebc64b1",
+    "build/opt-after/round258/enums-focused.log": "ce29a560e751f0b2de5ebfa4737445dcaf67ccad583e09cb555c26e14e615ec4",
+    "build/opt-after/round258/loops_calls_conditions_extra-focused.log": "bdf240fe13b5588ea471ec3b31b0ea9c5d0a4bf601659e13568e835c26c507cf",
+    "build/opt-after/round258/scalar_if_expressions-focused.log": "aa7d4a73a1b79332278a45416bf29c94ba850b3b8ec403523e233fb74641a792",
+    "build/opt-after/round258/optionals_scalars-focused.log": "07da58555c4f2796018843848899898089e7962de210194dc5aebd82601f3001",
+    "build/opt-after/round258/operator_precedence_extra-focused.log": "60285743729dcc54d3d07833eefdde82fa587902b2e84ee645046c15e506e49e",
+    "build/opt-after/round258/03_functions-focused.log": "368734973d65336268787bb40ad75b225dedc59a8be13ddb542ad44685b2552a"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "status": "green",
+  "sources": 300,
+  "complete_prior_PRGs_identical": 286,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64"
+  ],
+  "full_prior_label_sequences_equal": 300,
+  "prior_source_label_sequences_equal": 300,
+  "prior_zero_page_policy_records_equal": 300,
+  "prior_physical_zero_page_layouts_equal": 300,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 300,
+  "identical_final_rebuild_host_artifacts": 294,
+  "relative_to_prior": {
+    "original_cases": 300,
+    "before_bytes": 339830,
+    "after_bytes": 339716,
+    "smaller": 14,
+    "same": 286,
+    "larger": 0,
+    "timed": 294,
+    "faster": 14,
+    "same_cycles": 280,
+    "slower": 0
+  }
+}

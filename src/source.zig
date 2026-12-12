@@ -18,7 +18,7 @@ pub fn load(allocator: std.mem.Allocator, path: []const u8) !SourceFile {
 }
 
 test "source loader reads fixture" {
-    const src = try load(std.testing.allocator, "zag64_microcompiler_agent_spec.md");
+    const src = try load(std.testing.allocator, "zeropage_microcompiler_agent_spec.md");
     defer src.deinit(std.testing.allocator);
-    try std.testing.expect(std.mem.startsWith(u8, src.bytes, "# Agent Instructions"));
+    try std.testing.expect(std.mem.startsWith(u8, src.bytes, "# ZeroPage Microcompiler"));
 }

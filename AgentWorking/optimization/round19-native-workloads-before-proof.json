@@ -1,0 +1,259 @@
+{
+  "format": "zeropage-source-policy-workload-proof-v1",
+  "status": "success",
+  "timing_model": "Peddle CPU cycles, intercepted test hooks excluded, no VIC/CIA/ROM timing",
+  "kernel_cycle_scope": "Excludes final top-level RTS, includes internal calls; binary arithmetic mode",
+  "fixtures": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "source_sha256": "61691188867b0f8a8061776d9545eb14da3cb125f862bcfc1d8ebbfbcde2f6eb",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_active_index_chain.prg",
+      "prg_sha256": "99ff3717ad3cb41aebb6cf988a8aa848689cf14796cbaaca9a2888dbefbb2989",
+      "prg_bytes": 1062,
+      "cycles": 12482,
+      "instructions": 3852,
+      "intercepted_calls": 22,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "reference_source_sha256": "8dd06452b4abd35c274bfcac1c2035dea7c05ebc29aac16e06ca833f5ba6570f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "source_sha256": "ca256dd789082e970f2219b9021d06aeaebca86bf051ee195e72c46a637d9cc1",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_bounded_reduction.prg",
+      "prg_sha256": "9a44a6c08ac87719cc393d893132221bb631526274876403b4dffa6fff1dd542",
+      "prg_bytes": 1295,
+      "cycles": 146643,
+      "instructions": 36195,
+      "intercepted_calls": 28,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+      "reference_source_sha256": "f5350ed96a4fdb96fcd1501ddc6a05a5e6d05deed9e9f5c29e2a2092b9506065"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+      "source_sha256": "58eaea69600db65329d846a11e820e060a5be4af52acd3d53b96e2f4567e1d72",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_bounded_relations.prg",
+      "prg_sha256": "3535a45a3c6deb900dc8e274b08bb818ff93150df92e3c8adf698539af197bfc",
+      "prg_bytes": 2050,
+      "cycles": 25827,
+      "instructions": 8134,
+      "intercepted_calls": 43,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+      "reference_source_sha256": "78c9f50fcd97ef30c5b360bf5c0b47282da913937eb41057d5d5da15edc0be80"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "source_sha256": "687fc66ce1ba49b4646d2ebdfbdbf51800b609f3abe7ccb84ae0bae87b2081e8",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_odd_constant_multiply.prg",
+      "prg_sha256": "86b613a2de03b01196a75059eacd47de36c9573195f66de4ecb9e52e3cb3b2c0",
+      "prg_bytes": 1777,
+      "cycles": 31918,
+      "instructions": 7709,
+      "intercepted_calls": 38,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "reference_source_sha256": "a86b70d94c87f89e87ed23427ac16d1e8876b6f49bf13ed3ac7e5d08a3409458"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "source_sha256": "ef0c4993aae4b815919c1cfab5e3db582dfeb9bd572a68a35ce122aed7b78767",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_page_cross_copy.prg",
+      "prg_sha256": "9ecd97673560d3e76abca748861955f395bec068e7af229dbe1d14033cf8c345",
+      "prg_bytes": 910,
+      "cycles": 707136,
+      "instructions": 212440,
+      "intercepted_calls": 1561,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "reference_source_sha256": "fb860e4dc808c3e2e5ac856b4b98831a22b481de33e4213b0435294418af9c44"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64",
+      "source_sha256": "53d2eb8a148e86c07d8477c8711fdb057cbe1d51f9f0b14c29e27972a80f3d67",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_records_aos.prg",
+      "prg_sha256": "0e4e78652d66a1bb21fb55ebf64e8f62c5b1b87f7bbc10ed363543e5ac0becb2",
+      "prg_bytes": 1978,
+      "cycles": 168542,
+      "instructions": 40454,
+      "intercepted_calls": 25,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64",
+      "reference_source_sha256": "f2da9cf4a65e66af8dc4f4f23e81fc1c306fc91972d882cafa5b448b87c398cd"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+      "source_sha256": "d35af323f80f2e3e18b5538a4631563fcdf000ed3992100a6282c5c7a66b2170",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_records_soa.prg",
+      "prg_sha256": "f5f4bcbca9dd202afb057fe5d9a4182714d4018489a0e852591cc79293b72725",
+      "prg_bytes": 1580,
+      "cycles": 11885,
+      "instructions": 3674,
+      "intercepted_calls": 25,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+      "reference_source_sha256": "7f260869385a8bfa3a026a48f75f4e48e3cef58d4495e4e57e18c6a628eddfa7"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "source_sha256": "ab382346487a0503ab2d749d7c2e3507d6deb3cd2b86efa9b9cc5a2098a3175b",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_short_scalar_calls.prg",
+      "prg_sha256": "7cf1b1c0a397bf67ac3ac1bf223a37fb8dd576215cc9d0cfebcc49592e5930de",
+      "prg_bytes": 715,
+      "cycles": 2043,
+      "instructions": 565,
+      "intercepted_calls": 9,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "reference_source_sha256": "2e3b3b7217ae46a3f52bff4dbb50c36867d3df4536a7ae05617e59e05f881ba0"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "source_sha256": "d026da9199219c9b694eabdb373d4c0ddaf6064bf2c9560a15deacd64db4b24c",
+      "artifact": "build/oscar-workloads-agent/zero-page-workloads/before/oscar64_wide_index_rebase.prg",
+      "prg_sha256": "0f58847bf9dc698e4f6ca0c4bc7e1d0e9fd23fa4c877654746df837ec537471f",
+      "prg_bytes": 1414,
+      "cycles": 760492,
+      "instructions": 237516,
+      "intercepted_calls": 3078,
+      "reference_source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "reference_source_sha256": "7c04b6d03b854c488fa48e46fe7190623248811d4ef411bdabe117cf31c3209a"
+    }
+  ],
+  "kernels": {
+    "odd_constant_multiply:times3": {
+      "cases": 262,
+      "cycles": 166894,
+      "instructions": 38514,
+      "minimum_cycles": 637,
+      "maximum_cycles": 637
+    },
+    "odd_constant_multiply:times5": {
+      "cases": 262,
+      "cycles": 166894,
+      "instructions": 38514,
+      "minimum_cycles": 637,
+      "maximum_cycles": 637
+    },
+    "odd_constant_multiply:times7": {
+      "cases": 262,
+      "cycles": 173444,
+      "instructions": 40348,
+      "minimum_cycles": 662,
+      "maximum_cycles": 662
+    },
+    "odd_constant_multiply:times9": {
+      "cases": 262,
+      "cycles": 166894,
+      "instructions": 38514,
+      "minimum_cycles": 637,
+      "maximum_cycles": 637
+    },
+    "odd_constant_multiply:times10": {
+      "cases": 262,
+      "cycles": 166894,
+      "instructions": 38514,
+      "minimum_cycles": 637,
+      "maximum_cycles": 637
+    },
+    "odd_constant_multiply:masked": {
+      "cases": 262,
+      "cycles": 544174,
+      "instructions": 129952,
+      "minimum_cycles": 2077,
+      "maximum_cycles": 2077
+    },
+    "bounded_reduction:rolled": {
+      "cases": 768,
+      "cycles": 70546176,
+      "instructions": 17149056,
+      "minimum_cycles": 57,
+      "maximum_cycles": 183657
+    },
+    "bounded_reduction:grouped": {
+      "cases": 768,
+      "cycles": 69313362,
+      "instructions": 16901238,
+      "minimum_cycles": 97,
+      "maximum_cycles": 180377
+    },
+    "bounded_reduction:exits": {
+      "cases": 256,
+      "cycles": 340725,
+      "instructions": 109150,
+      "minimum_cycles": 53,
+      "maximum_cycles": 1361
+    },
+    "active_index_chain:walk": {
+      "cases": 27,
+      "cycles": 11475,
+      "instructions": 3618,
+      "minimum_cycles": 49,
+      "maximum_cycles": 801
+    },
+    "short_scalar_calls:caller": {
+      "cases": 1536,
+      "cycles": 390144,
+      "instructions": 109056,
+      "minimum_cycles": 254,
+      "maximum_cycles": 254
+    },
+    "short_scalar_calls:choose": {
+      "cases": 1536,
+      "cycles": 394752,
+      "instructions": 112128,
+      "minimum_cycles": 174,
+      "maximum_cycles": 340
+    },
+    "short_scalar_calls:ordered": {
+      "cases": 256,
+      "cycles": 58624,
+      "instructions": 16128,
+      "minimum_cycles": 229,
+      "maximum_cycles": 229
+    },
+    "page_cross_copy:copyWindow": {
+      "cases": 30,
+      "cycles": 665010,
+      "instructions": 194645,
+      "minimum_cycles": 64,
+      "maximum_cycles": 44434
+    },
+    "wide_index_rebase:fill": {
+      "cases": 5,
+      "cycles": 231835,
+      "instructions": 69175,
+      "minimum_cycles": 46367,
+      "maximum_cycles": 46367
+    },
+    "wide_index_rebase:retainLast": {
+      "cases": 5,
+      "cycles": 143795,
+      "instructions": 43650,
+      "minimum_cycles": 28759,
+      "maximum_cycles": 28759
+    },
+    "wide_index_rebase:indexBytes": {
+      "cases": 5,
+      "cycles": 249755,
+      "instructions": 74295,
+      "minimum_cycles": 49951,
+      "maximum_cycles": 49951
+    },
+    "bounded_relations:countRelations": {
+      "cases": 45,
+      "cycles": 73602,
+      "instructions": 23040,
+      "minimum_cycles": 304,
+      "maximum_cycles": 2954
+    }
+  },
+  "native_cases": 6809,
+  "checks": [
+    "all fixture assertions",
+    "independent Python arithmetic and traversal results",
+    "full RAM windows and guard bytes",
+    "retained last address and post-copy cursor",
+    "page-boundary placements",
+    "all reduction trip counts and byte call inputs",
+    "all six relation counts including near $ffff",
+    "live SP balance",
+    "complete equal-input particle states including unchanged velocities"
+  ],
+  "notes": "Whole-fixture layout variants use equal inputs/rounds/checks; source layout is itself an experimental variable.",
+  "compiler_sha256": "4af8e01b89d602ddc73364fe316ecbe17f74af9962926764811b694dba327def",
+  "provenance": "Compiled actual zero_page_oscar64 sources; independent oracle driver enumerates adjacent unchanged bodies only. Actual-source and reference hashes are recorded separately."
+}

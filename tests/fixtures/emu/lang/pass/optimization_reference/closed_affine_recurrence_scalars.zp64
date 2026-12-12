@@ -1,0 +1,52 @@
+// Runtime inputs prevent constant-folding; repeated calls retain source-owned storage.
+const test6502 = @import("test6502");
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    image prg { address_limit = 0xc000; }
+    zero_page { profile = .kernal; allocation = .scalars; }
+}
+
+fn mix(word: u16, salt: u16) u16 {
+    const adjusted: u16 = salt + 0x305;
+    return word + adjusted;
+}
+fn update(state: u16, input: u16) u16 {
+    var delta: u16 = input;
+    delta = delta + delta;
+    delta = delta + delta;
+    const left: u16 = state + delta;
+    const right: u16 = mix(left, input);
+    return right + left;
+}
+fn run(seed: u16, count: u8) u16 {
+    var state: u16 = seed;
+    var i: u16 = 0;
+    while (i < count) {
+        state = update(state, i);
+        i += 1;
+    }
+    return state;
+}
+export fn main() void {
+    const seed: *volatile u16 = @ptrFromInt(0xc100);
+    const count: *volatile u8 = @ptrFromInt(0xc102);
+    seed.* = 4660; count.* = 0;
+    test6502.expectEqualU16(1, 4660, run(seed.*, count.*));
+    seed.* = 65535; count.* = 1;
+    test6502.expectEqualU16(2, 771, run(seed.*, count.*));
+    seed.* = 32769; count.* = 2;
+    test6502.expectEqualU16(3, 2332, run(seed.*, count.*));
+    seed.* = 4660; count.* = 15;
+    test6502.expectEqualU16(4, 64619, run(seed.*, count.*));
+    seed.* = 43981; count.* = 16;
+    test6502.expectEqualU16(5, 64610, run(seed.*, count.*));
+    seed.* = 1; count.* = 17;
+    test6502.expectEqualU16(6, 64601, run(seed.*, count.*));
+    seed.* = 65535; count.* = 255;
+    test6502.expectEqualU16(7, 62459, run(seed.*, count.*));
+    seed.* = 13398; count.* = 1;
+    test6502.expectEqualU16(8, 27569, run(seed.*, count.*));
+    seed.* = 17767; count.* = 0;
+    test6502.expectEqualU16(9, 17767, run(seed.*, count.*));
+    test6502.pass();
+}

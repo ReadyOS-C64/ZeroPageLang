@@ -1,0 +1,93 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "a04be736eacb0a8e3b3834455d45e66e4f27501b339cd66396befaac2405b95c",
+  "prior_compiler_sha256": "efe4fcad17c309eff3bbbd2731202541fdf9b8ae71ff0219524c57c505a0197b",
+  "units": 760,
+  "host": {
+    "language_pass": 175,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "prior_sources": 289,
+    "after_sources": 290,
+    "prior_PRG_delta": 80,
+    "prior_smaller": 0,
+    "prior_larger": 2,
+    "prior_faster": 0,
+    "prior_slower": 2,
+    "slower_rows": [
+      {
+        "source": "examples/small/23_as_casts.zp64",
+        "before_prg": 1141,
+        "after_prg": 1201,
+        "before_cycles": 10571,
+        "after_cycles": 10703
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+        "before_prg": 637,
+        "after_prg": 657,
+        "before_cycles": 683,
+        "after_cycles": 727
+      }
+    ],
+    "new_regression": {
+      "artifact": "build/opt-after/round41/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pending_index_values_zp64.prg",
+      "cycles": 5475,
+      "input_sha256": "f89e2746fdc494a55e371167a9f147ff3142f70dea464a03712959a6c8ec4a5d",
+      "instructions": 1693,
+      "intercepted_calls": 12,
+      "prg_bytes": 2120,
+      "prg_sha256": "3cb2245dc1318b826092071d58fb57e11f842cdcf8781b29aa2eb1d98ab33c86",
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64",
+      "source_sha256": "27f6e0d5cf0c6e167d3e7db4bc1b87844d6bd4e981d5d747fa0a041959db231f",
+      "valid_before_timing": false
+    },
+    "core_3_policies_unchanged": true
+  },
+  "proofs": {
+    "status": "green",
+    "main_emitter_sha256": "3803d13009e80f6f1f42254ae71a9d8f6c9a0a8b98f0d98c4cbcf69e4f885dae",
+    "matrix_complete_triples_bound": 96,
+    "matrix_native_calls": 69888,
+    "matrix_unchanged_before_control_triples": 33,
+    "all_values_native_calls": 262144,
+    "all_values_images": 4,
+    "all_values_initial_P": 32,
+    "independent_QA_complete_triples_bound": 15,
+    "independent_QA_source_executions": 184,
+    "D_set_source_calls": 0,
+    "independent_read_byte_before_failures": 6
+  },
+  "invariants": {
+    "full_prior_label_sequences_equal": 289,
+    "prior_zero_page_policy_records_equal": 289,
+    "saved_module_placement_PRGs_equal": 103,
+    "frozen_source_files": 113
+  },
+  "scope": "Correctness repair only: capture pending numeric AX and many-pointer base across complex index evaluation, existing low/high order, no resident/ZP temp, transient hardware stack2\u20134B. Keep casts/directfields conservative pending measured refinement. No source grammar/ABI/recursive stack aggregate support change. RMW duplicate index evaluation remains outside repair. Latest actual VICE R30.",
+  "sha256": {
+    "build/opt-after/round41/zp64c": "a04be736eacb0a8e3b3834455d45e66e4f27501b339cd66396befaac2405b95c",
+    "build/opt-after/round41/build.log": "986aa38652f78b59fc1979b436d368a466aaaff984ad08347b9d1abff321635d",
+    "build/opt-after/round41/unit.log": "1ad6405cc2c9fca8a0e2fa2690d862a108d713af94bd7b25385fa93cb82cefec",
+    "build/opt-after/round41/host.log": "b0ece2d61f4ebe867dd0f4b75a2938839f4fb2a06785ef9391f2209971f05436",
+    "build/opt-after/round41/sections-e2e-report.log": "50104e7ae7866d6ccb2ab072723c3fb5dfad053eaa8dbf169936f2772c0d0d82",
+    "build/opt-after/round41/matrix-output-binding.json": "14080f9ff8d660d9b388efe998033789c6216eba472583df17d679bc664e812a",
+    "build/opt-after/round41/qa-output-binding.json": "9093bfdd7e2d82e52488efc2b93cfb4a50b32eb2628eef7056f99596b54c1b7e",
+    "build/opt-after/round41/module-probe/proof.json": "2ff6660b0b604dd8329a26527264407e09c41873b62e6dd18f62775ae4057e9b",
+    "AgentWorking/optimization/round41-source-freeze.json": "fedba5a53744b146ac11d5f25c41d7ae48b3ac3c0a68c64fa7c11168f4754e92",
+    "AgentWorking/optimization/round41-before.jsonl": "a1e69a9462a2bbd0c2542bb44783c0d4db75a8b95e2417c02b2baf0f07a1e23a",
+    "AgentWorking/optimization/round41-after.jsonl": "e5a2d6813cab4f6cbe3dee27574ec140872e0894b1d27008e430c022747fc335",
+    "AgentWorking/optimization/round41-comparison.md": "75258f4e29493f7423d0394b0c8782d1ad8c48c5be85658cec8eab3de9b4e57c",
+    "AgentWorking/optimization/round41-corpus-invariants.json": "f6a84e1f152308f4add2c6f4cefe03a46538ea47423adffd9ef027e409a3ef66",
+    "AgentWorking/optimization/round41-native-provenance.json": "c9951118159b2c84737fc8f02a134e13094e303cb4894a0780944c70cec8e6de",
+    "AgentWorking/optimization/round41-cumulative-summary.json": "b324f4fbf4f06f680e5cabd70eb83c71564b4c46f92ca97aa32433b8afa4d3e1"
+  }
+}

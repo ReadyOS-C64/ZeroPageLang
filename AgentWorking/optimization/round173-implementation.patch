@@ -1,0 +1,252 @@
+--- a/src/codegen/tass64/private_local_stores.zig
++++ b/src/codegen/tass64/private_local_stores.zig
+@@ -17,6 +17,8 @@
+     width: u16,
+     dead: bool = true,
+     writes: usize = 0,
++    allocation_label: ?usize = null,
++    allocation_data: ?usize = null,
+ };
+ 
+ fn plainStore(inst: machine.Instruction) bool {
+@@ -41,6 +43,17 @@
+ /// producers. Comments mark exact elided assignments for debugging/proof;
+ /// they emit no bytes and never introduce a control entry.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteForStorage(a, program, assembly, false);
++}
++
++/// Reuse the complete unread-local proof, then reclaim only a canonical,
++/// exact-width standalone allocation. The source identity remains in comments;
++/// no assembler symbol claims an address for an object without storage.
++pub fn rewriteWithStorage(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteForStorage(a, program, assembly, true);
++}
++
++fn rewriteForStorage(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, reclaim: bool) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
+     for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
+@@ -149,10 +162,49 @@
+             local.dead = false;
+         };
+     }
++    if (reclaim) for (locals.items) |*local| {
++        if (!local.dead or local.writes == 0) continue;
++        var end = model.frames.items[local.location.frame].bytes;
++        var labels = model.labels.valueIterator();
++        while (labels.next()) |other| {
++            if (other.frame == local.location.frame and other.offset > local.location.offset)
++                end = @min(end, other.offset);
++        }
++        if (end != local.location.offset + local.width) continue;
++        for (graph.raw.items, 0..) |raw, index| {
++            const label = layout.label(std.mem.trim(u8, raw, " \t\r")) orelse continue;
++            if (!std.mem.eql(u8, label, local.label)) continue;
++            var next = index + 1;
++            while (next < graph.raw.items.len) : (next += 1) {
++                const text = std.mem.trim(u8, graph.raw.items[next], " \t\r");
++                if (text.len == 0 or text[0] == ';') continue;
++                const canonical = if (local.width == 1) ".byte 0" else ".word 0";
++                if (std.mem.eql(u8, text, canonical)) {
++                    local.allocation_label = index;
++                    local.allocation_data = next;
++                }
++                break;
++            }
++            break;
++        }
++    };
+     var out: std.Io.Writer.Allocating = .init(a);
+     errdefer out.deinit();
+     var changed = false;
+     for (graph.raw.items, 0..) |raw, index| {
++        var allocation: ?Local = null;
++        for (locals.items) |local| if (local.allocation_label == index or local.allocation_data == index) {
++            allocation = local;
++            break;
++        };
++        if (allocation) |local| {
++            if (local.allocation_label == index) {
++                try out.writer.print("    ; zeropage_elided_static_local owner={s} binding={s} label={s} width={d}", .{ local.owner, local.binding, local.label, local.width });
++            } else try out.writer.writeAll("    ; zeropage_elided_static_allocation");
++            changed = true;
++            if (index + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++            continue;
++        }
+         const inst = machine.Instruction.parse(std.mem.trim(u8, raw, " \t\r"));
+         var selected: ?Local = null;
+         var byte: u32 = 0;
+--- a/src/codegen/tass64/boolean_materialization_backend_tests.zig
++++ b/src/codegen/tass64/boolean_materialization_backend_tests.zig
+@@ -11,7 +11,7 @@
+ const branch_a = @import("branch_a_forwarding.zig");
+ const allocator = std.testing.allocator;
+ 
+-// These fixtures retain all declarations and do not request ZP allocation.
++// These fixtures do not request ZP allocation; final private storage may shrink.
+ // Recreate the accepted pipeline immediately before the boolean pass, rather
+ // than comparing against a second invocation of the pass being tested.
+ fn previousAssembly(program: ast.Program) ![]u8 {
+@@ -41,11 +41,32 @@
+ }
+ 
+ fn expectLabelsUnchanged(before: []const u8, after: []const u8) !void {
+-    const old_labels = try labels(before);
++    var old_labels = try labels(before);
+     defer allocator.free(old_labels);
+     const new_labels = try labels(after);
+     defer allocator.free(new_labels);
+     try std.testing.expect(old_labels.len != 0);
++    // Final storage reclamation may remove only a real scalar data label.
++    // In particular, a source/helper control label can never match this gate.
++    var lines = std.mem.splitScalar(u8, after, '\n');
++    while (lines.next()) |raw| {
++        const line = std.mem.trim(u8, raw, " \t\r");
++        if (!std.mem.startsWith(u8, line, "; zeropage_elided_static_local ")) continue;
++        const start = (std.mem.indexOf(u8, line, " label=") orelse return error.MissingElidedLabel) + 7;
++        const end = std.mem.indexOfScalarPos(u8, line, start, ' ') orelse return error.MissingElidedWidth;
++        const name = line[start..end];
++        const width = try std.fmt.parseInt(u8, line[end + " width=".len ..], 10);
++        try std.testing.expect(width == 1 or width == 2);
++        const declaration = try std.fmt.allocPrint(allocator, "\n{s}:\n    .{s} 0\n", .{ name, if (width == 1) "byte" else "word" });
++        defer allocator.free(declaration);
++        try std.testing.expect(std.mem.indexOf(u8, before, declaration) != null);
++        const label = try std.fmt.allocPrint(allocator, "{s}:\n", .{name});
++        defer allocator.free(label);
++        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, old_labels, label));
++        const retained = try std.mem.replaceOwned(u8, allocator, old_labels, label, "");
++        allocator.free(old_labels);
++        old_labels = retained;
++    }
+     try std.testing.expectEqualStrings(old_labels, new_labels);
+ }
+ 
+@@ -79,7 +100,7 @@
+         allocator.free(current);
+         current = forwarded;
+     }
+-    if (try @import("private_local_stores.zig").rewrite(allocator, program, current)) |pruned| {
++    if (try @import("private_local_stores.zig").rewriteWithStorage(allocator, program, current)) |pruned| {
+         allocator.free(current);
+         current = pruned;
+     }
+@@ -95,6 +116,7 @@
+     defer allocator.free(folded.assembly);
+     const after = try pipeline.emitProgram(allocator, parsed.program);
+     defer allocator.free(after);
++    try expectLabelsUnchanged(before, folded.assembly);
+     try std.testing.expect(folded.stats.folds > 0);
+     if (and_folds) try std.testing.expect(folded.stats.bne_folds > 0);
+     if (or_folds) try std.testing.expect(folded.stats.beq_folds > 0);
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -628,7 +628,7 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
+-        const private_stores = private_local_stores.rewrite(allocator, program, optimized) catch |err| {
++        const private_stores = private_local_stores.rewriteWithStorage(allocator, program, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+         };
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -75,6 +75,7 @@
+     _ = @import("arena_load_value_tests.zig");
+     _ = @import("managed_load_value_tests.zig");
+     _ = @import("private_local_store_tests.zig");
++    _ = @import("private_local_storage_tests.zig");
+     _ = @import("arena_local_store_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+--- /dev/null
++++ b/src/private_local_storage_tests.zig
+@@ -0,0 +1,87 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/private_local_stores.zig");
++const a = std.testing.allocator;
++const source = "fn f(param:u8) callconv(.static) void {var value:u16=0;_=value;_=param;} export fn main() void {f(1);}";
++const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const tail = "    rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nf_param:\n    .byte 0\nf_value:\n    .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++fn check(text: []const u8, body: []const u8, data: []const u8, stores: usize, storage: usize) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, data });
++    defer a.free(input);
++    const result = try pass.rewriteWithStorage(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (stores == 0) {
++        try std.testing.expect(result == null);
++        return;
++    }
++    const output = result orelse return error.ExpectedRewrite;
++    try std.testing.expectEqual(stores, std.mem.count(u8, output, "; zeropage_private_local_store "));
++    try std.testing.expectEqual(storage, std.mem.count(u8, output, "; zeropage_elided_static_local "));
++    try std.testing.expectEqual(storage, std.mem.count(u8, output, "; zeropage_elided_static_allocation"));
++    try std.testing.expect(std.mem.indexOf(u8, output, "f_param:\n    .byte 0") != null);
++    try std.testing.expectEqual(storage == 0, std.mem.indexOf(u8, output, "\nf_value:\n") != null);
++    // No executable instruction/producer or other object's data may change.
++    var old = std.mem.splitScalar(u8, input, '\n');
++    var new = std.mem.splitScalar(u8, output, '\n');
++    var changes: usize = 0;
++    while (old.next()) |line| {
++        const after = new.next() orelse return error.MissingLine;
++        if (std.mem.eql(u8, line, after)) continue;
++        try std.testing.expect(std.mem.startsWith(u8, after, "    ; zeropage_private_local_store ") or
++            std.mem.startsWith(u8, after, "    ; zeropage_elided_static_local ") or
++            std.mem.eql(u8, after, "    ; zeropage_elided_static_allocation"));
++        changes += 1;
++    }
++    try std.testing.expect(new.next() == null);
++    try std.testing.expectEqual(stores + 2 * storage, changes);
++}
++test "private storage reclaims exact word local preserving parameters producers flags and source records" {
++    try check(source, "    lda $c100\n    ldx #$80\n    sta f_value\n    stx f_value+1\n    bmi done\ndone:\n", tail, 2, 1);
++}
++test "private storage reclaims byte before live neighbor with exact source ownership" {
++    const text = "fn f(param:u8) callconv(.static) void {var value:u8=0;var other:u16=1;_=value;_=other;_=param;} export fn main() void {f(1);}";
++    const data = try std.mem.replaceOwned(u8, a, tail, "f_value:\n    .word 0", "f_value:\n    .byte 0\nf_other:\n    .word 0");
++    defer a.free(data);
++    try check(text, "    lda $c100\n    sta f_value\n    lda f_other\n    ldx f_other+1\n", data, 1, 1);
++}
++test "private storage keeps padding oversized and noncanonical allocations while still eliminating writes" {
++    for ([_][]const u8{ ".word 0,0", ".word $0000", ".word 0\n    .byte 0" }) |declaration| {
++        const data = try std.mem.replaceOwned(u8, a, tail, ".word 0", declaration);
++        defer a.free(data);
++        try check(source, "    sta f_value\n    stx f_value+1\n", data, 2, 0);
++    }
++}
++test "private storage retains coalesced aliases and either half's reads RMW or unknown indexing" {
++    const alias = try std.mem.replaceOwned(u8, a, tail, "f_value:\n", "f_alias:\nf_value:\n");
++    defer a.free(alias);
++    try check(source, "    sta f_value\n    stx f_value+1\n", alias, 0, 0);
++    for ([_][]const u8{ "    lda f_value\n", "    ldx f_value+1\n", "    inc f_value\n", "    ldy $c100\n    lda f_value,y\n" }) |read| {
++        const body = try std.mem.concat(a, u8, &.{ "    sta f_value\n    stx f_value+1\n", read });
++        defer a.free(body);
++        try check(source, body, tail, 0, 0);
++    }
++}
++test "private storage keeps escaping address and data pointer references" {
++    for ([_][]const u8{ "alias = f_value\n", "pointer:\n    .word f_value\n" }) |escape| {
++        const data = try std.mem.concat(a, u8, &.{ tail, escape });
++        defer a.free(data);
++        try check(source, "    sta f_value\n    stx f_value+1\n", data, 0, 0);
++    }
++    try check(source, "    sta f_value\n    stx f_value+1\n    lda #<f_value\n", tail, 0, 0);
++}
++test "private storage keeps public interfaces and source image or hardware observers" {
++    try check(source ++ " export fn external() void {}", "    sta f_value\n    stx f_value+1\n", tail, 0, 0);
++    for ([_][]const u8{ "0x2000", "0x0100" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f(1);const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f(1);", main);
++        defer a.free(text);
++        try check(text, "    sta f_value\n    stx f_value+1\n", tail, 0, 0);
++    }
++}
++test "private storage does not infer locals from a compiler looking label" {
++    const no_local = "fn f(param:u8) callconv(.static) void {_=param;} export fn main() void {f(1);}";
++    try check(no_local, "    sta f_value\n    stx f_value+1\n", tail, 0, 0);
++}

@@ -1,0 +1,20 @@
+"""Independent full PRG reconstruction and retained-source storage/call binding."""
+import json,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+from call_calibration_measure import labels
+w=Path('build/opt-after/round255');subprocess.run([sys.executable,str(w/'expected.py')],check=True);plans=json.load(open(w/'native-plans.json'));rows=[];files=[Path(__file__),w/'expected.py',w/'native-plans.json']
+prior=json.load(open('build/opt-after/round254/binding-proof.json'))
+for name in('original','idiomatic'):
+ paths=[w/'applications'/('tictactoe_'+name+'-'+p+'.prg')for p in('before','after')];images=[p.read_bytes()for p in paths];labs=[labels(Path(str(p)+'.labels'))for p in paths];maps=[json.load(open(str(p)+'.zpmap.json'))for p in paths];expected=w/'expected'/(name+'.prg');assert expected.read_bytes()==images[1];assert len(images[0])==len(images[1]);old,new=labs;prefix='zeropage_loop_step_drawCell_pixelOffset_8_';entry=new[prefix+'entry'];table=new[prefix+'steps'];end=old['pixelOffset_base'];assert table==entry+53 and end-entry==72 and images[0][entry-0x801+2:end-0x801+2]==bytes(72)
+ assert images[1][table-0x801+2:table-0x801+11]==bytes([0,1,1,38,1,1,38,1,1]);assert images[1][table-0x801+11:end-0x801+2]==bytes(10)
+ assert set(old)<=set(new)and all(k.startswith(prefix)for k in set(new)-set(old));assert all(new[k]==v for k,v in old.items())
+ plan=next(r for r in plans['rows']if r['name']==name);call=plan['call_pc'];off=lambda pc:pc-0x801+2;assert images[0][off(call):off(call)+3]==b'\x20'+old['pixelOffset'].to_bytes(2,'little');assert images[1][off(call):off(call)+3]==b'\x20'+entry.to_bytes(2,'little')
+ independent=bytearray(images[0]);independent[off(call)+1:off(call)+3]=entry.to_bytes(2,'little');independent[off(entry):off(end)]=expected.read_bytes()[off(entry):off(end)];assert independent==images[1]
+ old_sections=[s for s in maps[0]['sections']if s['owner'].startswith('function:')or s['owner'].startswith('module:')];new_sections=[s for s in maps[1]['sections']if s['owner'].startswith('function:')or s['owner'].startswith('module:')];assert old_sections==new_sections
+ def section(text,name):
+  begin='; zeropage_section_begin owner=function:'+name+' kind=code';end='; zeropage_section_end owner=function:'+name+' kind=code';i=text.index(begin);return text[i:text.index(end,i)]
+ assert section(Path(str(paths[0])+'.asm').read_text(),'pixelOffset')==section(Path(str(paths[1])+'.asm').read_text(),'pixelOffset')
+ abi=next(r for r in prior['rows']if r['name']==name)['full_ABI'];rows.append(dict(name=name,native_plan=plan['native_plan'],full_ABI=abi,private_entry=entry,private_code_bytes=53,readonly_stride_bytes=9,remaining_gap_fill=10,consumed_old_padding=62,new_mutable_bytes=0,loaded_bytes_saved=0,retargeted_real_jsr_pc=call,all_original_labels_and_addresses_exact=True,all_source_owned_sections_exact=True,normal_helper_code_and_immutable_selector_payload_retained=True,entire_image_independently_reconstructed=True))
+ files.extend([expected,Path(str(expected)+'.labels'),Path(str(expected)+'.log'),w/'expected'/(name+'.asm'),Path(plan['native_plan']),*[Path(str(p)+s)for p in paths for s in('','.asm','.labels','.zpmap.json')]])
+(w/'binding-proof.json').write_text(json.dumps(dict(status='green',rows=rows,method='Independent hand-derived arithmetic D detector/word recurrence assembly applied to the actual accepted before image at exactly72old zero bytes, one real JSR target retargeted. Reassembly reconstructs ENTIRE current normal CLI PRGs. Every old label/address, original function/module section descriptor and normal helper body/table are exact; original real call PCs and own return payload bytes fixed. New53executable+9readonlybytes consume62padding,10remain; no new working memory or language ABI. Actual source/native execution correspondence is separately checked.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n');print('Independent current full images/old labels/frames/real call PCs/native normal body bound',flush=True)

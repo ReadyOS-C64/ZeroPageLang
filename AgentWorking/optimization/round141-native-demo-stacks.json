@@ -1,0 +1,142 @@
+[
+  {
+    "source": "examples/small/27_stack_main_border.zp64",
+    "before": {
+      "prg": "build/opt-after/round141/native/27_stack_main_border-before.prg",
+      "bytes": 109,
+      "cycles": 260,
+      "software_stack_peak": 5,
+      "hardware_stack_peak": 0,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "99c6c6a02f4b4b3264262fe2359005df43f6807ba059eadcda1b5ed7baea4b17"
+    },
+    "after": {
+      "prg": "build/opt-after/round141/native/27_stack_main_border-after.prg",
+      "bytes": 109,
+      "cycles": 260,
+      "software_stack_peak": 3,
+      "hardware_stack_peak": 0,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "43256df107d9f5145a6806adf840a3e5d3c61efd8b840b78095e6e2aeff12461"
+    }
+  },
+  {
+    "source": "examples/small/28_static_calls_stack_helper.zp64",
+    "before": {
+      "prg": "build/opt-after/round141/native/28_static_calls_stack_helper-before.prg",
+      "bytes": 132,
+      "cycles": 151,
+      "software_stack_peak": 5,
+      "hardware_stack_peak": 2,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "d7ead2ae163ed7d6b7997749bfd65a80683985d82bca9e6b8cd87faf6325cfed"
+    },
+    "after": {
+      "prg": "build/opt-after/round141/native/28_static_calls_stack_helper-after.prg",
+      "bytes": 132,
+      "cycles": 151,
+      "software_stack_peak": 3,
+      "hardware_stack_peak": 2,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "f27ee749214a1a81c8ceaac9d04b8980f164b9871a16a6a99c19725d47127d27"
+    }
+  },
+  {
+    "source": "examples/small/31_stack_calls_stack_helper.zp64",
+    "before": {
+      "prg": "build/opt-after/round141/native/31_stack_calls_stack_helper-before.prg",
+      "bytes": 210,
+      "cycles": 287,
+      "software_stack_peak": 12,
+      "hardware_stack_peak": 2,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "5665b4a00e6826556ff13d5bdb8efd1f2653be5a14bd97b69a2a190f191c7d22"
+    },
+    "after": {
+      "prg": "build/opt-after/round141/native/31_stack_calls_stack_helper-after.prg",
+      "bytes": 210,
+      "cycles": 287,
+      "software_stack_peak": 10,
+      "hardware_stack_peak": 2,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "54a6bb05be9fc1b59ea203cd33d7385f253de8416f83d0a5a078c052eb4433ac"
+    }
+  },
+  {
+    "source": "examples/small/32_stack_recursive_border.zp64",
+    "before": {
+      "prg": "build/opt-after/round141/native/32_stack_recursive_border-before.prg",
+      "bytes": 295,
+      "cycles": 1001,
+      "software_stack_peak": 38,
+      "hardware_stack_peak": 10,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "362de04093611786509118dda9b8e24bbe506bb1de407858a892cde41281eaaa"
+    },
+    "after": {
+      "prg": "build/opt-after/round141/native/32_stack_recursive_border-after.prg",
+      "bytes": 295,
+      "cycles": 1001,
+      "software_stack_peak": 28,
+      "hardware_stack_peak": 10,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "b54578044cae91a0fdbc6a21f406a7b55893bbc9a7ce4451266bca94b42af9d5"
+    }
+  }
+]

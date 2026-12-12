@@ -1,23 +1,23 @@
 # Agent Guidelines
 
-Use `zag64_microcompiler_agent_spec.md` as the north star for architecture, milestones, and constraints.
+Use `zeropage_microcompiler_agent_spec.md` as the north star for architecture, milestones, and constraints.
 
 Operational rules:
 
 - Work in the smallest testable increments.
 - Add tests before or with every feature.
-- Keep unsupported Zag64 syntax explicitly rejected.
-- Use “Zag64”, `zag64c`, `.zag64`, and `.z64` for new project, compiler, and source-language references. Do not reintroduce legacy pre-rename project, compiler, or source-extension terminology except when quoting historical notes, old commits, or unchanged filesystem/tooling names. Treat `../zig64tooling` as an intentionally preserved sibling tooling path unless that directory is actually renamed.
-- Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by Zag64 semantic/lowering when outside the supported subset.
-- When auditing language behavior against Zig, use the pinned local `../zig64tooling/reference/zig-0.16.0/test/behavior` files as the release source of truth, and use RepoQL's `github://ziglang/zig` import for broad indexed search when helpful.
-- Keep Zag64 source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
+- Keep unsupported ZeroPage syntax explicitly rejected.
+- Use “ZeroPage”, `zp64c`, package `.zeropage`, source extension `.zp64`, and `@import("ZeroPage")` for new project, compiler, package, source-language, and built-in-module references. Do not reintroduce legacy project, compiler, source-extension, or built-in-module terminology except when quoting historical notes or old commits. Treat `../zeropage-tooling` as the sibling tooling path.
+- Treat Zig's own parser/AST as the authoritative syntax front door. Valid Zig syntax may still be rejected by ZeroPage semantic/lowering when outside the supported subset.
+- When auditing language behavior against Zig, use the pinned local `../zeropage-tooling/reference/zig-0.16.0/test/behavior` files as the release source of truth, and use RepoQL's `github://ziglang/zig` import for broad indexed search when helpful.
+- Keep ZeroPage source Zig-shaped whenever possible: prefer real Zig grammar and idioms over C-like convenience forms. For example, formatter-style APIs should use Zig's anonymous tuple argument shape (`.{value}`), not variadic-looking calls.
 - Balance Zig syntax with 6502/C64 viability explicitly. If an API argument represents an ordinary value, allow the supported expression grammar there. If an argument maps directly to a fixed C64 addressing mode, compile-time address, zero-page convention, or other machine constraint, keep it narrower and document why.
-- When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include Zag64 inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.
+- When a construct intentionally departs from normal Zig semantics, name the exception in docs and tests. Current intentional exceptions include ZeroPage inline `asm { ... }`, which is preprocessed before Zig parser validation so 6502/6510 assembly can live in a Zig-like source file while still keeping the surrounding language parser-led.
 - Vendor the Zig compiler/parser source files needed for reference or adaptation under `third_party/zig-parser/`, preserving license notes and pinning them to the toolchain release. Prefer copying coherent Zig subtrees, not isolated files with hidden dependencies.
 - Keep VICE tests optional and environment-gated.
 - Keep fast host-emulated language tests independent from C64 IO when possible: put pure `test6502` assertion fixtures under `tests/fixtures/emu/lang/`, and keep screen/KERNAL/MMIO behavior under `tests/fixtures/emu/smoke/` or the small-demo VICE smoke layer.
 - When adding internal codegen labels, avoid perturbing stable statement/helper label sequences that tests, docs, or debugging workflows rely on. Use separate counters or namespaces for scratch labels versus source-structure labels such as `while_N` and `if_N`.
-- Resolve host tools from explicit env vars, then `../zig64tooling`, then `PATH`.
+- Resolve host tools from explicit env vars, then `../zeropage-tooling`, then `PATH`.
 - Record implementation notes and tradeoffs in `AgentWorking/`.
 - Record durable design learnings and future-agent guidance in `AgentWorking/LEARNINGS.md`.
 - Record language decisions in `docs/language.md`.
@@ -36,7 +36,7 @@ Pinned external references:
 Parser/lowering approach:
 
 1. Parse source with `std.zig.Ast.parse` from the pinned host Zig first.
-2. If Zig parser reports syntax errors, reject before any Zag64 lowering.
-3. Lower only the supported Zag64 subset into the project AST in `src/ast.zig`.
+2. If Zig parser reports syntax errors, reject before any ZeroPage lowering.
+3. Lower only the supported ZeroPage subset into the project AST in `src/ast.zig`.
 4. Reject unsupported-but-valid Zig constructs with clear diagnostics rather than guessing.
 5. Use `third_party/zig-parser/std-zig` as the local authoritative reference for Zig parser/AST support code.

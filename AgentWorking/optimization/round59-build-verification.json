@@ -1,0 +1,59 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "3af67fbb40bade3ab7728982245c8e2e3960ae731a3f94f5774569827dcccd3a",
+  "baseline_sha256": "b17c5e92341dc3ac8b2a3e7bc95f7b690d9b4ebed44db00461317886374e1758",
+  "units": 872,
+  "host": {
+    "language": 178,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "native": {
+    "source_cases": 49,
+    "normal_entries": 125,
+    "shared_pairs": 25,
+    "paired_windows": 1699840
+  },
+  "vice": {
+    "focused_steps": 22,
+    "exact_standard_inputs": 97,
+    "exact_prior_focused_inputs": 8
+  },
+  "artifacts": {
+    "build/opt-after/round59/accept.py": "4ed49552453a34d619217ef558c355bd8745a9903254a13fb75bed9d8bb28bc4",
+    "build/opt-after/round59/build-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round59/tdd-before.log": "b7a568570101098a7004f9b87ec7571d446ba47cd475bf54d5d4e939200fc78a",
+    "build/opt-after/round59/tdd-after.log": "3b6654cac0a4979388b8f76697f327e45d0e038db6b711fc73caae63f0e41742",
+    "build/opt-after/round59/gates.log": "475be2dfe95bb0b862ac6a1db2c6510514be9532781bc5972d138ae8209a6c60",
+    "build/opt-after/round59/host.log": "24ee72043472993ab85df362237d685002fef974da80d179daf0385a40a258a9",
+    "build/opt-after/round59/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round59/targeted-peddle.log": "989afdfd80f0417a19247a46193f7630d07a3ac9e84a842b2fbeef6a6dbf5089",
+    "build/opt-after/round59/report-tests.log": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31",
+    "build/opt-after/round59/corpus-freeze.log": "cd2a65fbec2666a15898971a970379f638a28d3f8cb7932ca780b6f4dff9a390",
+    "build/opt-after/round59/calibration.log": "0ee2d66e9bb5c7eacf74b4c5fec8f066e4d879bfade50fab83fed25104624df9",
+    "build/opt-after/round59/vice-verification.log": "8ea0f589ab8beaa0569186a7f11e2e99adc1b26bec4d7cb8b1340b2acaaa20e1",
+    "build/opt-after/round59/calibration/proof.json": "c3ce3e50c72eaf8b2b2778fa3d64dfd6a6469494b3e4f18ee3cad7e190c7e71a",
+    "build/opt-after/round59/calibration/measurements.json": "42b1d1f5f85130ffbb8db8017cd2b2f5dc303b87319767b4c1e2fbcda6d4f2ed",
+    "build/page-range-r59-qa-agent/final/verified.json": "11e406bcac066354686855ab1a358a09f3ac1160d79b3cc2bfb479700772e913",
+    "build/page-range-r59-qa-agent/final/native.json": "9c1e0186fd08f0a5b0a39013375541b843a3bdfe45489d33f0026f3c1d987c7d",
+    "build/page-range-r59-qa-agent/provenance.json": "8e6ff637bb4254ee81e98bc7436998bb65142a0cd8513cf410f4945d06621323",
+    "build/page-range-r59-qa-agent/guard-test.log": "363d3de39cdac9e852cf6e9278dab1772286370163cdaef98e9fe55f469f6327",
+    "AgentWorking/optimization/round59-before.jsonl": "c39bef113135b169f663f8fa7b984fbeb57bbc4c3813182d6a9330aa0d4e7f2d",
+    "AgentWorking/optimization/round59-after.jsonl": "57a41fb61c3b771f4abfbfd7e9ca2e557bf63b0f429e0b6a78af6c4bf927083b",
+    "AgentWorking/optimization/round59-comparison.md": "78568de56967a0a1c36ef029a3bbd24263c99e3b41d4dcb66b5243601c740beb",
+    "AgentWorking/optimization/round3-before-to-round59.md": "a4182320550ed431f9327caaeceea545732539f592ac90ab4fc7b709335f8dfa",
+    "AgentWorking/optimization/round59-cumulative-summary.json": "7f7ce03459fe4b889b9439b4439415e8820a3e3ac942189a8fe16a20c42c0f74",
+    "AgentWorking/optimization/round59-corpus-invariants.json": "cd2a65fbec2666a15898971a970379f638a28d3f8cb7932ca780b6f4dff9a390",
+    "AgentWorking/optimization/round59-source-freeze.json": "cda907ee7741e280e777ee8d91c1c14026df8004a0dc0037e431ccf9d78935a9",
+    "AgentWorking/optimization/round59-calibration.json": "ce3898bc3ad46886f9a64c921985764e2f5af081a65890127a266cff2fc268a9",
+    "AgentWorking/optimization/round59-vice-verification.json": "5880c4f21ab22762dc8c4c88e5e45b33c92f47e06865b046189f53ac0187bcea",
+    "AgentWorking/optimization/round59-vice-shared-selectors.json": "3926d201e2a01b30bbb75ade453badbcc092522e8f2d39a62b19f8e37ba61c64",
+    "AgentWorking/optimization/round60-before.jsonl": "2767f08cc0e13098a4a451e5dba0495668adfa3322a16b04fe3d5c40ce4db231",
+    "AgentWorking/SHARED_PAGE_SELECTORS.md": "923d4f9d17a842e7b45f70ac6e0fd813956ac1aaacfc1031522f0965a6fae1e1"
+  }
+}

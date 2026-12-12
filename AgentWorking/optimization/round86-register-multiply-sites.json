@@ -1,0 +1,28 @@
+{
+  "status": "green",
+  "compiler_sha256": "3612ec79b3ec06be11e009cdda70a307b661755f1bd0c064de7ac3488f43946f",
+  "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+  "sites": 2,
+  "helper_calls": 2048,
+  "prg_bytes": [
+    627,
+    632
+  ],
+  "host_cycles": [
+    869336,
+    818136
+  ],
+  "entry_cycles": [
+    891014,
+    839814
+  ],
+  "intercepted_calls": 1806,
+  "evidence": {
+    "build/opt-after/round85/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg": "7dc3501e5d2fa014069ec0deb38d993689f177e0d7cee3454d1c44491980e782",
+    "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg": "f5b90d954b8f4db46f5cc8f6b83d898f1ad33b91f0bc5ebe631bfc242df6ba3f",
+    "build/opt-after/round85/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg.asm": "f0138497477cffde3d8590ace4bf264bce39ddd1fdfd9e686ee6da5274eb1de5",
+    "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg.asm": "4471bc3f5502a35f3a5b415c973885405c097974fa75e4bbdcb40c10788f1346",
+    "build/opt-after/round86/native-pairs/baseline.prg": "7dc3501e5d2fa014069ec0deb38d993689f177e0d7cee3454d1c44491980e782",
+    "build/opt-after/round86/native-pairs/current.prg": "f5b90d954b8f4db46f5cc8f6b83d898f1ad33b91f0bc5ebe631bfc242df6ba3f"
+  }
+}

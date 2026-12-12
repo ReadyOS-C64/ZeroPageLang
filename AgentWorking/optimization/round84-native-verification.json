@@ -1,0 +1,80 @@
+{
+  "status": "green",
+  "compiler_sha256": "428a958d16b2bdac3c29f986fd69a1792e349c612dc3e6793272ece098419cb4",
+  "baseline_sha256": "4947f98c25d1e4d3b9a51e8ce8e716fad380c253daed909d0df5d51d1545fe60",
+  "scope": "Exact emitted benchmark calls. All 16-bit inputs, both decimal modes, all SP values. Compare final A/X/Y/P/SP, RAM outside loaded image union, relocated resident data, and the ordered external bus trace including both crossing load and crossing store dummy reads.",
+  "pairs": 393216,
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/verify_native.py": "e0dfd06f0fdabdb2fce08928685e13866255ac383dd94ec598ff72050b7f8247",
+    "build/opt-after/round82/native": "af23ee503ce8e770b56306a65d492d0297f405efc790b206b60ae614cb76bc38",
+    "build/opt-after/round82/native.cpp": "42c06523547d462f5df365597825a626c467a096862dfe4b2d5155d2935b6123"
+  },
+  "profiles": [
+    {
+      "name": "default",
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 18,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "build/opt-after/round84/native-default.txt": "b657ff8576f67b729b84151f26963c071ef82edab6ce9dd53e2c28854d8daef9",
+        "build/opt-after/round83/calibration/artifacts/odd_constant_multiply/workload.prg": "12dc21b636012ad2963630cb89ae181571e166b9bfe0d69ef13f6c3823380781",
+        "build/opt-after/round83/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "611f7417dc38e9ef9da77318e56f3bde98acb0a6f27513a3a93f6192fdec07ff",
+        "build/opt-after/round83/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "add045a70e5e9ba336a95e7aefa3f7346f3a2264b2f2a9ed4e1a4e4edb384fde",
+        "build/opt-after/round83/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "e2a59ae9e68e740ff08bb017cc84fb7fe4530f53482aee0d39aee8309f552416",
+        "build/opt-after/round84/calibration/artifacts/odd_constant_multiply/workload.prg": "512a47203f69c1611f8781f6cd8358d77f6acc5a9f8df4c0d9bb40047e399b5e",
+        "build/opt-after/round84/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "87ec280b82f9d70c3ca5b4efbbe45ff74bd3bc186c299740d08790df19a40df9",
+        "build/opt-after/round84/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "4ee680a830ea339802bf1128d0b89af4097d507edbfeb3018be227f5832bb3e0",
+        "build/opt-after/round84/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "87f6e48b567c4e22849529b24b073287194520970d08174f15116bb2de7b85fa"
+      }
+    },
+    {
+      "name": "managed",
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 16,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "build/opt-after/round84/native-managed.txt": "2142efacf3bcfea84d2a071579003e6c7ab2753d9e57fa49b91b33f20f3143c6",
+        "build/opt-after/round84/managed-calibration/r83/workload.prg": "de8c23c3b8eee0bbc703c29d3b0a600d0f5f7886c11773cdb0245302e7152887",
+        "build/opt-after/round84/managed-calibration/r83/workload.prg.asm": "9c76faa45e2cd1d7a3ca50eba4d9c78357605a87196e713d4a1ba6781c3658fd",
+        "build/opt-after/round84/managed-calibration/r83/workload.prg.labels": "c50958a03e9763c18ce2848506588a88dd8a1a9aa8faf543fcc2da59dfcd9e13",
+        "build/opt-after/round84/managed-calibration/r83/workload.prg.zpmap.json": "61f5ff2e4fc61e1a7be870e53b6b6c05ac34695895978a640e33140cc6a95c6d",
+        "build/opt-after/round84/managed-calibration/r84/workload.prg": "20024e27225c892ab14b98d51d2e5b7546c86ebfa02bd9838eeaeafe5b01d34f",
+        "build/opt-after/round84/managed-calibration/r84/workload.prg.asm": "d3f8e7309e4fac8a266103f7100431126de43641b2627c41cdb5da1fca2365ab",
+        "build/opt-after/round84/managed-calibration/r84/workload.prg.labels": "2b23f2d23c0d216adb5cf87dcfcab62da959add2cdafae2f5e93b1e65b640b96",
+        "build/opt-after/round84/managed-calibration/r84/workload.prg.zpmap.json": "a7a87524e1570744c2cc01a10171cc2a19bbefc3c8759602477c2ecae8acdce6"
+      }
+    },
+    {
+      "name": "managed-cross-page",
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3670016,
+        "cycles_saved_per_call": 16,
+        "output_dummy_read": true,
+        "input_dummy_read": true
+      },
+      "files": {
+        "build/opt-after/round84/native-managed-cross-page.txt": "9f020b34160ac9dd19357fdde07991ad68d9c8cb2c19386930679a3756d51aa5",
+        "build/opt-after/round84/vice/baseline.prg": "9f65cd1b23845027be88910c066e547a6bf58fa753d3a6c81e3ba0db3fc895fb",
+        "build/opt-after/round84/vice/baseline.prg.asm": "ea8ec9322fefc9dca95f112c98e04ff83e46007da35a7d9144c7bbc036b0e808",
+        "build/opt-after/round84/vice/baseline.prg.labels": "dfc6941da262d91cd18f0bdda38d8b2721b23210ece3c17c0b9f2d8196005f5f",
+        "build/opt-after/round84/vice/baseline.prg.zpmap.json": "f27c454b31927476f9091dd89c848257c37e20e9f13106a19bd35e6bfd52760d",
+        "build/opt-after/round84/vice/dead_scratch.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round84/vice/dead_scratch.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round84/vice/dead_scratch.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc",
+        "build/opt-after/round84/vice/dead_scratch.prg.zpmap.json": "9c1c404414607938379869bf6aac100af981e09b73b069f815647a8c70244e60"
+      }
+    }
+  ]
+}

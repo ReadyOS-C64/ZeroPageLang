@@ -1,0 +1,375 @@
+{
+  "format": "zeropage-value-cost-proof-v1",
+  "stack_pairs_executed_before": 1296,
+  "reloads_removed_executed": 1153,
+  "direct_cycle_saving": 13684,
+  "indexed_read_saving": 261,
+  "net_branch_page_penalty": 206,
+  "measured_core_saving": 13739,
+  "main_indexed_reads_before": [
+    {
+      "pc": 2077,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 2254,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 2491,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 2764,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 3145,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 3490,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 3691,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 3856,
+      "hits": 64,
+      "cycles": 285
+    },
+    {
+      "pc": 4093,
+      "hits": 64,
+      "cycles": 285
+    }
+  ],
+  "main_indexed_reads_after": [
+    {
+      "pc": 2074,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 2248,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 2482,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 2752,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 3130,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 3472,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 3670,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 3832,
+      "hits": 64,
+      "cycles": 256
+    },
+    {
+      "pc": 4066,
+      "hits": 64,
+      "cycles": 256
+    }
+  ],
+  "branch_changes": [
+    {
+      "owner": "function:bitFor",
+      "label": "bitFor",
+      "ordinal": 0,
+      "before": {
+        "pc": 5199,
+        "label": "bitFor",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5260,
+        "crosses_page": false,
+        "hits": 250,
+        "cycles": 560,
+        "taken": 60
+      },
+      "after": {
+        "pc": 5076,
+        "label": "bitFor",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5137,
+        "crosses_page": true,
+        "hits": 250,
+        "cycles": 620,
+        "taken": 60
+      }
+    },
+    {
+      "owner": "function:bitFor",
+      "label": "switch_expr_11_test_0_0_next",
+      "ordinal": 0,
+      "before": {
+        "pc": 5206,
+        "label": "switch_expr_11_test_0_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5267,
+        "crosses_page": false,
+        "hits": 190,
+        "cycles": 421,
+        "taken": 41
+      },
+      "after": {
+        "pc": 5083,
+        "label": "switch_expr_11_test_0_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5144,
+        "crosses_page": true,
+        "hits": 190,
+        "cycles": 462,
+        "taken": 41
+      }
+    },
+    {
+      "owner": "function:bitFor",
+      "label": "switch_expr_11_test_1_0_next",
+      "ordinal": 0,
+      "before": {
+        "pc": 5213,
+        "label": "switch_expr_11_test_1_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5274,
+        "crosses_page": false,
+        "hits": 149,
+        "cycles": 336,
+        "taken": 38
+      },
+      "after": {
+        "pc": 5090,
+        "label": "switch_expr_11_test_1_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5151,
+        "crosses_page": true,
+        "hits": 149,
+        "cycles": 374,
+        "taken": 38
+      }
+    },
+    {
+      "owner": "function:bitFor",
+      "label": "switch_expr_11_test_2_0_next",
+      "ordinal": 0,
+      "before": {
+        "pc": 5220,
+        "label": "switch_expr_11_test_2_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5281,
+        "crosses_page": false,
+        "hits": 111,
+        "cycles": 246,
+        "taken": 24
+      },
+      "after": {
+        "pc": 5097,
+        "label": "switch_expr_11_test_2_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5158,
+        "crosses_page": true,
+        "hits": 111,
+        "cycles": 270,
+        "taken": 24
+      }
+    },
+    {
+      "owner": "function:bitFor",
+      "label": "switch_expr_11_test_3_0_next",
+      "ordinal": 0,
+      "before": {
+        "pc": 5227,
+        "label": "switch_expr_11_test_3_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5288,
+        "crosses_page": false,
+        "hits": 87,
+        "cycles": 212,
+        "taken": 38
+      },
+      "after": {
+        "pc": 5104,
+        "label": "switch_expr_11_test_3_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5165,
+        "crosses_page": true,
+        "hits": 87,
+        "cycles": 250,
+        "taken": 38
+      }
+    },
+    {
+      "owner": "function:bitFor",
+      "label": "switch_expr_11_test_4_0_next",
+      "ordinal": 0,
+      "before": {
+        "pc": 5234,
+        "label": "switch_expr_11_test_4_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5295,
+        "crosses_page": false,
+        "hits": 49,
+        "cycles": 105,
+        "taken": 7
+      },
+      "after": {
+        "pc": 5111,
+        "label": "switch_expr_11_test_4_0_next",
+        "owner": "function:bitFor",
+        "opcode": 240,
+        "target": 5172,
+        "crosses_page": true,
+        "hits": 49,
+        "cycles": 112,
+        "taken": 7
+      }
+    },
+    {
+      "owner": "function:classifyOutcome",
+      "label": "classifyOutcome",
+      "ordinal": 0,
+      "before": {
+        "pc": 6276,
+        "label": "classifyOutcome",
+        "owner": "function:classifyOutcome",
+        "opcode": 240,
+        "target": 6281,
+        "crosses_page": false,
+        "hits": 60,
+        "cycles": 122,
+        "taken": 2
+      },
+      "after": {
+        "pc": 6141,
+        "label": "classifyOutcome",
+        "owner": "function:classifyOutcome",
+        "opcode": 240,
+        "target": 6146,
+        "crosses_page": true,
+        "hits": 60,
+        "cycles": 124,
+        "taken": 2
+      }
+    },
+    {
+      "owner": "function:deadBoard",
+      "label": "bool_not_29_done",
+      "ordinal": 0,
+      "before": {
+        "pc": 6139,
+        "label": "bool_not_29_done",
+        "owner": "function:deadBoard",
+        "opcode": 208,
+        "target": 6144,
+        "crosses_page": true,
+        "hits": 7,
+        "cycles": 22,
+        "taken": 4
+      },
+      "after": {
+        "pc": 6013,
+        "label": "bool_not_29_done",
+        "owner": "function:deadBoard",
+        "opcode": 208,
+        "target": 6018,
+        "crosses_page": false,
+        "hits": 7,
+        "cycles": 18,
+        "taken": 4
+      }
+    },
+    {
+      "owner": "function:main",
+      "label": "zeropage_copy_7_loop",
+      "ordinal": 0,
+      "before": {
+        "pc": 3865,
+        "label": "zeropage_copy_7_loop",
+        "owner": "function:main",
+        "opcode": 208,
+        "target": 3856,
+        "crosses_page": false,
+        "hits": 64,
+        "cycles": 191,
+        "taken": 63
+      },
+      "after": {
+        "pc": 3841,
+        "label": "zeropage_copy_7_loop",
+        "owner": "function:main",
+        "opcode": 208,
+        "target": 3832,
+        "crosses_page": true,
+        "hits": 64,
+        "cycles": 254,
+        "taken": 63
+      }
+    },
+    {
+      "owner": "function:main",
+      "label": "zeropage_copy_8_loop",
+      "ordinal": 0,
+      "before": {
+        "pc": 4102,
+        "label": "zeropage_copy_8_loop",
+        "owner": "function:main",
+        "opcode": 208,
+        "target": 4093,
+        "crosses_page": true,
+        "hits": 64,
+        "cycles": 254,
+        "taken": 63
+      },
+      "after": {
+        "pc": 4075,
+        "label": "zeropage_copy_8_loop",
+        "owner": "function:main",
+        "opcode": 208,
+        "target": 4066,
+        "crosses_page": false,
+        "hits": 64,
+        "cycles": 191,
+        "taken": 63
+      }
+    }
+  ]
+}

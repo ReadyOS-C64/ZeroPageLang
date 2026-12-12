@@ -1,0 +1,6807 @@
+{
+  "status": "success",
+  "profiles": [
+    {
+      "workload": "tictactoe_core",
+      "round": 36,
+      "artifact": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "prg_sha256": "137dffbdf70f24dde14f73bd29cc90e06061b88640c581b3477c49e3c912fc2f",
+      "cycles": 552730,
+      "instructions": 159981,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "function:main": 10757,
+        "function:newGame": 6201,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 28089,
+        "function:recordSnapshot": 13920,
+        "function:maskFor": 57330,
+        "function:bitFor": 7000,
+        "function:classifyOutcome": 10172,
+        "function:winner": 166642,
+        "function:boardFull": 10520,
+        "function:deadBoard": 5661,
+        "function:hasPotentialWin": 69806,
+        "function:blocksLine": 27876,
+        "function:nextTurn": 1016,
+        "function:applyHumanAiMove": 960,
+        "function:applyAiIfNeeded": 3404,
+        "function:chooseAiMove": 1727,
+        "function:findWinningMove": 122404,
+        "function:firstPreferredEmpty": 939,
+        "function:moveCursor": 206
+      },
+      "opcode_cycles": {
+        "a9": 15208,
+        "8d": 97880,
+        "20": 14022,
+        "60": 14022,
+        "a2": 1234,
+        "bd": 7164,
+        "9d": 8955,
+        "e8": 3582,
+        "e0": 3582,
+        "d0": 16724,
+        "8e": 4908,
+        "8a": 1786,
+        "ad": 103088,
+        "c9": 21912,
+        "b0": 124,
+        "4c": 33930,
+        "85": 19350,
+        "a0": 1508,
+        "b1": 43410,
+        "a8": 24904,
+        "48": 4140,
+        "68": 5520,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "ae": 1752,
+        "a6": 1002,
+        "a5": 1002,
+        "90": 15238,
+        "cd": 11880,
+        "f0": 9883,
+        "be": 1000,
+        "b9": 22724,
+        "0d": 2000,
+        "ee": 25800,
+        "0a": 240,
+        "c8": 240,
+        "38": 2160,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3580,
+          "pc_next": 3582,
+          "target": 3571,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 0,
+          "cycles": 234
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2080,
+          "pc_next": 2082,
+          "target": 2071,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 5081,
+          "pc_next": 5083,
+          "target": 5086,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 5110,
+          "pc_next": 5112,
+          "target": 5115,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 5128,
+          "pc_next": 5130,
+          "target": 5133,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 5151,
+          "pc_next": 5153,
+          "target": 5156,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 5172,
+          "pc_next": 5174,
+          "target": 5177,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 4150,
+          "pc_next": 4152,
+          "target": 4155,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 4164,
+          "pc_next": 4166,
+          "target": 4169,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 4090,
+          "pc_next": 4092,
+          "target": 4095,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4245,
+          "pc_next": 4247,
+          "target": 4250,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4304,
+          "pc_next": 4306,
+          "target": 4309,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4312,
+          "pc_next": 4314,
+          "target": 4317,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4619,
+          "pc_next": 4621,
+          "target": 4624,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 742
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4632,
+          "pc_next": 4634,
+          "target": 4637,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4413,
+          "pc_next": 4415,
+          "target": 4418,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4358,
+          "pc_next": 4360,
+          "target": 4364,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4367,
+          "pc_next": 4369,
+          "target": 4373,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:f0:bool_not_21_true": {
+          "pc": 4442,
+          "pc_next": 4444,
+          "target": 4447,
+          "target_labels": [
+            "bool_not_21_true"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:f0:bool_not_22_true": {
+          "pc": 4481,
+          "pc_next": 4483,
+          "target": 4486,
+          "target_labels": [
+            "bool_not_22_true"
+          ],
+          "executions": 360,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 966
+        },
+        "function:hasPotentialWin:f0:bool_not_23_true": {
+          "pc": 4520,
+          "pc_next": 4522,
+          "target": 4525,
+          "target_labels": [
+            "bool_not_23_true"
+          ],
+          "executions": 360,
+          "taken": 273,
+          "page_crossings": 0,
+          "cycles": 993
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4540,
+          "pc_next": 4542,
+          "target": 4545,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4550,
+          "pc_next": 4552,
+          "target": 4555,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4560,
+          "pc_next": 4562,
+          "target": 4565,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:f0:bool_not_28_true": {
+          "pc": 4710,
+          "pc_next": 4712,
+          "target": 4715,
+          "target_labels": [
+            "bool_not_28_true"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4724,
+          "pc_next": 4726,
+          "target": 4729,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4852,
+          "pc_next": 4854,
+          "target": 4857,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4868,
+          "pc_next": 4870,
+          "target": 4873,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4884,
+          "pc_next": 4886,
+          "target": 4889,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 114
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4900,
+          "pc_next": 4902,
+          "target": 4905,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5349,
+          "pc_next": 5351,
+          "target": 5354,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 4070,
+          "pc_next": 4072,
+          "target": 4075,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2197,
+          "pc_next": 2199,
+          "target": 2188,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4320,
+          "pc_next": 4322,
+          "target": 4325,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2338,
+          "pc_next": 2340,
+          "target": 2329,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2497,
+          "pc_next": 2499,
+          "target": 2488,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:f0:bool_not_29_true": {
+          "pc": 4734,
+          "pc_next": 4736,
+          "target": 4739,
+          "target_labels": [
+            "bool_not_29_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4748,
+          "pc_next": 4750,
+          "target": 4753,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2710,
+          "pc_next": 2712,
+          "target": 2701,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2905,
+          "pc_next": 2907,
+          "target": 2896,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5861,
+          "pc_next": 5863,
+          "target": 5868,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5889,
+          "pc_next": 5891,
+          "target": 5896,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5917,
+          "pc_next": 5919,
+          "target": 5924,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5934,
+          "pc_next": 5936,
+          "target": 5939,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5944,
+          "pc_next": 5946,
+          "target": 5949,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5958,
+          "pc_next": 5960,
+          "target": 5963,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5968,
+          "pc_next": 5970,
+          "target": 5973,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5985,
+          "pc_next": 5987,
+          "target": 5990,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5462,
+          "pc_next": 5464,
+          "target": 5467,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5493,
+          "pc_next": 5495,
+          "target": 5498,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5512,
+          "pc_next": 5514,
+          "target": 5503,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5527,
+          "pc_next": 5529,
+          "target": 5532,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5603,
+          "pc_next": 5605,
+          "target": 5608,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5759,
+          "pc_next": 5761,
+          "target": 5764,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5804,
+          "pc_next": 5806,
+          "target": 5809,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5677,
+          "pc_next": 5679,
+          "target": 5682,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5697,
+          "pc_next": 5699,
+          "target": 5702,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 6011,
+          "pc_next": 6013,
+          "target": 6016,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 3028,
+          "pc_next": 3030,
+          "target": 3019,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3133,
+          "pc_next": 3135,
+          "target": 3124,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3274,
+          "pc_next": 3276,
+          "target": 3265,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 6097,
+          "pc_next": 6099,
+          "target": 6102,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 6107,
+          "pc_next": 6109,
+          "target": 6112,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 6134,
+          "pc_next": 6136,
+          "target": 6139,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 6144,
+          "pc_next": 6146,
+          "target": 6149,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 6171,
+          "pc_next": 6173,
+          "target": 6176,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 6181,
+          "pc_next": 6183,
+          "target": 6186,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 6188,
+          "pc_next": 6190,
+          "target": 6193,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 6195,
+          "pc_next": 6197,
+          "target": 6200,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 6225,
+          "pc_next": 6227,
+          "target": 6230,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 6235,
+          "pc_next": 6237,
+          "target": 6240,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3571,
+          "base": 3557,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2071,
+          "base": 4001,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 0,
+          "cycles": 2304
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 5106,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 0,
+          "cycles": 2070
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 4159,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 4096,
+          "base": 6370,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 4099,
+          "base": 6361,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4966,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 0,
+          "cycles": 600
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4254,
+          "base": 6328,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4260,
+          "base": 6336,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4266,
+          "base": 6344,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4276,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4628,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4422,
+          "base": 6328,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4426,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4461,
+          "base": 6336,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4500,
+          "base": 6344,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5857,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 0,
+          "cycles": 240
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5489,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5503,
+          "base": 3557,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4276,
+          "base": 5635,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5686,
+          "base": 6352,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5693,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "tictactoe_core",
+      "round": 38,
+      "artifact": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "prg_sha256": "0e5a17c34d7b032da14e0c72686e585a968e87c52d729b80226e9902f6458760",
+      "cycles": 551620,
+      "instructions": 160056,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "function:main": 10757,
+        "function:newGame": 6201,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 28089,
+        "function:recordSnapshot": 13920,
+        "function:maskFor": 57330,
+        "function:bitFor": 7000,
+        "function:classifyOutcome": 10172,
+        "function:winner": 166642,
+        "function:boardFull": 10766,
+        "function:deadBoard": 5527,
+        "function:hasPotentialWin": 68584,
+        "function:blocksLine": 27876,
+        "function:nextTurn": 1016,
+        "function:applyHumanAiMove": 960,
+        "function:applyAiIfNeeded": 3404,
+        "function:chooseAiMove": 1727,
+        "function:findWinningMove": 122404,
+        "function:firstPreferredEmpty": 939,
+        "function:moveCursor": 206
+      },
+      "opcode_cycles": {
+        "a9": 16714,
+        "8d": 97880,
+        "20": 14022,
+        "60": 14022,
+        "a2": 1234,
+        "bd": 7164,
+        "9d": 8955,
+        "e8": 3582,
+        "e0": 3582,
+        "d0": 16724,
+        "8e": 4908,
+        "8a": 1786,
+        "ad": 103088,
+        "c9": 21912,
+        "b0": 2812,
+        "4c": 30489,
+        "85": 19350,
+        "a0": 1508,
+        "b1": 43410,
+        "a8": 24904,
+        "48": 4140,
+        "68": 5520,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "ae": 1752,
+        "a6": 1002,
+        "a5": 1002,
+        "90": 15484,
+        "cd": 11880,
+        "f0": 6836,
+        "be": 1000,
+        "b9": 22724,
+        "0d": 2000,
+        "ee": 25800,
+        "0a": 240,
+        "c8": 240,
+        "38": 3098,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3580,
+          "pc_next": 3582,
+          "target": 3571,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 0,
+          "cycles": 234
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2080,
+          "pc_next": 2082,
+          "target": 2071,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 5053,
+          "pc_next": 5055,
+          "target": 5058,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 5082,
+          "pc_next": 5084,
+          "target": 5087,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 5100,
+          "pc_next": 5102,
+          "target": 5105,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 5123,
+          "pc_next": 5125,
+          "target": 5128,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 5144,
+          "pc_next": 5146,
+          "target": 5149,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 4150,
+          "pc_next": 4152,
+          "target": 4155,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 4164,
+          "pc_next": 4166,
+          "target": 4169,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 4090,
+          "pc_next": 4092,
+          "target": 4095,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4245,
+          "pc_next": 4247,
+          "target": 4250,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4304,
+          "pc_next": 4306,
+          "target": 4309,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4312,
+          "pc_next": 4314,
+          "target": 4317,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4603,
+          "pc_next": 4605,
+          "target": 4608,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 246,
+          "cycles": 988
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4616,
+          "pc_next": 4618,
+          "target": 4621,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4413,
+          "pc_next": 4415,
+          "target": 4418,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4358,
+          "pc_next": 4360,
+          "target": 4364,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4367,
+          "pc_next": 4369,
+          "target": 4373,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:b0:bool_not_21_done": {
+          "pc": 4444,
+          "pc_next": 4446,
+          "target": 4449,
+          "target_labels": [
+            "bool_not_21_done",
+            "bool_not_21_false"
+          ],
+          "executions": 360,
+          "taken": 137,
+          "page_crossings": 0,
+          "cycles": 857
+        },
+        "function:hasPotentialWin:b0:bool_not_22_done": {
+          "pc": 4478,
+          "pc_next": 4480,
+          "target": 4483,
+          "target_labels": [
+            "bool_not_22_done",
+            "bool_not_22_false"
+          ],
+          "executions": 360,
+          "taken": 114,
+          "page_crossings": 0,
+          "cycles": 834
+        },
+        "function:hasPotentialWin:b0:bool_not_23_done": {
+          "pc": 4512,
+          "pc_next": 4514,
+          "target": 4516,
+          "target_labels": [
+            "bool_not_23_done",
+            "bool_not_23_false"
+          ],
+          "executions": 360,
+          "taken": 87,
+          "page_crossings": 0,
+          "cycles": 807
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4524,
+          "pc_next": 4526,
+          "target": 4529,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4534,
+          "pc_next": 4536,
+          "target": 4539,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4544,
+          "pc_next": 4546,
+          "target": 4549,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:b0:bool_not_28_done": {
+          "pc": 4696,
+          "pc_next": 4698,
+          "target": 4700,
+          "target_labels": [
+            "bool_not_28_done",
+            "bool_not_28_false"
+          ],
+          "executions": 60,
+          "taken": 53,
+          "page_crossings": 0,
+          "cycles": 173
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4702,
+          "pc_next": 4704,
+          "target": 4707,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4824,
+          "pc_next": 4826,
+          "target": 4829,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4840,
+          "pc_next": 4842,
+          "target": 4845,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4856,
+          "pc_next": 4858,
+          "target": 4861,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 114
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4872,
+          "pc_next": 4874,
+          "target": 4877,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5321,
+          "pc_next": 5323,
+          "target": 5326,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 4070,
+          "pc_next": 4072,
+          "target": 4075,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2197,
+          "pc_next": 2199,
+          "target": 2188,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4320,
+          "pc_next": 4322,
+          "target": 4325,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2338,
+          "pc_next": 2340,
+          "target": 2329,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2497,
+          "pc_next": 2499,
+          "target": 2488,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:b0:bool_not_29_done": {
+          "pc": 4714,
+          "pc_next": 4716,
+          "target": 4718,
+          "target_labels": [
+            "bool_not_29_done",
+            "bool_not_29_false"
+          ],
+          "executions": 7,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 17
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4720,
+          "pc_next": 4722,
+          "target": 4725,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2710,
+          "pc_next": 2712,
+          "target": 2701,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2905,
+          "pc_next": 2907,
+          "target": 2896,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5833,
+          "pc_next": 5835,
+          "target": 5840,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5861,
+          "pc_next": 5863,
+          "target": 5868,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5889,
+          "pc_next": 5891,
+          "target": 5896,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5906,
+          "pc_next": 5908,
+          "target": 5911,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5916,
+          "pc_next": 5918,
+          "target": 5921,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5930,
+          "pc_next": 5932,
+          "target": 5935,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5940,
+          "pc_next": 5942,
+          "target": 5945,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5957,
+          "pc_next": 5959,
+          "target": 5962,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5434,
+          "pc_next": 5436,
+          "target": 5439,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5465,
+          "pc_next": 5467,
+          "target": 5470,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5484,
+          "pc_next": 5486,
+          "target": 5475,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5499,
+          "pc_next": 5501,
+          "target": 5504,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5575,
+          "pc_next": 5577,
+          "target": 5580,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5731,
+          "pc_next": 5733,
+          "target": 5736,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5776,
+          "pc_next": 5778,
+          "target": 5781,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5649,
+          "pc_next": 5651,
+          "target": 5654,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5669,
+          "pc_next": 5671,
+          "target": 5674,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 5983,
+          "pc_next": 5985,
+          "target": 5988,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 3028,
+          "pc_next": 3030,
+          "target": 3019,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3133,
+          "pc_next": 3135,
+          "target": 3124,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3274,
+          "pc_next": 3276,
+          "target": 3265,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 6069,
+          "pc_next": 6071,
+          "target": 6074,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 6079,
+          "pc_next": 6081,
+          "target": 6084,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 6106,
+          "pc_next": 6108,
+          "target": 6111,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 6116,
+          "pc_next": 6118,
+          "target": 6121,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 6143,
+          "pc_next": 6145,
+          "target": 6148,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 6153,
+          "pc_next": 6155,
+          "target": 6158,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 6160,
+          "pc_next": 6162,
+          "target": 6165,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 6167,
+          "pc_next": 6169,
+          "target": 6172,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 6197,
+          "pc_next": 6199,
+          "target": 6202,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 6207,
+          "pc_next": 6209,
+          "target": 6212,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3571,
+          "base": 3557,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2071,
+          "base": 4001,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 0,
+          "cycles": 2304
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 5078,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 0,
+          "cycles": 2070
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 4159,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 4096,
+          "base": 6342,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 4099,
+          "base": 6333,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4938,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 0,
+          "cycles": 600
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4254,
+          "base": 6300,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4260,
+          "base": 6308,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4266,
+          "base": 6316,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4276,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4612,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4422,
+          "base": 6300,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4426,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4456,
+          "base": 6308,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4490,
+          "base": 6316,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5829,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 0,
+          "cycles": 240
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5461,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5475,
+          "base": 3557,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4276,
+          "base": 5607,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5658,
+          "base": 6324,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5665,
+          "base": 3446,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "scalars_tictactoe_core",
+      "round": 36,
+      "artifact": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "prg_sha256": "e8d40b4b675ad6ffa4115f89d9fbff90b5e83280665a56eb6ddfc5f24ff30d7d",
+      "cycles": 537247,
+      "instructions": 160377,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 1180,
+        "function:main": 10968,
+        "function:newGame": 5832,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 25668,
+        "function:recordSnapshot": 12480,
+        "function:maskFor": 55760,
+        "function:bitFor": 6750,
+        "function:classifyOutcome": 9452,
+        "function:winner": 166270,
+        "function:boardFull": 10400,
+        "function:deadBoard": 5061,
+        "function:hasPotentialWin": 66326,
+        "function:blocksLine": 26102,
+        "function:nextTurn": 964,
+        "function:applyHumanAiMove": 800,
+        "function:applyAiIfNeeded": 3230,
+        "function:chooseAiMove": 1564,
+        "function:findWinningMove": 119214,
+        "function:firstPreferredEmpty": 925,
+        "function:moveCursor": 189
+      },
+      "opcode_cycles": {
+        "20": 14034,
+        "08": 3,
+        "48": 4149,
+        "8a": 1788,
+        "98": 2,
+        "a2": 1238,
+        "b5": 168,
+        "9d": 9165,
+        "e8": 3750,
+        "e0": 3750,
+        "d0": 17037,
+        "a9": 15210,
+        "95": 168,
+        "68": 5532,
+        "a8": 24906,
+        "aa": 2,
+        "28": 4,
+        "60": 14028,
+        "85": 31839,
+        "8d": 81228,
+        "bd": 7470,
+        "86": 3321,
+        "a5": 31287,
+        "ad": 62708,
+        "c9": 21912,
+        "b0": 124,
+        "4c": 33930,
+        "a0": 1508,
+        "b1": 43931,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "a6": 1902,
+        "8e": 480,
+        "90": 15238,
+        "c5": 5700,
+        "f0": 9883,
+        "be": 1000,
+        "b9": 22724,
+        "0d": 2000,
+        "ee": 25800,
+        "ae": 552,
+        "0a": 240,
+        "c8": 240,
+        "cd": 4280,
+        "38": 2160,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "runtime:d0:zeropage_zp_save_2": {
+          "pc": 5977,
+          "pc_next": 5979,
+          "target": 5969,
+          "target_labels": [
+            "zeropage_zp_save_2"
+          ],
+          "executions": 42,
+          "taken": 41,
+          "page_crossings": 0,
+          "cycles": 125
+        },
+        "runtime:d0:zeropage_zp_zero_2": {
+          "pc": 5988,
+          "pc_next": 5990,
+          "target": 5983,
+          "target_labels": [
+            "zeropage_zp_zero_2"
+          ],
+          "executions": 42,
+          "taken": 41,
+          "page_crossings": 0,
+          "cycles": 125
+        },
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3431,
+          "pc_next": 3433,
+          "target": 3422,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 0,
+          "cycles": 234
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2088,
+          "pc_next": 2090,
+          "target": 2079,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 4798,
+          "pc_next": 4800,
+          "target": 4803,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 4825,
+          "pc_next": 4827,
+          "target": 4830,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 4843,
+          "pc_next": 4845,
+          "target": 4848,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 4863,
+          "pc_next": 4865,
+          "target": 4868,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 4884,
+          "pc_next": 4886,
+          "target": 4889,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 3953,
+          "pc_next": 3955,
+          "target": 3958,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 3966,
+          "pc_next": 3968,
+          "target": 3971,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 3896,
+          "pc_next": 3898,
+          "target": 3901,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4041,
+          "pc_next": 4043,
+          "target": 4046,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4100,
+          "pc_next": 4102,
+          "target": 4105,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4108,
+          "pc_next": 4110,
+          "target": 4113,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4393,
+          "pc_next": 4395,
+          "target": 4398,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 742
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4406,
+          "pc_next": 4408,
+          "target": 4411,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4201,
+          "pc_next": 4203,
+          "target": 4206,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4151,
+          "pc_next": 4153,
+          "target": 4157,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4159,
+          "pc_next": 4161,
+          "target": 4165,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:f0:bool_not_21_true": {
+          "pc": 4227,
+          "pc_next": 4229,
+          "target": 4232,
+          "target_labels": [
+            "bool_not_21_true"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:f0:bool_not_22_true": {
+          "pc": 4263,
+          "pc_next": 4265,
+          "target": 4268,
+          "target_labels": [
+            "bool_not_22_true"
+          ],
+          "executions": 360,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 966
+        },
+        "function:hasPotentialWin:f0:bool_not_23_true": {
+          "pc": 4299,
+          "pc_next": 4301,
+          "target": 4304,
+          "target_labels": [
+            "bool_not_23_true"
+          ],
+          "executions": 360,
+          "taken": 273,
+          "page_crossings": 0,
+          "cycles": 993
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4319,
+          "pc_next": 4321,
+          "target": 4324,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4329,
+          "pc_next": 4331,
+          "target": 4334,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4339,
+          "pc_next": 4341,
+          "target": 4344,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:f0:bool_not_28_true": {
+          "pc": 4472,
+          "pc_next": 4474,
+          "target": 4477,
+          "target_labels": [
+            "bool_not_28_true"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4486,
+          "pc_next": 4488,
+          "target": 4491,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4600,
+          "pc_next": 4602,
+          "target": 4605,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4616,
+          "pc_next": 4618,
+          "target": 4621,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4632,
+          "pc_next": 4634,
+          "target": 4637,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 114
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4648,
+          "pc_next": 4650,
+          "target": 4653,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5031,
+          "pc_next": 5033,
+          "target": 5036,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 3878,
+          "pc_next": 3880,
+          "target": 3883,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2195,
+          "pc_next": 2197,
+          "target": 2186,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4116,
+          "pc_next": 4118,
+          "target": 4121,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2320,
+          "pc_next": 2322,
+          "target": 2311,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2460,
+          "pc_next": 2462,
+          "target": 2451,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:f0:bool_not_29_true": {
+          "pc": 4496,
+          "pc_next": 4498,
+          "target": 4501,
+          "target_labels": [
+            "bool_not_29_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4510,
+          "pc_next": 4512,
+          "target": 4515,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2645,
+          "pc_next": 2647,
+          "target": 2636,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2815,
+          "pc_next": 2817,
+          "target": 2806,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 63,
+          "cycles": 254
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5492,
+          "pc_next": 5494,
+          "target": 5499,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5518,
+          "pc_next": 5520,
+          "target": 5525,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5544,
+          "pc_next": 5546,
+          "target": 5551,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5561,
+          "pc_next": 5563,
+          "target": 5566,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5571,
+          "pc_next": 5573,
+          "target": 5576,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5585,
+          "pc_next": 5587,
+          "target": 5590,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5595,
+          "pc_next": 5597,
+          "target": 5600,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5612,
+          "pc_next": 5614,
+          "target": 5617,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5126,
+          "pc_next": 5128,
+          "target": 5131,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5155,
+          "pc_next": 5157,
+          "target": 5160,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5174,
+          "pc_next": 5176,
+          "target": 5165,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5189,
+          "pc_next": 5191,
+          "target": 5194,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5259,
+          "pc_next": 5261,
+          "target": 5264,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5403,
+          "pc_next": 5405,
+          "target": 5408,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5443,
+          "pc_next": 5445,
+          "target": 5448,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5328,
+          "pc_next": 5330,
+          "target": 5333,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5348,
+          "pc_next": 5350,
+          "target": 5353,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 5634,
+          "pc_next": 5636,
+          "target": 5639,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 2925,
+          "pc_next": 2927,
+          "target": 2916,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3020,
+          "pc_next": 3022,
+          "target": 3011,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3145,
+          "pc_next": 3147,
+          "target": 3136,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 5699,
+          "pc_next": 5701,
+          "target": 5704,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 5708,
+          "pc_next": 5710,
+          "target": 5713,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 5733,
+          "pc_next": 5735,
+          "target": 5738,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 5742,
+          "pc_next": 5744,
+          "target": 5747,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 5767,
+          "pc_next": 5769,
+          "target": 5772,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 5776,
+          "pc_next": 5778,
+          "target": 5781,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 5783,
+          "pc_next": 5785,
+          "target": 5788,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 5790,
+          "pc_next": 5792,
+          "target": 5795,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 5817,
+          "pc_next": 5819,
+          "target": 5822,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 5826,
+          "pc_next": 5828,
+          "target": 5831,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3422,
+          "base": 3408,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2079,
+          "base": 3810,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 306,
+          "cycles": 2610
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 4821,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 353,
+          "cycles": 2423
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 3962,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 3902,
+          "base": 5952,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 3905,
+          "base": 5943,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4703,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 120,
+          "cycles": 720
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4050,
+          "base": 5910,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4056,
+          "base": 5918,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4062,
+          "base": 5926,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4072,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4402,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4210,
+          "base": 5910,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4214,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4246,
+          "base": 5918,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4282,
+          "base": 5926,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5488,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 48,
+          "cycles": 288
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5151,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5165,
+          "base": 3408,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4072,
+          "base": 5288,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5337,
+          "base": 5934,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5344,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "scalars_tictactoe_core",
+      "round": 38,
+      "artifact": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "prg_sha256": "8466e31aabc9b4f6be2d84a01be914412bd8424758e869575b54972920e87427",
+      "cycles": 536273,
+      "instructions": 160452,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 1180,
+        "function:main": 10968,
+        "function:newGame": 5832,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 25668,
+        "function:recordSnapshot": 12480,
+        "function:maskFor": 55760,
+        "function:bitFor": 6750,
+        "function:classifyOutcome": 9454,
+        "function:winner": 166624,
+        "function:boardFull": 10400,
+        "function:deadBoard": 4927,
+        "function:hasPotentialWin": 65130,
+        "function:blocksLine": 26102,
+        "function:nextTurn": 964,
+        "function:applyHumanAiMove": 800,
+        "function:applyAiIfNeeded": 3230,
+        "function:chooseAiMove": 1564,
+        "function:findWinningMove": 119214,
+        "function:firstPreferredEmpty": 925,
+        "function:moveCursor": 189
+      },
+      "opcode_cycles": {
+        "20": 14034,
+        "08": 3,
+        "48": 4149,
+        "8a": 1788,
+        "98": 2,
+        "a2": 1238,
+        "b5": 168,
+        "9d": 9165,
+        "e8": 3750,
+        "e0": 3750,
+        "d0": 17039,
+        "a9": 16716,
+        "95": 168,
+        "68": 5532,
+        "a8": 24906,
+        "aa": 2,
+        "28": 4,
+        "60": 14028,
+        "85": 31839,
+        "8d": 81228,
+        "bd": 7470,
+        "86": 3321,
+        "a5": 31287,
+        "ad": 62708,
+        "c9": 21912,
+        "b0": 2812,
+        "4c": 30489,
+        "a0": 1508,
+        "b1": 43931,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "a6": 1902,
+        "8e": 480,
+        "90": 15238,
+        "c5": 5700,
+        "f0": 6836,
+        "be": 1000,
+        "b9": 23104,
+        "0d": 2000,
+        "ee": 25800,
+        "ae": 552,
+        "0a": 240,
+        "c8": 240,
+        "cd": 4280,
+        "38": 3098,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "runtime:d0:zeropage_zp_save_2": {
+          "pc": 5949,
+          "pc_next": 5951,
+          "target": 5941,
+          "target_labels": [
+            "zeropage_zp_save_2"
+          ],
+          "executions": 42,
+          "taken": 41,
+          "page_crossings": 0,
+          "cycles": 125
+        },
+        "runtime:d0:zeropage_zp_zero_2": {
+          "pc": 5960,
+          "pc_next": 5962,
+          "target": 5955,
+          "target_labels": [
+            "zeropage_zp_zero_2"
+          ],
+          "executions": 42,
+          "taken": 41,
+          "page_crossings": 0,
+          "cycles": 125
+        },
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3431,
+          "pc_next": 3433,
+          "target": 3422,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 0,
+          "cycles": 234
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2088,
+          "pc_next": 2090,
+          "target": 2079,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 4770,
+          "pc_next": 4772,
+          "target": 4775,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 4797,
+          "pc_next": 4799,
+          "target": 4802,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 4815,
+          "pc_next": 4817,
+          "target": 4820,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 4835,
+          "pc_next": 4837,
+          "target": 4840,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 4856,
+          "pc_next": 4858,
+          "target": 4861,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 3953,
+          "pc_next": 3955,
+          "target": 3958,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 3966,
+          "pc_next": 3968,
+          "target": 3971,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 3896,
+          "pc_next": 3898,
+          "target": 3901,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4041,
+          "pc_next": 4043,
+          "target": 4046,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4100,
+          "pc_next": 4102,
+          "target": 4105,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4108,
+          "pc_next": 4110,
+          "target": 4113,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4377,
+          "pc_next": 4379,
+          "target": 4382,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 742
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4390,
+          "pc_next": 4392,
+          "target": 4395,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4201,
+          "pc_next": 4203,
+          "target": 4206,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4151,
+          "pc_next": 4153,
+          "target": 4157,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4159,
+          "pc_next": 4161,
+          "target": 4165,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:b0:bool_not_21_done": {
+          "pc": 4229,
+          "pc_next": 4231,
+          "target": 4234,
+          "target_labels": [
+            "bool_not_21_done",
+            "bool_not_21_false"
+          ],
+          "executions": 360,
+          "taken": 137,
+          "page_crossings": 0,
+          "cycles": 857
+        },
+        "function:hasPotentialWin:b0:bool_not_22_done": {
+          "pc": 4260,
+          "pc_next": 4262,
+          "target": 4265,
+          "target_labels": [
+            "bool_not_22_done",
+            "bool_not_22_false"
+          ],
+          "executions": 360,
+          "taken": 114,
+          "page_crossings": 0,
+          "cycles": 834
+        },
+        "function:hasPotentialWin:b0:bool_not_23_done": {
+          "pc": 4291,
+          "pc_next": 4293,
+          "target": 4295,
+          "target_labels": [
+            "bool_not_23_done",
+            "bool_not_23_false"
+          ],
+          "executions": 360,
+          "taken": 87,
+          "page_crossings": 0,
+          "cycles": 807
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4303,
+          "pc_next": 4305,
+          "target": 4308,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4313,
+          "pc_next": 4315,
+          "target": 4318,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4323,
+          "pc_next": 4325,
+          "target": 4328,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:b0:bool_not_28_done": {
+          "pc": 4458,
+          "pc_next": 4460,
+          "target": 4462,
+          "target_labels": [
+            "bool_not_28_done",
+            "bool_not_28_false"
+          ],
+          "executions": 60,
+          "taken": 53,
+          "page_crossings": 0,
+          "cycles": 173
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4464,
+          "pc_next": 4466,
+          "target": 4469,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4572,
+          "pc_next": 4574,
+          "target": 4577,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4588,
+          "pc_next": 4590,
+          "target": 4593,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4604,
+          "pc_next": 4606,
+          "target": 4609,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 2,
+          "cycles": 116
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4620,
+          "pc_next": 4622,
+          "target": 4625,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5003,
+          "pc_next": 5005,
+          "target": 5008,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 3878,
+          "pc_next": 3880,
+          "target": 3883,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2195,
+          "pc_next": 2197,
+          "target": 2186,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4116,
+          "pc_next": 4118,
+          "target": 4121,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2320,
+          "pc_next": 2322,
+          "target": 2311,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2460,
+          "pc_next": 2462,
+          "target": 2451,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:b0:bool_not_29_done": {
+          "pc": 4476,
+          "pc_next": 4478,
+          "target": 4480,
+          "target_labels": [
+            "bool_not_29_done",
+            "bool_not_29_false"
+          ],
+          "executions": 7,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 17
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4482,
+          "pc_next": 4484,
+          "target": 4487,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2645,
+          "pc_next": 2647,
+          "target": 2636,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2815,
+          "pc_next": 2817,
+          "target": 2806,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 63,
+          "cycles": 254
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5464,
+          "pc_next": 5466,
+          "target": 5471,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5490,
+          "pc_next": 5492,
+          "target": 5497,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5516,
+          "pc_next": 5518,
+          "target": 5523,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5533,
+          "pc_next": 5535,
+          "target": 5538,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5543,
+          "pc_next": 5545,
+          "target": 5548,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5557,
+          "pc_next": 5559,
+          "target": 5562,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5567,
+          "pc_next": 5569,
+          "target": 5572,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5584,
+          "pc_next": 5586,
+          "target": 5589,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5098,
+          "pc_next": 5100,
+          "target": 5103,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5127,
+          "pc_next": 5129,
+          "target": 5132,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5146,
+          "pc_next": 5148,
+          "target": 5137,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5161,
+          "pc_next": 5163,
+          "target": 5166,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5231,
+          "pc_next": 5233,
+          "target": 5236,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5375,
+          "pc_next": 5377,
+          "target": 5380,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5415,
+          "pc_next": 5417,
+          "target": 5420,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5300,
+          "pc_next": 5302,
+          "target": 5305,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5320,
+          "pc_next": 5322,
+          "target": 5325,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 5606,
+          "pc_next": 5608,
+          "target": 5611,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 2925,
+          "pc_next": 2927,
+          "target": 2916,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3020,
+          "pc_next": 3022,
+          "target": 3011,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3145,
+          "pc_next": 3147,
+          "target": 3136,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 5671,
+          "pc_next": 5673,
+          "target": 5676,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 5680,
+          "pc_next": 5682,
+          "target": 5685,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 5705,
+          "pc_next": 5707,
+          "target": 5710,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 5714,
+          "pc_next": 5716,
+          "target": 5719,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 5739,
+          "pc_next": 5741,
+          "target": 5744,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 5748,
+          "pc_next": 5750,
+          "target": 5753,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 5755,
+          "pc_next": 5757,
+          "target": 5760,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 5762,
+          "pc_next": 5764,
+          "target": 5767,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 5789,
+          "pc_next": 5791,
+          "target": 5794,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 5798,
+          "pc_next": 5800,
+          "target": 5803,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3422,
+          "base": 3408,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2079,
+          "base": 3810,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 306,
+          "cycles": 2610
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 4793,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 353,
+          "cycles": 2423
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 3962,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 3902,
+          "base": 5924,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 3905,
+          "base": 5915,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4675,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 120,
+          "cycles": 720
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4050,
+          "base": 5882,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 354,
+          "cycles": 6134
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4056,
+          "base": 5890,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4062,
+          "base": 5898,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4072,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4386,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4210,
+          "base": 5882,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 26,
+          "cycles": 1466
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4214,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4241,
+          "base": 5890,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4272,
+          "base": 5898,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5460,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 48,
+          "cycles": 288
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5123,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5137,
+          "base": 3408,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4072,
+          "base": 5260,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5309,
+          "base": 5906,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5316,
+          "base": 3297,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "zero_page_tictactoe_core",
+      "round": 36,
+      "artifact": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "prg_sha256": "1ab772862000bb58dc3a590271f55f454a769cc0f6148f4350ee65456a66103b",
+      "cycles": 551662,
+      "instructions": 160022,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 121,
+        "function:main": 10757,
+        "function:newGame": 5913,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 27623,
+        "function:recordSnapshot": 13440,
+        "function:maskFor": 57330,
+        "function:bitFor": 7000,
+        "function:classifyOutcome": 10172,
+        "function:winner": 166642,
+        "function:boardFull": 10520,
+        "function:deadBoard": 5661,
+        "function:hasPotentialWin": 69806,
+        "function:blocksLine": 27876,
+        "function:nextTurn": 1016,
+        "function:applyHumanAiMove": 960,
+        "function:applyAiIfNeeded": 3420,
+        "function:chooseAiMove": 1727,
+        "function:findWinningMove": 122404,
+        "function:firstPreferredEmpty": 955,
+        "function:moveCursor": 207
+      },
+      "opcode_cycles": {
+        "20": 14034,
+        "08": 3,
+        "48": 4149,
+        "8a": 1788,
+        "98": 2,
+        "a2": 1236,
+        "b5": 16,
+        "9d": 8975,
+        "e8": 3590,
+        "e0": 3590,
+        "d0": 16824,
+        "a9": 15210,
+        "85": 20961,
+        "68": 5532,
+        "a8": 24906,
+        "aa": 2,
+        "28": 4,
+        "60": 14028,
+        "8d": 95748,
+        "bd": 7164,
+        "86": 900,
+        "ad": 101196,
+        "8e": 3708,
+        "c9": 21912,
+        "b0": 124,
+        "4c": 33930,
+        "a0": 1508,
+        "b1": 43410,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "a5": 2421,
+        "ae": 1752,
+        "a6": 1002,
+        "90": 15254,
+        "cd": 11880,
+        "f0": 9883,
+        "be": 1000,
+        "b9": 22724,
+        "0d": 2000,
+        "ee": 25800,
+        "0a": 240,
+        "c8": 240,
+        "38": 2160,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "runtime:d0:zeropage_zp_save_2": {
+          "pc": 6342,
+          "pc_next": 6344,
+          "target": 6334,
+          "target_labels": [
+            "zeropage_zp_save_2"
+          ],
+          "executions": 4,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 11
+        },
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3589,
+          "pc_next": 3591,
+          "target": 3580,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 72,
+          "cycles": 306
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2089,
+          "pc_next": 2091,
+          "target": 2080,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 5042,
+          "pc_next": 5044,
+          "target": 5047,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 5071,
+          "pc_next": 5073,
+          "target": 5076,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 5089,
+          "pc_next": 5091,
+          "target": 5094,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 5112,
+          "pc_next": 5114,
+          "target": 5117,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 5133,
+          "pc_next": 5135,
+          "target": 5138,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 4119,
+          "pc_next": 4121,
+          "target": 4124,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 4133,
+          "pc_next": 4135,
+          "target": 4138,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 4059,
+          "pc_next": 4061,
+          "target": 4064,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4214,
+          "pc_next": 4216,
+          "target": 4219,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4273,
+          "pc_next": 4275,
+          "target": 4278,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4281,
+          "pc_next": 4283,
+          "target": 4286,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4588,
+          "pc_next": 4590,
+          "target": 4593,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 742
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4601,
+          "pc_next": 4603,
+          "target": 4606,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4382,
+          "pc_next": 4384,
+          "target": 4387,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4327,
+          "pc_next": 4329,
+          "target": 4333,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4336,
+          "pc_next": 4338,
+          "target": 4342,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:f0:bool_not_21_true": {
+          "pc": 4411,
+          "pc_next": 4413,
+          "target": 4416,
+          "target_labels": [
+            "bool_not_21_true"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:f0:bool_not_22_true": {
+          "pc": 4450,
+          "pc_next": 4452,
+          "target": 4455,
+          "target_labels": [
+            "bool_not_22_true"
+          ],
+          "executions": 360,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 966
+        },
+        "function:hasPotentialWin:f0:bool_not_23_true": {
+          "pc": 4489,
+          "pc_next": 4491,
+          "target": 4494,
+          "target_labels": [
+            "bool_not_23_true"
+          ],
+          "executions": 360,
+          "taken": 273,
+          "page_crossings": 0,
+          "cycles": 993
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4509,
+          "pc_next": 4511,
+          "target": 4514,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4519,
+          "pc_next": 4521,
+          "target": 4524,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4529,
+          "pc_next": 4531,
+          "target": 4534,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:f0:bool_not_28_true": {
+          "pc": 4679,
+          "pc_next": 4681,
+          "target": 4684,
+          "target_labels": [
+            "bool_not_28_true"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4693,
+          "pc_next": 4695,
+          "target": 4698,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4821,
+          "pc_next": 4823,
+          "target": 4826,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4837,
+          "pc_next": 4839,
+          "target": 4842,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4853,
+          "pc_next": 4855,
+          "target": 4858,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 114
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4869,
+          "pc_next": 4871,
+          "target": 4874,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5306,
+          "pc_next": 5308,
+          "target": 5311,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 4039,
+          "pc_next": 4041,
+          "target": 4044,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2206,
+          "pc_next": 2208,
+          "target": 2197,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4289,
+          "pc_next": 4291,
+          "target": 4294,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2347,
+          "pc_next": 2349,
+          "target": 2338,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2506,
+          "pc_next": 2508,
+          "target": 2497,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:f0:bool_not_29_true": {
+          "pc": 4703,
+          "pc_next": 4705,
+          "target": 4708,
+          "target_labels": [
+            "bool_not_29_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4717,
+          "pc_next": 4719,
+          "target": 4722,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2719,
+          "pc_next": 2721,
+          "target": 2710,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2914,
+          "pc_next": 2916,
+          "target": 2905,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5812,
+          "pc_next": 5814,
+          "target": 5819,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5840,
+          "pc_next": 5842,
+          "target": 5847,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5868,
+          "pc_next": 5870,
+          "target": 5875,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5885,
+          "pc_next": 5887,
+          "target": 5890,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 16,
+          "cycles": 64
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5895,
+          "pc_next": 5897,
+          "target": 5900,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5909,
+          "pc_next": 5911,
+          "target": 5914,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5919,
+          "pc_next": 5921,
+          "target": 5924,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5936,
+          "pc_next": 5938,
+          "target": 5941,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5413,
+          "pc_next": 5415,
+          "target": 5418,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5444,
+          "pc_next": 5446,
+          "target": 5449,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5463,
+          "pc_next": 5465,
+          "target": 5454,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5478,
+          "pc_next": 5480,
+          "target": 5483,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5554,
+          "pc_next": 5556,
+          "target": 5559,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5710,
+          "pc_next": 5712,
+          "target": 5715,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5755,
+          "pc_next": 5757,
+          "target": 5760,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5628,
+          "pc_next": 5630,
+          "target": 5633,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 16,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5648,
+          "pc_next": 5650,
+          "target": 5653,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 5962,
+          "pc_next": 5964,
+          "target": 5967,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 3037,
+          "pc_next": 3039,
+          "target": 3028,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3142,
+          "pc_next": 3144,
+          "target": 3133,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3283,
+          "pc_next": 3285,
+          "target": 3274,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 6048,
+          "pc_next": 6050,
+          "target": 6053,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 6058,
+          "pc_next": 6060,
+          "target": 6063,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 6085,
+          "pc_next": 6087,
+          "target": 6090,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 6095,
+          "pc_next": 6097,
+          "target": 6100,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 6122,
+          "pc_next": 6124,
+          "target": 6127,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 6132,
+          "pc_next": 6134,
+          "target": 6137,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 6139,
+          "pc_next": 6141,
+          "target": 6144,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 1,
+          "cycles": 4
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 6146,
+          "pc_next": 6148,
+          "target": 6151,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 6176,
+          "pc_next": 6178,
+          "target": 6181,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 6186,
+          "pc_next": 6188,
+          "target": 6191,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3580,
+          "base": 3566,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2080,
+          "base": 3970,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 0,
+          "cycles": 2304
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 5067,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 0,
+          "cycles": 2070
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 4128,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 4065,
+          "base": 6317,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 4068,
+          "base": 6308,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4933,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 0,
+          "cycles": 600
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4223,
+          "base": 6275,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4229,
+          "base": 6283,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4235,
+          "base": 6291,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4245,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4597,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4391,
+          "base": 6275,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4395,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4430,
+          "base": 6283,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4469,
+          "base": 6291,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5808,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 0,
+          "cycles": 240
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5440,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5454,
+          "base": 3566,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4245,
+          "base": 5586,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5637,
+          "base": 6299,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5644,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "zero_page_tictactoe_core",
+      "round": 38,
+      "artifact": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "prg_sha256": "11acb842a0db57f812a979760f39d88e22cc0630bf529aa12b360439ba33f5e7",
+      "cycles": 550273,
+      "instructions": 160097,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 121,
+        "function:main": 10757,
+        "function:newGame": 5913,
+        "function:emptyBoard": 8100,
+        "function:applyMove": 27623,
+        "function:recordSnapshot": 13440,
+        "function:maskFor": 57330,
+        "function:bitFor": 7000,
+        "function:classifyOutcome": 10172,
+        "function:winner": 166642,
+        "function:boardFull": 10520,
+        "function:deadBoard": 5527,
+        "function:hasPotentialWin": 68584,
+        "function:blocksLine": 27876,
+        "function:nextTurn": 1016,
+        "function:applyHumanAiMove": 960,
+        "function:applyAiIfNeeded": 3404,
+        "function:chooseAiMove": 1727,
+        "function:findWinningMove": 122404,
+        "function:firstPreferredEmpty": 939,
+        "function:moveCursor": 206
+      },
+      "opcode_cycles": {
+        "20": 14034,
+        "08": 3,
+        "48": 4149,
+        "8a": 1788,
+        "98": 2,
+        "a2": 1236,
+        "b5": 16,
+        "9d": 8975,
+        "e8": 3590,
+        "e0": 3590,
+        "d0": 16807,
+        "a9": 16716,
+        "85": 20961,
+        "68": 5532,
+        "a8": 24906,
+        "aa": 2,
+        "28": 4,
+        "60": 14028,
+        "8d": 95748,
+        "bd": 7164,
+        "86": 900,
+        "ad": 101196,
+        "8e": 3708,
+        "c9": 21912,
+        "b0": 2812,
+        "4c": 30489,
+        "a0": 1508,
+        "b1": 43410,
+        "91": 3558,
+        "18": 488,
+        "69": 488,
+        "a5": 2421,
+        "ae": 1752,
+        "a6": 1002,
+        "90": 15238,
+        "cd": 11880,
+        "f0": 6836,
+        "be": 1000,
+        "b9": 22724,
+        "0d": 2000,
+        "ee": 25800,
+        "0a": 240,
+        "c8": 240,
+        "38": 3098,
+        "09": 22,
+        "99": 6300
+      },
+      "branches": {
+        "runtime:d0:zeropage_zp_save_2": {
+          "pc": 6314,
+          "pc_next": 6316,
+          "target": 6306,
+          "target_labels": [
+            "zeropage_zp_save_2"
+          ],
+          "executions": 4,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 11
+        },
+        "function:newGame:d0:zeropage_copy_9_loop": {
+          "pc": 3589,
+          "pc_next": 3591,
+          "target": 3580,
+          "target_labels": [
+            "zeropage_copy_9_loop"
+          ],
+          "executions": 81,
+          "taken": 72,
+          "page_crossings": 72,
+          "cycles": 306
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2089,
+          "pc_next": 2091,
+          "target": 2080,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyMove:b0:if_8_then": {
+          "pc": 5014,
+          "pc_next": 5016,
+          "target": 5019,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_9_then": {
+          "pc": 5043,
+          "pc_next": 5045,
+          "target": 5048,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 61,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:applyMove:d0:if_10_then": {
+          "pc": 5061,
+          "pc_next": 5063,
+          "target": 5066,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 61,
+          "taken": 61,
+          "page_crossings": 0,
+          "cycles": 183
+        },
+        "function:applyMove:d0:if_11_then": {
+          "pc": 5084,
+          "pc_next": 5086,
+          "target": 5089,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 61,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 123
+        },
+        "function:applyMove:d0:if_12_then": {
+          "pc": 5105,
+          "pc_next": 5107,
+          "target": 5110,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 61,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 182
+        },
+        "function:maskFor:90:for_0_body": {
+          "pc": 4119,
+          "pc_next": 4121,
+          "target": 4124,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 1200,
+          "taken": 1080,
+          "page_crossings": 0,
+          "cycles": 3480
+        },
+        "function:maskFor:f0:if_0_then": {
+          "pc": 4133,
+          "pc_next": 4135,
+          "target": 4138,
+          "target_labels": [
+            "if_0_then"
+          ],
+          "executions": 1080,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 2410
+        },
+        "function:bitFor:90:zeropage_lookup_11_ready": {
+          "pc": 4059,
+          "pc_next": 4061,
+          "target": 4064,
+          "target_labels": [
+            "zeropage_lookup_11_ready"
+          ],
+          "executions": 250,
+          "taken": 250,
+          "page_crossings": 0,
+          "cycles": 750
+        },
+        "function:winner:90:for_1_body": {
+          "pc": 4214,
+          "pc_next": 4216,
+          "target": 4219,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 1620,
+          "taken": 1445,
+          "page_crossings": 0,
+          "cycles": 4685
+        },
+        "function:winner:d0:zeropage_cond_1_rhs": {
+          "pc": 4273,
+          "pc_next": 4275,
+          "target": 4278,
+          "target_labels": [
+            "zeropage_cond_1_rhs"
+          ],
+          "executions": 1445,
+          "taken": 897,
+          "page_crossings": 0,
+          "cycles": 3787
+        },
+        "function:winner:f0:zeropage_cond_0_rhs": {
+          "pc": 4281,
+          "pc_next": 4283,
+          "target": 4286,
+          "target_labels": [
+            "zeropage_cond_0_rhs"
+          ],
+          "executions": 897,
+          "taken": 173,
+          "page_crossings": 0,
+          "cycles": 1967
+        },
+        "function:boardFull:90:for_3_body": {
+          "pc": 4572,
+          "pc_next": 4574,
+          "target": 4577,
+          "target_labels": [
+            "for_3_body"
+          ],
+          "executions": 248,
+          "taken": 246,
+          "page_crossings": 0,
+          "cycles": 742
+        },
+        "function:boardFull:f0:if_3_then": {
+          "pc": 4585,
+          "pc_next": 4587,
+          "target": 4590,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 246,
+          "taken": 58,
+          "page_crossings": 0,
+          "cycles": 550
+        },
+        "function:hasPotentialWin:90:for_2_body": {
+          "pc": 4382,
+          "pc_next": 4384,
+          "target": 4387,
+          "target_labels": [
+            "for_2_body"
+          ],
+          "executions": 373,
+          "taken": 360,
+          "page_crossings": 0,
+          "cycles": 1106
+        },
+        "function:blocksLine:d0:bool_and_18_rhs": {
+          "pc": 4327,
+          "pc_next": 4329,
+          "target": 4333,
+          "target_labels": [
+            "bool_and_18_rhs",
+            "cmp_19_done",
+            "cmp_19_true"
+          ],
+          "executions": 1080,
+          "taken": 694,
+          "page_crossings": 0,
+          "cycles": 2854
+        },
+        "function:blocksLine:d0:cmp_20_done": {
+          "pc": 4336,
+          "pc_next": 4338,
+          "target": 4342,
+          "target_labels": [
+            "cmp_20_done",
+            "cmp_20_true"
+          ],
+          "executions": 694,
+          "taken": 338,
+          "page_crossings": 0,
+          "cycles": 1726
+        },
+        "function:hasPotentialWin:b0:bool_not_21_done": {
+          "pc": 4413,
+          "pc_next": 4415,
+          "target": 4418,
+          "target_labels": [
+            "bool_not_21_done",
+            "bool_not_21_false"
+          ],
+          "executions": 360,
+          "taken": 137,
+          "page_crossings": 0,
+          "cycles": 857
+        },
+        "function:hasPotentialWin:b0:bool_not_22_done": {
+          "pc": 4447,
+          "pc_next": 4449,
+          "target": 4452,
+          "target_labels": [
+            "bool_not_22_done",
+            "bool_not_22_false"
+          ],
+          "executions": 360,
+          "taken": 114,
+          "page_crossings": 0,
+          "cycles": 834
+        },
+        "function:hasPotentialWin:b0:bool_not_23_done": {
+          "pc": 4481,
+          "pc_next": 4483,
+          "target": 4485,
+          "target_labels": [
+            "bool_not_23_done",
+            "bool_not_23_false"
+          ],
+          "executions": 360,
+          "taken": 87,
+          "page_crossings": 0,
+          "cycles": 807
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_3_rhs": {
+          "pc": 4493,
+          "pc_next": 4495,
+          "target": 4498,
+          "target_labels": [
+            "zeropage_cond_3_rhs"
+          ],
+          "executions": 360,
+          "taken": 223,
+          "page_crossings": 0,
+          "cycles": 943
+        },
+        "function:hasPotentialWin:d0:zeropage_cond_2_rhs": {
+          "pc": 4503,
+          "pc_next": 4505,
+          "target": 4508,
+          "target_labels": [
+            "zeropage_cond_2_rhs"
+          ],
+          "executions": 223,
+          "taken": 139,
+          "page_crossings": 0,
+          "cycles": 585
+        },
+        "function:hasPotentialWin:d0:if_2_then": {
+          "pc": 4513,
+          "pc_next": 4515,
+          "target": 4518,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 139,
+          "taken": 107,
+          "page_crossings": 0,
+          "cycles": 385
+        },
+        "function:deadBoard:b0:bool_not_28_done": {
+          "pc": 4665,
+          "pc_next": 4667,
+          "target": 4669,
+          "target_labels": [
+            "bool_not_28_done",
+            "bool_not_28_false"
+          ],
+          "executions": 60,
+          "taken": 53,
+          "page_crossings": 0,
+          "cycles": 173
+        },
+        "function:deadBoard:d0:bool_and_27_rhs": {
+          "pc": 4671,
+          "pc_next": 4673,
+          "target": 4676,
+          "target_labels": [
+            "bool_and_27_rhs"
+          ],
+          "executions": 60,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 127
+        },
+        "function:classifyOutcome:f0:if_4_then": {
+          "pc": 4793,
+          "pc_next": 4795,
+          "target": 4798,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 122
+        },
+        "function:classifyOutcome:f0:if_5_then": {
+          "pc": 4809,
+          "pc_next": 4811,
+          "target": 4814,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 58,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 118
+        },
+        "function:classifyOutcome:d0:if_6_then": {
+          "pc": 4825,
+          "pc_next": 4827,
+          "target": 4830,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 56,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 114
+        },
+        "function:classifyOutcome:d0:if_7_then": {
+          "pc": 4841,
+          "pc_next": 4843,
+          "target": 4846,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 54,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 110
+        },
+        "function:applyMove:f0:if_13_then": {
+          "pc": 5278,
+          "pc_next": 5280,
+          "target": 5283,
+          "target_labels": [
+            "if_13_then"
+          ],
+          "executions": 60,
+          "taken": 52,
+          "page_crossings": 0,
+          "cycles": 172
+        },
+        "function:nextTurn:f0:zeropage_lookup_10_ready": {
+          "pc": 4039,
+          "pc_next": 4041,
+          "target": 4044,
+          "target_labels": [
+            "zeropage_lookup_10_ready"
+          ],
+          "executions": 52,
+          "taken": 28,
+          "page_crossings": 0,
+          "cycles": 132
+        },
+        "function:main:d0:zeropage_copy_1_loop": {
+          "pc": 2206,
+          "pc_next": 2208,
+          "target": 2197,
+          "target_labels": [
+            "zeropage_copy_1_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:winner:f0:if_1_then": {
+          "pc": 4289,
+          "pc_next": 4291,
+          "target": 4294,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 173,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 357
+        },
+        "function:main:d0:zeropage_copy_2_loop": {
+          "pc": 2347,
+          "pc_next": 2349,
+          "target": 2338,
+          "target_labels": [
+            "zeropage_copy_2_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_3_loop": {
+          "pc": 2506,
+          "pc_next": 2508,
+          "target": 2497,
+          "target_labels": [
+            "zeropage_copy_3_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:deadBoard:b0:bool_not_29_done": {
+          "pc": 4683,
+          "pc_next": 4685,
+          "target": 4687,
+          "target_labels": [
+            "bool_not_29_done",
+            "bool_not_29_false"
+          ],
+          "executions": 7,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 17
+        },
+        "function:deadBoard:d0:bool_and_27_true": {
+          "pc": 4689,
+          "pc_next": 4691,
+          "target": 4694,
+          "target_labels": [
+            "bool_and_27_true"
+          ],
+          "executions": 7,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:main:d0:zeropage_copy_4_loop": {
+          "pc": 2719,
+          "pc_next": 2721,
+          "target": 2710,
+          "target_labels": [
+            "zeropage_copy_4_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_5_loop": {
+          "pc": 2914,
+          "pc_next": 2916,
+          "target": 2905,
+          "target_labels": [
+            "zeropage_copy_5_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:applyAiIfNeeded:f0:cmp_42_true": {
+          "pc": 5784,
+          "pc_next": 5786,
+          "target": 5791,
+          "target_labels": [
+            "cmp_42_true"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:f0:cmp_43_true": {
+          "pc": 5812,
+          "pc_next": 5814,
+          "target": 5819,
+          "target_labels": [
+            "cmp_43_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:f0:cmp_44_true": {
+          "pc": 5840,
+          "pc_next": 5842,
+          "target": 5847,
+          "target_labels": [
+            "cmp_44_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_rhs": {
+          "pc": 5857,
+          "pc_next": 5859,
+          "target": 5862,
+          "target_labels": [
+            "bool_and_46_rhs"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:applyAiIfNeeded:d0:bool_and_46_true": {
+          "pc": 5867,
+          "pc_next": 5869,
+          "target": 5872,
+          "target_labels": [
+            "bool_and_46_true"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_rhs": {
+          "pc": 5881,
+          "pc_next": 5883,
+          "target": 5886,
+          "target_labels": [
+            "bool_and_45_rhs"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:applyAiIfNeeded:d0:bool_and_45_true": {
+          "pc": 5891,
+          "pc_next": 5893,
+          "target": 5896,
+          "target_labels": [
+            "bool_and_45_true"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:applyAiIfNeeded:d0:if_19_then": {
+          "pc": 5908,
+          "pc_next": 5910,
+          "target": 5913,
+          "target_labels": [
+            "if_19_then"
+          ],
+          "executions": 16,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 46
+        },
+        "function:findWinningMove:90:for_4_body": {
+          "pc": 5385,
+          "pc_next": 5387,
+          "target": 5390,
+          "target_labels": [
+            "for_4_body"
+          ],
+          "executions": 229,
+          "taken": 209,
+          "page_crossings": 0,
+          "cycles": 667
+        },
+        "function:findWinningMove:f0:if_14_then": {
+          "pc": 5416,
+          "pc_next": 5418,
+          "target": 5421,
+          "target_labels": [
+            "if_14_then"
+          ],
+          "executions": 209,
+          "taken": 126,
+          "page_crossings": 0,
+          "cycles": 544
+        },
+        "function:findWinningMove:d0:zeropage_copy_37_loop": {
+          "pc": 5435,
+          "pc_next": 5437,
+          "target": 5426,
+          "target_labels": [
+            "zeropage_copy_37_loop"
+          ],
+          "executions": 1134,
+          "taken": 1008,
+          "page_crossings": 0,
+          "cycles": 3276
+        },
+        "function:findWinningMove:90:for_5_body": {
+          "pc": 5450,
+          "pc_next": 5452,
+          "target": 5455,
+          "target_labels": [
+            "for_5_body"
+          ],
+          "executions": 1260,
+          "taken": 1134,
+          "page_crossings": 0,
+          "cycles": 3654
+        },
+        "function:findWinningMove:f0:if_15_then": {
+          "pc": 5526,
+          "pc_next": 5528,
+          "target": 5531,
+          "target_labels": [
+            "if_15_then"
+          ],
+          "executions": 126,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 259
+        },
+        "function:chooseAiMove:90:if_17_then": {
+          "pc": 5682,
+          "pc_next": 5684,
+          "target": 5687,
+          "target_labels": [
+            "if_17_then"
+          ],
+          "executions": 14,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:chooseAiMove:90:if_18_then": {
+          "pc": 5727,
+          "pc_next": 5729,
+          "target": 5732,
+          "target_labels": [
+            "if_18_then"
+          ],
+          "executions": 13,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:firstPreferredEmpty:90:for_6_body": {
+          "pc": 5600,
+          "pc_next": 5602,
+          "target": 5605,
+          "target_labels": [
+            "for_6_body"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:firstPreferredEmpty:f0:if_16_then": {
+          "pc": 5620,
+          "pc_next": 5622,
+          "target": 5625,
+          "target_labels": [
+            "if_16_then"
+          ],
+          "executions": 16,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 39
+        },
+        "function:applyAiIfNeeded:90:if_20_then": {
+          "pc": 5934,
+          "pc_next": 5936,
+          "target": 5939,
+          "target_labels": [
+            "if_20_then"
+          ],
+          "executions": 14,
+          "taken": 14,
+          "page_crossings": 0,
+          "cycles": 42
+        },
+        "function:main:d0:zeropage_copy_6_loop": {
+          "pc": 3037,
+          "pc_next": 3039,
+          "target": 3028,
+          "target_labels": [
+            "zeropage_copy_6_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_7_loop": {
+          "pc": 3142,
+          "pc_next": 3144,
+          "target": 3133,
+          "target_labels": [
+            "zeropage_copy_7_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:main:d0:zeropage_copy_8_loop": {
+          "pc": 3283,
+          "pc_next": 3285,
+          "target": 3274,
+          "target_labels": [
+            "zeropage_copy_8_loop"
+          ],
+          "executions": 64,
+          "taken": 63,
+          "page_crossings": 0,
+          "cycles": 191
+        },
+        "function:moveCursor:f0:if_21_then": {
+          "pc": 6020,
+          "pc_next": 6022,
+          "target": 6025,
+          "target_labels": [
+            "if_21_then"
+          ],
+          "executions": 4,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:moveCursor:b0:if_22_then": {
+          "pc": 6030,
+          "pc_next": 6032,
+          "target": 6035,
+          "target_labels": [
+            "if_22_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_23_then": {
+          "pc": 6057,
+          "pc_next": 6059,
+          "target": 6062,
+          "target_labels": [
+            "if_23_then"
+          ],
+          "executions": 3,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 7
+        },
+        "function:moveCursor:90:if_24_then": {
+          "pc": 6067,
+          "pc_next": 6069,
+          "target": 6072,
+          "target_labels": [
+            "if_24_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_25_then": {
+          "pc": 6094,
+          "pc_next": 6096,
+          "target": 6099,
+          "target_labels": [
+            "if_25_then"
+          ],
+          "executions": 2,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 5
+        },
+        "function:moveCursor:d0:zeropage_cond_5_rhs": {
+          "pc": 6104,
+          "pc_next": 6106,
+          "target": 6109,
+          "target_labels": [
+            "zeropage_cond_5_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_4_rhs": {
+          "pc": 6111,
+          "pc_next": 6113,
+          "target": 6116,
+          "target_labels": [
+            "zeropage_cond_4_rhs"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:f0:if_26_then": {
+          "pc": 6118,
+          "pc_next": 6120,
+          "target": 6123,
+          "target_labels": [
+            "if_26_then"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        },
+        "function:moveCursor:f0:if_27_then": {
+          "pc": 6148,
+          "pc_next": 6150,
+          "target": 6153,
+          "target_labels": [
+            "if_27_then"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        },
+        "function:moveCursor:d0:zeropage_cond_7_rhs": {
+          "pc": 6158,
+          "pc_next": 6160,
+          "target": 6163,
+          "target_labels": [
+            "zeropage_cond_7_rhs"
+          ],
+          "executions": 1,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 2
+        }
+      },
+      "indexed_loads": {
+        "function:newGame:bd:emptyBoard_return_cells+0": {
+          "pc": 3580,
+          "base": 3566,
+          "label": "emptyBoard_return_cells",
+          "executions": 81,
+          "page_crossings": 0,
+          "cycles": 324
+        },
+        "function:main:bd:newGame_return_board_cells+0": {
+          "pc": 2080,
+          "base": 3970,
+          "label": "newGame_return_board_cells",
+          "executions": 576,
+          "page_crossings": 0,
+          "cycles": 2304
+        },
+        "function:applyMove:b1:main_game_board_cells+0": {
+          "pc": 5039,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 414,
+          "page_crossings": 0,
+          "cycles": 2070
+        },
+        "function:maskFor:b1:main_game_board_cells+0": {
+          "pc": 4128,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:bitFor:be:zeropage_lookup_11_hi+0": {
+          "pc": 4065,
+          "base": 6289,
+          "label": "zeropage_lookup_11_hi",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:bitFor:b9:zeropage_lookup_11_lo+0": {
+          "pc": 4068,
+          "base": 6280,
+          "label": "zeropage_lookup_11_lo",
+          "executions": 250,
+          "page_crossings": 0,
+          "cycles": 1000
+        },
+        "function:recordSnapshot:b1:main_game_board_cells+0": {
+          "pc": 4905,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 120,
+          "page_crossings": 0,
+          "cycles": 600
+        },
+        "function:winner:b9:zeropage_arr_win_a+0": {
+          "pc": 4223,
+          "base": 6247,
+          "label": "zeropage_arr_win_a",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_b+0": {
+          "pc": 4229,
+          "base": 6255,
+          "label": "zeropage_arr_win_b",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b9:zeropage_arr_win_c+0": {
+          "pc": 4235,
+          "base": 6263,
+          "label": "zeropage_arr_win_c",
+          "executions": 1445,
+          "page_crossings": 0,
+          "cycles": 5780
+        },
+        "function:winner:b1:main_game_board_cells+0": {
+          "pc": 4245,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1404,
+          "page_crossings": 0,
+          "cycles": 7020
+        },
+        "function:boardFull:b1:main_game_board_cells+0": {
+          "pc": 4581,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 246,
+          "page_crossings": 0,
+          "cycles": 1230
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_a+0": {
+          "pc": 4391,
+          "base": 6247,
+          "label": "zeropage_arr_win_a",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b1:main_game_board_cells+0": {
+          "pc": 4395,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1080,
+          "page_crossings": 0,
+          "cycles": 5400
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_b+0": {
+          "pc": 4425,
+          "base": 6255,
+          "label": "zeropage_arr_win_b",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:hasPotentialWin:b9:zeropage_arr_win_c+0": {
+          "pc": 4459,
+          "base": 6263,
+          "label": "zeropage_arr_win_c",
+          "executions": 360,
+          "page_crossings": 0,
+          "cycles": 1440
+        },
+        "function:applyAiIfNeeded:b1:main_game_board_cells+0": {
+          "pc": 5780,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 48,
+          "page_crossings": 0,
+          "cycles": 240
+        },
+        "function:findWinningMove:b1:main_game_board_cells+0": {
+          "pc": 5412,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 1343,
+          "page_crossings": 0,
+          "cycles": 6715
+        },
+        "function:findWinningMove:bd:emptyBoard_return_cells+0": {
+          "pc": 5426,
+          "base": 3566,
+          "label": "emptyBoard_return_cells",
+          "executions": 1134,
+          "page_crossings": 0,
+          "cycles": 4536
+        },
+        "function:winner:b1:findWinningMove_trial_cells+0": {
+          "pc": 4245,
+          "base": 5558,
+          "label": "findWinningMove_trial_cells",
+          "executions": 2931,
+          "page_crossings": 0,
+          "cycles": 14655
+        },
+        "function:firstPreferredEmpty:b9:zeropage_arr_ai_order+0": {
+          "pc": 5609,
+          "base": 6271,
+          "label": "zeropage_arr_ai_order",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 64
+        },
+        "function:firstPreferredEmpty:b1:main_game_board_cells+0": {
+          "pc": 5616,
+          "base": 3455,
+          "label": "main_game_board_cells",
+          "executions": 16,
+          "page_crossings": 0,
+          "cycles": 80
+        }
+      },
+      "screen": null
+    }
+  ],
+  "scope": "Six core images replay exact host cycles and every source assertion. Opcode/branch/index counters distinguish identity and later-cleanup savings from layout effects. Separate native replay runs, not extra paired graph tests. No compilation. Host pass/exit boundary excludes final top-level RTS.",
+  "actual_main_binding": {
+    "path": "AgentWorking/optimization/round38-core-profile-binding.json",
+    "sha256": "8a2cbcff0a035403d2d1ea19ca3700cdf61d3ee4a4a6d3064a47b94627a84171"
+  },
+  "original_private_profile_sha256": "babb62da64bafe6d4f4481c75c0279b91cee1192345722734cb6076b914ea16f",
+  "reuse": "ActualR37before=privateR36 andactualR38after=privatev2 verified byfullPRGidentities; six existingprofile executions reused, zero new executions."
+}

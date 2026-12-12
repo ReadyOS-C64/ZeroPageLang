@@ -1,0 +1,88 @@
+{
+  "format": "zeropage-index-register-equivalence-v1",
+  "status": "success",
+  "cases": 131072,
+  "decimal_cases": 65536,
+  "functions": {
+    "gather": {
+      "cases": 16384,
+      "before_cycles": 2912896,
+      "after_cycles": 2715008,
+      "before_instructions": 917504,
+      "after_instructions": 851968,
+      "slower_cases": 0
+    },
+    "reverse": {
+      "cases": 16384,
+      "before_cycles": 3388032,
+      "after_cycles": 3386752,
+      "before_instructions": 1081344,
+      "after_instructions": 1081344,
+      "slower_cases": 0
+    },
+    "mutate": {
+      "cases": 16384,
+      "before_cycles": 2421056,
+      "after_cycles": 2387072,
+      "before_instructions": 819200,
+      "after_instructions": 819200,
+      "slower_cases": 0
+    },
+    "branch": {
+      "cases": 16384,
+      "before_cycles": 1318912,
+      "after_cycles": 1318912,
+      "before_instructions": 442368,
+      "after_instructions": 442368,
+      "slower_cases": 0
+    },
+    "callBarrier": {
+      "cases": 16384,
+      "before_cycles": 3649056,
+      "after_cycles": 3647840,
+      "before_instructions": 1146880,
+      "after_instructions": 1146880,
+      "slower_cases": 0
+    },
+    "store": {
+      "cases": 16384,
+      "before_cycles": 2290304,
+      "after_cycles": 2289024,
+      "before_instructions": 704512,
+      "after_instructions": 704512,
+      "slower_cases": 0
+    },
+    "store_alias": {
+      "cases": 16384,
+      "before_cycles": 2290304,
+      "after_cycles": 2289024,
+      "before_instructions": 704512,
+      "after_instructions": 704512,
+      "slower_cases": 0
+    },
+    "volatileReads": {
+      "cases": 16384,
+      "before_cycles": 4387456,
+      "after_cycles": 4386176,
+      "before_instructions": 1359872,
+      "after_instructions": 1359872,
+      "slower_cases": 0
+    }
+  },
+  "before_sha256": "a8a4e22eded4cc75b82dbf62be5ba83f56efd2cbbf38c883d7229a992df81d47",
+  "after_sha256": "6dbc2fb4bf6ce169845cd326b89043f365f7f3eaaa72cc577a3455c98bf1d81c",
+  "checks": [
+    "exact A/X/Y/P/SP",
+    "complete source frames",
+    "visible RAM",
+    "canonical pointer scratch",
+    "all byte inputs/64 flag combinations",
+    "index mutation and other-index invalidation",
+    "pointer writes aliasing the cached index",
+    "calls and control flow",
+    "two real CIA reads",
+    "binary independent result oracles"
+  ],
+  "normalization": "Only explicitly seeded private-frame pointer argument bytes are normalized after checking owner/field identity.",
+  "cycle_scope": "Peddle CPU cycles excluding final top-level RTS"
+}

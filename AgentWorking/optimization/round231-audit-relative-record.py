@@ -1,0 +1,10 @@
+import json,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round231/relative')
+for name in('inventory-proof.json','binding-proof.json'):
+ d=json.load(open(w/name));assert d['status']=='green'
+ for p,h in d['sha256'].items():assert sha(p)==h,p
+result=json.loads((w/'native-run.log').read_text());assert result['pairs']==294912 and result['real_recursive_calls_per_phase']==[1474560,1474560]and result['full_parameter_bytes_per_phase']==[14745600,14745600]and result['whole_program_hw_peak']==[14,12]
+files={Path(__file__),w/'compare.cpp',w/'compare',w/'native-build-final.log',w/'native-run.log',w/'native.plan',w/'binding-proof.json',w/'inventory-proof.json'}
+(w/'proof.json').write_text(json.dumps(dict(status='green',result=result,method='Additional original full-value recursive source QA, not a rewritten performance example. Complete normal CLI programs both compilers; exact original AST/base sum/real recursive call plus word add/sub, original15B frame/full5B parameters and256B arena identical. All65536values independently covered in both fullword parameters via an odd-multiplier permutation at depths0..3, plus16×16independentwordedge Cartesian grid×fourdepths×32binaryflags/four safeHWSP positions. All1474560actual recursive calls/phase/full14745600parameterbytesperphase checked entry AND return. Actual dynamic FP/15B frame/parent link/capacity and typed full a/b/n cells verified at every call/return; root private link already elided in the exact actual static caller, recursive child links remain. Independent iterative wrapping oracle, full program/ALL recursive entry/return AXYP/SP raw equality, four ordered outputs/read-only inputs/caller stack/bounds/noROM-MMIO. Each actual JSR/RTS PC/SP/returnbyte/PHA/PLA payload checked; private HW/temporary contents may differ. WholeprogramHWpeak14to12 is QA accounting, not a representative benchmark gain; no decimal/IRQ timing or complete bus-journal equality claim. No injected callee inputs, mid-execution substitution or assumed constant recursive FP.',sha256={str(p):sha(p)for p in sorted(files)}),indent=2)+'\n')

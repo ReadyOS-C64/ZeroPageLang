@@ -1,0 +1,19 @@
+"""Batched real C64 checks for both first-class byte benchmark conventions."""
+import json,os,re,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from optimization_report import digest
+from byte_call_protocol import oracle
+w=Path('build/opt-after/round203');out=w/'vice';out.mkdir(exist_ok=True);rows=[];files=[Path(__file__),Path('scripts/byte_call_protocol.py')]
+for workload in('byte_branch','byte_nested'):
+ for convention in('static','stack'):
+  name=workload+'-'+convention;original=Path('examples/benchmarks/calls')/(workload+'_'+convention+'.zp64');text=original.read_text();assert 'export fn main() void { benchmark(); }'in text;calls=[]
+  for seed,count in[(0,0),(0x3fff,1),(0x4000,2),(0x9fff,31),(0xa080,255)]:calls.append(f'    seed.* = {seed}; count.* = {count}; benchmark(); if (output.* != {oracle(workload,seed&255,seed>>8,count)}) {{ okay = false; }}')
+  text=text.replace('export fn main() void { benchmark(); }','export fn main() void {\n    const seed: *volatile u16 = @ptrFromInt(0xc100);\n    const count: *volatile u8 = @ptrFromInt(0xc102);\n    const output: *volatile u16 = @ptrFromInt(0xc110);\n    const status: *volatile u8 = @ptrFromInt(0xc120);\n    status.* = 0; var okay: bool = true;\n'+'\n'.join(calls)+'\n    if (okay) { status.* = 5; } else { status.* = 2; }\n}')
+  source=out/(name+'.zp64');source.write_text(text);images=[]
+  for phase in('before','after'):
+   image=out/(name+'-'+phase+'.prg');q=subprocess.run([str(w/('zp64c-'+phase)),'compile',str(source),'-o',str(image)],capture_output=True,text=True);log=image.with_suffix('.compile.log');log.write_text(q.stdout+q.stderr);q.check_returncode();images.append(image);files.append(log)
+  if convention=='static':assert images[0].stat().st_size-images[1].stat().st_size==4
+  else:assert images[0].read_bytes()==images[1].read_bytes()
+  plan=out/(name+'.vice.yaml');template=Path('build/opt-after/round143/vice/known-base.vice.yaml').read_text();plan.write_text(re.sub(r'(?m)^    autostart_prg: .+$','    autostart_prg: '+json.dumps(str(images[1].resolve())),template).replace('zeropage_stack_known_base','zeropage_byte_parameters_r203_'+name).replace('assert_border','assert_result').replace('start: 53280','start: 49440').replace('end: 53280','end: 49440').replace('equals_hex: "f5"','equals_hex: "05"'))
+  env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools',PATH='/opt/homebrew/Cellar/vice/3.10/bin:'+os.environ['PATH']);q=subprocess.run(['dotnet','build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll','run-plan','--plan',str(plan.resolve()),'--no-tui','--close-vice'],capture_output=True,text=True,env=env);log=out/(name+'-run.log');log.write_text(q.stdout+q.stderr);q.check_returncode();response=json.loads(q.stdout);manifest=Path(response['Manifest']);m=json.loads(manifest.read_text(encoding='utf-8-sig'));assert response['Status']==m['status']=='success'and not m['degraded_steps']and all(s['status']=='ok'for s in m['steps']);rows.append(dict(workload=workload,convention=convention,source_cases=5,steps=len(m['steps']),prg_bytes=[p.stat().st_size for p in images],manifest=str(manifest)));files.extend([source,original,plan,log,manifest,*[Path(str(p)+ext)for p in images for ext in('','.asm','.labels','.zpmap.json')]]);print(name,'five integer-oracle cases green',flush=True)
+(out/'proof.json').write_text(json.dumps(dict(status='green',rows=rows,source_cases=20,steps=sum(r['steps']for r in rows),method='Both byte workload functions retain source-owned memory/call conventions. A generated main runs five independent packed seed/selector/count oracle cases per source on VICE, including zero trips and selector thresholds63/64/159/160/count255. Static images shrink4B; stack images are exact. Normal interrupts remain enabled.',sha256={str(p):digest(p)for p in files}),indent=2)+'\n')

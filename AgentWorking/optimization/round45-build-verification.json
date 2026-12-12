@@ -1,0 +1,45 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "4b313072b14ebb3cdda82719db2067cebe93eeb1539e8b627bb5eb6310dbd709",
+  "units": 807,
+  "host": {
+    "language": 176,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "native_pairs": 11280,
+  "volatile_bus_cases": 4,
+  "managed_entry_pairs": 4,
+  "vice": {
+    "fresh_plans": 1,
+    "identical_plan_inputs": 96
+  },
+  "artifacts": {
+    "build/opt-after/round45/build.log": "523cfc0484cdfd335d0f2a3be8f778eb7b04254df78c222c39692f2bb610d5a6",
+    "build/opt-after/round45/gates.log": "d590e0121c8af821db653be2621027bb0c5a14d6893ffdf00a0656eb202955c8",
+    "build/opt-after/round45/host.log": "b83013f16d1200c5bb38b2c07e74806ac7135725a2af9dcb102240cc195bbe9c",
+    "build/opt-after/round45/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round45/corpus-freeze.log": "a7c640482588ded6bdb7f3a22fd78aa203a64416d792dbe4bfc742b7678ed69f",
+    "build/opt-after/round45/vice.log": "6251c8053f8c529176ae011992b9fccd430743320602d4f865ab22631fc0dbe2",
+    "build/opt-after/round45/focused.log": "c65f225e90ee296d72bbb4fa15efda3653e8fabfe68c045afbdbff133f25bfe7",
+    "build/opt-after/round45/focused-proof.json": "d5745ee28402c323821f96045128dcf6095b410ffa44ae440982d447993fa986",
+    "build/opt-after/round45/verify_indexed_multiply.py": "47cb4a0135a1b925c0f6e74f9bdb2abcbd76659659e3eb1271fd175b3e7fcebf",
+    "build/opt-after/round45-unguarded/asm-helper/R45.log": "37bed30d3ea00dde2d1dc8ed46444ffff06bb8e05e96daa24cedfd733b5274ee",
+    "build/opt-after/round45-unguarded/asm-helper/tdd-red.log": "f873554a9745bb585924ac620a9e1155f5a2e9a6dfadd9a29355ed0f5a647ed2",
+    "build/opt-after/round45-unguarded/asm-helper/tdd-green.log": "9a7ccebeb3799b4b1e0d6d1e905affb2da0a051e2894785b2621158377d3c575",
+    "build/opt-after/round45-unguarded/tdd-red.log": "4b60f7870380c188eda7ba92e4de298298b629d5e9ff5e1c69fff988ff14f086",
+    "build/opt-after/round45/asm-helper/final.prg": "658fff1a734340297f6e836fced45dd030c54df34315220323930b9d2935b660",
+    "AgentWorking/optimization/round45-before.jsonl": "c7462c46bf288ef0e5b0be68aa06a1b874b2b96c797bdd6096d5ed42a7ea5bfa",
+    "AgentWorking/optimization/round45-after.jsonl": "ca5837b2e0c0fb7c7063a6d9ce270a355b95a4085209e65cdbab9f951197b2f1",
+    "AgentWorking/optimization/round45-comparison.md": "546b72e03098d331f373af83c12b1ec175d92e3dec11d7f79bb8063f01594c27",
+    "AgentWorking/optimization/round45-cumulative-summary.json": "4c924ca2ab13d8de003c82c3a824e137afe807d667c57f549d7e06bffad377c2",
+    "AgentWorking/optimization/round45-corpus-invariants.json": "a7c640482588ded6bdb7f3a22fd78aa203a64416d792dbe4bfc742b7678ed69f",
+    "AgentWorking/optimization/round45-source-freeze.json": "47ae5eae3fb92958ce090ac74469e4cf00e2fd3d099ac0b16acdfff6616855cc",
+    "AgentWorking/optimization/round45-vice-verification.json": "d86dc0ad4b56fd3bcb79b88c0de4e89572cd69a16b47f9f029ccdb441793c23e"
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "status": "green",
+  "paired_cases": 278528,
+  "rows": [
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          87403264,
+          85052160
+        ],
+        "gain_range": [
+          0,
+          1020
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          132578304,
+          131402752
+        ],
+        "gain_range": [
+          0,
+          510
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 5877760,
+        "source_boundary_value_checks": 8306688
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "branch",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          81910528,
+          79559424
+        ],
+        "gain_range": [
+          0,
+          1020
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "nested",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          147426304,
+          146250752
+        ],
+        "gain_range": [
+          0,
+          510
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 2351104,
+        "source_boundary_value_checks": 5537792
+      }
+    }
+  ],
+  "method": "Independent rerun of the four changed original source domains using the unchanged strong public engine with the same typed parameter/source assignment and call protocols. All 256 hardware bytes and complete ordered stack-bus events match modulo only validated real JSR return-byte identities; non-JSR writes clear identity. No inactive hardware memory exemption. Every oracle, source event and timing count reproduces the primary native engine. These are additional executions of the same unique domains, not extra distinct inputs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/native/strong-private.py": "0ac8b1ed23a2eeaca92ca1051649ced668457b764e657e2df8b754030d13aad6",
+    "build/opt-after/round180/native/proof.json": "c6f0e14bb6af8e19750fcdd748a2de1b74f12336d76f5b38d7d8112278dc06ea",
+    "build/opt-after/round180/native/compare-public.cpp": "1988568a1a1b004c02ba595aaa13554127c8c7e3309bf6eff7576a7fae1e9563",
+    "build/opt-after/round180/native/compare-public": "302e79d331773df53817163dae27e1ce0b2e38b87701e50c316888324dbc0d33",
+    "build/opt-after/round180/native/strong-private/primary-zeropage-static-branch.txt": "8d93822b14214d48929b134abe0581d4411a2a855b8a90763f1af0f601c2dc74",
+    "build/opt-after/round180/native/strong-private/primary-zeropage-static-branch.log": "d30331c1a967950fdc4a5bbbdbc8f95fd8d8c43bbdca2a8d3af0cff0ce6f7a85",
+    "build/opt-after/round180/native/primary-zeropage-static-branch.txt": "0d8dc74e42b5af80143f163ed05a318f602edf9be9e0ea04006bff143795c518",
+    "build/opt-after/round179/calls/zeropage-builds.json": "c36ed7228660855f7b59620ffad88fe9d738a20f320aa77c3b8ab8ee0cb39980",
+    "build/opt-after/round180/calls/zeropage-builds.json": "b466dff4047bd455867203d55b52ae18390053db95b86e8499353167b271ea4a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/branch/workload.prg": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0",
+    "build/opt-after/round180/native/strong-private/primary-zeropage-static-nested.txt": "21ede2fb5278e3cecf546a3cf4dc6f5a1b2b177eb8fd0a6ea2220b62865563bc",
+    "build/opt-after/round180/native/strong-private/primary-zeropage-static-nested.log": "c1b80eb1930d1f606d5d513cd394010b50aaea3048fc11bc23e5fe9f231feff7",
+    "build/opt-after/round180/native/primary-zeropage-static-nested.txt": "7413ca7c1fa789e17466057d65a575717b9505e22888d3a285e19da646204806",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/nested/workload.prg": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/calls/artifacts/zeropage-static/nested/workload.prg": "2dedc0f0c77641ccc6af7365694496796eae4d2160266ebdedf793bbfd770b3d",
+    "build/opt-after/round180/native/strong-private/default-zeropage-default-static-branch.txt": "66623ee030327f6189de03da92f5eab59df5a8613775ef07dfcc8ee75fffc640",
+    "build/opt-after/round180/native/strong-private/default-zeropage-default-static-branch.log": "a8cba2cd52b833cd7757e50c604ed65976d628b3d10900b224db38389f5189a0",
+    "build/opt-after/round180/native/default-zeropage-default-static-branch.txt": "83a2d1ef864e2dfc5c9810cef06e45fd7408282337a77d5c036d0f72dc6ae35c",
+    "build/opt-after/round180/controls-before-builds.json": "fce416a9afd4a755b22282619d29854d354f57ce26908d3d1044fe95f052f749",
+    "build/opt-after/round180/controls-after-builds.json": "e5637ade5d46b10e614261e8a0da1bcaedd37332172227e9ef7b25b9b28d37fa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/branch.prg": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/branch.prg": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48",
+    "build/opt-after/round180/native/strong-private/default-zeropage-default-static-nested.txt": "f173d7c02bd99d6c09b75ee627f6b6e0da9df023c7a6a4acb1264f94a6aab0bb",
+    "build/opt-after/round180/native/strong-private/default-zeropage-default-static-nested.log": "4a9f49d5f1050dffa680f4ec15d7b270fb1ec93e8d7eb474937a3c7a975047c0",
+    "build/opt-after/round180/native/default-zeropage-default-static-nested.txt": "eec5efea06f5cdb2fc00cdb3b156595579b2326bb0081f477408f1c86cb8bc66",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-before/zeropage-default-static/nested.prg": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/controls-after/zeropage-default-static/nested.prg": "9f0bd768656ecd06dc7524d97708ca58e9cfdab730c72faecf846094d0380e5d"
+  }
+}

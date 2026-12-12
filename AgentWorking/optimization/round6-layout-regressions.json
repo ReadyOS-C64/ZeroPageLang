@@ -1,0 +1,33 @@
+{
+  "format": "zeropage-layout-regression-v1",
+  "round": 6,
+  "cases": [
+    {
+      "source": "examples/small/38_far_reu_materialize_flush.zp64",
+      "cycles_before": 10458,
+      "cycles_after": 10673,
+      "instructions_before": 2611,
+      "instructions_after": 2594,
+      "cause": "clearScreenLoop backward BNE crosses a page after code shrink",
+      "branch_cycles_before": 767,
+      "branch_cycles_after": 1022,
+      "extra_page_cycles": 255,
+      "other_cycle_delta": -40
+    },
+    {
+      "source": "examples/small/15_array_lookup.zp64",
+      "cycles_before": 12081,
+      "cycles_after": 12086,
+      "instructions_before": 2995,
+      "instructions_after": 2985,
+      "cause": "mul16 loop BNE and skip-add BEQ cross pages after code shrink",
+      "loop_branch_cycles_before": 47,
+      "loop_branch_cycles_after": 62,
+      "skip_branch_cycles_before": 46,
+      "skip_branch_cycles_after": 60,
+      "extra_page_cycles": 29,
+      "other_cycle_delta": -24
+    }
+  ],
+  "raw_profiles": "build/opt-after/round6/layout*-profile.json"
+}

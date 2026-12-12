@@ -1,0 +1,319 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "ff1173c940fda1ec4c385499ecf32e29f6f15b401b92df2d77132db982570bde",
+  "profiles": [
+    {
+      "profile": "resident",
+      "observed": {
+        "sites": 6,
+        "pairs": 1572864,
+        "decimal_pairs": 786432,
+        "paired_data_transfers": 6291456
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49424,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 1,
+          "port": 49426,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 2,
+          "port": 49428,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 3,
+          "port": 49430,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 4,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 5,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+        "build/opt-after/round78/next-word-store/resident.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "build/opt-after/round78/next-word-store/resident-0-labeled.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+        "build/opt-after/round78/next-word-store/resident-1-labeled.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "build/opt-after/round78/next-word-store/resident-sites.txt": "fc248b9774bb74c63b95efdb7a6c0da84336c959fa4b84642ae47c2e1e9c4923"
+      }
+    },
+    {
+      "profile": "managed",
+      "observed": {
+        "sites": 6,
+        "pairs": 1572864,
+        "decimal_pairs": 786432,
+        "paired_data_transfers": 6291456
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49424,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 1,
+          "port": 49426,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 2,
+          "port": 49428,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 3,
+          "port": 49430,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 4,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ]
+        },
+        {
+          "i": 5,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round78/managed-calibration/r78/workload.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+        "build/opt-after/round78/next-word-store/managed.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "build/opt-after/round78/next-word-store/managed-0-labeled.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+        "build/opt-after/round78/next-word-store/managed-1-labeled.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "build/opt-after/round78/next-word-store/managed-sites.txt": "a97fdc7461442d884fcc326a556ee7912a0ba88ebbfd59e4e54e35f2192d74f9"
+      }
+    }
+  ],
+  "scope": "Exact before/after packet execution with both carry and decimal values. Ordered indexed destination reads and writes and final ordinary scratch are identical. The linked calibration destination is outside the image.",
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round78/next-word-store/verify_native.py": "873760b29c6ccdfbee942c121f32796635733e083ef1858c25f4903bfce1c40a",
+    "build/opt-after/round78/next-word-store/native.cpp": "82f614ff1020a64547221992c81a8cb09d5d7e5fb2ea2d43b8a7247e1b63388c",
+    "build/opt-after/round78/next-word-store/native": "014c8df1c2e288acc339ba48bbee794985a9e2bf3f9f85d3042d962f4061a7c5",
+    "build/opt-after/round78/next-word-store/replay.json": "1b5a0f408e66aa49e3eb81eb834eb0e3872524044e737af5421bf880316cce4d",
+    "build/opt-after/round78/profile_word_store.py": "a1527d78ded68276626f9422c3dfc7b3541d21c012103d6784c0d7512db56eb4",
+    "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2"
+  }
+}

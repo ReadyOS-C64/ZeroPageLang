@@ -1,0 +1,7 @@
+import json,re
+from pathlib import Path
+w=Path('build/opt-after/round212');rows=[]
+for r in json.loads((w/'production/profile-builds.json').read_text()):
+ if 'stack'not in r['compiler']:continue
+ text=Path(r['artifact']+'.asm').read_text();instructions=[l.strip()for l in text.splitlines()if re.fullmatch(r'[a-z]{3}(?: .*)?',l.strip())];arena=sum(bool(re.search(r'\$c[89][0-9a-f]{2}(?:,y)?$',l))for l in instructions);rows.append(dict(profile=r['compiler'],workload=r['workload'],prg_bytes=Path(r['artifact']).stat().st_size,assembly_instructions=len(instructions),resolved_arena_accesses=arena,frame_indirect_accesses=sum('(zeropage_stack_fp),y'in l for l in instructions),immediate_y_offsets=sum(l.startswith('ldy #')for l in instructions),stack_pointer_stores=sum(bool(re.fullmatch(r'st[axy] zeropage_stack_(?:sp|fp)(?:\+1)?',l))for l in instructions),adjacent_return_pairs=sum(a==b=='rts'for a,b in zip(instructions,instructions[1:])),real_calls=sum(l.startswith('jsr ')for l in instructions),source=r['source']))
+(w/'next-opportunity-census.json').write_text(json.dumps(dict(method='Static assembly census only; no new runtime gain claimed. Existing passes already resolve these profile arenas directly, so indirect counts are correctly zero. Inspect resolved frame argument packets/pointer-state materialization and repeated offsets next; preserve real capacity/overflow/link and raw public call ABI. Additive recurrence may reduce size but does not address the measured stack gap.',rows=rows),indent=2)+'\n');print(len(rows),'stack-policy census rows')

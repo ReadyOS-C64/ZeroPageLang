@@ -1,0 +1,27 @@
+{
+  "status": "green",
+  "sources": 302,
+  "complete_prior_PRGs_identical": 301,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64"
+  ],
+  "full_prior_label_sequences_equal": 302,
+  "prior_source_label_sequences_equal": 302,
+  "prior_zero_page_policy_records_equal": 302,
+  "prior_physical_zero_page_layouts_equal": 302,
+  "non_code_section_shapes_equal": 302,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 302,
+  "relative_to_prior": {
+    "original_cases": 302,
+    "before_bytes": 339226,
+    "after_bytes": 339229,
+    "smaller": 0,
+    "same": 301,
+    "larger": 1,
+    "timed": 296,
+    "faster": 1,
+    "same_cycles": 295,
+    "slower": 0
+  }
+}

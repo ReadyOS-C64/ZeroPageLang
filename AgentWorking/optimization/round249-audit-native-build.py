@@ -1,0 +1,6 @@
+import json,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round249');cmd=['/usr/bin/clang++','-std=c++20','-O2','-Ithird_party/peddle',str(w/'native.cpp'),*[str(Path('third_party/peddle/Peddle')/p)for p in('Peddle.cpp','PeddleDebugger.cpp','PeddleDisassembler.cpp','StrWriter.cpp')],'-o',str(w/'native')]
+q=subprocess.run(cmd,capture_output=True,text=True);log=w/'native-build.log';log.write_text(q.stdout+q.stderr);q.check_returncode();files=[Path(__file__),w/'native.cpp',w/'native',log,Path('third_party/peddle/zeropage_peddle.cpp'),*[Path('third_party/peddle/Peddle')/p for p in('Peddle.cpp','PeddleExec_cpp.h','PeddleDebugger.cpp','PeddleDisassembler.cpp','StrWriter.cpp')]]
+(w/'native-build-evidence.json').write_text(json.dumps(dict(status='green',command=cmd,method='Fresh O2 pinned-Peddle actual-native checker build. Independent source/label/ABI plan selects exactly two ordinary compiler argument scratch bytes, never actual formals. Ordered actual reads including dummy reads compare; all selected writes/value changes counted honestly. All other writes/raw source CPU/full typed formal bytes/final RAM/own return payloads stay checked. No CPU or memory-read substitution.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n');print('fresh native read observer built',flush=True)

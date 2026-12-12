@@ -2,11 +2,11 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
+TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zeropage-tooling"
 
-ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
-TASS64="${ZAG64C_64TASS:-$TOOLING_DIR/bin/64tass}"
-VICE_BIN="${VICE_BIN:-${ZAG64C_VICE_X64SC:-}}"
+ZIG="${ZEROPAGE_ZIG:-$TOOLING_DIR/bin/zig}"
+TASS64="${ZEROPAGE_64TASS:-$TOOLING_DIR/bin/64tass}"
+VICE_BIN="${VICE_BIN:-${ZEROPAGE_VICE_X64SC:-}}"
 VICE_CONSOLE="${VICE_CONSOLE:-0}"
 VICE_DEBUG="${VICE_DEBUG:-0}"
 BUILD_ONLY=0
@@ -16,12 +16,12 @@ usage() {
 Usage:
   scripts/run_console_scroll_vice.sh [--build-only]
 
-Builds examples/small/09_console_scroll.zag64 and launches it in interactive VICE x64sc.
+Builds examples/small/09_console_scroll.zp64 and launches it in interactive VICE x64sc.
 
 Environment overrides:
-  ZAG64C_ZIG=/path/to/zig
-  ZAG64C_64TASS=/path/to/64tass
-  ZAG64C_VICE_X64SC=/path/to/x64sc
+  ZEROPAGE_ZIG=/path/to/zig
+  ZEROPAGE_64TASS=/path/to/64tass
+  ZEROPAGE_VICE_X64SC=/path/to/x64sc
   VICE_BIN=x64sc|x64|/path/to/vice
   VICE_CONSOLE=1        Add VICE -console for terminal-oriented launches
   VICE_DEBUG=1          Print the exact VICE command before launching
@@ -92,13 +92,13 @@ if [[ ! -x "$TASS64" ]]; then
   exit 1
 fi
 
-SRC="$ROOT_DIR/examples/small/09_console_scroll.zag64"
+SRC="$ROOT_DIR/examples/small/09_console_scroll.zp64"
 OUT="$ROOT_DIR/build/small/09_console_scroll.prg"
 mkdir -p "$(dirname "$OUT")" "$ROOT_DIR/logs"
 
-export ZAG64C_ZIG="$ZIG"
-export ZAG64C_64TASS="$TASS64"
-export ZAG64C_VICE_X64SC="$VICE"
+export ZEROPAGE_ZIG="$ZIG"
+export ZEROPAGE_64TASS="$TASS64"
+export ZEROPAGE_VICE_X64SC="$VICE"
 
 cd "$ROOT_DIR"
 "$ZIG" build run -- compile "$SRC" -o "$OUT"

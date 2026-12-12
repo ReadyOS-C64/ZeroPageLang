@@ -1,0 +1,132 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "ff1173c940fda1ec4c385499ecf32e29f6f15b401b92df2d77132db982570bde",
+  "profiles": [
+    {
+      "profile": "resident",
+      "sites": [
+        {
+          "port": "$c110",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times3",
+          "save": "tay"
+        },
+        {
+          "port": "$c112",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times5",
+          "save": "tay"
+        },
+        {
+          "port": "$c114",
+          "alu": "sbc",
+          "high": "sbc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times7",
+          "save": "tay"
+        },
+        {
+          "port": "$c116",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times9",
+          "save": "tay"
+        },
+        {
+          "port": "$c118",
+          "alu": "rol",
+          "high": "rol",
+          "leaf": "; zeropage_inline_end function=times10",
+          "save": "tay"
+        },
+        {
+          "port": "$c11a",
+          "alu": "adc",
+          "high": "adc zeropage_math_tmp+1",
+          "leaf": "; zeropage_inline_end function=masked",
+          "save": "scratch"
+        }
+      ],
+      "cases": 262,
+      "prg_bytes": [
+        456,
+        429
+      ],
+      "cycles": [
+        178946,
+        165846
+      ],
+      "ordered_port_ops": 6812,
+      "artifacts": {
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+        "build/opt-after/round78/next-word-store/resident.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "build/opt-after/round78/next-word-store/resident.prg.asm": "f322deaf371e7b5c2c69a887d07c7be78d0e68b65b058fe7e798e9b4f37289bf"
+      }
+    },
+    {
+      "profile": "managed",
+      "sites": [
+        {
+          "port": "$c110",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times3",
+          "save": "tay"
+        },
+        {
+          "port": "$c112",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times5",
+          "save": "tay"
+        },
+        {
+          "port": "$c114",
+          "alu": "sbc",
+          "high": "sbc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times7",
+          "save": "tay"
+        },
+        {
+          "port": "$c116",
+          "alu": "adc",
+          "high": "adc benchmark_value+1",
+          "leaf": "; zeropage_inline_end function=times9",
+          "save": "tay"
+        },
+        {
+          "port": "$c118",
+          "alu": "rol",
+          "high": "rol",
+          "leaf": "; zeropage_inline_end function=times10",
+          "save": "tay"
+        },
+        {
+          "port": "$c11a",
+          "alu": "adc",
+          "high": "adc zeropage_math_tmp+1",
+          "leaf": "; zeropage_inline_end function=masked",
+          "save": "scratch"
+        }
+      ],
+      "cases": 262,
+      "prg_bytes": [
+        482,
+        462
+      ],
+      "cycles": [
+        165322,
+        154056
+      ],
+      "ordered_port_ops": 6812,
+      "artifacts": {
+        "build/opt-after/round78/managed-calibration/r78/workload.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+        "build/opt-after/round78/next-word-store/managed.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "build/opt-after/round78/next-word-store/managed.prg.asm": "30c2e29e93141ba920461c3790c0ace5c8ecf56f5591aa2267f9da1a1524fb8c"
+      }
+    }
+  ],
+  "corpus": [],
+  "scope": "Arithmetic, final left shift, and masked-sum variants. Identical calibrated source inputs and output port transfers, including indexed dummy reads. Production must prove all moved high operands and scratch disjoint from the volatile destination."
+}

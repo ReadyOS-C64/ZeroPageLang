@@ -1,0 +1,33 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc800 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+
+fn add(value: u16) callconv(.static) u16 { return value + 0x8100; }
+fn sub(value: u16) callconv(.static) u16 { return value - 0xff00; }
+fn identity(value: u16) callconv(.stack) u16 { return value; }
+fn generalAdd(value: u16) callconv(.stack) u16 { return identity(value) + 256; }
+fn generalSub(value: u16) callconv(.stack) u16 { return identity(value) - 0x8000; }
+fn recursive(value: u16, depth: u8) callconv(.stack) u16 {
+    if (depth == 0) { return value; }
+    return recursive(value, depth - 1) + 256;
+}
+fn observed(value: u16) callconv(.stack) u16 { test6502.hit(90); return value; }
+fn once(value: u16) callconv(.stack) u16 { return observed(value) + 256; }
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x8100, add(0));
+    test6502.expectEqualU16(2, 0x80ff, add(65535));
+    test6502.expectEqualU16(3, 256, sub(0));
+    test6502.expectEqualU16(4, 255, sub(65535));
+    test6502.expectEqualU16(5, 256, generalAdd(0));
+    test6502.expectEqualU16(6, 255, generalAdd(65535));
+    test6502.expectEqualU16(7, 0x8000, generalSub(0));
+    test6502.expectEqualU16(8, 0x7fff, generalSub(65535));
+    test6502.expectEqualU16(9, 767, recursive(65535, 3));
+    test6502.expectEqualU16(10, 256, once(0));
+    test6502.expectHitCount(90, 1);
+}

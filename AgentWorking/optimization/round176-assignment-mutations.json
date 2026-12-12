@@ -1,0 +1,31 @@
+{
+  "status": "green",
+  "mutation_cases": 2,
+  "rows": [
+    {
+      "name": "wrong-register",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    },
+    {
+      "name": "missing-assignment",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    }
+  ],
+  "method": "Corrupt or omit a typed static virtual assignment in the actually optimized nested image plan. Native execution must reject source assignments while final AXYP, generic call states, I/O and the result oracle still agree. No CPU image is changed by these negative tests.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/marker-mutations.py": "b6e0cbc252c627cf37d2995215f9aca93e8aa1651e9819ce8bdc0186f126aaa4",
+    "build/opt-after/round176/native/allocation.py": "236c51d0de434baa7381004da54d9c2e515563705f3ee15adf1522edb26ad56e",
+    "build/opt-after/round176/native/compare.cpp": "1432a6a315a9c2a5bc436d95aa61cbb1460489c3347f0ddc51030371b275f397",
+    "build/opt-after/round176/native/compare": "48ee33c6cbab0c570a547a81dcce7648609e351c00d779d2c55102e9210bfe21",
+    "build/opt-after/round176/native/primary-zeropage-static-nested-assignments.json": "52081a56f3585fa7fdbea16eeb353db81424db42b33187327220d2b5ed827f26",
+    "build/opt-after/round176/native/primary-zeropage-static-nested.txt": "3823329535163c56e5afa9f6974508914b5e5aaf861ac30772df96dd08430b0d",
+    "build/opt-after/round175/calls/artifacts/zeropage-static/nested/workload.prg": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457",
+    "build/opt-after/round176/calls/artifacts/zeropage-static/nested/workload.prg": "3f00da2efc898f79b8864f625f73b2095b3c3460fe163dbf12b5d3a57deee457",
+    "build/opt-after/round176/native/storage-mutations/wrong-register.txt": "d4e6d37e945311ba8e1dcb04330cc1689d9008708e7a1d915cdea1bcc0a7e46c",
+    "build/opt-after/round176/native/storage-mutations/wrong-register.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round176/native/storage-mutations/missing-assignment.txt": "03143b54e122296421eadbb0d6828a7cf8933dd01fa33ff5d4b9d4bb6a277f1f",
+    "build/opt-after/round176/native/storage-mutations/missing-assignment.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e"
+  }
+}

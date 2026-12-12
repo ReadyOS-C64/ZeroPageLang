@@ -1,9 +1,0 @@
-// zag64-emu-error: invalid zag64_options module REU cache
-pub const zag64_options = .{
-    .modules = .{
-        .load_window = .{ .addr = 0xa000, .size = 0x1000 },
-        .reu_cache = .{ .addr = 0xffff00, .size = 0x0200 },
-    },
-};
-
-export fn main() void {}

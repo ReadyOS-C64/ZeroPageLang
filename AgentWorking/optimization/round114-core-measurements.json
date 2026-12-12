@@ -1,0 +1,60 @@
+{
+  "compiler_sha256": "b26edb383c067dc75cbc40b94028f97495fffeef4ab57a2ec9966bff21f41921",
+  "baseline_sha256": "4eb2f36c48ef97e4123f820096168ca2957f31d7eb773d465ab32fe90c15fdf6",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "files": {
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "e91f4df2577737418b052958d14bfe68a1759fd0bb787d9d4ea1752e71b14873",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "3583e5cb6d428541c57bd7505b36f32556ef07e6c224f014ffaf5fbfaaf067d6",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "5a4afad22094ea58c2b0e183acc362b29e4e0340bc41b18f5cec437a99df1819",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.zpmap.json": "2c0156d49add37f91a5e23c5c2f9f4a45c3bdb106eae3f99be53ad329e4603cd"
+      },
+      "prg_bytes": [
+        3570,
+        3570
+      ],
+      "cycles": [
+        432897,
+        432897
+      ],
+      "assertions": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "files": {
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "18c319457764e4ab2086d62084bcdd14a52b7de29a1415181169af0eac43b2f2",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "8e8bac4eb9d90b27f872e7e88118ae15f34f53431238ee0863a546a0fd8e4dcf",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "8f670fbda377d3184d19440b23155ad0c1431ed91796149aba83af5b60bebff6",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.zpmap.json": "51351b78b315f37a703609c71a184e36f6883ba534c884ab8d7dca9d697adb3f"
+      },
+      "prg_bytes": [
+        3293,
+        3293
+      ],
+      "cycles": [
+        419549,
+        419549
+      ],
+      "assertions": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "files": {
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "b19e67a7ac88af113b4344a72fb81dfcfeb41ad5435ce1e65365716bf08d8744",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "6a8e2cbe8e81616bb6b94951e4988139dec2b4579db4c065563b1dc4f3da7a08",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "c539af42a785c607fe09d17c38c7428c68cd166fdb9f6d0e61b7707051d525d6",
+        "build/opt-after/round114/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.zpmap.json": "9eda2518609ac397e872fee5f3c0d922abe9954c610857c75e69795c77ac0c57"
+      },
+      "prg_bytes": [
+        3619,
+        3619
+      ],
+      "cycles": [
+        432287,
+        432287
+      ],
+      "assertions": 42
+    }
+  ]
+}

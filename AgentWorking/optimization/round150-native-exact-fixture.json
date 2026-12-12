@@ -1,0 +1,31 @@
+{
+  "cases": 2,
+  "rows": [
+    {
+      "phase": "before",
+      "trapped": true,
+      "assertions": [],
+      "cycles": 55,
+      "bytes": 303,
+      "sha256": "69a04cab9280d3fb8790caf070ff51d514d222d7ba6ec57cc4de4640e2e02bcb"
+    },
+    {
+      "phase": "after",
+      "trapped": false,
+      "assertions": [
+        1,
+        2,
+        3
+      ],
+      "cycles": 286,
+      "bytes": 195,
+      "sha256": "acd77be16b48a017ae21d4ed0077c9f94867dad81c2d1c56113b3bbae32eb219"
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/native/exact-fixture.py": "a10f2251e64f07999edbe0e5872901ff9cf7b0f5fe72d6fc73f561c64b87c2f6",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_literal_scratch_exact.zp64": "f49464ab5e7f539c3fdc23c928b2c6cb6a99b3e20c45bfb5d9d88f1410ae0e29",
+    "build/opt-after/round150/native/exact-fixture-before.prg": "69a04cab9280d3fb8790caf070ff51d514d222d7ba6ec57cc4de4640e2e02bcb",
+    "build/opt-after/round150/native/exact-fixture-after.prg": "acd77be16b48a017ae21d4ed0077c9f94867dad81c2d1c56113b3bbae32eb219"
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "format": "zeropage-boolean-materialization-provenance-v1",
+  "status": "success",
+  "created_utc": "2026-11-10T10:50:59.960585+00:00",
+  "source_count": 6,
+  "native_pairs": 419200,
+  "decimal_pairs": 209600,
+  "compilers": {
+    "before": {
+      "path": "build/boolean-qa-agent/zp64c-before",
+      "sha256": "cce3e0a115d592b0d5b55da4ed131b53013c9eda84e5d149088a0da5333b1e13"
+    },
+    "after": {
+      "path": "build/boolean-qa-agent/zp64c-after",
+      "sha256": "3f33fa0485e435ecfd7c26290d675ad595399251239fe71a289550eb318840e6"
+    }
+  },
+  "sources": [
+    {
+      "variant": "asm",
+      "source": "tests/fixtures/optimization/boolean_materialization_asm.zp64",
+      "source_sha256": "db92cec3d05a2279bf02dfea9859ede08db68766aae301032862b2e7dc676c59",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_asm.prg",
+            "sha256": "8322e372d4c040ca7435ddd42b85a03b401ec137f8f0ad7402914401eb4a14cc"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_asm.prg.asm",
+            "sha256": "b3170c400135962c47ee3e77c44d91548081d2ecdb5ee20d4649d3d2a5314cef"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_asm.prg.labels",
+            "sha256": "dea589a8b926310eab5668105db2e577409d5ff7d08d1c927727f73654962506"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_asm.prg.zpmap.json",
+            "sha256": "0f1ab5239824a38acfa6cf57fac379fa1885d5abcce1557b54ad1dc1432f4a77"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_asm.prg",
+            "sha256": "8322e372d4c040ca7435ddd42b85a03b401ec137f8f0ad7402914401eb4a14cc"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_asm.prg.asm",
+            "sha256": "b3170c400135962c47ee3e77c44d91548081d2ecdb5ee20d4649d3d2a5314cef"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_asm.prg.labels",
+            "sha256": "dea589a8b926310eab5668105db2e577409d5ff7d08d1c927727f73654962506"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_asm.prg.zpmap.json",
+            "sha256": "899c2293c3bd4c934fc6a11b976450e15125a08f8de3854e7c9c8433a601b83c"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_asm.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_asm.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_asm.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_asm.prg"
+        ]
+      }
+    },
+    {
+      "variant": "effects",
+      "source": "tests/fixtures/optimization/boolean_materialization_effects.zp64",
+      "source_sha256": "597115d19c0405b41019767c63569c9e8cf3b19a2ef360ef67911c29a36332a6",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_effects.prg",
+            "sha256": "24e8e2974ef7460aef6bcf73bf6893fdb65b1413a0dee9cbeef7134e084fc3ea"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_effects.prg.asm",
+            "sha256": "39cedf1586c252ddfb382844690c8c1c390add9bad5b957eef5db056b9a71ac7"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_effects.prg.labels",
+            "sha256": "5d2bee21dde28fafd30ddfe4486926d3c2cd1778034450f8002882c1af87551d"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_effects.prg.zpmap.json",
+            "sha256": "b96e91a1aba1aa6b02bda3ab8690baefbc2d629e24096fd16935f47d286bfd0a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_effects.prg",
+            "sha256": "7d4f08447a497b175fec5693fa5ec45157b87bf00b5932226b674575ba5a91f9"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_effects.prg.asm",
+            "sha256": "10af4adc268a2e0972c83747379df761937186c6440e932682d58d8aad4c9baf"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_effects.prg.labels",
+            "sha256": "89e14671c3a64d222064e6421c112160e517ff541d4751f0235208c82390342f"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_effects.prg.zpmap.json",
+            "sha256": "de93d85267778420b9b5415dd9b55fe2f6445aa07b5d09a0c427927bc7c623d7"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_effects.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_effects.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_effects.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_effects.prg"
+        ]
+      }
+    },
+    {
+      "variant": "resident",
+      "source": "tests/fixtures/optimization/boolean_materialization_resident.zp64",
+      "source_sha256": "47007d55cca160217fef1ce528ba65cdefe706df61f45f9f031a6570e8114f0c",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_resident.prg",
+            "sha256": "2e0b784d3e43b94550288c9aad559c20f92623b12d07abb17ed5322ea49caeb8"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_resident.prg.asm",
+            "sha256": "6db9a57ef586e53ff7dccac5e1fb0602a4e68012a6091ad52c4893fb0e4572ef"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_resident.prg.labels",
+            "sha256": "15714cfd2b56f970e8d01852a47bdea6c114632d98416e310882d1b9c705fb66"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_resident.prg.zpmap.json",
+            "sha256": "d1c593016a7b17a74e1b60ab92d86f8f1d15f7feeab6daf8ab6f65fe44a12422"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_resident.prg",
+            "sha256": "c704ffba417e129f229a8874e20c2f8d4e971ed33d349f301eee3396308dff9e"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_resident.prg.asm",
+            "sha256": "462f42f973ac1d1e75c482a9b740f3e3d0b091793ed5801cfed8ff93d14431c8"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_resident.prg.labels",
+            "sha256": "0913f09b0ae9280d7ec9675698d0e99fc6f7d832f1c6f41454d7f0ea1d3b888c"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_resident.prg.zpmap.json",
+            "sha256": "ab31ef239238983f6e19b2f1ba825edf5e7107825b61a7a0ee82934b47d231d9"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_resident.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_resident.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_resident.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_resident.prg"
+        ]
+      }
+    },
+    {
+      "variant": "unused",
+      "source": "tests/fixtures/optimization/boolean_materialization_unused.zp64",
+      "source_sha256": "772f6dfc563ad55df7011c52b7a8ca73fb524d11c7d046a49e33bb0d47cb6890",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_unused.prg",
+            "sha256": "33c9e02a6cb3b1c5a4846c36170b46e7839520cc18057a6576dffd0fbab0384c"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_unused.prg.asm",
+            "sha256": "8952d4822ca021e4f24ac27b8345f8ad64afa3404a4b75d126e482d264b42bc9"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_unused.prg.labels",
+            "sha256": "ff2fc7d48ae28d3e3993bcd3b5f6f9f6b54b99b780d35ffd3dd9454478c7ba88"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_unused.prg.zpmap.json",
+            "sha256": "01b1f34d6132dd811cee729674bb7006b6b3e1ce3f77fdca92f40f2a35cd6d00"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_unused.prg",
+            "sha256": "33c9e02a6cb3b1c5a4846c36170b46e7839520cc18057a6576dffd0fbab0384c"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_unused.prg.asm",
+            "sha256": "8952d4822ca021e4f24ac27b8345f8ad64afa3404a4b75d126e482d264b42bc9"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_unused.prg.labels",
+            "sha256": "ff2fc7d48ae28d3e3993bcd3b5f6f9f6b54b99b780d35ffd3dd9454478c7ba88"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_unused.prg.zpmap.json",
+            "sha256": "ede3a58d65cad98e6289410b28d465eb1b60db9e4bed59fa89ae1643b629bc97"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_unused.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_unused.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_unused.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_unused.prg"
+        ]
+      }
+    },
+    {
+      "variant": "values",
+      "source": "tests/fixtures/optimization/boolean_materialization_values.zp64",
+      "source_sha256": "b7ca9366ba468cd54262619e3b6fd57a9556fa799e5636171ebf8f3c2b4555bd",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_values.prg",
+            "sha256": "07f3ac033f73475c1bbffb646dc7d44204eda9118f11439c9c608f79a4a92b9f"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_values.prg.asm",
+            "sha256": "27002d2ffca2de0090f89eead2018a40ad6486912ac49ae71bba56069fddf188"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_values.prg.labels",
+            "sha256": "bb4787f22ce6cb7df2612c0fdf2442453562ea7b5c9ccc4dfc4b8763bebc6dd5"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_values.prg.zpmap.json",
+            "sha256": "8063ba697e0d3ae56572a59710cae714c23e03e2e6746f3d7293faf6a112720f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_values.prg",
+            "sha256": "de438c76f726deedf253fb15d608dd2b66e312aee70be8280167b8086ff71030"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_values.prg.asm",
+            "sha256": "f1bd98d9b911a2ec11ac6d7ff7315556b3aff3e1402083e7573450ab71ffe39a"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_values.prg.labels",
+            "sha256": "84b7cc3462eec01875d2945f1ab7a2a48f6435c34057047035090f1e9256a407"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_values.prg.zpmap.json",
+            "sha256": "07208ccc5bd20f21aea4fe06c0edf02ed82cb79be0ee7293f21e38a993c25680"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_values.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_values.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_values.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_values.prg"
+        ]
+      }
+    },
+    {
+      "variant": "volatile",
+      "source": "tests/fixtures/optimization/boolean_materialization_volatile.zp64",
+      "source_sha256": "0e7a110edc0afe9c0f9a310c02f702ee75800a6ee2f0148c4a0f8b1ec897b9b0",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin; implementation is identified by pinned compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_volatile.prg",
+            "sha256": "00459734e9d64278a3f0505b44826b6297e7481f1d472f2974fd5438e774f931"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_volatile.prg.asm",
+            "sha256": "891290f1d4159c87c93dca28a8ddd55caa0de6b848ba92ca7ad85f2b09f3b893"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_volatile.prg.labels",
+            "sha256": "779f56c9c89b73cd90c0921e4b7c286dd305e03b280b26faba5e20168b6a6dfc"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/before/boolean_materialization_volatile.prg.zpmap.json",
+            "sha256": "f8bfb6fac093698d37bc01837c4bc84f85f77ff7318accbd0af7b8dcb2f63157"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_volatile.prg",
+            "sha256": "5ae035358b41a7d5443fbbd2212405babedeb681177cd4bdca23944069f7b319"
+          },
+          ".asm": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_volatile.prg.asm",
+            "sha256": "137c24eb01016efcba43e01d4e3fe92324e90bba06720babbcc2d2280306ceb3"
+          },
+          ".labels": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_volatile.prg.labels",
+            "sha256": "c7248277cd8a5eb2f4e7c8c5ef8420f0bf23153ac20dd5c17fa339977c30ea04"
+          },
+          ".zpmap.json": {
+            "path": "build/boolean-qa-agent/after/boolean_materialization_volatile.prg.zpmap.json",
+            "sha256": "112042a2bacf4fc0001f5ddb01f7805a748f91c3e424e73c950b969b05ac9721"
+          }
+        }
+      },
+      "commands": {
+        "before": [
+          "build/boolean-qa-agent/zp64c-before",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_volatile.zp64",
+          "-o",
+          "build/boolean-qa-agent/before/boolean_materialization_volatile.prg"
+        ],
+        "after": [
+          "build/boolean-qa-agent/zp64c-after",
+          "compile",
+          "tests/fixtures/optimization/boolean_materialization_volatile.zp64",
+          "-o",
+          "build/boolean-qa-agent/after/boolean_materialization_volatile.prg"
+        ]
+      }
+    }
+  ],
+  "verifier": {
+    "path": "build/boolean-qa-agent/verify-frozen.py",
+    "sha256": "94ac349fdb9a58f4360f19797b207f7fd3a8ce84dd37059ec6889cc2cab259ca",
+    "repository_path": "scripts/verify_boolean_materialization.py",
+    "repository_sha256": "94ac349fdb9a58f4360f19797b207f7fd3a8ce84dd37059ec6889cc2cab259ca"
+  },
+  "peddle": {
+    "library": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "model_source": "third_party/peddle/zeropage_peddle.cpp",
+    "model_source_sha256": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2"
+  },
+  "proof_artifacts": {
+    "build/boolean-qa-agent/proof.json": "34ad03e28f46c55e7d6461de638d802d4a37a009d53233478c0d9d0fa4cecdbe",
+    "build/boolean-qa-agent/proof.log": "d40ae93080582be2ebaf14643816ef12c6078616c156292dce16d1a955f725e2",
+    "build/boolean-qa-agent/baseline-edge-proof.json": "457f4d88ca1c2cd1426414fd18edbcc412dc02fcd0c262d344ba625fbf7f3c08",
+    "build/boolean-qa-agent/baseline-edge-proof.log": "4a9fd598db2d5a56a20b0c9b842a363fef31633b668667bba40461d20a846781",
+    "build/boolean-qa-agent/compile-manifest.json": "5a7fb5df3c30a9f09f092d3e7546d2b2c66c4ff585c763861098b4e4a78db8d9"
+  },
+  "command": "/opt/homebrew/bin/python3 scripts/verify_boolean_materialization.py --before build/boolean-qa-agent/before --after build/boolean-qa-agent/after --library build/opt-after/round13/peddle-profile.dylib --output build/boolean-qa-agent/proof.json",
+  "coverage": {
+    "exhaustive_byte_pair_calls": 262144,
+    "allflag_boundary_calls": 157056,
+    "flags": "Every C/Z/I/D/V/N combination; D0/D1 for exhaustive pair sweep. Other-register seeds vary independently of tested input values.",
+    "physical_state": "Complete endpoint A/X/Y/P/SP exact. Also independently require C=1 on positive boolean CMP0 paths and preserve V/I/D. No flag masking or PC/address-relocation normalization in CPU state.",
+    "objects": "Every source param/local is declared by label and type width, checked against frame extent or exact parameter claim. Bytes compare exactly except explicit pointer-typed values, which normalize only a verified named source-object byte identity. All unclaimed ZP bytes checked at entry; sixteen guard addresses per native call, fixed application RAM, and all live caller stack bytes.",
+    "side_effects": "Nested short-circuit calls XOR independent bits at$C200; stateful CIA timer model increments on each volatile read and observes next read at$C201, asserting actual ordering/count outcomes.",
+    "negative_controls": "Retained opaque ASM with extra label and value-only comparison materializers produce identical PRGs; no changed behavior or branch labels."
+  },
+  "decimal_scope": "Only unsigned ordering and signed equality/inequality; signed ordering remains explicitly unsupported. Source paths use comparisons/bitwise effects and fixed external pointer addresses, with no BCD arithmetic on relocating frames. D-set tests prove physical state equivalence for these admitted paths, not a general decimal-mode language contract.",
+  "entry_scope": "Six sources each run through main return and lifecycle cleanup to the final top-level RTS boundary. Equality hooks independently assert source values and are intercepted; final top-level RTS not executed/included in cycles. Main-return AXYP is preserved by cleanup; all claimed BASIC bytes and unclaimed ZP canaries restore.",
+  "instruction_scope": "Source-based full-machine proof. No competitor comparison or VICE claim; this pass changes CPU-only boolean materialization."
+}

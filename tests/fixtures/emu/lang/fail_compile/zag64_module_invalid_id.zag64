@@ -1,4 +1,0 @@
-// zag64-emu-error: invalid zag64_module id
-pub const zag64_module = .{ .id = "EnemyAI", .abi = 1, .exports = .{ .tick = tick } };
-fn tick(value: u8) u8 { return value; }
-export fn main() void {}

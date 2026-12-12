@@ -1,0 +1,1109 @@
+{
+  "status": "success",
+  "sources": [
+    {
+      "source": "examples/repeated_hello.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/repeated_hello_buffered.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/repeated_hello_buffered_balanced.zp64",
+      "labels": 31
+    },
+    {
+      "source": "examples/repeated_hello_buffered_highlevel.zp64",
+      "labels": 43
+    },
+    {
+      "source": "examples/small/01_border.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/02_flow.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/03_functions.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/04_types.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/05_struct_fields.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/06_module_main.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/07_loop_control.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/08_assignment_math.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/09_console_scroll.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/10_inline_asm.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/11_strings_petscii.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/12_mutable_strings.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/13_string_controls.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/14_keyboard_input.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/15_array_lookup.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/16_inline_asm_strings.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/17_for_array_loop.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/small/18_switch_dispatch.zp64",
+      "labels": 24
+    },
+    {
+      "source": "examples/small/19_enum_struct_game.zp64",
+      "labels": 44
+    },
+    {
+      "source": "examples/small/20_struct_value_helpers.zp64",
+      "labels": 13
+    },
+    {
+      "source": "examples/small/21_pointer_mmio.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/22_pointer_indexing.zp64",
+      "labels": 7
+    },
+    {
+      "source": "examples/small/23_as_casts.zp64",
+      "labels": 19
+    },
+    {
+      "source": "examples/small/24_optional_union_event.zp64",
+      "labels": 38
+    },
+    {
+      "source": "examples/small/25_struct_array_table.zp64",
+      "labels": 13
+    },
+    {
+      "source": "examples/small/26_static_abi_metadata.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/27_stack_main_border.zp64",
+      "labels": 4
+    },
+    {
+      "source": "examples/small/28_static_calls_stack_helper.zp64",
+      "labels": 2
+    },
+    {
+      "source": "examples/small/29_module_rodata_assets.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/30_stack_main_calls_static_helper.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/31_stack_calls_stack_helper.zp64",
+      "labels": 2
+    },
+    {
+      "source": "examples/small/32_stack_recursive_border.zp64",
+      "labels": 2
+    },
+    {
+      "source": "examples/small/33_reu_copy_smoke.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/34_near_heap_arena.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/35_fixed_heap_blocks.zp64",
+      "labels": 18
+    },
+    {
+      "source": "examples/small/36_far_reu_arena.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/37_far_reu_struct_view.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/38_far_reu_materialize_flush.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/39_far_reu_materialize_range.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/40_module_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/41_module_binary.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/42_module_ordinals_relocs.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/43_module_rodata_relocs.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/44_module_loader_window.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/45_module_relocation_sim.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/46_module_runtime_load_window.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/47_module_registry_state.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/48_module_unload_state.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/49_module_dynamic_call.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/50_module_disk_load.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/51_module_disk_load_real.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/52_module_preload_policy.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/53_module_on_demand_policy.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/54_module_dependency_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/55_module_registry_plan.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/56_module_disk_reload_matrix.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/small/57_module_disk_manifest.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/58_module_registry_rows.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/59_module_dependency_disk_load.zp64",
+      "labels": 3
+    },
+    {
+      "source": "examples/small/60_module_dependency_call.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/61_module_dependency_unload.zp64",
+      "labels": 18
+    },
+    {
+      "source": "examples/small/62_module_typed_dependency_call.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/63_module_typed_dependency_lifecycle.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/64_module_typed_current_binding.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/65_module_state_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/66_module_state_runtime.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/67_module_dependency_state_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/68_module_dependency_state_runtime.zp64",
+      "labels": 27
+    },
+    {
+      "source": "examples/small/69_module_dependency_preload_policy.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/70_module_dependency_on_demand_policy.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/71_module_dependency_refcount.zp64",
+      "labels": 18
+    },
+    {
+      "source": "examples/small/72_module_dependency_graph_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/73_module_dependency_graph_load.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/74_module_dependency_graph_on_demand_policy.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/75_module_dependency_graph_preload_policy.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/76_module_typed_dependency_graph_lifecycle.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/77_module_dependency_graph_acquire.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/small/78_module_dependency_graph_release.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/79_module_typed_dependency_graph_ownership.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/80_module_graph_node_sidecars.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/81_module_graph_node_call.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/small/82_module_typed_graph_node_binding.zp64",
+      "labels": 21
+    },
+    {
+      "source": "examples/small/83_module_multi_window_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/84_module_multi_window_dispatch.zp64",
+      "labels": 15
+    },
+    {
+      "source": "examples/small/85_module_typed_multi_window_binding.zp64",
+      "labels": 24
+    },
+    {
+      "source": "examples/small/86_module_basic_bank_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/87_module_current_basic_bank.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/88_module_typed_basic_bank_window.zp64",
+      "labels": 24
+    },
+    {
+      "source": "examples/small/89_module_kernal_bank_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "examples/small/90_module_current_kernal_bank.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/91_module_typed_kernal_bank_window.zp64",
+      "labels": 24
+    },
+    {
+      "source": "examples/small/92_module_kernal_bank_hardening.zp64",
+      "labels": 12
+    },
+    {
+      "source": "examples/small/93_module_kernal_console_trampoline.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/94_module_dependency_kernal_console_trampoline.zp64",
+      "labels": 9
+    },
+    {
+      "source": "examples/small/95_memory_regions_placement.zp64",
+      "labels": 6
+    },
+    {
+      "source": "examples/small/96_memory_regions_dll.zp64",
+      "labels": 12
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe.zp64",
+      "labels": 255
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe_idiomatic.zp64",
+      "labels": 251
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/custom_raw_image.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_region_direct_placement.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/startup_copy_kernal_placement.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "labels": 142
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "labels": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+      "labels": 22
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+      "labels": 47
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "labels": 4
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "labels": 22
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "labels": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "labels": 22
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+      "labels": 47
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "labels": 4
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "labels": 22
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "labels": 142
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_arena.zp64",
+      "labels": 12
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_flush.zp64",
+      "labels": 9
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+      "labels": 9
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_struct_view.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call.zp64",
+      "labels": 9
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call_missing_load.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_load.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_missing.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_acquire.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load_missing.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy_missing_disk.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy_missing_disk.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_refcount.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_release.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_success.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_missing_disk.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_success.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_refcount.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_state_runtime.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload_callability.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load_success.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_reload_matrix.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dynamic_call.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_graph_node_call.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_console_trampoline.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_hardening.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy_success.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_missing_disk.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_success.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_rows.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_state.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_runtime_load_window.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_state_runtime.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_current_binding.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_call.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_lifecycle.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_ownership.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_lifecycle.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_graph_node_binding.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_unload_state.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/raw_reu_runtime.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64",
+      "labels": 8
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64",
+      "labels": 8
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64",
+      "labels": 2
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "labels": 7
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64",
+      "labels": 43
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+      "labels": 99
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+      "labels": 71
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+      "labels": 120
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64",
+      "labels": 33
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/composite_structs.zp64",
+      "labels": 16
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_arrays.zp64",
+      "labels": 26
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64",
+      "labels": 20
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+      "labels": 28
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_arrays.zp64",
+      "labels": 4
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+      "labels": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/structs.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64",
+      "labels": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/bool_short_circuit.zp64",
+      "labels": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64",
+      "labels": 27
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+      "labels": 27
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64",
+      "labels": 30
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64",
+      "labels": 7
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+      "labels": 28
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_syntax.zp64",
+      "labels": 39
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "labels": 27
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "labels": 60
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/switch_payload_captures.zp64",
+      "labels": 19
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/modules.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/rodata_imports.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64",
+      "labels": 17
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64",
+      "labels": 27
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "labels": 13
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointers.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zp64",
+      "labels": 31
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+      "labels": 11
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/assignments.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "labels": 7
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bool.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/char_literals.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/comparisons.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/expressions.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64",
+      "labels": 9
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+      "labels": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "labels": 12
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "labels": 13
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/scalars.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/inline_asm.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/strings.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+      "labels": 23
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/for_switch_lowering.zp64",
+      "labels": 63
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_call_byte_widening.zp64",
+      "labels": 4
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_comparison_operands.zp64",
+      "labels": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64",
+      "labels": 33
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64",
+      "labels": 29
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "labels": 4
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_flags_and_branches.zp64",
+      "labels": 13
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_function_reachability.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "labels": 11
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_index_register.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_invariants.zp64",
+      "labels": 54
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_ranges.zp64",
+      "labels": 73
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_alias_barriers.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_base_reuse.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+      "labels": 7
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64",
+      "labels": 237
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_value_cleanup.zp64",
+      "labels": 7
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/c64_builtins.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/control_flow.zp64",
+      "labels": 9
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/functions_calls.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm_strings.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/keyboard_input.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/module_main.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/mutable_strings.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/nested_calls.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/scalars_assignments.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/strings_concat.zp64",
+      "labels": 0
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/struct_fields.zp64",
+      "labels": 3
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/test6502_pass.zp64",
+      "labels": 0
+    }
+  ]
+}

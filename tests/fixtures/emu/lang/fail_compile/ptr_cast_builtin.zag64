@@ -1,6 +1,0 @@
-// zag64-emu-error: valid Zig syntax, but unsupported Zag64 subset construct
-export fn main() void {
-    const p: *u8 = @ptrFromInt(0x1000);
-    const q: *i8 = @ptrCast(p);
-    _ = q;
-}

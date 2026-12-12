@@ -1,71 +1,125 @@
-# REU And Overlays
+# REU and DLLs
 
-Raw REU transfers, byte-oriented far arena heaps, typed far struct-array views, whole/range materialize/flush, current-module loader paths, dependency payload caching, compile-time-known dependency calls, dependency unload callability clearing, current-module persistent-state snapshots, dependency persistent-state snapshots, explicit dependency graph loading, visible multi-window dispatch, current-module BASIC-under-RAM banking, KERNAL-under-RAM window metadata, and current-module KERNAL-under-RAM execution are now implemented as the first overlay-roadmap layers. This is deliberately explicit: it proves the 17xx register path, host simulation, nullable far allocation, single-record staging, near heap materialization, bounded range copies, metadata validation, file-format sidecars, REU-cache-backed load windows, dependency REU cache slots, ordinal jump-table dispatch, lifecycle bytes, byte-range state save/restore, dependency snapshot planning, executable dependency state restoration, graph-ordered REU cache population, per-window active-row ownership, local `$0001` BASIC-bank wrappers for row `0`, local HIRAM wrappers for row `0`, explicit `$e000-$ffff` bank metadata, and VICE automation before Zag64 grows implicit graph resolution or target-side metadata parsing.
-
-Dependency graph metadata is now part of that explicit staging path. `.modules.dependency_graph` validates direct and transitive dependency shape, detects cycles before runtime work runs, extends disk-manifest packaging rows, and records graph rows/edges in JSON and binary sidecars. `z64.module.loadDependencyGraph("dep")` uses the sidecar-validated row order to KERNAL-load prerequisites plus the requested direct dependency into their planned REU cache slots, rolling back only rows newly loaded by that call if a later row fails. `z64.module.acquireDependencyGraph("dep")` uses the same order for explicit ownership, incrementing already-loaded graph rows and rolling back refs acquired by the call on load failure or refcount overflow. `z64.module.releaseDependencyGraph("dep")` releases one ownership ref from each graph row in reverse order and clears callability only when row refcounts reach zero. Graph helpers do not by themselves activate transitive rows into the C64 load window; a transitive row becomes callable only at an explicit source call site with matching compile-time sidecars, and that call still uses row/ordinal dispatch rather than runtime graph lookup.
-
-Graph-aware dependency policies reuse that helper without changing callability. `.graph = true` on dependency preload runs the graph load at startup, while `.graph = true` on dependency on-demand runs it only on the cold unloaded call path. Both paths make graph rows REU-cache-resident; only a later direct dependency call activates the direct dependency row into the shared window and dispatches through its compile-time-known ordinal.
+ZeroPage uses the Commodore RAM Expansion Unit (REU) for explicit far storage and as the backing store for dynamically loadable modules (DLLs). The CPU accesses REU memory through transfers to and from C64 RAM.
 
 Import the built-in module with:
 
 ```zig
-const z64 = @import("z64");
+const ZeroPage = @import("ZeroPage");
 ```
 
-Implemented surface:
+The complete callable surface is listed in [API reference](api.md).
+
+## Raw REU transfers
+
+`ZeroPage.reu` supports presence detection, C64-to-REU and REU-to-C64 copies, swap, compare, and fill. A raw REU address must currently be a compile-time integer in `0..0x00ff_ffff`. Literal zero-length transfers are rejected; this avoids accidentally requesting the REU hardware's special 64 KB transfer.
+
+The generated runtime programs `$df00-$df0a`. Peddle-based tests model the same register behavior, and optional VICE tests run with a 16 MB REU.
+
+## Far heaps and views
+
+Declare a far arena with `arena assets in asset_ram;` in `memory`, where `asset_ram` is an REU region. Regions must be non-empty, non-overlapping, and contained within the 16 MB REU address space.
+
+`allocBytes` returns `?FarBytes`. A far handle contains an REU address and length, but is deliberately opaque: it cannot be dereferenced, indexed, converted to a C64 pointer, or passed to a near heap. Use explicit copy operations instead.
+
+`ZeroPage.reu.view(T, far, count)` adds a fixed-layout struct type and count to a far allocation. `get` and `set` transfer one record through compiler-owned C64 staging storage. Supported records may contain scalars, enums, words, nested supported structs, and fixed scalar or enum arrays. Pointer, optional, union, string, and array-of-struct fields are rejected.
+
+For repeated local work, `materialize` and `materializeRange` copy records into a named near arena heap. The returned `NearView` reads and writes C64 RAM; `flush` and `flushRange` copy changes back to REU. Materialization does not reset or otherwise own the near heap.
+
+## Module artifacts
+
+A `module` declaration makes `compile` emit:
+
+- `.zpmod.json`: readable module metadata;
+- `.zpmod`: deterministic binary metadata and a jump-table-first payload;
+- optional disk-manifest, disk-payload, and relocation-simulation sidecars.
+
+The binary format starts with `ZPMD` and is currently version 1. Export and dependency ordinals are fixed at compile time. Relocations are explicit `abs16`, `lo8`, or `hi8` records generated from compiler-owned anchors; they are not discovered by scanning arbitrary machine code.
+
+Sidecars are compiler and packaging inputs. Target code does not parse JSON, names, signatures, dependency graphs, or the binary module format.
+
+## Declaring a DLL and its loader
+
+The producer lists exports in ordinal order. `export public_name = implementation;` gives a function a different DLL name. `dependency math_core;` lists a direct dependency. An id that includes a hyphen uses quotes. Define each exported implementation with `callconv(.stack)`.
 
 ```zig
-z64.reu.present() bool
-z64.reu.copyC64ToReu(c64_addr: u16, reu_addr: comptime_int, len: u16) void
-z64.reu.copyReuToC64(reu_addr: comptime_int, c64_addr: u16, len: u16) void
-z64.reu.swap(c64_addr: u16, reu_addr: comptime_int, len: u16) void
-z64.reu.compare(c64_addr: u16, reu_addr: comptime_int, len: u16) bool
-z64.reu.fill(reu_addr: comptime_int, value: u8, len: u16) void
-z64.reu.heap("name").allocBytes(len: u16) ?FarBytes
-z64.reu.heap("name").reset() void
-z64.reu.copyFromC64(far: FarBytes, c64_addr: u16, len: u16) void
-z64.reu.copyToC64(far: FarBytes, c64_addr: u16, len: u16) void
-z64.reu.view(StructType, far: FarBytes, count: comptime_int) FarView(StructType)
-view.get(index: u8/usize) StructType
-view.set(index: u8/usize, value: StructType) void
-view.len usize
-view.materialize("near_heap") ?NearView(StructType)
-view.materializeRange("near_heap", start: u8/usize, count: comptime_int) ?NearView(StructType)
-view.flush(local: NearView(StructType)) void
-view.flushRange(start: u8/usize, local: NearView(StructType)) void
-local.get(index: u8/usize) StructType
-local.set(index: u8/usize, value: StructType) void
-local.len usize
+module enemy_runtime abi 1 {
+    export tick;
+    dependency math_core;
+}
+
+extern module MathCore = math_core {
+    fn add(value: u8) u8;
+}
+
+module_loader {
+    window main in module_window;
+    reu_cache in module_cache;
+    disk_staging in staging_ram;
+    capacity = 2;
+
+    current {
+        file = "enemyrt";
+    }
+
+    dependency MathCore {
+        file = "mathcore";
+        load = .on_demand;
+        persist_in_reu at 0x0400 size 2;
+    }
+}
 ```
 
-For this slice, `reu_addr` must be a literal integer in `0..0x00ff_ffff`; Zag64 does not expose general `u24` variables yet. Literal `len = 0` is rejected so the hardware 64K-transfer special case can be designed intentionally later.
+The `memory` block supplies the named C64 windows, visible disk staging, and REU cache. `window main` and `reu_cache` are required. Each additional `window NAME in REGION;` is available to a dependency via `window = NAME;`. The current module uses `main`. A dependency row may name the id directly or name a preceding `extern module` binding. Typed imports retain explicit load, acquire, release, and optional call results.
 
-The target runtime programs the 17xx REU registers at `$DF00-$DF0A` and starts transfers by writing the command register `$DF01`. The generated helpers cover C64-to-REU copy, REU-to-C64 copy, swap, compare, and fill. `fill` uses one runtime byte of C64 scratch as a fixed source address and asks the REU to copy that byte repeatedly into far memory.
+`current.file` and dependency `file` fields describe the disk manifest. `load` accepts `.manual`, `.preload`, or `.on_demand`. A non-manual current module can specify `load_file` for its runtime filename, defaulting to its manifest `file` when supplied. To describe a dependency graph, list each node’s edges with `requires = .{ .prerequisite };`, including `requires = .{};` for a leaf. A preload or on-demand row can use `graph = true` to load its prerequisites. `discard_on_unload;` and one or more `persist_in_reu at OFFSET size BYTES;` clauses select mutually exclusive state policies. See the [multi-window example](../examples/small/85_module_typed_multi_window_binding.zp64) for a complete configuration.
 
-Far arena heaps are configured in main-source `zag64_options.reu.heaps` with non-overlapping 24-bit regions inside the 16 MB REU address space. Only `.kind = .arena` is implemented. `allocBytes` returns `null` for runtime zero length or OOM, and literal zero length remains a compile error. The returned `FarBytes` handle is compiler-known and opaque: source cannot name its type, dereference it, index it, cast it with pointer builtins, assign it to a near pointer, or pass it to near heap APIs. Internally the handle is a storage record containing `reu_addr_lo`, `reu_addr_mid`, `reu_addr_hi`, `len_lo`, and `len_hi`; this is deliberately not exposed as public `u24` or pointer syntax. `?FarBytes` uses the existing optional machinery as a presence byte plus that non-pointer payload.
+## Loading and dispatch
 
-Typed far views are created over an existing `FarBytes` allocation with `z64.reu.view(Enemy, far, count)`. The type argument must name a supported fixed-layout struct: scalar, enum, word, nested supported struct, and fixed scalar/enum array fields are allowed. Pointer, optional, union, string, array-of-struct, and unsupported aggregate fields are rejected. `count` must be a compile-time value from `1..255`; literal out-of-range `get`/`set` indexes are compile errors, while runtime indexes are unchecked in this slice.
+Module storage can refer to the same names used by Memory Arenas and resident placement. A C64 named region may supply `.load_window`, `.extra_load_windows`, or `.disk_staging`; an REU named region may supply `.reu_cache`. Far and near heaps use that same region table. Space, range, and overlap checks are therefore centralized, and a region cannot silently be claimed by both an arena and a DLL role.
 
-`FarView` values are also compiler-known and opaque. They are not user-namable types, do not decay to `*T` or `[]T`, cannot be indexed with `view[i]`, and cannot be passed to near heap APIs. A view stores the same five-byte far handle payload plus compile-time element type/count metadata. `get(index)` copies one flattened record from REU into runtime-owned C64 staging storage, then copies that record into the destination struct storage. `set(index, value)` stages the flattened struct record in C64 RAM and transfers it into REU. These are convenient record operations, not cheap scalar dereferences.
+A module row normally moves through three places:
 
-`FarView.materialize("heap")` copies the whole view into a configured named near arena heap and returns `?NearView(T)`. `FarView.materializeRange("heap", start, count)` copies only `count` records starting at `start`; `count` is compile-time and `start` may be a scalar expression. Literal out-of-bounds ranges are rejected, while runtime out-of-bounds materialization returns `null` before allocation. `NearView` is another compiler-known opaque payload: internally it is a two-byte C64 address plus compile-time element type/count metadata, but source cannot name it, index it, dereference it, cast it, or free it through a fixed heap. It exposes only `.len`, `get(index)`, and `set(index, value)`, and those operations use direct near-RAM loads/stores rather than REU transfers. `FarView.flush(local)` copies a whole compatible near view back to the far view's REU base. `FarView.flushRange(start, local)` copies exactly the near view's byte count back to the far view at `start`; runtime out-of-bounds flush ranges are invalid behavior in this slice. Materialization is explicit heap-backed allocation; the user remains responsible for resetting or otherwise managing the chosen near heap.
+1. KERNAL `LOAD` reads its disk PRG into the configured C64 staging buffer.
+2. The runtime copies the payload into that row's planned REU cache slot.
+3. A call activates the row in its assigned C64 window, applies relocations, and jumps through `window_base + ordinal * 3`.
 
-REU memory is not near-addressable RAM. Raw helpers, far heap copy helpers, typed far views, and materialization APIs move bytes between normal C64 RAM and REU addresses; source code cannot form a `*T` to REU memory or treat a far address as an ordinary pointer. Public `FarPtr(T)`, `FarSlice(T)`, dirty tracking, and module loading are future slices.
+The current module is row 0. Dependencies follow declared source order; transitive graph rows follow the validated graph plan. The registry records loaded state and an explicit ownership refcount. Repeated ensure-loads are idempotent; acquire/release operations change ownership.
 
-The first dynamic-module artifacts are still loader-free: `zag64_module` writes a JSON sidecar with exports, stable export ordinals, ordered dependency ordinals, sections, and metadata-only relocation records, plus a binary `.z64mod` sidecar with a deterministic header, export/dependency/section/relocation tables, checksum, and jump-table-first payload. Relocation discovery uses explicit compiler-emitted anchors for supported module-local absolute operands and split rodata address immediates; it is not C64 OS-style byte scanning. `zag64_options.modules` can now declare a future page-aligned C64 load window plus a page-aligned REU module cache, and sidecars record those loader requirements when module metadata is present.
+Unloading clears callability when the final reference is released. It does not scrub staging RAM, the REU cache, or a load window.
 
-Loader metadata may also declare extra named C64 load windows and compile-time row-to-window assignments. These records do not change the REU cache model by themselves: rows are still loaded into deterministic REU cache slots first, and window assignment states which C64 RAM window activation populates and relocates against. Window metadata now carries a bank mode: `.visible` for ordinary CPU-visible RAM, `.ram_under_basic` for explicit `$a000-$bfff` RAM-under-BASIC contracts, or `.ram_under_kernal` for explicit `$e000-$ffff` RAM-under-KERNAL contracts. Current, dependency, and graph-node rows can execute from BASIC-banked or KERNAL-banked windows. BASIC-bank operations locally expose RAM under BASIC by saving/restoring `$0001`; KERNAL-bank operations also save processor status, mask interrupts, expose `$e000-$ffff` RAM by clearing HIRAM, perform copy, relocation patching, state save/restore, or ordinal dispatch, then restore `$0001` plus status immediately. The runtime keeps one active-row byte per configured window, so a dependency in `.aux`, `.basic`, or `.kernal` can remain active without evicting row `0` from `.main`. The C64 target still does not parse window names, bank names, or sidecars.
+Named regions do not change DLL lifecycle or relocation. They name and validate the physical window/cache reservations; module rows, caching, activation, eviction, refcounts, and relocation continue to work exactly as described below.
 
-When loader metadata is present, `zag64c compile` also writes `out.prg.z64mod.relocsim.json`. That report applies `abs16`, `lo8`, and `hi8` relocation records to an in-memory copy of the jump-table-first payload at the configured load window and records before/after operand bytes plus a checksum.
+In a hosted environment, the cache name may resolve to an allocator-owned opaque resource instead of a fixed physical REU address. ReadyOS integration must map module lifecycle onto the host's resource registry rather than create a second set of physical-bank ownership and loaded-state records. See [ReadyOS Precog integration](readyos-precog.md).
 
-`z64.module.load("id")` is the first runtime use of the module REU cache. It stages the current module payload into the configured REU cache, copies it back into the `.main` C64 load window, patches the jump table and relocation operands with the same target math as the simulator, restores any saved current-module state ranges, marks the current-module registry row as loaded, and sets row `0` active in `.main`. If `.main` is `.ram_under_basic`, those CPU-visible window operations save `$0001`, clear LORAM, then restore `$0001` afterward. If `.main` is `.ram_under_kernal`, those CPU-visible operations save status, `sei`, clear HIRAM, then restore `$0001` and status afterward. `z64.module.loadFromDisk("id", "filename")` adds the first KERNAL-backed route: KERNAL `LOAD` reads a generated payload PRG into a configured C64 staging buffer, then the same REU-cache-to-window copy and relocation patch path runs. Host EMU and VICE both now prove the successful mounted-disk route: the host runner mounts generated payload PRGs in a virtual disk table, language fixtures can mount separately compiled ABI-compatible module sources, and VICE packages the same payload into a D64. `.modules.policy.current.mode = .preload` uses that same route at startup before `main`; `.on_demand` uses it only at explicit current-module `z64.module.call` sites after the call checks that the current module is not loaded. `z64.module.isLoaded("id")` observes the current row, and with `.modules.registry` plus `.modules.disk_manifest` may observe dependency rows. Repeated current-module load calls are idempotent when already active, and `z64.module.unload("id")` saves configured current-module state ranges when row `0` is active before clearing the current loaded/refcount bytes. It does not erase the RAM window, staging buffer, or REU cache. `z64.module.call("id", "export", .{args})` is checked, nullable, and ordinal based: current-module calls use row `0`, while dependency and explicit graph-node calls require compile-time dependency sidecars so the compiler already knows the registry row, assigned window, export ordinal, scalar signature, frame offsets, payload length, and relocation patch bytes. Runtime never parses names or signatures; it only checks loaded state, optionally lazy-loads direct dependencies configured as `.on_demand`, activates the selected row into its assigned window when needed, and jumps through `assigned_window.addr + ordinal * 3`. Dependency ids are ordered, duplicate-checked metadata, `.modules.registry.capacity` can make JSON/binary registry plans and target-side loaded/refcount rows, and `.modules.disk_manifest` records current/dependency package filenames in JSON/binary plus a `.z64mod.diskmanifest.json` sidecar. `z64.module.loadDependency("dep_id")` uses that manifest filename to ensure an unloaded dependency payload is KERNAL-loaded into staging, copied into the dependency row's planned REU cache slot, and marked loaded/refcount `1`; repeated ensures return success without ownership changes. `z64.module.acquireDependency("dep_id")` is the explicit ownership acquire and increments an already-loaded row up to `255`. `z64.module.loadDependencyGraph("dep_id")` is an explicit graph residency helper: it ensures graph prerequisites before the requested direct dependency and rolls back only rows newly loaded by that graph call when a later row fails. `z64.module.acquireDependencyGraph("dep_id")` is the matching explicit graph ownership helper: it loads or increments each graph row in topological order, returning false on overflow or load failure after rolling back refs acquired by that call. `.modules.policy.deps.<id>.mode = .preload` runs selected direct dependency row loaders before `main`, in dependency ordinal order, but leaves all C64 load windows untouched until a later checked dependency call activates a loaded row. `.modules.policy.deps.<id>.mode = .on_demand` runs a residency helper only when an explicit low-level or typed dependency call finds that direct dependency unloaded; `.graph = true` changes that cold branch to the graph helper so prerequisites are REU-cache-resident before direct activation, while already-loaded rows stay on the fast path. Dependency activation saves configured state only for the row currently active in the target row's assigned window, rebuilds the target payload and relocation patches in that same window, restores the target dependency's saved ranges, then dispatches under that window's bank mode. `z64.module.releaseDependency("dep_id")` and `z64.module.unloadDependency("dep_id")` decrement dependency ownership and only final release saves active dependency state when configured, clears that dependency row's loaded/refcount bytes, and clears its assigned window's active-row byte if that dependency row owns that window; stale REU cache, staging, and window bytes are left alone, so callability comes from registry state rather than leftover bytes. `.modules.state.current.mode = .persist_in_reu` records a current-module snapshot plan with load-window-relative ranges and an extra REU snapshot slot after the module cache rows; `.modules.state.deps` records dependency snapshot plans in dependency ordinal order using one deterministic REU snapshot slot per dependency after the current snapshot slot. Runtime helpers copy declared current/dependency ranges to REU before active ownership is lost and restore them after payload relocation. This is still intentionally small: no UCI direct loading, no runtime metadata parsing, no ordinary dotted-call autoload, and no implicit dependency graph resolver.
+## Dependencies and policies
 
-The user-facing DLL goal is more idiomatic than the original bring-up API. `z64.module.call("id", "export", .{args})` remains explicit and useful for diagnostics, but source can now bind a module with a comptime identifier and interface declaration, then call exports through dotted syntax. For example, `const MathCore = z64.module.import(.math_core, .{ .add = fn (u8) u8 });` allows `MathCore.add(value)`. Dependency bindings also expose `MathCore.load()`, `MathCore.acquire()`, `MathCore.loadGraph()`, `MathCore.acquireGraph()`, `MathCore.isLoaded()`, and `MathCore.releaseGraph()` / `MathCore.release()` / `MathCore.unload()` over the same manifest-driven disk loader, graph loader, graph ownership helpers, and registry row state; current-module bindings expose the row-`0` equivalents including `loadFromDisk("file")`. Compile-time dependency sidecars may now describe transitive graph rows as well as direct dependencies, and typed graph-node bindings such as `FixedMath.bias(value)` lower to the same explicit row/ordinal dispatch path as low-level graph-node calls. These sidecars and bindings still remain host/compiler facts: target code stores no graph-node names or signatures. This does not change the overlay ABI: the compiler still resolves the id, row, ordinal, signature, and relocation data ahead of time, while runtime only manages REU-cache residency, active-window ownership, explicit refcounts, and jump-table dispatch.
+Dependencies may be loaded manually, preloaded at program entry, or loaded on demand at an explicit call site. A dependency graph is validated for missing rows and cycles at compile time.
 
-Performance model:
+Graph load makes prerequisites and the requested direct dependency resident in REU, in topological order. Graph acquire does the same while taking ownership references. Failures roll back only rows or references introduced by that operation. Transitive modules are not activated or called implicitly; a call still needs a compile-time sidecar and an explicit binding.
 
-- Every REU operation has setup cost from programming the registers.
-- Larger transfers can beat 6502 RAM-copy loops because the REU performs the movement.
-- Tiny scalar reads/writes through REU should remain visibly expensive in the API until storage-view helpers can batch them.
+Typed bindings such as `extern module MathCore = math_core { fn add(value: u8) u8; }` are a source-level convenience over the same row, ordinal, signature, and lifecycle contracts. The low-level string API remains available for diagnostics and tooling.
 
-The Peddle host runner simulates a 16 MB REU buffer and the `$DF00-$DF0A` register behavior, including command execution on `$DF01` writes. Full VICE automation uses the existing sibling harness and must launch VICE with a 16 MB REU: `-reu -reusize 16384`.
+## Multiple and banked windows
+
+Rows may be assigned to `.main` or to additional named windows. Each window tracks its own active row, so activating one window does not evict another.
+
+Three window modes are supported:
+
+- `.visible`: ordinary CPU-visible RAM;
+- `.ram_under_basic`: RAM wholly within `$a000-$bfff`;
+- `.ram_under_kernal`: RAM wholly within `$e000-$ffff`.
+
+Banked operations save `$0001`, expose RAM only for the copy, patch, state, or call operation, then restore the processor port. KERNAL-bank operations also preserve processor status and mask interrupts. Code placed under KERNAL must be KERNAL-independent, except for the supported console trampoline path; unsafe keyboard, disk, raw KERNAL, inline-assembly, and unsupported helper paths are rejected.
+
+## Persistent state
+
+Configured byte ranges can be saved to deterministic REU snapshot slots before an active row is replaced or finally unloaded. They are restored after the payload is copied and relocated on the next activation. Ranges are relative to the row's load window.
+
+## Deliberate limits
+
+ZeroPage does not currently provide general `u24` values, direct REU pointers, dirty tracking, runtime sidecar parsing, implicit graph resolution, arbitrary dotted-call autoload, or UCI/Ultimate-specific loading.
+
+Resident `placement` declarations are not DLL rows and are not cached or evicted by the module runtime. Conversely, module exports are not accepted as fixed resident placement targets. Keeping these ownership models distinct avoids treating a sparse absolute PRG segment as one huge relocatable module payload; both models still share the same named-region allocator and validation.
+
+REU operations have fixed register-setup cost. Prefer transfers and materialized views over treating far storage like slow scalar RAM.

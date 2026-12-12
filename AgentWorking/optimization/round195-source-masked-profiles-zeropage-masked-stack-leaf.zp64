@@ -1,0 +1,35 @@
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    region outputs: c64 at 0xc110 size 2;
+    region frames: c64 at 0xc800 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+
+fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
+    const changed: u16 = input + 0x8103;
+    return state + changed;
+}
+fn workload_run(seed: u16, count: u8) u16 {
+    var state: u16 = seed;
+    var i: u16 = 0;
+    while (i < count) {
+        // Retain a real word whose high byte varies independently of i.
+        const tagged: u16 = (seed & 0xff00) | i;
+        state = workload_step(state, tagged & 0x00ff);
+        i += 1;
+    }
+    return state;
+}
+
+// Keep the same word-returning API in both parameter-convention examples.
+fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
+    return workload_run(seed, count);
+}
+fn benchmark() callconv(.static) void {
+    const seed: *volatile u16 = @ptrFromInt(0xc100);
+    const count: *volatile u8 = @ptrFromInt(0xc102);
+    const output: *volatile u16 = @ptrFromInt(0xc110);
+    output.* = workload_root(seed.*, count.*);
+}
+export fn main() void { benchmark(); }

@@ -1,0 +1,350 @@
+{
+  "status": "measured_direct_writes",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "assembly": "build/opt-after/round119/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm",
+      "sha256": "ef0d8e8071781ec4c3e2222abdf27522e08c3a8febb8f09253fcbea59b45b431",
+      "edges": [
+        {
+          "caller": "classifyOutcome",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "lda classifyOutcome_game",
+            "sta zeropage_ptr_tmp",
+            "lda classifyOutcome_game+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldx zeropage_ptr_tmp+1",
+            "lda zeropage_ptr_tmp",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "findWinningMove",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "ldx #>findWinningMove_trial+0",
+            "lda #<findWinningMove_trial+0",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyMove",
+          "target": "classifyOutcome",
+          "slot": "classifyOutcome_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyMove_game+1",
+            "lda applyMove_game",
+            "sta classifyOutcome_game",
+            "stx classifyOutcome_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyAiIfNeeded",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyAiIfNeeded_game+1",
+            "lda applyAiIfNeeded_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 31,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyHumanAiMove",
+          "slot": "applyHumanAiMove_game",
+          "calls": 16,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyHumanAiMove_game",
+            "stx applyHumanAiMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyAiIfNeeded",
+          "slot": "applyAiIfNeeded_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyAiIfNeeded_game",
+            "stx applyAiIfNeeded_game+1"
+          ],
+          "tail_calls": 1
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "assembly": "build/opt-after/round119/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm",
+      "sha256": "5416e6a731597adf8e047a5f58748213b2fef134b0593c0758413365a91f1974",
+      "edges": [
+        {
+          "caller": "classifyOutcome",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "lda classifyOutcome_game",
+            "sta zeropage_ptr_tmp",
+            "lda classifyOutcome_game+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldx zeropage_ptr_tmp+1",
+            "lda zeropage_ptr_tmp",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "findWinningMove",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "ldx #>findWinningMove_trial+0",
+            "lda #<findWinningMove_trial+0",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyMove",
+          "target": "classifyOutcome",
+          "slot": "classifyOutcome_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyMove_game+1",
+            "lda applyMove_game",
+            "sta classifyOutcome_game",
+            "stx classifyOutcome_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyAiIfNeeded",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyAiIfNeeded_game+1",
+            "lda applyAiIfNeeded_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 31,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyHumanAiMove",
+          "slot": "applyHumanAiMove_game",
+          "calls": 16,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyHumanAiMove_game",
+            "stx applyHumanAiMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyAiIfNeeded",
+          "slot": "applyAiIfNeeded_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyAiIfNeeded_game",
+            "stx applyAiIfNeeded_game+1"
+          ],
+          "tail_calls": 1
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "assembly": "build/opt-after/round119/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm",
+      "sha256": "ab96f0027f968cc544f147f9b626071c41e032fde04ff8a1019f49a01a3f17bc",
+      "edges": [
+        {
+          "caller": "classifyOutcome",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "lda classifyOutcome_game",
+            "sta zeropage_ptr_tmp",
+            "lda classifyOutcome_game+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldx zeropage_ptr_tmp+1",
+            "lda zeropage_ptr_tmp",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "findWinningMove",
+          "target": "winner",
+          "slot": "winner_board",
+          "calls": 1,
+          "packet": [
+            "ldx #>findWinningMove_trial+0",
+            "lda #<findWinningMove_trial+0",
+            "sta winner_board",
+            "stx winner_board+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyMove",
+          "target": "classifyOutcome",
+          "slot": "classifyOutcome_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyMove_game+1",
+            "lda applyMove_game",
+            "sta classifyOutcome_game",
+            "stx classifyOutcome_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyAiIfNeeded",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyAiIfNeeded_game+1",
+            "lda applyAiIfNeeded_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyMove",
+          "slot": "applyMove_game",
+          "calls": 31,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyMove_game",
+            "stx applyMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "main",
+          "target": "applyHumanAiMove",
+          "slot": "applyHumanAiMove_game",
+          "calls": 16,
+          "packet": [
+            "ldx #>main_game+0",
+            "lda #<main_game+0",
+            "sta applyHumanAiMove_game",
+            "stx applyHumanAiMove_game+1"
+          ],
+          "tail_calls": 0
+        },
+        {
+          "caller": "applyHumanAiMove",
+          "target": "applyAiIfNeeded",
+          "slot": "applyAiIfNeeded_game",
+          "calls": 1,
+          "packet": [
+            "ldx applyHumanAiMove_game+1",
+            "lda applyHumanAiMove_game",
+            "sta applyAiIfNeeded_game",
+            "stx applyAiIfNeeded_game+1"
+          ],
+          "tail_calls": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg",
+      "prg_bytes": 192,
+      "cycles_to_hook": 10920,
+      "hardware_stack_peak": 4,
+      "software_stack_peak": 4,
+      "sha256": "f498c6fd16974f24f4e8e32563967faff2b7b43073d3cd82abdf280d2882c469"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg",
+      "prg_bytes": 190,
+      "cycles_to_hook": 10743,
+      "hardware_stack_peak": 4,
+      "software_stack_peak": 4,
+      "sha256": "2df8ae8a199c3c6a8703d3008e8a489ae8dc4706b275bde1e35655a930ad8883"
+    }
+  },
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_static.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_static_zp64.prg",
+      "prg_bytes": 170,
+      "cycles_to_hook": 9418,
+      "hardware_stack_peak": 5,
+      "software_stack_peak": 0,
+      "sha256": "82a59304abf793c49a665daa40079e9de39a9b0d4d68e971725b34b9ac11a7fa"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_static_zp64.prg",
+      "prg_bytes": 170,
+      "cycles_to_hook": 9418,
+      "hardware_stack_peak": 5,
+      "software_stack_peak": 0,
+      "sha256": "82a59304abf793c49a665daa40079e9de39a9b0d4d68e971725b34b9ac11a7fa"
+    }
+  },
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg",
+      "prg_bytes": 195,
+      "cycles_to_hook": 12243,
+      "hardware_stack_peak": 4,
+      "software_stack_peak": 7,
+      "sha256": "5892ef9a3d51a4046b30c478e9ee8f92cd6cdd637a91be95542907dd531f0423"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_stack_zp64.prg",
+      "prg_bytes": 192,
+      "cycles_to_hook": 11667,
+      "hardware_stack_peak": 4,
+      "software_stack_peak": 7,
+      "sha256": "129f0feeb9bb0e2711bfee51d4124d537cd09621b69e80435a39c1702cca1f99"
+    }
+  },
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_static.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_static_zp64.prg",
+      "prg_bytes": 168,
+      "cycles_to_hook": 10051,
+      "hardware_stack_peak": 3,
+      "software_stack_peak": 0,
+      "sha256": "8d5641592d75289b9b6eef9ebde3d5aa07b7c5a1cf17d00ecaa8f7f4d853a3dc"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_leaf_static_zp64.prg",
+      "prg_bytes": 168,
+      "cycles_to_hook": 10051,
+      "hardware_stack_peak": 3,
+      "software_stack_peak": 0,
+      "sha256": "8d5641592d75289b9b6eef9ebde3d5aa07b7c5a1cf17d00ecaa8f7f4d853a3dc"
+    }
+  },
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg",
+      "prg_bytes": 457,
+      "cycles_to_hook": 27731,
+      "hardware_stack_peak": 6,
+      "software_stack_peak": 20,
+      "sha256": "93b2600ddb60feedb2d2a08fdf506d0394fbc9406d28a39f1a391ef8dc38d01c"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_stack_zp64.prg",
+      "prg_bytes": 447,
+      "cycles_to_hook": 26291,
+      "hardware_stack_peak": 6,
+      "software_stack_peak": 20,
+      "sha256": "3243519df149196e86f5e4fc1ccce4ee003c765c490a3fe879eb557951b30a9f"
+    }
+  },
+  {
+    "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_static.zp64",
+    "before": {
+      "prg": "build/opt-after/round147/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_static_zp64.prg",
+      "prg_bytes": 290,
+      "cycles_to_hook": 16052,
+      "hardware_stack_peak": 5,
+      "software_stack_peak": 0,
+      "sha256": "bb2a248aa01c7228bf8f9948e8661f724ce89ad87109aff16d4ecf3d9bb65f61"
+    },
+    "after": {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_nested_static_zp64.prg",
+      "prg_bytes": 290,
+      "cycles_to_hook": 16052,
+      "hardware_stack_peak": 5,
+      "software_stack_peak": 0,
+      "sha256": "bb2a248aa01c7228bf8f9948e8661f724ce89ad87109aff16d4ecf3d9bb65f61"
+    }
+  }
+]

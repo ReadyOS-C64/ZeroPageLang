@@ -1,0 +1,70 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_154820/manifest.json",
+  "expected": 125,
+  "contract": {
+    "parameter_evidence": {
+      "build/opt-after/round179/corpus-parameters/df60b1c0656a5b2c.evidence.json": "ada88f27b00abdf62efbfe7b097ec5992c3dd54b76319ac99fdb779841adca97",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/native/parameter_inventory.py": "626cae5bd4696472432976c107cd8321eef13626c28b71293cbe682001b32d3f",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/zp64c-after": "5210996e7b33cab20be9795f9a983de4693271bf066f46fd88152f27d9d62bc0",
+      "build/opt-after/round179/corpus-parameters/df60b1c0656a5b2c.generator.zig": "4b110d9f96521396dcfca26f624e6d084f9953be3a8165ef8a53b5316d2fc9a7",
+      "build/opt-after/round179/corpus-parameters/df60b1c0656a5b2c.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/cli.zig": "63d02ebce55d422f074070eb6c1d138e7b9303bab84b65307679162bfe4c81ba",
+      "build/opt-after/round179/corpus-parameters/df60b1c0656a5b2c.json": "636f8dad32ab6d7a29ff99fd768a511cbb4ed340ad63a61f5fcc32422081b6b4",
+      "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+      "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+      "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+      "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+      "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc"
+    },
+    "allocation_proof": {
+      "reclaimed_cells": 1,
+      "reclaimed_bytes": 2,
+      "parameters": {
+        "parameters": 1,
+        "removed_stores": 2,
+        "reclaimed_bytes": 2,
+        "private_typed_complete_inline_arguments": true,
+        "all_actual_source_reads_and_aliases_absent": true
+      },
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 0,
+        "bounded_packet_rewrites": 0,
+        "stack_packet_rewrites": 0,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "local_zero_x_and_low_a_below128": true,
+        "all_flags_exact_even_when_live": true,
+        "all_stack_operations_values_and_other_instructions_retained": true
+      }
+    },
+    "removed_stores": 2,
+    "logical_cells": 2,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Original static leaf source with self-initialized word FFFF and 255 iterations; independent recurrence determines output, checked through status byte5. Normal interrupts enabled. R178/R179 differ only by two unused inlined parameter stores and their whole two-byte object; source-side metadata certifies exact edits. Arbitrary-input and source/RAM proofs are separate Peddle matrices.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/vice/private-parameters.py": "1c9f05e5b91503d70ff8a5270cc07815453f99869113f9932013d7ae106768cc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_154820/manifest.json": "43c985ab164f1d5d11e2468f2bfc2df481ccd993ffc65671b9e7fd070d6c2b04",
+    "build/opt-after/round179/vice/after.prg": "d14d1b15c5a4ef31ba1bc77092f79ae9bc46a9f4e9c567a052e15697e354b6a6",
+    "build/opt-after/round179/vice/after.prg.asm": "25566522d12018199942f36be12613187bcb341a2dc3f3ca51a82941cdc886ad",
+    "build/opt-after/round179/vice/after.prg.labels": "ae2ca04068cffc65ea98c6ec3058778483457c03b833cb77065654a9b4bd7a4e",
+    "build/opt-after/round179/vice/after.prg.zpmap.json": "5c0f0f54a150f419cf0d0e154b9185403fff98315ceae68e74e0e02c748e9a0d",
+    "build/opt-after/round179/vice/before.prg": "b1151124cbf30d4e9572077436e777f9aab6c64394455bfa73cc81c5fbe449b9",
+    "build/opt-after/round179/vice/before.prg.asm": "20c49c4dc07e60b738029576ac99e513b8e9287dd32be2471efe229b80e5502a",
+    "build/opt-after/round179/vice/before.prg.labels": "948d6c997ef42d6c9109fdf32ce6ac3d316d9ab6506334f7ebba44790c223780",
+    "build/opt-after/round179/vice/before.prg.zpmap.json": "211c52d145701e8c469e1d1e8f931b392fc1da6848c2602c30addad9b2ad923f",
+    "build/opt-after/round179/vice/private-stores.vice.yaml": "df25d3986763dd0b4cd8a3bff86890a1c71dc5d7352df795f0b384106c25d9a3",
+    "build/opt-after/round179/vice/public-stack.zp64": "7c2336559e57a8cd42a8fe058aeece7b7d7634f243c2bb3333ac3a6f5da8e13a",
+    "build/opt-after/round179/zp64c-after": "5210996e7b33cab20be9795f9a983de4693271bf066f46fd88152f27d9d62bc0",
+    "build/opt-after/round179/zp64c-before": "b2c2e7a5a0cc418a90bd47c3eabaea2ba7caaedbaa4f0123cc33c379ba7af7d2",
+    "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946"
+  }
+}

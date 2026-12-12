@@ -1,0 +1,65 @@
+{
+  "branch": {
+    "sites": 3,
+    "measurements": [
+      {
+        "prg": "build/opt-after/round133/branch/short-branch-before.prg",
+        "sha256": "403f899685904774487f74dbfa75f9c2d6cab2fb307e30ff160d2f50fda2cda8",
+        "bytes": 280,
+        "cycles": 16793,
+        "software_stack_peak": 5,
+        "hardware_stack_peak": 4
+      },
+      {
+        "prg": "build/opt-after/round133/branch/short-branch-after.prg",
+        "sha256": "669e73c731c7e7f50bff8768a83650a115c243f16c7a0e1b715da6ff754f6b50",
+        "bytes": 271,
+        "cycles": 16485,
+        "software_stack_peak": 5,
+        "hardware_stack_peak": 4
+      }
+    ]
+  },
+  "leaf": {
+    "sites": 1,
+    "measurements": [
+      {
+        "prg": "build/opt-after/round133/leaf/short-branch-before.prg",
+        "sha256": "baaae4a41d4c2675e3dc070a13577293ed8c399f882e7048170a3a44cd3b2d81",
+        "bytes": 261,
+        "cycles": 18895,
+        "software_stack_peak": 8,
+        "hardware_stack_peak": 4
+      },
+      {
+        "prg": "build/opt-after/round133/leaf/short-branch-after.prg",
+        "sha256": "fd165209f23fb5e71fa85895c5b52079f92e8a0dfe8839af2a85e05b306731d8",
+        "bytes": 258,
+        "cycles": 18829,
+        "software_stack_peak": 8,
+        "hardware_stack_peak": 4
+      }
+    ]
+  },
+  "nested": {
+    "sites": 1,
+    "measurements": [
+      {
+        "prg": "build/opt-after/round133/nested/short-branch-before.prg",
+        "sha256": "e02c2048adc2dd242e5ee3334a804d3a096bd699e54e27a5870e84f10735b27d",
+        "bytes": 547,
+        "cycles": 38431,
+        "software_stack_peak": 22,
+        "hardware_stack_peak": 6
+      },
+      {
+        "prg": "build/opt-after/round133/nested/short-branch-after.prg",
+        "sha256": "9d44cd12b551d7dffa0bf46ff9757c7eba1c891329d2d3164f57e2c4412dd9de",
+        "bytes": 544,
+        "cycles": 38382,
+        "software_stack_peak": 22,
+        "hardware_stack_peak": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "status": "green",
+  "paired_calls": 540672,
+  "decimal_cases": 262144,
+  "rows": [
+    {
+      "function": "counter",
+      "observed": {
+        "cases": 135168,
+        "decimal_cases": 65536,
+        "cycles": [
+          35481600,
+          20297728
+        ],
+        "cycle_gain_range": [
+          6,
+          5616
+        ],
+        "entry_hardware_peak": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "function": "partial",
+      "observed": {
+        "cases": 135168,
+        "decimal_cases": 65536,
+        "cycles": [
+          16161536,
+          10799360
+        ],
+        "cycle_gain_range": [
+          9,
+          192
+        ],
+        "entry_hardware_peak": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "function": "continued",
+      "observed": {
+        "cases": 135168,
+        "decimal_cases": 65536,
+        "cycles": [
+          68958208,
+          49854464
+        ],
+        "cycle_gain_range": [
+          6,
+          7146
+        ],
+        "entry_hardware_peak": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "function": "nonzero",
+      "observed": {
+        "cases": 135168,
+        "decimal_cases": 65536,
+        "cycles": [
+          6093360,
+          6093360
+        ],
+        "cycle_gain_range": [
+          0,
+          0
+        ],
+        "entry_hardware_peak": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "method": "Actual explicit static ABI roots, directly entered through RTS. Four public count parameters cover zero/unit/254/255, early break, continue and nonzero-init fallback. Nonzero writable storage, full returned A/X, exact CPU flags and remaining registers, owner-relative RAM, live caller stack and bus events. Every byte count in binary mode over sixteen incoming register seeds; all 65536 seeds at count one in D0/D1. Independent integer return oracle for D0; D1 checks prior/current only. All frames remain the same shape. Inactive hardware stack and executable image bytes excluded. Fallback page-crossing timing changes are retained.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round155/native/abi.py": "b5084ee793234b87c5027e075f382cf006e53e48e9d60638835bae0d38f7dacd",
+    "build/opt-after/round155/native/compare.cpp": "a586333fb084aa2a76bd58f1a5a4f860d319ec634f403b622e33ef08c93626e6",
+    "build/opt-after/round155/native/compare": "7be95ec683522e3ff7c898175e946f88a6305ab255eb0798d8bb3fde92048ae7",
+    "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64": "e168a3eb073a33898145af53e14e9ac64e4272909368d28f99e85f699c54c58e",
+    "build/opt-after/round155/zp64c-before": "1489adef9cee96da24a25c83f722eb3a5f7b12a01d49e0bbcf3e765225ea1eb7",
+    "build/opt-after/round155/native/abi-before.prg": "8429f6564e1240824e1201a692ec7c206d24e20b77af37f887cd45ab878abdeb",
+    "build/opt-after/round155/native/abi-before.prg.asm": "4870e8fc8e836b3e9c6ab98313b745ded67b862de11c8d1ae9d1804d5f5b3c9e",
+    "build/opt-after/round155/native/abi-before.prg.labels": "af25cb55b7602c8dcb9361cf9d3fa45bfd3fbb5d9f697110869b979c5eb1e04a",
+    "build/opt-after/round155/native/abi-before.prg.zpmap.json": "617c54e8063dd3b2abb6ef05fe041c55fafa37f755f926fba8db25c0a223c7d1",
+    "build/opt-after/round155/zp64c-after": "c33dc378218f884c44b412cb18bae8bc2970b8eb2b12350a4c087cc3263482dc",
+    "build/opt-after/round155/native/abi-after.prg": "788d353150955f81fa149d5cbbaae6754665931d5ff266eebde07fd0e0c5414d",
+    "build/opt-after/round155/native/abi-after.prg.asm": "27f3b59f82e7f84d3b834857961f5f92890651878f70adf30260c535510c35e4",
+    "build/opt-after/round155/native/abi-after.prg.labels": "bdd20b4f27d0cfce94646f52b548597a03b5610a987d32fe6d06dfd24ec92319",
+    "build/opt-after/round155/native/abi-after.prg.zpmap.json": "fb43ae8cf929ad4107b27064b6a69a3df60ab485210a49543af4986f2c1fc851",
+    "build/opt-after/round155/native/abi-counter.txt": "7086e02b3cc1637a74be7b880f5c6992fc7912f6e2e154318b23f09ccf2301dc",
+    "build/opt-after/round155/native/abi-counter.log": "1a0ab49d95c7eae7850cd0738ff1f45e5f36a9b58529664852b901dc129dc8fd",
+    "build/opt-after/round155/native/abi-partial.txt": "8f876e87872bcded07dcaed078ac7d319bdc2cfa6bbdb2a80b196d403096dbec",
+    "build/opt-after/round155/native/abi-partial.log": "1c4d9e65119f105beeb9d8e5956d696e1a82888004c245281f7869f5e92b4ea9",
+    "build/opt-after/round155/native/abi-continued.txt": "57453405f952da88fdc200a63223195e89f17828c49734f98c8e38c068bdccbf",
+    "build/opt-after/round155/native/abi-continued.log": "ab38216d15ed7858265e2741407ad1ec040954054966b13d0bf7364f038a0a8a",
+    "build/opt-after/round155/native/abi-nonzero.txt": "0bf8d86adc57b13dcf67139e405ad2ea966f87c0fd6560b2eef675d76ab03b14",
+    "build/opt-after/round155/native/abi-nonzero.log": "5d5b0d1591321f21751fb23b8605a66b8685a815947ad23a665f20dc796e9cbb"
+  }
+}

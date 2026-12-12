@@ -1,0 +1,43 @@
+{
+  "status": "green",
+  "sources": 302,
+  "complete_prior_PRGs_identical": 286,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/counted_struct_byte_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/grouped_affine_reduction.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64"
+  ],
+  "full_prior_label_sequences_equal": 302,
+  "prior_source_label_sequences_equal": 302,
+  "added_runtime_labels": {},
+  "prior_zero_page_policy_records_equal": 302,
+  "prior_physical_zero_page_layouts_equal": 302,
+  "non_code_section_shapes_equal": 302,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 302,
+  "relative_to_prior": {
+    "original_cases": 302,
+    "before_bytes": 339394,
+    "after_bytes": 339344,
+    "smaller": 16,
+    "same": 286,
+    "larger": 0,
+    "timed": 296,
+    "faster": 16,
+    "same_cycles": 280,
+    "slower": 0
+  }
+}

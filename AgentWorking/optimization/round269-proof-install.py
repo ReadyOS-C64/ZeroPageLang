@@ -1,0 +1,10 @@
+import hashlib,json,shutil,subprocess,os
+from pathlib import Path
+w=Path('build/opt-after/round269');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();build=json.load(open(w/'build-proof.json'));proof=json.load(open(w/'unchanged-proof.json'));old=json.load(open('AgentWorking/optimization/round268-word-return-registers.json'));installed=Path('zig-out/bin/zp64c');assert proof['status']=='green'and proof['corpus_images_exact']==356 and proof['module_sidecars_exact']==818;assert sha(installed)==old['compiler_after_sha256'];assert all(sha(p)==h for p,h in build['production_sha256'].items());assert 'All 1696 tests passed.'in(w/'unit-root.log').read_text()and 'All 6 tests passed.'in(w/'unit-continuations-safe.log').read_text();shutil.copy2(installed,w/'zp64c-before');shutil.copy2(w/'zp64c-candidate',installed);rows=[]
+for i,r in enumerate(proof['rows']):
+ out=w/'installed'/str(i)/'workload.prg';out.parent.mkdir(parents=True,exist_ok=True);q=subprocess.run([str(installed),'compile',r['source'],'-o',str(out)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));Path(str(out)+'.log').write_text(q.stdout+q.stderr);q.check_returncode()
+ for suffix in('','.asm','.labels'):assert Path(r['current_artifact']+suffix).read_bytes()==Path(str(out)+suffix).read_bytes()
+ maps=[json.load(open(str(p)+'.zpmap.json'))for p in[r['current_artifact'],out]]
+ for m in maps:m['prg'].pop('path')
+ assert maps[0]==maps[1];rows.append(dict(r,installed_artifact=str(out),installed_prg_sha256=sha(out)))
+assert len(rows)==41 and sha(installed)==build['compiler_sha256'];assert all(sha(p)==h for p,h in build['production_sha256'].items());(w/'installation.json').write_text(json.dumps(dict(status='green',installed_sha256=sha(installed),before_sha256=old['compiler_after_sha256'],rows=rows,exact_installed_cli_emissions=41,no_production_consumer_of_new_certificate=True,new_target_gain=False,goal_status='active'),indent=2)+'\n');print('Installed R269 proof foundation,41 fresh CLI images exact; no target change',sha(installed),flush=True)

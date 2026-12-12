@@ -1,7 +1,0 @@
-// zag64-emu-error: valid Zig syntax, but unsupported Zag64 subset construct
-const test6502 = @import("test6502");
-
-export fn main() void {
-    const value: u8 = @intCast(3);
-    test6502.expectEqualU8(1, 3, value);
-}

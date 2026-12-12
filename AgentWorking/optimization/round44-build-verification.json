@@ -1,0 +1,39 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "29046826b9680686d3a7021f818d0df0ca3ba078dd3d8b38e74df9d5f03295e3",
+  "units": 803,
+  "host": {
+    "language": 176,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "native_pairs": 12320,
+  "vice": {
+    "fresh_plans": 2,
+    "identical_plan_inputs": 95
+  },
+  "artifacts": {
+    "build/opt-after/round44/build.log": "986aa38652f78b59fc1979b436d368a466aaaff984ad08347b9d1abff321635d",
+    "build/opt-after/round44/gates.log": "555f06ac151c5d0d5efcc0c96cbffc09dba4dd6101e0d5df0aa90b33587075ec",
+    "build/opt-after/round44/host.log": "f530e5f052b40ce38b3b9c4f1039db4a317de112e7187da8635daaca20edb7a0",
+    "build/opt-after/round44/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round44/corpus-freeze.log": "ec5811af1ab8a857e5ad1a1ccba7310bf2f0c83853c11ae9fedf857e6962a060",
+    "build/opt-after/round44/vice-targeted.log": "4a9bd59ecfa06fa31395acede242fb96d840beb65037023ec764ca7436d524d6",
+    "build/opt-after/round44/native/native-proof.json": "3848712575a0f8b902ba1e60a66eb3770e934480cb167230bf075e2b6054e365",
+    "build/opt-after/round44/native/entry-proof.json": "9ed650e3ab14393b149ee7fb0f1ddf85288636a6b7498a8f2d70b9a9497bd87f",
+    "build/opt-after/round44/native/controls-proof.json": "5b7b8173895b60cdbcc53c6caecaa274a1d84f059ae253831e427edc51bfa674",
+    "build/opt-after/round44/native/volatile-proof.json": "111d77a569c488323e6f9dad63b54aeee2df5abef5c115c9e9aa2c1dd1530352",
+    "AgentWorking/optimization/round44-after.jsonl": "2d63ec99a1b85501ff40cd2c52a8b9306bd76c0824bd71c71a76540760730628",
+    "AgentWorking/optimization/round44-before.jsonl": "41a0ab1cf45f37327f3a56e00d4f6697381fe1c904aca3047e7f56fb34f7019d",
+    "AgentWorking/optimization/round44-comparison.md": "9282c0dbbb9978c6c7d2c0030e8676309bd06887172c4ee4924cfd0edf5d6f11",
+    "AgentWorking/optimization/round44-cumulative-summary.json": "b3320e55436ed842a2c52592fb7da5f086060cd7c7747c9d245de23eadc5081f",
+    "AgentWorking/optimization/round44-corpus-invariants.json": "ec5811af1ab8a857e5ad1a1ccba7310bf2f0c83853c11ae9fedf857e6962a060",
+    "AgentWorking/optimization/round44-source-freeze.json": "1dd430ccdf5783a801110da3a99766a244486c0061895a5728c9a449df7ca14c",
+    "AgentWorking/optimization/round44-vice-verification.json": "69bb6222e7edfff6fc0035d815b44f2f32496a61fd22154df35c439982308d24"
+  }
+}

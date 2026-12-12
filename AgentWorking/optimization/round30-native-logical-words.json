@@ -1,0 +1,626 @@
+{
+  "format": "zeropage-r30-native-logical-words-v1",
+  "status": "success",
+  "pairs": 1205568,
+  "decimal_pairs": 602784,
+  "rows": [
+    {
+      "variant": "words_default",
+      "functions": {
+        "all_words:masked": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3014656,
+          "after_cycles": 2752512,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedOr": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3276800,
+          "after_cycles": 3014656,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedXor": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3276800,
+          "after_cycles": 3014656,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_flags_edges:masked": {
+          "cases": 960,
+          "decimal_cases": 480,
+          "before_cycles": 22080,
+          "after_cycles": 20160,
+          "before_instructions": 7680,
+          "after_instructions": 6720,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedOr": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 96000,
+          "after_cycles": 88320,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedXor": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 96000,
+          "after_cycles": 88320,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        }
+      }
+    },
+    {
+      "variant": "words_scratch",
+      "functions": {
+        "all_words:masked": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3014656,
+          "after_cycles": 2752512,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedOr": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3276800,
+          "after_cycles": 3014656,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedXor": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 3276800,
+          "after_cycles": 3014656,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_flags_edges:masked": {
+          "cases": 960,
+          "decimal_cases": 480,
+          "before_cycles": 22080,
+          "after_cycles": 20160,
+          "before_instructions": 7680,
+          "after_instructions": 6720,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedOr": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 96000,
+          "after_cycles": 88320,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedXor": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 96000,
+          "after_cycles": 88320,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        }
+      }
+    },
+    {
+      "variant": "words_scalars",
+      "functions": {
+        "all_words:masked": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 2752512,
+          "after_cycles": 2490368,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedOr": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 2883584,
+          "after_cycles": 2621440,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_words:mixedXor": {
+          "cases": 131072,
+          "decimal_cases": 65536,
+          "before_cycles": 2883584,
+          "after_cycles": 2621440,
+          "before_instructions": 1048576,
+          "after_instructions": 917504,
+          "slower_cases": 0
+        },
+        "all_flags_edges:masked": {
+          "cases": 960,
+          "decimal_cases": 480,
+          "before_cycles": 20160,
+          "after_cycles": 18240,
+          "before_instructions": 7680,
+          "after_instructions": 6720,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedOr": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 84480,
+          "after_cycles": 76800,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        },
+        "all_flags_edges:mixedXor": {
+          "cases": 3840,
+          "decimal_cases": 1920,
+          "before_cycles": 84480,
+          "after_cycles": 76800,
+          "before_instructions": 30720,
+          "after_instructions": 26880,
+          "slower_cases": 0
+        }
+      }
+    }
+  ],
+  "entry_runs": 6,
+  "entry_pairs": 3,
+  "entries": [
+    {
+      "variant": "words_default",
+      "phase": "before",
+      "cycles": 159,
+      "instructions": 47,
+      "enter_cycles": 0,
+      "body_cycles": 159,
+      "leave_cycles": 0,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_value": "0081",
+        "mixedOr_mask": "ff",
+        "mixedXor_value": "ff81",
+        "mixedXor_mask": "55"
+      },
+      "calls": [
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            249
+          ],
+          {
+            "mixedOr_value": "0081",
+            "mixedOr_mask": "ff"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            249
+          ],
+          {
+            "mixedXor_value": "ff81",
+            "mixedXor_mask": "55"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "words_default",
+      "phase": "after",
+      "cycles": 153,
+      "instructions": 44,
+      "enter_cycles": 0,
+      "body_cycles": 153,
+      "leave_cycles": 0,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_value": "0081",
+        "mixedOr_mask": "ff",
+        "mixedXor_value": "ff81",
+        "mixedXor_mask": "55"
+      },
+      "calls": [
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            249
+          ],
+          {
+            "mixedOr_value": "0081",
+            "mixedOr_mask": "ff"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            249
+          ],
+          {
+            "mixedXor_value": "ff81",
+            "mixedXor_mask": "55"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "words_scratch",
+      "phase": "before",
+      "cycles": 159,
+      "instructions": 47,
+      "enter_cycles": 0,
+      "body_cycles": 159,
+      "leave_cycles": 0,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_value": "0081",
+        "mixedOr_mask": "ff",
+        "mixedXor_value": "ff81",
+        "mixedXor_mask": "55"
+      },
+      "calls": [
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            249
+          ],
+          {
+            "mixedOr_value": "0081",
+            "mixedOr_mask": "ff"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            249
+          ],
+          {
+            "mixedXor_value": "ff81",
+            "mixedXor_mask": "55"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "words_scratch",
+      "phase": "after",
+      "cycles": 153,
+      "instructions": 44,
+      "enter_cycles": 0,
+      "body_cycles": 153,
+      "leave_cycles": 0,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_value": "0081",
+        "mixedOr_mask": "ff",
+        "mixedXor_value": "ff81",
+        "mixedXor_mask": "55"
+      },
+      "calls": [
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            249
+          ],
+          {
+            "mixedOr_value": "0081",
+            "mixedOr_mask": "ff"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            249
+          ],
+          {
+            "mixedXor_value": "ff81",
+            "mixedXor_mask": "55"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "words_scalars",
+      "phase": "before",
+      "cycles": 583,
+      "instructions": 192,
+      "enter_cycles": 274,
+      "body_cycles": 143,
+      "leave_cycles": 166,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_mask": "ff",
+        "mixedOr_value": "0081",
+        "mixedXor_mask": "55",
+        "mixedXor_value": "ff81"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {}
+        ],
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            247
+          ],
+          {
+            "mixedOr_mask": "ff",
+            "mixedOr_value": "0081"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            247
+          ],
+          {
+            "mixedXor_mask": "55",
+            "mixedXor_value": "ff81"
+          }
+        ]
+      ],
+      "body_zero_page": "428bffffff008155ff811c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "words_scalars",
+      "phase": "after",
+      "cycles": 577,
+      "instructions": 189,
+      "enter_cycles": 274,
+      "body_cycles": 137,
+      "leave_cycles": 166,
+      "assertion_hooks": 4,
+      "endpoint_registers": [
+        170,
+        129,
+        43,
+        160,
+        249
+      ],
+      "active_objects": {
+        "masked_value": "ffff",
+        "mixedOr_mask": "ff",
+        "mixedOr_value": "0081",
+        "mixedXor_mask": "55",
+        "mixedXor_value": "ff81"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {}
+        ],
+        [
+          "masked",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "masked_value": "ffff"
+          }
+        ],
+        [
+          "mixedOr",
+          [
+            255,
+            129,
+            43,
+            160,
+            247
+          ],
+          {
+            "mixedOr_mask": "ff",
+            "mixedOr_value": "0081"
+          }
+        ],
+        [
+          "mixedXor",
+          [
+            85,
+            129,
+            43,
+            32,
+            247
+          ],
+          {
+            "mixedXor_mask": "55",
+            "mixedXor_value": "ff81"
+          }
+        ]
+      ],
+      "body_zero_page": "428bffffff008155ff811c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    }
+  ],
+  "scope": "Threeallocationprofiles. Eachmasked81ff/u16ORu8/u16XORu8 function exhaustsall65536wordsatD0/D1; mixedbyte mask=bitwisecomplementofwordhigh soall256low-byte/maskpairs andallhighbytes occur. Separate15wordedges\u00d7all64flags:maskedonce, mixedOR/XORatfourmasks0/55/AA/FF. Selectedflagcasescanoverlapexhaustivedomain andremainseparateexecutioncounts. Independentbitwiseoracles/exactAXYP/SP/everylogicalsourcebyte/all256ZP/livecaller/applicationcanaries. Sixentryrunsactualmainhooks+normalcleanup. NoADC/SBC; noflag/frameRAMmasks. FinaltopRTSexcluded6cycles."
+}

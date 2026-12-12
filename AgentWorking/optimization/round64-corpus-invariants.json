@@ -1,0 +1,26 @@
+{
+  "status": "green",
+  "sources": 298,
+  "complete_prior_PRGs_identical": 297,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64"
+  ],
+  "full_prior_label_sequences_equal": 298,
+  "prior_source_label_sequences_equal": 298,
+  "prior_zero_page_policy_records_equal": 298,
+  "prior_physical_zero_page_layouts_equal": 298,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 298,
+  "relative_to_prior": {
+    "original_cases": 298,
+    "before_bytes": 339115,
+    "after_bytes": 339106,
+    "smaller": 1,
+    "same": 297,
+    "larger": 0,
+    "timed": 292,
+    "faster": 1,
+    "same_cycles": 291,
+    "slower": 0
+  }
+}

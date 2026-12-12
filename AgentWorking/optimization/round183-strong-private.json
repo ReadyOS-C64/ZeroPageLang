@@ -1,0 +1,85 @@
+{
+  "status": "green",
+  "paired_cases": 139264,
+  "rows": [
+    {
+      "profile": "primary",
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          94426368,
+          92222208
+        ],
+        "gain_range": [
+          0,
+          955
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          3,
+          3
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-stack",
+      "workload": "branch",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          94426368,
+          92222208
+        ],
+        "gain_range": [
+          0,
+          955
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          3,
+          3
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    }
+  ],
+  "method": "Independent rerun of the two original stack branch domains using the unchanged strong public engine with the same typed parameter/source assignment and call protocols. All 256 hardware bytes and complete ordered stack-bus events match modulo only validated real JSR return-byte identities; non-JSR writes clear identity. No inactive hardware memory exemption. Every oracle, source event and timing count reproduces the primary native engine. These are additional executions of the same unique domains, not extra distinct inputs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/native/strong-private.py": "3e3a8f66b210416c01521f09020ea64ae024dd129373d4efb7fbfe87e2c2c80b",
+    "build/opt-after/round183/native/proof.json": "80abc01c06ab32841bc8fb3d4981428e7147551d251635a46110d8c258cd2e84",
+    "build/opt-after/round183/native/compare-public.cpp": "1988568a1a1b004c02ba595aaa13554127c8c7e3309bf6eff7576a7fae1e9563",
+    "build/opt-after/round183/native/compare-public": "302e79d331773df53817163dae27e1ce0b2e38b87701e50c316888324dbc0d33",
+    "build/opt-after/round183/native/strong-private/primary-zeropage-stack-branch.txt": "ae43b63b8ba499f9e87b7b605528f7ce72509b8cefed41a9e4267b3423d66837",
+    "build/opt-after/round183/native/strong-private/primary-zeropage-stack-branch.log": "3b8faeeed2c1064e51d7c38ae2624cfca1b1f295eacc3813dfbd1b08c45c75a9",
+    "build/opt-after/round183/native/primary-zeropage-stack-branch.txt": "18b6a635d038dbd1d4e071e08fbd79c66bf6e00163ea242ee067d00bc960027d",
+    "build/opt-after/round182/calls/zeropage-builds.json": "66169aa444c0f36cd7c2db0b0d3c590a4dcb0ca14f1a489e9084111220255579",
+    "build/opt-after/round183/calls/zeropage-builds.json": "4685ed5b9d3e00ce068c3eb5a07770649f99578b5d7bf2df013a12a5f0348203",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round182/calls/artifacts/zeropage-stack/branch/workload.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "build/opt-after/round183/native/strong-private/default-zeropage-default-stack-branch.txt": "ae43b63b8ba499f9e87b7b605528f7ce72509b8cefed41a9e4267b3423d66837",
+    "build/opt-after/round183/native/strong-private/default-zeropage-default-stack-branch.log": "3b8faeeed2c1064e51d7c38ae2624cfca1b1f295eacc3813dfbd1b08c45c75a9",
+    "build/opt-after/round183/native/default-zeropage-default-stack-branch.txt": "18b6a635d038dbd1d4e071e08fbd79c66bf6e00163ea242ee067d00bc960027d",
+    "build/opt-after/round183/controls-before-builds.json": "134a2e8c924fa9aed06b3df82b93bbaee356a58c61e773fe0817bc4054a04e61",
+    "build/opt-after/round183/controls-after-builds.json": "c2b140920ae0f5d583ea8218fe636c63e020c70a667fd5724dadeae244585412",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/controls-before/zeropage-default-stack/branch.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef"
+  }
+}

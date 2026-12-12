@@ -1,0 +1,65 @@
+{
+  "compiler_sha256": "6f5003d6851f0a49995340a4a4aa4f6189b7e3122b3767d6eb1639017e4e8a81",
+  "baseline_sha256": "c3d28186281dc7e856497536d9ed4bf126b85952fdb92b528619573bb38acbda",
+  "common_artifacts": 309,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -25,
+      "cycles": -1008
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64": {
+      "bytes": -200,
+      "cycles": -461
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64": {
+      "bytes": -225,
+      "cycles": -188
+    },
+    "tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64": {
+      "bytes": -61,
+      "cycles": -108
+    },
+    "examples/small/31_stack_calls_stack_helper.zp64": {
+      "bytes": -25,
+      "cycles": -21
+    },
+    "examples/small/32_stack_recursive_border.zp64": {
+      "bytes": -50,
+      "cycles": -105
+    }
+  },
+  "total_size_delta": -586,
+  "total_cycles_delta": -1891,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 309,
+  "focused_vice": [
+    {
+      "source": "examples/small/31_stack_calls_stack_helper.zp64",
+      "prg": "build/opt-after/round124/vice/31_stack_calls_stack_helper.prg",
+      "plan": "build/opt-after/round124/vice/31_stack_calls_stack_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135224/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round124/vice/31_stack_calls_stack_helper.prg": "bb854829c8b26a1fbeaf8916816e51e9e6436310c62bd92bf721f7d61677d3c8",
+        "build/opt-after/round124/vice/31_stack_calls_stack_helper.vice.yaml": "f1eee19070e13aa985d20396a7784814d8731cfeef537d20426562c3e2e1e656",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135224/manifest.json": "3d4d6f1a8dbe7568f71c75a676f14985997cf965b822099580415388fda36f0d"
+      }
+    },
+    {
+      "source": "examples/small/32_stack_recursive_border.zp64",
+      "prg": "build/opt-after/round124/vice/32_stack_recursive_border.prg",
+      "plan": "build/opt-after/round124/vice/32_stack_recursive_border.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135225/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round124/vice/32_stack_recursive_border.prg": "78957e6f83fc81a28626afb1affedc5700eb3e16d293600691c5ff41a141f498",
+        "build/opt-after/round124/vice/32_stack_recursive_border.vice.yaml": "0779c84ebde04eb4f7e8b8f68df8bd8f6fa7daa4afb1ce94fbbb8844bd56a232",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_135225/manifest.json": "7743d6ef4135638094f7e83c75c1e2dfe38552e2839f86557ee482de9987f951"
+      }
+    }
+  ],
+  "prior_standard_inputs_retained": 95,
+  "native_verification_sha256": "ee985f14c1170ce41e3536555b42f76008cd90408231a8c57c7a3e914df0db7f",
+  "native_successful_pairs": 16,
+  "native_overflow_pairs": 16
+}

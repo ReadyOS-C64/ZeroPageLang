@@ -1,0 +1,29 @@
+// zeropage-emu-benchmark-stack: none
+const test6502 = @import("test6502");
+
+fn transform(state: u16, input: u16) u16 {
+    const changed: u16 = state ^ 0x8100;
+    return changed + input;
+}
+
+fn run(seed: u16, count: u8) u16 {
+    var state: u16 = seed;
+    var i: u16 = 0;
+    while (i < count) {
+        state = transform(state, i + 3);
+        i += 1;
+    }
+    return state;
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0, run(0, 0));
+    test6502.expectEqualU16(2, 33027, run(0, 1));
+    test6502.expectEqualU16(3, 52, run(0, 8));
+    test6502.expectEqualU16(4, 2173, run(65535, 255));
+    test6502.expectEqualU16(5, 523, run(33023, 3));
+    test6502.expectEqualU16(6, 4660, run(4660, 0));
+    test6502.expectEqualU16(7, 9150, run(32768, 127));
+    test6502.expectEqualU16(8, 31612, run(255, 254));
+    test6502.pass();
+}

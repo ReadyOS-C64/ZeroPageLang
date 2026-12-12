@@ -1,0 +1,29 @@
+{
+  "status": "green",
+  "compiler_sha256": "4947f98c25d1e4d3b9a51e8ce8e716fad380c253daed909d0df5d51d1545fe60",
+  "summary": {
+    "images": 1,
+    "stores_removed": 2,
+    "bytes_saved": 6,
+    "cycles_saved": 8
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "prg_bytes": [
+        426,
+        420
+      ],
+      "cycles": [
+        594,
+        586
+      ],
+      "before_assembly_sha256": "2f2707b4b58d74c9ccb730cb7cf4252cd829ba370c5678fb0cf5277bbd717f07",
+      "after_assembly_sha256": "b6d9d5992eb112c4633823f55b942b8922efbf42bfa5a23062b1ebde5d9e1263",
+      "removed_instructions": [
+        "sta zeropage_ptr_value+1",
+        "sta zeropage_ptr_value+1"
+      ]
+    }
+  ]
+}

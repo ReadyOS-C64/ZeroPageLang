@@ -1,0 +1,64 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn plus(n: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    value += 0x0103;
+    return value;
+}
+fn hop(n: u16) callconv(.static) u16 { return plus(n); }
+fn outer(n: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    value = hop(value);
+    return value;
+}
+fn driver(n: u16) callconv(.static) u16 {
+    var state: u16 = n;
+    var i: u8 = 0;
+    while (i < 16) { state = outer(state); i += 1; }
+    return state;
+}
+
+fn cycle_leaf(n: u16) callconv(.stack) u16 { return n + 0x0100; }
+fn first(n: u16, count: u8) callconv(.static) u16 {
+    if (count > 0) { return second(n, count - 1); }
+    return cycle_leaf(n);
+}
+fn second(n: u16, count: u8) callconv(.static) u16 { return first(n, count); }
+fn cycle_outer(n: u16) callconv(.stack) u16 { return first(n, 3); }
+
+fn uncertain(n: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    value += 3;
+    return value;
+}
+fn short(n: u16) callconv(.stack) u16 { return uncertain(n); }
+fn long(n: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    value = uncertain(value);
+    return value;
+}
+fn recurse(n: u8) callconv(.stack) u8 {
+    if (n > 0) { return recurse(n - 1); }
+    return n + 7;
+}
+fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
+fn sum() callconv(.stack) usize {
+    var value: usize = 0;
+    for (0..4) |i| { value += i; }
+    return value;
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x908a, driver(0x805a));
+    test6502.expectEqualU16(2, 0x815a, cycle_outer(0x805a));
+    test6502.expectEqualU16(3, 2, short(0xffff));
+    test6502.expectEqualU16(4, 0x8003, long(0x8000));
+    test6502.expectEqualU8(5, 7, recurse(8));
+    test6502.expectEqualU16(6, 0x005a, widen(0x5a, 0x81));
+    test6502.expectEqualU16(7, 6, sum());
+}

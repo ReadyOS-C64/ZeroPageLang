@@ -1,0 +1,104 @@
+{
+  "status": "green",
+  "prior_measurement_sha256": "308a4aa8d97d977cc1ce97dadef99003c8ac730ec0e97d811925c0a4f986ae17",
+  "base_proof_sha256": "b1c6149561f5da878a97b6b3537c5a6ad80f3e71611571836b6ede3c98e93546",
+  "compiler_sha256": "0069b9fc5e0fb1eb771ebc1e5357e0305dd2dfd5ee808cd76fbecc65ea01277f",
+  "measurement_sha256": "de4e34a98429933d67143f7273689a978c9dcace3321f06507dc6e4ba5bc91a7",
+  "build_manifest_sha256": "f65e9f15492d9deb098025e6fd4fccba0766c7f6f02fabe7a1cdce945de13ef1",
+  "deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        579,
+        534
+      ],
+      "cycles": [
+        265930,
+        250210
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "7f63f74f0b6f1307f0f93a82c26dc5b555e5caa5dc0bc1ef0413706c52c4bba6",
+        "05c160c976350437347c1bf82dc0f754cdcf97a25cf7c29d0bca230eefa713be"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        676,
+        676
+      ],
+      "cycles": [
+        141810,
+        141810
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471",
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "cycles": [
+        48989,
+        48989
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            255
+          ]
+        ],
+        [
+          [
+            251,
+            255
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c"
+      ]
+    }
+  ],
+  "proof": "build/opt-after/round64/calibration/proof.json",
+  "proof_sha256": "a6dd3d4de89be3b346722f5bb362f69d1048c9a878eb1bfedd062769ee10fd70",
+  "strict_counterfactual_prg": "build/r63-odd-store-strategy-agent/coalesce-six-retain-high-capture.prg",
+  "strict_counterfactual_prg_sha256": "05c160c976350437347c1bf82dc0f754cdcf97a25cf7c29d0bca230eefa713be"
+}

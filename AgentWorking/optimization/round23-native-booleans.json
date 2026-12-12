@@ -1,0 +1,448 @@
+{
+  "format": "zeropage-boolean-materialization-equivalence-v1",
+  "status": "success",
+  "selected_variants": [
+    "asm",
+    "effects",
+    "resident",
+    "unused",
+    "values",
+    "volatile"
+  ],
+  "exhaustive_byte_pairs": true,
+  "cases": 419200,
+  "decimal_cases": 209600,
+  "functions": {
+    "values:andBytes:exhaustive": {
+      "cases": 131072,
+      "decimal_cases": 65536,
+      "before_cycles": 3797504,
+      "after_cycles": 3076864,
+      "before_instructions": 1506048,
+      "after_instructions": 1243904,
+      "slower_cases": 0
+    },
+    "values:orBytes:exhaustive": {
+      "cases": 131072,
+      "decimal_cases": 65536,
+      "before_cycles": 5559040,
+      "after_cycles": 4905216,
+      "before_instructions": 2158336,
+      "after_instructions": 1896704,
+      "slower_cases": 0
+    },
+    "values:andBytes": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 87808,
+      "after_cycles": 70784,
+      "before_instructions": 34944,
+      "after_instructions": 28672,
+      "slower_cases": 0
+    },
+    "values:orBytes": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 123200,
+      "after_cycles": 108864,
+      "before_instructions": 47936,
+      "after_instructions": 42112,
+      "slower_cases": 0
+    },
+    "values:chooseByte": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 245824,
+      "after_cycles": 212544,
+      "before_instructions": 97472,
+      "after_instructions": 84672,
+      "slower_cases": 0
+    },
+    "values:signedByte": {
+      "cases": 6272,
+      "decimal_cases": 3136,
+      "before_cycles": 296192,
+      "after_cycles": 242304,
+      "before_instructions": 118784,
+      "after_instructions": 99456,
+      "slower_cases": 0
+    },
+    "resident:andBytes": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 95424,
+      "after_cycles": 78400,
+      "before_instructions": 34944,
+      "after_instructions": 28672,
+      "slower_cases": 0
+    },
+    "resident:orBytes": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 134848,
+      "after_cycles": 119168,
+      "before_instructions": 47936,
+      "after_instructions": 42112,
+      "slower_cases": 0
+    },
+    "resident:chooseByte": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 256640,
+      "after_cycles": 223360,
+      "before_instructions": 97472,
+      "after_instructions": 84672,
+      "slower_cases": 0
+    },
+    "resident:signedByte": {
+      "cases": 6272,
+      "decimal_cases": 3136,
+      "before_cycles": 317696,
+      "after_cycles": 263808,
+      "before_instructions": 118784,
+      "after_instructions": 99456,
+      "slower_cases": 0
+    },
+    "effects:sideEffects": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 624064,
+      "after_cycles": 611072,
+      "before_instructions": 206976,
+      "after_instructions": 202048,
+      "slower_cases": 0
+    },
+    "effects:nestedEffects": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 544768,
+      "after_cycles": 518720,
+      "before_instructions": 181952,
+      "after_instructions": 172096,
+      "slower_cases": 0
+    },
+    "asm:asmPredicate": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 108864,
+      "after_cycles": 108864,
+      "before_instructions": 38976,
+      "after_instructions": 38976,
+      "slower_cases": 0
+    },
+    "unused:comparisonValue": {
+      "cases": 3136,
+      "decimal_cases": 1568,
+      "before_cycles": 38080,
+      "after_cycles": 38080,
+      "before_instructions": 14336,
+      "after_instructions": 14336,
+      "slower_cases": 0
+    },
+    "values:mixedWords": {
+      "cases": 25088,
+      "decimal_cases": 12544,
+      "before_cycles": 2387392,
+      "after_cycles": 2138752,
+      "before_instructions": 898240,
+      "after_instructions": 802816,
+      "slower_cases": 0
+    },
+    "values:signedWord": {
+      "cases": 25088,
+      "decimal_cases": 12544,
+      "before_cycles": 1415104,
+      "after_cycles": 1296896,
+      "before_instructions": 551744,
+      "after_instructions": 511424,
+      "slower_cases": 0
+    },
+    "resident:mixedWords": {
+      "cases": 25088,
+      "decimal_cases": 12544,
+      "before_cycles": 2546432,
+      "after_cycles": 2298688,
+      "before_instructions": 898240,
+      "after_instructions": 802816,
+      "slower_cases": 0
+    },
+    "resident:signedWord": {
+      "cases": 25088,
+      "decimal_cases": 12544,
+      "before_cycles": 1547456,
+      "after_cycles": 1429248,
+      "before_instructions": 551744,
+      "after_instructions": 511424,
+      "slower_cases": 0
+    },
+    "unused:storedValue": {
+      "cases": 12544,
+      "decimal_cases": 6272,
+      "before_cycles": 343808,
+      "after_cycles": 343808,
+      "before_instructions": 115456,
+      "after_instructions": 115456,
+      "slower_cases": 0
+    },
+    "volatile:orderedReads": {
+      "cases": 64,
+      "decimal_cases": 32,
+      "before_cycles": 10304,
+      "after_cycles": 9920,
+      "before_instructions": 3328,
+      "after_instructions": 3200,
+      "slower_cases": 0
+    },
+    "volatile:guardedRead": {
+      "cases": 128,
+      "decimal_cases": 64,
+      "before_cycles": 18688,
+      "after_cycles": 18304,
+      "before_instructions": 6144,
+      "after_instructions": 6016,
+      "slower_cases": 0
+    },
+    "asm:asmBarrier": {
+      "cases": 64,
+      "decimal_cases": 32,
+      "before_cycles": 384,
+      "after_cycles": 384,
+      "before_instructions": 128,
+      "after_instructions": 128,
+      "slower_cases": 0
+    }
+  },
+  "entries": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "cycles": 1802,
+      "instructions": 612,
+      "enter_cycles": 701,
+      "body_cycles": 710,
+      "leave_cycles": 391,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 23
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "cycles": 1718,
+      "instructions": 588,
+      "enter_cycles": 679,
+      "body_cycles": 648,
+      "leave_cycles": 391,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 23
+    },
+    {
+      "variant": "resident",
+      "phase": "before",
+      "cycles": 1006,
+      "instructions": 333,
+      "enter_cycles": 133,
+      "body_cycles": 767,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 4
+    },
+    {
+      "variant": "resident",
+      "phase": "after",
+      "cycles": 943,
+      "instructions": 309,
+      "enter_cycles": 133,
+      "body_cycles": 704,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 4
+    },
+    {
+      "variant": "effects",
+      "phase": "before",
+      "cycles": 1678,
+      "instructions": 549,
+      "enter_cycles": 436,
+      "body_cycles": 986,
+      "leave_cycles": 256,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 14
+    },
+    {
+      "variant": "effects",
+      "phase": "after",
+      "cycles": 1651,
+      "instructions": 539,
+      "enter_cycles": 436,
+      "body_cycles": 959,
+      "leave_cycles": 256,
+      "equality_and_pass_hooks": 9,
+      "restored_bytes": 14
+    },
+    {
+      "variant": "volatile",
+      "phase": "before",
+      "cycles": 341,
+      "instructions": 104,
+      "enter_cycles": 76,
+      "body_cycles": 206,
+      "leave_cycles": 59,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 2
+    },
+    {
+      "variant": "volatile",
+      "phase": "after",
+      "cycles": 335,
+      "instructions": 102,
+      "enter_cycles": 76,
+      "body_cycles": 200,
+      "leave_cycles": 59,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 2
+    },
+    {
+      "variant": "asm",
+      "phase": "before",
+      "cycles": 324,
+      "instructions": 101,
+      "enter_cycles": 133,
+      "body_cycles": 85,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 4
+    },
+    {
+      "variant": "asm",
+      "phase": "after",
+      "cycles": 324,
+      "instructions": 101,
+      "enter_cycles": 133,
+      "body_cycles": 85,
+      "leave_cycles": 106,
+      "equality_and_pass_hooks": 3,
+      "restored_bytes": 4
+    },
+    {
+      "variant": "unused",
+      "phase": "before",
+      "cycles": 650,
+      "instructions": 212,
+      "enter_cycles": 274,
+      "body_cycles": 210,
+      "leave_cycles": 166,
+      "equality_and_pass_hooks": 5,
+      "restored_bytes": 8
+    },
+    {
+      "variant": "unused",
+      "phase": "after",
+      "cycles": 650,
+      "instructions": 212,
+      "enter_cycles": 274,
+      "body_cycles": 210,
+      "leave_cycles": 166,
+      "equality_and_pass_hooks": 5,
+      "restored_bytes": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_values.prg",
+      "prg_sha256": "07f3ac033f73475c1bbffb646dc7d44204eda9118f11439c9c608f79a4a92b9f",
+      "bytes": 824
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_values.prg",
+      "prg_sha256": "de438c76f726deedf253fb15d608dd2b66e312aee70be8280167b8086ff71030",
+      "bytes": 757
+    },
+    {
+      "variant": "resident",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_resident.prg",
+      "prg_sha256": "2e0b784d3e43b94550288c9aad559c20f92623b12d07abb17ed5322ea49caeb8",
+      "bytes": 879
+    },
+    {
+      "variant": "resident",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_resident.prg",
+      "prg_sha256": "c704ffba417e129f229a8874e20c2f8d4e971ed33d349f301eee3396308dff9e",
+      "bytes": 812
+    },
+    {
+      "variant": "effects",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_effects.prg",
+      "prg_sha256": "24e8e2974ef7460aef6bcf73bf6893fdb65b1413a0dee9cbeef7134e084fc3ea",
+      "bytes": 621
+    },
+    {
+      "variant": "effects",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_effects.prg",
+      "prg_sha256": "7d4f08447a497b175fec5693fa5ec45157b87bf00b5932226b674575ba5a91f9",
+      "bytes": 602
+    },
+    {
+      "variant": "volatile",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_volatile.prg",
+      "prg_sha256": "00459734e9d64278a3f0505b44826b6297e7481f1d472f2974fd5438e774f931",
+      "bytes": 473
+    },
+    {
+      "variant": "volatile",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_volatile.prg",
+      "prg_sha256": "5ae035358b41a7d5443fbbd2212405babedeb681177cd4bdca23944069f7b319",
+      "bytes": 454
+    },
+    {
+      "variant": "asm",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_asm.prg",
+      "prg_sha256": "8322e372d4c040ca7435ddd42b85a03b401ec137f8f0ad7402914401eb4a14cc",
+      "bytes": 193
+    },
+    {
+      "variant": "asm",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_asm.prg",
+      "prg_sha256": "8322e372d4c040ca7435ddd42b85a03b401ec137f8f0ad7402914401eb4a14cc",
+      "bytes": 193
+    },
+    {
+      "variant": "unused",
+      "phase": "before",
+      "path": "build/boolean-qa-agent/before/boolean_materialization_unused.prg",
+      "prg_sha256": "33c9e02a6cb3b1c5a4846c36170b46e7839520cc18057a6576dffd0fbab0384c",
+      "bytes": 234
+    },
+    {
+      "variant": "unused",
+      "phase": "after",
+      "path": "build/boolean-qa-agent/after/boolean_materialization_unused.prg",
+      "prg_sha256": "33c9e02a6cb3b1c5a4846c36170b46e7839520cc18057a6576dffd0fbab0384c",
+      "bytes": 234
+    }
+  ],
+  "checks": [
+    "independent boolean/arithmetic and ordered-side-effect oracles",
+    "complete endpoint A/X/Y/P/SP",
+    "independent C=1 oracle for boolean materializer CMP0 paths; V/I/D preservation",
+    "all named source objects with verified widths, no frame masks",
+    "explicit pointer-object identity only",
+    "all unclaimed ZP bytes at full entry; sixteen native ZP canary addresses, fixed RAM and live caller stack",
+    "source/control label names retained",
+    "ASM/value-only materializer negative controls byte-identical",
+    "normal entry through main return/cleanup to final RTS boundary; equality hooks asserted"
+  ],
+  "scope": "All byte pairs for two scalar boolean functions in D0/D1, plus all64 C/Z/I/D/V/N combinations at byte/word boundary Cartesian products. Signed storage uses only equality/inequality; signed ordering remains unsupported. No decimal arithmetic on relocated private addresses or software-stack arithmetic is tested. Stateful CIA timer model supplies ordered volatile reads; no full device/ROM emulation claim.",
+  "cycle_scope": "Peddle native cycles exclude final top-level RTS. Main entry includes startup/lifecycle and skips intercepted assertion instructions."
+}

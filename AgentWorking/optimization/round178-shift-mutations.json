@@ -1,0 +1,69 @@
+{
+  "status": "green",
+  "mutation_cases": 9,
+  "rows": [
+    {
+      "name": "unknown-input-high",
+      "detected": true
+    },
+    {
+      "name": "nonzero-input-high",
+      "detected": true
+    },
+    {
+      "name": "nonzero-clear-mask",
+      "detected": true
+    },
+    {
+      "name": "new-entry",
+      "detected": true
+    },
+    {
+      "name": "omitted-push",
+      "detected": true
+    },
+    {
+      "name": "omitted-pop",
+      "detected": true
+    },
+    {
+      "name": "unknown-low-bound",
+      "detected": true
+    },
+    {
+      "name": "wrong-retained-high-clear",
+      "detected": true
+    },
+    {
+      "name": "unproved-instruction",
+      "detected": true
+    }
+  ],
+  "method": "Actual known-X mask and unknown-word bounded-shift witnesses. Independent reaching-definition/exact-edit proof rejects removing a high clear with unknown/nonzero input X, a wrong mask, new entry, missing physical stack operation, missing A bound, altered retained high clear and unrelated instruction edits. It explicitly allows learning output X0 from a retained AND0 with unknown input; it never equates that fact with permission to delete the clear.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round178/native/audit-mutations.py": "361d62b4b1c89eb3dfceda83f1c992dc875c881730ba69e965fb1f95e8ff299d",
+    "build/opt-after/round178/native/shift_audit.py": "c73e83c90b00f624fb0750e25f7eb593ea7e2495abcc20c593ed3e98a53f21d9",
+    "build/opt-after/round178/raw/known-mask-before.asm": "196672740bd657400732fadc527aef9201599037714b515c32961963f2e4cfb7",
+    "build/opt-after/round178/raw/known-mask-after.asm": "7b56ab462c7b00fc96e59d5e8b987add6aeedc968c8b53a5aa1c11972f2980b7",
+    "build/opt-after/round178/raw/unknown-mask-shift-before.asm": "a837e2ea8c1e4d336437a88ea23ae3a3222bcf8901cd239f145e3391b6ff56b2",
+    "build/opt-after/round178/raw/unknown-mask-shift-after.asm": "07f6a02ac1b1c714d6598a2619b22769e217bfb7a6245cc72b1f96897aec0f3b",
+    "build/opt-after/round178/native/audit-mutations/unknown-input-high-before.asm": "40b7fcac249dbfe96a7966d96fdf849feab9269ba742b983009e4068e37ad095",
+    "build/opt-after/round178/native/audit-mutations/unknown-input-high-after.asm": "c32866663f83fb64b56c8b332b5209f220c555f82574097c6e854ea434974a21",
+    "build/opt-after/round178/native/audit-mutations/nonzero-input-high-before.asm": "991d93b37001f61d9ce2c6d19660f0b032873c536e7b04685c5abb764ad12245",
+    "build/opt-after/round178/native/audit-mutations/nonzero-input-high-after.asm": "22678b1b8a9b12326e581496b65341cef2cde2b4f0532dfb130f33d1adca7dd0",
+    "build/opt-after/round178/native/audit-mutations/nonzero-clear-mask-before.asm": "ea0763c5a84b371bf3260ee77f3ab8d17daa03fcb8b1212e584ccd8b270270fe",
+    "build/opt-after/round178/native/audit-mutations/nonzero-clear-mask-after.asm": "7b56ab462c7b00fc96e59d5e8b987add6aeedc968c8b53a5aa1c11972f2980b7",
+    "build/opt-after/round178/native/audit-mutations/new-entry-before.asm": "7252f9a3b3ee7d10658f44a6070b7067af4868a6a054681118ec22ecafa7586f",
+    "build/opt-after/round178/native/audit-mutations/new-entry-after.asm": "1a5cd30ae8f6fd50ebb194d6cced9fcabee1dbe195397a87548436b4f7b0876e",
+    "build/opt-after/round178/native/audit-mutations/omitted-push-before.asm": "196672740bd657400732fadc527aef9201599037714b515c32961963f2e4cfb7",
+    "build/opt-after/round178/native/audit-mutations/omitted-push-after.asm": "b1a81acd9b36e4e04cfef6162c34b96f1cc7b276a456c136477207210163419f",
+    "build/opt-after/round178/native/audit-mutations/omitted-pop-before.asm": "196672740bd657400732fadc527aef9201599037714b515c32961963f2e4cfb7",
+    "build/opt-after/round178/native/audit-mutations/omitted-pop-after.asm": "15738eb5bb407c14f36787181ea8c1bb3e48a404f55f313dafb383dd84583fa3",
+    "build/opt-after/round178/native/audit-mutations/unknown-low-bound-before.asm": "9fa076735d412e7edd2e11e7718953f8b576f882276a686259cd3e3410c12454",
+    "build/opt-after/round178/native/audit-mutations/unknown-low-bound-after.asm": "10da02d3f4f7d18b84f2e93421702c6964608a7f2668bd8276d9001c265dddaf",
+    "build/opt-after/round178/native/audit-mutations/wrong-retained-high-clear-before.asm": "9090a324045eb5294476818ef1e1c1e2564501f243bb83793fdce2f7c9240ae2",
+    "build/opt-after/round178/native/audit-mutations/wrong-retained-high-clear-after.asm": "051a8b1081fa6b3ad3cf883de38f51712bf0a3a9da119128cef471f5b04b6e65",
+    "build/opt-after/round178/native/audit-mutations/unproved-instruction-before.asm": "196672740bd657400732fadc527aef9201599037714b515c32961963f2e4cfb7",
+    "build/opt-after/round178/native/audit-mutations/unproved-instruction-after.asm": "cbaba0a60198490408cfc4c7daf7c2aca7acecfcbf7a6234251d4f04130b6383"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "status": "green",
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_060133/manifest.json",
+  "steps": 2,
+  "expected": 125,
+  "method": "Real-C64 original leaf workload, seed FFFF and count FF, in an exact-fit seven-byte C8FD arena crossing a page with E0/E2 software pointers. RAM result checked with normal interrupts; frozen R160 and R161 compilers both compile the source, final assembly must select the new induction rewrite.",
+  "sha256": {
+    "build/opt-after/round161/vice/mixed-induction.zp64": "dc514f8fe4c0578611c6b7f457a69e218ac1c080419810357e0635da42acafef",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round161/vice/stack.py": "9afa8af0b8c5553d2da4ce56143b10addd985eb5e99b385e381b983b72654107",
+    "examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "build/opt-after/round161/vice/stack-before.prg": "33b9dc91a007dcc083ad6b57d566b77f6fa197a08534a6f70efef89cc71b47a7",
+    "build/opt-after/round161/vice/stack-before.prg.asm": "2a8e054ea2a7f27196b565535c2e3c0d7c6733064a0bdba22e1c9a44b944b1f5",
+    "build/opt-after/round161/zp64c-before": "5d9ef66f00d18116b7376695cc0e99aa1ae5b79d8c43b49b1f8660d299a96733",
+    "build/opt-after/round161/vice/stack-after.prg": "1f4b13cbba02aa5364c490ca7555f7fa66efc3b40b5e4977a70b226268e5d2ed",
+    "build/opt-after/round161/vice/stack-after.prg.asm": "bc5c2c3679ce70ba9824625e361d5c03a8ae7e34e6ee49f2780d5700325dbdfa",
+    "build/opt-after/round161/zp64c-after": "6b2aa345ecc9e56b7ba6a740bd9d31ed5bbb5002f57729573bcc7df6ad12f8aa",
+    "build/opt-after/round161/vice/mixed-induction.vice.yaml": "da07406845f0306b6da15eea2be010b6003813209eae888aee0191ad3bd79566",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_060133/manifest.json": "47162619187aa7129158ee7a431b12650d58f5e92454d3f371b7db098613cd66"
+  }
+}

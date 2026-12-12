@@ -1,0 +1,17 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8fc size 4;
+    stack in frames;
+}
+
+fn subtract(left: u16, right: u16) callconv(.stack) u16 {
+    return left - right;
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x7fff, subtract(0x8000, 1));
+    test6502.expectEqualU16(2, 0xffff, subtract(0, 1));
+    test6502.expectEqualU16(3, 0x8001, subtract(0, 0x7fff));
+    test6502.expectEqualU16(4, 0x8000, subtract(0xffff, 0x7fff));
+}

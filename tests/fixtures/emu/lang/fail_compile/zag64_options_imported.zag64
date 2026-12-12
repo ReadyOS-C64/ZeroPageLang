@@ -1,6 +1,0 @@
-// zag64-emu-error: unsupported imported zag64_options metadata
-const imported = @import("../../../pass/zag64_options_imported.zag64");
-
-export fn main() void {
-    imported.touch();
-}

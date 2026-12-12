@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "capacity": 19,
+      "before": {
+        "trapped": true,
+        "cycles": 435,
+        "bytes": 572,
+        "software_stack_peak": 11,
+        "sha256": "b5bbc939ad56cd91e46e2f8a955542285b61d7a41213f9d72bef07f9d49fc50a"
+      },
+      "after": {
+        "trapped": true,
+        "cycles": 395,
+        "bytes": 539,
+        "software_stack_peak": 11,
+        "sha256": "3b3268bb77abf56888f01711395e30319892a36ab7ef834b6e3808627f272972"
+      }
+    },
+    {
+      "capacity": 20,
+      "before": {
+        "trapped": false,
+        "cycles": 38891,
+        "bytes": 572,
+        "software_stack_peak": 20,
+        "sha256": "23512d828ed519ea3dcc313dbf8c396c05bdc128b86105da7abefc48bb8627c6"
+      },
+      "after": {
+        "trapped": false,
+        "cycles": 36971,
+        "bytes": 539,
+        "software_stack_peak": 20,
+        "sha256": "7ae6f76ff739feaafd4cdb7d5554f4414d5f0a6863e79f99f2b09c0cee3e9b99"
+      }
+    },
+    {
+      "capacity": 22,
+      "before": {
+        "trapped": false,
+        "cycles": 38987,
+        "bytes": 572,
+        "software_stack_peak": 20,
+        "sha256": "5599926de7779bc5f1721a273f32dbb3e68f6482b3e18e5d51d82f6b6920985f"
+      },
+      "after": {
+        "trapped": false,
+        "cycles": 37067,
+        "bytes": 539,
+        "software_stack_peak": 20,
+        "sha256": "bafb523725f420263dadb7a8d0992dde1fbdf8afb34b627151658bddb68ecdc9"
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round142/native/tight-nested.py": "0071f8ffe3908176c8ffae83ff19771881fa77220a13ea497c5eb12d35d22492",
+    "build/opt-after/round142/native/tight-nested-19.zp64": "7be1105835c8bbab7ec016f6841a49455135e6e45f5340d3c7f87bfea5119f61",
+    "build/opt-after/round142/native/tight-nested-19-before.prg": "b5bbc939ad56cd91e46e2f8a955542285b61d7a41213f9d72bef07f9d49fc50a",
+    "build/opt-after/round142/native/tight-nested-19-after.prg": "3b3268bb77abf56888f01711395e30319892a36ab7ef834b6e3808627f272972",
+    "build/opt-after/round142/native/tight-nested-20.zp64": "fe48c4fd959ff7b7a23cd0ee0d25a7568748d5d8d24d11f8585cd94d80b91bb5",
+    "build/opt-after/round142/native/tight-nested-20-before.prg": "23512d828ed519ea3dcc313dbf8c396c05bdc128b86105da7abefc48bb8627c6",
+    "build/opt-after/round142/native/tight-nested-20-after.prg": "7ae6f76ff739feaafd4cdb7d5554f4414d5f0a6863e79f99f2b09c0cee3e9b99",
+    "build/opt-after/round142/native/tight-nested-22.zp64": "0d3f8be51eb24fd00e6e6d152af816df65e82adbba664aab0c00b4e1e83cff00",
+    "build/opt-after/round142/native/tight-nested-22-before.prg": "5599926de7779bc5f1721a273f32dbb3e68f6482b3e18e5d51d82f6b6920985f",
+    "build/opt-after/round142/native/tight-nested-22-after.prg": "bafb523725f420263dadb7a8d0992dde1fbdf8afb34b627151658bddb68ecdc9"
+  }
+}

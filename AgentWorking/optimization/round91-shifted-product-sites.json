@@ -1,0 +1,97 @@
+{
+  "status": "green",
+  "compiler_sha256": "3106057a65bada4d6c9568e3e1e2be866a0460c7c89e571f3a6af190c34bff34",
+  "baseline_sha256": "b1489a6a51da8907a206066be467e574d477c271d0537b543305c4e7f88033b5",
+  "corpus_changes": [],
+  "profiles": [
+    {
+      "profile": "default",
+      "products": [
+        [
+          7,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "prg_bytes": [
+        364,
+        345
+      ],
+      "files": {
+        "build/opt-after/round90/calibration/artifacts/odd_constant_multiply/workload.prg": "7826026c2a7803bbd221adee7db7ba20fc4921cef55795f8c2a1a6d1fdfaa963",
+        "build/opt-after/round90/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "99966c69af9a61ff33804d058066f5596828718d3b4abb66f0114e04e3519045",
+        "build/opt-after/round90/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "72e10a92276a5861d443a3b1512762b688f03c8c326906036d79ab2dc6c7d65b",
+        "build/opt-after/round90/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "b61bfce51ac5fa63d492a3b7399c8e87366d62c639e442cb66bc08f5f28b5edb",
+        "build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg": "7f6f86010b74a1db1873880ecf28e4fe403e9929f251fd8dc2f024cf4a288d3d",
+        "build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "d348c6b093073f9cf1c4dd4e929326f6f3d14e5dd47a6cebe15cc6c556bde3a8",
+        "build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "32921dbf84f1dcbb114fa3319aaf7d17a0668bc9bbee89e1a5eeebd8a293f5f3",
+        "build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "1b956c21aee395eab1b0eb2c6bcde71cce195c8b766a8b2e706b24814a0a1d85"
+      }
+    },
+    {
+      "profile": "managed",
+      "products": [
+        [
+          5,
+          2
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "prg_bytes": [
+        402,
+        375
+      ],
+      "files": {
+        "build/opt-after/round91/managed-calibration/r90/workload.prg": "8e01e35ef4151ca2b20fcbe28419f0c2a6471f594a66d867e66826ce26d7fd43",
+        "build/opt-after/round91/managed-calibration/r90/workload.prg.asm": "cb68142439cb486dece5ea463114393954943296e7025042b42ad4d99f3b9f4d",
+        "build/opt-after/round91/managed-calibration/r90/workload.prg.labels": "e55ef5d2c0a1ecce2b7b1baafd62055bdb404f91c8a2b33a0059c3d7850ec05f",
+        "build/opt-after/round91/managed-calibration/r90/workload.prg.zpmap.json": "4ca0b1a0adec2f5a9d6c1c906503f31d28cded5462b841faca237af383927cb8",
+        "build/opt-after/round91/managed-calibration/r91/workload.prg": "8a06b0b6edd97f57e948a318b1f07e233adcf5f0141ff44512d387010f693877",
+        "build/opt-after/round91/managed-calibration/r91/workload.prg.asm": "948c716d60cb70783810d5203084559c58b066e929cd137927c1f7684fb68dc8",
+        "build/opt-after/round91/managed-calibration/r91/workload.prg.labels": "32105eb4f2d2bf518d86d05884fad10463185d525cb0cd9625ccdc6ee80ac58a",
+        "build/opt-after/round91/managed-calibration/r91/workload.prg.zpmap.json": "203eef2ff1c8abf84d3048a8c00ec27a37cf19b661cc03bb6357aa7c706c5a16"
+      }
+    },
+    {
+      "profile": "vice",
+      "products": [
+        [
+          5,
+          2
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "prg_bytes": [
+        448,
+        421
+      ],
+      "files": {
+        "build/opt-after/round91/vice/baseline.prg": "71b45abaf00e5a0bb09a72bd3aa160cdff4d1b2ed4a9633f597e87797bdcb225",
+        "build/opt-after/round91/vice/baseline.prg.asm": "5acbbd2d64dfb334ccdbf56e694c44eb5a819371ed871ab961f2eb7a918746a5",
+        "build/opt-after/round91/vice/baseline.prg.labels": "84c02027e250c726dc3aa861cc0c986ae0784acaabe0a16a68608f8cfc426e01",
+        "build/opt-after/round91/vice/baseline.prg.zpmap.json": "62994bae91d9373cc8ca42b81ff9841a89f2946cf2cf494527ff48a73c473164",
+        "build/opt-after/round91/vice/shifted_products.prg": "1b175beb0df31e37fe4eadc57d949f656d6de7c8cb41750f8be67ecf3c9a6a72",
+        "build/opt-after/round91/vice/shifted_products.prg.asm": "48c9feaca1ec850c915ae940a8ff9f517cc89d8a60cf77cec984eb314404bfed",
+        "build/opt-after/round91/vice/shifted_products.prg.labels": "dc9ad2b886880c99018bdf5b72007ed45d0fcb94e3ff9871e93caf0455e19397",
+        "build/opt-after/round91/vice/shifted_products.prg.zpmap.json": "96cec9b744483a1bcb04bb149774ce6e26708b8dc2a814f5cdd3780331f18133"
+      }
+    }
+  ]
+}

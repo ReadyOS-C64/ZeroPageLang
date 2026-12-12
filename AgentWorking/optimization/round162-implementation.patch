@@ -1,0 +1,368 @@
+--- a/src/codegen/tass64/register_values.zig
++++ b/src/codegen/tass64/register_values.zig
+@@ -5,9 +5,11 @@
+ const layout = @import("branch_layout.zig");
+ const image = @import("unreachable_code.zig");
+ const cfg = @import("cfg_dead_values.zig");
++const private_stack = @import("private_stack_memory.zig");
+ 
+ const Value = usize;
+-const Fact = struct { location: storage.Location, value: Value };
++const Cell = union(enum) { owned: storage.Location, arena: u16 };
++const Fact = struct { location: Cell, value: Value };
+ const Edit = union(enum) { keep, tentative, drop, transfer: machine.Op, literal: struct { op: machine.Op, value: u8 } };
+ const masks = [_]u16{ machine.a, machine.x, machine.y };
+ 
+@@ -49,6 +51,41 @@
+     return if (frame.upper <= 0xa000 or (frame.lower >= 0xc000 and frame.upper <= 0xd000)) location else null;
+ }
+ 
++const Memory = struct {
++    model: storage.Model,
++    arena: ?private_stack.Domain = null,
++
++    fn resolve(self: Memory, inst: machine.Instruction) ?Cell {
++        if (self.arena) |arena| {
++            if (inst.operand == .address) {
++                const address = inst.operand.address;
++                return if (address >= arena.start and address < arena.end) .{ .arena = address } else null;
++            }
++        }
++        const location = visible(self.model, inst) orelse return null;
++        if (self.arena) |arena| {
++            const frame = self.model.frames.items[location.frame];
++            // Distinct cell kinds imply disjointness only after proving the
++            // entire symbolic frame lies outside the certified arena.
++            if (frame.lower < arena.end and frame.upper > arena.start) return null;
++        }
++        return .{ .owned = location };
++    }
++
++    fn disjoint(self: Memory, first: Cell, second: Cell) bool {
++        return switch (first) {
++            .owned => |left| switch (second) {
++                .owned => |right| self.model.disjoint(left, 1, right, 1),
++                .arena => true,
++            },
++            .arena => |left| switch (second) {
++                .owned => true,
++                .arena => |right| left != right,
++            },
++        };
++    }
++};
++
+ const State = struct {
+     allocator: std.mem.Allocator,
+     registers: [3]?Value = @splat(null),
+@@ -67,31 +104,31 @@
+         if (self.registers[index] == null) self.registers[index] = self.fresh();
+         return self.registers[index].?;
+     }
+-    fn read(self: *State, location: storage.Location) !Value {
++    fn read(self: *State, location: Cell) !Value {
+         for (self.memory.items) |fact| if (std.meta.eql(fact.location, location)) return fact.value;
+         const value = self.fresh();
+         try self.memory.append(self.allocator, .{ .location = location, .value = value });
+         return value;
+     }
+-    fn invalidate(self: *State, model: storage.Model, written: storage.Location) void {
++    fn invalidate(self: *State, memory: Memory, written: Cell) void {
+         var index: usize = 0;
+         while (index < self.memory.items.len) {
+-            if (!model.disjoint(self.memory.items[index].location, 1, written, 1)) {
++            if (!memory.disjoint(self.memory.items[index].location, written)) {
+                 _ = self.memory.swapRemove(index);
+             } else index += 1;
+         }
+     }
+-    fn loadValue(self: *State, model: storage.Model, inst: machine.Instruction) !?Value {
++    fn loadValue(self: *State, memory: Memory, inst: machine.Instruction) !?Value {
+         return switch (inst.operand) {
+             .immediate => |text| byte: {
+                 const value = machine.integer(text) orelse break :byte null;
+                 break :byte if (value <= 255) value else null;
+             },
+-            .direct => if (visible(model, inst)) |location| try self.read(location) else null,
++            .direct, .address => if (memory.resolve(inst)) |location| try self.read(location) else null,
+             else => null,
+         };
+     }
+-    fn observe(self: *State, model: storage.Model, inst: machine.Instruction) !void {
++    fn observe(self: *State, memory: Memory, inst: machine.Instruction) !void {
+         const effect = inst.effects();
+         if (effect.barrier or effect.memory == .stack) {
+             self.clear();
+@@ -118,14 +155,14 @@
+         };
+         switch (effect.memory) {
+             .write, .read_write => {
+-                const location = visible(model, inst) orelse {
++                const location = memory.resolve(inst) orelse {
+                     self.clear();
+                     return;
+                 };
+-                self.invalidate(model, location);
++                self.invalidate(memory, location);
+                 if (storeRegister(inst.op)) |index| try self.memory.append(self.allocator, .{ .location = location, .value = self.register(index) });
+             },
+-            .read => if (visible(model, inst) == null) {
++            .read => if (memory.resolve(inst) == null) {
+                 self.clear();
+                 return;
+             },
+@@ -144,16 +181,24 @@
+ /// redundant loads additionally require a final, removal-aware NZ demand proof.
+ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+     const options = program.zeropage_options;
+-    if (program.zeropage_module != null or options.modules != null or
+-        options.memory.placements.len != 0 or options.abi.default_frame != .static) return null;
+-    for (options.abi.functions) |policy| if (policy.frame != .static) return null;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    var needs_private_arena = options.abi.default_frame != .static;
++    for (options.abi.functions) |policy| if (policy.frame != .static) {
++        needs_private_arena = true;
++        break;
++    };
+     for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
+     var graph = try layout.parseForSize(allocator, assembly);
+     defer graph.deinit(allocator);
+     if (!graph.complete) return null;
++    const arena: ?private_stack.Domain = if (needs_private_arena)
++        (try private_stack.prove(allocator, program, graph.raw.items)) orelse return null
++    else
++        null;
+     var model = storage.Model.init(allocator);
+     defer model.deinit();
+     try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    const memory: Memory = .{ .model = model, .arena = arena };
+     const edits = try allocator.alloc(Edit, graph.raw.items.len);
+     defer allocator.free(edits);
+     @memset(edits, .keep);
+@@ -170,7 +215,7 @@
+             continue;
+         };
+         if (loadRegister(inst.op)) |dest| {
+-            if (try state.loadValue(model, inst)) |value| {
++            if (try state.loadValue(memory, inst)) |value| {
+                 if (state.registers[dest] == value) {
+                     edits[node.index] = .tentative;
+                 } else {
+@@ -180,7 +225,7 @@
+                             break;
+                         };
+                     }
+-                    if (edits[node.index] == .keep and inst.operand == .direct and value < 256)
++                    if (edits[node.index] == .keep and inst.operand != .immediate and value < 256)
+                         edits[node.index] = .{ .literal = .{ .op = inst.op, .value = @intCast(value) } };
+                 }
+                 if (edits[node.index] != .keep) candidates += 1;
+@@ -188,9 +233,12 @@
+                 continue;
+             }
+         }
+-        try state.observe(model, inst);
+-    }
+-    if (candidates == 0 or !try image.permitsLocalShrink(allocator, graph, program)) return null;
++        try state.observe(memory, inst);
++    }
++    if (candidates == 0) return null;
++    if (arena != null) {
++        if (!try image.permitsPrivateStackRewriteWithOverflowTrap(allocator, graph, program)) return null;
++    } else if (!try image.permitsLocalShrink(allocator, graph, program)) return null;
+     var query = try cfg.OutputQuery.initWithLiteralIndex(allocator, assembly);
+     defer query.deinit();
+     // Use the maximally removed set: one disappearing load must never certify
+--- a/src/codegen/tass64/unreachable_code.zig
++++ b/src/codegen/tass64/unreachable_code.zig
+@@ -452,13 +452,18 @@
+ }
+ 
+ fn operandDecline(analysis: layout.Analysis, defs: Definitions, protect_stack: bool) Decline {
++    return operandDeclineWithOverflowTrap(analysis, defs, protect_stack, false);
++}
++
++fn operandDeclineWithOverflowTrap(analysis: layout.Analysis, defs: Definitions, protect_stack: bool, allow_trap: bool) Decline {
+     for (defs.items) |def| {
+         if (def.alias) |alias| {
+             if (valueOf(defs.items, alias, 0) == null) return .unproven_layout;
+         }
+     }
+-    for (analysis.nodes.items) |node| {
++    for (analysis.nodes.items, 0..) |node, index| {
+         if (machine.Instruction.parse(node.text)) |inst| {
++            if (allow_trap and layout.isStackOverflowTrap(analysis.nodes.items, index)) continue;
+             const proof = instructionProof(node, analysis, defs.items) orelse return .unproven_layout;
+             if (proof.access) |access| {
+                 if (defs.observesImage(access.base, access.additional)) return .code_observer;
+@@ -519,6 +524,16 @@
+     return permitsLocalRewrite(a, analysis, program, true);
+ }
+ 
++/// Ordinary private byte-value rewrites retain every trap instruction and
++/// control edge. Recognize only the existing complete runtime overflow packet;
++/// arbitrary BRK/RTI, code observers and physical stack observers still decline.
++pub fn permitsPrivateStackRewriteWithOverflowTrap(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program) !bool {
++    if (!try layout.controlsUnobservedWithStackOverflowTrap(a, analysis)) return false;
++    const defs = (try collectDefinitions(a, analysis)) orelse return false;
++    defer a.free(defs.items);
++    return permitsBoundedRewriteWithOverflowTrap(a, analysis, program, defs, true, true);
++}
++
+ fn permitsLocalRewrite(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, protect_stack: bool) !bool {
+     if (!try layout.controlsUnobserved(a, analysis)) return false;
+     const defs = (try collectDefinitions(a, analysis)) orelse return false;
+@@ -564,10 +579,14 @@
+ }
+ 
+ fn permitsBoundedRewrite(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, defs: Definitions, protect_stack: bool) !bool {
++    return permitsBoundedRewriteWithOverflowTrap(a, analysis, program, defs, protect_stack, false);
++}
++
++fn permitsBoundedRewriteWithOverflowTrap(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, defs: Definitions, protect_stack: bool, allow_trap: bool) !bool {
+     const image = placement_domains.ImageRange{ .start = defs.image_start, .end = defs.image_end };
+     if (!((image.start >= 0x0200 and image.end <= 0x8000) or
+         (image.start >= 0xc000 and image.end <= 0xd000))) return false;
+-    if (defs.items.len == 0 or !uniqueDefinitions(defs.items) or operandDecline(analysis, defs, protect_stack) != .none or helperCodeObserved(analysis)) return false;
++    if (defs.items.len == 0 or !uniqueDefinitions(defs.items) or operandDeclineWithOverflowTrap(analysis, defs, protect_stack, allow_trap) != .none or helperCodeObserved(analysis)) return false;
+     if (try placement_domains.observesMovableImage(a, program, image)) return false;
+     return !protect_stack or !try placement_domains.observesMovableImage(a, program, .{ .start = 0x100, .end = 0x200 });
+ }
+--- a/src/codegen/tass64/branch_layout.zig
++++ b/src/codegen/tass64/branch_layout.zig
+@@ -56,7 +56,9 @@
+ }
+ // Same conservative control boundary as branch_A: all explicit control targets
+ // are unique named code entries, never numeric, offset, indirect or raw data.
+-fn isStackOverflowTrap(lines: []const Line, index: usize) bool {
++/// The sole BRK packet accepted by stack-aware layout consumers. It must be
++/// the complete runtime code section, with no extra entry or instruction.
++pub fn isStackOverflowTrap(lines: []const Line, index: usize) bool {
+     if (index == 0 or index + 1 >= lines.len) return false;
+     const trap = lines[index];
+     if (!trap.runtime or trap.zone != .code or !std.mem.eql(u8, trap.text, "brk")) return false;
+@@ -281,6 +283,11 @@
+ /// A mnemonic or directive name does not refer to a same-named function.
+ pub fn controlsUnobserved(a: std.mem.Allocator, analysis: Analysis) !bool {
+     return analysis.complete and try controlsKnown(a, analysis.nodes.items, false) and
++        !codeObserved(analysis.nodes.items, true);
++}
++
++pub fn controlsUnobservedWithStackOverflowTrap(a: std.mem.Allocator, analysis: Analysis) !bool {
++    return analysis.complete and try controlsKnown(a, analysis.nodes.items, true) and
+         !codeObserved(analysis.nodes.items, true);
+ }
+ 
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -65,6 +65,7 @@
+     _ = @import("stack_literal_allocation_tests.zig");
+     _ = @import("stack_reverse_literal_tests.zig");
+     _ = @import("mixed_induction_tests.zig");
++    _ = @import("stack_register_values_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/stack_register_values_tests.zig
+@@ -0,0 +1,100 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/register_values.zig");
++const a = std.testing.allocator;
++const source =
++    \\memory { region frames:c64 at 0xc800 size 256; stack in frames; image prg { address_limit=0xc000; } }
++    \\fn f() callconv(.stack) void {}
++    \\export fn main() void { f(); }
++;
++const header = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const end = "    rts\n; zeropage_section_end owner=function:f kind=code\n" ++
++    "; zeropage_section_begin owner=function:f kind=static_frame\nf_a:\n    .byte 0\nf_hi:\n    .byte 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++
++fn check(program_source: []const u8, prefix: []const u8, body: []const u8, suffix: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, program_source);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ prefix, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |text| a.free(text);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ prefix, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedForwarding);
++    } else try std.testing.expect(result == null);
++}
++
++test "stack register values retain stores and forward fixed arena bytes" {
++    try check(source, header, "    ldx $c803\n    lda $c802\n    sta $c804\n    stx $c805\n    ldx $c805\n    lda $c804\n    clc\n    adc $c804\n", end, "    ldx $c803\n    lda $c802\n    sta $c804\n    stx $c805\n    clc\n    adc $c804\n");
++    try check(source, header, "    ldx $c800\n    stx $c801\n    lda $c801\n", end, "    ldx $c800\n    stx $c801\n    txa\n");
++    try check(source, header, "    lda #37\n    sta $c800\n    lda #8\n    ldy $c800\n", end, "    lda #37\n    sta $c800\n    lda #8\n    ldy #37\n");
++}
++
++test "stack register values separate resident arena and overlapping bytes" {
++    try check(source, header, "    ldx $c800\n    inc $c801\n    lda $c800\n", end, "    ldx $c800\n    inc $c801\n    txa\n");
++    try check(source, header, "    ldx $c800\n    inc $c800\n    lda $c800\n", end, null);
++    try check(source, header, "    ldx $c800\n    inc f_a\n    lda $c800\n", end, "    ldx $c800\n    inc f_a\n    txa\n");
++    try check(source, header, "    ldx f_hi\n    inc $c800\n    lda f_hi\n", end, "    ldx f_hi\n    inc $c800\n    txa\n");
++    const overlapping = try std.mem.replaceOwned(u8, a, end, "f_a:\n", "* = $c800\nf_a:\n");
++    defer a.free(overlapping);
++    try check(source, header, "    ldx $c800\n    inc f_a\n    lda $c800\n", overlapping, null);
++}
++
++test "stack register values clear facts at indirect unknown and control effects" {
++    for ([_][]const u8{
++        "    sta (zeropage_stack_fp),y\n", "    lda (zeropage_stack_fp),y\n",
++        "    sta $c800,x\n",               "    lda $c800,x\n",
++        "    sta $c900\n",                 "    lda $dc04\n",
++        "    sta zeropage_stack_sp\n",     "    jsr helper\n",
++        "again:\n",                        "    sed\n",
++        "    pha\n    pla\n",
++    }) |barrier| {
++        const body = try std.mem.concat(a, u8, &.{ "    ldx $c800\n", barrier, "    lda $c800\n" });
++        defer a.free(body);
++        try check(source, header, body, end, null);
++    }
++}
++
++test "stack register values retain final NZ and invalidate overwritten aliases" {
++    try check(source, header, "    ldx $c800\n    lda $c801\n    ldx $c800\n    lda $c801\n", end, null);
++    try check(source, header, "    ldx $c800\n    lda #9\n    sta $c800\n    lda #8\n    lda $c800\n", end, "    ldx $c800\n    lda #9\n    sta $c800\n    lda #8\n    lda #9\n");
++}
++
++test "stack register values retain source hardware arena pointer and public observers" {
++    for ([_][]const u8{ "0xc800", "0x00f7", "0x0100", "0x2000" }) |address| {
++        const tail = try std.fmt.allocPrint(a, "export fn main() void {{f();const p:*volatile u8=@ptrFromInt({s});_=p.*;}}", .{address});
++        defer a.free(tail);
++        const text = try std.mem.concat(a, u8, &.{ source[0..std.mem.indexOf(u8, source, "export fn main()").?], tail });
++        defer a.free(text);
++        try check(text, header, "    ldx $c800\n    lda $c800\n", end, null);
++    }
++    try check(source ++ "\nexport fn public() void {}", header, "    ldx $c800\n    lda $c800\n", end, null);
++    const forged = try std.mem.replaceOwned(u8, a, header, "$f7", "$f8");
++    defer a.free(forged);
++    try check(source, forged, "    ldx $c800\n    lda $c800\n", end, null);
++}
++
++test "stack register values accept alternate pointer fields without forwarding them" {
++    const configured = try std.mem.replaceOwned(u8, a, source, "stack in frames;", "stack in frames zp sp 0xe0 fp 0xe2;");
++    defer a.free(configured);
++    const prefix = "zeropage_stack_sp = $e0\nzeropage_stack_fp = $e2\n* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++    try check(configured, prefix, "    ldx $c800\n    lda $c800\n", end, "    ldx $c800\n    txa\n");
++}
++
++test "stack register values accept only the complete unchanged runtime overflow packet" {
++    const trap = "; zeropage_section_begin owner=runtime kind=code\nzeropage_stack_overflow_trap:\n    brk\n    jmp zeropage_stack_overflow_trap\n; zeropage_section_end owner=runtime kind=code\n";
++    try check(source, header, "    ldx $c800\n    lda $c800\n", end ++ trap, "    ldx $c800\n    txa\n");
++    for ([_][2][]const u8{
++        .{ "owner=runtime", "owner=function:f" },
++        .{ "    brk\n", "extra_entry:\n    brk\n" },
++        .{ "    brk\n", "    brk\n    nop\n" },
++        .{ "    brk\n", "    rti\n" },
++        .{ "zeropage_stack_overflow_trap", "arbitrary_trap" },
++    }) |edit| {
++        const changed = try std.mem.replaceOwned(u8, a, end ++ trap, edit[0], edit[1]);
++        defer a.free(changed);
++        try check(source, header, "    ldx $c800\n    lda $c800\n", changed, null);
++    }
++    try check(source, header, "    ldx $c800\n    brk\n    lda $c800\n", end ++ trap, null);
++}

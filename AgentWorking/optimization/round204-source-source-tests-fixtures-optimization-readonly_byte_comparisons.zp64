@@ -1,0 +1,34 @@
+// The six comparison helpers are unchanged from the broad host fixture.
+memory { image prg { address_limit = 0xc000; } }
+
+fn less(a: u8, b: u8) bool { return a < b; }
+fn lessEqual(a: u8, b: u8) bool { return a <= b; }
+fn greater(a: u8, b: u8) bool { return a > b; }
+fn greaterEqual(a: u8, b: u8) bool { return a >= b; }
+fn equal(a: u8, b: u8) bool { return a == b; }
+fn unequal(a: u8, b: u8) bool { return a != b; }
+
+fn boolPair(flag: bool, other: bool) bool { return flag and other; }
+fn signedEqual(value: i8, other: i8) bool { return value == other; }
+
+fn benchmark() callconv(.static) void {
+    const seed: *volatile u8 = @ptrFromInt(0xc100);
+    const sample: *volatile u8 = @ptrFromInt(0xc101);
+    const signed_seed: *volatile i8 = @ptrFromInt(0xc100);
+    const output: *volatile u16 = @ptrFromInt(0xc110);
+    const a: u8 = seed.*;
+    const b: u8 = sample.*;
+    const flag: bool = a < b;
+    const signed: i8 = signed_seed.*;
+    var mask: u16 = 0;
+    if (less(a, b)) { mask += 1; }
+    if (lessEqual(a, b)) { mask += 2; }
+    if (greater(a, b)) { mask += 4; }
+    if (greaterEqual(a, b)) { mask += 8; }
+    if (equal(a, b)) { mask += 16; }
+    if (unequal(a, b)) { mask += 32; }
+    if (boolPair(flag, true)) { mask += 64; }
+    if (signedEqual(signed, @as(i8, 255))) { mask += 128; }
+    output.* = mask;
+}
+export fn main() void { benchmark(); }

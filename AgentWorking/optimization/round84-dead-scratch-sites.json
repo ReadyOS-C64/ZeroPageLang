@@ -1,0 +1,145 @@
+{
+  "status": "green",
+  "compiler_sha256": "428a958d16b2bdac3c29f986fd69a1792e349c612dc3e6793272ece098419cb4",
+  "summary": {
+    "images": 6,
+    "stores_removed": 24,
+    "other_removed": 18,
+    "bytes_saved": 90,
+    "cycles_saved": 162
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "prg_bytes": [
+        179,
+        163
+      ],
+      "cycles": [
+        207,
+        187
+      ],
+      "before_assembly_sha256": "2fd999b0e64a810b4399b0542bfe10f35baf34514cd522c14bba86bf970770a8",
+      "after_assembly_sha256": "d58738536679393d01fe162687d6f9213bbd85bd7c0e741f18f72426eeaa22e2",
+      "removed_instructions": [
+        "ldy #$10",
+        "sty zeropage_ptr_tmp",
+        "ldx #$c1",
+        "stx zeropage_ptr_tmp+1",
+        "ldx #$c1",
+        "lda #$ff",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+      "prg_bytes": [
+        235,
+        195
+      ],
+      "cycles": [
+        257,
+        207
+      ],
+      "before_assembly_sha256": "aa099cde8dadac182ed2fa063d039fbbfa7256288059f217019aba2d60286ff0",
+      "after_assembly_sha256": "84c073b5144c4b2c330db07a3e270b5d456b1bb9c157e7ba8dc302a17d6e4d06",
+      "removed_instructions": [
+        "ldx #$c3",
+        "lda #$fe",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1",
+        "ldx #$c4",
+        "lda #$01",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1",
+        "ldy #$ff",
+        "sty zeropage_ptr_tmp",
+        "ldx #$c1",
+        "stx zeropage_ptr_tmp+1",
+        "ldx #$c1",
+        "lda #$ff",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1",
+        "ldy #$ff",
+        "sty zeropage_ptr_tmp",
+        "ldx #$c3",
+        "stx zeropage_ptr_tmp+1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/masked_multiply_ranges.zp64",
+      "prg_bytes": [
+        479,
+        464
+      ],
+      "cycles": [
+        2092,
+        2024
+      ],
+      "before_assembly_sha256": "0952ca502ec2fe0968678820200ec350dc599620cb0d8b43bca176ea6771c3e0",
+      "after_assembly_sha256": "75487d9a81850af8790f10fdf245f6854ebde0661dcd6cb854985f79e1c59667",
+      "removed_instructions": [
+        "stx zeropage_mul_lhs+1",
+        "stx zeropage_mul_lhs+1",
+        "stx zeropage_mul_lhs+1",
+        "stx zeropage_mul_lhs+1",
+        "stx zeropage_mul_lhs+1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+      "prg_bytes": [
+        251,
+        248
+      ],
+      "cycles": [
+        4227,
+        4223
+      ],
+      "before_assembly_sha256": "9c645311592311a4b2be8215505cf0c6cb838ec2b6ebfa00c18c98effe2e774a",
+      "after_assembly_sha256": "54b12f57f785dc6a1bba885deacc851872ff2a125fede4ecc6d11c1a3f0a6953",
+      "removed_instructions": [
+        "stx zeropage_mul_lhs+1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "prg_bytes": [
+        420,
+        412
+      ],
+      "cycles": [
+        586,
+        576
+      ],
+      "before_assembly_sha256": "b6d9d5992eb112c4633823f55b942b8922efbf42bfa5a23062b1ebde5d9e1263",
+      "after_assembly_sha256": "6f81755bbf6586c24224c3bfa5d75577a96d1f985b4c8839e9fad91f8a9789c2",
+      "removed_instructions": [
+        "ldx #$c1",
+        "lda #$00",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1"
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64",
+      "prg_bytes": [
+        665,
+        657
+      ],
+      "cycles": [
+        36663,
+        36653
+      ],
+      "before_assembly_sha256": "0554fc9d437057a4d0f6f2743300942a90169c078cd30c27e4595e7d7e6f445a",
+      "after_assembly_sha256": "b240b856cfd6988e363ef136d4f4825e6f1cf98982d06d9592a28b813b92b96e",
+      "removed_instructions": [
+        "ldx #$40",
+        "lda #$00",
+        "sta zeropage_ptr_tmp",
+        "stx zeropage_ptr_tmp+1"
+      ]
+    }
+  ]
+}

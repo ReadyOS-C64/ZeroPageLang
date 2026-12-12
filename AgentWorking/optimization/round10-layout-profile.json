@@ -1,0 +1,99 @@
+{
+  "format": "zeropage-layout-profile-v1",
+  "total_cycle_saving": 41734,
+  "pointer_copy_saving": 40460,
+  "winner_indexed_page_saving": 1218,
+  "other_branch_page_saving": 56,
+  "winner_indirect_before": [
+    {
+      "pc": 5534,
+      "hits": 1445,
+      "cycles": 7348
+    },
+    {
+      "pc": 5553,
+      "hits": 1445,
+      "cycles": 7469
+    },
+    {
+      "pc": 5572,
+      "hits": 1445,
+      "cycles": 8076
+    }
+  ],
+  "winner_indirect_after": [
+    {
+      "pc": 5534,
+      "hits": 1445,
+      "cycles": 7225
+    },
+    {
+      "pc": 5543,
+      "hits": 1445,
+      "cycles": 7225
+    },
+    {
+      "pc": 5552,
+      "hits": 1445,
+      "cycles": 7225
+    }
+  ],
+  "trial_board_address_before": 7163,
+  "trial_board_address_after": 7143,
+  "changed_branches": [
+    {
+      "owner": "function:applyMove",
+      "label": "if_10_else",
+      "ordinal": 0,
+      "before": {
+        "pc": 6652,
+        "label": "if_10_else",
+        "owner": "function:applyMove",
+        "opcode": 208,
+        "target": 6657,
+        "crosses_page": true,
+        "hits": 61,
+        "cycles": 242,
+        "taken": 60
+      },
+      "after": {
+        "pc": 6632,
+        "label": "if_10_else",
+        "owner": "function:applyMove",
+        "opcode": 208,
+        "target": 6637,
+        "crosses_page": false,
+        "hits": 61,
+        "cycles": 182,
+        "taken": 60
+      }
+    },
+    {
+      "owner": "function:deadBoard",
+      "label": "bool_not_29_done",
+      "ordinal": 0,
+      "before": {
+        "pc": 6159,
+        "label": "bool_not_29_done",
+        "owner": "function:deadBoard",
+        "opcode": 208,
+        "target": 6164,
+        "crosses_page": false,
+        "hits": 7,
+        "cycles": 18,
+        "taken": 4
+      },
+      "after": {
+        "pc": 6139,
+        "label": "bool_not_29_done",
+        "owner": "function:deadBoard",
+        "opcode": 208,
+        "target": 6144,
+        "crosses_page": true,
+        "hits": 7,
+        "cycles": 22,
+        "taken": 4
+      }
+    }
+  ]
+}

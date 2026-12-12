@@ -1,0 +1,5 @@
+import json,subprocess
+from pathlib import Path
+w=Path('build/opt-after/round267');s=(w/'native.cpp').read_text();needle='last[at-0x100]=producer;++hw;';assert s.count(needle)==1;s=s.replace(needle,'if(phase&&producer.kind==1)producer.site^=1;'+needle);(w/'native-provenance-fault.cpp').write_text(s)
+cmd=['/usr/bin/clang++','-std=c++20','-O2','-Ithird_party/peddle',str(w/'native-provenance-fault.cpp'),*[str(Path('third_party/peddle/Peddle')/n)for n in ['Peddle.cpp','PeddleDebugger.cpp','PeddleDisassembler.cpp','StrWriter.cpp']],'-o',str(w/'native-provenance-fault')];p=subprocess.run(cmd,capture_output=True,text=True);(w/'native-provenance-fault-build.log').write_text(p.stdout+p.stderr);p.check_returncode()
+p=subprocess.run([str(w/'native-provenance-fault'),str(w/'native/xor/before.prg'),str(w/'native/xor/after.prg'),str(w/'native/xor/plan'),str(w/'native/quick-xor.cases')],capture_output=True,text=True);(w/'adverse/hardware-provenance-metadata.log').write_text(p.stdout+p.stderr);assert p.returncode==5 and 'unattributed hardware byte' in p.stderr and not p.stdout;print('Separate last-producer metadata control rejects:',p.stderr.strip(),flush=True)

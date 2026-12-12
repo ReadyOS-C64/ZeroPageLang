@@ -1,0 +1,38 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_123322/manifest.json",
+  "expected": 62459,
+  "contract": {
+    "allocation_proof": {
+      "reclaimed_cells": 3,
+      "reclaimed_bytes": 6,
+      "only_exact_scalar_declarations_removed": true,
+      "retained_data_geometry_verified": true
+    },
+    "removed_stores": 0,
+    "logical_cells": 3,
+    "arena_cells": 0,
+    "retained_instructions_unchanged": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Actual C64 original primary static nested algorithm with self-initialized FFFF/FF inputs and a status byte derived from the independent recurrence result. Normal interrupts remain enabled. Fresh R172/R173 variant images differ only by six bytes of unread private local storage; original unchanged primary static benchmark inputs and all source assignments/returns are separately covered by the full native suite and strengthened replays.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/vice/static.py": "485e1923886f08237550b3934d49aa2f46ce9c0cda1977d05aa98f396a5fe12a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_123322/manifest.json": "d310c2e5d2c63152d6caba7eace0c7b3cf7dc0319b457aa3c108c92802547017",
+    "build/opt-after/round173/vice/after.prg": "8b77ac9fd81d1e8421719e6584b4b36e4e8bc48184c5ecb83f1c29f47db99d30",
+    "build/opt-after/round173/vice/after.prg.asm": "fa9f9af214c60577af6256b85ea6fd51c2900f9cdbdb7f28f8e8d59fc513a94e",
+    "build/opt-after/round173/vice/after.prg.labels": "794f7d536481d9d4afabd871c2e3d230af5ae765fb4d30f5f3a91ce99268659a",
+    "build/opt-after/round173/vice/after.prg.zpmap.json": "4f2beea5f9512775b522c93e514a0597b508c9176312ba8cabe27d6abe7c5605",
+    "build/opt-after/round173/vice/before.prg": "00842d568a98fcfd27bc6f57deba0c0211feac73310d7178f298c32bbbfbacc7",
+    "build/opt-after/round173/vice/before.prg.asm": "09770ec2a597b8d307e0ed0f864aab70a4f23cba1ded6a171f636f9d5fed2a48",
+    "build/opt-after/round173/vice/before.prg.labels": "50dbf5558b620eb8390a14ffd9c35521245a5d66222be14a8337589a38263b16",
+    "build/opt-after/round173/vice/before.prg.zpmap.json": "d83ff3c96a41607c8d90c7cb14d6b9b9949edb4ae6e9687379f26795d7673f50",
+    "build/opt-after/round173/vice/private-stores.vice.yaml": "a0c94dacee3b39d0217d30a7fb3484b3093185ac5a29a1eee7686412c6a4bd80",
+    "build/opt-after/round173/vice/static.zp64": "509724a57982687ee9aac7b01aa96ba51729738f025852df973cadb6b11bdd0a",
+    "build/opt-after/round173/zp64c-after": "76cc37e1b03143c6e83ae51b4872780f39beb5e74225632040020adef03df6e7",
+    "build/opt-after/round173/zp64c-before": "c04f7fd4a14f5245ed1f786516185c4a87fa0c95b631cb520128226b0e78df9d",
+    "examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8"
+  }
+}

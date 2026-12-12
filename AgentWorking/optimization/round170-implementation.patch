@@ -1,0 +1,454 @@
+--- a/src/codegen/tass64/stack_pointer_proof.zig
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -93,7 +93,7 @@
+     a: std.mem.Allocator,
+     graph: layout.Analysis,
+     model: *const storage.Model,
+-    domain: private.Domain,
++    domain: ?private.Domain,
+     functions: []const loops.Function,
+     starts: []usize,
+     bindings: std.StringHashMap(u16),
+@@ -102,16 +102,16 @@
+     frame_pointer_bounds: []PointerBounds,
+     access_bounds: []PointerBounds,
+     loaded_values: ?[]LoadedByte,
+-    sp_address: u16,
+-    fp_address: u16,
++    sp_address: ?u16,
++    fp_address: ?u16,
+     active: std.ArrayList([]const u8) = .empty,
+     // Bounds allocation and repeated interprocedural dataflow, independently
+     // of source execution time. Exhaustion declines this optional proof.
+     budget: usize = 8_000_000,
+ 
+     fn recordPointer(self: *Engine, raw: usize, state: State) void {
+-        self.recordBound(&self.stack_pointer_bounds[raw], self.sp_address, state);
+-        self.recordBound(&self.frame_pointer_bounds[raw], self.fp_address, state);
++        if (self.sp_address) |address| self.recordBound(&self.stack_pointer_bounds[raw], address, state);
++        if (self.fp_address) |address| self.recordBound(&self.frame_pointer_bounds[raw], address, state);
+     }
+ 
+     fn recordBound(_: *Engine, result: *PointerBounds, pointer: u16, state: State) void {
+@@ -139,8 +139,8 @@
+     fn numeric(self: *Engine, address: u32) !?usize {
+         if (address < 2 or address > 65535) return error.Unproven;
+         if (address < 256) return @intCast(address);
+-        if (address >= self.domain.start and address < self.domain.end)
+-            return @intCast(256 + address - self.domain.start);
++        if (self.domain) |domain| if (address >= domain.start and address < domain.end)
++            return @intCast(256 + address - domain.start);
+         // A fixed absolute address cannot silently alias an imprecisely
+         // placed symbolic cell, or a code byte whose meaning may move.
+         if (!(address >= 0x200 and (address < 0xa000 or (address >= 0xc000 and address < 0xd000)))) return error.Unproven;
+@@ -176,11 +176,29 @@
+                 const y = state.registers[2] orelse return error.Unproven;
+                 const address = @as(u32, low) + (@as(u32, high) << 8) + y;
+                 if (std.mem.eql(u8, name, "zeropage_stack_sp") or std.mem.eql(u8, name, "zeropage_stack_fp")) {
+-                    if (address < self.domain.start or address >= self.domain.end) return error.Unproven;
++                    const domain = self.domain orelse return error.Unproven;
++                    if (address < domain.start or address >= domain.end) return error.Unproven;
+                     self.accesses[raw] = true;
+                     self.access_bounds[raw].include(@intCast(address));
+                 }
+                 break :indirect try self.numeric(address);
++            },
++            .unknown => indexed: {
++                // The general effects parser deliberately leaves numeric
++                // indexed syntax opaque. Interpret only actual absolute RAM
++                // operands with a known index here; do not guess ZP wrapping,
++                // forced-byte addressing or an effective address after wrap.
++                const line = std.mem.trim(u8, self.graph.raw.items[raw], " \t\r");
++                const split = std.mem.indexOfAny(u8, line, " \t") orelse return error.Unproven;
++                var text = std.mem.trim(u8, line[split..], " \t");
++                if (std.mem.startsWith(u8, text, "@w ")) text = std.mem.trimStart(u8, text[3..], " \t");
++                const comma = std.mem.indexOfScalar(u8, text, ',') orelse return error.Unproven;
++                const base = machine.integer(text[0..comma]) orelse return error.Unproven;
++                const index = std.mem.trim(u8, text[comma + 1 ..], " \t");
++                const register: usize = if (std.mem.eql(u8, index, "x")) 1 else if (std.mem.eql(u8, index, "y")) 2 else return error.Unproven;
++                const value = state.registers[register] orelse return error.Unproven;
++                if (base < 256 or base > 65535 or base + value > 65535) return error.Unproven;
++                break :indexed try self.numeric(base + value);
+             },
+             else => error.Unproven,
+         };
+@@ -359,12 +377,18 @@
+     return proveInternal(a, graph, model, domain, functions, true);
+ }
+ 
+-fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function, capture_loads: bool) !?Certificate {
++/// Same unknown-entry value engine for standalone static storage. No SP/FP
++/// address is fabricated when the image has no software stack.
++pub fn proveStaticWithLoadedValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
++    return proveInternal(a, graph, model, null, functions, true);
++}
++
++fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool) !?Certificate {
+     var arena = std.heap.ArenaAllocator.init(a);
+     defer arena.deinit();
+     const scratch = arena.allocator();
+     const starts = try scratch.alloc(usize, model.frames.items.len);
+-    var count: usize = @intCast(256 + domain.end - domain.start);
++    var count: usize = if (domain) |value| @intCast(256 + value.end - value.start) else 256;
+     for (model.frames.items, 0..) |frame, index| {
+         starts[index] = count;
+         count += frame.bytes;
+@@ -405,10 +429,10 @@
+     @memset(access_bounds, .unvisited);
+     const loaded_values: []LoadedByte = if (capture_loads) try scratch.alloc(LoadedByte, graph.raw.items.len) else &.{};
+     @memset(loaded_values, .unvisited);
+-    const sp_address = bindings.get("zeropage_stack_sp") orelse return null;
+-    if (sp_address < 2 or sp_address >= 255) return null;
+-    const fp_address = bindings.get("zeropage_stack_fp") orelse return null;
+-    if (fp_address < 2 or fp_address >= 255) return null;
++    const sp_address = if (domain != null) bindings.get("zeropage_stack_sp") orelse return null else null;
++    const fp_address = if (domain != null) bindings.get("zeropage_stack_fp") orelse return null else null;
++    if (sp_address) |address| if (address < 2 or address >= 255) return null;
++    if (fp_address) |address| if (address < 2 or address >= 255) return null;
+     var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .sp_address = sp_address, .fp_address = fp_address };
+     const cells = try scratch.alloc(?u8, count);
+     @memset(cells, null);
+--- a/src/codegen/tass64/stack_pointer_constants.zig
++++ b/src/codegen/tass64/stack_pointer_constants.zig
+@@ -10,10 +10,19 @@
+ const cfg = @import("cfg_dead_values.zig");
+ 
+ const Packet = struct { first: usize, source_fp: bool, subtract: bool, amount: u16 };
+-const LoadKind = union(enum) { pointer: struct { source_fp: bool, high: bool }, absolute: u32, indirect };
++const LoadKind = union(enum) { pointer: struct { source_fp: bool, high: bool }, absolute: u32, indirect, owned: machine.Symbol };
+ const PointerLoad = struct { raw: usize, op: machine.Op, kind: LoadKind };
+ const LoadPlan = struct { raw: usize, op: machine.Op, value: u8 };
+ const Plan = struct { first: usize, result: u16, carry: ?bool, clear_v: bool };
++
++// Symbolic identities are tracked separately from numeric addresses. Restrict
++// forwarding to certified resident RAM; the engine rejects any numeric alias
++// into an imprecisely located frame instead of guessing its final address.
++fn ownedByte(model: *const storage.Model, reference: machine.Symbol) bool {
++    const location = model.resolve(reference, 1) orelse return false;
++    const frame = model.frames.items[location.frame];
++    return frame.valid and frame.ordinary_ram and frame.lower >= 0x200 and frame.upper <= 0xa000;
++}
+ 
+ fn symbol(node: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
+     const inst = machine.Instruction.parse(node.text) orelse return false;
+@@ -55,9 +64,10 @@
+         return .{ .raw = node.index, .op = inst.op, .kind = .indirect };
+     if (inst.operand != .direct) return null;
+     const ref = inst.operand.direct;
++    const source_fp = std.mem.eql(u8, ref.name, "zeropage_stack_fp");
++    if (!source_fp and !std.mem.eql(u8, ref.name, "zeropage_stack_sp"))
++        return .{ .raw = node.index, .op = inst.op, .kind = .{ .owned = ref } };
+     if (ref.offset != 0 and ref.offset != 1) return null;
+-    const source_fp = std.mem.eql(u8, ref.name, "zeropage_stack_fp");
+-    if (!source_fp and !std.mem.eql(u8, ref.name, "zeropage_stack_sp")) return null;
+     return .{ .raw = node.index, .op = inst.op, .kind = .{ .pointer = .{ .source_fp = source_fp, .high = ref.offset == 1 } } };
+ }
+ 
+@@ -72,7 +82,15 @@
+ }
+ 
+ fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, include_loads: bool) !?[]u8 {
+-    if (std.mem.indexOf(u8, assembly, "zeropage_stack_sp") == null) return null;
++    const has_stack = std.mem.indexOf(u8, assembly, "zeropage_stack_sp") != null;
++    if (!has_stack and !include_loads) return null;
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++    if (!has_stack) {
++        if (options.abi.default_frame != .static) return null;
++        for (options.abi.functions) |policy| if (policy.frame != .static) return null;
++    }
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+@@ -85,7 +103,7 @@
+         if (matchLoad(node)) |load| try loads.append(a, load);
+     };
+     if (packets.items.len == 0 and loads.items.len == 0) return null;
+-    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
++    const domain: ?private.Domain = if (has_stack) (try private.prove(a, program, graph.raw.items)) orelse return null else null;
+     if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
+     var model = storage.Model.init(a);
+     defer model.deinit();
+@@ -94,13 +112,17 @@
+     defer functions.deinit(a);
+     var capture_values = false;
+     for (loads.items) |load| switch (load.kind) {
+-        .absolute => |address| if (address >= domain.start and address < domain.end) {
+-            capture_values = true;
++        .absolute => |address| if (domain) |arena| {
++            if (address >= arena.start and address < arena.end) capture_values = true;
+         },
+-        .indirect => capture_values = true,
++        .indirect => if (domain != null) { capture_values = true; },
++        .owned => |reference| if (ownedByte(&model, reference)) { capture_values = true; },
+         .pointer => {},
+     };
+-    const proof = if (capture_values) try pointers.proveWithLoadedValues(a, graph, &model, domain, functions.items) else try pointers.prove(a, graph, &model, domain, functions.items);
++    if (!has_stack and !capture_values) return null;
++    const proof = if (domain) |arena|
++        (if (capture_values) try pointers.proveWithLoadedValues(a, graph, &model, arena, functions.items) else try pointers.prove(a, graph, &model, arena, functions.items))
++    else try pointers.proveStaticWithLoadedValues(a, graph, &model, functions.items);
+     const certificate = proof orelse return null;
+     defer certificate.deinit(a);
+     var query: ?cfg.OutputQuery = null;
+@@ -109,13 +131,14 @@
+     var plans: std.ArrayList(Plan) = .empty;
+     defer plans.deinit(a);
+     for (packets.items) |packet| {
++        const arena = domain orelse continue;
+         const raw = graph.nodes.items[packet.first].index;
+         const bound = if (packet.source_fp) certificate.frame_pointer_bounds[raw] else certificate.stack_pointer_bounds[raw];
+         if (bound != .known or bound.known.minimum != bound.known.maximum) continue;
+         const incoming: u32 = bound.known.minimum;
+-        if (incoming < domain.start or incoming > domain.end or (packet.subtract and incoming < packet.amount)) continue;
++        if (incoming < arena.start or incoming > arena.end or (packet.subtract and incoming < packet.amount)) continue;
+         const wide = if (packet.subtract) incoming - packet.amount else incoming + packet.amount;
+-        if (wide < domain.start or wide > domain.end or wide > 65535) continue;
++        if (wide < arena.start or wide > arena.end or wide > 65535) continue;
+         const result: u16 = @intCast(wide);
+         // Binary ADC/SBC overflow depends on the actual high operand, result
+         // and incoming high byte. Low carry/borrow is already in the result.
+@@ -141,8 +164,9 @@
+         if (removed[load.raw]) continue;
+         const value: u8 = switch (load.kind) {
+             .pointer => |pointer| pointer_value: {
++                const arena = domain orelse continue;
+                 const bound = if (pointer.source_fp) certificate.frame_pointer_bounds[load.raw] else certificate.stack_pointer_bounds[load.raw];
+-                if (bound != .known or bound.known.minimum < domain.start or bound.known.maximum > domain.end) continue;
++                if (bound != .known or bound.known.minimum < arena.start or bound.known.maximum > arena.end) continue;
+                 const minimum = bound.known.minimum;
+                 const maximum = bound.known.maximum;
+                 if (pointer.high) {
+@@ -150,16 +174,19 @@
+                 } else if (minimum != maximum) continue;
+                 break :pointer_value @intCast(if (pointer.high) minimum >> 8 else minimum & 255);
+             },
+-            .absolute, .indirect => arena_value: {
++            .absolute, .indirect, .owned => arena_value: {
+                 if (!capture_values) continue;
+                 switch (load.kind) {
+-                    .absolute => |address| if (address < domain.start or address >= domain.end) {
+-                        continue;
++                    .absolute => |address| {
++                        const arena = domain orelse continue;
++                        if (address < arena.start or address >= arena.end) continue;
+                     },
+                     .indirect => {
++                        const arena = domain orelse continue;
+                         const bound = certificate.access_bounds[load.raw];
+-                        if (!certificate.accesses[load.raw] or bound != .known or bound.known.minimum < domain.start or bound.known.maximum >= domain.end) continue;
++                        if (!certificate.accesses[load.raw] or bound != .known or bound.known.minimum < arena.start or bound.known.maximum >= arena.end) continue;
+                     },
++                    .owned => |reference| if (!ownedByte(&model, reference)) { continue; },
+                     else => unreachable,
+                 }
+                 const fact = certificate.loaded_values[load.raw];
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -61,7 +61,10 @@
+     defer std.testing.allocator.free(asm_text);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=plus\n    clc\n    adc #17\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=leftPlus\n    clc\n    adc #17\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sec\n    sbc #1\n    pha\n    lda minus_value+1\n    sbc #1\n    tax\n    pla\n") != null);
++    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
++    defer std.testing.allocator.free(before);
++    try std.testing.expect(std.mem.indexOf(u8, before, "sec\n    sbc #1\n    pha\n    lda minus_value+1\n    sbc #1\n    tax\n    pla\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sec\n    sbc #1\n    pha\n    lda #$02\n    sbc #1\n    tax\n    pla\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_math_tmp:") == null);
+ }
+ 
+@@ -207,10 +210,14 @@
+     defer parsed.deinit(std.testing.allocator);
+     const assembly = try emitProgram(std.testing.allocator, parsed.program);
+     defer std.testing.allocator.free(assembly);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda byte_value\n    cmp #128\n") != null);
++    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
++    defer std.testing.allocator.free(before);
++    try std.testing.expect(std.mem.indexOf(u8, before, "lda byte_value\n    cmp #128\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda #$01\n    cmp #128\n") != null);
+     try expectContainsInOrder(assembly, &.{ "word:", "cpx word_b+1", "bne cmp_word_", "cmp word_b" });
+     try expectContainsInOrder(assembly, &.{ "mixed:", "cpx #0", "bne cmp_word_", "cmp mixed_b" });
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda mark_value\n    cmp #240\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, before, "lda mark_value\n    cmp #240\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda #$f0\n    cmp #240\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_math_tmp") == null);
+ }
+ 
+@@ -778,8 +785,8 @@
+         "main:",                     "sta add8_a",                "sta add8_b",                          "sta (zeropage_stack_sp),y",
+         "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "jsr add8",                            "sta zeropage_stack_ret_lo",
+         "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "lda #$00\n    sta zeropage_stack_fp", "lda #$c8\n    sta zeropage_stack_fp+1",
+-        "lda zeropage_stack_ret_lo", "sta add16_a",               "jsr add16",                           "stx zeropage_stack_ret_hi",
+-        "lda zeropage_stack_ret_lo", "ldx zeropage_stack_ret_hi",
++        "lda #$05\n    sta $c800", "sta add16_a",               "jsr add16",                           "stx zeropage_stack_ret_hi",
++        "lda zeropage_stack_ret_lo", "ldx #$01",
+     });
+ }
+ 
+--- a/src/codegen/tass64/boolean_materialization_backend_tests.zig
++++ b/src/codegen/tass64/boolean_materialization_backend_tests.zig
+@@ -70,6 +70,12 @@
+     allocator.free(current);
+     current = completed;
+     if (try @import("register_values.zig").rewrite(allocator, program, current)) |forwarded| {
++        allocator.free(current);
++        current = forwarded;
++    }
++    // Keep the earlier pass-specific instruction/label proof independent;
++    // compose the later managed-value phase for the final pipeline check.
++    if (try @import("stack_pointer_constants.zig").rewrite(allocator, program, current)) |forwarded| {
+         allocator.free(current);
+         current = forwarded;
+     }
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -133,6 +133,12 @@
+         laid_out = cleaned;
+     }
+     if (try @import("register_values.zig").rewrite(allocator, program, laid_out)) |forwarded| {
++        allocator.free(laid_out);
++        laid_out = forwarded;
++    }
++    // Keep the earlier pass-specific instruction/label proof independent;
++    // compose the later managed-value phase for the final pipeline check.
++    if (try @import("stack_pointer_constants.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+--- a/src/literal_pointer_io_tests.zig
++++ b/src/literal_pointer_io_tests.zig
+@@ -57,7 +57,8 @@
+     );
+     defer a.free(assembly);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldx #195\n    lda main_flag\n    sec\n    beq if_0_else\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    sta $c3ff\n    lda zeropage_ptr_value+1\n    sta $c400\n") != null);
++    // The high result byte is known on this branch; keep both ordered writes.
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    sta $c3ff\n    lda #$81\n    sta $c400\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "main_output:\n") == null);
+ }
+ 
+--- a/src/affine_reduction_tests.zig
++++ b/src/affine_reduction_tests.zig
+@@ -24,11 +24,13 @@
+     return pipeline.emitProgram(a, parsed.program);
+ }
+ 
++// Agreed managed-load values may forward saved Y and invariant low terms.
++// These checks retain the complete zero-trip/exit status and kernel sequence.
+ test "affine reduction keeps the zero trip and reconstructs the original exit" {
+     const assembly = try emit(sample);
+     defer a.free(assembly);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "while_0_top:\n    ldx sum_count\n    txa\n    sec\n    beq while_0_done\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy sum_index\n    lda sum_count\n    sta sum_index\n    stx sum_index+1\n    cpx #0\n    clv\nwhile_0_done:\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy #$01\n    lda sum_count\n    sta sum_index\n    stx sum_index+1\n    cpx #0\n    clv\nwhile_0_done:\n") != null);
+ }
+ 
+ test "affine reduction recognizes signed digit multiplication and a wide bias" {
+@@ -92,8 +94,8 @@
+         "    lda #3\n    clv\n    cmp sum_count\n    jmp while_0_done\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_group_init_while_0_top:\n    sty sum_index\n    ldy #30\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    tya\n    clc\n    adc #27\n    tay\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_group_exit_while_0_top:\n    ldy sum_index\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy sum_index\n    txa\n    eor #$ff\n" ++
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_group_exit_while_0_top:\n    ldy #$01\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy #$01\n    txa\n    eor #$ff\n" ++
+         "    adc sum_count\n    sta zeropage_mul_lhs\n    adc #0\n    sta sum_index\n" ++
+         "    ldx #0\n    stx zeropage_mul_lhs+1\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    cmp sum_count\nzeropage_affine_group_compared_while_0_top:\nwhile_0_done:\nwhile_1_top:\n") != null);
+@@ -150,5 +152,5 @@
+     const assembly = try emit(source);
+     defer a.free(assembly);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    beq while_0_done\n    lda #$07\n    sta sum_index\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "while_0_body:\n    clc\n    lda sum_index\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "while_0_body:\n    clc\n    lda #$07\n") != null);
+ }
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -73,6 +73,7 @@
+     _ = @import("stack_pointer_load_tests.zig");
+     _ = @import("word_add_packet_tests.zig");
+     _ = @import("arena_load_value_tests.zig");
++    _ = @import("managed_load_value_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/managed_load_value_tests.zig
+@@ -0,0 +1,76 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/stack_pointer_constants.zig");
++const a = std.testing.allocator;
++const source = "fn f() callconv(.static) void {} export fn main() void {f();}";
++const prefix = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nf_value:\n    .byte 0,0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++
++fn check(text: []const u8, head: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedManagedValue);
++    } else try std.testing.expect(result == null);
++}
++
++test "managed values propagate all load registers retaining stores and status consumers" {
++    try check(source, prefix, "    lda #$80\n    sta f_value\n    lda f_value\n    ldx f_value\n    ldy f_value\n    bmi done\ndone:\n", "    lda #$80\n    sta f_value\n    lda #$80\n    ldx #$80\n    ldy #$80\n    bmi done\ndone:\n");
++}
++
++test "managed values preserve uninitialized unknown carry and indexed fallbacks" {
++    try check(source, prefix, "    lda f_value\n", null);
++    try check(source, prefix, "    lda $c100\n    sta f_value\n    lda f_value\n", null);
++    try check(source, prefix, "    ldx #0\n    lda $c100\n    clc\n    adc #3\n    sta f_value\n    txa\n    adc #0\n    sta f_value+1\n    lda f_value+1\n", null);
++    try check(source, prefix, "    lda #1\n    sta f_value\n    lda f_value,x\n", null);
++}
++
++test "managed values merge callers and loop joins without reviving unknown" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n", "    lda #1\n    sta f_value\n    jsr f\n    lda #2\n    sta f_value\n    jsr f\n");
++    defer a.free(callers);
++    try check(source, callers, "    lda f_value\n", null);
++    const unknown = try std.mem.replaceOwned(u8, a, callers, "    lda #1", "    lda $c100");
++    defer a.free(unknown);
++    try check(source, unknown, "    lda f_value\n", null);
++    try check(source, prefix, "    lda #0\n    sta f_value\nloop:\n    lda f_value\n    inc f_value\n    lda $c100\n    bne loop\n", null);
++}
++
++test "managed values respect cross-call stores and full loaded byte agreement" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n", "    lda #$ff\n    sta f_value\n    jsr f\n    lda #$ff\n    sta f_value\n    jsr f\n");
++    defer a.free(callers);
++    try check(source, callers, "    lda f_value\n    lda #0\n    sta f_value\n    lda f_value\n", "    lda #$ff\n    lda #0\n    sta f_value\n    lda #$00\n");
++    try check(source, prefix, "    lda $c100\n    beq zero\n    lda #1\n    jmp store\nzero:\n    lda #0\nstore:\n    sta f_value\n    lda f_value\n", null);
++}
++
++test "managed values reject public image hardware alias and opaque effects" {
++    const body = "    lda #1\n    sta f_value\n    lda f_value\n";
++    try check(source ++ " export fn external() void {}", prefix, body, null);
++    for ([_][]const u8{ "0x2000", "0x0100" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f();const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f();", main);
++        defer a.free(text);
++        try check(text, prefix, body, null);
++    }
++    // The numeric address lies within the storage model's conservative frame
++    // bounds. It cannot be assigned a separate symbolic identity.
++    try check(source, prefix, "    lda #1\n    sta f_value\n    sta $200a\n    lda f_value\n", null);
++    try check(source, prefix, "    lda #1\n    sta f_value\n    jsr opaque\n    lda f_value\n", null);
++    try check(source, prefix, "    lda #1\n    sta f_value\n    tsx\n    lda f_value\n", null);
++}
++
++test "managed values traverse only known absolute indexed external RAM without forwarding that read" {
++    const body = "    ldy #0\n    lda $c100,y\n    sta f_value\n    lda #0\n    sta f_value+1\n    lda f_value+1\n";
++    try check(source, prefix, body, "    ldy #0\n    lda $c100,y\n    sta f_value\n    lda #0\n    sta f_value+1\n    lda #$00\n");
++    for ([_][]const u8{ "    ldy $c100\n    lda $c100,y\n", "    ldy #1\n    lda $ffff,y\n", "    ldy #0\n    lda $d000,y\n", "    ldy #0\n    lda $ff,y\n", "    ldy #0\n    lda @b $c100,y\n" }) |read| {
++        const input = try std.mem.concat(a, u8, &.{read, "    lda #0\n    sta f_value\n    lda f_value\n"});
++        defer a.free(input);
++        try check(source, prefix, input, null);
++    }
++}

@@ -1,0 +1,36 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames;
+}
+
+fn byte_direct(n: u8) callconv(.stack) u8 { return n + 3; }
+fn byte_nested(n: u8) callconv(.stack) u8 { return n + (n + 1); }
+fn compare(n: u8) callconv(.stack) bool { return n < 128; }
+fn condition(n: u8) callconv(.stack) u8 {
+    if (n < 128) { return n + 3; }
+    return n - 3;
+}
+fn word_direct(n: u16) callconv(.stack) u16 { return n + 3; }
+fn word_page(n: u16) callconv(.stack) u16 { return n - 0x8100; }
+fn word_nested(n: u16) callconv(.stack) u16 { return n + (n + 1); }
+fn explicit_word() callconv(.stack) u16 { const n: u16 = 1 + 2; return n; }
+fn cast_word() callconv(.stack) u16 { const n: u16 = @as(u16, 1 + 2); return n; }
+fn consume(n: u16) callconv(.stack) u16 { return n; }
+fn argument() callconv(.stack) u16 { return consume(1 + 2); }
+
+export fn main() void {
+    test6502.expectEqualU8(1, 1, byte_direct(254));
+    test6502.expectEqualU8(2, 255, byte_nested(127));
+    test6502.expectEqualBool(3, true, compare(127));
+    test6502.expectEqualBool(4, false, compare(128));
+    test6502.expectEqualU8(5, 130, condition(127));
+    test6502.expectEqualU8(6, 125, condition(128));
+    test6502.expectEqualU16(7, 2, word_direct(0xffff));
+    test6502.expectEqualU16(8, 0x805a, word_page(0x015a));
+    test6502.expectEqualU16(9, 0xffff, word_nested(0x7fff));
+    test6502.expectEqualU16(10, 3, explicit_word());
+    test6502.expectEqualU16(11, 3, cast_word());
+    test6502.expectEqualU16(12, 3, argument());
+}

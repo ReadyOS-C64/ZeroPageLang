@@ -1,0 +1,108 @@
+{
+  "status": "green",
+  "compiler_sha256": "1eb3a2f0f01dcdd057bce94e50ef0598befa60f048f783732c39534786d25f11",
+  "baseline_sha256": "3612ec79b3ec06be11e009cdda70a307b661755f1bd0c064de7ac3488f43946f",
+  "scope": "Exact emitted helper calls. All left operands, five word-factor sweeps, both decimal modes, and all SP values. Compare A/X/Y/P/SP, all RAM outside loaded images, and all named non-code sections.",
+  "paired_calls": 1310720,
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round87/verify_native.py": "95900162a0de698ca1625b0c9d566453848b289239003d7864a3969b32d7296b",
+    "build/opt-after/round86/word-register-prototype/native": "2ea0d1be096a4c8b4b5bfbb72f43e273bb3076cc5e78d17e3cfde9788013d9c5",
+    "build/opt-after/round86/word-register-prototype/native.cpp": "71562fb600eeff98fa089b72aac6f4d76fd870d047cbe297b43bd44a426b3740"
+  },
+  "profiles": [
+    {
+      "name": "resident",
+      "prg_bytes": [
+        3664,
+        3690
+      ],
+      "observed": {
+        "pairs": 655360,
+        "decimal_pairs": 327680,
+        "byte_gain": [
+          283,
+          315
+        ],
+        "word_gain": [
+          73,
+          133
+        ]
+      },
+      "storage": [
+        [
+          5703,
+          5729,
+          2
+        ],
+        [
+          5705,
+          5731,
+          2
+        ],
+        [
+          5707,
+          5733,
+          2
+        ]
+      ],
+      "files": {
+        "build/opt-after/round87/native-pairs/resident.txt": "cc0142d86594b0be0c48c092d6bfa300efe202183c6bcef9cccf9085efd443f2",
+        "build/opt-after/round87/native-pairs/baseline.prg": "361ffaa865bcd32f0f5b45489a1d32fc1af1de94ac0af9d4a63b579149813507",
+        "build/opt-after/round87/native-pairs/baseline.prg.asm": "653db32c8307ccfcbe0a52440dac8f138a7c2e159feb7893019c023e9ab4a9b8",
+        "build/opt-after/round87/native-pairs/baseline.prg.labels": "f99516ba2e6f9ca6961407ff56231a270f11e8e2e4e322c4015efb99e55082b6",
+        "build/opt-after/round87/native-pairs/baseline.prg.zpmap.json": "fc62b1637b9b926ecf0cfad1490738c5e4795fc5bde278857eb82c95701669e5",
+        "build/opt-after/round87/native-pairs/current.prg": "1cc474cb560f2df5703ce786b2f916761f7fea4a68b10a349f7b54688cf45c4a",
+        "build/opt-after/round87/native-pairs/current.prg.asm": "fbbd9c53104b3093ea60cc235d2ffe65e33e93755a382d6ebb3d07b21b8c0a52",
+        "build/opt-after/round87/native-pairs/current.prg.labels": "80ce63a4573881d4d5c85123a98f087ee1907e08efd7de06722729cb1fbc1fd7",
+        "build/opt-after/round87/native-pairs/current.prg.zpmap.json": "d876221cdefc8e74d4f71f35f5c2a1f45965dd1e76f77ee2b0788a9186405b82"
+      }
+    },
+    {
+      "name": "managed",
+      "prg_bytes": [
+        619,
+        639
+      ],
+      "observed": {
+        "pairs": 655360,
+        "decimal_pairs": 327680,
+        "byte_gain": [
+          242,
+          274
+        ],
+        "word_gain": [
+          50,
+          110
+        ]
+      },
+      "storage": [
+        [
+          46,
+          46,
+          2
+        ],
+        [
+          48,
+          48,
+          2
+        ],
+        [
+          44,
+          44,
+          2
+        ]
+      ],
+      "files": {
+        "build/opt-after/round87/native-pairs/managed.txt": "b3b82b5e9f7f6eb77625740a6ccbb489d4f908b1bb64d3a473c09cd0c3197c99",
+        "build/opt-after/round87/vice/baseline.prg": "f084af3445edf1ae9046779342bde8e8d15c9f7a9b1c018775865e9ce1682b43",
+        "build/opt-after/round87/vice/baseline.prg.asm": "baf83380e074a17586cc4f5f292c0d5388aa6700e2958da83366a0d8ae71fa10",
+        "build/opt-after/round87/vice/baseline.prg.labels": "b200093285b774b26935cc47c0ae90dd5dae907c4beacb0a2abe7ab861e049d9",
+        "build/opt-after/round87/vice/baseline.prg.zpmap.json": "12b9bf1dbaf020730f4bd61c9c3201d4e59d0b1bb5ef6e03e6dbf05588d11044",
+        "build/opt-after/round87/vice/word_multiply.prg": "6a98c5e724f27c5e01dd50b8ab4438365eca04641ff7f3eb68eee8460fc5ccac",
+        "build/opt-after/round87/vice/word_multiply.prg.asm": "e4d35005f8ae06ff07de09f791d5160fcb83bc4b3b85807279c11877ceea70ab",
+        "build/opt-after/round87/vice/word_multiply.prg.labels": "913392e2e4cfa3e565a1bd17d5afbc79e3031c84d48e19c7983fbe287e0245b1",
+        "build/opt-after/round87/vice/word_multiply.prg.zpmap.json": "f7633a4fa9d04d4fa6052a7fe48abceab0551e96764a8ae9e9eeadab32b6135c"
+      }
+    }
+  ]
+}

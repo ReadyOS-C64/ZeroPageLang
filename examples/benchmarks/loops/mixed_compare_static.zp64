@@ -1,0 +1,40 @@
+// Runtime comparison masks: identical values and four real calls; siblings differ only in ABI/arena.
+memory {
+    region inputs: c64 at 0xc100 size 3;
+    region outputs: c64 at 0xc110 size 2;
+    image prg { address_limit = 0xc000; }
+}
+
+fn maskLeft(word: u16, byte: u8) callconv(.static) u8 {
+    var bits: u8 = 0;
+    if (word == byte) { bits += 1; }
+    if (word != byte) { bits += 2; }
+    if (word < byte) { bits += 4; }
+    if (word <= byte) { bits += 8; }
+    if (word > byte) { bits += 16; }
+    if (word >= byte) { bits += 32; }
+    return bits;
+}
+
+fn maskRight(byte: u8, word: u16) callconv(.static) u8 {
+    var bits: u8 = 0;
+    if (byte == word) { bits += 1; }
+    if (byte != word) { bits += 2; }
+    if (byte < word) { bits += 4; }
+    if (byte <= word) { bits += 8; }
+    if (byte > word) { bits += 16; }
+    if (byte >= word) { bits += 32; }
+    return bits;
+}
+
+fn benchmark() callconv(.static) void {
+    const word: *volatile u16 = @ptrFromInt(0xc100);
+    const byte: *volatile u8 = @ptrFromInt(0xc102);
+    const outLeft: *volatile u8 = @ptrFromInt(0xc110);
+    const outRight: *volatile u8 = @ptrFromInt(0xc111);
+    outLeft.* = maskLeft(word.*, byte.*);
+    outRight.* = maskRight(byte.*, word.*);
+    outLeft.* = maskLeft(word.*, byte.*);
+    outRight.* = maskRight(byte.*, word.*);
+}
+export fn main() callconv(.static) void { benchmark(); }

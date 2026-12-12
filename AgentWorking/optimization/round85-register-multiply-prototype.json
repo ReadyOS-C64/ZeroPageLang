@@ -1,0 +1,63 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "fccde971748f6aeac822084e8feb8a5d3c7fe7807c7f55dc56946d052949ab2f",
+  "scope": "Exact assembly counterfactual using a register-held multiplier and a sentinel bit. Native cases verify all named CPU and memory outputs. Pending production padding, branch and cost checks.",
+  "evidence": {
+    "build/opt-after/round85/register-multiply-prototype/replay.py": "8964a5d43fe9b18df0516f9726ff6cc7ff0c0a78d7a43764a6030443e1bf23a7",
+    "build/opt-after/round85/register-multiply-prototype/replay.json": "9f7e2f4f04956f21bfa09dd0e6b2b92a59e598a3bc2389282934a4f043cf4ffe",
+    "build/opt-after/round85/register-multiply-prototype/native": "4db55692bbda9745bf7f9797a1936be94987d7920132bc1af9645fe550e3a1e8",
+    "build/opt-after/round85/register-multiply-prototype/native.cpp": "8898c41bcc91e7372acbfc2359ddddace899b6cbb757df9cc3e0e18984622e58",
+    "../sidetris-compiler-comparison/tools/oscar64/include/crt.c": "bec1d024795cff3130e6b2d424d1c8f1d424a112a18628f392628b601f3499a6"
+  },
+  "rows": [
+    {
+      "profile": "resident",
+      "size": [
+        627,
+        632
+      ],
+      "cycles": [
+        891014,
+        839814
+      ],
+      "native": {
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "cycles_saved_zero_factor": 38,
+        "cycles_saved_255": 6
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/native-pairs/current.prg": "7dc3501e5d2fa014069ec0deb38d993689f177e0d7cee3454d1c44491980e782",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/resident.prg": "0defbc8ffb80a455100382503d24f0e7fdad9686d50c7678add6827a1e63948a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/native-pairs/current.prg.asm": "f0138497477cffde3d8590ace4bf264bce39ddd1fdfd9e686ee6da5274eb1de5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/resident.prg.asm": "fde5225d70ec0f7da90fe3409874034fec13c67ba9f9ead73baeeee696a964cf",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/native-pairs/current.prg.labels": "753e0538bb7484f44507197b82f54e06c307464a9979570798feffe42ca0222a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/resident.prg.labels": "14dc62110e38df600a8ece2386d055f6b7201c077138162a36951450fe3dc252",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/resident.txt": "45448c023746adb29b914228202d1b072f27017210d5db4f5bb1c96898ceb685"
+      }
+    },
+    {
+      "profile": "managed",
+      "size": [
+        572,
+        576
+      ],
+      "cycles": null,
+      "native": {
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "cycles_saved_zero_factor": 32,
+        "cycles_saved_255": 0
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/vice/byte_multiply.prg": "c01c5c5e1cd04a0f5c070f53269668f1fbbc6ee160aad83fd455abf20c3498ce",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/managed.prg": "f1a17d8b38c7d02499f60915b5af326d035de1ee88d313641b58a371df9c8bff",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/vice/byte_multiply.prg.asm": "3ccd9c5c4a6c62c2ecca0dabcd7727da4b4c767f909fe8fd2659ad0a18e0591a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/managed.prg.asm": "f6fd857a1a359cae5aa6a421dc2350bc8612764c8d7561df8831a7aa8bdaa6ce",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/vice/byte_multiply.prg.labels": "69431adff63eb6b4957e0520073c08fed5cf6465ee3026c0708c8620f3a6bc79",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/managed.prg.labels": "011bf34e092190c415d75d464a6a205435c9c0181d1ddc29566557b151e65a2b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/register-multiply-prototype/managed.txt": "d83543f42db7443fb256aabb88de1d66d88f001e3b2a706366883b14b3f6ec70"
+      }
+    }
+  ]
+}

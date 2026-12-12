@@ -1,0 +1,11 @@
+1/10 .r180_entry_tests.test_0...OK
+2/10 codegen.tass64.private_entry_loads.test.private entry load proves actual caller store and keeps all parameter memory...OK
+3/10 codegen.tass64.private_entry_loads.test.private entry immediate load follows actual register through argument setup...OK
+4/10 codegen.tass64.private_entry_loads.test.private entry load requires every call edge to agree...OK
+5/10 codegen.tass64.private_entry_loads.test.private entry load retains demanded flags and arbitrary external entries...OK
+6/10 codegen.tass64.private_entry_loads.test.private entry load rejects alternate entry recursion and fallthrough...OK
+7/10 codegen.tass64.private_entry_loads.test.private entry load keeps changed registers aliases unknown effects and CFG joins...OK
+8/10 codegen.tass64.private_entry_loads.test.private entry load rejects real address aliases and fallthrough...OK
+9/10 codegen.tass64.private_entry_loads.test.private entry load excludes mixed stack programs and source physical observers...OK
+10/10 codegen.tass64.private_entry_loads.test.private entry load keeps nonowned and visible ROM reads...OK
+All 10 tests passed.

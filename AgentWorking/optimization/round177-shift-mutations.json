@@ -1,0 +1,71 @@
+{
+  "status": "green",
+  "mutation_cases": 9,
+  "rows": [
+    {
+      "name": "unknown-low",
+      "detected": true
+    },
+    {
+      "name": "unknown-high",
+      "detected": true
+    },
+    {
+      "name": "memory-right-shift",
+      "detected": true
+    },
+    {
+      "name": "nonzero-bridge-high",
+      "detected": true
+    },
+    {
+      "name": "bridge-event",
+      "detected": true
+    },
+    {
+      "name": "new-entry",
+      "detected": true
+    },
+    {
+      "name": "omitted-push",
+      "detected": true
+    },
+    {
+      "name": "omitted-pop",
+      "detected": true
+    },
+    {
+      "name": "unproved-instruction",
+      "detected": true
+    }
+  ],
+  "method": "Actual production raw witnesses. Independent bound/exact edit proof rejects unknown low/high, memory LSR, altered high-clearing bridge, source events and new control entries, omitted actual PHA/PLA operations and unrelated code edits. Live flags are supported positively; no dead-flag requirement is substituted for full flag equivalence.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round177/native/audit-mutations.py": "314eb1761be0ecbe012c74fecf1a3ccf27f991ae3a72c8daf225f73179dbc7d1",
+    "build/opt-after/round177/native/shift_audit.py": "910a6bfb1ce705598c8132540a01fe575cf5936e9b28410d43ec352eac863ab6",
+    "build/opt-after/round177/raw/and-stack-before.asm": "8ede37e92976cafbf4e97bd2cf490a212a8d39cc6de00ad3d115ca05d2ae096b",
+    "build/opt-after/round177/raw/and-stack-after.asm": "5cd787a9b17f70ba9ece852991fb5ab77bf467922bab641c801555382e21b53b",
+    "build/opt-after/round177/raw/lsr-stack-before.asm": "50c775b092c2ea7416dc176090bf919397bc02001879f74d096b6cef7570dfc5",
+    "build/opt-after/round177/raw/lsr-stack-after.asm": "f79257ec2caa8628e10bf34075bfc36dfabe07cae55b12fef9cb8c71694b6805",
+    "build/opt-after/round177/raw/bridge-stack-before.asm": "23c44a258c7b0d92b9b8249b3713a112a1a77d08147612c10d3cc2044c24a6aa",
+    "build/opt-after/round177/raw/bridge-stack-after.asm": "11a0ea987f1ada2c128756beabcfe3ebe3b73634e0bada44f905f717c226b176",
+    "build/opt-after/round177/native/audit-mutations/unknown-low-before.asm": "4987677bcbc3ef33a3d19893ece13f6e29ea1d4054cf4246a7ed06ae0316b14f",
+    "build/opt-after/round177/native/audit-mutations/unknown-low-after.asm": "362c80b207b2532bbddcc07a8d948f28d40b82c1a181b9168bc593e0d76808c2",
+    "build/opt-after/round177/native/audit-mutations/unknown-high-before.asm": "ad38e249b0c5eaab2af7c545baebc8a42a9b0166c14d08f69c209f4f22d26b03",
+    "build/opt-after/round177/native/audit-mutations/unknown-high-after.asm": "d60fcbfb79fce5ef6f782db694d3c148eecc2b22c8c4e1e38c42fe71dfc9c381",
+    "build/opt-after/round177/native/audit-mutations/memory-right-shift-before.asm": "c2229a0a98c9a22b6d6518739cf8298d301ef6f6ea67933d11dd766dfc89dad7",
+    "build/opt-after/round177/native/audit-mutations/memory-right-shift-after.asm": "3169ef748c9457293645114d36a932beb6f071ec94872a6181be5f7aad34b0fd",
+    "build/opt-after/round177/native/audit-mutations/nonzero-bridge-high-before.asm": "8715b4691f7bd90036addd0dd2e8129f9056786615aa8cbf32de3a74df2ab87c",
+    "build/opt-after/round177/native/audit-mutations/nonzero-bridge-high-after.asm": "14bfe59e55eeacbaf44155eed4a961b56a4a3a15b9e9bacd3855c7b1d588f77e",
+    "build/opt-after/round177/native/audit-mutations/bridge-event-before.asm": "761a749c245f13f4b5cb0a64f96bc30f6bca6fcd0d519e1c9004b4f0dd17abda",
+    "build/opt-after/round177/native/audit-mutations/bridge-event-after.asm": "255f36b740e460c9c85a287338f88172467587c13c72e57d44a87372c5ed94d1",
+    "build/opt-after/round177/native/audit-mutations/new-entry-before.asm": "92b47600e2ac2ffd5dab15c1ef247938a0c62b7d909922a75976ab96e7c2f53c",
+    "build/opt-after/round177/native/audit-mutations/new-entry-after.asm": "01c606d0fddff071a5496f475493234a7f37466e56ef4995d3de8a193654cc4a",
+    "build/opt-after/round177/native/audit-mutations/omitted-push-before.asm": "8ede37e92976cafbf4e97bd2cf490a212a8d39cc6de00ad3d115ca05d2ae096b",
+    "build/opt-after/round177/native/audit-mutations/omitted-push-after.asm": "c0a4ec64e8630d1ec79a855c512dcde862814e18f6539152352b7e9fc9673562",
+    "build/opt-after/round177/native/audit-mutations/omitted-pop-before.asm": "8ede37e92976cafbf4e97bd2cf490a212a8d39cc6de00ad3d115ca05d2ae096b",
+    "build/opt-after/round177/native/audit-mutations/omitted-pop-after.asm": "1280bfda5c7eb65ea19fe3d330eda37d8bda4a6cc14b8747369f7247b9f768fa",
+    "build/opt-after/round177/native/audit-mutations/unproved-instruction-before.asm": "8ede37e92976cafbf4e97bd2cf490a212a8d39cc6de00ad3d115ca05d2ae096b",
+    "build/opt-after/round177/native/audit-mutations/unproved-instruction-after.asm": "e2874f8d58abbe335519f28e03d5b084a44f4404d2151f6462711f9f203b77e9"
+  }
+}

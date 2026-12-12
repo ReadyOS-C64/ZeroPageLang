@@ -1,0 +1,17 @@
+{
+  "compiler_sha256": "ae44c1e0e40a630478d9aa4f0395d57b4f23e68f0ca5c390c825ca8fc8b51a54",
+  "baseline_sha256": "578d130fe7de6dbef7978cfd23319c5eb17112a9681275699e8e35f0b31ac67c",
+  "common_artifacts": 315,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64": {
+      "bytes": -3,
+      "cycles": -66
+    }
+  },
+  "total_size_delta": -3,
+  "total_cycles_delta": -66,
+  "module_placement_prgs_equal": 103,
+  "fresh_standard_vice": [],
+  "focused_vice_manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_171202/manifest.json",
+  "native_verification_sha256": "d78b5431ca34f609953da16b00e9f2e1b7a4644a813f30822f358c00a3d364f6"
+}

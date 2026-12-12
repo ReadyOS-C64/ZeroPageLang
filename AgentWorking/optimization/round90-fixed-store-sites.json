@@ -1,0 +1,113 @@
+{
+  "status": "green",
+  "compiler_sha256": "b1489a6a51da8907a206066be467e574d477c271d0537b543305c4e7f88033b5",
+  "baseline_sha256": "e45489050c8e3ebacc155f2b90bb8d7268ea1e5ae47f60af870699457f5e6734",
+  "site_count": 7,
+  "reused_y_count": 0,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "sites": [
+        {
+          "base": 49663,
+          "reuses_y": false,
+          "old_line": 28
+        },
+        {
+          "base": 49424,
+          "reuses_y": false,
+          "old_line": 63
+        }
+      ],
+      "prg_bytes": [
+        163,
+        161
+      ],
+      "cycles": [
+        187,
+        183
+      ],
+      "files": {
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "d970b467fa3b1f2ba4a896b19ea1d77b36694de49ec346ac4e1684f99ffa22d5",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.asm": "d58738536679393d01fe162687d6f9213bbd85bd7c0e741f18f72426eeaa22e2",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.labels": "2f5df143a141788e3b02d3648504a011811481f0be22c8c5e4b692bd9bd6be01",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.zpmap.json": "93a107a7a1bccb0617959ffddc14cccf0b0c21b1d8c756adfe310713448b846a",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "5ed6ba42663b5948a8b5c94ff10725458d4bb64b879d3b941a9acfc3f5bf269a",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.asm": "d2b476366fedf311e0728b862384aa6f6dbb88aa713d19bdcbf4dd9681e3b5cb",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.labels": "00e6f3192c90005b680a0a09cc9171b2cff3a58b7b0cc0f18eb74ea0963ff6a6",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.zpmap.json": "e84c855edadcea519db67a39ee55633d1eb514d411397123a611ee8423b6fca9"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+      "sites": [
+        {
+          "base": 49663,
+          "reuses_y": false,
+          "old_line": 36
+        },
+        {
+          "base": 50175,
+          "reuses_y": false,
+          "old_line": 58
+        }
+      ],
+      "prg_bytes": [
+        195,
+        193
+      ],
+      "cycles": [
+        207,
+        203
+      ],
+      "files": {
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "63540269cd2b52448519790034e6da2eb9c43841ca096b5cc0a4e2591d30b52b",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.asm": "84c073b5144c4b2c330db07a3e270b5d456b1bb9c157e7ba8dc302a17d6e4d06",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.labels": "26d8e3367832f659bfd11b96010be882fac7b9c135a2937216e0e3032521d407",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.zpmap.json": "35bbb2b5eca67cb73d89daab841fe214859e6e244e57d1ca77500ece9e5abccb",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "fcdd05ebc9d4e347259d445d24c74bfc75d30b0f1cb7d8d4e1b4f597600b2b69",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.asm": "d9e1467193837cac23bfbb5a0d31248712cb5443da547e7e1548ed06732f9fdd",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.labels": "54f5f88fbfa23d17ee31ad95f80dfe27d0530e5c20c1573bf93b77912a8eab3d",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.zpmap.json": "a4c68b2513c123a5ddeaa3d85bb0cbea1d5e968a3886c97a780e3085ea7f8a9b"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "sites": [
+        {
+          "base": 49663,
+          "reuses_y": false,
+          "old_line": 82
+        },
+        {
+          "base": 49432,
+          "reuses_y": false,
+          "old_line": 115
+        },
+        {
+          "base": 49434,
+          "reuses_y": false,
+          "old_line": 237
+        }
+      ],
+      "prg_bytes": [
+        409,
+        406
+      ],
+      "cycles": [
+        570,
+        564
+      ],
+      "files": {
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg": "d7041def22f8859d73a3f18802f1bfd272e9a0ea29da740caba4a615a420e33a",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.asm": "1bba0bc91173be60948b7766ecf3f35ea1480728d9042473b085c515e8e9bbf0",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.labels": "f2f20072d32aed32de08b34b40ec6f8149a81e3208dadb9aad95b713dc590444",
+        "build/opt-after/round89/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.zpmap.json": "84992d694eb597ddebf85b028009b181724ddaf5af23473b0a46975d20451f1e",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg": "0e8a84963b973ed6eb0c5fb029ac7860089078c9a6cde5316836a064b611f4c5",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.asm": "34c5c48670f0bd3537541f1d3e80acfe9947e795d0925d93d18ef6b47c99e6e1",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.labels": "623a7fdd5a6f508094a42b1fa9ff91ef7c6f0c56ba3239c9e188ff0d349ef522",
+        "build/opt-after/round90/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_store_streaming_zp64.prg.zpmap.json": "582a1d09d8a1c3691b9495e494c0854a966fc3fca1d34b7b32533c1e1400ccd0"
+      }
+    }
+  ]
+}

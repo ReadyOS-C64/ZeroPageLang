@@ -1,0 +1,263 @@
+{
+  "cycles": 948177,
+  "instructions": 282611,
+  "intercepted_calls": 43,
+  "functions": [
+    {
+      "owner": "function:winner",
+      "cycles": 349876,
+      "instructions": 106211
+    },
+    {
+      "owner": "function:findWinningMove",
+      "cycles": 137818,
+      "instructions": 39843
+    },
+    {
+      "owner": "function:maskFor",
+      "cycles": 116090,
+      "instructions": 33840
+    },
+    {
+      "owner": "function:hasPotentialWin",
+      "cycles": 111572,
+      "instructions": 32737
+    },
+    {
+      "owner": "function:blocksLine",
+      "cycles": 69004,
+      "instructions": 21722
+    },
+    {
+      "owner": "function:applyMove",
+      "cycles": 35911,
+      "instructions": 10432
+    },
+    {
+      "owner": "function:boardFull",
+      "cycles": 21996,
+      "instructions": 6718
+    },
+    {
+      "owner": "function:recordSnapshot",
+      "cycles": 16800,
+      "instructions": 4620
+    },
+    {
+      "owner": "function:emptyBoard",
+      "cycles": 16605,
+      "instructions": 4995
+    },
+    {
+      "owner": "function:classifyOutcome",
+      "cycles": 15516,
+      "instructions": 4484
+    },
+    {
+      "owner": "function:bitFor",
+      "cycles": 14264,
+      "instructions": 4724
+    },
+    {
+      "owner": "function:main",
+      "cycles": 12345,
+      "instructions": 3637
+    },
+    {
+      "owner": "function:deadBoard",
+      "cycles": 8541,
+      "instructions": 2329
+    },
+    {
+      "owner": "function:newGame",
+      "cycles": 7848,
+      "instructions": 2304
+    },
+    {
+      "owner": "function:applyAiIfNeeded",
+      "cycles": 5084,
+      "instructions": 1482
+    },
+    {
+      "owner": "function:chooseAiMove",
+      "cycles": 3215,
+      "instructions": 908
+    },
+    {
+      "owner": "function:nextTurn",
+      "cycles": 1816,
+      "instructions": 544
+    },
+    {
+      "owner": "function:firstPreferredEmpty",
+      "cycles": 1681,
+      "instructions": 503
+    },
+    {
+      "owner": "function:applyHumanAiMove",
+      "cycles": 1568,
+      "instructions": 368
+    },
+    {
+      "owner": "function:moveCursor",
+      "cycles": 627,
+      "instructions": 210
+    }
+  ],
+  "hot_pcs": [
+    {
+      "pc": 5720,
+      "cycles": 8604,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5553,
+      "cycles": 7225,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5572,
+      "cycles": 7225,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5591,
+      "cycles": 7225,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 7379,
+      "cycles": 6804,
+      "owner": "function:findWinningMove"
+    },
+    {
+      "pc": 5457,
+      "cycles": 6480,
+      "owner": "function:maskFor"
+    },
+    {
+      "pc": 5488,
+      "cycles": 6480,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5808,
+      "cycles": 6480,
+      "owner": "function:blocksLine"
+    },
+    {
+      "pc": 5498,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5501,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5506,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5509,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5513,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5516,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5519,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5523,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5526,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5529,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5533,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5536,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5539,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5543,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5548,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5555,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5558,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5562,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5567,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5574,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5577,
+      "cycles": 5780,
+      "owner": "function:winner"
+    },
+    {
+      "pc": 5581,
+      "cycles": 5780,
+      "owner": "function:winner"
+    }
+  ],
+  "prg_sha256": "6830d578eeee6c2bb06767b9aff573ee7c96d1ddee18874c8da1d520efb40913",
+  "timing_model": "Peddle stepped CPU cycles; intercepted hooks excluded; matches verified emu runner totals",
+  "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+  "note": "Analysis profile only; behavioral assertions were verified separately by the normal host suite."
+}

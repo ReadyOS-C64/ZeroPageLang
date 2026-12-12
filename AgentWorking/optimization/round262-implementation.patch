@@ -1,0 +1,295 @@
+--- /dev/null
++++ b/src/codegen/tass64/absolute_index_bounds.zig
+@@ -0,0 +1,87 @@
++const std = @import("std");
++const machine = @import("instruction.zig");
++
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++
++/// A conservative constant-address subset of already emitted 64tass syntax.
++/// This does not expand the source grammar or normalize an effects operand.
++/// Every term and intermediate must fit u16; symbols, locations, parentheses,
++/// extraction, multiplication and wrap/cancellation guesses stay unknown.
++pub fn address(text: []const u8) ?u16 {
++    const s = trim(text);
++    if (s.len == 0) return null;
++    var cursor: usize = 0;
++    var value: u32 = 0;
++    var subtract = false;
++    while (cursor < s.len) {
++        const first = cursor;
++        while (cursor < s.len and s[cursor] != '+' and s[cursor] != '-') : (cursor += 1) {}
++        const term = trim(s[first..cursor]);
++        if (term.len == 0 or (!std.ascii.isDigit(term[0]) and term[0] != '$')) return null;
++        const n = machine.integer(term) orelse return null;
++        if (n > 65535) return null;
++        value = if (subtract) std.math.sub(u32, value, n) catch return null else std.math.add(u32, value, n) catch return null;
++        if (value > 65535) return null;
++        if (cursor == s.len) break;
++        subtract = s[cursor] == '-';
++        cursor += 1;
++        if (cursor == s.len) return null;
++    }
++    return @intCast(value);
++}
++
++pub const Index = struct { address: u16, register: u16 };
++
++/// Exactly three encoded bytes, independent of any surrounding labels. Only
++/// legal absolute indexed NMOS operations enter this proof. Byte-forcing and
++/// auto-zero-page results decline; explicit @w preserves absolute encoding.
++/// Returning a width is not a memory-alias, control or observer certificate.
++pub fn parse(text: []const u8) ?Index {
++    const s = trim(text);
++    const instruction = machine.Instruction.parse(s) orelse return null;
++    const split = std.mem.indexOfAny(u8, s, " \t") orelse return null;
++    var operand = trim(s[split..]);
++    if (std.mem.startsWith(u8, operand, "@b ") or std.mem.startsWith(u8, operand, "@B ")) return null;
++    const absolute = std.mem.startsWith(u8, operand, "@w ");
++    if (absolute) operand = trim(operand[3..]);
++    const comma = std.mem.indexOfScalar(u8, operand, ',') orelse return null;
++    const suffix = trim(operand[comma + 1 ..]);
++    const register = if (std.mem.eql(u8, suffix, "x")) machine.x else if (std.mem.eql(u8, suffix, "y")) machine.y else return null;
++    const base = address(operand[0..comma]) orelse return null;
++    if (!absolute and base < 256) return null;
++    switch (instruction.op) {
++        .lda, .sta, .adc, .sbc, .cmp, .@"and", .ora, .eor => {},
++        .ldx => if (register != machine.y) return null,
++        .ldy, .inc, .dec, .asl, .lsr, .rol, .ror => if (register != machine.x) return null,
++        else => return null,
++    }
++    return .{ .address = base, .register = register };
++}
++
++test "absolute index bounds evaluate full word endpoint arithmetic without wrap" {
++    var buf: [64]u8 = undefined;
++    for (0..65536) |n| {
++        const plus = try std.fmt.bufPrint(&buf, "${x}+1", .{n});
++        try std.testing.expectEqual(if (n == 65535) null else @as(?u16, @intCast(n + 1)), address(plus));
++        const minus = try std.fmt.bufPrint(&buf, "${x}-1", .{n});
++        try std.testing.expectEqual(if (n == 0) null else @as(?u16, @intCast(n - 1)), address(minus));
++        const cancellation = try std.fmt.bufPrint(&buf, "${x}+0-0", .{n});
++        try std.testing.expectEqual(@as(?u16, @intCast(n)), address(cancellation));
++    }
++    try std.testing.expectEqual(@as(?u16, 49151), address(" $c000 - 1 "));
++    try std.testing.expectEqual(@as(?u16, 512), address("0x1ff + 0b1"));
++    for ([_][]const u8{ "", "-1", "+1", "$ffff+1-1", "0-1+1", "$10000-1", "$c000--1", "$c000+", "$c000+0-", "$c000 / 2", "($c000-1)", "label-1", "*-1", "<$c000", "$c000: nop", "$c000;comment", "$c000\n0" }) |s| try std.testing.expect(address(s) == null);
++}
++
++test "absolute index bounds preserve NMOS modes and explicit absolute width" {
++    try std.testing.expectEqualDeep(Index{ .address = 0xbfff, .register = machine.x }, parse("lda $c000-1,x").?);
++    try std.testing.expectEqualDeep(Index{ .address = 0x200, .register = machine.y }, parse("ldx 0x1ff + 1,y").?);
++    try std.testing.expectEqualDeep(Index{ .address = 0xff, .register = machine.x }, parse("lda @w $100-1,x").?);
++    for ([_][]const u8{ "lda $100-1,x", "lda @b $c000-1,x", "lda @B $c000-1,x", "lda $ffff+1,x", "lda $0-1,y", "lda (512),y", "lda #512,x", "lda label-1,x", "lda 512,z", "lda 512,x ; observer", "lda 512,x\n nop", "jmp 512,x", "jsr 512,x", "stx 512,y", "sty 512,x", "ldx 512,x", "ldy 512,y", "inc 512,y", "bit 512,x" }) |s| try std.testing.expect(parse(s) == null);
++    for ([_][]const u8{ "lda", "sta", "adc", "sbc", "cmp", "and", "ora", "eor" }) |op| {
++        var buf: [64]u8 = undefined;
++        for ([_][]const u8{ "x", "y" }) |reg| try std.testing.expect(parse(try std.fmt.bufPrint(&buf, "{s} $1234+1,{s}", .{ op, reg })) != null);
++    }
++}
+--- a/src/codegen/tass64/leaf_region_layout.zig
++++ b/src/codegen/tass64/leaf_region_layout.zig
+@@ -136,9 +136,12 @@
+     var count: u32 = 0;
+     while (fields.next()) |field| {
+         const value = trim(field);
+-        const scalar = if (value.len > 0 and (value[0] == '<' or value[0] == '>')) value[1..] else value;
++        const extracted = value.len > 0 and (value[0] == '<' or value[0] == '>');
++        const scalar = if (extracted) value[1..] else value;
+         if (machine.integer(scalar)) |number| {
+-            if (number > (if (unit == 1) @as(u32, 255) else 65535)) return null;
++            // < and > select a byte of a representable word BEFORE .byte
++            // range checking. Numeric row tables use this just like labels.
++            if (number > (if (extracted or unit == 2) @as(u32, 65535) else 255)) return null;
+         } else if (machine.parseOperand(scalar) != .direct) return null;
+         count += unit;
+     }
+@@ -259,9 +262,13 @@
+                     high = 3;
+                 },
+                 .unknown => {
+-                    const index = layout.literalIndex(text) orelse return null;
+-                    low = if (index.address <= 255) 2 else 3;
+-                    high = low;
++                    if (layout.literalIndex(text)) |index| {
++                        low = if (index.address <= 255) 2 else 3;
++                        high = low;
++                    } else if (@import("absolute_index_bounds.zig").parse(text) != null) {
++                        low = 3;
++                        high = 3;
++                    } else return null;
+                 },
+             }
+         } else if (dataWidth(text)) |width| {
+@@ -375,3 +382,53 @@
+     defer bounds.deinit(a);
+     try std.testing.expect(!bounds.disjointOriginsWithFollowingIndexed(model, lines.items, "f", 1248));
+ }
++
++test "leaf region layout bounds checked constant indexed arithmetic and rejects unknown modes" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "lda $c000-1,x", "ldx $c000 + 1,y", "lda @w $100-1,x" }) |op| {
++        const text = try std.fmt.allocPrint(a, "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n {s}\n rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nf_value:\n .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n", .{op});
++        defer a.free(text);
++        var model = storage.Model.init(a);
++        defer model.deinit();
++        try model.collect(text);
++        var lines: std.ArrayList([]const u8) = .empty;
++        defer lines.deinit(a);
++        var split = std.mem.splitScalar(u8, text, '\n');
++        while (split.next()) |line| try lines.append(a, line);
++        var bounds = try collect(a, lines.items, model) orelse return error.ExpectedConstantIndexWidth;
++        defer bounds.deinit(a);
++        try std.testing.expectEqualDeep(Span{ .first = 0x2000, .end = 0x2004 }, bounds.function("f").?);
++        const cell = model.resolveObject(.{ .name = "f_value" }, 2).?;
++        try std.testing.expectEqualDeep(Span{ .first = 0x2004, .end = 0x2006 }, bounds.frames[cell.frame].?);
++    }
++    for ([_][]const u8{ "lda @b $c000-1,x", "lda $ffff+1,x", "ldx $c000-1,x", "lda $100-1,x" }) |op| {
++        const text = try std.fmt.allocPrint(a, "* = $2000\n{s}\n", .{op});
++        defer a.free(text);
++        var model = storage.Model.init(a);
++        defer model.deinit();
++        try model.collect(text);
++        const lines = [_][]const u8{ "* = $2000", op };
++        try std.testing.expect((try collect(a, &lines, model)) == null);
++    }
++}
++
++test "leaf region layout counts numeric low high byte tables without truncation guesses" {
++    const a = std.testing.allocator;
++    var buf: [96]u8 = undefined;
++    for (0..65536) |n| {
++        const table = try std.fmt.bufPrint(&buf, ".byte <${x},>${x}", .{ n, n });
++        try std.testing.expectEqual(@as(?u32, 2), dataWidth(table));
++    }
++    for ([_][]const u8{ ".byte $100", ".byte <$10000", ".byte >$10000", ".byte <<$2000", ".byte >(*+1)" }) |table| try std.testing.expect(dataWidth(table) == null);
++    const text = "* = $2000\n; zeropage_section_begin owner=module:main kind=rodata\nrows:\n .byte <$0400,<$0428,>$0400,>$0428\n; zeropage_section_end owner=module:main kind=rodata\n; zeropage_section_begin owner=function:f kind=code\nf:\n rts\n; zeropage_section_end owner=function:f kind=code\n";
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collect(text);
++    var lines: std.ArrayList([]const u8) = .empty;
++    defer lines.deinit(a);
++    var split = std.mem.splitScalar(u8, text, '\n');
++    while (split.next()) |line| try lines.append(a, line);
++    var bounds = try collect(a, lines.items, model) orelse return error.ExpectedNumericByteTable;
++    defer bounds.deinit(a);
++    try std.testing.expectEqualDeep(Span{ .first = 0x2004, .end = 0x2005 }, bounds.function("f").?);
++}
+--- a/src/codegen/tass64/source_access_ranges.zig
++++ b/src/codegen/tass64/source_access_ranges.zig
+@@ -89,6 +89,69 @@
+ 
+ pub fn dereferenced(program: ast.Program, pointer: LiteralPointer) ?Span {
+     return span(program, pointer, ranges.Range.literal(0));
++}
++
++/// Conditional origin of a direct pointer→integer→pointer view of one actual
++/// source-owned scalar. No physical address, native carrier, escape/lifetime,
++/// effect or layout permission follows from this object-relative fact.
++pub const OwnedPointer = struct {
++    owner: []const u8,
++    object: []const u8,
++    object_bytes: u16,
++    ty: ast.PointerType,
++};
++pub const RelativeSpan = struct { start: u16, end: u16, element_bytes: u16, is_volatile: bool };
++fn scalarBytes(program: ast.Program, ty: ast.Type) ?u16 {
++    return switch (ty) {
++        .u8, .i8, .bool => 1,
++        .u16, .i16, .usize => 2,
++        .custom => |name| if (program.findEnum(name) != null) 1 else null,
++        else => null,
++    };
++}
++// Only preceding declarations and actual parameter types participate. A
++// decreasing prefix excludes cycles; duplicate/shadowed names are unknown.
++fn ownedType(program: ast.Program, f: ast.Function, preceding: []const ast.Stmt, name: []const u8) ?ast.Type {
++    var result: ?ast.Type = null;
++    var matches: usize = 0;
++    for (f.params) |param| if (std.mem.eql(u8, param.name, name)) {
++        matches += 1;
++        result = param.ty;
++    };
++    for (preceding, 0..) |stmt, i| {
++        if (stmt != .var_decl or !std.mem.eql(u8, stmt.var_decl.name, name)) continue;
++        matches += 1;
++        const d = stmt.var_decl;
++        result = d.ty orelse switch (d.init) {
++            .value => |v| if (v == .ident) ownedType(program, f, preceding[0..i], v.ident) else null,
++            .as_cast => |cast| cast.ty,
++            .call => |call| if (reachability.findFunctionForCall(program, call.target)) |callee| callee.return_type else null,
++            else => null,
++        };
++    }
++    return if (matches == 1) result else null;
++}
++/// Exact original declaration shape. Mutable backing scalar objects are fine:
++/// their address/extent is stable, their VALUE is deliberately not inferred.
++/// Mutable pointer variables and computed/offset/integerized aliases decline.
++pub fn fromOwnedDeclaration(program: ast.Program, f: ast.Function, preceding: []const ast.Stmt, decl: ast.VarDecl) ?OwnedPointer {
++    const ty = decl.ty orelse return null;
++    if (decl.mutable or ty != .pointer or width(program, ty.pointer.child) == null or decl.init != .ptr_from_int) return null;
++    const integer = decl.init.ptr_from_int.*;
++    if (integer != .int_from_ptr or integer.int_from_ptr.* != .address_of) return null;
++    const object = integer.int_from_ptr.address_of;
++    if (object.index != null) return null;
++    const actual = ownedType(program, f, preceding, object.name) orelse return null;
++    const bytes = scalarBytes(program, actual) orelse return null;
++    return .{ .owner = f.name, .object = object.name, .object_bytes = bytes, .ty = ty.pointer };
++}
++pub fn ownedIndexed(program: ast.Program, pointer: OwnedPointer, index: ranges.Range) ?RelativeSpan {
++    if (!pointer.ty.is_many or index.minimum > index.maximum) return null;
++    const bytes = width(program, pointer.ty.child) orelse return null;
++    const first = @as(u32, index.minimum) * bytes;
++    const end = @as(u32, index.maximum) * bytes + bytes;
++    if (end > pointer.object_bytes) return null;
++    return .{ .start = @intCast(first), .end = @intCast(end), .element_bytes = bytes, .is_volatile = pointer.ty.is_volatile };
+ }
+ 
+ const parser = @import("../../parser.zig");
+@@ -166,3 +229,44 @@
+         try std.testing.expect(argument(parsed.program, body[1].call, 0, &.{.{ .name = "p", .origin = wrong }}) == null);
+     }
+ }
++
++test "owned source pointer views bind original full word scalar declarations and frame conventions" {
++    for ([_][]const u8{ "", "callconv(.stack) " }) |convention| {
++        const source = try std.fmt.allocPrint(ta, "fn view(input:u16){s}u8{{var local=input;const bytes:[*]u8=@ptrFromInt(@intFromPtr(&local));return bytes[0];}} export fn main()void{{}}", .{convention});
++        defer ta.free(source);
++        const p = try parser.parseSource(ta, source);
++        defer p.deinit(ta);
++        const f = p.program.findFunction("view").?;
++        const origin = fromOwnedDeclaration(p.program, f, f.body[0..1], f.body[1].var_decl) orelse return error.ExpectedOwnedView;
++        try std.testing.expectEqualStrings("view", origin.owner);
++        try std.testing.expectEqualStrings("local", origin.object);
++        try std.testing.expectEqual(@as(u16, 2), origin.object_bytes);
++        try std.testing.expectEqualDeep(RelativeSpan{ .start = 0, .end = 2, .element_bytes = 1, .is_volatile = false }, ownedIndexed(p.program, origin, .{ .minimum = 0, .maximum = 1 }).?);
++        // Every other byte index must be rejected, rather than projecting
++        // an address-sized integer into an arbitrary surrounding code region.
++        for (2..65536) |n| try std.testing.expect(ownedIndexed(p.program, origin, .literal(@intCast(n))) == null);
++    }
++}
++
++test "owned source pointer views reject mutable computed ambiguous and non scalar origins" {
++    for ([_][]const u8{
++        "fn f(n:u16)u8{var v=n;var p:[*]u8=@ptrFromInt(@intFromPtr(&v));return p[0];}",
++        "fn f(n:u16)u8{var v=n;const p:[*]u8=@ptrFromInt(@intFromPtr(&v)+1);return p[0];}",
++        "fn f(n:u16)u8{var v=n;const p:[*]u8=@ptrFromInt(n);return p[0];}",
++        "fn f(n:u16)u8{var v:[2]u8=.{1,2};const p:[*]u8=@ptrFromInt(@intFromPtr(&v));return p[0];}",
++    }) |source| {
++        const p = try parser.parseSource(ta, source);
++        defer p.deinit(ta);
++        const f = p.program.findFunction("f").?;
++        try std.testing.expect(fromOwnedDeclaration(p.program, f, f.body[0..1], f.body[1].var_decl) == null);
++    }
++    const p = try parser.parseSource(ta, "fn f(n:u16)u8{var v=n;const p:[*]volatile u16=@ptrFromInt(@intFromPtr(&v));return 0;}");
++    defer p.deinit(ta);
++    const f = p.program.findFunction("f").?;
++    const pointer = fromOwnedDeclaration(p.program, f, f.body[0..1], f.body[1].var_decl).?;
++    try std.testing.expectEqualDeep(RelativeSpan{ .start = 0, .end = 2, .element_bytes = 2, .is_volatile = true }, ownedIndexed(p.program, pointer, .literal(0)).?);
++    try std.testing.expect(ownedIndexed(p.program, pointer, .literal(1)) == null);
++    const duplicate = [_]ast.Stmt{ f.body[0], f.body[0] };
++    try std.testing.expect(fromOwnedDeclaration(p.program, f, &duplicate, f.body[1].var_decl) == null);
++    try std.testing.expect(fromOwnedDeclaration(p.program, f, &.{}, f.body[1].var_decl) == null);
++}

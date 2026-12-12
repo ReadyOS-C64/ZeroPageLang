@@ -1,0 +1,248 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -1216,6 +1216,16 @@
+         allocator.free(optimized);
+         optimized = text;
+     }
++    // Fixed-address/frame-register selection exposes further actual arena
++    // values. Reuse the same private pointer/CFG proof after that selection.
++    const selected_stack_values = stack_available_loads.rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (selected_stack_values) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     return optimized;
+ }
+ 
+--- a/src/codegen/tass64/stack_available_loads.zig
++++ b/src/codegen/tass64/stack_available_loads.zig
+@@ -22,12 +22,12 @@
+     return inst.operand == .direct and inst.operand.direct.offset >= 0 and inst.operand.direct.offset < 2 and
+         (std.mem.eql(u8, inst.operand.direct.name, "zeropage_stack_sp") or std.mem.eql(u8, inst.operand.direct.name, "zeropage_stack_fp"));
+ }
+-fn preserves(node: layout.Line, model: storage.Model, certificate: pointers.Certificate, address: u16) bool {
++fn preserves(node: layout.Line, model: storage.Model, certificate: pointers.Certificate, address: u16, register: u16) bool {
+     if (layout.label(node.text) != null) return true;
+     const inst = machine.Instruction.parse(node.text) orelse return false;
+     if (layout.conditional(inst.op) or inst.op == .jmp) return inst.operand == .direct and inst.operand.direct.offset == 0;
+     const effect = inst.effects();
+-    if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & machine.a != 0) return false;
++    if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & register != 0) return false;
+     if (effect.memory == .none or stackField(inst)) return true;
+     if (exact(certificate, node.index, inst)) |touched| {
+         if (!ordinary(touched, touched)) return false;
+@@ -48,7 +48,7 @@
+ // The original program must load the same byte on every predecessor path.
+ // No incoming register value is assumed. Strictly decreasing edges reject
+ // unrooted loops; a real matching load terminates that path's value proof.
+-fn available(a: std.mem.Allocator, incoming: *Predecessors, graph: layout.Analysis, model: storage.Model, certificate: pointers.Certificate, candidate: usize, address: u16) !bool {
++fn available(a: std.mem.Allocator, incoming: *Predecessors, graph: layout.Analysis, model: storage.Model, certificate: pointers.Certificate, candidate: usize, address: u16, register: u16) !bool {
+     @memset(incoming.seen, false);
+     incoming.pending.clearRetainingCapacity();
+     try incoming.pending.append(a, candidate);
+@@ -63,12 +63,20 @@
+             const prior = graph.nodes.items[p];
+             if (p >= node or prior.zone != .code or prior.runtime or prior.scope != graph.nodes.items[candidate].scope) return false;
+             if (machine.Instruction.parse(prior.text)) |inst| {
+-                if (inst.op == .lda and exact(certificate, prior.index, inst) == address) {
++                const value_register: u16 = switch (inst.op) {
++                    .lda, .sta => machine.a,
++                    .ldx, .stx => machine.x,
++                    .ldy, .sty => machine.y,
++                    else => 0,
++                };
++                // A real retained load OR store establishes register == byte.
++                // No initializer value, declared width or ABI input is assumed.
++                if (value_register == register and exact(certificate, prior.index, inst) == address) {
+                     roots += 1;
+                     continue;
+                 }
+             }
+-            if (!preserves(prior, model, certificate, address)) return false;
++            if (!preserves(prior, model, certificate, address, register)) return false;
+             if (!incoming.seen[p]) {
+                 incoming.seen[p] = true;
+                 try incoming.pending.append(a, p);
+@@ -78,7 +86,9 @@
+     return roots != 0;
+ }
+ 
+-/// Omit redundant private-arena reads, retaining all Y setup and real stores.
++/// Reuse actual A/X/Y values from loads/stores for private arena reads,
++/// retaining all Y setup and real stores. A deletion still needs NZ death;
++/// TXA/TYA refresh the exact loaded value and NZ without a memory read.
+ /// Pointer identity and byte availability are separate mandatory proofs.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+     return rewriteInternal(a, program, assembly, .reads);
+@@ -100,8 +110,15 @@
+ }
+ 
+ fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, mode: Mode) !?[]u8 {
+-    const reads = mode != .stores and std.mem.indexOf(u8, assembly, "(zeropage_stack_") != null;
+-    if (program.zeropage_options.stack == null or (mode == .reads and !reads)) return null;
++    const reads = mode != .stores;
++    if (program.zeropage_options.stack == null) return null;
++    // The effect parser can normalize forced-byte operands. Their actual ZP
++    // wrapping must never become an absolute arena-address fact.
++    var encoded = std.mem.splitScalar(u8, assembly, '\n');
++    while (encoded.next()) |raw| {
++        const text = std.mem.trim(u8, raw, " \t\r");
++        if (machine.Instruction.parse(text) != null and std.mem.indexOf(u8, text, "@b") != null) return null;
++    }
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+@@ -119,7 +136,11 @@
+     const removed = try a.alloc(bool, graph.raw.items.len);
+     defer a.free(removed);
+     @memset(removed, false);
++    const replacements = try a.alloc(?[]const u8, graph.raw.items.len);
++    defer a.free(replacements);
++    @memset(replacements, null);
+     var count: usize = 0;
++    var transfers: usize = 0;
+     var stores: usize = 0;
+     for (graph.nodes.items, 0..) |node, i| {
+         if (node.zone != .code or node.runtime) continue;
+@@ -129,14 +150,22 @@
+             stores += 1;
+             continue;
+         }
+-        if (!reads or load.op != .lda or load.operand != .indirect or !certificate.accesses[node.index]) continue;
++        if (!reads or load.op != .lda or (load.operand != .address and (load.operand != .indirect or !certificate.accesses[node.index]))) continue;
+         const address = exact(certificate, node.index, load) orelse continue;
+-        if (address < domain.start or address >= domain.end or !try available(a, &incoming.?, graph, model, certificate, i, address)) continue;
+-        removed[node.index] = true;
+-        count += 1;
+-    }
+-    if (count == 0 and stores == 0) return null;
+-    var changed = stores != 0;
++        if (address < domain.start or address >= domain.end) continue;
++        if (try available(a, &incoming.?, graph, model, certificate, i, address, machine.a)) {
++            removed[node.index] = true;
++            count += 1;
++        } else for ([_]u16{ machine.x, machine.y }, [_][]const u8{ "    txa", "    tya" }) |register, transfer| {
++            if (try available(a, &incoming.?, graph, model, certificate, i, address, register)) {
++                replacements[node.index] = transfer;
++                transfers += 1;
++                break;
++            }
++        }
++    }
++    if (count == 0 and stores == 0 and transfers == 0) return null;
++    var changed = stores != 0 or transfers != 0;
+     if (count != 0) {
+         var demand = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
+         defer demand.deinit();
+@@ -145,17 +174,31 @@
+         for (graph.nodes.items) |node| if (removed[node.index]) {
+             if (machine.Instruction.parse(node.text).?.op == .lda) demand.markRemoved(node.index);
+         };
+-        for (graph.nodes.items) |node| if (removed[node.index]) {
+-            if (machine.Instruction.parse(node.text).?.op == .lda) removed[node.index] = try demand.deadAfterLine(node.index, machine.nz);
+-            changed = changed or removed[node.index];
+-        };
++        var at = graph.nodes.items.len;
++        while (at != 0) {
++            at -= 1;
++            const node = graph.nodes.items[at];
++            if (!removed[node.index]) continue;
++            if (machine.Instruction.parse(node.text).?.op == .lda) {
++                removed[node.index] = try demand.deadAfterLine(node.index, machine.nz);
++                if (!removed[node.index]) {
++                    // A already equals the original RAM byte. ORA #0 exactly
++                    // refreshes its N/Z while preserving C/V/D/I/X/Y/SP, even
++                    // in decimal mode. Keep that real flag kill in later
++                    // liveness proofs; do not silently omit demanded flags.
++                    replacements[node.index] = "    ora #0";
++                    demand.restoreLine(node.index);
++                }
++            }
++            changed = true;
++        }
+     }
+     if (!changed) return null;
+     var out: std.Io.Writer.Allocating = .init(a);
+     errdefer out.deinit();
+     for (graph.raw.items, removed, 0..) |line, drop, raw| {
+         if (drop) continue;
+-        try out.writer.writeAll(line);
++        try out.writer.writeAll(replacements[raw] orelse line);
+         if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+     }
+     return try out.toOwnedSlice();
+@@ -187,12 +230,16 @@
+ test "available stack load requires every path to establish the same byte" {
+     const start = "    lda $c803\n    cmp #1\n    beq other\n    lda $c802\n    jmp join\nother:\n";
+     try check(source, start ++ "    lda $c802\njoin:\n" ++ read, start ++ "    lda $c802\njoin:\n    ldy #2\n    cmp #160\n");
+-    try check(source, start ++ "    lda $c803\njoin:\n" ++ read, null);
++    // The final C802 read must remain: the incoming bytes disagree. The C803
++    // reload on the other edge itself becomes dead after the shared LDY.
++    try check(source, start ++ "    lda $c803\njoin:\n" ++ read, start ++ "join:\n" ++ read);
+ }
+ test "available stack load distinguishes disjoint writes and target aliases" {
+     try check(source, "    lda $c802\n    inc $c803\n" ++ read, "    lda $c802\n    inc $c803\n    ldy #2\n    cmp #160\n");
+     try check(source, "    lda $c802\n    inc $c802\n" ++ read, null);
+-    try check(source, "    lda $c802\n    ldx #7\n    stx $c802\n" ++ read, null);
++    // The fresh STX invalidates old A, but independently establishes X.
++    try check(source, "    lda $c802\n    ldx #7\n    stx $c802\n" ++ read, "    lda $c802\n    ldx #7\n    stx $c802\n    ldy #2\n    txa\n    cmp #160\n");
++    try check(source, "    lda $c802\n    ldx #7\n    stx $c802\n    inx\n" ++ read, null);
+ }
+ test "available stack load rejects one edge clobbering register or memory" {
+     const start = "    lda $c802\n    cmp #1\n    beq other\n    nop\n    jmp join\nother:\n";
+@@ -206,9 +253,9 @@
+     // Compensated pointer/index drift still reads the same actual cell.
+     try check(source, "    lda $c802\n    ldx #1\n    stx zeropage_stack_fp\n    ldy #1\n    lda (zeropage_stack_fp),y\n    cmp #160\n    ldx #0\n    stx zeropage_stack_fp\n", "    lda $c802\n    ldx #1\n    stx zeropage_stack_fp\n    ldy #1\n    cmp #160\n    ldx #0\n    stx zeropage_stack_fp\n");
+ }
+-test "available stack load keeps demanded NZ and simultaneous flag definitions" {
+-    try check(source, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    beq done\n    nop\ndone:\n", null);
+-    try check(source, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    lda (zeropage_stack_fp),y\n", null);
++test "available stack load refreshes demanded NZ and retains a real simultaneous flag definition" {
++    try check(source, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    beq done\n    nop\ndone:\n", "    lda $c802\n    ldy #2\n    ora #0\n    beq done\n    nop\ndone:\n");
++    try check(source, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    lda (zeropage_stack_fp),y\n", "    lda $c802\n    ldy #2\n    ora #0\n");
+ }
+ test "available stack load can use an actual prior indirect load" {
+     const start = "    ldy #2\n    lda (zeropage_stack_fp),y\n    cmp #64\n";
+@@ -337,3 +384,29 @@
+     try checkStoreMode(source, prefix, body, "    lda $c802\n    ldy #2\n    cmp #160\n    ldy #$c8\n", .combined);
+     try checkStores(body, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    cmp #160\n    ldy #$c8\n");
+ }
++
++test "available stack load reuses stored A and refreshes rather than deletes live NZ" {
++    try check(source, "    lda $c100\n    sta $c802\n    cmp #3\n    lda $c802\n    cmp #160\n", "    lda $c100\n    sta $c802\n    cmp #3\n    cmp #160\n");
++    try check(source, "    lda $c100\n    sta $c802\n    cmp #3\n    lda $c802\n    beq done\n    nop\ndone:\n", "    lda $c100\n    sta $c802\n    cmp #3\n    ora #0\n    beq done\n    nop\ndone:\n");
++}
++test "available stack load transfers actual stored X Y and refreshes full NZ" {
++    try check(source, "    ldx $c100\n    stx $c802\n    lda $c101\n    lda $c802\n", "    ldx $c100\n    stx $c802\n    lda $c101\n    txa\n");
++    try check(source, "    ldy $c100\n    sty $c802\n    lda $c101\n    lda $c802\n", "    ldy $c100\n    sty $c802\n    lda $c101\n    tya\n");
++    try check(source, "    ldx $c802\n    lda $c101\n    lda $c802\n", "    ldx $c802\n    lda $c101\n    txa\n");
++}
++test "available stack load transfer meets all predecessors and kills aliases and source registers" {
++    const start = "    lda $c100\n    cmp #1\n    beq other\n    ldx $c802\n    jmp join\nother:\n";
++    try check(source, start ++ "    ldx $c802\njoin:\n    lda $c802\n", start ++ "    ldx $c802\njoin:\n    txa\n");
++    try check(source, start ++ "    ldx $c803\njoin:\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    inc $c802\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    inx\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    sta (opaque),y\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    jsr f\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    pha\n    pla\n    lda $c802\n", null);
++}
++test "available stack load transfer preserves the actual source Y index and rejects forced byte facts" {
++    try check(source, "    ldy #2\n    sty $c802\n    lda (zeropage_stack_fp),y\n", "    ldy #2\n    sty $c802\n    tya\n");
++    try check(source, "    ldx $c802\n    lda @b $c802\n", null);
++    try check(source, "    ldx @b $c802\n    lda $c802\n", null);
++    try check(source, "    ldx $c802\n    sta @b $c802\n    lda $c802\n", null);
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,7 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("codegen/tass64/stack_available_loads.zig");
+     _ = @import("regional_control_tests.zig");
+     _ = @import("regional_boolean_tests.zig");
+     _ = @import("loop_formal_invariant_tests.zig");

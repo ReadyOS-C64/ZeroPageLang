@@ -1,0 +1,101 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_193603/manifest.json",
+  "expected": 8127,
+  "contract": {
+    "parameter_evidence": {
+      "build/opt-after/round184/corpus-parameters/aa3cf0913ae11925.evidence.json": "7791ee9ff74d1ec8ea6ad0a709835b67368a343394e56ad09c03135626c55498",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/parameter_inventory.py": "ac079226b6e9a7d38434d7e4d8c401eff5fcf2458f2d5b7ebe0ab96d4aec6c16",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/zp64c-after": "3a730fd8795bc70f1770cfefa61a60e41dfe0e1e9274b7e4748711ffd841df2e",
+      "build/opt-after/round184/corpus-parameters/aa3cf0913ae11925.generator.zig": "9dbb3d72d18a6d3a498a6ab1c683a9cb81640c5d50b6f98f6ef166d00d87762d",
+      "build/opt-after/round184/corpus-parameters/aa3cf0913ae11925.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/cli.zig": "8afcd60152fb1d2610af6d0719491b7185460e288296e395e928fbc4711d9e0f",
+      "build/opt-after/round184/corpus-parameters/aa3cf0913ae11925.json": "021e54bff453753e2d5489efcdf71765304680faac27e93a8e0561e2973826be",
+      "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+      "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+      "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+      "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+      "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc"
+    },
+    "entry_certificate": {
+      "removed_loads": 0,
+      "replaced_loads": 0,
+      "pointer_stores": 1,
+      "edges": 0,
+      "store_proofs": [
+        {
+          "owner": "workload_run",
+          "old_line": 207,
+          "address": 248,
+          "observations": [
+            [
+              248,
+              200,
+              200
+            ]
+          ],
+          "all_known_bytes_equal": true
+        }
+      ],
+      "all_reachable_old_and_stored_bytes_agree": true,
+      "unreachable_stores": 0,
+      "all_producer_and_source_assignments_retained": true,
+      "source_private_pointer_fields": true,
+      "before_store_analysis": {
+        "steps": 293,
+        "call_contexts": 5,
+        "main_starts_unknown": true,
+        "actual_equates_checked": true,
+        "production_certificates_not_used": true
+      }
+    },
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "parameters": {
+        "parameters": 0,
+        "removed_stores": 0,
+        "reclaimed_bytes": 0
+      },
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 0,
+        "bounded_packet_rewrites": 0,
+        "stack_packet_rewrites": 0,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "entry_load_removals": 0,
+        "idempotent_pointer_store_removals": 1,
+        "exact_pointer_store_only_edits": true,
+        "all_producers_flags_and_other_raw_lines_retained": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 0,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Original stack branch source with self-initialized FFFF seed, sample159 and255 iterations. Independent integer recurrence determines output; status byte5 checks the result with normal interrupts enabled. R183/R184 differ only by one idempotent private SP high-byte store. Source guards, actual assembler bindings and independent old/register byte values are certified. All producer loads and source/arena/hardware events remain. Full source/RAM/hardware proofs are separate Peddle matrices.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/vice/private-entry.py": "7b529876ff5d11a1205f4abf913ef1aaf8c6999d3b8dd4caafab21f741cbb7bc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_193603/manifest.json": "3db15d420bc1cdd0e60ec52108266009a52a7c7da2ce748678623005d39eae07",
+    "build/opt-after/round184/vice/after.prg": "d9734e476e50e73c4a0c1f890566b9e5a7e9910e75bcb1966b1becac1814a846",
+    "build/opt-after/round184/vice/after.prg.asm": "cdc7812781fb7c5a01e6728e0049498af7b96c41de932d21558269d35161411c",
+    "build/opt-after/round184/vice/after.prg.labels": "4618f50c74b59f9c620b1a03dbd17856107be2055e11e24fc6effe5d868ce24a",
+    "build/opt-after/round184/vice/after.prg.zpmap.json": "fdd2f86f5a6805f4f2719b01484d9fab3b42bd4aa2c9102d0558a0778423a6ba",
+    "build/opt-after/round184/vice/before.prg": "4dc7149cab6d6dde6e66851f3cae56c376d0062609e33329e24ef900336bd127",
+    "build/opt-after/round184/vice/before.prg.asm": "376535a3c9229b777ebfdea4e510c7057ef5f8169b028821ab0ceb803c588555",
+    "build/opt-after/round184/vice/before.prg.labels": "9450d7d0600e3f028080bf76d61fa876051e973d0f5b11d81fa518610aee1414",
+    "build/opt-after/round184/vice/before.prg.zpmap.json": "dd412fcc9a8955d8f1e61142b91d6194f5d55ab206312188f76469081ce35789",
+    "build/opt-after/round184/vice/private-stores.vice.yaml": "99d9c04afe066ca3874503c96254c0b74cefe7805dd8fe3269ad41c05365a375",
+    "build/opt-after/round184/vice/public-stack.zp64": "c21c6d45b19935de7498dc86d44b6c599987fcbf9b043e88ea475e46991cf81b",
+    "build/opt-after/round184/zp64c-after": "3a730fd8795bc70f1770cfefa61a60e41dfe0e1e9274b7e4748711ffd841df2e",
+    "build/opt-after/round184/zp64c-before": "12cb19d0e68e81bb1b236a34847d123ac09f3d10c1d4caa8e06ad626eb1529e3",
+    "examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb"
+  }
+}

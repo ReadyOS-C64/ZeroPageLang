@@ -1,0 +1,1634 @@
+{
+  "status": "green",
+  "frames_with_named_objects": 121,
+  "named_objects": 495,
+  "code_sections": 128,
+  "all_named_objects_and_source_code_enclose_actual_64tass_addresses": true,
+  "frames": {
+    "0": {
+      "first": 3063,
+      "end": 3092,
+      "bytes": 10,
+      "owner": "main"
+    },
+    "1": {
+      "first": 3125,
+      "end": 3147,
+      "bytes": 3,
+      "owner": "colors_read"
+    },
+    "2": {
+      "first": 3183,
+      "end": 3207,
+      "bytes": 5,
+      "owner": "colors_write"
+    },
+    "3": {
+      "first": 3327,
+      "end": 3351,
+      "bytes": 5,
+      "owner": "colors_access"
+    },
+    "4": {
+      "first": 3355,
+      "end": 3376,
+      "bytes": 2,
+      "owner": "math_negative"
+    },
+    "5": {
+      "first": 3415,
+      "end": 3436,
+      "bytes": 2,
+      "owner": "math_abs"
+    },
+    "6": {
+      "first": 3476,
+      "end": 3499,
+      "bytes": 4,
+      "owner": "math_less"
+    },
+    "7": {
+      "first": 3733,
+      "end": 3763,
+      "bytes": 11,
+      "owner": "math_divide"
+    },
+    "8": {
+      "first": 3953,
+      "end": 3984,
+      "bytes": 12,
+      "owner": "math_signedDivide"
+    },
+    "9": {
+      "first": 4407,
+      "end": 4446,
+      "bytes": 16,
+      "owner": "math_mean"
+    },
+    "10": {
+      "first": 4589,
+      "end": 4618,
+      "bytes": 6,
+      "owner": "digits_twoDigits"
+    },
+    "11": {
+      "first": 5195,
+      "end": 5233,
+      "bytes": 15,
+      "owner": "digits_decimal"
+    },
+    "12": {
+      "first": 5613,
+      "end": 5640,
+      "bytes": 4,
+      "owner": "display_fixed"
+    },
+    "13": {
+      "first": 5677,
+      "end": 5713,
+      "bytes": 6,
+      "owner": "bytes_low"
+    },
+    "14": {
+      "first": 5783,
+      "end": 5817,
+      "bytes": 1,
+      "owner": "app_status"
+    },
+    "15": {
+      "first": 5978,
+      "end": 6012,
+      "bytes": 1,
+      "owner": "app_confirmLoad"
+    },
+    "16": {
+      "first": 6285,
+      "end": 6339,
+      "bytes": 6,
+      "owner": "app_file"
+    },
+    "17": {
+      "first": 6459,
+      "end": 6517,
+      "bytes": 7,
+      "owner": "app_edit"
+    },
+    "18": {
+      "first": 8340,
+      "end": 8433,
+      "bytes": 23,
+      "owner": "app_run"
+    },
+    "19": {
+      "first": 8398,
+      "end": 8471,
+      "bytes": 2,
+      "owner": "app_saveView"
+    },
+    "20": {
+      "first": 8435,
+      "end": 8509,
+      "bytes": 2,
+      "owner": "app_loadView"
+    },
+    "24": {
+      "first": 9043,
+      "end": 9152,
+      "bytes": 15,
+      "owner": "calc_literal"
+    },
+    "25": {
+      "first": 9290,
+      "end": 9390,
+      "bytes": 6,
+      "owner": "calc_frame"
+    },
+    "26": {
+      "first": 9635,
+      "end": 9760,
+      "bytes": 7,
+      "owner": "calc_push"
+    },
+    "27": {
+      "first": 10640,
+      "end": 10828,
+      "bytes": 21,
+      "owner": "calc_dependency"
+    },
+    "28": {
+      "first": 11008,
+      "end": 11197,
+      "bytes": 8,
+      "owner": "calc_evaluate"
+    },
+    "29": {
+      "first": 11974,
+      "end": 12211,
+      "bytes": 25,
+      "owner": "calc_walk"
+    },
+    "30": {
+      "first": 12087,
+      "end": 12302,
+      "bytes": 3,
+      "owner": "calc_recalculate"
+    },
+    "31": {
+      "first": 12167,
+      "end": 12388,
+      "bytes": 9,
+      "owner": "dma_transfer"
+    },
+    "32": {
+      "first": 12286,
+      "end": 12505,
+      "bytes": 7,
+      "owner": "dma_fetch"
+    },
+    "33": {
+      "first": 12403,
+      "end": 12622,
+      "bytes": 7,
+      "owner": "dma_stash"
+    },
+    "34": {
+      "first": 12550,
+      "end": 12772,
+      "bytes": 7,
+      "owner": "dma_clear"
+    },
+    "35": {
+      "first": 12948,
+      "end": 13197,
+      "bytes": 6,
+      "owner": "edit_ui_beginEdit"
+    },
+    "36": {
+      "first": 13159,
+      "end": 13421,
+      "bytes": 9,
+      "owner": "edit_ui_copy"
+    },
+    "37": {
+      "first": 13323,
+      "end": 13588,
+      "bytes": 5,
+      "owner": "edit_ui_erase"
+    },
+    "40": {
+      "first": 13421,
+      "end": 13689,
+      "bytes": 3,
+      "owner": "expression_failure"
+    },
+    "41": {
+      "first": 13615,
+      "end": 13884,
+      "bytes": 4,
+      "owner": "expression_scalar"
+    },
+    "42": {
+      "first": 14988,
+      "end": 15280,
+      "bytes": 23,
+      "owner": "expression_aggregate"
+    },
+    "43": {
+      "first": 16153,
+      "end": 16441,
+      "bytes": 16,
+      "owner": "expression_floatRange"
+    },
+    "44": {
+      "first": 16631,
+      "end": 16909,
+      "bytes": 6,
+      "owner": "expression_functionName"
+    },
+    "45": {
+      "first": 16737,
+      "end": 17010,
+      "bytes": 1,
+      "owner": "expression_lookupName"
+    },
+    "46": {
+      "first": 17137,
+      "end": 17422,
+      "bytes": 9,
+      "owner": "expression_callRange"
+    },
+    "47": {
+      "first": 17196,
+      "end": 17478,
+      "bytes": 3,
+      "owner": "expression_scalarAggregate"
+    },
+    "48": {
+      "first": 18111,
+      "end": 18411,
+      "bytes": 18,
+      "owner": "expression_lookup"
+    },
+    "49": {
+      "first": 18162,
+      "end": 18445,
+      "bytes": 1,
+      "owner": "expression_lookupArg"
+    },
+    "50": {
+      "first": 18326,
+      "end": 18611,
+      "bytes": 3,
+      "owner": "expression_lookupNumber"
+    },
+    "51": {
+      "first": 18454,
+      "end": 18737,
+      "bytes": 1,
+      "owner": "expression_precedence"
+    },
+    "52": {
+      "first": 18722,
+      "end": 19049,
+      "bytes": 8,
+      "owner": "expression_pushValue"
+    },
+    "53": {
+      "first": 18775,
+      "end": 19095,
+      "bytes": 1,
+      "owner": "expression_slot"
+    },
+    "54": {
+      "first": 19017,
+      "end": 19369,
+      "bytes": 4,
+      "owner": "expression_pushFloat"
+    },
+    "55": {
+      "first": 19387,
+      "end": 19757,
+      "bytes": 9,
+      "owner": "expression_pushTextRef"
+    },
+    "56": {
+      "first": 19500,
+      "end": 19862,
+      "bytes": 1,
+      "owner": "expression_quoted"
+    },
+    "57": {
+      "first": 19750,
+      "end": 20126,
+      "bytes": 5,
+      "owner": "expression_appendText"
+    },
+    "58": {
+      "first": 19885,
+      "end": 20262,
+      "bytes": 3,
+      "owner": "expression_join"
+    },
+    "59": {
+      "first": 20230,
+      "end": 20628,
+      "bytes": 9,
+      "owner": "expression_unpack"
+    },
+    "60": {
+      "first": 20685,
+      "end": 21112,
+      "bytes": 11,
+      "owner": "expression_numeric"
+    },
+    "61": {
+      "first": 20847,
+      "end": 21290,
+      "bytes": 5,
+      "owner": "expression_pushOperator"
+    },
+    "62": {
+      "first": 21016,
+      "end": 21479,
+      "bytes": 4,
+      "owner": "expression_top"
+    },
+    "63": {
+      "first": 23448,
+      "end": 24110,
+      "bytes": 23,
+      "owner": "expression_reduce"
+    },
+    "64": {
+      "first": 23542,
+      "end": 24187,
+      "bytes": 6,
+      "owner": "expression_addOverflow"
+    },
+    "65": {
+      "first": 23653,
+      "end": 24296,
+      "bytes": 4,
+      "owner": "expression_smallProduct"
+    },
+    "66": {
+      "first": 23740,
+      "end": 24382,
+      "bytes": 3,
+      "owner": "expression_compareResult"
+    },
+    "67": {
+      "first": 23944,
+      "end": 24584,
+      "bytes": 1,
+      "owner": "expression_choose"
+    },
+    "68": {
+      "first": 24383,
+      "end": 25061,
+      "bytes": 11,
+      "owner": "expression_reduceFloat"
+    },
+    "69": {
+      "first": 26751,
+      "end": 27550,
+      "bytes": 27,
+      "owner": "expression_calculate"
+    },
+    "70": {
+      "first": 26815,
+      "end": 27589,
+      "bytes": 2,
+      "owner": "grid_id"
+    },
+    "72": {
+      "first": 27038,
+      "end": 27812,
+      "bytes": 2,
+      "owner": "grid_layout"
+    },
+    "73": {
+      "first": 27143,
+      "end": 27926,
+      "bytes": 5,
+      "owner": "grid_toggle"
+    },
+    "74": {
+      "first": 28743,
+      "end": 29569,
+      "bytes": 24,
+      "owner": "grid_cell"
+    },
+    "75": {
+      "first": 28855,
+      "end": 29665,
+      "bytes": 7,
+      "owner": "grid_manualInk"
+    },
+    "76": {
+      "first": 28953,
+      "end": 29762,
+      "bytes": 4,
+      "owner": "grid_textCell"
+    },
+    "77": {
+      "first": 29195,
+      "end": 30011,
+      "bytes": 7,
+      "owner": "grid_numericText"
+    },
+    "78": {
+      "first": 29488,
+      "end": 30316,
+      "bytes": 4,
+      "owner": "grid_bar"
+    },
+    "80": {
+      "first": 30622,
+      "end": 31491,
+      "bytes": 11,
+      "owner": "grid_draw"
+    },
+    "81": {
+      "first": 31593,
+      "end": 32557,
+      "bytes": 10,
+      "owner": "grid_move"
+    },
+    "88": {
+      "first": 31770,
+      "end": 32731,
+      "bytes": 1,
+      "owner": "lex_seek"
+    },
+    "89": {
+      "first": 31794,
+      "end": 32759,
+      "bytes": 2,
+      "owner": "lex_position"
+    },
+    "90": {
+      "first": 31840,
+      "end": 32804,
+      "bytes": 1,
+      "owner": "lex_peek"
+    },
+    "93": {
+      "first": 31932,
+      "end": 32896,
+      "bytes": 1,
+      "owner": "lex_digit"
+    },
+    "94": {
+      "first": 31986,
+      "end": 32950,
+      "bytes": 1,
+      "owner": "lex_alpha"
+    },
+    "95": {
+      "first": 32270,
+      "end": 33238,
+      "bytes": 5,
+      "owner": "lex_numberToken"
+    },
+    "96": {
+      "first": 32607,
+      "end": 33572,
+      "bytes": 2,
+      "owner": "lex_reference"
+    },
+    "97": {
+      "first": 32778,
+      "end": 33747,
+      "bytes": 6,
+      "owner": "lex_integer"
+    },
+    "98": {
+      "first": 32850,
+      "end": 33815,
+      "bytes": 2,
+      "owner": "lex_rangeEnd"
+    },
+    "99": {
+      "first": 32992,
+      "end": 33961,
+      "bytes": 6,
+      "owner": "lex_rangeBounds"
+    },
+    "100": {
+      "first": 33163,
+      "end": 34132,
+      "bytes": 6,
+      "owner": "lex_rangeNext"
+    },
+    "102": {
+      "first": 33392,
+      "end": 34362,
+      "bytes": 3,
+      "owner": "fp_call"
+    },
+    "103": {
+      "first": 33463,
+      "end": 34432,
+      "bytes": 2,
+      "owner": "fp_parse"
+    },
+    "104": {
+      "first": 33504,
+      "end": 34473,
+      "bytes": 2,
+      "owner": "fp_integer"
+    },
+    "105": {
+      "first": 33638,
+      "end": 34607,
+      "bytes": 2,
+      "owner": "fp_binary"
+    },
+    "106": {
+      "first": 33711,
+      "end": 34683,
+      "bytes": 2,
+      "owner": "fp_compare"
+    },
+    "108": {
+      "first": 34456,
+      "end": 35453,
+      "bytes": 9,
+      "owner": "overlays_prepare"
+    },
+    "109": {
+      "first": 34553,
+      "end": 35543,
+      "bytes": 1,
+      "owner": "overlays_readCode"
+    },
+    "110": {
+      "first": 34739,
+      "end": 35743,
+      "bytes": 6,
+      "owner": "overlays_call"
+    },
+    "111": {
+      "first": 34805,
+      "end": 35804,
+      "bytes": 1,
+      "owner": "store_invalidate"
+    },
+    "112": {
+      "first": 34893,
+      "end": 35894,
+      "bytes": 3,
+      "owner": "store_read"
+    },
+    "113": {
+      "first": 34983,
+      "end": 35984,
+      "bytes": 3,
+      "owner": "store_write"
+    },
+    "114": {
+      "first": 35046,
+      "end": 36045,
+      "bytes": 1,
+      "owner": "results_reset"
+    },
+    "115": {
+      "first": 35163,
+      "end": 36164,
+      "bytes": 3,
+      "owner": "results_loadResult"
+    },
+    "116": {
+      "first": 35399,
+      "end": 36403,
+      "bytes": 6,
+      "owner": "results_saveResult"
+    },
+    "117": {
+      "first": 35489,
+      "end": 36492,
+      "bytes": 5,
+      "owner": "results_text"
+    },
+    "118": {
+      "first": 35532,
+      "end": 36536,
+      "bytes": 4,
+      "owner": "results_copyFloat"
+    },
+    "119": {
+      "first": 35559,
+      "end": 36564,
+      "bytes": 2,
+      "owner": "results_state"
+    },
+    "120": {
+      "first": 35590,
+      "end": 36599,
+      "bytes": 2,
+      "owner": "results_value"
+    },
+    "121": {
+      "first": 35775,
+      "end": 36795,
+      "bytes": 7,
+      "owner": "tui_rect"
+    },
+    "123": {
+      "first": 35852,
+      "end": 36870,
+      "bytes": 4,
+      "owner": "tui_ink"
+    },
+    "124": {
+      "first": 35898,
+      "end": 36918,
+      "bytes": 4,
+      "owner": "paint_put"
+    },
+    "125": {
+      "first": 36027,
+      "end": 37044,
+      "bytes": 1,
+      "owner": "paint_glyph"
+    },
+    "126": {
+      "first": 36071,
+      "end": 37088,
+      "bytes": 1,
+      "owner": "paint_formulaGlyph"
+    },
+    "127": {
+      "first": 36127,
+      "end": 37150,
+      "bytes": 5,
+      "owner": "paint_span"
+    },
+    "128": {
+      "first": 36601,
+      "end": 38167,
+      "bytes": 2,
+      "owner": "compiler:scratch"
+    },
+    "129": {
+      "first": 36603,
+      "end": 38173,
+      "bytes": 6,
+      "owner": "compiler:scratch"
+    },
+    "130": {
+      "first": 36609,
+      "end": 38175,
+      "bytes": 2,
+      "owner": "compiler:scratch"
+    },
+    "131": {
+      "first": 36616,
+      "end": 38182,
+      "bytes": 2,
+      "owner": "compiler:scratch"
+    },
+    "132": {
+      "first": 36618,
+      "end": 38184,
+      "bytes": 2,
+      "owner": "compiler:scratch"
+    },
+    "133": {
+      "first": 36620,
+      "end": 38196,
+      "bytes": 12,
+      "owner": "compiler:scratch"
+    },
+    "134": {
+      "first": 36632,
+      "end": 38433,
+      "bytes": 237,
+      "owner": "module:app"
+    },
+    "135": {
+      "first": 36869,
+      "end": 38471,
+      "bytes": 38,
+      "owner": "module:edit_ui"
+    },
+    "136": {
+      "first": 36907,
+      "end": 38590,
+      "bytes": 119,
+      "owner": "module:grid"
+    },
+    "137": {
+      "first": 37026,
+      "end": 38607,
+      "bytes": 17,
+      "owner": "module:fp"
+    },
+    "138": {
+      "first": 37043,
+      "end": 38625,
+      "bytes": 18,
+      "owner": "module:overlays"
+    }
+  },
+  "code": [
+    {
+      "owner": "main",
+      "first": 2061,
+      "end": 3082,
+      "actual_start": 2061,
+      "actual_end": 3063
+    },
+    {
+      "owner": "colors_read",
+      "first": 3073,
+      "end": 3144,
+      "actual_start": 3073,
+      "actual_end": 3125
+    },
+    {
+      "owner": "colors_write",
+      "first": 3128,
+      "end": 3202,
+      "actual_start": 3128,
+      "actual_end": 3183
+    },
+    {
+      "owner": "colors_access",
+      "first": 3188,
+      "end": 3346,
+      "actual_start": 3188,
+      "actual_end": 3327
+    },
+    {
+      "owner": "math_negative",
+      "first": 3332,
+      "end": 3374,
+      "actual_start": 3332,
+      "actual_end": 3355
+    },
+    {
+      "owner": "math_abs",
+      "first": 3357,
+      "end": 3434,
+      "actual_start": 3357,
+      "actual_end": 3415
+    },
+    {
+      "owner": "math_less",
+      "first": 3417,
+      "end": 3495,
+      "actual_start": 3417,
+      "actual_end": 3476
+    },
+    {
+      "owner": "math_divide",
+      "first": 3480,
+      "end": 3752,
+      "actual_start": 3480,
+      "actual_end": 3733
+    },
+    {
+      "owner": "math_signedDivide",
+      "first": 3744,
+      "end": 3972,
+      "actual_start": 3744,
+      "actual_end": 3953
+    },
+    {
+      "owner": "math_mean",
+      "first": 3965,
+      "end": 4430,
+      "actual_start": 3965,
+      "actual_end": 4407
+    },
+    {
+      "owner": "digits_twoDigits",
+      "first": 4423,
+      "end": 4612,
+      "actual_start": 4423,
+      "actual_end": 4589
+    },
+    {
+      "owner": "digits_decimal",
+      "first": 4595,
+      "end": 5218,
+      "actual_start": 4595,
+      "actual_end": 5195
+    },
+    {
+      "owner": "display_fixed",
+      "first": 5210,
+      "end": 5636,
+      "actual_start": 5210,
+      "actual_end": 5613
+    },
+    {
+      "owner": "bytes_low",
+      "first": 5617,
+      "end": 5707,
+      "actual_start": 5617,
+      "actual_end": 5677
+    },
+    {
+      "owner": "app_status",
+      "first": 5683,
+      "end": 5816,
+      "actual_start": 5683,
+      "actual_end": 5786
+    },
+    {
+      "owner": "app_confirmLoad",
+      "first": 5784,
+      "end": 6011,
+      "actual_start": 5787,
+      "actual_end": 5981
+    },
+    {
+      "owner": "app_file",
+      "first": 5979,
+      "end": 6333,
+      "actual_start": 5982,
+      "actual_end": 6288
+    },
+    {
+      "owner": "app_edit",
+      "first": 6291,
+      "end": 6510,
+      "actual_start": 6294,
+      "actual_end": 6462
+    },
+    {
+      "owner": "app_run",
+      "first": 6466,
+      "end": 8410,
+      "actual_start": 6469,
+      "actual_end": 8345
+    },
+    {
+      "owner": "app_saveView",
+      "first": 8363,
+      "end": 8469,
+      "actual_start": 8368,
+      "actual_end": 8403
+    },
+    {
+      "owner": "app_loadView",
+      "first": 8400,
+      "end": 8507,
+      "actual_start": 8405,
+      "actual_end": 8440
+    },
+    {
+      "owner": "app_confirm",
+      "first": 8437,
+      "end": 8539,
+      "actual_start": 8442,
+      "actual_end": 8472
+    },
+    {
+      "owner": "app_discard_edits",
+      "first": 8466,
+      "end": 8569,
+      "actual_start": 8472,
+      "actual_end": 8502
+    },
+    {
+      "owner": "app_yes_no",
+      "first": 8495,
+      "end": 8595,
+      "actual_start": 8502,
+      "actual_end": 8528
+    },
+    {
+      "owner": "calc_literal",
+      "first": 8520,
+      "end": 9137,
+      "actual_start": 8528,
+      "actual_end": 9051
+    },
+    {
+      "owner": "calc_frame",
+      "first": 9058,
+      "end": 9384,
+      "actual_start": 9066,
+      "actual_end": 9298
+    },
+    {
+      "owner": "calc_push",
+      "first": 9296,
+      "end": 9753,
+      "actual_start": 9304,
+      "actual_end": 9643
+    },
+    {
+      "owner": "calc_dependency",
+      "first": 9642,
+      "end": 10807,
+      "actual_start": 9650,
+      "actual_end": 10648
+    },
+    {
+      "owner": "calc_evaluate",
+      "first": 10661,
+      "end": 11189,
+      "actual_start": 10669,
+      "actual_end": 11016
+    },
+    {
+      "owner": "calc_walk",
+      "first": 11016,
+      "end": 12186,
+      "actual_start": 11024,
+      "actual_end": 11982
+    },
+    {
+      "owner": "calc_recalculate",
+      "first": 11999,
+      "end": 12299,
+      "actual_start": 12007,
+      "actual_end": 12095
+    },
+    {
+      "owner": "dma_transfer",
+      "first": 12090,
+      "end": 12379,
+      "actual_start": 12098,
+      "actual_end": 12175
+    },
+    {
+      "owner": "dma_fetch",
+      "first": 12176,
+      "end": 12498,
+      "actual_start": 12184,
+      "actual_end": 12294
+    },
+    {
+      "owner": "dma_stash",
+      "first": 12293,
+      "end": 12615,
+      "actual_start": 12301,
+      "actual_end": 12411
+    },
+    {
+      "owner": "dma_clear",
+      "first": 12410,
+      "end": 12765,
+      "actual_start": 12418,
+      "actual_end": 12558
+    },
+    {
+      "owner": "edit_ui_beginEdit",
+      "first": 12557,
+      "end": 13191,
+      "actual_start": 12565,
+      "actual_end": 12956
+    },
+    {
+      "owner": "edit_ui_copy",
+      "first": 12954,
+      "end": 13412,
+      "actual_start": 12962,
+      "actual_end": 13167
+    },
+    {
+      "owner": "edit_ui_erase",
+      "first": 13168,
+      "end": 13583,
+      "actual_start": 13176,
+      "actual_end": 13331
+    },
+    {
+      "owner": "edit_ui_formula_title",
+      "first": 13328,
+      "end": 13618,
+      "actual_start": 13336,
+      "actual_end": 13366
+    },
+    {
+      "owner": "edit_ui_edit_commands",
+      "first": 13357,
+      "end": 13644,
+      "actual_start": 13366,
+      "actual_end": 13392
+    },
+    {
+      "owner": "expression_failure",
+      "first": 13382,
+      "end": 13686,
+      "actual_start": 13392,
+      "actual_end": 13431
+    },
+    {
+      "owner": "expression_scalar",
+      "first": 13424,
+      "end": 13880,
+      "actual_start": 13434,
+      "actual_end": 13625
+    },
+    {
+      "owner": "expression_aggregate",
+      "first": 13619,
+      "end": 15257,
+      "actual_start": 13629,
+      "actual_end": 14998
+    },
+    {
+      "owner": "expression_floatRange",
+      "first": 15011,
+      "end": 16425,
+      "actual_start": 15021,
+      "actual_end": 16163
+    },
+    {
+      "owner": "expression_functionName",
+      "first": 16169,
+      "end": 16903,
+      "actual_start": 16179,
+      "actual_end": 16641
+    },
+    {
+      "owner": "expression_lookupName",
+      "first": 16637,
+      "end": 17009,
+      "actual_start": 16647,
+      "actual_end": 16747
+    },
+    {
+      "owner": "expression_callRange",
+      "first": 16738,
+      "end": 17413,
+      "actual_start": 16748,
+      "actual_end": 17147
+    },
+    {
+      "owner": "expression_scalarAggregate",
+      "first": 17146,
+      "end": 17475,
+      "actual_start": 17156,
+      "actual_end": 17206
+    },
+    {
+      "owner": "expression_lookup",
+      "first": 17199,
+      "end": 18393,
+      "actual_start": 17209,
+      "actual_end": 18121
+    },
+    {
+      "owner": "expression_lookupArg",
+      "first": 18129,
+      "end": 18444,
+      "actual_start": 18139,
+      "actual_end": 18172
+    },
+    {
+      "owner": "expression_lookupNumber",
+      "first": 18163,
+      "end": 18608,
+      "actual_start": 18173,
+      "actual_end": 18336
+    },
+    {
+      "owner": "expression_precedence",
+      "first": 18329,
+      "end": 18736,
+      "actual_start": 18339,
+      "actual_end": 18464
+    },
+    {
+      "owner": "expression_pushValue",
+      "first": 18455,
+      "end": 19041,
+      "actual_start": 18465,
+      "actual_end": 18732
+    },
+    {
+      "owner": "expression_slot",
+      "first": 18730,
+      "end": 19094,
+      "actual_start": 18740,
+      "actual_end": 18785
+    },
+    {
+      "owner": "expression_pushFloat",
+      "first": 18776,
+      "end": 19365,
+      "actual_start": 18786,
+      "actual_end": 19027
+    },
+    {
+      "owner": "expression_pushTextRef",
+      "first": 19021,
+      "end": 19748,
+      "actual_start": 19031,
+      "actual_end": 19397
+    },
+    {
+      "owner": "expression_quoted",
+      "first": 19396,
+      "end": 19861,
+      "actual_start": 19406,
+      "actual_end": 19510
+    },
+    {
+      "owner": "expression_appendText",
+      "first": 19501,
+      "end": 20121,
+      "actual_start": 19511,
+      "actual_end": 19760
+    },
+    {
+      "owner": "expression_join",
+      "first": 19755,
+      "end": 20259,
+      "actual_start": 19765,
+      "actual_end": 19895
+    },
+    {
+      "owner": "expression_unpack",
+      "first": 19888,
+      "end": 20619,
+      "actual_start": 19898,
+      "actual_end": 20240
+    },
+    {
+      "owner": "expression_numeric",
+      "first": 20239,
+      "end": 21101,
+      "actual_start": 20249,
+      "actual_end": 20695
+    },
+    {
+      "owner": "expression_pushOperator",
+      "first": 20696,
+      "end": 21285,
+      "actual_start": 20706,
+      "actual_end": 20857
+    },
+    {
+      "owner": "expression_top",
+      "first": 20852,
+      "end": 21475,
+      "actual_start": 20862,
+      "actual_end": 21026
+    },
+    {
+      "owner": "expression_reduce",
+      "first": 21020,
+      "end": 24087,
+      "actual_start": 21030,
+      "actual_end": 23458
+    },
+    {
+      "owner": "expression_addOverflow",
+      "first": 23471,
+      "end": 24181,
+      "actual_start": 23481,
+      "actual_end": 23552
+    },
+    {
+      "owner": "expression_smallProduct",
+      "first": 23548,
+      "end": 24292,
+      "actual_start": 23558,
+      "actual_end": 23663
+    },
+    {
+      "owner": "expression_compareResult",
+      "first": 23657,
+      "end": 24379,
+      "actual_start": 23667,
+      "actual_end": 23750
+    },
+    {
+      "owner": "expression_choose",
+      "first": 23743,
+      "end": 24583,
+      "actual_start": 23753,
+      "actual_end": 23954
+    },
+    {
+      "owner": "expression_reduceFloat",
+      "first": 23945,
+      "end": 25050,
+      "actual_start": 23955,
+      "actual_end": 24393
+    },
+    {
+      "owner": "expression_calculate",
+      "first": 24394,
+      "end": 27523,
+      "actual_start": 24404,
+      "actual_end": 26761
+    },
+    {
+      "owner": "grid_id",
+      "first": 26778,
+      "end": 27587,
+      "actual_start": 26788,
+      "actual_end": 26825
+    },
+    {
+      "owner": "grid_chrome",
+      "first": 26817,
+      "end": 27743,
+      "actual_start": 26827,
+      "actual_end": 26981
+    },
+    {
+      "owner": "grid_layout",
+      "first": 26971,
+      "end": 27810,
+      "actual_start": 26981,
+      "actual_end": 27048
+    },
+    {
+      "owner": "grid_toggle",
+      "first": 27040,
+      "end": 27921,
+      "actual_start": 27050,
+      "actual_end": 27153
+    },
+    {
+      "owner": "grid_cell",
+      "first": 27148,
+      "end": 29545,
+      "actual_start": 27158,
+      "actual_end": 28754
+    },
+    {
+      "owner": "grid_manualInk",
+      "first": 28767,
+      "end": 29658,
+      "actual_start": 28778,
+      "actual_end": 28866
+    },
+    {
+      "owner": "grid_textCell",
+      "first": 28862,
+      "end": 29758,
+      "actual_start": 28873,
+      "actual_end": 28964
+    },
+    {
+      "owner": "grid_numericText",
+      "first": 28957,
+      "end": 30004,
+      "actual_start": 28968,
+      "actual_end": 29206
+    },
+    {
+      "owner": "grid_bar",
+      "first": 29202,
+      "end": 30312,
+      "actual_start": 29213,
+      "actual_end": 29499
+    },
+    {
+      "owner": "grid_line",
+      "first": 29492,
+      "end": 30495,
+      "actual_start": 29503,
+      "actual_end": 29682
+    },
+    {
+      "owner": "grid_draw",
+      "first": 29671,
+      "end": 31480,
+      "actual_start": 29682,
+      "actual_end": 30633
+    },
+    {
+      "owner": "grid_move",
+      "first": 30633,
+      "end": 32547,
+      "actual_start": 30644,
+      "actual_end": 31604
+    },
+    {
+      "owner": "grid_title",
+      "first": 31603,
+      "end": 32584,
+      "actual_start": 31614,
+      "actual_end": 31641
+    },
+    {
+      "owner": "grid_cell_label",
+      "first": 31629,
+      "end": 32611,
+      "actual_start": 31641,
+      "actual_end": 31668
+    },
+    {
+      "owner": "grid_extent",
+      "first": 31655,
+      "end": 32638,
+      "actual_start": 31668,
+      "actual_end": 31695
+    },
+    {
+      "owner": "grid_shortcuts",
+      "first": 31681,
+      "end": 32665,
+      "actual_start": 31695,
+      "actual_end": 31722
+    },
+    {
+      "owner": "grid_raw_label",
+      "first": 31707,
+      "end": 32692,
+      "actual_start": 31722,
+      "actual_end": 31749
+    },
+    {
+      "owner": "grid_gutter",
+      "first": 31733,
+      "end": 32719,
+      "actual_start": 31749,
+      "actual_end": 31776
+    },
+    {
+      "owner": "lex_seek",
+      "first": 31759,
+      "end": 32730,
+      "actual_start": 31776,
+      "actual_end": 31787
+    },
+    {
+      "owner": "lex_position",
+      "first": 31771,
+      "end": 32757,
+      "actual_start": 31788,
+      "actual_end": 31811
+    },
+    {
+      "owner": "lex_peek",
+      "first": 31796,
+      "end": 32803,
+      "actual_start": 31813,
+      "actual_end": 31857
+    },
+    {
+      "owner": "lex_advance",
+      "first": 31841,
+      "end": 32810,
+      "actual_start": 31858,
+      "actual_end": 31864
+    },
+    {
+      "owner": "lex_space",
+      "first": 31847,
+      "end": 32842,
+      "actual_start": 31864,
+      "actual_end": 31896
+    },
+    {
+      "owner": "lex_digit",
+      "first": 31879,
+      "end": 32895,
+      "actual_start": 31896,
+      "actual_end": 31949
+    },
+    {
+      "owner": "lex_alpha",
+      "first": 31933,
+      "end": 32949,
+      "actual_start": 31950,
+      "actual_end": 32003
+    },
+    {
+      "owner": "lex_numberToken",
+      "first": 31987,
+      "end": 33233,
+      "actual_start": 32004,
+      "actual_end": 32287
+    },
+    {
+      "owner": "lex_reference",
+      "first": 32275,
+      "end": 33570,
+      "actual_start": 32292,
+      "actual_end": 32624
+    },
+    {
+      "owner": "lex_integer",
+      "first": 32609,
+      "end": 33741,
+      "actual_start": 32626,
+      "actual_end": 32795
+    },
+    {
+      "owner": "lex_rangeEnd",
+      "first": 32784,
+      "end": 33813,
+      "actual_start": 32801,
+      "actual_end": 32867
+    },
+    {
+      "owner": "lex_rangeBounds",
+      "first": 32852,
+      "end": 33955,
+      "actual_start": 32869,
+      "actual_end": 33009
+    },
+    {
+      "owner": "lex_rangeNext",
+      "first": 32998,
+      "end": 34126,
+      "actual_start": 33015,
+      "actual_end": 33180
+    },
+    {
+      "owner": "fp_install",
+      "first": 33169,
+      "end": 34152,
+      "actual_start": 33186,
+      "actual_end": 33206
+    },
+    {
+      "owner": "fp_call",
+      "first": 33188,
+      "end": 34359,
+      "actual_start": 33206,
+      "actual_end": 33410
+    },
+    {
+      "owner": "fp_parse",
+      "first": 33395,
+      "end": 34430,
+      "actual_start": 33413,
+      "actual_end": 33481
+    },
+    {
+      "owner": "fp_integer",
+      "first": 33465,
+      "end": 34471,
+      "actual_start": 33483,
+      "actual_end": 33522
+    },
+    {
+      "owner": "fp_binary",
+      "first": 33506,
+      "end": 34605,
+      "actual_start": 33524,
+      "actual_end": 33656
+    },
+    {
+      "owner": "fp_compare",
+      "first": 33640,
+      "end": 34681,
+      "actual_start": 33658,
+      "actual_end": 33729
+    },
+    {
+      "owner": "fp_format",
+      "first": 33713,
+      "end": 34776,
+      "actual_start": 33731,
+      "actual_end": 33823
+    },
+    {
+      "owner": "overlays_prepare",
+      "first": 33805,
+      "end": 35444,
+      "actual_start": 33823,
+      "actual_end": 34477
+    },
+    {
+      "owner": "overlays_readCode",
+      "first": 34465,
+      "end": 35542,
+      "actual_start": 34486,
+      "actual_end": 34574
+    },
+    {
+      "owner": "overlays_call",
+      "first": 34554,
+      "end": 35737,
+      "actual_start": 34575,
+      "actual_end": 34760
+    },
+    {
+      "owner": "store_invalidate",
+      "first": 34745,
+      "end": 35803,
+      "actual_start": 34766,
+      "actual_end": 34826
+    },
+    {
+      "owner": "store_read",
+      "first": 34806,
+      "end": 35891,
+      "actual_start": 34827,
+      "actual_end": 34914
+    },
+    {
+      "owner": "store_write",
+      "first": 34896,
+      "end": 35981,
+      "actual_start": 34917,
+      "actual_end": 35004
+    },
+    {
+      "owner": "results_reset",
+      "first": 34986,
+      "end": 36044,
+      "actual_start": 35007,
+      "actual_end": 35067
+    },
+    {
+      "owner": "results_loadResult",
+      "first": 35047,
+      "end": 36161,
+      "actual_start": 35068,
+      "actual_end": 35184
+    },
+    {
+      "owner": "results_saveResult",
+      "first": 35166,
+      "end": 36397,
+      "actual_start": 35187,
+      "actual_end": 35420
+    },
+    {
+      "owner": "results_text",
+      "first": 35405,
+      "end": 36487,
+      "actual_start": 35426,
+      "actual_end": 35510
+    },
+    {
+      "owner": "results_copyFloat",
+      "first": 35494,
+      "end": 36532,
+      "actual_start": 35515,
+      "actual_end": 35553
+    },
+    {
+      "owner": "results_state",
+      "first": 35536,
+      "end": 36562,
+      "actual_start": 35557,
+      "actual_end": 35580
+    },
+    {
+      "owner": "results_value",
+      "first": 35561,
+      "end": 36597,
+      "actual_start": 35582,
+      "actual_end": 35611
+    },
+    {
+      "owner": "tui_rect",
+      "first": 35592,
+      "end": 36788,
+      "actual_start": 35613,
+      "actual_end": 35796
+    },
+    {
+      "owner": "tui_init",
+      "first": 35782,
+      "end": 36827,
+      "actual_start": 35803,
+      "actual_end": 35835
+    },
+    {
+      "owner": "tui_ink",
+      "first": 35814,
+      "end": 36866,
+      "actual_start": 35835,
+      "actual_end": 35873
+    },
+    {
+      "owner": "paint_put",
+      "first": 35856,
+      "end": 36914,
+      "actual_start": 35877,
+      "actual_end": 35919
+    },
+    {
+      "owner": "paint_glyph",
+      "first": 35902,
+      "end": 37043,
+      "actual_start": 35923,
+      "actual_end": 36048
+    },
+    {
+      "owner": "paint_formulaGlyph",
+      "first": 36028,
+      "end": 37087,
+      "actual_start": 36049,
+      "actual_end": 36092
+    },
+    {
+      "owner": "paint_span",
+      "first": 36072,
+      "end": 37145,
+      "actual_start": 36093,
+      "actual_end": 36148
+    }
+  ],
+  "method": "Original complete35058Bspreadsheet native output, actual64tass labels and section maps. New native layout facts enclose all actual named-object frames and128source code spans.18other model frames have no named object requiring a physical enclosure; no missing extent is assumed. Source observations remain unproved: native bounds alone grant no rewrite permission."
+}

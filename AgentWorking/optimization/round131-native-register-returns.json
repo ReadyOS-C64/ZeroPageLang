@@ -1,0 +1,35 @@
+{
+  "results": {
+    "word_bridge": {
+      "cases": 196608,
+      "cycles_saved": [
+        16
+      ]
+    },
+    "byte_bridge": {
+      "cases": 768,
+      "cycles_saved": [
+        8
+      ]
+    },
+    "void_bridge": {
+      "cases": 768,
+      "cycles_saved": [
+        0
+      ]
+    }
+  },
+  "sha256": {
+    "build/opt-after/round130/zp64c-final": "7f24a6f7cf211568a130f8e9fc57f186cd47848be112a8f7e029cba30dc5bcb3",
+    "build/opt-after/round131/zp64c-final": "b912a31cc1e47f278eb9864f7a172193288b23280e5ba28c9fdfb94e440a60e0",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round131/native/returns.zp64": "a3437a61ff52e7825e3137061c297811dc71bb99503467d87dfecbf899736e39",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round131/native/verify.py": "a3ec7a9b29547f9d40639780b9a71c4831f1e7dce63e77996120ff41521e6053",
+    "build/opt-after/round131/native/before.prg": "c676a3014b6c809793383741323996bb3f01ce7b080fff7b5e80cad3b44e7424",
+    "build/opt-after/round131/native/before.prg.labels": "025a46714ddde45c8970bb8d35320be0846492249d712664bfcd2678d7d2a72f",
+    "build/opt-after/round131/native/before.prg.asm": "f2af98ca87ab7d5598f12a82b299ce5808459d1590a170bcb7b388b2971e933e",
+    "build/opt-after/round131/native/after.prg": "2384f12d2e20e88e04757f009bd58199ec370dc736306b6bb963383b69177d03",
+    "build/opt-after/round131/native/after.prg.labels": "2e73dc3ef272adbf56692f7e14c851c4eca4b153409afee1ae6e8389842ee835",
+    "build/opt-after/round131/native/after.prg.asm": "4710cc76baa5b36c0fc964ea4885bb09919d3757ef4097d65e559fbdce9c9f8a"
+  }
+}

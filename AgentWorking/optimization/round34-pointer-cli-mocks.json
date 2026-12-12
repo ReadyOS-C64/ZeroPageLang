@@ -1,0 +1,260 @@
+{
+  "format": "zeropage-r34-independent-pointer-checker-mocks-v1",
+  "status": "success",
+  "cases": 42,
+  "rows": [
+    {
+      "name": "X changed",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "carry changed",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "status observation",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "extra entry",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "comment barrier",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "wrong operation",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "indirect operand",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "indexed operand",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "wrong byte offset",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "wrong high capture",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "forced addressing",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $00",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $01",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $fe",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $ff",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $fd",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $20",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $c100",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $d020",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias other",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias $fb+0",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical P alias address($fb+0)",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "canonical address wrapper",
+      "expected_changes": 1,
+      "actual_changes": 1,
+      "unchanged_on_decline": false
+    },
+    {
+      "name": "sole uppercase P",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "sole uppercase V",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "duplicate P zeropage_ptr_tmp = $fb",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "duplicate P ZEROPAGE_PTR_TMP = $fb",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "duplicate P zeropage_ptr_tmp:",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical V     .word 1",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "noncanonical V     .byte 0,0",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "V address alias",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "coalias V high byte",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "nonvisible or split V 0xfb",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "nonvisible or split V 0xa000",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "nonvisible or split V 0xd000",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "nonvisible or split V 0xe000",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "nonvisible or split V 0xcfff",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "last visible two-byte RAM word",
+      "expected_changes": 1,
+      "actual_changes": 1,
+      "unchanged_on_decline": false
+    },
+    {
+      "name": "source owned V",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "opaque ASM retained",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "module gate",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    },
+    {
+      "name": "placement gate",
+      "expected_changes": 0,
+      "actual_changes": 0,
+      "unchanged_on_decline": true
+    }
+  ],
+  "scope": "Independent exact-shape/ownership/range/alias/guard checker counterfactuals, not native graph CPU cases. The two canonical positive boundary/wrapper controls and rejected malformed/unsafe forms are distinct from actual integrated source proof and the worker exhaustive arithmetic proof."
+}

@@ -1,0 +1,45 @@
+{
+  "status": "green",
+  "runtime_mutations": 2,
+  "certificate_mutations": 10,
+  "rows": [
+    {
+      "name": "wrong-register",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    },
+    {
+      "name": "missing-publication",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    }
+  ],
+  "certificate_rejections": [
+    "wrong-caller",
+    "public-root",
+    "width",
+    "missing-byte",
+    "read",
+    "address-escape",
+    "real-callee",
+    "allocation-width",
+    "duplicate-inline",
+    "unsupported-type"
+  ],
+  "method": "Two corruptions of actual caller-side logical parameter events must fail native source verification while raw ABI, calls, IO and final result still agree. Ten independent typed declaration/ownership/read/interface/allocation certificate corruptions must be rejected before execution. Original production images are unchanged.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/native/parameter-mutations.py": "fd18e58201ed22876fed6b3168115d0507b54e75f3e9b8a6abd2b361094781f3",
+    "build/opt-after/round179/native/parameter_proof.py": "6b5e2b8ea8046cf88ffc2a63f89d90aea45c67d2ad7ff6c4d6fe08687565821d",
+    "build/opt-after/round179/native/compare.cpp": "1432a6a315a9c2a5bc436d95aa61cbb1460489c3347f0ddc51030371b275f397",
+    "build/opt-after/round179/native/compare": "48ee33c6cbab0c570a547a81dcce7648609e351c00d779d2c55102e9210bfe21",
+    "build/opt-after/round179/native/primary-zeropage-static-leaf-assignments.json": "57baaca799127b0c7f6a4381a7138abf17e3cc5e914b6effdebd12b47241b18a",
+    "build/opt-after/round179/native/primary-zeropage-static-leaf.txt": "b739ef374ee8668652219030a4701ded6d152f38a4591a63c10fd89eb4972fc2",
+    "build/opt-after/round178/calls/artifacts/zeropage-static/leaf/workload.prg": "e7244d3eb234766e9c6640e620bc8070c6369d5cdff8b9f46c90378bc322f6f0",
+    "build/opt-after/round179/calls/artifacts/zeropage-static/leaf/workload.prg": "c5fe592e4531a3367087a61ae139f901aca10827324c5bdada4631d338873523",
+    "build/opt-after/round179/native/parameter-mutations/wrong-register.txt": "6a79033bad37d63e03ad3a0b9df824e9638808bc7541d6868848c4bb60dd1475",
+    "build/opt-after/round179/native/parameter-mutations/wrong-register.log": "115b02419965227b5a4254dd5ee231c75a6272b474070d0d1e3a5f0575f302cf",
+    "build/opt-after/round179/native/parameter-mutations/missing-publication.txt": "4151015f0539b2682f5ca2d73dd9bf4dc616de7259f933f92f10a02d1333f676",
+    "build/opt-after/round179/native/parameter-mutations/missing-publication.log": "115b02419965227b5a4254dd5ee231c75a6272b474070d0d1e3a5f0575f302cf",
+    "build/opt-after/round179/native/primary-zeropage-static-leaf-parameters.json": "636f8dad32ab6d7a29ff99fd768a511cbb4ed340ad63a61f5fcc32422081b6b4"
+  }
+}

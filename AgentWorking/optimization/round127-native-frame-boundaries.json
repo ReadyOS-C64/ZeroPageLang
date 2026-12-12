@@ -1,0 +1,2252 @@
+{
+  "successful_pairs": 12,
+  "newly_fitting_pairs": 18,
+  "overflow_pairs": 6,
+  "cases": [
+    {
+      "base": 51200,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 292,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ]
+        },
+        "registers": [
+          200,
+          20,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51213,
+          51206
+        ],
+        "storage": "5a805a0000c85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 292,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ]
+        },
+        "registers": [
+          200,
+          16,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51209,
+          51206
+        ],
+        "storage": "5a805a0000c85a805a000000000000"
+      }
+    },
+    {
+      "base": 51200,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 292,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ]
+        },
+        "registers": [
+          200,
+          20,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51213,
+          51206
+        ],
+        "storage": "5a805a0000c85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 607,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ],
+          "select": [
+            51216,
+            51211
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a06c85a805a5a00"
+      }
+    },
+    {
+      "base": 51200,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 292,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ]
+        },
+        "registers": [
+          200,
+          20,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51213,
+          51206
+        ],
+        "storage": "5a805a0000c85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ],
+          "select": [
+            51216,
+            51211
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a06c85a805a5a0000"
+      }
+    },
+    {
+      "base": 51200,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 292,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ]
+        },
+        "registers": [
+          200,
+          20,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51213,
+          51206
+        ],
+        "storage": "5a805a0000c85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ],
+          "select": [
+            51216,
+            51211
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a06c85a805a5a00000000"
+      }
+    },
+    {
+      "base": 51200,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 607,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ],
+          "select": [
+            51220,
+            51215
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a0000000006c85a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ],
+          "select": [
+            51216,
+            51211
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a06c85a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51200,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51213,
+            51206
+          ],
+          "select": [
+            51220,
+            51215
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a0000000006c85a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51209,
+            51206
+          ],
+          "select": [
+            51216,
+            51211
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51200,
+          51200
+        ],
+        "storage": "5a805a0000c85a805a06c85a805a5a000000000000"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ]
+        },
+        "registers": [
+          201,
+          10,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51459,
+          51452
+        ],
+        "storage": "5a805a00f6c85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 276,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ]
+        },
+        "registers": [
+          201,
+          6,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51455,
+          51452
+        ],
+        "storage": "5a805a00f6c85a805a000000000000"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ]
+        },
+        "registers": [
+          201,
+          10,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51459,
+          51452
+        ],
+        "storage": "5a805a00f6c85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 592,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ],
+          "select": [
+            51462,
+            51457
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805afcc85a805a5a00"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ]
+        },
+        "registers": [
+          201,
+          10,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51459,
+          51452
+        ],
+        "storage": "5a805a00f6c85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 594,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ],
+          "select": [
+            51462,
+            51457
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805afcc85a805a5a0000"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ]
+        },
+        "registers": [
+          201,
+          10,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51459,
+          51452
+        ],
+        "storage": "5a805a00f6c85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 594,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ],
+          "select": [
+            51462,
+            51457
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805afcc85a805a5a00000000"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 599,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ],
+          "select": [
+            51466,
+            51461
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805a00000000fcc85a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 594,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ],
+          "select": [
+            51462,
+            51457
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805afcc85a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51446,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51459,
+            51452
+          ],
+          "select": [
+            51466,
+            51461
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805a00000000fcc85a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 594,
+        "entered": {
+          "relay": [
+            51455,
+            51452
+          ],
+          "select": [
+            51462,
+            51457
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51446,
+          51446
+        ],
+        "storage": "5a805a00f6c85a805afcc85a805a5a000000000000"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ]
+        },
+        "registers": [
+          201,
+          11,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51460,
+          51453
+        ],
+        "storage": "5a805a00f7c85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ]
+        },
+        "registers": [
+          201,
+          7,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51456,
+          51453
+        ],
+        "storage": "5a805a00f7c85a805a000000000000"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ]
+        },
+        "registers": [
+          201,
+          11,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51460,
+          51453
+        ],
+        "storage": "5a805a00f7c85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 599,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ],
+          "select": [
+            51463,
+            51458
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805afdc85a805a5a00"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ]
+        },
+        "registers": [
+          201,
+          11,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51460,
+          51453
+        ],
+        "storage": "5a805a00f7c85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ],
+          "select": [
+            51463,
+            51458
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805afdc85a805a5a0000"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ]
+        },
+        "registers": [
+          201,
+          11,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51460,
+          51453
+        ],
+        "storage": "5a805a00f7c85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ],
+          "select": [
+            51463,
+            51458
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805afdc85a805a5a00000000"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 599,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ],
+          "select": [
+            51467,
+            51462
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805a00000000fdc85a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ],
+          "select": [
+            51463,
+            51458
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805afdc85a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51447,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51460,
+            51453
+          ],
+          "select": [
+            51467,
+            51462
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805a00000000fdc85a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51456,
+            51453
+          ],
+          "select": [
+            51463,
+            51458
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51447,
+          51447
+        ],
+        "storage": "5a805a00f7c85a805afdc85a805a5a000000000000"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ]
+        },
+        "registers": [
+          201,
+          12,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51461,
+          51454
+        ],
+        "storage": "5a805a00f8c85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ]
+        },
+        "registers": [
+          201,
+          8,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51457,
+          51454
+        ],
+        "storage": "5a805a00f8c85a805a000000000000"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ]
+        },
+        "registers": [
+          201,
+          12,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51461,
+          51454
+        ],
+        "storage": "5a805a00f8c85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 600,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ],
+          "select": [
+            51464,
+            51459
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805afec85a805a5a00"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ]
+        },
+        "registers": [
+          201,
+          12,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51461,
+          51454
+        ],
+        "storage": "5a805a00f8c85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 602,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ],
+          "select": [
+            51464,
+            51459
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805afec85a805a5a0000"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ]
+        },
+        "registers": [
+          201,
+          12,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51461,
+          51454
+        ],
+        "storage": "5a805a00f8c85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 602,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ],
+          "select": [
+            51464,
+            51459
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805afec85a805a5a00000000"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 600,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ],
+          "select": [
+            51468,
+            51463
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805a00000000fec85a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 602,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ],
+          "select": [
+            51464,
+            51459
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805afec85a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51448,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 602,
+        "entered": {
+          "relay": [
+            51461,
+            51454
+          ],
+          "select": [
+            51468,
+            51463
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805a00000000fec85a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 602,
+        "entered": {
+          "relay": [
+            51457,
+            51454
+          ],
+          "select": [
+            51464,
+            51459
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51448,
+          51448
+        ],
+        "storage": "5a805a00f8c85a805afec85a805a5a000000000000"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ]
+        },
+        "registers": [
+          201,
+          13,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51462,
+          51455
+        ],
+        "storage": "5a805a00f9c85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ]
+        },
+        "registers": [
+          201,
+          9,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51458,
+          51455
+        ],
+        "storage": "5a805a00f9c85a805a000000000000"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ]
+        },
+        "registers": [
+          201,
+          13,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51462,
+          51455
+        ],
+        "storage": "5a805a00f9c85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ],
+          "select": [
+            51465,
+            51460
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805affc85a805a5a00"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ]
+        },
+        "registers": [
+          201,
+          13,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51462,
+          51455
+        ],
+        "storage": "5a805a00f9c85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 603,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ],
+          "select": [
+            51465,
+            51460
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805affc85a805a5a0000"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 284,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ]
+        },
+        "registers": [
+          201,
+          13,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51462,
+          51455
+        ],
+        "storage": "5a805a00f9c85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 603,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ],
+          "select": [
+            51465,
+            51460
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805affc85a805a5a00000000"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 601,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ],
+          "select": [
+            51469,
+            51464
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805a00000000ffc85a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 603,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ],
+          "select": [
+            51465,
+            51460
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805affc85a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51449,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 603,
+        "entered": {
+          "relay": [
+            51462,
+            51455
+          ],
+          "select": [
+            51469,
+            51464
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805a00000000ffc85a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 603,
+        "entered": {
+          "relay": [
+            51458,
+            51455
+          ],
+          "select": [
+            51465,
+            51460
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51449,
+          51449
+        ],
+        "storage": "5a805a00f9c85a805affc85a805a5a000000000000"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 15,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 294,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ]
+        },
+        "registers": [
+          201,
+          19,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51468,
+          51461
+        ],
+        "storage": "5a805a00ffc85a805a000000000000"
+      },
+      "after": {
+        "trap": true,
+        "checked": null,
+        "cycles": 294,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ]
+        },
+        "registers": [
+          201,
+          15,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51464,
+          51461
+        ],
+        "storage": "5a805a00ffc85a805a000000000000"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 16,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 294,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ]
+        },
+        "registers": [
+          201,
+          19,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51468,
+          51461
+        ],
+        "storage": "5a805a00ffc85a805a00000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ],
+          "select": [
+            51471,
+            51466
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a05c95a805a5a00"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 17,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 294,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ]
+        },
+        "registers": [
+          201,
+          19,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51468,
+          51461
+        ],
+        "storage": "5a805a00ffc85a805a0000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 611,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ],
+          "select": [
+            51471,
+            51466
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a05c95a805a5a0000"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 19,
+      "before": {
+        "trap": true,
+        "checked": null,
+        "cycles": 294,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ]
+        },
+        "registers": [
+          201,
+          19,
+          2,
+          33,
+          253
+        ],
+        "pointers": [
+          51468,
+          51461
+        ],
+        "storage": "5a805a00ffc85a805a00000000000000000000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 611,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ],
+          "select": [
+            51471,
+            51466
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a05c95a805a5a00000000"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 20,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 609,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ],
+          "select": [
+            51475,
+            51470
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a0000000005c95a805a5a00"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 611,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ],
+          "select": [
+            51471,
+            51466
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a05c95a805a5a0000000000"
+      }
+    },
+    {
+      "base": 51455,
+      "extent": 21,
+      "before": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 611,
+        "entered": {
+          "relay": [
+            51468,
+            51461
+          ],
+          "select": [
+            51475,
+            51470
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a0000000005c95a805a5a0000"
+      },
+      "after": {
+        "trap": false,
+        "checked": 32858,
+        "cycles": 611,
+        "entered": {
+          "relay": [
+            51464,
+            51461
+          ],
+          "select": [
+            51471,
+            51466
+          ]
+        },
+        "registers": [
+          200,
+          128,
+          1,
+          161,
+          255
+        ],
+        "pointers": [
+          51455,
+          51455
+        ],
+        "storage": "5a805a00ffc85a805a05c95a805a5a000000000000"
+      }
+    }
+  ],
+  "recursive": {
+    "before": {
+      "trap": true,
+      "checked": null,
+      "entries": [
+        [
+          51462,
+          51450
+        ],
+        [
+          51476,
+          51464
+        ],
+        [
+          51490,
+          51478
+        ],
+        [
+          51504,
+          51492
+        ],
+        [
+          51518,
+          51506
+        ],
+        [
+          51532,
+          51520
+        ]
+      ],
+      "cycles": 2013,
+      "pointers": [
+        51532,
+        51520
+      ],
+      "sp": 243
+    },
+    "after": {
+      "trap": false,
+      "checked": 34906,
+      "entries": [
+        [
+          51458,
+          51450
+        ],
+        [
+          51468,
+          51460
+        ],
+        [
+          51478,
+          51470
+        ],
+        [
+          51488,
+          51480
+        ],
+        [
+          51498,
+          51490
+        ],
+        [
+          51508,
+          51500
+        ],
+        [
+          51518,
+          51510
+        ],
+        [
+          51528,
+          51520
+        ],
+        [
+          51538,
+          51530
+        ]
+      ],
+      "cycles": 3376,
+      "pointers": [
+        51444,
+        51444
+      ],
+      "sp": 255
+    }
+  },
+  "sha256": {
+    "build/opt-after/round126/zp64c-final": "07cdf9fc6ebb6b79367243e398954e0b15d34daca3d5a9083bc1041a627e4f4a",
+    "build/opt-after/round127/zp64c-verified": "2d7ac03aa224ca4ae1b8133849c1bd21bae68441de0986cc120dce5e1ebe9a80",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round127/native/verify.py": "7c512a239e887e0f73ebda488967358a9759455fd93ab395c6a4b20c4f518726",
+    "build/opt-after/round127/native/args-c800-15.zp64": "953a227a22826a5f7fc9f938cdd33d13e5d89e88601d8bb5e3e1d1857754e18e",
+    "build/opt-after/round127/native/args-c800-15-before.prg": "0d05bf4840761fcb9094d20b633cff48342a1cdac2f131404b082faf38b2b6ae",
+    "build/opt-after/round127/native/args-c800-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-15-after.prg": "d64478efff12c6149a37a8f7b1e0fc48c07d65444887178a4d4aa8f2445a86c6",
+    "build/opt-after/round127/native/args-c800-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-16.zp64": "2f9872917f227fd45db8216102f71a714d4666f0dc4f056ab9c6ecd8bd63a443",
+    "build/opt-after/round127/native/args-c800-16-before.prg": "56b881275a8dfe6fc95e38b572e8ab5f798ebd07208c7796e0d286301ce9c919",
+    "build/opt-after/round127/native/args-c800-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-16-after.prg": "62acee40327711493aa2ff84895a5a93cda98ab8802ac5f2bbbf594393fbc371",
+    "build/opt-after/round127/native/args-c800-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-17.zp64": "981c22a443ed620774ffaf5266e2ca7396865fa1b1a687a2c544201c1e86faae",
+    "build/opt-after/round127/native/args-c800-17-before.prg": "84f1365e9c22502d1bb3eccb20dd2e9ac5dbc0f04b7bbeb0ac85b2354186aadb",
+    "build/opt-after/round127/native/args-c800-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-17-after.prg": "4823ae64cabd309737f0e06ed2f27a5d59dfa79c204a330c9a1626950a6e9fa5",
+    "build/opt-after/round127/native/args-c800-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-19.zp64": "197f7c252b82b44fce0263602fd40a78a7d746d28d17f15b22241efd1c5d7319",
+    "build/opt-after/round127/native/args-c800-19-before.prg": "becca58a767dfe4a7436d817c516a49218b7fb54292db86cfb9b1d1ebac236e8",
+    "build/opt-after/round127/native/args-c800-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-19-after.prg": "079ff89f288575a092496c72f96c95c282dc337edd4271cfbc02be0e8e851d25",
+    "build/opt-after/round127/native/args-c800-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-20.zp64": "1e7098a4dec61d6d894275c5ec071529ebbc7d05a5ecb05549d12970ca3f40a6",
+    "build/opt-after/round127/native/args-c800-20-before.prg": "c7d1e752ac021285b7c7b4bab8708ebd62c5bd1bfd2c330b732fb2689c7c3667",
+    "build/opt-after/round127/native/args-c800-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-20-after.prg": "62dbd71658471db0ea0497e60f87fb41b82bfdbdcdd09ca11875cb71913a7736",
+    "build/opt-after/round127/native/args-c800-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-21.zp64": "4c4a4a109a5fc75397f2aabc13172833778720d5535f61b865098baca4c1ffa0",
+    "build/opt-after/round127/native/args-c800-21-before.prg": "d0924defe5651711fa8a41cb92a8826be3491047433a0ba56720d14cad42d497",
+    "build/opt-after/round127/native/args-c800-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c800-21-after.prg": "e59aefae1bcb9bc9b81cdcc0157c226b1074d495d92eebad7b5187b1c70aa774",
+    "build/opt-after/round127/native/args-c800-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-15.zp64": "1ad8f22e5ae19073d090c51a00f2edc07dd330ab2e6a192fff45418da22bf87a",
+    "build/opt-after/round127/native/args-c8f6-15-before.prg": "e9d87ed313d2db8e1214588d4162751661fe4f9f0e081d3f5e4e51ee92e535af",
+    "build/opt-after/round127/native/args-c8f6-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-15-after.prg": "a3a15e9565a76563192ce016ab2f40d12ff17fd1e4c2744d5dcd402a35bc5f37",
+    "build/opt-after/round127/native/args-c8f6-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-16.zp64": "a8f2bd68d9cf48fc517f7b44fd69782f4707287f4e07c9183725edc1e882fe79",
+    "build/opt-after/round127/native/args-c8f6-16-before.prg": "9db395e4bb4158d26d3701b4a8fc3c6b4ae92128121d8cbf104cf29a8972865b",
+    "build/opt-after/round127/native/args-c8f6-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-16-after.prg": "53199f564b9dcb578a374941dc5086d4f513bec6dc4a5e6cb6e4e8cf812ca009",
+    "build/opt-after/round127/native/args-c8f6-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-17.zp64": "eaf155c41433e795a8fc087e4184ee550c575f7092011b0e1746df18e518e877",
+    "build/opt-after/round127/native/args-c8f6-17-before.prg": "674c894a0c95e4638888c21b24cb62f7ca9e7747118b643878041a52ae74bdf2",
+    "build/opt-after/round127/native/args-c8f6-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-17-after.prg": "e15485881e08318fabda9fd93b224733d1dd62eb5f763b7006aaf8bed7544e97",
+    "build/opt-after/round127/native/args-c8f6-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-19.zp64": "23cd0a29976d6b0164b6da112c09d12b79a06df562c544e3d41e1838e504ae8b",
+    "build/opt-after/round127/native/args-c8f6-19-before.prg": "30539db95cc5eb8a2a428224308d6913061bedbc1a20bbdd3a5841ae6c52d4b5",
+    "build/opt-after/round127/native/args-c8f6-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-19-after.prg": "531743c3d092882d1866ea95553821e7bab804dc3b4724881315043b9af43cac",
+    "build/opt-after/round127/native/args-c8f6-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-20.zp64": "19ac63a094cf753c13bf53d2e1cf3f045091ee1903c835c1b36d3cb23f5a6bbc",
+    "build/opt-after/round127/native/args-c8f6-20-before.prg": "045bf4f569699b688fd668c6e82eb8f5aa73f2e7b84bf916426d69f52276f669",
+    "build/opt-after/round127/native/args-c8f6-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-20-after.prg": "4de0044d904502a7ee7e25529eacbb64418914a8559dff29cf1216e9d5738832",
+    "build/opt-after/round127/native/args-c8f6-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-21.zp64": "fe26795c8fa5f4243bfdde031ca31dfde0b55310fd6d731977813b2dc0761bef",
+    "build/opt-after/round127/native/args-c8f6-21-before.prg": "bce2783d12578e2d98d4cf316fc0496226f07357d0bdd6397451b524db3479d4",
+    "build/opt-after/round127/native/args-c8f6-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f6-21-after.prg": "9c1649f55edb92263369965d5c3c4fa0a3c87fbf72309fa8d37c9e974688217a",
+    "build/opt-after/round127/native/args-c8f6-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-15.zp64": "d81772a11f0826892311c707e6095145e5515b4107d325bc052b9c0df2815395",
+    "build/opt-after/round127/native/args-c8f7-15-before.prg": "b4a2f644d39c6ab5932cc8d6a0ec907b28e75123fcc4aaba15421812b85bd1cf",
+    "build/opt-after/round127/native/args-c8f7-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-15-after.prg": "6e985f3f141d59ca22ace46eaf93bd12ef4cf2a944cb754333f24aea5038e0bb",
+    "build/opt-after/round127/native/args-c8f7-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-16.zp64": "5a44e2b7b038355eb6115b13b5b904e720a8d052be86f7345e1f6cf6f756f71b",
+    "build/opt-after/round127/native/args-c8f7-16-before.prg": "275adc8def4d4cfeb20822ef9ab51b8509c95ebc20854a100961eb487c21e490",
+    "build/opt-after/round127/native/args-c8f7-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-16-after.prg": "5da07691ae47a941aafae6311f4f4c30f1eac3a3a4610ad26dc4366ff147504f",
+    "build/opt-after/round127/native/args-c8f7-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-17.zp64": "976f9cfd1b6625772ebea73ca64a7219220ff550693d3636be41be7b6a7ec6a9",
+    "build/opt-after/round127/native/args-c8f7-17-before.prg": "a9ff746ee01af08f01a62d976443e70eadeec2086869ed7930eceee4724d3e5f",
+    "build/opt-after/round127/native/args-c8f7-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-17-after.prg": "bfae89bcd3c73421b65a6cf65d827654d3ea13a72d9fcefe84ec4953cd897bd0",
+    "build/opt-after/round127/native/args-c8f7-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-19.zp64": "d11be6ab31ea77bd330decf15f20d2a7c8e6bc1477f390a38cffafff1519a3e2",
+    "build/opt-after/round127/native/args-c8f7-19-before.prg": "7f4655e3125ca169dca380fe0c555114cae7d28a9a50f6f7006d12304b78c25e",
+    "build/opt-after/round127/native/args-c8f7-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-19-after.prg": "fa89fc8599688d5fa61bf20398d0ce8793c4facd57c6f6e7a4801f93cdc74f60",
+    "build/opt-after/round127/native/args-c8f7-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-20.zp64": "09797423819cd6943b96f64580c3b09b4f3b5db37b5076e7c2af030b3c52823a",
+    "build/opt-after/round127/native/args-c8f7-20-before.prg": "5064653d5c58a09c855de000e238a5bfdaa1dfa9e9c64357edeedac9cff74085",
+    "build/opt-after/round127/native/args-c8f7-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-20-after.prg": "a677826dffac7a2907dd6b92ea895fd70f75f73ef93c8f1bd97baf4f97e063aa",
+    "build/opt-after/round127/native/args-c8f7-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-21.zp64": "99d45f5e574fffaffc75f6389e60d10e383ac6dc6a8ced53a5fbd87af104a80b",
+    "build/opt-after/round127/native/args-c8f7-21-before.prg": "33ab223bc346d2e29ec842cc390c38404ae34352568f06229aee7de8acac0d39",
+    "build/opt-after/round127/native/args-c8f7-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f7-21-after.prg": "a49fd58e73f673193866088f3786134c2d80c2cf5789970ca18a1b69071f45bc",
+    "build/opt-after/round127/native/args-c8f7-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-15.zp64": "71ee5e15a673ff739897feede1dd73c4ab756ff39dda29abb4d969b01f9e4c84",
+    "build/opt-after/round127/native/args-c8f8-15-before.prg": "c1e31a0d1f02c7ad7d7eccfdd8982c736498751a7c70529cd63472ba1183e2ac",
+    "build/opt-after/round127/native/args-c8f8-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-15-after.prg": "bfc852ceb06e878e4f83920e9650ee3c77cf86265da155912dcef2a62fae2c26",
+    "build/opt-after/round127/native/args-c8f8-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-16.zp64": "968f35b199805cf5be43e0ea5275a0b4b495c1f268972c8d31dfedfc973a50f8",
+    "build/opt-after/round127/native/args-c8f8-16-before.prg": "79dfc5d54b0cb8bd7f654e619007e010f4cfb160deccc63a6fc0226f35383a4b",
+    "build/opt-after/round127/native/args-c8f8-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-16-after.prg": "c6a331b82d4306907ad20365aacf697ceb7499a3fecadca2a631267f59db8ba0",
+    "build/opt-after/round127/native/args-c8f8-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-17.zp64": "1958db2bc7de99a2ea794d89cc2f9904e168955bd47b7d98e3624efdc42c3bca",
+    "build/opt-after/round127/native/args-c8f8-17-before.prg": "0a2b964da1b516218668c7476f8ac40501e1ea8184310cf048a6a1d6d2ce60c7",
+    "build/opt-after/round127/native/args-c8f8-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-17-after.prg": "fc0e8ebff5ceedc7cd9da45f7764e40d8a0b23e9060ba87197122d2059380a33",
+    "build/opt-after/round127/native/args-c8f8-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-19.zp64": "7f5d89268a47a31197978426b8a6c29417df7d745dc9087694c8fc5cf8fdfe8a",
+    "build/opt-after/round127/native/args-c8f8-19-before.prg": "c45e6b5aa22f3197783005c71168bd4b911c9a14be85e3ee2fb9e85675983e78",
+    "build/opt-after/round127/native/args-c8f8-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-19-after.prg": "682fbeb7826b4a32badb5c305720689973a7d81b59c37db7227b7d81653f7f75",
+    "build/opt-after/round127/native/args-c8f8-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-20.zp64": "827259a755a4e565bf111eba2483d3ac7e49f24cdbd84ee32dd44f5cedc5d691",
+    "build/opt-after/round127/native/args-c8f8-20-before.prg": "c4a444e65be02c968ad6ac618d52c4f4165dc71f8cc86bd2f5106f4fa2528229",
+    "build/opt-after/round127/native/args-c8f8-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-20-after.prg": "b8546c4a6a6259b9665980880e068461caa14524ac030b1fcc2150d939b7ecab",
+    "build/opt-after/round127/native/args-c8f8-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-21.zp64": "ad9d45f3293ad169e135542e1549a6c931fa8a6cf4973ef82f17023e8a7c1403",
+    "build/opt-after/round127/native/args-c8f8-21-before.prg": "2d4da277f36b697390461d042da44a160a52480b834e33ff9900fbafa6330c30",
+    "build/opt-after/round127/native/args-c8f8-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f8-21-after.prg": "e9d1b1fb620145961e26f98808de917fa504846ca760303c180ec8116a9adc43",
+    "build/opt-after/round127/native/args-c8f8-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-15.zp64": "3d8450ef359a4ab4c78c8f573492ab7f9f473031e6e7b2881714addf89b22c04",
+    "build/opt-after/round127/native/args-c8f9-15-before.prg": "24322e0147e462482b070f75e833cf2d785e4000b4e87efdc20960ee9781b71d",
+    "build/opt-after/round127/native/args-c8f9-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-15-after.prg": "8022acbca579a21698b3cdeeefcd8e04f84d6dab5ea04c67d2e69573cdc4b925",
+    "build/opt-after/round127/native/args-c8f9-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-16.zp64": "520774602ba6dbce685d7cb964c98101b0f0af2db0d4458b1514838b53ba3e62",
+    "build/opt-after/round127/native/args-c8f9-16-before.prg": "b33a69733129aea658370f9c3471384564edc8da2fcdc5e0b25db0329e6c6e3f",
+    "build/opt-after/round127/native/args-c8f9-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-16-after.prg": "52cba1ccb1bef5fe7e29042bbd15e1ff0ed4d364bf207baa9ae56312792af5bb",
+    "build/opt-after/round127/native/args-c8f9-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-17.zp64": "f715f31b49986b29c68f3d3e97efbd73f0475adfcdeec3aeb96abce144079baa",
+    "build/opt-after/round127/native/args-c8f9-17-before.prg": "d92fbdc9443bee5246a69ad1368b3f70807fc4bb6b1d81495f6d97693e3a74c2",
+    "build/opt-after/round127/native/args-c8f9-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-17-after.prg": "51443257d223af01a55f0d02fb1cd7c31e3b1074494925891a35d8a66d71dce3",
+    "build/opt-after/round127/native/args-c8f9-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-19.zp64": "18a15f5e1a5c368d70b10789e4695ae463b2cd71ddd0afb6c39f1348568c01c2",
+    "build/opt-after/round127/native/args-c8f9-19-before.prg": "f7be84f23cd170bb55cd3451fe4a5249e81a36d6098a23b02e99551f8e24ca86",
+    "build/opt-after/round127/native/args-c8f9-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-19-after.prg": "37cfb2d0bafb22955647fc052946b8c27256825e2bb026bb82c9b26b69399a20",
+    "build/opt-after/round127/native/args-c8f9-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-20.zp64": "897f748abf5dfea111a05edc2d223bd9e21f6a974baa62fb57e7506a6e39b0ec",
+    "build/opt-after/round127/native/args-c8f9-20-before.prg": "cc2acb5f40420aeb5aa4d18d6bdbd435bc0a238caed1c3281525c53ddb6c2549",
+    "build/opt-after/round127/native/args-c8f9-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-20-after.prg": "776d80199a824a0efd64db675c89ee6ebee96e0651d9bb3f1c262d0e7c9d5d57",
+    "build/opt-after/round127/native/args-c8f9-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-21.zp64": "4e6c2f7c9679c025fe038da29bc4341621cfaefd2f69726cf1c62fdf81ed880a",
+    "build/opt-after/round127/native/args-c8f9-21-before.prg": "8c91db551e20d8239f8463f71a2f3683939686a4744d376835846b642b48c90d",
+    "build/opt-after/round127/native/args-c8f9-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8f9-21-after.prg": "5ba52fff7d68f065fca4700f22061b703712ab2f9dc07f5684df1ef2e9f919ee",
+    "build/opt-after/round127/native/args-c8f9-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-15.zp64": "0120c0aa1096031baf28807d1dbf2909da3c4ac81c45a1e1a80f210e6672aa44",
+    "build/opt-after/round127/native/args-c8ff-15-before.prg": "bdbadadf7b997e9c1f1b2f8c70b19e4b6732cc5d1173a261684d01df62b9ac03",
+    "build/opt-after/round127/native/args-c8ff-15-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-15-after.prg": "9c55bb7f1fd3d156fa609180cea549b9b893f4e7d8cfc16404b28a6c15e5f258",
+    "build/opt-after/round127/native/args-c8ff-15-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-16.zp64": "0be1c9a3705677312437b9bd8deeeffd1cce37648c8dd520002f74696628c339",
+    "build/opt-after/round127/native/args-c8ff-16-before.prg": "45f821b50861c7df308361facf27028caf7fe541908294d089ec78192b402fe1",
+    "build/opt-after/round127/native/args-c8ff-16-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-16-after.prg": "97da549e0553338aaf247ce5e383999fd1bced37aa2a0bc02b428e85fe1c4aad",
+    "build/opt-after/round127/native/args-c8ff-16-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-17.zp64": "ec8349ef147ca1f44d3ecef951ca07616fb959f33854babafa97fc46e9702cbf",
+    "build/opt-after/round127/native/args-c8ff-17-before.prg": "30d64d78cbdd6cec050091391b901239b1b85b8b3742610b480403d27841890c",
+    "build/opt-after/round127/native/args-c8ff-17-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-17-after.prg": "1ddb9fed99ad89f51064c305139a38f799a4172c95587c7152c4354b5b51b6b0",
+    "build/opt-after/round127/native/args-c8ff-17-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-19.zp64": "d4b05793a1dc8637cf2ebe41d5ec5f6c2d0fc659a04898b3287e9097d5cc1c89",
+    "build/opt-after/round127/native/args-c8ff-19-before.prg": "8bb514e417b191decca00257f2f7d91aeb7f512f590a7dd73b092dd3709a1240",
+    "build/opt-after/round127/native/args-c8ff-19-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-19-after.prg": "26b2550b4deffb2c1333c34509e4f5595258e6d6f2218294e81fb95a0110e812",
+    "build/opt-after/round127/native/args-c8ff-19-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-20.zp64": "ea60a4aad15a4bf7920211f5180f2f23108e5ccc01beb2df426ef9eb89319961",
+    "build/opt-after/round127/native/args-c8ff-20-before.prg": "5e298f6c6fab11895f18a1356a8ce340a58e1223b0d68267b4087285d79d2a7d",
+    "build/opt-after/round127/native/args-c8ff-20-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-20-after.prg": "c7da0fb37de8fe64593109c8461c6b2418d3e406d16ecb248ca8e5a7ba63a36d",
+    "build/opt-after/round127/native/args-c8ff-20-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-21.zp64": "3b56d89e332fa4bcdc50f0fad10e34e0f4215a0c423e7e74380618eca523927e",
+    "build/opt-after/round127/native/args-c8ff-21-before.prg": "74f13c7b22ac9024732b4c8fad2981be2a0c209dbc81e02c86cf6ae2a0e4b496",
+    "build/opt-after/round127/native/args-c8ff-21-before.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/args-c8ff-21-after.prg": "4a3fc09d6fc67e2606a2da8720daba2a4036e2ae60f03ebba7a80bd585a6ea71",
+    "build/opt-after/round127/native/args-c8ff-21-after.prg.labels": "e94a7e8014c946fdc70c9b372738d9dbb182fdb92ea3ddaef56fa82c3eb38bcf",
+    "build/opt-after/round127/native/recursive.zp64": "f666e88ffa96523134e6c2fc0a152dc4168fc1bf6fee727a26ebc20fdce647a4",
+    "build/opt-after/round127/native/recursive-before.prg": "bf2cc282995719adfa8643f20bac32d9379628b4c5f0d7bbb096649282bb6706",
+    "build/opt-after/round127/native/recursive-before.prg.labels": "9ef0c6660f13922a30212e99b1a530ae76878a023a7f3f88278a63785fb9a6c4",
+    "build/opt-after/round127/native/recursive-after.prg": "96eefa1e5f8ce5609a0a8909ece8dbfebcdfaebc6862920ac197163b3f81b4f9",
+    "build/opt-after/round127/native/recursive-after.prg.labels": "9ef0c6660f13922a30212e99b1a530ae76878a023a7f3f88278a63785fb9a6c4"
+  }
+}

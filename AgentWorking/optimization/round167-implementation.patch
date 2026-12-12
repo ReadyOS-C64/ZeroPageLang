@@ -1,0 +1,245 @@
+--- a/src/codegen/tass64/stack_pointer_constants.zig
++++ b/src/codegen/tass64/stack_pointer_constants.zig
+@@ -10,6 +10,8 @@
+ const cfg = @import("cfg_dead_values.zig");
+ 
+ const Packet = struct { first: usize, source_fp: bool, subtract: bool, amount: u16 };
++const PointerLoad = struct { raw: usize, op: machine.Op, source_fp: bool, high: bool };
++const LoadPlan = struct { raw: usize, op: machine.Op, value: u8 };
+ const Plan = struct { first: usize, result: u16, carry: ?bool, clear_v: bool };
+ 
+ fn symbol(node: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
+@@ -42,15 +44,42 @@
+     return .{ .first = first, .source_fp = source_fp, .subtract = subtract, .amount = low | (high << 8) };
+ }
+ 
++fn matchLoad(node: layout.Line) ?PointerLoad {
++    if (node.zone != .code or node.runtime) return null;
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (inst.op != .lda and inst.op != .ldx and inst.op != .ldy) return null;
++    if (inst.operand != .direct) return null;
++    const ref = inst.operand.direct;
++    if (ref.offset != 0 and ref.offset != 1) return null;
++    const source_fp = std.mem.eql(u8, ref.name, "zeropage_stack_fp");
++    if (!source_fp and !std.mem.eql(u8, ref.name, "zeropage_stack_sp")) return null;
++    return .{ .raw = node.index, .op = inst.op, .source_fp = source_fp, .high = ref.offset == 1 };
++}
++
++// Retain the packet-specific entry for its focused tests. Production plans
++// packets and loads together against one certificate for one immutable input.
++pub fn rewritePackets(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, false);
++}
++
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+-    if (std.mem.indexOf(u8, assembly, "sta zeropage_stack_sp") == null) return null;
++    return rewriteInternal(a, program, assembly, true);
++}
++
++fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, include_loads: bool) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "zeropage_stack_sp") == null) return null;
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+     var packets: std.ArrayList(Packet) = .empty;
+     defer packets.deinit(a);
+     for (graph.nodes.items, 0..) |_, index| if (match(graph, index)) |packet| try packets.append(a, packet);
+-    if (packets.items.len == 0) return null;
++    var loads: std.ArrayList(PointerLoad) = .empty;
++    defer loads.deinit(a);
++    if (include_loads) for (graph.nodes.items) |node| {
++        if (matchLoad(node)) |load| try loads.append(a, load);
++    };
++    if (packets.items.len == 0 and loads.items.len == 0) return null;
+     const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
+     if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
+     var model = storage.Model.init(a);
+@@ -60,8 +89,9 @@
+     defer functions.deinit(a);
+     const certificate = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
+     defer certificate.deinit(a);
+-    var query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
+-    defer query.deinit();
++    var query: ?cfg.OutputQuery = null;
++    if (packets.items.len != 0) query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
++    defer if (query) |*value| value.deinit();
+     var plans: std.ArrayList(Plan) = .empty;
+     defer plans.deinit(a);
+     for (packets.items) |packet| {
+@@ -80,21 +110,37 @@
+         const high_out: u8 = @intCast(result >> 8);
+         const overflow = (if (packet.subtract) high_in ^ high_arg else ~(high_in ^ high_arg)) & (high_in ^ high_out) & 0x80 != 0;
+         const last = graph.nodes.items[packet.first + 6].index;
+-        const dead_v = try query.deadAfterLine(last, machine.v);
++        const dead_v = try query.?.deadAfterLine(last, machine.v);
+         if (overflow and !dead_v) continue; // No SETV instruction or extra RAM read.
+-        const dead_c = try query.deadAfterLine(last, machine.c);
++        const dead_c = try query.?.deadAfterLine(last, machine.c);
+         try plans.append(a, .{ .first = packet.first, .result = result, .carry = if (dead_c) null else packet.subtract, .clear_v = !dead_v });
+     }
+-    if (plans.items.len == 0) return null;
+     const removed = try a.alloc(bool, graph.raw.items.len);
+     defer a.free(removed);
+     @memset(removed, false);
+     for (plans.items) |plan| for (graph.nodes.items[plan.first..][0..7]) |node| {
+         removed[node.index] = true;
+     };
++    var load_plans: std.ArrayList(LoadPlan) = .empty;
++    defer load_plans.deinit(a);
++    for (loads.items) |load| {
++        if (removed[load.raw]) continue;
++        const bound = if (load.source_fp) certificate.frame_pointer_bounds[load.raw] else certificate.stack_pointer_bounds[load.raw];
++        if (bound != .known or bound.known.minimum < domain.start or bound.known.maximum > domain.end) continue;
++        const minimum = bound.known.minimum;
++        const maximum = bound.known.maximum;
++        // Word range endpoints in one page prove the high byte. Equal low
++        // endpoints across pages do not prove every incoming low byte agrees.
++        if (load.high) {
++            if (minimum >> 8 != maximum >> 8) continue;
++        } else if (minimum != maximum) continue;
++        try load_plans.append(a, .{ .raw = load.raw, .op = load.op, .value = @intCast(if (load.high) minimum >> 8 else minimum & 255) });
++    }
++    if (plans.items.len == 0 and load_plans.items.len == 0) return null;
+     var out: std.Io.Writer.Allocating = .init(a);
+     errdefer out.deinit();
+     var next: usize = 0;
++    var next_load: usize = 0;
+     for (graph.raw.items, 0..) |line, raw| {
+         if (next < plans.items.len and raw == graph.nodes.items[plans.items[next].first].index) {
+             const plan = plans.items[next];
+@@ -105,7 +151,11 @@
+             next += 1;
+         }
+         if (removed[raw]) continue;
+-        try out.writer.writeAll(line);
++        if (next_load < load_plans.items.len and raw == load_plans.items[next_load].raw) {
++            const load = load_plans.items[next_load];
++            try out.writer.print("    {s} #${x:0>2}", .{ @tagName(load.op), load.value });
++            next_load += 1;
++        } else try out.writer.writeAll(line);
+         if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+     }
+     return try out.toOwnedSlice();
+--- a/src/stack_pointer_constants_tests.zig
++++ b/src/stack_pointer_constants_tests.zig
+@@ -16,7 +16,7 @@
+     defer parsed.deinit(a);
+     const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
+     defer a.free(input);
+-    const result = try pass.rewrite(a, parsed.program, input);
++    const result = try pass.rewritePackets(a, parsed.program, input);
+     defer if (result) |value| a.free(value);
+     if (expected) |want| {
+         const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -672,6 +672,7 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=code lifetime=static address=near") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
++    // Private FP bytes are proved constants; cleanup retains both SP stores.
+     try expectContainsInOrder(asm_text, &.{
+         "main:",
+         "sta zeropage_stack_fp",
+@@ -679,10 +680,10 @@
+         "sta $c800",
+         "sta $c801",
+         "jsr add8",
+-        "ldy zeropage_stack_fp\n    sty zeropage_stack_sp",
+-        "ldy zeropage_stack_fp+1\n    sty zeropage_stack_sp+1",
++        "ldy #$00\n    sty zeropage_stack_sp",
++        "ldy #$c8\n    sty zeropage_stack_sp+1",
+         "jsr add16",
+-        "ldy zeropage_stack_fp\n    sty zeropage_stack_sp",
++        "ldy #$00\n    sty zeropage_stack_sp",
+     });
+ }
+ 
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -70,6 +70,7 @@
+     _ = @import("stack_guard_elision_tests.zig");
+     _ = @import("stack_fixed_access_tests.zig");
+     _ = @import("stack_pointer_constants_tests.zig");
++    _ = @import("stack_pointer_load_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/stack_pointer_load_tests.zig
+@@ -0,0 +1,75 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/stack_pointer_constants.zig");
++const a = std.testing.allocator;
++const source =
++    \\memory {region frames:c64 at 0xc800 size 256;stack in frames;image prg {address_limit=0xc000;}}
++    \\fn f() callconv(.stack) void {}
++    \\export fn main() void {f();}
++;
++const prefix = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n" ++
++    "    lda #0\n    sta zeropage_stack_sp\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++
++fn check(text: []const u8, head: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedPointerLoad);
++    } else try std.testing.expect(result == null);
++}
++
++test "pointer byte loads preserve all three registers flags and pointer stores" {
++    try check(source, prefix, "    lda zeropage_stack_sp\n    ldx zeropage_stack_sp+1\n    ldy zeropage_stack_fp\n    sta zeropage_stack_sp\n    stx zeropage_stack_sp+1\n", "    lda #$00\n    ldx #$c8\n    ldy #$00\n    sta zeropage_stack_sp\n    stx zeropage_stack_sp+1\n");
++    try check(source, prefix, "    lda zeropage_stack_fp+1\n    bmi neg\nneg:\n    adc #0\n", "    lda #$c8\n    bmi neg\nneg:\n    adc #0\n");
++}
++
++test "pointer byte loads retain varying low byte but specialize agreed high" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #7\n    sta zeropage_stack_fp\n    jsr f\n    rts\n");
++    defer a.free(callers);
++    try check(source, callers, "    lda zeropage_stack_fp\n    ldx zeropage_stack_fp+1\n", "    lda zeropage_stack_fp\n    ldx #$c8\n");
++}
++
++test "pointer byte loads reject equal low endpoints across pages" {
++    const wide = try std.mem.replaceOwned(u8, a, source, "size 256", "size 1024");
++    defer a.free(wide);
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #$ca\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n");
++    defer a.free(callers);
++    try check(wide, callers, "    lda zeropage_stack_fp\n    ldx zeropage_stack_fp+1\n", null);
++}
++
++test "pointer byte loads reject unknown pointers unreachable code and malformed operands" {
++    const unknown = try std.mem.replaceOwned(u8, a, prefix, "    lda #0\n    sta zeropage_stack_sp", "    lda $c100\n    sta zeropage_stack_sp");
++    defer a.free(unknown);
++    try check(source, unknown, "    lda zeropage_stack_sp\n    ldx zeropage_stack_sp+1\n", null);
++    const poisoned = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda $c100\n    sta zeropage_stack_fp\n    jsr f\n    lda #7\n    sta zeropage_stack_fp\n    jsr f\n    rts\n");
++    defer a.free(poisoned);
++    try check(source, poisoned, "    lda zeropage_stack_fp\n    ldx zeropage_stack_fp+1\n", null);
++    try check(source, prefix, "    jmp done\n    lda zeropage_stack_fp\ndone:\n", null);
++    try check(source, prefix, "    lda zeropage_stack_sp+2\n    lda zeropage_stack_sp,x\n    cmp zeropage_stack_fp\n", null);
++}
++
++test "pointer byte loads preserve public source observers and exact bindings" {
++    const body = "    lda zeropage_stack_fp\n    ldx zeropage_stack_fp+1\n";
++    try check(source ++ "\nexport fn public() void {}", prefix, body, null);
++    for ([_][]const u8{ "0xc800", "0x0100", "0x2000", "0x00f7" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f();const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f();", main);
++        defer a.free(text);
++        try check(text, prefix, body, null);
++    }
++    const forged = try std.mem.replaceOwned(u8, a, prefix, "zeropage_stack_fp = $f9", "zeropage_stack_fp = $fa");
++    defer a.free(forged);
++    try check(source, forged, body, null);
++}
++
++test "pointer byte loads and constant packets share their exact immutable input" {
++    try check(source, prefix, "    clc\n    lda zeropage_stack_sp\n    adc #2\n    sta zeropage_stack_sp\n    lda zeropage_stack_sp+1\n    adc #0\n    sta zeropage_stack_sp+1\n    lda zeropage_stack_sp\n    ldx zeropage_stack_sp+1\n", "    clc\n    clv\n    lda #$02\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    lda #$02\n    ldx #$c8\n");
++}

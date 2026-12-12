@@ -1,0 +1,10 @@
+1/9 .r176_scratch_test.test_0...OK
+2/9 codegen.tass64.scratch_reloads.test.scratch reload keeps store and arbitrary exported input registers...OK
+3/9 codegen.tass64.scratch_reloads.test.scratch reload preserves demanded NZ and flags observed at returns...OK
+4/9 codegen.tass64.scratch_reloads.test.scratch reload proves both CFG continuations and preserves carry branches...OK
+5/9 codegen.tass64.scratch_reloads.test.scratch reload cannot use a disappearing NZ kill for another load...OK
+6/9 codegen.tass64.scratch_reloads.test.scratch reload rejects changed register byte unknown stores and interior events...OK
+7/9 codegen.tass64.scratch_reloads.test.scratch reload requires bounded owned compiler scratch not spelling or equates...OK
+8/9 codegen.tass64.scratch_reloads.test.scratch reload rejects ROM MMIO unknown placement and physical observers...OK
+9/9 codegen.tass64.scratch_reloads.test.scratch reload accepts harmless comments and preserves every original label...OK
+All 9 tests passed.

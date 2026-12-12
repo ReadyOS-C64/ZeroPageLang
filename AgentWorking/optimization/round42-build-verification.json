@@ -1,0 +1,34 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "3dd718140b408f6af3e5b364234a502c521c1c53c6af0a17beedf02db8b45de4",
+  "units": 772,
+  "host": {
+    "language": 175,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "report_tests": 8,
+  "vice_checkpoint": "R42",
+  "artifacts": {
+    "build/opt-after/round42/build.log": "2d36ae47513374a209bf3093dc1228922cd34d280dd9210bbd67369cfa0fcc4c",
+    "build/opt-after/round42/unit.log": "7b2ff20561533e7cca685a0a800e83d65ae5d8d17ed357ca3ac29e400fb3aebc",
+    "build/opt-after/round42/host.log": "e401d62df123c0469c8d5704433e9637d2ddb1de2c2cc2ddc79f5dbca849b7bf",
+    "build/opt-after/round42/gates.log": "a51db188b2bc9e87a0de153fc20d43feadc04db319fff7a3a8ef8cf5d6c0e917",
+    "AgentWorking/optimization/round42-after.jsonl": "c4e435b7fa0a9552fa087b8825c00a57bc9a7f373e01aca6b2ed65253d8d5757",
+    "AgentWorking/optimization/round42-before.jsonl": "c6f8f7a52b4ab52c1fca635eefe53db79a28c83c272a3d02081c1c1bc5f9e87e",
+    "AgentWorking/optimization/round42-comparison.md": "d0397730eb29a7054738d880b3b91527d77d624ff1a4cb205cdb14c3e31b346d",
+    "AgentWorking/optimization/round42-cumulative-summary.json": "b89d177a17c19a5bd7284a1ee69897167c5a64183ff7e0e2f4b53474c202eb85",
+    "AgentWorking/optimization/round42-corpus-invariants.json": "4bb667484ea78d76079ec57a07a140e37f467835c70561cd43327da5da08cb57",
+    "AgentWorking/optimization/round42-source-freeze.json": "2be0d5eb4d8df2c7317449c3281683dfd38154e4f3e7db5ade06c252959f1795",
+    "AgentWorking/optimization/round42-native-provenance.json": "3795150ceaff92def60b7c416a4ee6f6b1f03a11a6ee1ce76bb26dfce04ad389"
+  },
+  "vice": {
+    "plans": 97,
+    "steps": 512,
+    "provenance": "AgentWorking/optimization/round42-vice-provenance.json",
+    "sha256": "4a756988b493cd23f3a267787e39f96ec7ec3424ac64d627d1a55f50c68b139d"
+  }
+}

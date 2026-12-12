@@ -1,0 +1,114 @@
+{
+  "status": "measured",
+  "scope": "Exploratory size and timing of two byte fills. Index liveness and final CPU state still need proof.",
+  "rows": [
+    {
+      "unroll": 1,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "bytes": [
+        3603,
+        3569
+      ],
+      "cycles": [
+        465590,
+        474918
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "93a780f9ced19615c879014d53392e2272d84f37ae867d347f9308914b0e0ff1",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "1670383550e698647c5201fc45f4bd4aef10b64ad928bf062b07ec4006fee8a6",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "461a65a2c7500be45c4d679e36e90d44c569f2a9e93e108abfea65ef8ffe807c",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "23748848d81f07576e1b6374b8b0bc64395be013da65bba510f0a69db0083fbe"
+      }
+    },
+    {
+      "unroll": 3,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "bytes": [
+        3603,
+        3581
+      ],
+      "cycles": [
+        465590,
+        469548
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "93a780f9ced19615c879014d53392e2272d84f37ae867d347f9308914b0e0ff1",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "20e8e05057ea09791f030751320ecd9d0ab5ad60a6344c081a835a2df8058b05",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "7de4a2837e12dbafd7ae64248c9b784acaffbd0779c1467eb96fb55d76ae00c7",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "069e724397dd88ad4d20b47dad4734ed8f0ab45a95148bd014490e085a5ba5fa"
+      }
+    },
+    {
+      "unroll": 1,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "bytes": [
+        3326,
+        3292
+      ],
+      "cycles": [
+        452021,
+        460370
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "3405f3d2c1cb7dc9b6efc45545b6416f29dae76fa6c8561cd4ba6e6b9d675b94",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "9a2cf0b677c0bea545ceb5f0a3eefc6f80284ec5f41434b575cfdae8e7e94f77",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "0f3f9bb35337a7e62cd5bc315e5bcc71c014efd3d6c1f2cc5fa27f6d9b7dab55",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "9789ebeb59140f9cb8a18acc306f114f394f01c949560e476e12da552df5dd70"
+      }
+    },
+    {
+      "unroll": 3,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "bytes": [
+        3326,
+        3304
+      ],
+      "cycles": [
+        452021,
+        455992
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "3405f3d2c1cb7dc9b6efc45545b6416f29dae76fa6c8561cd4ba6e6b9d675b94",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "34f8acb4a1f8c49368b1844bb64e953d81fd67df1de02ad0a29aa1cb1ffa0bbb",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "fc4288198d38ca2c6965f396358dcd79ea1c7631bb28da9a16f835c2423f8ca5",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "783eeebb9cd3eb60f8161fdf4714f8479b7349365a17341d33fa6e7c11153d2e"
+      }
+    },
+    {
+      "unroll": 1,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "bytes": [
+        3652,
+        3618
+      ],
+      "cycles": [
+        464720,
+        474258
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "612e9487b5ec7bdc4323d4b994f247f8b6638e587219b97d02228584f2ebdf1f",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "41c625086b5b5ad738a5fe341dbf332cd956fa45507615f8f08ad70fd99fd6b9",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "3633525c46171bce08cfdad4be663e2bb58dc3080719179804f1889e440dba75",
+        "build/opt-after/round98/byte-fill-1/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "e68ae62d612d92d223f4942927a18b813646cd89402f7d23e3520e878e76fefd"
+      }
+    },
+    {
+      "unroll": 3,
+      "original": "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "bytes": [
+        3652,
+        3630
+      ],
+      "cycles": [
+        464720,
+        468508
+      ],
+      "files": {
+        "build/opt-after/round98/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "612e9487b5ec7bdc4323d4b994f247f8b6638e587219b97d02228584f2ebdf1f",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "9d7bfc3fb89aa739dcde2989321f8d49342b626c51a58e04dc80765251cbff8d",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "173a14a4c733ebd763f8670cc168261bd6eb403c6f9351d9a711bee5723e5540",
+        "build/opt-after/round98/byte-fill-3/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "9423d8b2a5c766a809eefe6d493431e6689eeed9787aaf8c89e2e8c0591934c8"
+      }
+    }
+  ]
+}

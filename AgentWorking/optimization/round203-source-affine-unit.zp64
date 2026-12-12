@@ -1,0 +1,12 @@
+fn sum(count: u8, seed: u16) u16 {
+    var index: u16 = 0;
+    var total: u16 = seed;
+    while (index < count) { total += index * 3 + 7; index += 1; }
+    return total;
+}
+export fn main() void {
+    const count: *volatile u8 = @ptrFromInt(0xc100);
+    const seed: *volatile u16 = @ptrFromInt(0xc102);
+    const out: *volatile u16 = @ptrFromInt(0xc110);
+    out.* = sum(count.*, seed.*);
+}

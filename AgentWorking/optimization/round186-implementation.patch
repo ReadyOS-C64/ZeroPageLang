@@ -1,0 +1,275 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -720,6 +720,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const redundant_transfers = register_values.rewriteTransfers(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (redundant_transfers) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+     }
+     return optimized;
+ }
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -155,6 +155,10 @@
+         laid_out = forwarded;
+     }
+     if (try @import("stack_available_loads.zig").rewriteWithStores(allocator, program, laid_out)) |forwarded| {
++        allocator.free(laid_out);
++        laid_out = forwarded;
++    }
++    if (try @import("register_values.zig").rewriteTransfers(allocator, program, laid_out)) |forwarded| {
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+--- a/src/codegen/tass64/register_values.zig
++++ b/src/codegen/tass64/register_values.zig
+@@ -90,10 +90,12 @@
+     allocator: std.mem.Allocator,
+     registers: [3]?Value = @splat(null),
+     memory: std.ArrayList(Fact) = .empty,
++    nz_value: ?Value = null,
+     next: Value = 256, // 0..255 are exact literal bytes; other IDs are opaque.
+ 
+     fn clear(self: *State) void {
+         self.registers = @splat(null);
++        self.nz_value = null;
+         self.memory.clearRetainingCapacity();
+     }
+     fn fresh(self: *State) Value {
+@@ -134,21 +136,30 @@
+             self.clear();
+             return;
+         }
++        if (effect.writes & machine.nz != 0) self.nz_value = null;
+         if (inst.operand == .none) switch (inst.op) {
+             .tax => {
+-                self.registers[1] = self.register(0);
++                const value = self.register(0);
++                self.registers[1] = value;
++                self.nz_value = value;
+                 return;
+             },
+             .tay => {
+-                self.registers[2] = self.register(0);
++                const value = self.register(0);
++                self.registers[2] = value;
++                self.nz_value = value;
+                 return;
+             },
+             .txa => {
+-                self.registers[0] = self.register(1);
++                const value = self.register(1);
++                self.registers[0] = value;
++                self.nz_value = value;
+                 return;
+             },
+             .tya => {
+-                self.registers[0] = self.register(2);
++                const value = self.register(2);
++                self.registers[0] = value;
++                self.nz_value = value;
+                 return;
+             },
+             else => {},
+@@ -180,6 +191,29 @@
+ /// All stores remain. Every replacement produces identical register/NZ outputs;
+ /// redundant loads additionally require a final, removal-aware NZ demand proof.
+ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(allocator, program, assembly, .loads);
++}
++
++/// Late, transfer-only cleanup. Keep every load, source marker and real store.
++/// Byte equality is necessary; NZ must already describe that byte or be dead
++/// after the complete simultaneous removal set.
++pub fn rewriteTransfers(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(allocator, program, assembly, .transfers);
++}
++
++const Mode = enum { loads, transfers };
++fn copiedRegisters(inst: machine.Instruction) ?struct { from: usize, to: usize } {
++    if (inst.operand != .none) return null;
++    return switch (inst.op) {
++        .tax => .{ .from = 0, .to = 1 },
++        .tay => .{ .from = 0, .to = 2 },
++        .txa => .{ .from = 1, .to = 0 },
++        .tya => .{ .from = 2, .to = 0 },
++        else => null,
++    };
++}
++
++fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8, mode: Mode) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
+     var needs_private_arena = options.abi.default_frame != .static;
+@@ -214,22 +248,32 @@
+             state.clear();
+             continue;
+         };
++        if (mode == .transfers) if (copiedRegisters(inst)) |copy| {
++            const value = state.register(copy.from);
++            if (state.registers[copy.to] == value) {
++                edits[node.index] = if (state.nz_value == value) .drop else .tentative;
++                candidates += 1;
++            }
++        };
+         if (loadRegister(inst.op)) |dest| {
+             if (try state.loadValue(memory, inst)) |value| {
+-                if (state.registers[dest] == value) {
+-                    edits[node.index] = .tentative;
+-                } else {
+-                    for (state.registers, 0..) |known, from| {
+-                        if (known == value) if (transfer(from, dest)) |op| {
+-                            edits[node.index] = .{ .transfer = op };
+-                            break;
+-                        };
++                if (mode == .loads) {
++                    if (state.registers[dest] == value) {
++                        edits[node.index] = .tentative;
++                    } else {
++                        for (state.registers, 0..) |known, from| {
++                            if (known == value) if (transfer(from, dest)) |op| {
++                                edits[node.index] = .{ .transfer = op };
++                                break;
++                            };
++                        }
++                        if (edits[node.index] == .keep and inst.operand != .immediate and value < 256)
++                            edits[node.index] = .{ .literal = .{ .op = inst.op, .value = @intCast(value) } };
+                     }
+-                    if (edits[node.index] == .keep and inst.operand != .immediate and value < 256)
+-                        edits[node.index] = .{ .literal = .{ .op = inst.op, .value = @intCast(value) } };
++                    if (edits[node.index] != .keep) candidates += 1;
+                 }
+-                if (edits[node.index] != .keep) candidates += 1;
+                 state.registers[dest] = value;
++                state.nz_value = value;
+                 continue;
+             }
+         }
+@@ -238,13 +282,15 @@
+     if (candidates == 0) return null;
+     if (arena != null) {
+         if (!try image.permitsPrivateStackRewriteWithOverflowTrap(allocator, graph, program)) return null;
++    } else if (mode == .transfers) {
++        if (!try image.permitsPrivateStackRewrite(allocator, graph, program)) return null;
+     } else if (!try image.permitsLocalShrink(allocator, graph, program)) return null;
+     var query = try cfg.OutputQuery.initWithLiteralIndex(allocator, assembly);
+     defer query.deinit();
+-    // Use the maximally removed set: one disappearing load must never certify
+-    // another's dead flags, including along a backedge. Restoring rejected
+-    // candidates only adds NZ kills and cannot invalidate an accepted proof.
+-    for (edits, 0..) |edit, index| if (edit == .tentative) query.markRemoved(index);
++    // Same-byte/NZ and dead-NZ deletions share the maximal removal set. A
++    // disappearing transfer must not certify another candidate's dead flags.
++    // Restoring rejected candidates only adds NZ kills.
++    for (edits, 0..) |edit, index| if (edit == .tentative or edit == .drop) query.markRemoved(index);
+     var changed: usize = 0;
+     for (edits, 0..) |*edit, index| {
+         if (edit.* == .tentative) edit.* = if (try query.deadAfterLine(index, machine.nz)) .drop else .keep;
+@@ -354,3 +400,100 @@
+     const observer = input ++ "observed:\n    .word f\n";
+     try std.testing.expect((try rewrite(a, parsed.program, observer)) == null);
+ }
++
++fn checkTransfers(body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ header, body, end });
++    defer a.free(input);
++    const result = try rewriteTransfers(a, parsed.program, input);
++    defer if (result) |text| a.free(text);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ header, want, end });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedIdempotentTransfer);
++    } else try std.testing.expect(result == null);
++}
++
++test "late register transfers preserve identical live NZ for all four copies" {
++    try checkTransfers("    tax\n    clc\n    txa\n", "    tax\n    clc\n");
++    try checkTransfers("    txa\n    sec\n    tax\n", "    txa\n    sec\n");
++    try checkTransfers("    tay\n    sec\n    tya\n", "    tay\n    sec\n");
++    try checkTransfers("    tya\n    clc\n    tay\n", "    tya\n    clc\n");
++}
++
++test "late register transfers require byte identity rather than incoming coincidence" {
++    try checkTransfers("    tax\n", null);
++    try checkTransfers("    txa\n", null);
++    try checkTransfers("    tay\n", null);
++    try checkTransfers("    tya\n", null);
++    try checkTransfers("    lda f_a\n    ldx f_b\n    tax\n", null);
++    try checkTransfers("    tax\n    lda #9\n    txa\n", null);
++}
++
++test "late register transfer equality does not imply equal flags after compare" {
++    try checkTransfers("    tax\n    cmp #1\n    txa\n", null);
++    try checkTransfers("    tax\n    cmp #1\n    txa\n    beq done\ndone:\n", null);
++    try checkTransfers("    tay\n    inc f_b\n    tya\n", null);
++    try checkTransfers("    tay\n    bit f_b\n    tya\n", null);
++}
++
++test "late register transfers may omit distinct NZ only after simultaneous dead proof" {
++    try checkTransfers("    tax\n    cmp #1\n    txa\n    ldy #7\n", "    tax\n    cmp #1\n    ldy #7\n");
++    const first = "    tya\n    tax\n    cmp #1\n";
++    // TAY/TYA would kill NZ in the original stream, but both also disappear.
++    // TXA must remain to establish the live BNE/return flags.
++    try checkTransfers(first ++ "    txa\n    tay\n    tya\n    bne done\ndone:\n", first ++ "    txa\n    bne done\ndone:\n");
++    try checkTransfers(first ++ "    txa\n    tay\n    tya\n", first ++ "    txa\n");
++}
++
++test "late register transfers retain source marker stores and identical live branches" {
++    const mark = "    ; zeropage_private_local_store owner=f binding=a label=f_a byte=0 register=a\n";
++    try checkTransfers("    tya\n" ++ mark ++ "    sta f_a\n    sec\n    tay\n    beq done\ndone:\n", "    tya\n" ++ mark ++ "    sta f_a\n    sec\n    beq done\ndone:\n");
++}
++
++test "late register transfers retain every original load and known literal flag source" {
++    try checkTransfers("    ldy #5\n    lda #5\n    tay\n", "    ldy #5\n    lda #5\n");
++    try checkTransfers("    lda f_a\n    ldx f_a\n    txa\n", "    lda f_a\n    ldx f_a\n");
++    try checkTransfers("    lda f_a\n    ldx f_a\n", null);
++}
++
++test "late register transfers reset byte and NZ facts at barriers and labels" {
++    for ([_][]const u8{
++        "    lda $dc04\n",    "    sta $c100\n",    "    lda (pointer),y\n", "    sta f_a,x\n",
++        "    pha\n    pla\n", "    php\n    plp\n", "    jsr helper\n",      "    bne join\njoin:\n",
++        "join:\n",            "    sed\n",
++    }) |barrier| {
++        const body = try std.mem.concat(a, u8, &.{ "    tax\n", barrier, "    txa\n" });
++        defer a.free(body);
++        try checkTransfers(body, null);
++    }
++}
++
++test "late register transfers reject public roots and image or hardware observers" {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = header ++ "    tya\n    clc\n    tay\n" ++ end;
++    var functions = try a.dupe(ast.Function, parsed.program.functions);
++    defer a.free(functions);
++    var program = parsed.program;
++    program.functions = functions;
++    functions[0].exported = true;
++    try std.testing.expect((try rewriteTransfers(a, program, input)) == null);
++    const observed = input ++ "observed:\n    .word f\n";
++    try std.testing.expect((try rewriteTransfers(a, parsed.program, observed)) == null);
++}
++
++test "late register transfer shrink preserves actual hardware and arena observer guards" {
++    const hardware = try parser.parseSource(a, "fn f() callconv(.static)u8{const p:*volatile u8=@ptrFromInt(0x100);return p.*;}export fn main()void{_=f();}");
++    defer hardware.deinit(a);
++    const input = header ++ "    tya\n    clc\n    tay\n" ++ end;
++    const hardware_result = try rewriteTransfers(a, hardware.program, input);
++    defer if (hardware_result) |text| a.free(text);
++    try std.testing.expect(hardware_result == null);
++    const arena = try parser.parseSource(a, "memory{region frames:c64 at 0xc800 size 256;stack in frames;image prg{address_limit=0xc000;}}fn f()callconv(.stack)u8{const p:*volatile u8=@ptrFromInt(0xc800);return p.*;}export fn main()void{_=f();}");
++    defer arena.deinit(a);
++    const arena_result = try rewriteTransfers(a, arena.program, input);
++    defer if (arena_result) |text| a.free(text);
++    try std.testing.expect(arena_result == null);
++}

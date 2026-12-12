@@ -1,0 +1,64 @@
+{
+  "status": "green",
+  "mutation_cases": 4,
+  "rows": [
+    {
+      "name": "wrong-low",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical private assignment value/sequence mismatch"
+    },
+    {
+      "name": "wrong-high",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical private assignment value/sequence mismatch"
+    },
+    {
+      "name": "wrong-marker-register",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical private assignment value/sequence mismatch"
+    },
+    {
+      "name": "missing-marker",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical private assignment value/sequence mismatch"
+    }
+  ],
+  "method": "Mutate the original private write-only local low/high physical store opcode, then separately corrupt/omit the new virtual assignment marker. Each run must reject on source assignment equality while final CPU registers, all call/return states, ordered IO and result oracle still match. Old test-only labels assemble byte-identically. No original source or benchmark profile changes.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round171/native/mutations.py": "d229f9c413388cd8406de616b1aedca82068237713dfe46452df448c6d74805c",
+    "build/opt-after/round170/calls/artifacts/zeropage-static/nested/workload.prg": "2c2a52a702764008d35a5362ce424d7f48c3c684e01f29eba8e1e31f4cbf84c5",
+    "build/opt-after/round171/calls/artifacts/zeropage-static/nested/workload.prg": "10de18d876b374242106c56d4067f56c4f70a25f479e91f4ebacc183eed40a31",
+    "build/opt-after/round171/native/compare": "3683a3bc1efcfb0204147b6165301daad603db560d339f3361b09e3bf3e7785f",
+    "build/opt-after/round171/native/compare.cpp": "d808b8cc007e91ffe1d6869837d406ab461b0011dee885e658135d52e8e56528",
+    "build/opt-after/round171/native/mutations/assemble.log": "65cf7b6fbc9e43902ef4c68a5c41b80e084b747702074a6c3fff25983b18bdcc",
+    "build/opt-after/round171/native/mutations/missing-marker.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round171/native/mutations/missing-marker.txt": "52300adcbfac0ae5ffd6c47834802d35caa75fad8445ea2e28c7d6697b9e70ff",
+    "build/opt-after/round171/native/mutations/original-annotated.asm": "f1e2abf10280e728a03863c8c81a26bce3612ccced08b22a1d4af87988f1131c",
+    "build/opt-after/round171/native/mutations/original-annotated.prg": "2c2a52a702764008d35a5362ce424d7f48c3c684e01f29eba8e1e31f4cbf84c5",
+    "build/opt-after/round171/native/mutations/original-annotated.prg.labels": "abc54784e83c6f3e357912a6b0fa28ff5e8dbd8949d6a1dbddfd9f83b852d11f",
+    "build/opt-after/round171/native/mutations/wrong-high.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round171/native/mutations/wrong-high.prg": "2d7ca234e0d5ddea83b6e4a29cb08b71375e6a409b1c9a40b5d724edcf005b4f",
+    "build/opt-after/round171/native/mutations/wrong-low.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round171/native/mutations/wrong-low.prg": "66a0b63b0dadb103536d52387ff3d30f5ac913e8d11b4a7ef40f869767c2ff90",
+    "build/opt-after/round171/native/mutations/wrong-marker-register.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round171/native/mutations/wrong-marker-register.txt": "b3e3f8193f5c9f535d309a97ab2ab0c846477dd4539d79ec7a843816c98f533e",
+    "build/opt-after/round171/native/primary-zeropage-static-nested-assignments.json": "476535f5aaf893a208e05352584e709bf0d62f721d4e607afce339312b34df9d",
+    "build/opt-after/round171/native/primary-zeropage-static-nested.txt": "1b24d98131e7eb9906b74fe4d1ffa9eb3f25235c0e74ffdacde702364eba808d"
+  }
+}

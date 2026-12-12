@@ -1,0 +1,17 @@
+from pathlib import Path
+import json,re,collections
+B=Path(__file__).resolve().parent;d=B/'cases/core_scalars';report=json.load(open(d/'alias-decisions.json'));bounds=json.load(open(d/'source-bound-joins.json'));inv=json.load(open(d/'typed-static-facts.json'));labels={m[2]:int(m[1],16)for l in(d/'before-zp.prg.labels').read_text().splitlines()if(m:=re.fullmatch(r'al ([0-9a-fA-F]+) \.(\S+)',l))};rows=[]
+for decision in report['decisions']:
+ address=labels[decision['label']];hits=[]
+ for access in report['accesses']:
+  if access['kind']!='indexed'or access['certificate']:continue
+  m=re.fullmatch(r'(?:\w+)\s+(?:@w\s+)?(\w+)(?:([+-])(\d+))?,[xy]',access['instruction'])
+  if not m or m[1]not in labels:continue
+  lo=labels[m[1]]+(int(m[3])*(-1 if m[2]=='-'else 1)if m[3]else 0);hi=lo+256
+  if lo<address+decision['width']and address<hi:hits.append({'line':access['line'],'instruction':access['instruction'],'before_byte_envelope':[lo,hi]})
+ rows.append({'label':decision['label'],'width':decision['width'],'origin':decision['origin'],'current_allocated_parameter':decision['current_allocated_parameter'],'status':'not_proven','remaining_machine_indirect_accesses':34,'remaining_machine_indexed_accesses':11,'remaining_source_counter_indexed_accesses':3,'before_unbounded_index_envelope_hits':hits,'source_origin_bindings':13,'conditional_source_root_containment_records':70,'required_certificates':['actual lowered-access/root/span identity for34 indirect accesses','post-optimizer linkage for9 source-bounded indexed accesses','complete guarded switch-table range for2 lookup accesses','capture/pointer/readonly-table clobber induction','context-sensitive counter transfer with cross-field havoc handling','before and future admitted-pool nonoverlap/unique ownership']})
+proof={'status':'per-cell-proof-frontier-no-allocation-authorization','source':report['source'],'source_ABI':'Existing documented D-clear arithmetic/addressing. No retained opaque ASM/unknown runtime clobber may invalidate it; arbitrary public pointer values remain admitted.','local_cells':sum(not r['current_allocated_parameter']for r in rows),'existing_allocated_parameter_cells':sum(r['current_allocated_parameter']for r in rows),'proved_local_cells':0,'proved_existing_parameter_cells':0,'source_bound_join_counts':{'records':73,'conditionally_contained':70,'unresolved':3,'for_bounds':7,'monotonic_boolean_guards':1,'field_layout_records':24},'rows':rows}
+(B/'core-gap-matrix.json').write_text(json.dumps(proof,indent=2)+'\n')
+text=['# Core per-cell read-only proof frontier','','All38 locals and25 current parameter claims remain unproved by this whole-image prototype. Every row needs34 indirect +11 indexed access certificates and the3 source counter-bound obligations; names with indexed hits additionally have a concrete before-layout0..255 envelope hazard. This table does not authorize placement.','','| Cell | Bytes | Current parameter claim | Unbounded indexed before-envelope hits |','|---|---:|---|---|']
+for r in rows:text.append('| '+r['label']+' | '+str(r['width'])+' | '+('yes'if r['current_allocated_parameter']else'no')+' | '+(', '.join(str(x['line'])for x in r['before_unbounded_index_envelope_hits'])or'none; global unresolved indirect effects still apply')+' |')
+(B/'core-gap-matrix.md').write_text('\n'.join(text)+'\n');print('matrix',len(rows),'rows','locals',proof['local_cells'],'params',proof['existing_allocated_parameter_cells'])

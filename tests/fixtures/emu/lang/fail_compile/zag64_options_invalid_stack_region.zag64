@@ -1,6 +1,0 @@
-// zag64-emu-error: invalid zag64_options stack region
-pub const zag64_options = .{
-    .stack = .{ .base = 0xfff0, .size = 0x20 },
-};
-
-export fn main() void {}

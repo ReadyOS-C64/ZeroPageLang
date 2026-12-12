@@ -1,0 +1,300 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -153,6 +153,10 @@
+     return false;
+ }
+ 
++fn anyAssemblyText(_: []const u8) bool {
++    return true;
++}
++
+ const LoopLabels = struct {
+     kind: enum { while_loop, stack_while, for_loop },
+     id: usize,
+@@ -218,6 +222,7 @@
+     program: ast.Program,
+     private_stack_layout: ?bool = null,
+     private_stack_bridge: ?bool = null,
++    word_low_zero_allowed: ?bool = null,
+     private_nested_stack_return: ?bool = null,
+     options: module_sidecars.EmitOptions,
+     out: std.Io.Writer.Allocating,
+@@ -1680,7 +1685,7 @@
+         if (self.stackTyIsWide(slot.ty)) {
+             try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp");
+             try self.loadSoftwareStackSlotAX(layout, assign.name);
+-            try self.emitSoftwareStackMathScratchWord(layout, op);
++            try self.emitSoftwareStackMathScratchWord(layout, op, false);
+         } else {
+             try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+             try self.loadSoftwareStackSlotA(layout, assign.name);
+@@ -1905,8 +1910,13 @@
+                 const op: StackMathOp = if (tag == .add) .add else .sub;
+                 if (binary.lhs.* == .value and binary.lhs.value == .ident and
+                     try self.tryEmitSoftwareStackDirectWord(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
++                const zero_low = if (exprIntLiteral(binary.rhs.*)) |literal|
++                    @as(u8, @truncate(literal)) == 0 and try self.canRewritePrivateStackBridge()
++                else
++                    false;
++                if (zero_low) try w.print("; zeropage_word_low_zero scratch={s} op={s}\n", .{ layout.function_name, @tagName(op) });
+                 try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, true);
+-                try self.emitSoftwareStackMathScratchWord(layout, op);
++                try self.emitSoftwareStackMathScratchWord(layout, op, zero_low);
+             },
+             .size_of, .align_of, .offset_of => {
+                 const value = try self.layoutComptimeValue(expr);
+@@ -2265,7 +2275,7 @@
+         return allowed;
+     }
+ 
+-    fn emitSoftwareStackMathScratchWord(self: *Emitter, layout: frame_layout.FrameLayout, op: StackMathOp) !void {
++    fn emitSoftwareStackMathScratchWord(self: *Emitter, layout: frame_layout.FrameLayout, op: StackMathOp, zero_low: bool) !void {
+         const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+         if (scratch.size < 2) return error.MissingStackScratch;
+         const offset: u8 = @truncate(scratch.offset);
+@@ -2277,17 +2287,16 @@
+         if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+             // Proven absolute scratch never consumes Y between these two
+             // transfers. Keep the RHS intact and return low-result N/Z.
+-            try w.print("    {s}\n    {s} ${x:0>4}\n    tay\n    txa\n    {s} ${x:0>4}\n    tax\n    tya\n", .{ carry, mnemonic, address, mnemonic, address + 1 });
++            try w.print("    {s}\n", .{carry});
++            if (!zero_low) try w.print("    {s} ${x:0>4}\n", .{ mnemonic, address });
++            try w.print("    tay\n    txa\n    {s} ${x:0>4}\n    tax\n    tya\n", .{ mnemonic, address + 1 });
+             return;
+         }
+-        try w.print(
+-            \\    ldy #${x:0>2}
+-            \\    {s}
+-            \\    {s} (zeropage_stack_fp),y
+-            \\    sta (zeropage_stack_fp),y
+-            \\    txa
+-            \\
+-        , .{ offset, carry, mnemonic });
++        try w.print("    ldy #${x:0>2}\n    {s}\n", .{ offset, carry });
++        if (!zero_low) try w.print("    {s} (zeropage_stack_fp),y\n", .{mnemonic});
++        // RHS publication and the low-result scratch store remain identical.
++        // Only a proved zero low read/arithmetic is omitted in binary mode.
++        try w.writeAll("    sta (zeropage_stack_fp),y\n    txa\n");
+         const compact = self.optimizeSoftwareStack();
+         if (compact) {
+             try w.writeAll("    iny\n");
+@@ -6816,6 +6825,17 @@
+         }
+     }
+ 
++    fn canSimplifyWordLowZero(self: *Emitter) !bool {
++        if (self.word_low_zero_allowed) |allowed| return allowed;
++        const options = self.program.zeropage_options;
++        const allowed = self.program.zeropage_module == null and options.modules == null and
++            options.memory.placements.len == 0 and options.image.load_addr >= 0x0200 and
++            !inline_asm.referencesText(self.program.functions, anyAssemblyText) and
++            !try placement_domains.observesMovableImage(self.allocator, self.program, .{ .start = options.image.load_addr, .end = options.image.address_limit });
++        self.word_low_zero_allowed = allowed;
++        return allowed;
++    }
++
+     fn emitImmediateBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp, word: bool) !bool {
+         // A literal has no effects. Addition can select it on either side;
+         // subtraction must preserve the original operand order.
+@@ -6823,6 +6843,8 @@
+             (if (op == .add) exprIntLiteral(binary.lhs.*) else null) orelse return false;
+         const value = if (exprIntLiteral(binary.rhs.*) != null) binary.lhs.* else binary.rhs.*;
+         const w = &self.out.writer;
++        const zero_low = word and @as(u8, @truncate(literal)) == 0 and try self.canSimplifyWordLowZero();
++        if (zero_low) try w.print("; zeropage_word_low_zero immediate={d} op={s}\n", .{ literal, @tagName(op) });
+         if (word) {
+             try self.emitExprToAX(function_name, value);
+         } else {
+@@ -6830,7 +6852,11 @@
+         }
+         const carry = if (op == .add) "clc" else "sec";
+         const instruction = if (op == .add) "adc" else "sbc";
+-        try w.print("    {s}\n    {s} #{d}\n", .{ carry, instruction, @as(u8, @truncate(literal)) });
++        try w.print("    {s}\n", .{carry});
++        // Under the source D-clear ABI, adding/subtracting zero neither
++        // changes the low value nor propagates carry/borrow to the high byte.
++        // The high operation still defines C/V and PLA supplies final low NZ.
++        if (!zero_low) try w.print("    {s} #{d}\n", .{ instruction, @as(u8, @truncate(literal)) });
+         if (word) {
+             // PHA/TXA preserve carry/borrow between the low and high bytes.
+             // Save the low result on the hardware stack, avoiding global scratch
+--- a/src/codegen/tass64/word_high_load.zig
++++ b/src/codegen/tass64/word_high_load.zig
+@@ -29,18 +29,27 @@
+     };
+ }
+ 
+-fn arithmeticBridge(lines: []const []const u8, tail: []const []const u8, model: storage.Model, managed: bool) bool {
+-    if (tail.len < 7 or !matches(tail[2..], &.{ "pha", "txa" }) or !matches(tail[5..], &.{ "tax", "pla" })) return false;
+-    const low = machine.Instruction.parse(tail[1]) orelse return false;
+-    const high = machine.Instruction.parse(tail[4]) orelse return false;
+-    if (low.op != high.op) return false;
++fn arithmeticBridge(lines: []const []const u8, tail: []const []const u8, model: storage.Model, managed: bool) ?usize {
++    if (tail.len >= 6 and matches(tail[1..], &.{ "pha", "txa" }) and matches(tail[4..], &.{ "tax", "pla" })) {
++        const high = machine.Instruction.parse(tail[3]) orelse return null;
++        const carry = switch (high.op) {
++            .adc => "clc",
++            .sbc => "sec",
++            else => return null,
++        };
++        if (matches(tail, &.{carry}) and ordinaryArithmeticOperand(lines, high.operand, model, managed)) return 2;
++    }
++    if (tail.len < 7 or !matches(tail[2..], &.{ "pha", "txa" }) or !matches(tail[5..], &.{ "tax", "pla" })) return null;
++    const low = machine.Instruction.parse(tail[1]) orelse return null;
++    const high = machine.Instruction.parse(tail[4]) orelse return null;
++    if (low.op != high.op) return null;
+     switch (low.op) {
+-        .adc => if (!std.mem.eql(u8, trim(tail[0]), "clc")) return false,
+-        .sbc => if (!std.mem.eql(u8, trim(tail[0]), "sec")) return false,
+-        else => return false,
++        .adc => if (!std.mem.eql(u8, trim(tail[0]), "clc")) return null,
++        .sbc => if (!std.mem.eql(u8, trim(tail[0]), "sec")) return null,
++        else => return null,
+     }
+-    return ordinaryArithmeticOperand(lines, low.operand, model, managed) and
+-        ordinaryArithmeticOperand(lines, high.operand, model, managed);
++    return if (ordinaryArithmeticOperand(lines, low.operand, model, managed) and
++        ordinaryArithmeticOperand(lines, high.operand, model, managed)) 3 else null;
+ }
+ 
+ /// Load the high byte directly into A at the existing TXA. The old
+@@ -74,8 +83,8 @@
+             node.index + 4
+         else if (matches(tail, &right))
+             node.index + 3
+-        else if (arithmeticBridge(lines, tail, model, options.zero_page.declared))
+-            node.index + 5
++        else if (arithmeticBridge(lines, tail, model, options.zero_page.declared)) |offset|
++            node.index + 2 + offset
+         else
+             continue;
+         try edits.append(a, .{ .start = node.index, .transfer = transfer, .high_operand = node.text[prefix.len..] });
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -60,6 +60,7 @@
+     _ = @import("codegen/tass64/word_y_bridge.zig");
+     _ = @import("codegen/tass64/byte_bound_induction.zig");
+     _ = @import("codegen/tass64/register_values.zig");
++    _ = @import("word_low_zero_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/word_low_zero_tests.zig
+@@ -0,0 +1,80 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const emitter = @import("codegen/tass64/emitter.zig");
++const high_load = @import("codegen/tass64/word_high_load.zig");
++const a = std.testing.allocator;
++
++fn emit(source: []const u8) ![]u8 {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    return emitter.emitProgram(a, parsed.program);
++}
++
++test "word low zero immediate preserves low value and binary high carry" {
++    const text = try emit(
++        \\fn add(v:u16) callconv(.static) u16 { return v + 0x8100; }
++        \\fn sub(v:u16) callconv(.static) u16 { return v - 0xff00; }
++        \\fn left(v:u16) callconv(.static) u16 { return 0x100 + v; }
++        \\export fn main() void { _=add(255); _=sub(0); _=left(65535); }
++    );
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    clc\n    pha\n    txa\n    adc #129\n    tax\n    pla\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sec\n    pha\n    txa\n    sbc #255\n    tax\n    pla\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    clc\n    pha\n    txa\n    adc #1\n") != null);
++}
++
++test "word low zero immediate keeps byte and nonzero-low recipes" {
++    const text = try emit(
++        \\fn add(v:u16) u16 { return v + 257; }
++        \\fn sub(v:u16) u16 { return v - 1; }
++        \\fn byte(v:u8) u8 { return v + 0; }
++        \\export fn main() void { _=add(0); _=sub(0); _=byte(7); }
++    );
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    clc\n    adc #1\n    pha\n    txa\n    adc #1\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sec\n    sbc #1\n    pha\n    txa\n    sbc #0\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    clc\n    adc #0\n    rts\n") != null);
++}
++
++test "word low zero immediate retains code observer and foreign assembly fallback" {
++    const math = "fn add(v:u16) u16 { return v+256; } ";
++    for ([_][]const u8{
++        "export fn main() void { _=add(0); const p:*volatile u8=@ptrFromInt(0x081c); _=p.*; }",
++        "export fn main() void { _=add(0);\nasm {\n    nop\n}\n}",
++    }) |tail| {
++        const source = try std.mem.concat(a, u8, &.{ math, tail });
++        defer a.free(source);
++        const text = try emit(source);
++        defer a.free(text);
++        try std.testing.expect(std.mem.indexOf(u8, text, "    clc\n    adc #0\n    pha\n") != null);
++    }
++}
++
++test "word low zero stack general expression retains staged scratch publication" {
++    const text = try emit(
++        \\memory { region frames:c64 at 0xc800 size 256; stack in frames; image prg { address_limit=0xc000; } }
++        \\fn identity(v:u16) callconv(.stack) u16 { return v; }
++        \\fn add(v:u16) callconv(.stack) u16 { return identity(v)+256; }
++        \\fn sub(v:u16) callconv(.stack) u16 { return identity(v)-0x8000; }
++        \\export fn main() void { _=add(65535); _=sub(0); }
++    );
++    defer a.free(text);
++    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "; zeropage_word_low_zero scratch="));
++    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "jsr identity\n"));
++    // RHS scratch publication remains in either proven absolute or FP-relative
++    // frame addressing. Native checks compare its actual stored bytes.
++    try std.testing.expect(std.mem.count(u8, text, "    sta $c8") +
++        std.mem.count(u8, text, "    sta (zeropage_stack_fp),y") >= 4);
++}
++
++test "word low zero high load composes with shortened arithmetic bridge" {
++    const parsed = try parser.parseSource(a, "export fn main() void {}");
++    defer parsed.deinit(a);
++    const input = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n" ++
++        "    ldx main_word+1\n    lda main_word\n    clc\n    pha\n    txa\n    adc #129\n    tax\n    pla\n    rts\n" ++
++        "; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:main kind=static_frame\nmain_word:\n.word 0\n; zeropage_section_end owner=function:main kind=static_frame\n";
++    const result = (try high_load.rewrite(a, parsed.program, input)) orelse return error.ExpectedHighLoad;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    lda main_word\n    clc\n    pha\n    lda main_word+1\n    adc #129\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    ldx main_word+1\n") == null);
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/optimization_reference/word_low_zero.zp64
+@@ -0,0 +1,33 @@
++const test6502 = @import("test6502");
++
++memory {
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn add(value: u16) callconv(.static) u16 { return value + 0x8100; }
++fn sub(value: u16) callconv(.static) u16 { return value - 0xff00; }
++fn identity(value: u16) callconv(.stack) u16 { return value; }
++fn generalAdd(value: u16) callconv(.stack) u16 { return identity(value) + 256; }
++fn generalSub(value: u16) callconv(.stack) u16 { return identity(value) - 0x8000; }
++fn recursive(value: u16, depth: u8) callconv(.stack) u16 {
++    if (depth == 0) { return value; }
++    return recursive(value, depth - 1) + 256;
++}
++fn observed(value: u16) callconv(.stack) u16 { test6502.hit(90); return value; }
++fn once(value: u16) callconv(.stack) u16 { return observed(value) + 256; }
++
++export fn main() void {
++    test6502.expectEqualU16(1, 0x8100, add(0));
++    test6502.expectEqualU16(2, 0x80ff, add(65535));
++    test6502.expectEqualU16(3, 256, sub(0));
++    test6502.expectEqualU16(4, 255, sub(65535));
++    test6502.expectEqualU16(5, 256, generalAdd(0));
++    test6502.expectEqualU16(6, 255, generalAdd(65535));
++    test6502.expectEqualU16(7, 0x8000, generalSub(0));
++    test6502.expectEqualU16(8, 0x7fff, generalSub(65535));
++    test6502.expectEqualU16(9, 767, recursive(65535, 3));
++    test6502.expectEqualU16(10, 256, once(0));
++    test6502.expectHitCount(90, 1);
++}

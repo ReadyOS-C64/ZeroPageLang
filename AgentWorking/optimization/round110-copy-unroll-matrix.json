@@ -1,0 +1,498 @@
+{
+  "status": "measured",
+  "rows": [
+    {
+      "variant": "2",
+      "cases": 18,
+      "prg_bytes": [
+        490,
+        495
+      ],
+      "cycles": [
+        48800,
+        46499
+      ],
+      "files": {
+        "build/opt-after/round109/calibration/artifacts/page_cross_copy/workload.prg": "48a0a43cb603a9a6de668fdb03a351b374b8d38b2d8aa497bd05f6c4277dff93",
+        "build/opt-after/round110/matrix/2/workload.prg": "04c37cb13bbfddb78cd8e0c7165cf5ee11890e57ebf8cd1434be91192abb5d70",
+        "build/opt-after/round110/matrix/2/workload.prg.asm": "010ad066e5a6f84a3fb8af2f5fd4a825a2c2a88b10dce263a4243a429dcd510e",
+        "build/opt-after/round110/matrix/2/workload.prg.labels": "0535c206cc690117a49c5e160cb37d2b845fbc32f7335d1cc159fb8364e4cdf7"
+      }
+    },
+    {
+      "variant": "4",
+      "cases": 18,
+      "prg_bytes": [
+        490,
+        505
+      ],
+      "cycles": [
+        48800,
+        45347
+      ],
+      "files": {
+        "build/opt-after/round109/calibration/artifacts/page_cross_copy/workload.prg": "48a0a43cb603a9a6de668fdb03a351b374b8d38b2d8aa497bd05f6c4277dff93",
+        "build/opt-after/round110/matrix/4/workload.prg": "9a02b11889c2682217187b4eaa70d278ba12020326ea8837dbaa63342d612116",
+        "build/opt-after/round110/matrix/4/workload.prg.asm": "a5f14cb026aaf74e79f75b0e8e68e6e45d35512cef58ccdfc3c74df88ebcaea3",
+        "build/opt-after/round110/matrix/4/workload.prg.labels": "c29e91bff8d6bea181480fbfd755e68200448879fb244f39eed4a7c0abece60c"
+      }
+    },
+    {
+      "variant": "8",
+      "cases": 18,
+      "prg_bytes": [
+        490,
+        525
+      ],
+      "cycles": [
+        48800,
+        44771
+      ],
+      "files": {
+        "build/opt-after/round109/calibration/artifacts/page_cross_copy/workload.prg": "48a0a43cb603a9a6de668fdb03a351b374b8d38b2d8aa497bd05f6c4277dff93",
+        "build/opt-after/round110/matrix/8/workload.prg": "07e7c91f63cda0c281053c735677585052ee384883f9919080d5562d0f40ff29",
+        "build/opt-after/round110/matrix/8/workload.prg.asm": "e376abcd2309c53ecd98ed06f3297893a7d314164fdf8fbb5a9d45c49d1dabce",
+        "build/opt-after/round110/matrix/8/workload.prg.labels": "f6a3604c7849c0183346ae2579b44358a00a7db2106a271cf1e9bb9ff24e6986"
+      }
+    }
+  ],
+  "banked": {
+    "factors": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "rows": [
+      {
+        "count": 0,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          87,
+          87,
+          87,
+          87
+        ],
+        "fast": false,
+        "events": 0
+      },
+      {
+        "count": 0,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          87,
+          87,
+          87,
+          87
+        ],
+        "fast": false,
+        "events": 0
+      },
+      {
+        "count": 0,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          87,
+          87,
+          87,
+          87
+        ],
+        "fast": false,
+        "events": 0
+      },
+      {
+        "count": 1,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          196,
+          197,
+          197,
+          197
+        ],
+        "fast": false,
+        "events": 3
+      },
+      {
+        "count": 1,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          196,
+          197,
+          197,
+          197
+        ],
+        "fast": false,
+        "events": 3
+      },
+      {
+        "count": 1,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          196,
+          197,
+          197,
+          197
+        ],
+        "fast": false,
+        "events": 3
+      },
+      {
+        "count": 2,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "fast": true,
+        "events": 6
+      },
+      {
+        "count": 2,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "fast": true,
+        "events": 6
+      },
+      {
+        "count": 2,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          321,
+          323,
+          323,
+          323
+        ],
+        "fast": false,
+        "events": 6
+      },
+      {
+        "count": 127,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          2633,
+          2633,
+          2633,
+          2633
+        ],
+        "fast": true,
+        "events": 505
+      },
+      {
+        "count": 127,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          2634,
+          2634,
+          2634,
+          2634
+        ],
+        "fast": true,
+        "events": 506
+      },
+      {
+        "count": 127,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          13946,
+          14073,
+          14073,
+          14073
+        ],
+        "fast": false,
+        "events": 381
+      },
+      {
+        "count": 255,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          5065,
+          5065,
+          5065,
+          5065
+        ],
+        "fast": true,
+        "events": 1017
+      },
+      {
+        "count": 255,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          5066,
+          5066,
+          5066,
+          5066
+        ],
+        "fast": true,
+        "events": 1018
+      },
+      {
+        "count": 255,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          27898,
+          28153,
+          28153,
+          28153
+        ],
+        "fast": false,
+        "events": 765
+      },
+      {
+        "count": 256,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          4581,
+          4197,
+          4005,
+          3909
+        ],
+        "fast": true,
+        "events": 1021
+      },
+      {
+        "count": 256,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          4582,
+          4198,
+          4006,
+          3910
+        ],
+        "fast": true,
+        "events": 1022
+      },
+      {
+        "count": 256,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          27240,
+          27495,
+          27495,
+          27495
+        ],
+        "fast": false,
+        "events": 768
+      },
+      {
+        "count": 257,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          4591,
+          4207,
+          4015,
+          3919
+        ],
+        "fast": true,
+        "events": 1024
+      },
+      {
+        "count": 257,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          4592,
+          4208,
+          4016,
+          3920
+        ],
+        "fast": true,
+        "events": 1025
+      },
+      {
+        "count": 257,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          27349,
+          27605,
+          27605,
+          27605
+        ],
+        "fast": false,
+        "events": 771
+      },
+      {
+        "count": 511,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          9419,
+          9035,
+          8843,
+          8747
+        ],
+        "fast": true,
+        "events": 2038
+      },
+      {
+        "count": 511,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          9421,
+          9037,
+          8845,
+          8749
+        ],
+        "fast": true,
+        "events": 2040
+      },
+      {
+        "count": 511,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          55035,
+          55545,
+          55545,
+          55545
+        ],
+        "fast": false,
+        "events": 1533
+      },
+      {
+        "count": 512,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          8944,
+          8176,
+          7792,
+          7600
+        ],
+        "fast": true,
+        "events": 2042
+      },
+      {
+        "count": 512,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          8946,
+          8178,
+          7794,
+          7602
+        ],
+        "fast": true,
+        "events": 2044
+      },
+      {
+        "count": 512,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          54384,
+          54894,
+          54894,
+          54894
+        ],
+        "fast": false,
+        "events": 1536
+      },
+      {
+        "count": 513,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          8954,
+          8186,
+          7802,
+          7610
+        ],
+        "fast": true,
+        "events": 2045
+      },
+      {
+        "count": 513,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          8956,
+          8188,
+          7804,
+          7612
+        ],
+        "fast": true,
+        "events": 2047
+      },
+      {
+        "count": 513,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          54493,
+          55004,
+          55004,
+          55004
+        ],
+        "fast": false,
+        "events": 1539
+      },
+      {
+        "count": 1024,
+        "source": 24829,
+        "target": 26878,
+        "cycles": [
+          17670,
+          16134,
+          15366,
+          14982
+        ],
+        "fast": true,
+        "events": 4084
+      },
+      {
+        "count": 1024,
+        "source": 24830,
+        "target": 24829,
+        "cycles": [
+          17674,
+          16138,
+          15370,
+          14986
+        ],
+        "fast": true,
+        "events": 4088
+      },
+      {
+        "count": 1024,
+        "source": 41215,
+        "target": 24576,
+        "cycles": [
+          108672,
+          109692,
+          109692,
+          109692
+        ],
+        "fast": false,
+        "events": 3072
+      }
+    ]
+  }
+}

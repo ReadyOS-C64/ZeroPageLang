@@ -1,0 +1,51 @@
+const test6502 = @import("test6502");
+
+fn counter(count: u8) callconv(.static) u16 {
+    var i: u16 = 0;
+    while (i < count) { i += 1; }
+    return i;
+}
+
+fn partial(count: u8) callconv(.static) u16 {
+    var i: u16 = 0;
+    while (i < count) {
+        if (i == 7) { break; }
+        i += 1;
+    }
+    return i;
+}
+
+fn continued(count: u8) callconv(.static) u16 {
+    var paused: bool = true;
+    var i: u16 = 0;
+    while (i < count) {
+        if (paused) {
+            paused = false;
+            continue;
+        }
+        paused = true;
+        i += 1;
+    }
+    return i;
+}
+
+fn nonzero(count: u8) callconv(.static) u16 {
+    var i: u16 = 250;
+    while (i < count) { i += 1; }
+    return i;
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0, counter(0));
+    test6502.expectEqualU16(2, 1, counter(1));
+    test6502.expectEqualU16(3, 254, counter(254));
+    test6502.expectEqualU16(4, 255, counter(255));
+    test6502.expectEqualU16(5, 0, partial(0));
+    test6502.expectEqualU16(6, 3, partial(3));
+    test6502.expectEqualU16(7, 7, partial(255));
+    test6502.expectEqualU16(8, 0, continued(0));
+    test6502.expectEqualU16(9, 1, continued(1));
+    test6502.expectEqualU16(10, 255, continued(255));
+    test6502.expectEqualU16(11, 250, nonzero(0));
+    test6502.expectEqualU16(12, 255, nonzero(255));
+}

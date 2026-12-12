@@ -1,0 +1,423 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -712,7 +712,7 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
+-        const stack_reads = stack_available_loads.rewrite(allocator, program, optimized) catch |err| {
++        const stack_reads = stack_available_loads.rewriteWithStores(allocator, program, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+         };
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -154,7 +154,7 @@
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+-    if (try @import("stack_available_loads.zig").rewrite(allocator, program, laid_out)) |forwarded| {
++    if (try @import("stack_available_loads.zig").rewriteWithStores(allocator, program, laid_out)) |forwarded| {
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -679,7 +679,7 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=code lifetime=static address=near") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
+-    // Private FP bytes are proved constants; cleanup retains both SP stores.
++    // Private pointer high bytes stay initialized; cleanup retains its low write and Y setup.
+     try expectContainsInOrder(asm_text, &.{
+         "main:",
+         "sta zeropage_stack_fp",
+@@ -688,10 +688,14 @@
+         "sta $c801",
+         "jsr add8",
+         "ldy #$00\n    sty zeropage_stack_sp",
+-        "ldy #$c8\n    sty zeropage_stack_sp+1",
++        "ldy #$c8",
+         "jsr add16",
+         "ldy #$00\n    sty zeropage_stack_sp",
+     });
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
+ }
+ 
+ test "static stack return cells survive register and resident address observations" {
+@@ -779,15 +783,19 @@
+         "lda zeropage_stack_ret_lo",
+         "ldx zeropage_stack_ret_hi",
+     });
+-    // The final pointer arithmetic and saved-FP reads may become constants. Preserve the complete
+-    // call/link/return sequence, with both SP stores still present.
++    // Preserve all call/link/return operations and producer loads. Writes of
++    // already-identical SP/FP bytes are absent; startup still initializes both.
+     try expectContainsInOrder(asm_text, &.{
+-        "main:",                     "sta add8_a",                "sta add8_b",                          "sta (zeropage_stack_sp),y",
+-        "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "jsr add8",                            "sta zeropage_stack_ret_lo",
+-        "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "lda #$00\n    sta zeropage_stack_fp", "lda #$c8\n    sta zeropage_stack_fp+1",
+-        "lda #$05\n    sta $c800", "sta add16_a",               "jsr add16",                           "stx zeropage_stack_ret_hi",
++        "main:", "sta add8_a", "sta add8_b", "sta (zeropage_stack_sp),y",
++        "sta zeropage_stack_sp", "lda #$c8\n    jsr add8", "sta zeropage_stack_ret_lo",
++        "sta zeropage_stack_sp", "lda #$c8", "ldy #$00\n    lda #$00", "iny\n    lda #$c8",
++        "lda #$05\n    sta $c800", "sta add16_a", "jsr add16", "stx zeropage_stack_ret_hi",
+         "lda zeropage_stack_ret_lo", "ldx #$01",
+     });
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
+ }
+ 
+ test "emits stack caller to imported static helper label" {
+@@ -883,9 +891,13 @@
+         "sta zeropage_stack_fp+1\n    pla",
+     });
+     try expectContainsInOrder(asm_text, &.{
+-        "main:",                   parameter_store,                    "sta zeropage_stack_fp", "jsr add8\n    pha",
+-        "sta zeropage_stack_sp+1", "sta zeropage_stack_fp+1\n    pla", "jsr add16\n    pha",
++        "main:", parameter_store, "sta zeropage_stack_fp", "jsr add8\n    pha",
++        "sta zeropage_stack_sp", "lda #$00\n    sta zeropage_stack_fp", "lda #$c8\n    pla", "jsr add16\n    pha",
+     });
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
+ }
+ 
+ test "nested stack return uses cells when the hardware stack page is observed" {
+--- a/src/codegen/tass64/stack_pointer_proof.zig
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -40,6 +40,21 @@
+             },
+             .unknown => unreachable,
+         }
++    }
++};
++
++pub const StoredByte = struct {
++    previous: LoadedByte = .unvisited,
++    value: LoadedByte = .unvisited,
++    equality: enum { unvisited, equal, unknown } = .unvisited,
++
++    fn include(self: *StoredByte, previous: ?u8, value: ?u8) void {
++        self.previous.include(previous);
++        self.value.include(value);
++        if (self.equality == .unknown) return;
++        if (previous == null or value == null or previous.? != value.?) {
++            self.equality = .unknown;
++        } else self.equality = .equal;
+     }
+ };
+ 
+@@ -50,6 +65,7 @@
+     frame_pointer_bounds: []PointerBounds,
+     access_bounds: []PointerBounds,
+     loaded_values: []LoadedByte,
++    stored_values: []StoredByte = &.{},
+ 
+     pub fn deinit(self: Certificate, a: std.mem.Allocator) void {
+         a.free(self.accesses);
+@@ -57,6 +73,7 @@
+         a.free(self.frame_pointer_bounds);
+         a.free(self.access_bounds);
+         a.free(self.loaded_values);
++        a.free(self.stored_values);
+     }
+ };
+ 
+@@ -102,6 +119,7 @@
+     frame_pointer_bounds: []PointerBounds,
+     access_bounds: []PointerBounds,
+     loaded_values: ?[]LoadedByte,
++    stored_values: ?[]StoredByte = null,
+     sp_address: ?u16,
+     fp_address: ?u16,
+     active: std.ArrayList([]const u8) = .empty,
+@@ -126,6 +144,22 @@
+         };
+         const address = @as(u16, low) | (@as(u16, high) << 8);
+         result.include(address);
++    }
++
++    fn recordStore(self: *Engine, raw: usize, state: State, inst: machine.Instruction) void {
++        const values = self.stored_values orelse return;
++        if (inst.operand != .direct or inst.operand.direct.offset < 0 or inst.operand.direct.offset > 1) return;
++        const name = inst.operand.direct.name;
++        if (!std.mem.eql(u8, name, "zeropage_stack_sp") and !std.mem.eql(u8, name, "zeropage_stack_fp")) return;
++        const reg: usize = switch (inst.op) {
++            .sta => 0,
++            .stx => 1,
++            .sty => 2,
++            else => return,
++        };
++        const base = (if (std.mem.eql(u8, name, "zeropage_stack_fp")) self.fp_address else self.sp_address) orelse return;
++        const address = @as(usize, base) + @as(usize, @intCast(inst.operand.direct.offset));
++        values[raw].include(state.cells[address], state.registers[reg]);
+     }
+ 
+     fn copy(self: *Engine, state: State) !State {
+@@ -230,6 +264,7 @@
+                 state.nz(value);
+             },
+             .sta, .stx, .sty => {
++                if (self.stored_values != null) self.recordStore(raw, state.*, inst);
+                 const index: usize = if (inst.op == .sta) 0 else if (inst.op == .stx) 1 else 2;
+                 if (try self.cell(state.*, inst.operand, raw)) |cell_| state.cells[cell_] = state.registers[index];
+             },
+@@ -378,24 +413,30 @@
+ /// Constants start unknown at actual main entry. No source FP annotation is
+ /// treated as a machine fact. Any unproved path/effect declines the certificate.
+ pub fn prove(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
+-    return proveInternal(a, graph, model, domain, functions, false);
++    return proveInternal(a, graph, model, domain, functions, false, false);
+ }
+ 
+ pub fn proveWithLoadedValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
+-    return proveInternal(a, graph, model, domain, functions, true);
++    return proveInternal(a, graph, model, domain, functions, true, false);
+ }
+ 
+ /// Same unknown-entry value engine for standalone static storage. No SP/FP
+ /// address is fabricated when the image has no software stack.
+ pub fn proveStaticWithLoadedValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
+-    return proveInternal(a, graph, model, null, functions, true);
++    return proveInternal(a, graph, model, null, functions, true, false);
+ }
+ 
+ pub fn proveStatic(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
+-    return proveInternal(a, graph, model, null, functions, false);
++    return proveInternal(a, graph, model, null, functions, false, false);
+ }
+ 
+-fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool) !?Certificate {
++/// Compare the actual previous/source bytes before private SP/FP stores.
++/// Equality must hold in every context even when the equal bytes vary between calls.
++pub fn proveWithStoredValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
++    return proveInternal(a, graph, model, domain, functions, false, true);
++}
++
++fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool, capture_stores: bool) !?Certificate {
+     var arena = std.heap.ArenaAllocator.init(a);
+     defer arena.deinit();
+     const scratch = arena.allocator();
+@@ -441,11 +482,13 @@
+     @memset(access_bounds, .unvisited);
+     const loaded_values: []LoadedByte = if (capture_loads) try scratch.alloc(LoadedByte, graph.raw.items.len) else &.{};
+     @memset(loaded_values, .unvisited);
++    const stored_values: []StoredByte = if (capture_stores) try scratch.alloc(StoredByte, graph.raw.items.len) else &.{};
++    @memset(stored_values, .{});
+     const sp_address = if (domain != null) bindings.get("zeropage_stack_sp") orelse return null else null;
+     const fp_address = if (domain != null) bindings.get("zeropage_stack_fp") orelse return null else null;
+     if (sp_address) |address| if (address < 2 or address >= 255) return null;
+     if (fp_address) |address| if (address < 2 or address >= 255) return null;
+-    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .sp_address = sp_address, .fp_address = fp_address };
++    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .stored_values = if (capture_stores) stored_values else null, .sp_address = sp_address, .fp_address = fp_address };
+     const cells = try scratch.alloc(?u8, count);
+     @memset(cells, null);
+     _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
+@@ -461,5 +504,7 @@
+     errdefer a.free(owned_fp_bounds);
+     const owned_values = try a.dupe(LoadedByte, loaded_values);
+     errdefer a.free(owned_values);
+-    return .{ .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .frame_pointer_bounds = owned_fp_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds), .loaded_values = owned_values };
++    const owned_stores = try a.dupe(StoredByte, stored_values);
++    errdefer a.free(owned_stores);
++    return .{ .stored_values = owned_stores, .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .frame_pointer_bounds = owned_fp_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds), .loaded_values = owned_values };
+ }
+--- a/src/codegen/tass64/stack_available_loads.zig
++++ b/src/codegen/tass64/stack_available_loads.zig
+@@ -81,7 +81,27 @@
+ /// Omit redundant private-arena reads, retaining all Y setup and real stores.
+ /// Pointer identity and byte availability are separate mandatory proofs.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+-    if (std.mem.indexOf(u8, assembly, "(zeropage_stack_") == null) return null;
++    return rewriteInternal(a, program, assembly, .reads);
++}
++
++pub fn rewriteStores(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, .stores);
++}
++
++/// Share one pointer analysis for load availability and idempotent pointer writes.
++pub fn rewriteWithStores(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, .combined);
++}
++
++const Mode = enum { reads, stores, combined };
++fn redundantStore(certificate: pointers.Certificate, raw: usize, inst: machine.Instruction) bool {
++    if (!stackField(inst) or (inst.op != .sta and inst.op != .stx and inst.op != .sty)) return false;
++    return certificate.stored_values[raw].equality == .equal;
++}
++
++fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, mode: Mode) !?[]u8 {
++    const reads = mode != .stores and std.mem.indexOf(u8, assembly, "(zeropage_stack_") != null;
++    if (program.zeropage_options.stack == null or (mode == .reads and !reads)) return null;
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+@@ -92,31 +112,43 @@
+     try model.collectWithPromotedParameters(assembly, graph.raw.items);
+     var functions = try loops.collectFunctions(a, graph.raw.items);
+     defer functions.deinit(a);
+-    const certificate = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    const certificate = (if (mode == .reads) try pointers.prove(a, graph, &model, domain, functions.items) else try pointers.proveWithStoredValues(a, graph, &model, domain, functions.items)) orelse return null;
+     defer certificate.deinit(a);
+-    var incoming = try Predecessors.init(a, graph);
+-    defer incoming.deinit(a);
++    var incoming: ?Predecessors = if (reads) try Predecessors.init(a, graph) else null;
++    defer if (incoming) |*value| value.deinit(a);
+     const removed = try a.alloc(bool, graph.raw.items.len);
+     defer a.free(removed);
+     @memset(removed, false);
+     var count: usize = 0;
++    var stores: usize = 0;
+     for (graph.nodes.items, 0..) |node, i| {
+         if (node.zone != .code or node.runtime) continue;
+         const load = machine.Instruction.parse(node.text) orelse continue;
+-        if (load.op != .lda or load.operand != .indirect or !certificate.accesses[node.index]) continue;
++        if (mode != .reads and redundantStore(certificate, node.index, load)) {
++            removed[node.index] = true;
++            stores += 1;
++            continue;
++        }
++        if (!reads or load.op != .lda or load.operand != .indirect or !certificate.accesses[node.index]) continue;
+         const address = exact(certificate, node.index, load) orelse continue;
+-        if (address < domain.start or address >= domain.end or !try available(a, &incoming, graph, model, certificate, i, address)) continue;
++        if (address < domain.start or address >= domain.end or !try available(a, &incoming.?, graph, model, certificate, i, address)) continue;
+         removed[node.index] = true;
+         count += 1;
+     }
+-    if (count == 0) return null;
+-    var demand = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
+-    defer demand.deinit();
+-    for (removed, 0..) |drop, raw| if (drop) demand.markRemoved(raw);
+-    var changed = false;
+-    for (removed, 0..) |*drop, raw| {
+-        if (drop.*) drop.* = try demand.deadAfterLine(raw, machine.nz);
+-        changed = changed or drop.*;
++    if (count == 0 and stores == 0) return null;
++    var changed = stores != 0;
++    if (count != 0) {
++        var demand = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
++        defer demand.deinit();
++        // A store reads no NZ flags and defines none. Retaining its demand
++        // model also keeps every producer's register/flag definition explicit.
++        for (graph.nodes.items) |node| if (removed[node.index]) {
++            if (machine.Instruction.parse(node.text).?.op == .lda) demand.markRemoved(node.index);
++        };
++        for (graph.nodes.items) |node| if (removed[node.index]) {
++            if (machine.Instruction.parse(node.text).?.op == .lda) removed[node.index] = try demand.deadAfterLine(node.index, machine.nz);
++            changed = changed or removed[node.index];
++        };
+     }
+     if (!changed) return null;
+     var out: std.Io.Writer.Allocating = .init(a);
+@@ -204,3 +236,104 @@
+         try check(observing, "    lda $c802\n" ++ read, null);
+     }
+ }
++
++fn checkStoreMode(text: []const u8, head: []const u8, body: []const u8, want: ?[]const u8, mode: Mode) !void {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try rewriteInternal(a, parsed.program, input, mode);
++    defer if (result) |r| a.free(r);
++    if (want) |expected| {
++        const full = try std.mem.concat(a, u8, &.{ head, expected, suffix });
++        defer a.free(full);
++        try std.testing.expectEqualStrings(full, result orelse return error.ExpectedIdempotentPointerStore);
++    } else try std.testing.expect(result == null);
++}
++fn checkStores(body: []const u8, want: ?[]const u8) !void {
++    try checkStoreMode(source, prefix, body, want, .stores);
++}
++test "idempotent pointer stores retain all producers and unknown startup writes" {
++    try checkStores("    ldy #$c8\n    sty zeropage_stack_sp+1\n", "    ldy #$c8\n");
++    try checkStores("    lda #$c8\n    sta zeropage_stack_fp+1\n", "    lda #$c8\n");
++    try checkStores("    ldx #0\n    stx zeropage_stack_sp\n", "    ldx #0\n");
++    try checkStores("    ldy #0\n    sty zeropage_stack_fp\n", "    ldy #0\n");
++    // The expected full prefix retains SP/FP initialization from unknown main.
++}
++test "idempotent pointer stores keep necessary different bytes and unknown registers" {
++    try checkStores("    ldy #$c9\n    sty zeropage_stack_sp+1\n", null);
++    try checkStores("    ldy #1\n    sty zeropage_stack_fp\n", null);
++    try checkStores("    ldy $c100\n    sty zeropage_stack_sp+1\n", null);
++    try checkStores("    ldy #$c8\n    iny\n    sty zeropage_stack_sp+1\n", null);
++}
++test "idempotent pointer stores meet all source register paths" {
++    const start = "    lda $c100\n    cmp #1\n    beq other\n    ldy #$c8\n    jmp join\nother:\n";
++    try checkStores(start ++ "    ldy #$c8\njoin:\n    sty zeropage_stack_sp+1\n", start ++ "    ldy #$c8\njoin:\n");
++    try checkStores(start ++ "    ldy #$c9\njoin:\n    sty zeropage_stack_sp+1\n", null);
++}
++test "idempotent pointer stores retain alias clobbers and unrelated writes" {
++    try checkStores("    ldy #$c8\n    lda #$c9\n    sta $f8\n    sty zeropage_stack_sp+1\n", null);
++    try checkStores("    ldy #$c8\n    sty $c800\n", null);
++    try checkStores("    ldy #0\n    sty (zeropage_stack_sp),y\n", null);
++}
++test "idempotent pointer stores preserve actual hardware events and live NZ" {
++    try checkStores("    ldy #$c8\n    pha\n    pla\n    sty zeropage_stack_sp+1\n    php\n    pla\n", "    ldy #$c8\n    pha\n    pla\n    php\n    pla\n");
++}
++test "idempotent pointer stores distinguish a same-page range from varying low bytes" {
++    const a = std.testing.allocator;
++    const head = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n", "    jsr f\n    lda #1\n    sta zeropage_stack_sp\n    jsr f\n");
++    defer a.free(head);
++    try checkStoreMode(source, head, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", "    ldy #$c8\n", .stores);
++    try checkStoreMode(source, head, "    ldy #0\n    sty zeropage_stack_sp\n", null, .stores);
++    // Equal values can vary between calls; no single constant is required.
++    try checkStoreMode(source, head, "    ldy zeropage_stack_sp\n    sty zeropage_stack_sp\n", "    ldy zeropage_stack_sp\n", .stores);
++}
++test "idempotent pointer stores retain high-byte restores across incoming pages" {
++    const a = std.testing.allocator;
++    const head = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n", "    jsr f\n    lda #$c9\n    sta zeropage_stack_sp+1\n    jsr f\n");
++    defer a.free(head);
++    try checkStoreMode(source, head, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", null, .stores);
++    try checkStoreMode(source, head, "    ldy zeropage_stack_sp+1\n    sty zeropage_stack_sp+1\n", "    ldy zeropage_stack_sp+1\n", .stores);
++}
++test "idempotent pointer stores retain known high bytes when low is unknown" {
++    try checkStores("    inc zeropage_stack_sp\n    ldy #$c8\n    sty zeropage_stack_sp+1\n", "    inc zeropage_stack_sp\n    ldy #$c8\n");
++}
++test "idempotent pointer stores retain cross-page allocation and deallocation" {
++    const a = std.testing.allocator;
++    const text = try std.mem.replaceOwned(u8, a, source, "0xc800", "0xc8fd");
++    defer a.free(text);
++    const head = try std.mem.replaceOwned(u8, a, prefix, "    lda #0\n", "    lda #$fd\n");
++    defer a.free(head);
++    const body = "    lda #0\n    sta zeropage_stack_sp\n    lda #$c9\n    sta zeropage_stack_sp+1\n    ldy #$fd\n    sty zeropage_stack_sp\n    ldy #$c8\n    sty zeropage_stack_sp+1\n";
++    try checkStoreMode(text, head, body, null, .stores);
++}
++test "idempotent pointer stores use actual relocated ZP bindings" {
++    const a = std.testing.allocator;
++    const text = try std.mem.replaceOwned(u8, a, source, "stack in frames;", "stack in frames zp sp 0xe0 fp 0xe2;");
++    defer a.free(text);
++    const one = try std.mem.replaceOwned(u8, a, prefix, "$f7", "$e0");
++    defer a.free(one);
++    const head = try std.mem.replaceOwned(u8, a, one, "$f9", "$e2");
++    defer a.free(head);
++    try checkStoreMode(text, head, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", "    ldy #$c8\n", .stores);
++    try checkStoreMode(text, prefix, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", null, .stores);
++}
++test "idempotent pointer stores keep public and source-observed pointer programs" {
++    const a = std.testing.allocator;
++    const exported = try std.mem.replaceOwned(u8, a, source, "fn f(", "export fn f(");
++    defer a.free(exported);
++    try checkStoreMode(exported, prefix, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", null, .stores);
++    for ([_][]const u8{ "0xc800", "0x100", "0x2000", "0xf7", "0xf8", "0xf9", "0xfa" }) |address| {
++        const body = try std.fmt.allocPrint(a, "const p:*volatile u8=@ptrFromInt({s});_=p.*;_=f(7);", .{address});
++        defer a.free(body);
++        const observing = try std.mem.replaceOwned(u8, a, source, "_=f(7);", body);
++        defer a.free(observing);
++        try checkStoreMode(observing, prefix, "    ldy #$c8\n    sty zeropage_stack_sp+1\n", null, .stores);
++    }
++}
++test "idempotent pointer stores combine with reads in one unchanged-state proof" {
++    const body = "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    cmp #160\n    ldy #$c8\n    sty zeropage_stack_sp+1\n";
++    try checkStoreMode(source, prefix, body, "    lda $c802\n    ldy #2\n    cmp #160\n    ldy #$c8\n", .combined);
++    try checkStores(body, "    lda $c802\n    ldy #2\n    lda (zeropage_stack_fp),y\n    cmp #160\n    ldy #$c8\n");
++}

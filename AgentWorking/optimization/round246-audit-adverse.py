@@ -1,0 +1,33 @@
+"""Exact source fallbacks and independently observable native fault controls."""
+import json,os,re,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+from call_calibration_measure import labels
+w=Path('build/opt-after/round246');out=w/'adverse';out.mkdir(exist_ok=True);source=Path('sampleapps/tictactoe/tictactoe.zp64');raw=source.read_text();rows=[]
+variants=[('public','fn pixelOffset(', 'export fn pixelOffset('),('hardware-observer','    lda @color','    lda $0100'),('code-observer','export fn main() void {','export fn main() void {\n const observe:*volatile u8=@ptrFromInt(0x081c);_=observe.*;'),('opaque-asm','    lda @color','    nop'),('zero-page-observer','export fn main() void {','export fn main() void {\n const observe:*volatile u8=@ptrFromInt(0x00fb);_=observe.*;')]
+for name,old,new in variants:
+ assert old in raw;folder=out/name;folder.mkdir(exist_ok=True);src=folder/'control.zp64';src.write_text(raw.replace(old,new));images=[]
+ for phase in('before','after'):
+  image=folder/(phase+'.prg');q=subprocess.run([str(w/('zp64c-'+phase)),'compile',str(src),'-o',str(image)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));Path(str(image)+'.log').write_text(q.stdout+q.stderr);q.check_returncode();images.append(image)
+ assert images[0].read_bytes()==images[1].read_bytes();rows.append(dict(name=name,source=str(src),before=str(images[0]),after=str(images[1]),exact=True));print(name,'full-app exact fallback',flush=True)
+binding=json.load(open(w/'binding-proof.json'))['rows'][0];addr=binding['local_high_addresses'][0];normal=[w/'applications'/f'tictactoe_original-{p}.prg'for p in('before','after')];image=normal[1];data=image.read_bytes();origin=int.from_bytes(data[:2],'little');lab=labels(Path(str(image)+'.labels'))
+# The selected unique retained store immediately precedes LDA selector / CMP9.
+pattern=bytes([0x8e,addr&255,addr>>8,0xad,lab['pixelOffset_pixel']&255,lab['pixelOffset_pixel']>>8,0xc9,9]);at=data.index(pattern);rejects=[]
+for name,value in [('missing-merge-store',bytes([0xea]*3)),('wrong-register-merge-store',bytes([0x8d]))]:
+ changed=bytearray(data);changed[at:at+len(value)]=value;bad=out/(name+'.prg');bad.write_bytes(changed);q=subprocess.run([str(w/'native'),str(normal[0]),str(bad),str(w/'native-original.plan'),'kernels',str(out/(name+'.jsonl'))],capture_output=True,text=True);log=out/(name+'.log');log.write_text(q.stdout+q.stderr);assert q.returncode==5,(name,q.returncode,q.stderr);rejects.append(dict(name=name,image=str(bad),byte_address=at-2+origin,return_code=q.returncode));print(name,'native rejected',flush=True)
+# Additional observer stress, never original performance images. Insert the same
+# real LDA private.high at a formerly unobservable prefix cut in BOTH phases.
+# The next original LDA selector overwrites A/NZ, so CPU/output/write equality
+# can hold while old/new intermediate high reads differ. Compensating existing
+# post-code tail fill keeps every actual table/frame/function address fixed.
+observed=[]
+for phase,image in zip(('before','after'),normal):
+ asm=Path(str(image)+'.asm').read_text();start=asm.index('pixelOffset:\n');end=asm.index('; zeropage_section_end owner=function:pixelOffset kind=code',start);body=asm[start:end];needle='    lda pixelOffset_pixel\n';assert needle in body;body=body.replace(needle,'    lda pixelOffset_offset+1\n'+needle,1);text=asm[:start]+body+asm[end:];end=text.index('; zeropage_section_end owner=function:pixelOffset kind=code',start);tail=text[end:];match=re.search(r'(?m)^    \.fill (\d+),0$',tail);assert match and int(match[1])>=3;tail=tail[:match.start()]+f'    .fill {int(match[1])-3},0'+tail[match.end():];text=text[:end]+tail
+ path=out/f'observed-prefix-{phase}.asm';path.write_text(text);dest=out/f'observed-prefix-{phase}.prg';label=Path(str(dest)+'.labels');q=subprocess.run(['../zeropage-tooling/bin/64tass','--m65xx','--cbm-prg','--vice-labels','-l',str(label),'-o',str(dest),str(path)],capture_output=True,text=True);Path(str(dest)+'.log').write_text(q.stdout+q.stderr);q.check_returncode();actual=labels(label);reference=labels(Path(str(image)+'.labels'));assert all(actual[s]==reference[s]for s in reference if s=='pixelOffset'or s.startswith('pixelOffset_')or any(s==f['name']for f in binding['full_ABI']));assert dest.stat().st_size==image.stat().st_size;observed.append(dest)
+q=subprocess.run([str(w/'native'),*[str(p)for p in observed],str(w/'native-original.plan'),'kernels',str(out/'observed-prefix.jsonl')],capture_output=True,text=True);(out/'observed-prefix.log').write_text(q.stdout+q.stderr);assert q.returncode==5 and 'CPU=1 ABI=1 calls=1 writes=1 HWroles=1 privateReads=0 finalData=1'in q.stderr,q.stderr
+rejects.append(dict(name='premature-real-high-read-both-phases',images=list(map(str,observed)),return_code=q.returncode,raw_CPU_formals_calls_other_writes_HW_finalRAM_equal=True,private_read_values_equal=False));print('added actual read rejected despite equal CPU/ABI/calls/other writes/HW/finalRAM',flush=True)
+# Historical equal-value-change checker must reject the unmodified optimization;
+# this is a deliberate contract difference, retained, never hidden or weakened.
+q=subprocess.run(['build/opt-after/round245/native',*[str(p)for p in normal],str(w/'native-original.plan'),'kernels',str(out/'old-value-change-contract.jsonl')],capture_output=True,text=True);(out/'old-value-change-contract.log').write_text(q.stdout+q.stderr);assert q.returncode==5
+files=[Path(__file__),source,w/'binding-proof.json',w/'native',w/'native.cpp',w/'native-original.plan',Path('build/opt-after/round245/native'),*normal,*[p for p in out.rglob('*')if p.is_file()]]
+(w/'adverse-proof.json').write_text(json.dumps(dict(status='green',source_controls=rows,native_faults=rejects,old_value_change_contract_rejected=True,method='Five exact full-app public/HW/code/opaque/ZP fallbacks. Missing/wrong final native publication fails actual kernels. Separate explicit observer stress adds the SAME actual native LDA high before publication in BOTH phase images, adjusts only existing tail padding, keeps real function/data/frame entries; CPU/full formals/calls/other writes/rawHW/finalRAM equal but actual read-value stream differs and is rejected. No intermediate observation is discarded. Normal source/CLI timing images untouched. Historical value-change checker deliberate rejection retained: valid coalescing removes non-idempotent unobserved writes; production source/native no-read proof plus exact actual-read journal is required.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n')

@@ -1,0 +1,624 @@
+{
+  "format": "zeropage-r25-final-word-native-provenance-v1",
+  "status": "success",
+  "created_utc": "2026-11-10T11:34:04.152423+00:00",
+  "compilers": {
+    "before": {
+      "path": "build/last-word-qa-agent/zp64c-before",
+      "sha256": "afe3ec5b8dcd12350a0942b254ce099bd8c70bee43a4e1f2be3d26a5309e4ae8"
+    },
+    "after": {
+      "path": "build/last-word-qa-agent/zp64c-after",
+      "sha256": "74043c800387a49afd1c7eb3a99939ab4a316e73d09fbc2bba2f34527fff4cfb"
+    }
+  },
+  "source_count": 11,
+  "families": {
+    "focused": {
+      "sources": 4,
+      "pairs": 10560,
+      "decimal_pairs": 5280
+    },
+    "reused": {
+      "sources": 7,
+      "pairs": 18240,
+      "decimal_pairs": 8640
+    }
+  },
+  "total_pairs": 28800,
+  "total_decimal_pairs": 13920,
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "mixed",
+      "source": "tests/fixtures/optimization/last_word_argument_mixed.zp64",
+      "source_sha256": "823cfc5dcec2d53a939f0d19a15614f2a71637bfc19bb6751c119f7a20a63437",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_mixed.prg",
+            "sha256": "9f55406a0cbbeb097178fab4270a4a373009d72b8e6a281b6ed5f65a3670a88c"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_mixed.prg.asm",
+            "sha256": "1035dcbe8603157ed6357c9c398c7661132f0797f27edb3c8f89095666dd318b"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_mixed.prg.labels",
+            "sha256": "da45110026c0fda449eccc66894f8f3b367cc8e4bdc4ee63a7e0f74f6381716a"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "baed9a1d45040d8ea29f546acb631b359ea2ff93550e895f2f6825e544b69353"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_mixed.prg",
+            "sha256": "b2714bfc4ecd3b1ed50a9236fc65e78816e3615947041d3ba7c546e28e6fb71d"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_mixed.prg.asm",
+            "sha256": "d81fb300ce70e2e68850937f1c3403f9afe82832e08816c08e24ed8414d8418e"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_mixed.prg.labels",
+            "sha256": "e8e5cacb8bfd67d3bd767c4fc415ff582127596dc7ef2db30eb0d62a69c52cbc"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "ce6781dc69ced44ea9a4c09a2015bd135cd914af9ffc19f3d532270e102e1d53"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "reserved",
+      "source": "tests/fixtures/optimization/last_word_argument_reserved.zp64",
+      "source_sha256": "69ce86891c9824dc72e385b9a6fc10ecf00832d5fa440138e1c70a9417512717",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_reserved.prg",
+            "sha256": "cb17d082d838e5712bad8b9db438948ec012af6b0d5210f1f7b9ccb30089e5a9"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_reserved.prg.asm",
+            "sha256": "2a2ec82c31f7f5679242f5055887aaaa601a72593ec50be6d340fed012589b7b"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_reserved.prg.labels",
+            "sha256": "708b1add038821de45559a4e601a6266f6640538563a42a89410692744df3785"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "2263313b5c9b3a381490e8acc8a4113d57838ed6381513a8539deec59e739e83"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_reserved.prg",
+            "sha256": "008c02f44750b140b40ffc4a9bb1401a33deec39f9875e6da2e82461be3fb4fe"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_reserved.prg.asm",
+            "sha256": "e1d55b4276b4c6bc333fd5c21cb2f9a274bd67d2995802b710dca013f509b4f7"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_reserved.prg.labels",
+            "sha256": "99163769e29780c148725239ee7140a61e4534088f8108e653376521dbaf0afa"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "a40d06a7ab81df53aa1c46a1d1e175abfd6eddf7cec0d5f00918ffc33781900a"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "rom_roundtrip",
+      "source": "tests/fixtures/optimization/last_word_argument_rom_roundtrip.zp64",
+      "source_sha256": "b9480571cabd64f5c1023bee0bb385a9e5a569e4d8ed94e4568a63e460e4651f",
+      "imports": [
+        {
+          "name": "c64",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_rom_roundtrip.prg",
+            "sha256": "d7a021c479c29d9f8b299871cb770334736eb9da2074869c0c7572c548f236a0"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "a5f24ca1b822fdd65520eebddfb8d39f3bf4362803ab2d10fede0f4995f0fe08"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "c6a191710e68b27717869a147eabf733bedf066e5f2e5a176ebdeedaa9306b23"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "8e8255b069a4f4e3a5d6ad3e1b80676e755b0b9fd37c4db6545ecda5764900bb"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_rom_roundtrip.prg",
+            "sha256": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "5b2348ec3dff381398856c3442fcee57666c45debab9bd596f9760039196b952"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "639e28873af8bc5d35a0780ec3af7d35f8fa358a2d897e9927b0e3a994eaf521"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "37fa0462122681d6c3350abd78cab66e02ebb1a8e6fbdab9bdc880787613ef6a"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/last_word_argument_values.zp64",
+      "source_sha256": "913caadd9208dbb8737e01708287268c5b2e2b4c1a111436b7aef496e12ff83a",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_values.prg",
+            "sha256": "1478936ff8815124a6d3f22bb679e165b884c2ecf2baeccf9ca7165270f3d851"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_values.prg.asm",
+            "sha256": "fb175c9c992c838695128d9e980e1bbd887570c03b19d94c19ca90cb8dcbf490"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_values.prg.labels",
+            "sha256": "690ce666913ffc7e94dd12d5cc172e67f0bc527f3c5e545b46ef17b5c695e643"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/before/last_word_argument_values.prg.zpmap.json",
+            "sha256": "6bf22d2d180459ad14de1c9858d2b6d40b1ebf759cb13e79511444a44b7382cb"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_values.prg",
+            "sha256": "88716cc9d26cb465eb5b16e944c53854b6ddea3837efe167465f052090c3f248"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_values.prg.asm",
+            "sha256": "e13bf89789fd538e3f7184028266ee4ef48178859c6b04e1f7a28ff1625cc0a6"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_values.prg.labels",
+            "sha256": "95e66eeffaa1ca64e4352357ad0d5d19051aea6b591592b49a1d53b766725f1c"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/after/last_word_argument_values.prg.zpmap.json",
+            "sha256": "fde62c3664492c0b2ecacf856287bbdee8506f26b7b71ba669911c5541a9dbd8"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "alias",
+      "source": "tests/fixtures/optimization/call_argument_alias.zp64",
+      "source_sha256": "302768d7b7f776920959937ba0f8ba6154428fdd82504fd9f87e3558f7954e64",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_alias.prg",
+            "sha256": "915f7d559c41e134add56aa688996201e8804036044de042f3201a92e4489e0f"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_alias.prg.asm",
+            "sha256": "5902cf8f4709d8b173e3ecf8192c97a1e3bd4901b7fe51004b1d13f76e12e996"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_alias.prg.labels",
+            "sha256": "179dbee69d6ab5d92d63ba1886cbf18883c3f721fe6649c99ba201a391639caa"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_alias.prg.zpmap.json",
+            "sha256": "024aaf2f8234336b45f7333e81ce63ee0ef923f8c5b9b083db101d038db2bd80"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_alias.prg",
+            "sha256": "0c07d4cf3e15fda506e6dafa8eb374e19d43254f22c1cba226e0d5c2c9b3a52d"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_alias.prg.asm",
+            "sha256": "72441892cfea2ae127a3db265367bc92356d4a124f6919dcd15d0af5dcca0d47"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_alias.prg.labels",
+            "sha256": "f86a3cfe4f494be85b0bede7ebb491a5c5a3d3347f95a5e62afd167bc8aac44f"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_alias.prg.zpmap.json",
+            "sha256": "f7d351f290eb9890adf3865c388008a65b741f9c8d2a4905f1d26131376a929a"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "asm",
+      "source": "tests/fixtures/optimization/call_argument_asm.zp64",
+      "source_sha256": "d9614eb03eb2599e4ff66bda202505c06907ef8d07e91f512a3c330231a8d6b4",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_asm.prg.zpmap.json",
+            "sha256": "d55f606c849c8686550ac402411d64305d55195558b31c4d19f74a829c5572a1"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_asm.prg.zpmap.json",
+            "sha256": "285abd9f9a49a9d8e048fbd34e80a54b1789de2dbecb1d3c152d77d80a24780f"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "boundaries",
+      "source": "tests/fixtures/optimization/call_argument_boundaries.zp64",
+      "source_sha256": "f6b20412590b54ee0e9be5e0beef359d0840373f1ebea79a6ca5e2f8ac9af903",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_boundaries.prg",
+            "sha256": "349ac7147fb375a8957eff1c37ed4fa2c54d2276fda78da138a53166b98f236c"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_boundaries.prg.asm",
+            "sha256": "705007fd269f61307d8067f8940f232e37a3f6cc80ca495bedf0658f259ce574"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_boundaries.prg.labels",
+            "sha256": "a77b7451c9c7b5798a829926aca39f7a05a3dacd9c55517aff62c0b63da9323f"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "7ec6793826608d8f0748f3745c33e65e9641c00610764285c2bfef1b447dc455"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_boundaries.prg",
+            "sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_boundaries.prg.asm",
+            "sha256": "1dd6ace9874ae8264e3ad5b935ffdc9097c5fd1565049a8c62c76842c6fa4c23"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_boundaries.prg.labels",
+            "sha256": "ba033570e89e0543ad578379475cbf5b60a67f76a1bb0f1377192abfdca6bf35"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "0bc929b0492b0be64b536670abbd2c01c45b10802e1196898d0ce3766acdecf1"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "module",
+      "source": "tests/fixtures/optimization/call_argument_module.zp64",
+      "source_sha256": "3533f23bafd773b3c378fe6525cc2d2c531112024c75774c7f2a08600823dde7",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_module.prg.zpmap.json",
+            "sha256": "b065315d0de6d2a57f66b9b7cf2a894e469c0bbd51fa222d3610de494cbd78af"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_module.prg.zpmap.json",
+            "sha256": "238484f17b85d6db2b9a614a72902726c571f09d6ae3c7b345435b2d72387f63"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "nested",
+      "source": "tests/fixtures/optimization/call_argument_nested.zp64",
+      "source_sha256": "b8d68c1c0b0965ff20aa9fdae3932dec29e8f311e47bdbc055d3f09862980d18",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_nested.prg",
+            "sha256": "c8d36f60033cdec1f0a96f99c56038cf898349dcc6113b3902bc688a40fe8f1d"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_nested.prg.asm",
+            "sha256": "d36681d7275790b5d896404b6a7d4a272ed1b98a0340d2ee98260806ce6a02c0"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_nested.prg.labels",
+            "sha256": "38598b354ab068bed25b04c144cc3da56e8767fb44ed15ea9d699db1be1b701b"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_nested.prg.zpmap.json",
+            "sha256": "4f9ea6b922a64fe8ed6f5d410ee2ec70e813ec0b09fd0aa5faf98377e8df6e9a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_nested.prg",
+            "sha256": "4bd0aa522fc4c5f4baf1e108add4124212c981eaa40d35b2f3dc4511c7f55976"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_nested.prg.asm",
+            "sha256": "c8f6058092c762b93c52d96dbe09d83a8f07716c81f32c634e6227c23991e8dc"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_nested.prg.labels",
+            "sha256": "46cb08b8f54e74152b8b86691d9c8c39d93fecf6684dab9e02fd45476339d507"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_nested.prg.zpmap.json",
+            "sha256": "338a1bfd87a16f965968877e9062f61856af5bcd6d76ee99aee652c06e24c96b"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "resident",
+      "source": "tests/fixtures/optimization/call_argument_resident.zp64",
+      "source_sha256": "3e553dee8e21ac3b081f4b728f8a688c26fa2c23df3e46789de147b87756214d",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_resident.prg",
+            "sha256": "b14d43a1c035e2ca5974d0bb3db0d2a2369110a05cdd9e65444d7b06539c0fcb"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_resident.prg.asm",
+            "sha256": "8d50ec78f5f71bdd7a61773e02ab6e6b7c8799a42acd0c365bf4de7720f7ca48"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_resident.prg.labels",
+            "sha256": "9bbacf625a2f274044d4530461798028c3097ffa4f1f792ca384afe989fe021e"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_resident.prg.zpmap.json",
+            "sha256": "eff156b358e928214a2d6583a004d3c68f05e638580b6a6f1c835f2cbfa2d98a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_resident.prg",
+            "sha256": "03029941a9e95f85d5e5b3f639294cd97b06dfc13ea25c79ad40efadf69cbb2f"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_resident.prg.asm",
+            "sha256": "c60a2396869d668bf478c6bace73aa9187e8a947a97454b9b62fe2248fbc537e"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_resident.prg.labels",
+            "sha256": "065654cdfb71352debc2a571a87d78bbc28cf8fa382b403693076598cf437779"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_resident.prg.zpmap.json",
+            "sha256": "7689e2720cf0decdac1ec9c1a941af0a0a2129fc721a6adb796755c86bd54b8c"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/call_argument_values.zp64",
+      "source_sha256": "4c639171749bd33f0c01649d4bc1347d5d47a34b05412b1ec69e46294d92b5da",
+      "imports": [
+        {
+          "name": "test6502",
+          "kind": "compiler builtin identified by frozen compiler hash"
+        }
+      ],
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_values.prg",
+            "sha256": "3dd4ba1ee50dcba77299c94797714c9a2b76918661f65f70156090a0f219a73b"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_values.prg.asm",
+            "sha256": "2973a5fe5b5527b1b128d4c715844ca958f9032e23705ce186ddc3aade264360"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_values.prg.labels",
+            "sha256": "8466b98e9b3aa7d1b36d24bf7cc18f12002e77a0111cdbee92b04c2ad2a48a02"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-before/call_argument_values.prg.zpmap.json",
+            "sha256": "3e66fcaecbc1e722c7e3687c7ec905d3487bb21bb8dc9625db28b01f270387d6"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_values.prg",
+            "sha256": "c33f3f5926439c763e12622de2beec19ac4d079e0247d25e4ed5b47a95c54dfe"
+          },
+          ".asm": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_values.prg.asm",
+            "sha256": "20eb22b9295c20115c01bc2e637fe14aac6f28a267834222896d2ad110c261e0"
+          },
+          ".labels": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_values.prg.labels",
+            "sha256": "9085007f36bbbb781422954526c2706891654c15729e89af7724d1b03d2a82fb"
+          },
+          ".zpmap.json": {
+            "path": "build/last-word-qa-agent/reuse-after/call_argument_values.prg.zpmap.json",
+            "sha256": "068450445c7de3d9796dfc74e199520459e7de164501f44c3b0c72270c4fc63d"
+          }
+        }
+      }
+    }
+  ],
+  "verifiers": {
+    "focused": {
+      "path": "build/last-word-qa-agent/verify-focused-frozen.py",
+      "sha256": "c523e422073b3ed77b3e535f03c58e1d9c206a2314e2adcd900aa10a08a4151a"
+    },
+    "reused": {
+      "path": "build/last-word-qa-agent/verify-reused-frozen.py",
+      "sha256": "df619879cf1b7274a1d2ee9423bca3ec3107be6ac18c70c19ce6a1a5ff642c7c"
+    },
+    "focused_entries": {
+      "path": "build/last-word-qa-agent/verify-focused-entries.py",
+      "sha256": "8e1b61bc96114499b5104b906711bd93dd8f8fcc6f81d8beaba7ad5d65f7aba3"
+    },
+    "reused_entries": {
+      "path": "build/last-word-qa-agent/verify-reused-entries.py",
+      "sha256": "05b40d4b1f27849d227073032afc6d5c0d2ef0c751945024c576453ea040b2fa"
+    }
+  },
+  "proof_artifacts": {
+    "build/last-word-qa-agent/focused-proof.json": "e1e3139db22dc34150e4b4d53ee13b23147ad2ddcf89cb4c17517397c01c5325",
+    "build/last-word-qa-agent/focused-proof.log": "52db81f7429bcc1ea4b26eef93c3378daaaf8a74718db6c3c92bf26b44940680",
+    "build/last-word-qa-agent/reused-proof.json": "1f7fc0c81f054f63186afcbb9e1b780e8cb3c5b17db67ebe2fb61b70386214bc",
+    "build/last-word-qa-agent/reused-proof.log": "4fcbcf930cd9cb7485ff086eec07ac5ff4bffc83af3b7b6a93881caa7bf80b67",
+    "build/last-word-qa-agent/entry-partitions.json": "8197f3be9687364a5da8f08351ff5898694580e94723d01652e7999a2ef7caf2",
+    "build/last-word-qa-agent/compile-manifest.json": "2079c3254ba9dc22354d673e2d5438b07a79e252574e5516c4571d17f92be9a0",
+    "build/last-word-qa-agent/before-proof.json": "369c5f3c3949f724e1f30605cd9a930f1a4e537bd8fa4507ee74ed94a2c2c8c4",
+    "build/last-word-qa-agent/before-manifest.json": "180ff69ee584d3cc33c550fb8055779e886e290f1349814c30ebc752e81ebfe9"
+  },
+  "commands": [
+    "/opt/homebrew/bin/python3 scripts/verify_last_word_arguments.py --before build/last-word-qa-agent/before --after build/last-word-qa-agent/after --library build/opt-after/round13/peddle-profile.dylib --output build/last-word-qa-agent/focused-proof.json",
+    "/opt/homebrew/bin/python3 scripts/verify_call_arguments.py --before build/last-word-qa-agent/reuse-before --after build/last-word-qa-agent/reuse-after --library build/opt-after/round13/peddle-profile.dylib --output build/last-word-qa-agent/reused-proof.json"
+  ],
+  "peddle": {
+    "path": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  },
+  "cpu_scope": "Every actual user JSR records raw complete A/X/Y/P/SP and callee static parameter values; full exit AXYP/SP and all source objects compare exactly. No CPU register/flag masks or relocation normalization. Only pointer-typed named objects and pointer runtime words compare verified source-object identity/byte offset.",
+  "decimal_scope": "All64 C/Z/I/D/V/N patterns with fixed external pointers, bitwise/shifts, raw i16 identity and no decimal arithmetic on moving frame addresses. Reused software-stack/module rows D=0 only.",
+  "pointer_alias_scope": "Native pointers can target actual mixed_word source parameter before early byte evaluation or finalword evaluation; independent source result proves original read occurs before final directcapture overwrites. Allnamedsource storage widths are checked against map/frame/claim metadata.",
+  "reservation_scope": "Custom20\u20136F pool excludes app20\u201323; remapped pointers24+ and claim/reservation boundaries verified. Intentional app20=A5 persists;21\u201323 remain canaries. No unreserved literal-low ownership claim.",
+  "entry_scope": "Twenty entry-only runs (ten non-ROM programs before/after) compare complete final AXYP/SP and all named objects. Actual nested main RTS/lifecycle cleanup execute; execution stops before final top-level RTS at SP=F9. Timings skip intercepted assertion hook instructions. Live caller stack bytes remain unchanged.",
+  "rom_scope": "ROM source compiled/nativeconsume tested, then exactly one separate realROM SYS/RTS gate using finalpin. See durable round25-targeted-vice.json and provenance; do not count boot-only cwd correction as an app case."
+}

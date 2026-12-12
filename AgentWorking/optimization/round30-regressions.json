@@ -1,0 +1,2092 @@
+{
+  "status": "success",
+  "profiles": [
+    {
+      "workload": "enum_game",
+      "round": 29,
+      "artifact": "build/opt-after/round29/artifacts/examples_small_19_enum_struct_game_zp64.prg",
+      "prg_sha256": "d244a360a497e9667cc10951cdf1192882f1b95406a11fdc285df2c6f0aa92d4",
+      "cycles": 16371,
+      "instructions": 4139,
+      "initial_p": 52,
+      "hooks": 6,
+      "assertions": 0,
+      "keyboard_consumed": 6,
+      "owners": {
+        "function:main": 1919,
+        "unsectioned": 14025,
+        "function:decodeMove": 90,
+        "function:markForTurn": 59,
+        "function:tag": 278
+      },
+      "opcode_cycles": {
+        "20": 786,
+        "a2": 20,
+        "a9": 360,
+        "9d": 5120,
+        "e8": 512,
+        "d0": 779,
+        "60": 786,
+        "8d": 772,
+        "ac": 1232,
+        "b9": 1323,
+        "85": 924,
+        "ad": 976,
+        "91": 924,
+        "ee": 558,
+        "c9": 284,
+        "90": 392,
+        "f0": 17,
+        "b0": 9,
+        "a8": 56,
+        "4c": 108,
+        "48": 45,
+        "8a": 12,
+        "8e": 12,
+        "68": 60,
+        "aa": 12,
+        "ec": 12,
+        "cd": 12,
+        "99": 30,
+        "18": 56,
+        "69": 38,
+        "49": 12,
+        "4a": 64,
+        "29": 32,
+        "6d": 36
+      },
+      "branches": {
+        "unsectioned:d0:clearScreenLoop": {
+          "pc": 2947,
+          "pc_next": 2949,
+          "target": 2934,
+          "target_labels": [
+            "clearScreenLoop"
+          ],
+          "executions": 256,
+          "taken": 255,
+          "page_crossings": 0,
+          "cycles": 767
+        },
+        "unsectioned:90:consolePutCharDone": {
+          "pc": 3014,
+          "pc_next": 3016,
+          "target": 3019,
+          "target_labels": [
+            "consolePutCharDone"
+          ],
+          "executions": 77,
+          "taken": 77,
+          "page_crossings": 0,
+          "cycles": 231
+        },
+        "unsectioned:90:consoleNewlineDone": {
+          "pc": 3033,
+          "pc_next": 3035,
+          "target": 3043,
+          "target_labels": [
+            "consoleNewlineDone"
+          ],
+          "executions": 7,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:main:90:while_0_body": {
+          "pc": 2310,
+          "pc_next": 2312,
+          "target": 2315,
+          "target_labels": [
+            "while_0_body"
+          ],
+          "executions": 4,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 11
+        },
+        "unsectioned:f0:keyboardWaitPetscii": {
+          "pc": 3341,
+          "pc_next": 3343,
+          "target": 3336,
+          "target_labels": [
+            "keyboardWaitPetscii",
+            "keyboardWaitPetsciiDown"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "unsectioned:d0:keyboardWaitPetsciiUp": {
+          "pc": 3351,
+          "pc_next": 3353,
+          "target": 3346,
+          "target_labels": [
+            "keyboardWaitPetsciiUp"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "function:decodeMove:b0:zeropage_lookup_4_lower": {
+          "pc": 2864,
+          "pc_next": 2866,
+          "target": 2869,
+          "target_labels": [
+            "zeropage_lookup_4_lower"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:decodeMove:90:zeropage_lookup_4_ready": {
+          "pc": 2871,
+          "pc_next": 2873,
+          "target": 2876,
+          "target_labels": [
+            "zeropage_lookup_4_ready"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:main:d0:cmp_word_2_done": {
+          "pc": 2357,
+          "pc_next": 2359,
+          "target": 2362,
+          "target_labels": [
+            "cmp_word_2_done"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "function:main:90:if_1_then": {
+          "pc": 2362,
+          "pc_next": 2364,
+          "target": 2367,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:markForTurn:f0:zeropage_lookup_5_ready": {
+          "pc": 2893,
+          "pc_next": 2895,
+          "target": 2898,
+          "target_labels": [
+            "zeropage_lookup_5_ready"
+          ],
+          "executions": 3,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 8
+        },
+        "function:tag:90:zeropage_lookup_6_ready": {
+          "pc": 2913,
+          "pc_next": 2915,
+          "target": 2918,
+          "target_labels": [
+            "zeropage_lookup_6_ready"
+          ],
+          "executions": 12,
+          "taken": 10,
+          "page_crossings": 0,
+          "cycles": 34
+        },
+        "unsectioned:90:hexNibbleDigit": {
+          "pc": 3326,
+          "pc_next": 3328,
+          "target": 3332,
+          "target_labels": [
+            "hexNibbleDigit"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:main:90:for_0_body": {
+          "pc": 2637,
+          "pc_next": 2639,
+          "target": 2642,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 10,
+          "taken": 9,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:main:f0:switch_3_case_0": {
+          "pc": 2729,
+          "pc_next": 2731,
+          "target": 2734,
+          "target_labels": [
+            "switch_3_case_0"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        }
+      },
+      "indexed_loads": {
+        "unsectioned:b9:consoleScreenRowLo+0": {
+          "pc": 2968,
+          "base": 3199,
+          "label": "consoleScreenRowLo",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleScreenRowHi+0": {
+          "pc": 2973,
+          "base": 3224,
+          "label": "consoleScreenRowHi",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleColorRowLo+0": {
+          "pc": 2989,
+          "base": 3249,
+          "label": "consoleColorRowLo",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleColorRowHi+0": {
+          "pc": 2994,
+          "base": 3274,
+          "label": "consoleColorRowHi",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "function:decodeMove:b9:consolePutHexByte+22": {
+          "pc": 2877,
+          "base": 3321,
+          "label": "consolePutHexByte",
+          "executions": 3,
+          "page_crossings": 3,
+          "cycles": 15
+        },
+        "function:tag:b9:zeropage_lookup_6_lo+0": {
+          "pc": 2919,
+          "base": 3379,
+          "label": "zeropage_lookup_6_lo",
+          "executions": 10,
+          "page_crossings": 0,
+          "cycles": 40
+        },
+        "function:main:b9:main_game_board_cells+0": {
+          "pc": 2649,
+          "base": 2832,
+          "label": "main_game_board_cells",
+          "executions": 9,
+          "page_crossings": 0,
+          "cycles": 36
+        }
+      },
+      "screen": "ENUM STRUCT GAME                        PRESS 1 5 9                             CELLS 01 02 01                          HIST 00 04 08                           MOVES 03                                SCORE 04                                GAME OK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 "
+    },
+    {
+      "workload": "enum_game",
+      "round": 30,
+      "artifact": "build/opt-after/round30/artifacts/examples_small_19_enum_struct_game_zp64.prg",
+      "prg_sha256": "bee50e90bab6123d45f189d7688f638407c81e2b2bd89a261ee883ff67ab6bac",
+      "cycles": 16381,
+      "instructions": 4136,
+      "initial_p": 52,
+      "hooks": 6,
+      "assertions": 0,
+      "keyboard_consumed": 6,
+      "owners": {
+        "function:main": 1913,
+        "unsectioned": 14041,
+        "function:decodeMove": 90,
+        "function:markForTurn": 59,
+        "function:tag": 278
+      },
+      "opcode_cycles": {
+        "20": 786,
+        "a2": 20,
+        "a9": 360,
+        "9d": 5120,
+        "e8": 512,
+        "d0": 779,
+        "60": 786,
+        "8d": 772,
+        "ac": 1232,
+        "b9": 1323,
+        "85": 924,
+        "ad": 976,
+        "91": 924,
+        "ee": 558,
+        "c9": 284,
+        "90": 408,
+        "f0": 17,
+        "b0": 9,
+        "a8": 56,
+        "4c": 108,
+        "48": 45,
+        "8a": 12,
+        "8e": 12,
+        "68": 60,
+        "aa": 12,
+        "ec": 12,
+        "cd": 12,
+        "99": 30,
+        "18": 56,
+        "69": 38,
+        "49": 6,
+        "4a": 64,
+        "29": 32,
+        "6d": 36
+      },
+      "branches": {
+        "unsectioned:d0:clearScreenLoop": {
+          "pc": 2945,
+          "pc_next": 2947,
+          "target": 2932,
+          "target_labels": [
+            "clearScreenLoop"
+          ],
+          "executions": 256,
+          "taken": 255,
+          "page_crossings": 0,
+          "cycles": 767
+        },
+        "unsectioned:90:consolePutCharDone": {
+          "pc": 3012,
+          "pc_next": 3014,
+          "target": 3017,
+          "target_labels": [
+            "consolePutCharDone"
+          ],
+          "executions": 77,
+          "taken": 77,
+          "page_crossings": 0,
+          "cycles": 231
+        },
+        "unsectioned:90:consoleNewlineDone": {
+          "pc": 3031,
+          "pc_next": 3033,
+          "target": 3041,
+          "target_labels": [
+            "consoleNewlineDone"
+          ],
+          "executions": 7,
+          "taken": 7,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:main:90:while_0_body": {
+          "pc": 2310,
+          "pc_next": 2312,
+          "target": 2315,
+          "target_labels": [
+            "while_0_body"
+          ],
+          "executions": 4,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 11
+        },
+        "unsectioned:f0:keyboardWaitPetscii": {
+          "pc": 3339,
+          "pc_next": 3341,
+          "target": 3334,
+          "target_labels": [
+            "keyboardWaitPetscii",
+            "keyboardWaitPetsciiDown"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "unsectioned:d0:keyboardWaitPetsciiUp": {
+          "pc": 3349,
+          "pc_next": 3351,
+          "target": 3344,
+          "target_labels": [
+            "keyboardWaitPetsciiUp"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "function:decodeMove:b0:zeropage_lookup_4_lower": {
+          "pc": 2862,
+          "pc_next": 2864,
+          "target": 2867,
+          "target_labels": [
+            "zeropage_lookup_4_lower"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:decodeMove:90:zeropage_lookup_4_ready": {
+          "pc": 2869,
+          "pc_next": 2871,
+          "target": 2874,
+          "target_labels": [
+            "zeropage_lookup_4_ready"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:main:d0:cmp_word_2_done": {
+          "pc": 2357,
+          "pc_next": 2359,
+          "target": 2362,
+          "target_labels": [
+            "cmp_word_2_done"
+          ],
+          "executions": 3,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 6
+        },
+        "function:main:90:if_1_then": {
+          "pc": 2362,
+          "pc_next": 2364,
+          "target": 2367,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 3,
+          "taken": 3,
+          "page_crossings": 0,
+          "cycles": 9
+        },
+        "function:markForTurn:f0:zeropage_lookup_5_ready": {
+          "pc": 2891,
+          "pc_next": 2893,
+          "target": 2896,
+          "target_labels": [
+            "zeropage_lookup_5_ready"
+          ],
+          "executions": 3,
+          "taken": 2,
+          "page_crossings": 0,
+          "cycles": 8
+        },
+        "function:tag:90:zeropage_lookup_6_ready": {
+          "pc": 2911,
+          "pc_next": 2913,
+          "target": 2916,
+          "target_labels": [
+            "zeropage_lookup_6_ready"
+          ],
+          "executions": 12,
+          "taken": 10,
+          "page_crossings": 0,
+          "cycles": 34
+        },
+        "unsectioned:90:hexNibbleDigit": {
+          "pc": 3324,
+          "pc_next": 3326,
+          "target": 3330,
+          "target_labels": [
+            "hexNibbleDigit"
+          ],
+          "executions": 16,
+          "taken": 16,
+          "page_crossings": 16,
+          "cycles": 64
+        },
+        "function:main:90:for_0_body": {
+          "pc": 2635,
+          "pc_next": 2637,
+          "target": 2640,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 10,
+          "taken": 9,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:main:f0:switch_3_case_0": {
+          "pc": 2727,
+          "pc_next": 2729,
+          "target": 2732,
+          "target_labels": [
+            "switch_3_case_0"
+          ],
+          "executions": 1,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 3
+        }
+      },
+      "indexed_loads": {
+        "unsectioned:b9:consoleScreenRowLo+0": {
+          "pc": 2966,
+          "base": 3197,
+          "label": "consoleScreenRowLo",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleScreenRowHi+0": {
+          "pc": 2971,
+          "base": 3222,
+          "label": "consoleScreenRowHi",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleColorRowLo+0": {
+          "pc": 2987,
+          "base": 3247,
+          "label": "consoleColorRowLo",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "unsectioned:b9:consoleColorRowHi+0": {
+          "pc": 2992,
+          "base": 3272,
+          "label": "consoleColorRowHi",
+          "executions": 77,
+          "page_crossings": 0,
+          "cycles": 308
+        },
+        "function:decodeMove:b9:consolePutHexByte+22": {
+          "pc": 2875,
+          "base": 3319,
+          "label": "consolePutHexByte",
+          "executions": 3,
+          "page_crossings": 3,
+          "cycles": 15
+        },
+        "function:tag:b9:zeropage_lookup_6_lo+0": {
+          "pc": 2917,
+          "base": 3377,
+          "label": "zeropage_lookup_6_lo",
+          "executions": 10,
+          "page_crossings": 0,
+          "cycles": 40
+        },
+        "function:main:b9:main_game_board_cells+0": {
+          "pc": 2647,
+          "base": 2830,
+          "label": "main_game_board_cells",
+          "executions": 9,
+          "page_crossings": 0,
+          "cycles": 36
+        }
+      },
+      "screen": "ENUM STRUCT GAME                        PRESS 1 5 9                             CELLS 01 02 01                          HIST 00 04 08                           MOVES 03                                SCORE 04                                GAME OK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 "
+    },
+    {
+      "workload": "scratch_relations",
+      "round": 29,
+      "artifact": "build/opt-after/round29/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "prg_sha256": "57877076ca537a3763d8a76166fe85b339f4cc935a11664ef7730f2717717b5b",
+      "cycles": 25306,
+      "instructions": 8090,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 64,
+        "function:main": 5288,
+        "function:countRelations": 17622,
+        "function:bounded": 2320
+      },
+      "opcode_cycles": {
+        "20": 54,
+        "08": 3,
+        "48": 399,
+        "8a": 704,
+        "98": 2,
+        "a5": 51,
+        "8d": 2652,
+        "a9": 768,
+        "85": 246,
+        "68": 532,
+        "a8": 72,
+        "aa": 202,
+        "28": 4,
+        "60": 48,
+        "a2": 738,
+        "86": 195,
+        "ad": 2324,
+        "c9": 154,
+        "90": 571,
+        "09": 30,
+        "0a": 70,
+        "b9": 280,
+        "c8": 70,
+        "8e": 304,
+        "ae": 2156,
+        "ec": 1704,
+        "d0": 1769,
+        "cd": 1536,
+        "4c": 1509,
+        "f0": 525,
+        "b0": 330,
+        "18": 530,
+        "6d": 2040,
+        "bd": 672,
+        "9d": 840,
+        "e8": 336,
+        "e0": 456,
+        "e4": 90,
+        "c5": 90,
+        "38": 30,
+        "e5": 90,
+        "ee": 90,
+        "69": 40
+      },
+      "branches": {
+        "function:main:90:for_1_body": {
+          "pc": 2383,
+          "pc_next": 2385,
+          "target": 2388,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 6,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 17
+        },
+        "function:countRelations:d0:cmp_word_16_done": {
+          "pc": 3178,
+          "pc_next": 3180,
+          "target": 3183,
+          "target_labels": [
+            "cmp_word_16_done"
+          ],
+          "executions": 66,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 138
+        },
+        "function:countRelations:90:while_0_body": {
+          "pc": 3183,
+          "pc_next": 3185,
+          "target": 3188,
+          "target_labels": [
+            "while_0_body"
+          ],
+          "executions": 66,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 192
+        },
+        "function:countRelations:d0:cmp_word_18_done": {
+          "pc": 3197,
+          "pc_next": 3199,
+          "target": 3202,
+          "target_labels": [
+            "cmp_word_18_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:90:if_1_then": {
+          "pc": 3202,
+          "pc_next": 3204,
+          "target": 3207,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 60,
+          "taken": 30,
+          "page_crossings": 0,
+          "cycles": 150
+        },
+        "function:countRelations:d0:cmp_word_20_done": {
+          "pc": 3237,
+          "pc_next": 3239,
+          "target": 3242,
+          "target_labels": [
+            "cmp_word_20_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:if_2_then": {
+          "pc": 3242,
+          "pc_next": 3244,
+          "target": 3249,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:90:if_2_then": {
+          "pc": 3244,
+          "pc_next": 3246,
+          "target": 3249,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 56,
+          "taken": 30,
+          "page_crossings": 0,
+          "cycles": 142
+        },
+        "function:countRelations:d0:cmp_word_22_done": {
+          "pc": 3279,
+          "pc_next": 3281,
+          "target": 3284,
+          "target_labels": [
+            "cmp_word_22_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:zeropage_cond_0_reject": {
+          "pc": 3284,
+          "pc_next": 3286,
+          "target": 3288,
+          "target_labels": [
+            "zeropage_cond_0_reject"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:b0:if_3_then": {
+          "pc": 3286,
+          "pc_next": 3288,
+          "target": 3291,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 56,
+          "taken": 26,
+          "page_crossings": 0,
+          "cycles": 138
+        },
+        "function:countRelations:d0:cmp_word_24_done": {
+          "pc": 3321,
+          "pc_next": 3323,
+          "target": 3326,
+          "target_labels": [
+            "cmp_word_24_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:b0:if_4_then": {
+          "pc": 3326,
+          "pc_next": 3328,
+          "target": 3331,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 30,
+          "page_crossings": 0,
+          "cycles": 150
+        },
+        "function:countRelations:d0:cmp_word_26_done": {
+          "pc": 3361,
+          "pc_next": 3363,
+          "target": 3366,
+          "target_labels": [
+            "cmp_word_26_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:if_5_then": {
+          "pc": 3366,
+          "pc_next": 3368,
+          "target": 3371,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:d0:cmp_word_28_done": {
+          "pc": 3401,
+          "pc_next": 3403,
+          "target": 3406,
+          "target_labels": [
+            "cmp_word_28_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:d0:if_6_then": {
+          "pc": 3406,
+          "pc_next": 3408,
+          "target": 3411,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 60,
+          "taken": 56,
+          "page_crossings": 0,
+          "cycles": 176
+        },
+        "function:countRelations:d0:zeropage_copy_29_loop": {
+          "pc": 3464,
+          "pc_next": 3466,
+          "target": 3455,
+          "target_labels": [
+            "zeropage_copy_29_loop"
+          ],
+          "executions": 72,
+          "taken": 66,
+          "page_crossings": 0,
+          "cycles": 210
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2463,
+          "pc_next": 2465,
+          "target": 2454,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 60,
+          "taken": 55,
+          "page_crossings": 0,
+          "cycles": 175
+        },
+        "function:main:d0:cmp_word_2_done": {
+          "pc": 2498,
+          "pc_next": 2500,
+          "target": 2502,
+          "target_labels": [
+            "cmp_word_2_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_1_true": {
+          "pc": 2502,
+          "pc_next": 2504,
+          "target": 2509,
+          "target_labels": [
+            "cmp_1_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_4_done": {
+          "pc": 2547,
+          "pc_next": 2549,
+          "target": 2551,
+          "target_labels": [
+            "cmp_word_4_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_3_true": {
+          "pc": 2551,
+          "pc_next": 2553,
+          "target": 2558,
+          "target_labels": [
+            "cmp_3_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_6_done": {
+          "pc": 2621,
+          "pc_next": 2623,
+          "target": 2625,
+          "target_labels": [
+            "cmp_word_6_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_5_true": {
+          "pc": 2625,
+          "pc_next": 2627,
+          "target": 2632,
+          "target_labels": [
+            "cmp_5_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_8_done": {
+          "pc": 2695,
+          "pc_next": 2697,
+          "target": 2699,
+          "target_labels": [
+            "cmp_word_8_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_7_true": {
+          "pc": 2699,
+          "pc_next": 2701,
+          "target": 2706,
+          "target_labels": [
+            "cmp_7_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_10_done": {
+          "pc": 2744,
+          "pc_next": 2746,
+          "target": 2748,
+          "target_labels": [
+            "cmp_word_10_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_9_true": {
+          "pc": 2748,
+          "pc_next": 2750,
+          "target": 2755,
+          "target_labels": [
+            "cmp_9_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_12_done": {
+          "pc": 2818,
+          "pc_next": 2820,
+          "target": 2822,
+          "target_labels": [
+            "cmp_word_12_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_11_true": {
+          "pc": 2822,
+          "pc_next": 2824,
+          "target": 2829,
+          "target_labels": [
+            "cmp_11_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:zeropage_copy_13_loop": {
+          "pc": 2885,
+          "pc_next": 2887,
+          "target": 2876,
+          "target_labels": [
+            "zeropage_copy_13_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 35
+        },
+        "function:bounded:90:for_0_body": {
+          "pc": 3578,
+          "pc_next": 3580,
+          "target": 3583,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 11,
+          "taken": 10,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:bounded:d0:cmp_word_31_done": {
+          "pc": 3610,
+          "pc_next": 3612,
+          "target": 3614,
+          "target_labels": [
+            "cmp_word_31_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:90:if_7_then": {
+          "pc": 3614,
+          "pc_next": 3616,
+          "target": 3619,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:cmp_word_33_done": {
+          "pc": 3648,
+          "pc_next": 3650,
+          "target": 3652,
+          "target_labels": [
+            "cmp_word_33_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:if_8_then": {
+          "pc": 3652,
+          "pc_next": 3654,
+          "target": 3659,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:d0:cmp_word_35_done": {
+          "pc": 3688,
+          "pc_next": 3690,
+          "target": 3692,
+          "target_labels": [
+            "cmp_word_35_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:zeropage_cond_1_reject": {
+          "pc": 3692,
+          "pc_next": 3694,
+          "target": 3696,
+          "target_labels": [
+            "zeropage_cond_1_reject"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:b0:if_9_then": {
+          "pc": 3694,
+          "pc_next": 3696,
+          "target": 3699,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 9,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 22
+        },
+        "function:bounded:d0:cmp_word_37_done": {
+          "pc": 3728,
+          "pc_next": 3730,
+          "target": 3732,
+          "target_labels": [
+            "cmp_word_37_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:b0:if_10_then": {
+          "pc": 3732,
+          "pc_next": 3734,
+          "target": 3737,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:cmp_word_39_done": {
+          "pc": 3766,
+          "pc_next": 3768,
+          "target": 3770,
+          "target_labels": [
+            "cmp_word_39_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:if_11_then": {
+          "pc": 3770,
+          "pc_next": 3772,
+          "target": 3775,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:d0:cmp_word_41_done": {
+          "pc": 3804,
+          "pc_next": 3806,
+          "target": 3808,
+          "target_labels": [
+            "cmp_word_41_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:if_12_then": {
+          "pc": 3808,
+          "pc_next": 3810,
+          "target": 3813,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 10,
+          "taken": 9,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:bounded:90:if_8_then": {
+          "pc": 3654,
+          "pc_next": 3656,
+          "target": 3659,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 9,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:bounded:d0:zeropage_copy_42_loop": {
+          "pc": 3851,
+          "pc_next": 3853,
+          "target": 3842,
+          "target_labels": [
+            "zeropage_copy_42_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 35
+        },
+        "function:main:d0:zeropage_copy_14_loop": {
+          "pc": 2955,
+          "pc_next": 2957,
+          "target": 2946,
+          "target_labels": [
+            "zeropage_copy_14_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 35
+        }
+      },
+      "indexed_loads": {
+        "function:main:b9:main_thresholds+0": {
+          "pc": 2392,
+          "base": 3015,
+          "label": "main_thresholds",
+          "executions": 10,
+          "page_crossings": 0,
+          "cycles": 40
+        },
+        "function:countRelations:bd:countRelations_result_lt+0": {
+          "pc": 3455,
+          "base": 3486,
+          "label": "countRelations_result_lt",
+          "executions": 72,
+          "page_crossings": 0,
+          "cycles": 288
+        },
+        "function:main:bd:countRelations_return_lt+0": {
+          "pc": 2454,
+          "base": 3474,
+          "label": "countRelations_return_lt",
+          "executions": 72,
+          "page_crossings": 0,
+          "cycles": 288
+        },
+        "function:main:b9:main_expected_lt+0": {
+          "pc": 2479,
+          "base": 3025,
+          "label": "main_expected_lt",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:main:b9:main_expected_le+0": {
+          "pc": 2528,
+          "base": 3035,
+          "label": "main_expected_le",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:main:b9:main_expected_eq+0": {
+          "pc": 2725,
+          "base": 3045,
+          "label": "main_expected_eq",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:bounded:bd:bounded_result_lt+0": {
+          "pc": 3842,
+          "base": 3867,
+          "label": "bounded_result_lt",
+          "executions": 12,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:main:bd:bounded_return_lt+0": {
+          "pc": 2946,
+          "base": 3855,
+          "label": "bounded_return_lt",
+          "executions": 12,
+          "page_crossings": 0,
+          "cycles": 48
+        }
+      },
+      "screen": null
+    },
+    {
+      "workload": "scratch_relations",
+      "round": 30,
+      "artifact": "build/opt-after/round30/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "prg_sha256": "6859003c6cfda7f49757fa5f62239fec3a8be2f9ecae03f20b754193351acf2e",
+      "cycles": 25317,
+      "instructions": 8075,
+      "initial_p": 52,
+      "hooks": 43,
+      "assertions": 42,
+      "keyboard_consumed": 0,
+      "owners": {
+        "unsectioned": 12,
+        "runtime": 64,
+        "function:main": 5278,
+        "function:countRelations": 17652,
+        "function:bounded": 2311
+      },
+      "opcode_cycles": {
+        "20": 54,
+        "08": 3,
+        "48": 399,
+        "8a": 704,
+        "98": 2,
+        "a5": 51,
+        "8d": 2652,
+        "a9": 768,
+        "85": 246,
+        "68": 532,
+        "a8": 72,
+        "aa": 202,
+        "28": 4,
+        "60": 48,
+        "a2": 738,
+        "86": 195,
+        "ad": 2324,
+        "c9": 154,
+        "90": 571,
+        "0a": 70,
+        "b9": 280,
+        "c8": 70,
+        "8e": 304,
+        "ae": 2156,
+        "ec": 1704,
+        "d0": 1780,
+        "cd": 1536,
+        "4c": 1509,
+        "f0": 525,
+        "b0": 360,
+        "18": 530,
+        "6d": 2040,
+        "bd": 672,
+        "9d": 840,
+        "e8": 336,
+        "e0": 456,
+        "e4": 90,
+        "c5": 90,
+        "38": 30,
+        "e5": 90,
+        "ee": 90,
+        "69": 40
+      },
+      "branches": {
+        "function:main:90:for_1_body": {
+          "pc": 2383,
+          "pc_next": 2385,
+          "target": 2388,
+          "target_labels": [
+            "for_1_body"
+          ],
+          "executions": 6,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 17
+        },
+        "function:countRelations:d0:cmp_word_16_done": {
+          "pc": 3176,
+          "pc_next": 3178,
+          "target": 3181,
+          "target_labels": [
+            "cmp_word_16_done"
+          ],
+          "executions": 66,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 138
+        },
+        "function:countRelations:90:while_0_body": {
+          "pc": 3181,
+          "pc_next": 3183,
+          "target": 3186,
+          "target_labels": [
+            "while_0_body"
+          ],
+          "executions": 66,
+          "taken": 60,
+          "page_crossings": 0,
+          "cycles": 192
+        },
+        "function:countRelations:d0:cmp_word_18_done": {
+          "pc": 3195,
+          "pc_next": 3197,
+          "target": 3200,
+          "target_labels": [
+            "cmp_word_18_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:90:if_1_then": {
+          "pc": 3200,
+          "pc_next": 3202,
+          "target": 3205,
+          "target_labels": [
+            "if_1_then"
+          ],
+          "executions": 60,
+          "taken": 30,
+          "page_crossings": 0,
+          "cycles": 150
+        },
+        "function:countRelations:d0:cmp_word_20_done": {
+          "pc": 3235,
+          "pc_next": 3237,
+          "target": 3240,
+          "target_labels": [
+            "cmp_word_20_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:if_2_then": {
+          "pc": 3240,
+          "pc_next": 3242,
+          "target": 3247,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:90:if_2_then": {
+          "pc": 3242,
+          "pc_next": 3244,
+          "target": 3247,
+          "target_labels": [
+            "if_2_then"
+          ],
+          "executions": 56,
+          "taken": 30,
+          "page_crossings": 0,
+          "cycles": 142
+        },
+        "function:countRelations:d0:cmp_word_22_done": {
+          "pc": 3277,
+          "pc_next": 3279,
+          "target": 3282,
+          "target_labels": [
+            "cmp_word_22_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:zeropage_cond_0_reject": {
+          "pc": 3282,
+          "pc_next": 3284,
+          "target": 3286,
+          "target_labels": [
+            "zeropage_cond_0_reject"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:b0:if_3_then": {
+          "pc": 3284,
+          "pc_next": 3286,
+          "target": 3289,
+          "target_labels": [
+            "if_3_then"
+          ],
+          "executions": 56,
+          "taken": 26,
+          "page_crossings": 0,
+          "cycles": 138
+        },
+        "function:countRelations:d0:cmp_word_24_done": {
+          "pc": 3319,
+          "pc_next": 3321,
+          "target": 3324,
+          "target_labels": [
+            "cmp_word_24_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:b0:if_4_then": {
+          "pc": 3324,
+          "pc_next": 3326,
+          "target": 3329,
+          "target_labels": [
+            "if_4_then"
+          ],
+          "executions": 60,
+          "taken": 30,
+          "page_crossings": 30,
+          "cycles": 180
+        },
+        "function:countRelations:d0:cmp_word_26_done": {
+          "pc": 3359,
+          "pc_next": 3361,
+          "target": 3364,
+          "target_labels": [
+            "cmp_word_26_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:f0:if_5_then": {
+          "pc": 3364,
+          "pc_next": 3366,
+          "target": 3369,
+          "target_labels": [
+            "if_5_then"
+          ],
+          "executions": 60,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 124
+        },
+        "function:countRelations:d0:cmp_word_28_done": {
+          "pc": 3399,
+          "pc_next": 3401,
+          "target": 3404,
+          "target_labels": [
+            "cmp_word_28_done"
+          ],
+          "executions": 60,
+          "taken": 6,
+          "page_crossings": 0,
+          "cycles": 126
+        },
+        "function:countRelations:d0:if_6_then": {
+          "pc": 3404,
+          "pc_next": 3406,
+          "target": 3409,
+          "target_labels": [
+            "if_6_then"
+          ],
+          "executions": 60,
+          "taken": 56,
+          "page_crossings": 0,
+          "cycles": 176
+        },
+        "function:countRelations:d0:zeropage_copy_29_loop": {
+          "pc": 3462,
+          "pc_next": 3464,
+          "target": 3453,
+          "target_labels": [
+            "zeropage_copy_29_loop"
+          ],
+          "executions": 72,
+          "taken": 66,
+          "page_crossings": 0,
+          "cycles": 210
+        },
+        "function:main:d0:zeropage_copy_0_loop": {
+          "pc": 2461,
+          "pc_next": 2463,
+          "target": 2452,
+          "target_labels": [
+            "zeropage_copy_0_loop"
+          ],
+          "executions": 60,
+          "taken": 55,
+          "page_crossings": 0,
+          "cycles": 175
+        },
+        "function:main:d0:cmp_word_2_done": {
+          "pc": 2496,
+          "pc_next": 2498,
+          "target": 2500,
+          "target_labels": [
+            "cmp_word_2_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_1_true": {
+          "pc": 2500,
+          "pc_next": 2502,
+          "target": 2507,
+          "target_labels": [
+            "cmp_1_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_4_done": {
+          "pc": 2545,
+          "pc_next": 2547,
+          "target": 2549,
+          "target_labels": [
+            "cmp_word_4_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_3_true": {
+          "pc": 2549,
+          "pc_next": 2551,
+          "target": 2556,
+          "target_labels": [
+            "cmp_3_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_6_done": {
+          "pc": 2619,
+          "pc_next": 2621,
+          "target": 2623,
+          "target_labels": [
+            "cmp_word_6_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_5_true": {
+          "pc": 2623,
+          "pc_next": 2625,
+          "target": 2630,
+          "target_labels": [
+            "cmp_5_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_8_done": {
+          "pc": 2693,
+          "pc_next": 2695,
+          "target": 2697,
+          "target_labels": [
+            "cmp_word_8_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_7_true": {
+          "pc": 2697,
+          "pc_next": 2699,
+          "target": 2704,
+          "target_labels": [
+            "cmp_7_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_10_done": {
+          "pc": 2742,
+          "pc_next": 2744,
+          "target": 2746,
+          "target_labels": [
+            "cmp_word_10_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_9_true": {
+          "pc": 2746,
+          "pc_next": 2748,
+          "target": 2753,
+          "target_labels": [
+            "cmp_9_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:cmp_word_12_done": {
+          "pc": 2816,
+          "pc_next": 2818,
+          "target": 2820,
+          "target_labels": [
+            "cmp_word_12_done"
+          ],
+          "executions": 5,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 10
+        },
+        "function:main:f0:cmp_11_true": {
+          "pc": 2820,
+          "pc_next": 2822,
+          "target": 2827,
+          "target_labels": [
+            "cmp_11_true"
+          ],
+          "executions": 5,
+          "taken": 5,
+          "page_crossings": 0,
+          "cycles": 15
+        },
+        "function:main:d0:zeropage_copy_13_loop": {
+          "pc": 2883,
+          "pc_next": 2885,
+          "target": 2874,
+          "target_labels": [
+            "zeropage_copy_13_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 35
+        },
+        "function:bounded:90:for_0_body": {
+          "pc": 3576,
+          "pc_next": 3578,
+          "target": 3581,
+          "target_labels": [
+            "for_0_body"
+          ],
+          "executions": 11,
+          "taken": 10,
+          "page_crossings": 0,
+          "cycles": 32
+        },
+        "function:bounded:d0:cmp_word_31_done": {
+          "pc": 3606,
+          "pc_next": 3608,
+          "target": 3610,
+          "target_labels": [
+            "cmp_word_31_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:90:if_7_then": {
+          "pc": 3610,
+          "pc_next": 3612,
+          "target": 3615,
+          "target_labels": [
+            "if_7_then"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:cmp_word_33_done": {
+          "pc": 3644,
+          "pc_next": 3646,
+          "target": 3648,
+          "target_labels": [
+            "cmp_word_33_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:if_8_then": {
+          "pc": 3648,
+          "pc_next": 3650,
+          "target": 3655,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:d0:cmp_word_35_done": {
+          "pc": 3684,
+          "pc_next": 3686,
+          "target": 3688,
+          "target_labels": [
+            "cmp_word_35_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:zeropage_cond_1_reject": {
+          "pc": 3688,
+          "pc_next": 3690,
+          "target": 3692,
+          "target_labels": [
+            "zeropage_cond_1_reject"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:b0:if_9_then": {
+          "pc": 3690,
+          "pc_next": 3692,
+          "target": 3695,
+          "target_labels": [
+            "if_9_then"
+          ],
+          "executions": 9,
+          "taken": 4,
+          "page_crossings": 0,
+          "cycles": 22
+        },
+        "function:bounded:d0:cmp_word_37_done": {
+          "pc": 3724,
+          "pc_next": 3726,
+          "target": 3728,
+          "target_labels": [
+            "cmp_word_37_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:b0:if_10_then": {
+          "pc": 3728,
+          "pc_next": 3730,
+          "target": 3733,
+          "target_labels": [
+            "if_10_then"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:cmp_word_39_done": {
+          "pc": 3762,
+          "pc_next": 3764,
+          "target": 3766,
+          "target_labels": [
+            "cmp_word_39_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:f0:if_11_then": {
+          "pc": 3766,
+          "pc_next": 3768,
+          "target": 3771,
+          "target_labels": [
+            "if_11_then"
+          ],
+          "executions": 10,
+          "taken": 1,
+          "page_crossings": 0,
+          "cycles": 21
+        },
+        "function:bounded:d0:cmp_word_41_done": {
+          "pc": 3800,
+          "pc_next": 3802,
+          "target": 3804,
+          "target_labels": [
+            "cmp_word_41_done"
+          ],
+          "executions": 10,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 20
+        },
+        "function:bounded:d0:if_12_then": {
+          "pc": 3804,
+          "pc_next": 3806,
+          "target": 3809,
+          "target_labels": [
+            "if_12_then"
+          ],
+          "executions": 10,
+          "taken": 9,
+          "page_crossings": 0,
+          "cycles": 29
+        },
+        "function:bounded:90:if_8_then": {
+          "pc": 3650,
+          "pc_next": 3652,
+          "target": 3655,
+          "target_labels": [
+            "if_8_then"
+          ],
+          "executions": 9,
+          "taken": 0,
+          "page_crossings": 0,
+          "cycles": 18
+        },
+        "function:bounded:d0:zeropage_copy_42_loop": {
+          "pc": 3847,
+          "pc_next": 3849,
+          "target": 3838,
+          "target_labels": [
+            "zeropage_copy_42_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 11,
+          "cycles": 46
+        },
+        "function:main:d0:zeropage_copy_14_loop": {
+          "pc": 2953,
+          "pc_next": 2955,
+          "target": 2944,
+          "target_labels": [
+            "zeropage_copy_14_loop"
+          ],
+          "executions": 12,
+          "taken": 11,
+          "page_crossings": 0,
+          "cycles": 35
+        }
+      },
+      "indexed_loads": {
+        "function:main:b9:main_thresholds+0": {
+          "pc": 2390,
+          "base": 3013,
+          "label": "main_thresholds",
+          "executions": 10,
+          "page_crossings": 0,
+          "cycles": 40
+        },
+        "function:countRelations:bd:countRelations_result_lt+0": {
+          "pc": 3453,
+          "base": 3484,
+          "label": "countRelations_result_lt",
+          "executions": 72,
+          "page_crossings": 0,
+          "cycles": 288
+        },
+        "function:main:bd:countRelations_return_lt+0": {
+          "pc": 2452,
+          "base": 3472,
+          "label": "countRelations_return_lt",
+          "executions": 72,
+          "page_crossings": 0,
+          "cycles": 288
+        },
+        "function:main:b9:main_expected_lt+0": {
+          "pc": 2477,
+          "base": 3023,
+          "label": "main_expected_lt",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:main:b9:main_expected_le+0": {
+          "pc": 2526,
+          "base": 3033,
+          "label": "main_expected_le",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:main:b9:main_expected_eq+0": {
+          "pc": 2723,
+          "base": 3043,
+          "label": "main_expected_eq",
+          "executions": 20,
+          "page_crossings": 0,
+          "cycles": 80
+        },
+        "function:bounded:bd:bounded_result_lt+0": {
+          "pc": 3838,
+          "base": 3863,
+          "label": "bounded_result_lt",
+          "executions": 12,
+          "page_crossings": 0,
+          "cycles": 48
+        },
+        "function:main:bd:bounded_return_lt+0": {
+          "pc": 2944,
+          "base": 3851,
+          "label": "bounded_return_lt",
+          "executions": 12,
+          "page_crossings": 0,
+          "cycles": 48
+        }
+      },
+      "screen": null
+    }
+  ],
+  "scope": "Four frozen PRGs replay exact host start/reset/intercept semantics and keyboard sequence; equality/branch-hit assertions or expected screen/border checked. No compilation. Host pass/exit boundary excludes final top-level RTS.",
+  "explanations": [
+    {
+      "source": "examples/small/19_enum_struct_game.zp64",
+      "before_cycles": 16371,
+      "after_cycles": 16381,
+      "delta": 10,
+      "decomposition": {
+        "hexNibbleDigit_BCC_page_penalties": 16,
+        "three_EOR_zero_identity_executions_removed": -6
+      },
+      "detail": "BCC hexNibbleDigit moves from PC $0CFE / next $0D00 / target $0D04 to PC $0CFC / next $0CFE / target $0D02. All 16 executions are taken and gain one page cycle each. Three removed EOR #0 executions save six cycles. Keyboard [49,0,53,0,57,0], expected screen strings and border 5 all verified."
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+      "before_cycles": 25306,
+      "after_cycles": 25317,
+      "delta": 11,
+      "decomposition": {
+        "countRelations_BCS_page_penalties": 30,
+        "bounded_copy_loop_BNE_page_penalties": 11,
+        "fifteen_ORA_zero_identity_executions_removed": -30
+      },
+      "detail": "BCS if_4_then moves from PC $0CFE / next $0D00 / target $0D03 to PC $0CFC / next $0CFE / target $0D01, adding 30 taken-page penalties. Copy BNE moves from PC $0F0B / next $0F0D / target $0F02 to PC $0F07 / next $0F09 / target $0EFE, adding 11 backward-page penalties. Fifteen removed ORA #0 executions save 30 cycles."
+    }
+  ],
+  "verifier": {
+    "path": "build/opt-after/round30/profile-regressions.py",
+    "sha256": "ee92d2ea62f053e1f69594adb45851383e8a847a32a00b69f03292cd56a37ce4"
+  },
+  "size_notes": {
+    "identity_instructions_removed": 107,
+    "nominal_instruction_bytes_removed": 214,
+    "actual_corpus_prg_bytes_removed": 208,
+    "unchanged_size_case": {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "prg_before": 1167,
+      "prg_after": 1167,
+      "cycles_before": 2349,
+      "cycles_after": 2343,
+      "identities_removed": 3,
+      "removed_instruction_bytes": 6,
+      "existing_mul16_alignment_fill_growth": 6,
+      "mul16_start_before": 3037,
+      "mul16_start_after": 3031,
+      "mul16_loop_before": 3072,
+      "mul16_loop_after": 3072,
+      "padding_before": 22,
+      "padding_after": 28,
+      "detail": "Both helpers already contain the same 10-byte prologue plus three-byte JMP over zero padding to the unchanged $0C00 loop. Earlier six-byte shrink increases existing fill from22 to28 bytes, keeping PRG size stable; executed helper code/cost is unchanged. Three executed identities save six cycles."
+    }
+  }
+}

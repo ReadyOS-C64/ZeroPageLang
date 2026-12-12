@@ -1,0 +1,188 @@
+{
+  "format": "zeropage-r35-independent-edge-checker-counterfactuals-v1",
+  "status": "success",
+  "cases": 39,
+  "rows": [
+    {
+      "name": "ordinary immediate",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "ordinary retained direct compare",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bcc",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bcs",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional beq",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bne",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bmi",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bpl",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bvc",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "conditional bvs",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "removed required branch label",
+      "outcome": "rejected"
+    },
+    {
+      "name": "valid two-identity rooted DAG",
+      "outcome": "proved",
+      "identities": 2,
+      "dependency_identities": 1
+    },
+    {
+      "name": "backward nonheader edge",
+      "outcome": "proved",
+      "identities": 1,
+      "dependency_identities": 0
+    },
+    {
+      "name": "fallthrough",
+      "outcome": "rejected"
+    },
+    {
+      "name": "extra incoming",
+      "outcome": "rejected"
+    },
+    {
+      "name": "address escape",
+      "outcome": "rejected"
+    },
+    {
+      "name": "header bypass",
+      "outcome": "rejected"
+    },
+    {
+      "name": "wrong reload byte",
+      "outcome": "rejected"
+    },
+    {
+      "name": "non-byte immediate",
+      "outcome": "rejected"
+    },
+    {
+      "name": "indirect comparison",
+      "outcome": "rejected"
+    },
+    {
+      "name": "hardware comparison",
+      "outcome": "rejected"
+    },
+    {
+      "name": "raw numeric control",
+      "outcome": "rejected"
+    },
+    {
+      "name": "indirect control",
+      "outcome": "rejected"
+    },
+    {
+      "name": "offset control",
+      "outcome": "rejected"
+    },
+    {
+      "name": "opaque source",
+      "outcome": "rejected"
+    },
+    {
+      "name": "unknown CODE syntax",
+      "outcome": "rejected"
+    },
+    {
+      "name": "BRK global control",
+      "outcome": "rejected"
+    },
+    {
+      "name": "RTI global control",
+      "outcome": "rejected"
+    },
+    {
+      "name": "casefold duplicate label",
+      "outcome": "rejected"
+    },
+    {
+      "name": "mismatched definition spelling",
+      "outcome": "rejected"
+    },
+    {
+      "name": "legacy family widening",
+      "outcome": "rejected"
+    },
+    {
+      "name": "data control target",
+      "outcome": "rejected"
+    },
+    {
+      "name": "foreign frame ownership",
+      "outcome": "rejected"
+    },
+    {
+      "name": "invisible split or hardware frame 0xa000",
+      "outcome": "rejected"
+    },
+    {
+      "name": "invisible split or hardware frame 0xd000",
+      "outcome": "rejected"
+    },
+    {
+      "name": "invisible split or hardware frame 0xcfff",
+      "outcome": "rejected"
+    },
+    {
+      "name": "invisible split or hardware frame 0x100",
+      "outcome": "rejected"
+    },
+    {
+      "name": "protect prior separate legacy root",
+      "outcome": "rejected"
+    },
+    {
+      "name": "self-supporting cyclic headers",
+      "outcome": "rejected"
+    }
+  ],
+  "scope": "Counterfactual checker positives/rejections for unique edge, visible own RAM, retained directCMP, all8branch opcodes, final-root DAG/no-cycle/no-bypass/legacy protection and global guards. These are static checker cases, not native graph/source executions; actual universal graph CPU proof belongs to worker."
+}

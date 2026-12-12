@@ -1,0 +1,3176 @@
+{
+  "status": "success",
+  "sources": 288,
+  "frozen_source_files": 80,
+  "compiler_sha256": "46c2496a8885dbeab4f4661ba55ec892fc439772c88e358f2fd407003217028b",
+  "checks": [
+    {
+      "source": "examples/repeated_hello.zp64",
+      "old": "build/opt-after/round35/comparison/repeated_hello.prg",
+      "new": "build/opt-after/round36/comparison/repeated_hello.prg",
+      "sha256": {
+        ".prg": "45428c051fba6c82e0d4ab413357e5efd938b22b3a64b611a5a61861f919bf9d",
+        ".asm": "b5ac6628b89931445c3b6ba7d23fefabc39bd35eb16b015693f179c1b42cb9e0",
+        ".labels": "5a2a1399a92e645881ce463fe51575b553e82bae4ae077296a9725c19b750415"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/repeated_hello_buffered.zp64",
+      "old": "build/opt-after/round35/comparison/repeated_hello_buffered.prg",
+      "new": "build/opt-after/round36/comparison/repeated_hello_buffered.prg",
+      "sha256": {
+        ".prg": "e804e067dec661bf01a73c75d783b91a201c42acf38fb104aaa2ca1c9e211f44",
+        ".asm": "9c4c8af4eff080326a159cb9980be93d288cb86d886c1df07c84e47d150deb19",
+        ".labels": "0e98704987bcf6689eeb998eab78e3de3924b9a3c08972fa6585530ce74c6c8e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/repeated_hello_buffered_balanced.zp64",
+      "old": "build/opt-after/round35/comparison/repeated_hello_buffered_balanced.prg",
+      "new": "build/opt-after/round36/comparison/repeated_hello_buffered_balanced.prg",
+      "sha256": {
+        ".prg": "a338f1c1b1c20b43715e543a12b9bc7c019a97747619dfe948c108ad56d8cc8c",
+        ".asm": "25f5ab1db119bfaeb085e0577540e86afccc124a689c93adc5713b2def4e0c01",
+        ".labels": "3ee834a5f470bab60d5fcca61cc84724ed61bac911d0ebce59d9cf590109ae4b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/repeated_hello_buffered_highlevel.zp64",
+      "old": "build/opt-after/round35/comparison/repeated_hello_buffered_highlevel.prg",
+      "new": "build/opt-after/round36/comparison/repeated_hello_buffered_highlevel.prg",
+      "sha256": {
+        ".prg": "1d83e7c0654aef21fce84edbedc0f14f10f480c81437852f4b924e906b0ddb58",
+        ".asm": "5f1aa76feca5a48e1c2ee109ca4a5f82bd608ade386f9461cd4e440591654e24",
+        ".labels": "8b2c3f69521f83cdc947fadc5b62d2cce5b73ff2183903b9373a33399e53acd4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/01_border.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_01_border_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_01_border_zp64.prg",
+      "sha256": {
+        ".prg": "e798b834d1f52e24f45076e0d3694823dfc34686dc226f0ca2f4ea23a5c50dee",
+        ".asm": "8a2210eec11ef206b7ca918c2087069e4231c3889fec45d1d9b579304f5dd0ff",
+        ".labels": "04bf176c7780058d9f36008c41b7162fd0b0171f52b9a9db3cb6e2027f6f501a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/02_flow.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_02_flow_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_02_flow_zp64.prg",
+      "sha256": {
+        ".prg": "188aafbc5b2cff38600a2f7c38e44573d9305780de2e20ad3e1ef9eabb31a8ab",
+        ".asm": "52efde270565630b45132471a48b171c42a4b8cf8fb7c50c69fa0034cbbbb886",
+        ".labels": "a629488838ad20035e68c940cf551e9feec48f6ebbf1d7b4d905ccdcff60728f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/03_functions.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_03_functions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_03_functions_zp64.prg",
+      "sha256": {
+        ".prg": "9be9a78fefeb763c365339069f5628aee68439278d0318272a079336f488d0a0",
+        ".asm": "e739e4a09ee39c10277b7a4cc55bf7df5098f92e749c3d348ce301e7fedced1e",
+        ".labels": "66b089669c95b8241d59ad32c07f15131c13be01c78673a99b8be27f9b0c6c92"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/04_types.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_04_types_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_04_types_zp64.prg",
+      "sha256": {
+        ".prg": "bedc421e55165a50e92ac4e1ef44dafde9f64b6152e63748159863e4d7fcda0c",
+        ".asm": "9c68dcf5bedd199a4dcf0bc8ec815e98861796b7d47e36700d3c93564223a33c",
+        ".labels": "23709ca074dc98f5406301dbcf45f86a6a0f2b4535f3dae04f9e37b63548bddd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/05_struct_fields.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_05_struct_fields_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_05_struct_fields_zp64.prg",
+      "sha256": {
+        ".prg": "c5a460a28f54376eda2f2765334254497ddba82fe0412dd6346b4f9a197e831d",
+        ".asm": "0fb51c5a26b22653a11492b345c6a989ddf5c3a92cbd402c39b2f22d53a388c1",
+        ".labels": "e040f5ff6885687742d90849d5784f3fecc974c65f312aa7fd6a32fdc4d578b5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/06_module_main.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_06_module_main_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_06_module_main_zp64.prg",
+      "sha256": {
+        ".prg": "2ebd5e09d08231cc7fad77a88355c81dd6a8988e3323a37d43862d68e8babcfd",
+        ".asm": "9f231b008f42e7252aacb80b9d265b04e27f0952ba6fd54cef4948b9699bc5e6",
+        ".labels": "96692321b74859f5d408706bcb1fa27f0c8ec903fafa26dee2901ef64bad1700"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/07_loop_control.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_07_loop_control_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_07_loop_control_zp64.prg",
+      "sha256": {
+        ".prg": "5298132b38458d0a21be6b24fd78d5bae092820bcbd9a645454bdfc2c7fc32eb",
+        ".asm": "529c357bcddd8fff124d1a1c6b2a76963f287bfe8ff8ad7d7a1e66ca8a1218da",
+        ".labels": "e825a7cd10daa93305e559df6e45cbccf0cf7a93f61497d045dc3801992bbd51"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/08_assignment_math.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_08_assignment_math_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_08_assignment_math_zp64.prg",
+      "sha256": {
+        ".prg": "f24340add86d9ad029714e25b986a6f614d5caabde42629d87ac01cc3889dd02",
+        ".asm": "e1449b208cf8b0d52a7f5c5fb8553998a10234be8c85e902622b08767d996d6c",
+        ".labels": "14ef3548dbc1d50bfc8ba3e38fec1c2a752148d8a00149d6c54802d90bbb0659"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/09_console_scroll.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_09_console_scroll_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_09_console_scroll_zp64.prg",
+      "sha256": {
+        ".prg": "1bffa6039fafc4e8006f86f67bd64591403513166091ae118abb05d21f75eb36",
+        ".asm": "a07667e528c1d8f85de6e1d6879f8b1d2aacfe66d3663fc4b4c44e287f3baaf2",
+        ".labels": "7b8a2033ba3f833af6e4b96c3ac36cc62bc9038550b040cb78058981f7824d52"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/10_inline_asm.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_10_inline_asm_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_10_inline_asm_zp64.prg",
+      "sha256": {
+        ".prg": "e08b63b5e29663211f74296bcbf0f53bb61e98ee74b535ed36f50021b00ec207",
+        ".asm": "30de6701ba34b0495669d05878a8f277a338af55fec36919c331b19fc6d5b781",
+        ".labels": "22c9c0a3914e792799ec97d94cd9409454c60764a57dce659f12c2188db9ac6c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/11_strings_petscii.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_11_strings_petscii_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_11_strings_petscii_zp64.prg",
+      "sha256": {
+        ".prg": "100abd6c8e5b655a76924f80ff89a124ac39c43d6a3c94f2beb2e44082f243ab",
+        ".asm": "d89d456ae95f25cb09dc454c7cf031b8ef1042a2a7ece2d445ebcb8a8714daae",
+        ".labels": "58a1cc0d680c973fafe9f27b864a70a0b888fdcbb665bd8c97b4e6993513184f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/12_mutable_strings.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_12_mutable_strings_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_12_mutable_strings_zp64.prg",
+      "sha256": {
+        ".prg": "2f152ba1db626b042fe19b87c9dc7af27d4aa2133790c74a6ad41cfc5043e92e",
+        ".asm": "56744f5bace0eb54cc817850f1beafaac3305995d2312ad5be7c5a5b04f79519",
+        ".labels": "95782f0d03cf319caf96498c7e759df3700c077a4234f1b3560999f3179c2405"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/13_string_controls.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_13_string_controls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_13_string_controls_zp64.prg",
+      "sha256": {
+        ".prg": "c93dbaf450552343250a337d4b95aa4103a0e752170e66e52ebcc4631becd8d2",
+        ".asm": "d3613379555f6d4748ecf651347cd503d5817a8ec1b54315a7cb7187e1713e34",
+        ".labels": "561be07b657ee0f55d8979b08b554c217d24a64e3c63ef39ded4ee3a64a8b22c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/14_keyboard_input.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_14_keyboard_input_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_14_keyboard_input_zp64.prg",
+      "sha256": {
+        ".prg": "b35c140045447c5443b3340b359127e28378fcfef9e6d3ca2b775c9bc93495b4",
+        ".asm": "b85d1c239afed6d85171c51a6abff24fc25f900cf859904e8429c9b9fb7b7cce",
+        ".labels": "faf53a076f7a0ab111b6d22572f841b6f636bf39ef47f538b3595fa726548468"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/15_array_lookup.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_15_array_lookup_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_15_array_lookup_zp64.prg",
+      "sha256": {
+        ".prg": "f1b48fe9f74879cbf2ffbcbdf20f119f7100612bbf199e0c8cbdcb0d4e1b7938",
+        ".asm": "f0f23f238eb273af027bb8ece7fefa84528fd17c6a2372383eb7781300bdcebf",
+        ".labels": "395751e56e88cfd097f18a6700a6285b4942b6314a05f3273347401cb7f1fad1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/16_inline_asm_strings.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_16_inline_asm_strings_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_16_inline_asm_strings_zp64.prg",
+      "sha256": {
+        ".prg": "4e4b7ade2db5b12d998fe4c9b35d899cc90f29bb4d16c1d8b0ade78782b0e6ea",
+        ".asm": "90ae3e207cf59c11fccad321324a3f45897dbf78ac0765ac79040cf3d2b6e05a",
+        ".labels": "8eb10f164956b47dcf6cb9a68bd5089664a3587761853ee60832f147578290c5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/17_for_array_loop.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_17_for_array_loop_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_17_for_array_loop_zp64.prg",
+      "sha256": {
+        ".prg": "62443d2e2a49f2f57ed291bf7590c1e1b20305adf1ab53a74a260cdf83f93a92",
+        ".asm": "44683980eb358671088c8ffa08ae253f4d72eea8ff6d4b612b6e3a65adc0f3ba",
+        ".labels": "f713c54999055ff5c25f6643dac5606bf14bb19783ed0090eee2ce445fd47277"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/18_switch_dispatch.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_18_switch_dispatch_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_18_switch_dispatch_zp64.prg",
+      "sha256": {
+        ".prg": "062e2a67a7dc405b640e489c9c31aa4702c8f856b75e474bdf4fd5dab547066e",
+        ".asm": "f7325ba33eca5943537e8b625184804ef6cad33fe17d502a8fda78dd73c72db3",
+        ".labels": "673e6a9d11ab5c56d7321f7a3dddf364bdcf6a12280cce236cf2520e94ad3332"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/19_enum_struct_game.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_19_enum_struct_game_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_19_enum_struct_game_zp64.prg",
+      "sha256": {
+        ".prg": "bee50e90bab6123d45f189d7688f638407c81e2b2bd89a261ee883ff67ab6bac",
+        ".asm": "edbd5bb31920b6c6c03e01fede34507f89b0b135237d8d13b7e7fbcf88f0f082",
+        ".labels": "4fcc90c103f0703d8a33c4c268b2b5caf19c99f6edee43db2ee97c803aab8641"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/20_struct_value_helpers.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_20_struct_value_helpers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_20_struct_value_helpers_zp64.prg",
+      "sha256": {
+        ".prg": "5a28aae5265ff606edb8c54ca6e56b75e712bb2c67f6388281ded33ababe94db",
+        ".asm": "b005b1256b76d9774546badb55bd7647f87828c35aa70b8c48c7ca2791d481e7",
+        ".labels": "69f9da2095322ac6a8339758d6c005da57fc9bf2d1c11b77b97f8f5039551323"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/21_pointer_mmio.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_21_pointer_mmio_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_21_pointer_mmio_zp64.prg",
+      "sha256": {
+        ".prg": "a73b0210522daa1871070af9167fd706805694b6c6d64f42d4816c2d36e7eade",
+        ".asm": "bc06462458213a83e887ab3ba79bfc9f8e30654c3094d5af852726b42f01096c",
+        ".labels": "9a66310bb9d919fc04e2076c0414ec0bfa49d2c5b7adadc705ed642d539e2529"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/22_pointer_indexing.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_22_pointer_indexing_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_22_pointer_indexing_zp64.prg",
+      "sha256": {
+        ".prg": "431f96fc5386bb4db77c2c681845a2f990e979d82f0ab14413d9a06a11e877f6",
+        ".asm": "48f288c0d2c1c37321283fdf98ab26c70e2dec6953d57bcb197e1892dd88a5ae",
+        ".labels": "5e33eb32714ccf081fd174c836116f545ff8950d772176c7beba6a37bd47a2cf"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/23_as_casts.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_23_as_casts_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_23_as_casts_zp64.prg",
+      "sha256": {
+        ".prg": "fd8053a3587301190f65b2e779c34bdbe34ff970b1cbc143f6a5b2975e560848",
+        ".asm": "b0363e35da7c878a04f55334e05e1092ebcc17c0d48a7b09b900df53cfc96a4a",
+        ".labels": "6ab1eff4eb3ad2b4a081cf6d50968ff8f0d78c3e83b63d9faec52b93ae943e8a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/24_optional_union_event.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_24_optional_union_event_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_24_optional_union_event_zp64.prg",
+      "sha256": {
+        ".prg": "7b2ba04364f5ca2ee516d8230133bc2afc4d747e9602a9f4955aedb19358ea76",
+        ".asm": "e1ea1cecd0a5212bf7852ac7e2579256049ad43c9efe2a89bdb45c5022fca0ad",
+        ".labels": "cddd0e8be6addd1066026247c3144c28ad9a5c220f5dc0e93d2f19a4d83d9744"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/25_struct_array_table.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_25_struct_array_table_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_25_struct_array_table_zp64.prg",
+      "sha256": {
+        ".prg": "f10f35a6f0db661cd195501d06e6b06dfb82729146421d4ac1eed4da51295b96",
+        ".asm": "db60f5e32dd0072dd0ad1c445532684b8329b3159dded4a4f406e67b02fd4c45",
+        ".labels": "56e8b8479551c672e5ca4d03f14bef0170ab798305b13f465a764e667b86ee34"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/26_static_abi_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_26_static_abi_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_26_static_abi_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "33eef91dfc4602da68c7ba0edc4f5e92f0a7c411570ee0c7fc6042846a53afd3",
+        ".asm": "a9a02ba298470323aa02ad41e1cd246bf40a7434cf6727bb65339a443f957a6b",
+        ".labels": "f09a86bc217b77896bd65358c828d727d852003167a2662a156c7b24a4570568"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/27_stack_main_border.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_27_stack_main_border_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_27_stack_main_border_zp64.prg",
+      "sha256": {
+        ".prg": "245219d7e439c3cc5244ea2d93daf94213a1b3170d9565f6b45cafc12aa0eb61",
+        ".asm": "765971bc1249249fcffd330fbf811a1e28224dc716bed46741d10bbbdb8884f1",
+        ".labels": "988ed6b82f6490496619147f3eb0d573a42c32780e655bd94f7c667ef8797fb8"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/28_static_calls_stack_helper.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_28_static_calls_stack_helper_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_28_static_calls_stack_helper_zp64.prg",
+      "sha256": {
+        ".prg": "30f629aee150ba7c077a44ef2631a6f04f527a81a0b85dbda3a5814093df4fc4",
+        ".asm": "4b50be0ad0ceac11dd2804d45055466443cdb832be39cb94e8c5bb435192b419",
+        ".labels": "0ce4f47eb3a588eef47edea1c6408d41aeac04136be08bcb3975d06be4045771"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/29_module_rodata_assets.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_29_module_rodata_assets_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_29_module_rodata_assets_zp64.prg",
+      "sha256": {
+        ".prg": "bcfb24e9c953e31213da3cf6b7354d305faa0721583282a83e5006867ac712d4",
+        ".asm": "7bb896ad54fc7b7d540e2449cfe89941788920b016a09c062d7b68809a3a947d",
+        ".labels": "796132dcc993d4014fe0275d3051f3e6e7a98d36fbe704136ff8b478b8c70cca"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/30_stack_main_calls_static_helper.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_30_stack_main_calls_static_helper_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_30_stack_main_calls_static_helper_zp64.prg",
+      "sha256": {
+        ".prg": "1f9e01ba5265e6a1ea51143a2ea39a578ce19b61dfc55b3f5258005e0bdbcf3f",
+        ".asm": "8ebdc2e2e2a6e52816a7aa45645c0d8a78342b3ffeb599bf50da218691710c2e",
+        ".labels": "04894013292fd14901b1a0e2a84d1baa312e5577ee8144208b5b62be263519e7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/31_stack_calls_stack_helper.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_31_stack_calls_stack_helper_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_31_stack_calls_stack_helper_zp64.prg",
+      "sha256": {
+        ".prg": "b1e514dfabbca6f6fc14fa69c6d03d99f3cf9012e4e079c985be231a6eccf7c3",
+        ".asm": "3029c8a1eeaba8bc99ba371eefe1ce9f1a6c6e890ddfada43df36fa7358ebfdc",
+        ".labels": "335d07123a05b56181a1832c432ff3d9ac5b954b82ac873fc48adbfb6a316de1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/32_stack_recursive_border.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_32_stack_recursive_border_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_32_stack_recursive_border_zp64.prg",
+      "sha256": {
+        ".prg": "8c5813651da0d7a79e96c8440c3629324805c43b9fb740f47665bdb4709d9b0e",
+        ".asm": "d82e293f7fa75b5837820fa2a2358c6b395af347082c9b036b2dd2393ea04c77",
+        ".labels": "ee29f3eb005ef4fda98060be6e3f987df9eb56aa7528dc6e996ca52c52d1c6bb"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/33_reu_copy_smoke.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_33_reu_copy_smoke_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_33_reu_copy_smoke_zp64.prg",
+      "sha256": {
+        ".prg": "80ec8c49e44172259d5d1d3457ed5d2724ecae423c66ac622f3e2bf8fd809a69",
+        ".asm": "5cbc1765bf1ec8aa879472b520592ab2db375fd2ff3271e59741c9d84aad00db",
+        ".labels": "2815babe4338e5c8f4020424ebe858a810f5cc3258cd1b3d625234188b815b35"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/34_near_heap_arena.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_34_near_heap_arena_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_34_near_heap_arena_zp64.prg",
+      "sha256": {
+        ".prg": "44428baa44ac31f21b93a425bfa5bb87c072164ace535c1a4c4221e966660101",
+        ".asm": "487d8a8991d2d16d79461d0cf21c593c1f0aae48b8f59d03f0860a8dd6d2fc8a",
+        ".labels": "34338cfa6f8ab3f1d39c2baee13b497b2a5ecf483c10a9b349c07de82672044b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/35_fixed_heap_blocks.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_35_fixed_heap_blocks_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_35_fixed_heap_blocks_zp64.prg",
+      "sha256": {
+        ".prg": "18008b7efddbc6ceb20ec38e141b1ca7487e7fb0337b56af61df541df5fd4be2",
+        ".asm": "5fb71f36847fc5ed0904e168cd1bf5b2a2b9aa6b06ccb5b2f76c2623b9b9c70c",
+        ".labels": "2b620b76b29b282bc88b38d2df76c02d5fe040c00f4768c578ff71a3aa64d835"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/36_far_reu_arena.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_36_far_reu_arena_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_36_far_reu_arena_zp64.prg",
+      "sha256": {
+        ".prg": "63a76b79b5ff7a433185edc9ee0369b9b04d10961f83523cb86379179893fbde",
+        ".asm": "8ce953e49f93088f78c25a58da6aff9dc0ed34873010ffba76c9c1c2cdfa218f",
+        ".labels": "921418cf56b514ed21c1bccd1d0e82ab2669b670b84f10bb7dab3d07b1fd9e85"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/37_far_reu_struct_view.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_37_far_reu_struct_view_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_37_far_reu_struct_view_zp64.prg",
+      "sha256": {
+        ".prg": "04ae6ef24528cf20896b44753143a4ec3c47789dcc77409872dbe1c77044b29b",
+        ".asm": "7afbd6276ed65ea3ca186b64f33c8427f787d71ebb5ccb6095c01459be877c55",
+        ".labels": "a381ef7b214698442143e7bd32c6394c87dcd56317496e511fb094105cd3a6b3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/38_far_reu_materialize_flush.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_38_far_reu_materialize_flush_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_38_far_reu_materialize_flush_zp64.prg",
+      "sha256": {
+        ".prg": "65d528cb1c5559d0463ef1bd7f3a29eea9a4f277fd736e1a20924e57b8be75b5",
+        ".asm": "0df07195bab62cb0d3f5443b60a4ec280e64b5453007f028abb9c4d341de3d07",
+        ".labels": "6eb3e354cb3f030233261191ddac161b7c4f6f40ef5bdbeb1a53e2e568ddb393"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/39_far_reu_materialize_range.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_39_far_reu_materialize_range_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_39_far_reu_materialize_range_zp64.prg",
+      "sha256": {
+        ".prg": "666f4ee9f694de7ad85756f9a6d938bca18539bf40864bd632a9c45b2ac5ba9f",
+        ".asm": "96dc73c7ba4dcbd5da578629478d433c8a0d10607c371097051349142d49d199",
+        ".labels": "860b503e78a1898ad6485e140daff93ee87a6234d9d66c3b74c81bda78e2134d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/40_module_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_40_module_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_40_module_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "e3e297fe19485254d1fd22ba357869c7011d46ffeda008d36b3bbd386570995e",
+        ".asm": "0e6079d83bd9c440b82808aa361348d24ffe7067dc456b17d921ff1b90b7dae9",
+        ".labels": "955e20ecd054b9071ef630e745419774f7e4428b7edf92c081dc3fbfa6d51973"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/41_module_binary.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_41_module_binary_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_41_module_binary_zp64.prg",
+      "sha256": {
+        ".prg": "17444a7fd741139ed4ae74e293c8549fb97f4a303d42a50adb0bed84c2dfc2a3",
+        ".asm": "9252fcbcf82f31b328a97b18e338d039740afe10022474ddb37bb59f01eb4e0a",
+        ".labels": "29e30b7ed5b58f5f7ce1807c73f34550fd606796cc028ad1a11921476c3452a6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/42_module_ordinals_relocs.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_42_module_ordinals_relocs_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_42_module_ordinals_relocs_zp64.prg",
+      "sha256": {
+        ".prg": "19078f26e372548f8c58c19240961b9ae9260010293638ec29043d2df1d7149c",
+        ".asm": "eba886b179da3ca176539109ce28854c15aca53d1b1eb3d87dde395db12ebecb",
+        ".labels": "23088a6fdd69ede80b0d3c3c11eff1a76daf8b3b954c558d43714181857f3467"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/43_module_rodata_relocs.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_43_module_rodata_relocs_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_43_module_rodata_relocs_zp64.prg",
+      "sha256": {
+        ".prg": "cf21a81f56d292e3c60035c160588c3f0ec3401a39aef7c5f24699d828cb3da8",
+        ".asm": "77dd97e70607a8709cdfabd880453a7184e2d8361ffec4b18cfe3494ff94da39",
+        ".labels": "5c39a111a8884e2356de7f47eb253a725e380d29c6422d676a827adca598ee08"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/44_module_loader_window.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_44_module_loader_window_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_44_module_loader_window_zp64.prg",
+      "sha256": {
+        ".prg": "bf44e69db6a0b72ace28f2f6aa0f3dd0e21b7455ff13535b6e47180dc16c16d7",
+        ".asm": "95f83a7b18f5eca0056d290405033080ff8c77f08573962b7bbdaafe52c0abe3",
+        ".labels": "29e30b7ed5b58f5f7ce1807c73f34550fd606796cc028ad1a11921476c3452a6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/45_module_relocation_sim.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_45_module_relocation_sim_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_45_module_relocation_sim_zp64.prg",
+      "sha256": {
+        ".prg": "52ded610965816fd6ea36bf1491b312f151e64da688bf6c3052f25b8e6afbe0a",
+        ".asm": "8d8feb2dd5ae256137a3a1efe72468449dee8b39db7e0a5392c4d11d166a6cd6",
+        ".labels": "af50ffd35d3de2a15490a7f53f3ea8862b914fb8b3ada9482938f142111c8324"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/46_module_runtime_load_window.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_46_module_runtime_load_window_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_46_module_runtime_load_window_zp64.prg",
+      "sha256": {
+        ".prg": "cc8097a73803020f5324a9549a031824396faaccee06c7bd31f65dc4471d4b96",
+        ".asm": "68a21d0024bd2ea875cdb55ce8f3e5699b81b25f09e76680298390bd72b1d33d",
+        ".labels": "e01c3c6ee276ed6b3a2d6c359eb127a2756c3ba58bba2f71bcbfce8c314ad193"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/47_module_registry_state.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_47_module_registry_state_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_47_module_registry_state_zp64.prg",
+      "sha256": {
+        ".prg": "ce171b7431c4da528047c9d9afd61d92b28f10f08f191e93b338abf99afdb00e",
+        ".asm": "e91e76992ca10ad72f0fae427ed68127ae79ca59f9c687551ef96babe8eb6def",
+        ".labels": "dbf73f023fcbadaa095cd3885db042e11382d772143d520eaefc88cc5f357539"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/48_module_unload_state.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_48_module_unload_state_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_48_module_unload_state_zp64.prg",
+      "sha256": {
+        ".prg": "39e1bca898f935cd99776c637179f3e31c1c44ac329b0ddaf995c88e61481efe",
+        ".asm": "0f7050a03c198e89bfa57ddfe448e07717599dee4cbf041f554a88a8201557f2",
+        ".labels": "0e3e5acb926a240cedfb088fd6a5e5e4b7110d1932d5c8f9679be35000142c71"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/49_module_dynamic_call.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_49_module_dynamic_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_49_module_dynamic_call_zp64.prg",
+      "sha256": {
+        ".prg": "d4e990b7812b501bfff4764015b6ab889ca9ba4fb2c8a7e23dc1bfc10f298384",
+        ".asm": "ba573eca0617a02bc54af4a2a74ebfa9320fe1522a36b7d42680d84babdc27d5",
+        ".labels": "5a4b4858b3b1082bb8fc8eaeeceb548d9dbba95bb06e4cc1930e332d2728f12c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/50_module_disk_load.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_50_module_disk_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_50_module_disk_load_zp64.prg",
+      "sha256": {
+        ".prg": "b87e801b3dae1fbb125d39d1c320419a7adb5a789adbc13bf7ac3d6e8633c87c",
+        ".asm": "0d24e3169480a3b00680e1b3aa0fb9ee35d518b591c0366f8e07fe45d0ff52e9",
+        ".labels": "fb9e0f386230bf8965afc3745e9998a26572b591905c4a0c780f7620eed0b323"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/51_module_disk_load_real.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_51_module_disk_load_real_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_51_module_disk_load_real_zp64.prg",
+      "sha256": {
+        ".prg": "295d1595fe688b2bc93a948d74a6d7a497bd781abc9263bc9bdc9fc38231e039",
+        ".asm": "c39d3b33d91fc50be215a341ef93c45fdc91a1be1b1679c24c6d836cfd4004f5",
+        ".labels": "8fce2323240c71c8be714c261432712f4fdd5c6c7bce7da4be5ddff53daf86ab"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/52_module_preload_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_52_module_preload_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_52_module_preload_policy_zp64.prg",
+      "sha256": {
+        ".prg": "76c51823b9b6c790cca6eea14da74ad04c678ca99c620ac0df7769e5d3750cd4",
+        ".asm": "84d37c00ec9b8a5c58732989ebd25992e6aa86e6f54166e7f0faed33abd08505",
+        ".labels": "580ce0743b9d8170ec4d5b8149d0a8e3bf9ce16479de7e34a9a3cb4b317144a5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/53_module_on_demand_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_53_module_on_demand_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_53_module_on_demand_policy_zp64.prg",
+      "sha256": {
+        ".prg": "d07dc2da55fd348e38d52fae61807e583f4481c14cd5f30c9f2486832f3eb0e0",
+        ".asm": "8e79777d79c6e888cdd79a9cf0bcd4e1e8b7678bb0beb0c59008f6cc4b2db22d",
+        ".labels": "1997c8e4fe2f163f5488f150f8dc3f121d5b03304fc8f07c98ab105eb4dd7f43"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/54_module_dependency_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_54_module_dependency_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_54_module_dependency_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "0de094945c3c6420bddae6b00148e749612a55928f26666d930a3c4f09ff5928",
+        ".asm": "698bcc7f58f04bce534856dadab52dec26cf77125f7106b1f7c9e5caeb4b136c",
+        ".labels": "5fb043d56b002f1cd561abed04e623bf6aaa821d3e8a0c2a70888ebb8b6eb463"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/55_module_registry_plan.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_55_module_registry_plan_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_55_module_registry_plan_zp64.prg",
+      "sha256": {
+        ".prg": "6c01a03b536e9667f1d70eccd88187c99d7bafbd996e7e9f00f19f6fdab0a75b",
+        ".asm": "a5ea7530e77e3566f1d3b4076f9c2b40fb2605630241cd5fbe235e1c525d1d7c",
+        ".labels": "d05c6acfaa56cac648c4bb6a338ade4cedfc6ceccf85700fc7f4d1360017ee2f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/56_module_disk_reload_matrix.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_56_module_disk_reload_matrix_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_56_module_disk_reload_matrix_zp64.prg",
+      "sha256": {
+        ".prg": "2c9b3a4a91712711bed105c5208a9234e33858c220c401b6b5edf7d2bc62d7ef",
+        ".asm": "223e3d2df3501e1a1b9363c8922c89e5fd9c536d171e8838df9a27d0e663c2c7",
+        ".labels": "d6c13c753db4fd99eb43275b680a2b39f045c044def43e874b0d8b9d62d8738b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/57_module_disk_manifest.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_57_module_disk_manifest_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_57_module_disk_manifest_zp64.prg",
+      "sha256": {
+        ".prg": "e8245910184d205111904b6a56af477d382df7e0f75a7dac232d0684ece36ce1",
+        ".asm": "78d25d82da7f484730d6ac7f71b33373298e36ff63c7434f348908286368229a",
+        ".labels": "29d3f7b5fdff966cc5021d82fae946cd5d9e88cb6e188a644fab2315c0ac7723"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/58_module_registry_rows.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_58_module_registry_rows_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_58_module_registry_rows_zp64.prg",
+      "sha256": {
+        ".prg": "67238018104455b34d443b9d98e88f4ca0d69e8d9903b220e388857592e1a9a0",
+        ".asm": "9a05b5618a8f1c5607d68da61af820dd9fd8ddef4cbe77c8dcd348f2c37e9b0c",
+        ".labels": "54bf93e7d9209deebc80f1e5d69f7670b204ac4814b38845329586cf61ed664a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/59_module_dependency_disk_load.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_59_module_dependency_disk_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_59_module_dependency_disk_load_zp64.prg",
+      "sha256": {
+        ".prg": "2e940d0c8012e10fff51fd9af36c6076cd6b252fddf7d44ceaeb88f481e2db8a",
+        ".asm": "a0af94f606136c17417c7ed95f675e1df56a5a913833fd89cadd0bf5811f2a37",
+        ".labels": "79a6500b241a6e2038de8e41e94de01012a7cea4900d09f94978e05192992efc"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/60_module_dependency_call.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_60_module_dependency_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_60_module_dependency_call_zp64.prg",
+      "sha256": {
+        ".prg": "ff318e186d7c93032559a36284249f93a358e90d11baade7180f55ab26e3d9e3",
+        ".asm": "897a5c1a9bccb72ad11b8cdb455134dc1c61890f89b4914f0f1ba04d1378f427",
+        ".labels": "44b49e5ebe5033f2e702c664f18444a46be5fa7985e3eab27dd06948db105dc2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/61_module_dependency_unload.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_61_module_dependency_unload_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_61_module_dependency_unload_zp64.prg",
+      "sha256": {
+        ".prg": "54cdef1f7a7b38dd4f1e30a48eb7070b530dc29462d9017c372b329dfee9cddb",
+        ".asm": "66c4fba6cece26a223f42373c42337ca3a403a8d41e301020caf0d8a1afb9d73",
+        ".labels": "3ad8e2553efbb260de47cea1fa52730815c8aa0e3e3fb5fbeac98a5bac5122a7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/62_module_typed_dependency_call.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_62_module_typed_dependency_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_62_module_typed_dependency_call_zp64.prg",
+      "sha256": {
+        ".prg": "790918dd9a34d7d4faf78de67a2c94f1a27d25e6a359960ab2447196f3cffcc5",
+        ".asm": "a62b844a75d36f6b556d6df0ba73500d2e41742da48b2d1c5b6f8a784c50f686",
+        ".labels": "074d59b6f4e514389c82ec534cf9d3f5ec8abbd8e01989428ce1c9300166f9fc"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/63_module_typed_dependency_lifecycle.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_63_module_typed_dependency_lifecycle_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_63_module_typed_dependency_lifecycle_zp64.prg",
+      "sha256": {
+        ".prg": "13f0e7a5ec8a0eb9a44e4cfd3273fb29a65eb69b766ae3f66fe3265ba6923193",
+        ".asm": "b523cac047a8a6e736f6de6aced0aa215ea3214fb55b28abed1c4d1bbf31d442",
+        ".labels": "54b19f22c0f8dd0b339e1d234e6644ca9511bb027ca77f04451ce4a36bf3f55e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/64_module_typed_current_binding.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_64_module_typed_current_binding_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_64_module_typed_current_binding_zp64.prg",
+      "sha256": {
+        ".prg": "8ec629aaf796b9cbfd1f057e81ecd29ca106c426f72b7a0ffb75c244e65a7733",
+        ".asm": "5438fa433b728cfe89b7d22a3cfb39b60a38370b0d8a2f769a477e3fc68606d1",
+        ".labels": "259072f6bdc5014b3d110a721b629f6df81a57631af3c5c4bc6cb6ade9c3e885"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/65_module_state_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_65_module_state_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_65_module_state_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "c409429161fcc60badfaae7fb4dca20a1e2d13f262a665f2d23b2c1095b70308",
+        ".asm": "638d28cea1b2808d9e802df3168fe55fa282ce4c43cec33c5de5e77ec94cff68",
+        ".labels": "0d4b6ed8c6cc81b0e9b1bf2869f8f9f18e2712687c3c2705e7e2a1ad9fc7a89a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/66_module_state_runtime.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_66_module_state_runtime_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_66_module_state_runtime_zp64.prg",
+      "sha256": {
+        ".prg": "ef292878a2632628ccd9b594c4af95b0df03846a621e29c6fca4954dd722e819",
+        ".asm": "6e875f0e220188538e2439c05d5ebc9cdfdeb22c7d1fd210a1db4134a2b4a725",
+        ".labels": "a256fcdd81ab298b2ae31bac3a5dbdcc9d90177570730dc0273a60159cf24a42"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/67_module_dependency_state_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_67_module_dependency_state_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_67_module_dependency_state_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "d8aa9162a804617960638b68e0bd2e9533714a8995c8f92f07330e94cbce6881",
+        ".asm": "e31647e305617a66c1f0615638b800b61598fd3b2bf4a7a148d460d4b6913c06",
+        ".labels": "8046f39b3bdae4cf8277680b6352e90cabdd218abc39452aa90296770cf0c336"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/68_module_dependency_state_runtime.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_68_module_dependency_state_runtime_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_68_module_dependency_state_runtime_zp64.prg",
+      "sha256": {
+        ".prg": "88f2501959a3b6d49313a8e3083de455ddf6cb36da76b43dc97110da1f00dadb",
+        ".asm": "9aa004334428328e9d28ee8cbdb60d301d655256b46e7659e015838c43497b94",
+        ".labels": "8799c215de699011b09167ea262676287ae499be80d41546e3985dc79cef748e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/69_module_dependency_preload_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_69_module_dependency_preload_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_69_module_dependency_preload_policy_zp64.prg",
+      "sha256": {
+        ".prg": "ecf7f7b255e06df67f72c4da6fc269418c43d8be53f6254559dad79b1700776e",
+        ".asm": "596b08c34e7f51c8290e55129a2522033f7b6a8cd73d0234f4e38a0781baefb5",
+        ".labels": "1c30514f61aa1e763fe7f3bc3a38de0cb022fc9aaeb5d0fcb8a3f3598cef1000"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/70_module_dependency_on_demand_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_70_module_dependency_on_demand_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_70_module_dependency_on_demand_policy_zp64.prg",
+      "sha256": {
+        ".prg": "fb5a1ad56c10bc8644bbb7e6c41a98116d7ec3b593c76731662d37eb7bc09aa2",
+        ".asm": "d8fd59c2fb86510d7da8a096d6f5504d69880aa469792d7198da79b873532557",
+        ".labels": "0428fe3e1791e296ac6f36ab8a4160c07993bac4f0a02d25af7d5372d26e983a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/71_module_dependency_refcount.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_71_module_dependency_refcount_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_71_module_dependency_refcount_zp64.prg",
+      "sha256": {
+        ".prg": "9b3f544fb385a9d13544f49528e4a46416f3e4157598c914ec569b6edf22b658",
+        ".asm": "a160cc9dabeb7b29c5466ebc5fdd9e78c5ffd88ef69f177d0f76b6f40538449f",
+        ".labels": "45ce750e15fb48c6e53c102ce0642f9c33a4e89881fee5cd072f51e59268e638"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/72_module_dependency_graph_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_72_module_dependency_graph_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_72_module_dependency_graph_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "b33cc99942e4eed7794286f13251d94250763d92755c3bb960f2e42854affc26",
+        ".asm": "25bee1d88702abff644ed8c937d210e3fa474a8c2eeb3c27e2e453e87009ead9",
+        ".labels": "4867aa4768c3b1114fd07e35434389494177ec3e7e25e767daaa57775a87860d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/73_module_dependency_graph_load.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_73_module_dependency_graph_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_73_module_dependency_graph_load_zp64.prg",
+      "sha256": {
+        ".prg": "086eb2d2df43e1d1a9d89768c26f380ce7eb4745593a3bb3a9c2a1f53cea3646",
+        ".asm": "5736359f783e4e2e32bddc6e3ef51b1b2fae6b07cc3c64cbb530f52edb6ef2aa",
+        ".labels": "176695029461f110a06a631876e5b2f9f56be4effbc3cd04edcbcb825152bbbf"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/74_module_dependency_graph_on_demand_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_74_module_dependency_graph_on_demand_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_74_module_dependency_graph_on_demand_policy_zp64.prg",
+      "sha256": {
+        ".prg": "7c26b46198cd351df54d9c4180b22e876fef445a8ad34b175d74a3b594034663",
+        ".asm": "085dd00c244a31df14e4c3c76bfe284ddb2f7df42112e6af002a7a3dbae354a7",
+        ".labels": "52f7e590ff1ca1510f3763feff4f9d8b5afa9c01c28e754c432c265d2dfa596e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/75_module_dependency_graph_preload_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_75_module_dependency_graph_preload_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_75_module_dependency_graph_preload_policy_zp64.prg",
+      "sha256": {
+        ".prg": "fa8f75e6262d1af83a5a52600fa5003bb9de6eb71d7ad74d2a9b83ed7263f68a",
+        ".asm": "31f9e79b532cb4ebc3408df3973dc46438725843ad877091e4c335b302a69507",
+        ".labels": "3813155853194bb1c05f09430ead58065128d1faf4f3f98500062b3aa6d13167"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/76_module_typed_dependency_graph_lifecycle.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_76_module_typed_dependency_graph_lifecycle_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_76_module_typed_dependency_graph_lifecycle_zp64.prg",
+      "sha256": {
+        ".prg": "9aec89e7b2cab7e3da4a43fad905b12b189632c334dd71bd2b911bbcae517cb9",
+        ".asm": "08f0a395d6270cb537c41883f6490028bacf4edcca70861d598c4cef5db5f398",
+        ".labels": "b57a96539dab125f45684d1253b1a2c26930eaaf7bcd1d2a55f07e552d2381ab"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/77_module_dependency_graph_acquire.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_77_module_dependency_graph_acquire_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_77_module_dependency_graph_acquire_zp64.prg",
+      "sha256": {
+        ".prg": "6d903f36464a32cf74a133fc4d9c4eee9f5a5a604b1214a79ce0bd367012d033",
+        ".asm": "3ef3f5e0aa44281c3578b8d94d0891b05d05649e9dadff9f6156c32dacac70b2",
+        ".labels": "9f74e1f7e5188f780dd5e1d13cdebc42f31862c3b4c1dafc879f248ced97c5fa"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/78_module_dependency_graph_release.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_78_module_dependency_graph_release_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_78_module_dependency_graph_release_zp64.prg",
+      "sha256": {
+        ".prg": "cb9b88e0c02c8dd3f7fcec0a718bde349d5797ed617f7c5978b5561965ec314f",
+        ".asm": "7bef571caf2e851ae0c55060d3122bcef29e3900a60b7be5ed644ca5b163488f",
+        ".labels": "0f65f2cd631fff45619a2baca654b9a6937b7078a01f8b09298264ae07866516"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/79_module_typed_dependency_graph_ownership.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_79_module_typed_dependency_graph_ownership_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_79_module_typed_dependency_graph_ownership_zp64.prg",
+      "sha256": {
+        ".prg": "2de1b21838d7fec1276a76895e0f125fce4dbaf60a96fcfa9727212731c9eb29",
+        ".asm": "4d7e1d4bb8672d3755eafb03ff7a661b922b90a9996ed8085b2e7127141f0697",
+        ".labels": "784e2746a4d42a14c8e107e7a8e126de6292cbbb1749802b9678f470b724e286"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/80_module_graph_node_sidecars.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_80_module_graph_node_sidecars_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_80_module_graph_node_sidecars_zp64.prg",
+      "sha256": {
+        ".prg": "9beeda4ce7b329de93d553719533e5bbcbbdcdb92978ddeb82e1cf6cd727f9fb",
+        ".asm": "0f98f9e685a10d11a1a9697355405a7b00e328885c7fd94320360d7e770c5da9",
+        ".labels": "fd592074e4482780680894ee54c12140d98561f1416eea59b5f5784edd7cc7b4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/81_module_graph_node_call.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_81_module_graph_node_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_81_module_graph_node_call_zp64.prg",
+      "sha256": {
+        ".prg": "3bd011a8f909d55bfd7541a01a8c31d2171a62068a4959100b13274c96c43a4b",
+        ".asm": "0391cc0d1a786f6aa01acf8e11f07d7ea5656af0caae363a099c00d7d85f32ab",
+        ".labels": "fd33d24148e69b2e73211de97430a5bd3ecb37222669e51f4205d6eb6b4ac299"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/82_module_typed_graph_node_binding.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_82_module_typed_graph_node_binding_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_82_module_typed_graph_node_binding_zp64.prg",
+      "sha256": {
+        ".prg": "2843660086fcd14fcd99843baf7125e45f4abaa992963d6666cdd1fb339ac127",
+        ".asm": "fb25aa51e778822631cf7438c8e51008148f09f9b98b48c403d5b602d79411a2",
+        ".labels": "00947bded199fcdc2194733fe880251627b157ff57b76fe1dc0d232cbb15e04e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/83_module_multi_window_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_83_module_multi_window_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_83_module_multi_window_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "a9d1561bb1e6c20c74227fca8d80b6be4edf388f0f71b5b785fc45f2927512f2",
+        ".asm": "3a20f9ce6261c09529a350f4f7a26af778ae2f049f0ee2e0d98868ac7099c8dc",
+        ".labels": "aeb39089d4d51f4697fe4ab95cd4588a77167055761ccce5ad959ae505598b34"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/84_module_multi_window_dispatch.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_84_module_multi_window_dispatch_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_84_module_multi_window_dispatch_zp64.prg",
+      "sha256": {
+        ".prg": "d09e84c463302883af3ce2c13fafa0e36e5cbc9521917ba5cd7b933d2ef8b9f7",
+        ".asm": "a0c34d3a068f7334701d3a954679b322535b38a4aa86e97b791e80281079ca3c",
+        ".labels": "307507c7644e5fd0eca2b8a41a63fa182b8801b99a1182e4e7fb946aeb455a6e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/85_module_typed_multi_window_binding.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_85_module_typed_multi_window_binding_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_85_module_typed_multi_window_binding_zp64.prg",
+      "sha256": {
+        ".prg": "aac7dae82889dfd89269371d996a0d617bb233fb13caf4c3ba56696ac65155c5",
+        ".asm": "91b7b63a8226b4c41c7621728f3a9e7a621e98c48c8972971ffdd8b3af54b7f5",
+        ".labels": "0dd2548df84bfe75f88bb163ea4641e6cc08221ad5a99ca8cf3a45938fa62a09"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/86_module_basic_bank_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_86_module_basic_bank_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_86_module_basic_bank_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "537efea96b43001f024aaa08ec7f2b908e40483ad254bca38a4a82bcb8368d5b",
+        ".asm": "7a040548ba77ab36ea375b9c3f83f8ca5cb63524c6be58e9f112d9b8aee605cf",
+        ".labels": "12c9c75d3c67304aeb2763dcbcc05233415307b9c224ddbf110786225e3df6bd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/87_module_current_basic_bank.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_87_module_current_basic_bank_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_87_module_current_basic_bank_zp64.prg",
+      "sha256": {
+        ".prg": "aa7995671665e9ae23e181084c0f3fca5a92f62030b92c869e122fee01393ac3",
+        ".asm": "81472468baf5c7b083dea282384dc27a38b991191d0111db99ea377be18f04a7",
+        ".labels": "ae8f6c3faaba2dff4c844501cf1eab724bd8d96cdb4c9b3a364f92d8eddee8e6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/88_module_typed_basic_bank_window.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_88_module_typed_basic_bank_window_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_88_module_typed_basic_bank_window_zp64.prg",
+      "sha256": {
+        ".prg": "ab931e54ccbebc7a38bbcec6bfc16b5bfcdbbdfbdef6ea1382822697ae070c58",
+        ".asm": "862e782af7437fafcf5d04a468af75eb943925ce5f1be61c690880204cd870bc",
+        ".labels": "25437a4f289869b6d24a908abd3e2a634179d618b8d70f2a795a11e1ef8ef33d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/89_module_kernal_bank_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_89_module_kernal_bank_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_89_module_kernal_bank_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "e74e300035011111f764c2db1fbcc07ba0c719d6fcd094f6b50c7e9b51c39b01",
+        ".asm": "141ef331b5ace516e0988dbc565b6d750fb9ae551263d70646631febdfc34cb5",
+        ".labels": "575cc5b2a5662f3b5cca2d4cae790713ab4672c1a468108f40f2308054ee1346"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/90_module_current_kernal_bank.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_90_module_current_kernal_bank_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_90_module_current_kernal_bank_zp64.prg",
+      "sha256": {
+        ".prg": "b2210b227025a1c7155b37acb1395bc60d1f5c53358329d3ad7dd008016a9202",
+        ".asm": "fab3986a3e97228b8a966be6cd930b9218513e32ccfa701cfca22650361d286e",
+        ".labels": "d89271bd66fb0ad0f8a6f3ce8408d802b592b3351e6b2e0937d883a10a34d0d4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/91_module_typed_kernal_bank_window.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_91_module_typed_kernal_bank_window_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_91_module_typed_kernal_bank_window_zp64.prg",
+      "sha256": {
+        ".prg": "392e1326b5d1384400caf7852a2201548654c28bdba863de6731107c405ebb3c",
+        ".asm": "4952091a8607bdeab69c2fc532c85c37c31f618adf30b4305ad0cfe273a79064",
+        ".labels": "8f462856467d66297a1b5664e01a32f506f315b8e8f0fd7cb6f6dea5baed6db8"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/92_module_kernal_bank_hardening.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_92_module_kernal_bank_hardening_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_92_module_kernal_bank_hardening_zp64.prg",
+      "sha256": {
+        ".prg": "0b417981f81281744e3a70220a0efc3d343ab7a660e2f9fee4980fc784ae9acb",
+        ".asm": "684c3de038f23562c5a949d28b7b31d5096b79d9d31ab798c56179ad89829d71",
+        ".labels": "058cc030f9acb2809addfe8c2ffaa896eb163a4d6b078b9c198e516971dee9ce"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/93_module_kernal_console_trampoline.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_93_module_kernal_console_trampoline_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_93_module_kernal_console_trampoline_zp64.prg",
+      "sha256": {
+        ".prg": "07d4e938c6a79f3186c1880bffbd444e23afb8fee075e083778b9549b5e0ee3e",
+        ".asm": "5cf341919ec9b177bfab3e8784a9dd4f3d94cb9fd006094237c0dc4725bc7180",
+        ".labels": "2f5648f003f767a880b10b57f20babdd9668e16fe3a1dce48b9b0d6ca9eda7b2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/94_module_dependency_kernal_console_trampoline.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_94_module_dependency_kernal_console_trampoline_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_94_module_dependency_kernal_console_trampoline_zp64.prg",
+      "sha256": {
+        ".prg": "ac97f1e721902d48b05f11d6ab6fecb7e52ddcfdfa292ce00ac42a8206bdacd7",
+        ".asm": "af956b99a133e4fb18359b8cedacf572384065ccf58a65e076c556dcd6d6c04f",
+        ".labels": "a619b95ade8ca3ce9b51372d4c8c4f8599c743ce75fd56d5ba8a475d6b54559b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/95_memory_regions_placement.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_95_memory_regions_placement_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_95_memory_regions_placement_zp64.prg",
+      "sha256": {
+        ".prg": "f5afe597ddf62442b49fc5870de6263abd28363ec80962b69690c7fcb2e76a79",
+        ".asm": "b234ba8eb10ddb77eafe6b9785981265a12c90c314f55194775ab84d1a32ba95",
+        ".labels": "3e11ec2413a630810b37a34044f605a9ea3ddc4297331b9d9ad7a2f0b00566db"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "examples/small/96_memory_regions_dll.zp64",
+      "old": "build/opt-after/round35/artifacts/examples_small_96_memory_regions_dll_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/examples_small_96_memory_regions_dll_zp64.prg",
+      "sha256": {
+        ".prg": "0fb379787e5d785c9ab9823ebc3a39452df1a1355a456690fb5764bd3715f49d",
+        ".asm": "de883f51b5daa16cee56c27f6eb457116841e95dd2263949f1688fb307de1309",
+        ".labels": "ea632eadf4fe28de0f9a72e0be123003b1a24a5406be822e0e1fc9ab7e5bc44c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe.zp64",
+      "old": "build/opt-after/round35/comparison/tictactoe.prg",
+      "new": "build/opt-after/round36/comparison/tictactoe.prg",
+      "sha256": {
+        ".prg": "78d388aafb44d15362aeaa00db38835cc8ddb8f35b2c774a362e44973eccef81",
+        ".asm": "eee846d266380c264f04a50f624db1acab1025eebabf4a9ef43489afb6f53547",
+        ".labels": "d02cf1c42c77e0efc00ee4224d3f68e55a27a063fec60bec45cb472736be8541"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe_idiomatic.zp64",
+      "old": "build/opt-after/round35/comparison/tictactoe_idiomatic.prg",
+      "new": "build/opt-after/round36/comparison/tictactoe_idiomatic.prg",
+      "sha256": {
+        ".prg": "94a44cc6b5fb7121806007646b4d927579982fa1c5656b2dd13bb77818fd340e",
+        ".asm": "d8d5485d3b62f171477699b47e5f657fb7e6e26b7a8b7c3da1f443c62561178c",
+        ".labels": "d009d03ed912cab6a7dd295ad0c2f59c051df57b275d36ff9f458ae773ee4e13"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/custom_raw_image.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_abi_custom_raw_image_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_abi_custom_raw_image_zp64.prg",
+      "sha256": {
+        ".prg": "dcb32486db98b6dcfe44af824f270c3abaa7fb0e0ee6636b391eab9d7a49120f",
+        ".asm": "3982f26aefa7a6f7fba2b8744eb75ae11f01e5591980c77014da699bb718ae84",
+        ".labels": "0fb2f33122a1d875396a1b75e807d272676c4075c6f61ed3b7207f929c960d5c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_region_direct_placement.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_abi_named_region_direct_placement_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_abi_named_region_direct_placement_zp64.prg",
+      "sha256": {
+        ".prg": "920a3cab5e9d409b0465167010f9f294a47afbc40f84ab371ead2ea80ab92236",
+        ".asm": "2b1b47fe1e99bce78763f707720ce35560f8623c056e983473c9875fec6b9452",
+        ".labels": "613afd3cb736d5c721c43d54b6f45dc447635bb5e42e1181309676eb0efdb834"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_abi_named_regions_arena_dll_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_abi_named_regions_arena_dll_zp64.prg",
+      "sha256": {
+        ".prg": "20826d4a5a8137b66a3cbd63ea7b96269bb815df530cb3bdb9ad1497fa80deaf",
+        ".asm": "dcfbafdfa1729f4976a96aa592de797d80659d92c05ca0c50589ad196b43fa02",
+        ".labels": "f11ad5c9721b5cca3646e942c39c03ac244ddf531c92534966dfd05ec04c4be2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/startup_copy_kernal_placement.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_abi_startup_copy_kernal_placement_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_abi_startup_copy_kernal_placement_zp64.prg",
+      "sha256": {
+        ".prg": "bb338f0e3481f75492d27f52fa4caebe104e29b29aeba71a122a1bf278eab95c",
+        ".asm": "905e3db0ba01f95a352f3b130c84f62402ab772baafbe24e6a303bd4d5e4a183",
+        ".labels": "a5f5df0f8608874f04a189d79bba77a0e66695b3d3a8fa45ab5a2e83172f5dd0"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "137dffbdf70f24dde14f73bd29cc90e06061b88640c581b3477c49e3c912fc2f",
+        ".asm": "e8f6a1ec8578420179ee70d476dbcf238dec1fb19b0f01c79529f795d5274959",
+        ".labels": "3ecb556e5b4488533fc9d07220f045c6a984f75ce40502a1b6e71d6d2d9c8a61"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_active_index_chain_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_active_index_chain_zp64.prg",
+      "sha256": {
+        ".prg": "32635c8c3465278afd54d3ba8bd24c040510938793a4e2517e8358f996acecbb",
+        ".asm": "b190381a34cd6fe70cfaa636544e79b338727f886d4c5043a8c9aad55399da4a",
+        ".labels": "f008908ea40dac8d41b701a8595ade215dd48a0841a8a488a45ec335e3e5b827"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_reduction_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_reduction_zp64.prg",
+      "sha256": {
+        ".prg": "64062ba4f2612d0a429481f482fd74a3a49b2e219c7a36cc8b3ed04a6f0dff69",
+        ".asm": "c96f9078efa310616c5a8d16a1116653905803f0da982029d06e878c3184abb6",
+        ".labels": "78794281af37d5d5b524ddf76e8bbc06affacf1548b23b01fd94446f77fc7618"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_relations_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_relations_zp64.prg",
+      "sha256": {
+        ".prg": "056babdd76639163595b3d267b452a81be527f5e7fd028365b04a96728b9b573",
+        ".asm": "989fa15e60b4e95c0ad3faf956c5fc6ac53e9434e074d68f42df55e207717d39",
+        ".labels": "28687b4047008a63b29939b3d0845cfaf1e83d126888f3f2f09fa62dd834fa8f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg",
+      "sha256": {
+        ".prg": "a90c03874e701771edd4c2532e9e0c337b6cdd9afb0f94ece9910b341bde41a8",
+        ".asm": "26a204ae76dec14c7a7d912b3a784debad84b9a3b9fe301ddbdf867d47af3de6",
+        ".labels": "afb7cf7a8378948b200bc1d55c9206bb5b24ceeca03f5100d7609b2f4c658e06"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+      "sha256": {
+        ".prg": "8ff659558ce4c942dc65fce05429677d887a8a9453ef426b1547a82ad03396fd",
+        ".asm": "eba32719f37157a9abd3b63784310113e85f83f45732eb74a27bacf6e2c60a51",
+        ".labels": "ef372c263feb22d1d3b5a6f99f8b7c78d027153b088c3f4d10172b8927cfa611"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_aos_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_aos_zp64.prg",
+      "sha256": {
+        ".prg": "47232ecdff5afec72b0111d293db0b8eaedf177c2048f64e87fb15a99a446d55",
+        ".asm": "c68fa05f84141b497a642bdfe8395cda49950222019fc67247ebf220a56f6e09",
+        ".labels": "9ea1926c6c1eca947f60541e6739cd7e8db12372a21a7ad9c63e578489046d2f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg",
+      "sha256": {
+        ".prg": "5dd5892819abddedc6f0e752ff217d553d9268abc54c141feaf4994fd798e0b8",
+        ".asm": "6914702fe88a10edee0896899a70ef29dce25adffcff53f4e7c4ec2713681449",
+        ".labels": "2d8670ca4b863a4138b7c70490fab9e9ba9b9644e2b337d03c98c6e9b1684b9c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_short_scalar_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_short_scalar_calls_zp64.prg",
+      "sha256": {
+        ".prg": "0a109b2b1dfdf61c1d61c572a06c8e42420a7d5b99742e2827ebcf3bc147d451",
+        ".asm": "3f0a49f7fc5b22b218fc45b3cf548c41154f90f163ef200e1103a5dc613523df",
+        ".labels": "c5536aba7afd5a43ee3ee98be1143212386f263c7d661c5be8eae82d768f8740"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+      "sha256": {
+        ".prg": "076d4d20b42b9c1dcc0f231a11e2be74fa95b93bc54be54b22d216d91d5f25bc",
+        ".asm": "c688af084561de35e6bbedd8fd36a3c6e5ccfbf014d88d78bb02255c1e720d9f",
+        ".labels": "96262dfb05c06376bd1ea5d4670fa9a8a7a511dd3dcf71f2c61d00972dc57c13"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_active_index_chain_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_active_index_chain_zp64.prg",
+      "sha256": {
+        ".prg": "7761c90bac16e6511e7a6b60c207d36cb4fd8782b0d2de54296a3c214fe270ac",
+        ".asm": "27d280c40365296a6edf4be2b9d56dc9670f896ce0ffaca9b865e700067a7f68",
+        ".labels": "353bdb2b8b23d71bd7118dda9d2fd97577a07ff464d6d9ab6fc93bf796aeed15"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_reduction_zp64.prg",
+      "sha256": {
+        ".prg": "3d2a3d0372d75bd901ecf48d7ef7b29cfc292171db146ef0eb2d8f5a14875d52",
+        ".asm": "f050b42bf98be32b0baa8e076be1f939193f580d7dad25f421192a41437daff1",
+        ".labels": "cf211c3c0249e913e4fb53e9713cc55c2e38a52e3ca57267c555bb6775103b03"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_relations_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_bounded_relations_zp64.prg",
+      "sha256": {
+        ".prg": "abff3eec8dceb9e044805f8d447cb51fbd350ffbf97188ca3462e1919ce4355d",
+        ".asm": "f88e05d302d093b5cde8cb7e3b687cb40f5bfdbb26f05bf8fdd96a8eee1bc927",
+        ".labels": "dbc7a42482908c2c439d5f99e8c8b2c829b9673c4c8836f3ff383db1d4050ea2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg",
+      "sha256": {
+        ".prg": "6e029dbc4704fd8715835e45e434250a79f872668c9f9a590b20c79cabf0a5ff",
+        ".asm": "0097fc2e21762c22c34387f729426a43f72da402cbe398dfef03679b0450545a",
+        ".labels": "e852b0d4f4a35437deee78f886395e0004544cdc24277962478b04481cb5ee40"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+      "sha256": {
+        ".prg": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40",
+        ".asm": "9a0a523bfd673f9d8912a55c4d2d51a49969d54b66c483a8036b323d9a5ea194",
+        ".labels": "0b5a0b853f84a8e1540a4eb7dfc489a009353c5ff259237c7941e9b1afb8448e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_aos.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_aos_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_aos_zp64.prg",
+      "sha256": {
+        ".prg": "578ed3db4502f9461984b94da1795bd7511108e734ea8fb11057131c44221e10",
+        ".asm": "a165ad379e4a974f3e0689372629830ab628ecaf44b41d1d61e71fd05eef5b00",
+        ".labels": "080111534f7fb599fbbcb55dbcd692ee6deaf8c6fe1e2877849cb00fc01ec348"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg",
+      "sha256": {
+        ".prg": "0c978cb91da2f39fd0e1ecd2f370e7fef4edffa018f7dbf63d528a12a3fc03b3",
+        ".asm": "ee9669bb37c1ebd3f996103d226ab59f27ac28ba9c197a5613c0f729f4eb50c6",
+        ".labels": "147fd745fa6bbf9f8496249b8c8f5d5fc02e3891c16122e49e10a3f08014a59c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_short_scalar_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_short_scalar_calls_zp64.prg",
+      "sha256": {
+        ".prg": "799e589fe7c62d7324dd8aa84d5806797ae238b0e878b9166fade7bfd894d2e6",
+        ".asm": "357c52053ea2f0374a85ac22b5daf124a50debcdd32f2bd4461093565996f05c",
+        ".labels": "71c79cdc33eebeb7d136ba5d1fb70c88bfd1053077f39e8457efc70dc9e25e9a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg",
+      "sha256": {
+        ".prg": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737",
+        ".asm": "fc37526caec2f1704f4d00cd60d5dd831f8412bcdf2feb5023edc78dabf33d6f",
+        ".labels": "48a2c61d00b09613f8e628217a664eb0fddca04183f4752ae2108d0bfe6acc31"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_private_aos.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_private_aos_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_private_aos_zp64.prg",
+      "sha256": {
+        ".prg": "5e27055dcb9d82f67e856c1cd19aa34e582f089327544d6af5780ec714e90543",
+        ".asm": "98be74a0f4dd5a3fca6aa99b515807253490de18bf020f9a74739cbffdc525a7",
+        ".labels": "c7e1a180e4e67752699c5f724fe3c996634a8482c750ddbd49444584c377a7eb"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "e8d40b4b675ad6ffa4115f89d9fbff90b5e83280665a56eb6ddfc5f24ff30d7d",
+        ".asm": "3dad829105afd127159eb8ccd0efb88a601c9c442604952f015e0430cbefaf26",
+        ".labels": "a1d956a2831c411e6efeba3d886fefa5b8c3e6cf79c326ce4b114d4a4cff59ba"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg",
+      "sha256": {
+        ".prg": "07a520e52c60d593ff75da5e84680804a2756394cbedaf03acc39dff55f0230e",
+        ".asm": "105333f78b4c707b0dae2d508d8182e38c22b19e5477019290b4b7d3a5ac26c2",
+        ".labels": "3b14b94d792559f67fe580d416097e296914df11f31ed41811a4243a5f3931f4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_active_index_chain_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_active_index_chain_zp64.prg",
+      "sha256": {
+        ".prg": "7761c90bac16e6511e7a6b60c207d36cb4fd8782b0d2de54296a3c214fe270ac",
+        ".asm": "b2dbbde096b2839da5d06e81a2260c8dcd32a08aa862c52b37f5d61d55708c42",
+        ".labels": "353bdb2b8b23d71bd7118dda9d2fd97577a07ff464d6d9ab6fc93bf796aeed15"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_reduction_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_reduction_zp64.prg",
+      "sha256": {
+        ".prg": "8a208412c286a752154f46266313312bf04c1c0d42af8fbae4363c0fb656165c",
+        ".asm": "4477d71b16633c1846ef0e0005201dc341aa20eb76ff10d070ab829e766b83c8",
+        ".labels": "92a4a369d8e2220e0ec4bb790f12e17f050aa4edde830a0b992fcfcbe51bddba"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "sha256": {
+        ".prg": "6859003c6cfda7f49757fa5f62239fec3a8be2f9ecae03f20b754193351acf2e",
+        ".asm": "9e2a001a5d6f656835e3ba9a5818d18e3c9e3b8e8f6817a4bcdbc3618b850b3f",
+        ".labels": "3ffac5e93c9e59f87b0c1f5d827d174ca03fa6959b74e7d8d93ce3c1b5422c4c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg",
+      "sha256": {
+        ".prg": "fd4064885da44e80f7a909dae9e5119aa76bd316b0bd430f64b140433af0d404",
+        ".asm": "5aeace3a0596ff1e14d7c73f639b498410bdf9b57651ed62fd9c52650d9f6aa2",
+        ".labels": "d16f3341ba2e54d19bd214ec4392226210671599027a7c97e1cdbe3903d38e00"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_page_cross_copy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_page_cross_copy_zp64.prg",
+      "sha256": {
+        ".prg": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40",
+        ".asm": "357792dd482d0c0ccf214515d30ff57b1fd89821b471df0d603774e70605403f",
+        ".labels": "0b5a0b853f84a8e1540a4eb7dfc489a009353c5ff259237c7941e9b1afb8448e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_aos_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_aos_zp64.prg",
+      "sha256": {
+        ".prg": "578ed3db4502f9461984b94da1795bd7511108e734ea8fb11057131c44221e10",
+        ".asm": "707e394b1a45782e258e67e11d5dd865a76c6a5ade616f79a39f88358d1b9bfd",
+        ".labels": "080111534f7fb599fbbcb55dbcd692ee6deaf8c6fe1e2877849cb00fc01ec348"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg",
+      "sha256": {
+        ".prg": "0c978cb91da2f39fd0e1ecd2f370e7fef4edffa018f7dbf63d528a12a3fc03b3",
+        ".asm": "2eeeb9374b26c5eb78aa0d0fc97bbb7e741bcb0315721030fae49d302f1fbeed",
+        ".labels": "147fd745fa6bbf9f8496249b8c8f5d5fc02e3891c16122e49e10a3f08014a59c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_short_scalar_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_short_scalar_calls_zp64.prg",
+      "sha256": {
+        ".prg": "05a3e06601403440c18ea1bf1035852a4b7b3de5394a4182ee51c8fa262dc592",
+        ".asm": "6d12e9dc18e2bcc123d94ff30d9beea33d2fa1f3dc1d8cf14316c8a8bff1c79b",
+        ".labels": "bb0a907dacdba7c1fc860b376a3f950bcdeadf2afe75ca0ee3538cad782a14a8"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg",
+      "sha256": {
+        ".prg": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737",
+        ".asm": "52d5ff0e14f6933fc0ac4e09dcf5161bc2f080b1b011a6b4e3396bceaa0c575e",
+        ".labels": "48a2c61d00b09613f8e628217a664eb0fddca04183f4752ae2108d0bfe6acc31"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "1ab772862000bb58dc3a590271f55f454a769cc0f6148f4350ee65456a66103b",
+        ".asm": "5d764bb3d8dd1b7d2f20f4a80f10f690a8e327532a55eea4e3986d6118d40d29",
+        ".labels": "98db4d34adbdd791fdf30079ee3f7db405626242c4d09b4865d9e815e701cd78"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_arena.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_arena_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_arena_zp64.prg",
+      "sha256": {
+        ".prg": "df538ced0ca5994e392fa25acbf3d232dcdabb186ad29c9144655eaf60f62803",
+        ".asm": "15f837cb640e7fbfc3c0acded70cc7179689f7b5c9e11078368780a088a712ca",
+        ".labels": "c5107ac8617de0586a7a1103e4d77c39cabf2d28ac518b297b5bd2b217b9d1a4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_flush.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_flush_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_flush_zp64.prg",
+      "sha256": {
+        ".prg": "e64cdb49bef35b456e2a962b091409052234eadf63e54c65ee721702485039a5",
+        ".asm": "0099bad63e851d61e811f52ac554b2b28092119ef25399b537179e43164b6475",
+        ".labels": "41d6fc51bdd89610911c233845d46053ae344e823b5f3b06812c1812b863f8c4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg",
+      "sha256": {
+        ".prg": "364928a28a2fa5b69f97fd8b09bb00d16b398d318ab6e10843dd7ee4a51bc0f1",
+        ".asm": "951042774cd752e91e85ce91bddd67f4277d16b1490c9a839dbee80eda915946",
+        ".labels": "bf2246bb0c40027067dcaffa0d5ae3bf28077b6714526fbd2c0639414b439a91"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_struct_view.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg",
+      "sha256": {
+        ".prg": "c9d939bfc134f18f34f9bc7a6b0d1bbb980505290339e55761ebfca65adb8a8a",
+        ".asm": "8b3ab485637986ceeb1312705712d88503257bc8237bf9d2f427dfc4870be913",
+        ".labels": "0c54a4785efdd21f7a72d7ae1d529a295eda56dd37b98aaabfc6ce4df3d108fa"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_fixed_heap_blocks_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_fixed_heap_blocks_zp64.prg",
+      "sha256": {
+        ".prg": "97891ac7c0d7bd813e050c55c5f4499794cc86174f68158aee2381f2db7aa855",
+        ".asm": "eefacea5307b168b5e9f2609ce163d51494f8d908b2cc5a2f759329221fcbf15",
+        ".labels": "a0ac3ae63b9cc223aa86c018a7054fe75189d849f1b7a504e38aabd3e0314122"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_call_zp64.prg",
+      "sha256": {
+        ".prg": "7bacc3b6f5213f1399958097878b121106e966bb54caa6bbb9fb05fdbb88b5bf",
+        ".asm": "4928a5632dc830aa43a0b7b8cb5f3bac95fb07f839a1bcec9f2fb06888f65020",
+        ".labels": "d1eb1156a54ed967e845ad74742af0332cfbaa2b0f8f2fc36143f7031849a77b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call_missing_load.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_call_missing_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_call_missing_load_zp64.prg",
+      "sha256": {
+        ".prg": "ed9c46001784c2bfb931940406f11eecce1e7f3b286ac25d5d034ea6643717b8",
+        ".asm": "ada629670a4beb42ebd425c1cf41ff3ca2333e9c37c27a9650e322fda4a48c2f",
+        ".labels": "9968ce736d7283e28c176bf0e03105bf99183c436abaae10c8c353b1254ccaa9"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_load.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_disk_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_disk_load_zp64.prg",
+      "sha256": {
+        ".prg": "cb9d870fc22ee6762112800e1e0b1d6f26e04b0abc1988e7d6c74917c4d81661",
+        ".asm": "42c571ca258838e18691f0ed0e97fb70aff39d98035d726c1b07dfdde798e775",
+        ".labels": "f722bcab3ba4491d3bff284112512220a53d377b90a1a628613fd83f4f08f7bf"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_missing.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_disk_missing_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_disk_missing_zp64.prg",
+      "sha256": {
+        ".prg": "f50bd23c8a9698aa60c962607e474944acd67b5205c9bddccb891dc4defc1223",
+        ".asm": "82a861ebef51f07e8ec7d314184104b836b7acedf6320906daa59312c1f0c7a7",
+        ".labels": "57c555ef67fec653ac0b479761d8386ffd1f974b3ac1f0b68b92608ea9b0c9d2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_acquire.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_acquire_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_acquire_zp64.prg",
+      "sha256": {
+        ".prg": "a94807c0e6c0964f02950c935e150a81488840f6e35941266c8a8c2d259dfff0",
+        ".asm": "b730e10461a8d4000e28a4aa60715e9562117101fd0a9db69ab1277bd0875aee",
+        ".labels": "f8270359319ee2b6453f6e2b0485c024a5fe9fdbbc422403436430980a01321b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_load_zp64.prg",
+      "sha256": {
+        ".prg": "90d0df2aafdb3ed253a274728e2ab400a93e1d93799661fb6514332347590d3e",
+        ".asm": "6ed984bd3926e47e48de9ef03a5d15ad617d7195748da7f7824520c84759bdd2",
+        ".labels": "b1e5a3f0ab7df062c2d79f951d0da236d954d01787db2094d658125bf0789592"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load_missing.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_load_missing_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_load_missing_zp64.prg",
+      "sha256": {
+        ".prg": "8c557dd2e4c9c770a9b4bf7ab92b8b4d989c81df9cb331e3651df7c66cf96224",
+        ".asm": "324777fcb3c3d4edc19acb290188e234bf9cca5b04023b08bbe225e1cd8931dc",
+        ".labels": "5397960ea5f0c615833b56acc3ea6a25baf1ac2aa83a81ac856e41a75c5ec84d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_on_demand_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_on_demand_policy_zp64.prg",
+      "sha256": {
+        ".prg": "96eab17f575a3295ef0602fdebc1bb94b18136a83ab7fcfade81886608af7da1",
+        ".asm": "063da4d68b4ba9727e71a0b902075379fb0b4ca8d99f5d2dc937046e761303bb",
+        ".labels": "53b3ce386fd1b7cf67a00bf6aa1d9c442ce102766f913638ae803a5af1dfc978"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy_missing_disk.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_on_demand_policy_missing_disk_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_on_demand_policy_missing_disk_zp64.prg",
+      "sha256": {
+        ".prg": "b74c7e0373875893978368ac08dbe33b5ba880a95d5ca257be5a51299c403f0d",
+        ".asm": "45d45bd42de18e743203a480374714be57e71dd5a2601205124f7a7bb7798ced",
+        ".labels": "6e669043ab266dd27176c3f4372150990eb9fcd420800ed8e376a2f9db6faa66"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_preload_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_preload_policy_zp64.prg",
+      "sha256": {
+        ".prg": "585405d1158025d2550907428ceea787de464cef8b05d317a6426e6db706d0bc",
+        ".asm": "284570636280993dbc280e47c1f313e2ae2de656e04213c17633bf40cea24ecb",
+        ".labels": "dbf7f0ffa49aa7f0c537a6e6c6bd78099c6660cf10d91f756b8a85b3e1a33439"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy_missing_disk.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_preload_policy_missing_disk_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_preload_policy_missing_disk_zp64.prg",
+      "sha256": {
+        ".prg": "56efd4e3db732b7254c7f8b9a4cca05fd2ade480b67da18d0ba97c8cbe6b020d",
+        ".asm": "a990635100796f856663a991cf36e2c7d13a06c09e964f8becccf167aab1e336",
+        ".labels": "4d8f68eca82b742d9d7ac93fbb5c663e062f510e9feae0a3dafa6b41a37fb5f9"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_refcount.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_refcount_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_refcount_zp64.prg",
+      "sha256": {
+        ".prg": "95dcf26cbaa384013a09d4645ad424335103ecbd61fe00f47c50d6aa20b25ab8",
+        ".asm": "98c3ac40dbaeb211ab7ab6349bc453eae2bbf4078020a814a2b5154cd12ef8ef",
+        ".labels": "3a1f5accf36e4a0ab774938fb24488233eca5aa4a3764425af668061b6499716"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_release.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_release_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_graph_release_zp64.prg",
+      "sha256": {
+        ".prg": "c5b6454d2c89c1dc94188c236d0cb60b93c1f4d44abfc234192d336f8e7a591d",
+        ".asm": "43fb93b480e97a7739a1459cee38f159b2ec77cb07d8eba45234e86f6525d1d5",
+        ".labels": "bd039f959830e5668390b7820f59b160bae7d58489659b0b415ad7e9a068e358"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_on_demand_policy_missing_disk_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_on_demand_policy_missing_disk_zp64.prg",
+      "sha256": {
+        ".prg": "5e7b128eb0b66ebf0720870a62fb3bbb33b1a9a51a7c6b4ea0108ab83a32bc71",
+        ".asm": "a390215fbbb5ce7d449aef32988383d5e28f20330d040a0820e8581ccad0f692",
+        ".labels": "a2b355a96956ad234c9ea90f58afcf0e8f23fd57f01e118889d524977d6fdb7c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_success.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_on_demand_policy_success_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_on_demand_policy_success_zp64.prg",
+      "sha256": {
+        ".prg": "24061acff948ae3ac15bc5ad1bd8a40c299d2e7ddb3ea154fa3d4c09acfbbbc7",
+        ".asm": "bfc5cc7b4cc19013a5db98010acdf62fd25d60f17c817da407e823f51b0499af",
+        ".labels": "75b38eddeb6d4e2a0eaddb936d54a1b5d6f865a78725f557c88abdf6a76ba438"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_missing_disk.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_preload_policy_missing_disk_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_preload_policy_missing_disk_zp64.prg",
+      "sha256": {
+        ".prg": "82c057a71adac123cdc5fd875923383d1188105dd51a1c5b76ce503373253ddf",
+        ".asm": "358899c380154a16d854e45bb38151aeab0176eebe5ae3a82e9cf4cf9c5d37e8",
+        ".labels": "a6d98d573605f604e2e8f85a55f4f164cd0092fb3befadeec5d97d8837f9345a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_success.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_preload_policy_success_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_preload_policy_success_zp64.prg",
+      "sha256": {
+        ".prg": "ceb076270105a64d4f46f010ffa2adc9bca5ff13f5ee274b101d3a8bea1792dd",
+        ".asm": "9c11b5e1dca7960570b060c21de3b0075329b7792d3690ec7bc316c155ddb986",
+        ".labels": "a5ef7b38e59b3be7a296e88fb530a0252816580f78e52a316b130fea507dcdda"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_refcount.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_refcount_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_refcount_zp64.prg",
+      "sha256": {
+        ".prg": "e03931e098b365147f1677b4cbc19b42208e2cf0a2286d39b2f2c5ce22640ea5",
+        ".asm": "486c7031842f8ad8aac779a397ad12989be6f148fc9619a25504a7ade0098fd2",
+        ".labels": "57ec7362182e1b237f22dfcf405a0298eef6f3b0e166b176b54d38abc2b74473"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_state_runtime.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_state_runtime_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_state_runtime_zp64.prg",
+      "sha256": {
+        ".prg": "41a339dc03e57525d2c27a921f25787a43c2cc86bdf73eae7c409025b1560572",
+        ".asm": "09d5aa1a709c03a1c2f4648595dca7b8babd2ef6b333cfdacc4bb31ebad479dc",
+        ".labels": "436bedb79eafac2d9fc3c23a837d6abb1a724201b14843d49a655839df31ccc2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_unload_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_unload_zp64.prg",
+      "sha256": {
+        ".prg": "3aad9e422908b3940377846789d73693211464cf9692da39cf62625bc83c4d0a",
+        ".asm": "946bb2d598a08a1e29e668425c3d196107f953eb92944f4cfd5781e6cb5c86ef",
+        ".labels": "3cb1b7f40a47e957b3afc4955e2907fe4ebc94b4c145e11c989b7ef3834995af"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload_callability.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_unload_callability_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dependency_unload_callability_zp64.prg",
+      "sha256": {
+        ".prg": "fe960723fad3ef517e86059e8a0eac049082e0af2ca82b14405f9a47a38a0f26",
+        ".asm": "dde01d5c214f7957451fe1c99b1f49af32b41c1f27fa13ac70eb5edaf0023b16",
+        ".labels": "03bb545efd1ce20729a14a39695167eb26c8127c9a6e1b83bafab90cdd81e7c6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_load_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_load_zp64.prg",
+      "sha256": {
+        ".prg": "3ac18cb886b4abf63a59d74301a905045fdb316c41f0a8803a091a0ffa797b6c",
+        ".asm": "5c6d175276612290df5a2094561808cda9ff026cf5bf96eeacf35776c8233178",
+        ".labels": "a89e7cb8cb653ace4bb6d616f3ede0780c70f96b917b76159eab011ed9e1de5f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load_success.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_load_success_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_load_success_zp64.prg",
+      "sha256": {
+        ".prg": "a84e902071e240534f2c327180caf7603344fab12c479ac3d3625bc738c48f75",
+        ".asm": "2f254fd5b6636cb78357e4148fe56dd1974202b37193072a361f00a730847680",
+        ".labels": "2aeea5e48eb5b2c4a7edbde26a297bbf6f991dac4a512e269ca536cb224081a0"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_reload_matrix.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_reload_matrix_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_disk_reload_matrix_zp64.prg",
+      "sha256": {
+        ".prg": "e22634880315b398fe0666e91a98a273b2e236cb99e033f5bb3ad2478521c50e",
+        ".asm": "468d309b1ebf3fb3ba3c00f48d2da44fb1f74b482cac134274ac27c0f6ecd806",
+        ".labels": "482a6e67d033c8f50b9fa2b7647b78b6d95fbdb5a04bc08e23b6938717d5d91e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dynamic_call.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dynamic_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_dynamic_call_zp64.prg",
+      "sha256": {
+        ".prg": "1583fbaece76251a56adcb4a219b56b75d8fcc7e171ca3e2704f0004a9a8425a",
+        ".asm": "ad338be90026603947c7267fcdffbcd2546656c73b837c8ecf133e2fb8b44e56",
+        ".labels": "815f02455edf9998284860d6911c1ca8c04c86048ba6287735e93c37e0ac51c8"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_graph_node_call.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_graph_node_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_graph_node_call_zp64.prg",
+      "sha256": {
+        ".prg": "1354a6efe6a136a202cd1284936a817b558fc52b6731f1dccdf70e9e781039d1",
+        ".asm": "639ce8db3a92d05beb050ebf423b22db9eea3f06bc2334bfa212ca3de4e3c1e7",
+        ".labels": "b080c6274fb84e0ed22cfbda97edea7b9253bfa0226550535987a4f7c102265b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_console_trampoline.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_kernal_bank_console_trampoline_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_kernal_bank_console_trampoline_zp64.prg",
+      "sha256": {
+        ".prg": "5b8715df7d3811f4afbf1b295332ea47065c2f7a20d784cd859d6d96781128f1",
+        ".asm": "858fb642dccfcfe79388e3e3800892cea38714531fdf3df13262f14a800de0e9",
+        ".labels": "e60c247420316b4d472cd4e3f18e194be289f515c3a64d0be0ef37ab5afdb0a3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_hardening.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_kernal_bank_hardening_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_kernal_bank_hardening_zp64.prg",
+      "sha256": {
+        ".prg": "5e40d7813099a0be9a1cb512e6ad25aa09047a38400da12544572153cd292acd",
+        ".asm": "11eedcf9836260c13e01fd76dd5eaf9c54e9b23fc3fc7c848d0c98412aaaada1",
+        ".labels": "1ac8b21d711e27accab11a8d00c5c49a8d6a666e701246aa197295ff2083da30"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_on_demand_policy_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_on_demand_policy_zp64.prg",
+      "sha256": {
+        ".prg": "c3df9fda0eb014317b3e6b2f3f3649f5bdf6db01a800ae139e564e7e3f51374f",
+        ".asm": "f664117525b4641e0bb990c70d5ad2180727d2a58c0bdf51fb2b63d7341df518",
+        ".labels": "4a708b87c932298cab77d93642c69823b5680514e7623e298f50bba941851e74"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy_success.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_on_demand_policy_success_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_on_demand_policy_success_zp64.prg",
+      "sha256": {
+        ".prg": "9b38c54dc78fe7300e59ffc9f562389dbd483e171dac9ce816c319850687d456",
+        ".asm": "9e6cfd2e7d39f746555f8519580f9288b24f35f544198db2c8958b25baa4437a",
+        ".labels": "2b939b50510e6b55e1f2059f54aa5a831fe854f5a4dad31af925d4b0b8d9f44c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_missing_disk.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_preload_policy_missing_disk_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_preload_policy_missing_disk_zp64.prg",
+      "sha256": {
+        ".prg": "0169926c4d5599094608eb6bcf0ae176c4ebb036f3352035ef642b8394fe914f",
+        ".asm": "78a84eaf62e80fa4b47bb5f72e28aaeb67fdfc8c6991f23c175ac07d0204dd98",
+        ".labels": "ba5a904cc8b27e5f1164c1cae35b19c077b9f2facf07508b7c1115d7a95c0c54"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_success.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_preload_policy_success_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_preload_policy_success_zp64.prg",
+      "sha256": {
+        ".prg": "e47077072870e7876a6d5e41e64ea6b74232a73ce56a2911158f4aa65b0ff305",
+        ".asm": "d51bb2e9dfb46ac24e1b088e68b0f0a808893f64314e942d98b13befc27db8a8",
+        ".labels": "d180a1a1a731ce513c30ba7c996648c82f399f9c20e16193d2986aba7a2b35d1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_rows.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_registry_rows_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_registry_rows_zp64.prg",
+      "sha256": {
+        ".prg": "d331c67d1365662d1492fbed2478cbfd299d76ae8a31caf675837ea7eaf891ed",
+        ".asm": "49f335791ec2717f8839946f37acc8921d47ce8b3a9ba930da235989ef6bc0fd",
+        ".labels": "adf430b21606bc767c0a9f9b0f64726db51badfe39035776308a85281be2ce8f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_state.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_registry_state_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_registry_state_zp64.prg",
+      "sha256": {
+        ".prg": "95c43409f9859c8954c4555d34e4fd1b7563876ab66024cebbcd8242739308aa",
+        ".asm": "0d006be2e110f5c940010725209d187000ba55fd3ca9e8cde703b622e7ad843b",
+        ".labels": "ea3058f1e151a4668c5090a836905cc0fe883a7391fd560e5928f798dd2bd3a0"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_runtime_load_window.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_runtime_load_window_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_runtime_load_window_zp64.prg",
+      "sha256": {
+        ".prg": "2ef8f4ab44065151f6d203c25976335c302b4267ceb127d80dbce510d9113a22",
+        ".asm": "f29f79a51eac3c6c8b8820b0cbeca83c39ef6f9ae9b82b19cbd6a43ecfa3cab6",
+        ".labels": "dcef9ed931048fb0ea700eacc9004342314690e2458f12d6942ca81941cef8dd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_state_runtime.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_state_runtime_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_state_runtime_zp64.prg",
+      "sha256": {
+        ".prg": "2209f4a09e99275969899ef12b278ca58e0ed40a5b0d6944419e022dac422c85",
+        ".asm": "6ef3f461d66af83e73f6caf35a1c07063f679684e41791c2945ab418563c720b",
+        ".labels": "1f1ea7c16b88c63d03c8ebc876d69db58eb5821c537d52d6ad29e913e4690108"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_current_binding.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_current_binding_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_current_binding_zp64.prg",
+      "sha256": {
+        ".prg": "67d61f8b303786c4f3d4756a995eb877d1d8d25f44cb8eec2dfd93abb4cb6064",
+        ".asm": "0cda4b65189c43f6dad9332f9c4c0bf2d091cfda61b5c969e92ed47d15ae01bd",
+        ".labels": "9f86afe9bb8836b7341127bcb8f86ec4592deb1592414eba120c52157b1e6596"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_call.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_call_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_call_zp64.prg",
+      "sha256": {
+        ".prg": "8dae51f099d50b20d218e0b2d30b5aa8a960f27517e3ae1b061565a58297ea01",
+        ".asm": "8aeaef9041aaf6f3afbcb90bf94f6fc3f9b3641f07f8281144a1a3b42e2b34a2",
+        ".labels": "11fc6639194d4b250dd55a0b61eff9f2181a256dce0fe6393bcd9dc8966f0471"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_lifecycle.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_graph_lifecycle_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_graph_lifecycle_zp64.prg",
+      "sha256": {
+        ".prg": "e6a919fbe33f04b65a89982c7a30d760eef753d7c16f8c67cbb0a149e6ca9401",
+        ".asm": "7f0dddf9e4b67b2091c3ee104cd82af18c3d31219d7ee0ed1efe25206d1a2b7d",
+        ".labels": "1936e1d4f1819fa4ebc2bfa26bdb49de68f24ac758afde5d0d773b5ffa18dc80"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_ownership.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_graph_ownership_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_graph_ownership_zp64.prg",
+      "sha256": {
+        ".prg": "c5b6454d2c89c1dc94188c236d0cb60b93c1f4d44abfc234192d336f8e7a591d",
+        ".asm": "66eb70e0a782d1e0df42b4c4b25a6be530cd7901861de46ad1671d5a9b268017",
+        ".labels": "bd039f959830e5668390b7820f59b160bae7d58489659b0b415ad7e9a068e358"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_lifecycle.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_lifecycle_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_dependency_lifecycle_zp64.prg",
+      "sha256": {
+        ".prg": "ea1ebd26f2753cc44656b26dca8a6fa0e25bb02f7efb336386b4818d29c43c8b",
+        ".asm": "4e5e8d7786f881e19275571bf0908a3b6fd7c9f8186b397e0c16fdf2b57aff34",
+        ".labels": "dfa3cf9c7aaa2e6b4c098275c9f5e508cf91ca8ff49c6c741aaa218ea69c561d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_graph_node_binding.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_graph_node_binding_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_typed_graph_node_binding_zp64.prg",
+      "sha256": {
+        ".prg": "4ce47d1d028c8dd5f896e3ae3457e559e368a08fe0197f81e18c5786f599fb2d",
+        ".asm": "48dccdfd2cfc1b11940c67c4c90366810df467c7b5cd1620e2dfb4565373fbd5",
+        ".labels": "6696e8aadadf896a927473c0834bef3a01954476939cd1db81b65a5d5e980621"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_unload_state.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_unload_state_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_module_unload_state_zp64.prg",
+      "sha256": {
+        ".prg": "2ac0b5ec2100ba31ff4947dda88b7015c4d059c14f2548c357d3847f1b139862",
+        ".asm": "1bf69cd3e8215077391016361388a9cf062d628cc3d3b37e975403688aaad1fe",
+        ".labels": "916353180a2193e9b72530069d9569ae63d9038d42392a0e17d698cee4e7404e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_near_heap_arena_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_near_heap_arena_zp64.prg",
+      "sha256": {
+        ".prg": "ec4a8964b8b259e9d85c3938754349e150be0c481800c5ca3135aa505052828f",
+        ".asm": "e4659a7b9274ef263d5179ee2be6a50b8570227c40f562574da733f1e857b237",
+        ".labels": "92bc632aec46e6e0c4d033d583b45a3986f4b1a5e08f0b1ccfac5081a9e022a6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/raw_reu_runtime.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_raw_reu_runtime_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_raw_reu_runtime_zp64.prg",
+      "sha256": {
+        ".prg": "c1bb16921d917294b5840ac650050c75f59ec9ea10e6cbbf400783ae86ff38ba",
+        ".asm": "bd86bf02c9b3f9bb851c142134b47c31f3f72a0a5cfd4b9842c352936be0fce2",
+        ".labels": "a4c813d8b63a0beef5a904d14c17e3d46c8cbe010976d7660b6ab41399c0b48d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_software_stack_main_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_software_stack_main_zp64.prg",
+      "sha256": {
+        ".prg": "35c3decbcd0da5bf3b90c232ece71cab534e994502ff6b25881d1bceb1683c85",
+        ".asm": "f38a90df2ed47ad6455a314d117d45adba161779906efc3e0a8b5f570b8b9e75",
+        ".labels": "838c01bde7689a8eabac8a9c1f94ff4697e32460e0cf9b73e3d3e43db560f24b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_recursion_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_recursion_zp64.prg",
+      "sha256": {
+        ".prg": "3b7388fcf8494f786eb652decdd527c0876d6840fe98a59fcfe3d5a6ce0cdc12",
+        ".asm": "e3a38d1933c246bfe86890d1a089ea5894c573f4cf4b393ceef54612a6ba6bb1",
+        ".labels": "d4e71830864e1d3900610da2b86f49f55410d16dd0103d68e0d8dfea203e569b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_stack_bridge_zp64.prg",
+      "sha256": {
+        ".prg": "6abf782134432a21b0f5e0f2fead71fc7ef8d49b3c04f41d3fd7dbf54afdc7ad",
+        ".asm": "4953ecf7fa619af2ac0b2d26f9687b300fb31f24c6581f10223046b315c2073f",
+        ".labels": "1d0aa3c85de5a582a9407b7485ca2aef8d82d8477d3e13a1f22bad4cd7a532f7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_to_static_bridge_zp64.prg",
+      "sha256": {
+        ".prg": "2636b53fd7b6ae1230884e04f70843e64d738225a7b10a8c7733a6c3c42085ab",
+        ".asm": "3dc723031661e6f72824f374356f03493d0cce030f05de0514355ad221dfa4c8",
+        ".labels": "60e5725311cf1ed092648746df0ea39671fea5dd80a81e8489b1622085deb3e1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_frame_metadata_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_frame_metadata_zp64.prg",
+      "sha256": {
+        ".prg": "2ef096afc26f223501fc8fdb76392ed324dbbb6dd0580222029cb527220b4c40",
+        ".asm": "deeacc0a322177c953a7e6bdfe11b42d212392bee3d1c369affa641699a9865f",
+        ".labels": "f4140a01c73c983eb95ff654b9ec45c20ef6a21d9a456b432eeaf4a13b9af013"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_abi_static_to_stack_bridge_zp64.prg",
+      "sha256": {
+        ".prg": "f07bd5b518710f87be99f17a7d581138df9f6170096fe7d621a8d1187ebdf130",
+        ".asm": "554c3b1ae5b7d0dc9babf7093044e00432a26638add8c065218dc602aa00b184",
+        ".labels": "59a692839a7c4169b9953ad2670a688cefbdc2a876ea2ee1c70597cefc6c5edc"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg",
+      "sha256": {
+        ".prg": "5a39b4fa041c30265a5260ce9fd6eb71bb2f17275d70b1154f61a1aa974c433d",
+        ".asm": "cfc1f175e3e4aff278a11992c17f78049e311e46b5a4bd5e4e1e825ba20b9318",
+        ".labels": "d09a3b1240d1941a96cd670d0ca97af9b09bd0b25457bca256bd20c4875b58c6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_edge_cases_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_edge_cases_extra_zp64.prg",
+      "sha256": {
+        ".prg": "b6b45e3eedd7ce317075aaa9f5df5962fdbdd97173d5aae274b7a474849f55ae",
+        ".asm": "1bc8fc304c2f08ddd7e8754f369307858f3fcba935760143d0b18af3ff451e0e",
+        ".labels": "28b8538ba5052dd3711361dfb67dec7788211ba3eae12000ec00cb3ab8231b21"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg",
+      "sha256": {
+        ".prg": "4d20e99804f943b4c970c5e65d7937e11a233d336099e8742095e334d9c74f82",
+        ".asm": "85740039b14c7afbb1fcfffe6ee5b5fa039bdeb07755047e78e7af90a817217c",
+        ".labels": "02dd4b8ed75ab8f87dfd6f2270d194fa72b347e98e250932a83f1b90baeb92bc"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg",
+      "sha256": {
+        ".prg": "e10089e5a63e150617fe2edf34ae844720f3fe4c5f9d039b8f70ac8314ac2be1",
+        ".asm": "51db97c68633d750a4d1c14999b735db9e4eff1ee4d5e881286f79c58508526c",
+        ".labels": "79fe9b0f83d75ba985c58cc5e05339cb75d5f810303c341e0f3e54a75df99e86"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_switch_scalars_zp64.prg",
+      "sha256": {
+        ".prg": "2f068212e1f147f48b98d544509aba9bdfda6daf4c8e6b48ba831a7f9825d9e2",
+        ".asm": "d1252e6d5646dc67740d59bf24c847e8bcd36e7554a044d1fd2f02d160f3cff7",
+        ".labels": "ddcbbffb3ad92df9b3f50a860f72bc117313f3137163ce2667037c2ea91d5492"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_calls_broad_language_parity_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_calls_broad_language_parity_extra_zp64.prg",
+      "sha256": {
+        ".prg": "ca3ba8bf7a2bb0bd18e181f8150063a2cf37c9af4923c0d5c72d567a7944332e",
+        ".asm": "33c71284b37abbe67eab82f33632d1b531dec58383e02c4fac0469cc04f027e3",
+        ".labels": "5cf5fd79fc103d20729be1b0b769aa1ead3b48dcc809604da2ff6c8436b0c60e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_calls_function_params_locals_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_calls_function_params_locals_zp64.prg",
+      "sha256": {
+        ".prg": "7e2f433b386e5063ce6f2e0ea0d6420a7f381993f45d2ce36a57abd17f160fe6",
+        ".asm": "b27a0667c4ae8ae07b2c768c31ed8b3ac50772cf9fe79117c979bbcea7286b20",
+        ".labels": "ae8de4081a734908b7e028be51b0d4185b63adc8cb08423398c23afd40a916c1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_calls_functions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_calls_functions_zp64.prg",
+      "sha256": {
+        ".prg": "d7483ab6bd688a10bdffcddf8e1e416a645201ed9cc75acdabe80f02e13dae9b",
+        ".asm": "9d0fbdead0da794076c51b6f8925653551e837aaa4a1966bd4bebf3297225afd",
+        ".labels": "a0ace61dc49c5be631f48813331c7bde80ff212c22e4eb187519cb314407e2fe"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/composite_structs.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_composite_structs_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_composite_structs_zp64.prg",
+      "sha256": {
+        ".prg": "a65ae0625e9d80123068127f695c1f7abb58d233cfed388b921c24907e7ed33c",
+        ".asm": "bc1ad4d5371bb9a9118052d091d0b9377ef483e0b2db742d71b7a87b84c521bf",
+        ".labels": "30c4976aba71bad97798044874d2451a751ef61557788fd10d27e325e78d3337"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_arrays.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_arrays_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_arrays_zp64.prg",
+      "sha256": {
+        ".prg": "0986f9088e42acdfde8ddeca2c5fd0b21997fdb38d902aab2ffd1ddd19d4a064",
+        ".asm": "a45f2ae597b468089f651271c629df27ff29bac26848f9b2b99803bbd88087d7",
+        ".labels": "fe763673b30322bae0f732d875269d47487a599cc88e12713d9516e6b1a6f852"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enum_struct_extra_zp64.prg",
+      "sha256": {
+        ".prg": "73b63daec76af032543d70420f1a05660e17eec80cdf6751dae5e76abb29b810",
+        ".asm": "6c2b92bf76adeaa847c47df151f175243815f6bd945104a4033e9ecb3cfcfe53",
+        ".labels": "fd99ed979922ac9ce268fd69ce30e1445a970fc62b1778b3118586675b93fd01"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_enums_zp64.prg",
+      "sha256": {
+        ".prg": "bc76506e28849e377ac19b566064b12ef1be6236dea3da25958d9efe664eb4ad",
+        ".asm": "0c0e87a7053ff31bebd87259ddbe09c9e2a4c8f61cbf30984da28bc490d9682e",
+        ".labels": "0477153fd4b54eda24ee11bf46e79035a4be57c719e9d6ddd70d3fe0352d3d68"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_arrays.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg",
+      "sha256": {
+        ".prg": "b46fe4676e4221dee760f5f11326ee6e5b4c46ff39afcf0351ddc4f0a8e30c9c",
+        ".asm": "665431fc337a1330160667a6d380cf0af02ef9b6e7913bff5cbd9be389501282",
+        ".labels": "bdc186d552e9ecad7d00779b5afaebf938d4c16a6c5e86309828d192fac45594"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_initializers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_initializers_zp64.prg",
+      "sha256": {
+        ".prg": "dadf22d69093ae268e2653c055c32b90185d7c5b1b607d4ba274afd0a10b9653",
+        ".asm": "36ac713a6de910b2759c2152b4f4c974ceeb9704bc69f48c5d9da872d07dbd77",
+        ".labels": "96891fbe7886c476327a943abef62e6ff9beda1b95e0fdc2f223bc9ea1c4a642"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_params_returns_zp64.prg",
+      "sha256": {
+        ".prg": "451015e9ced6cfb452b3f508d3cf734fbab07171f5d00d68952fca863f201270",
+        ".asm": "a661c8fcaa1a17f29b52de5c69255bd0dd885f5388deff5467abad1a4e324701",
+        ".labels": "e29ab29b7d1d70db78817cffc5ca4a5e46e32e35c7cf7626717579fc04394ec7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_values_zp64.prg",
+      "sha256": {
+        ".prg": "b661e6ee794332fbd04626816f54171e3c26b57ec264cfc5458f19a744e58756",
+        ".asm": "05df6380669d99519d1d793b1e9f38f312771bd3fe57ddfd43368a112ae81786",
+        ".labels": "a6e83ea7706ee27b0fd86e681950f61d73ab8f472ab81c17d5fc467a0f9f3c66"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/structs.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_composites_structs_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_composites_structs_zp64.prg",
+      "sha256": {
+        ".prg": "0b487a8be6706d40f36efb8142d2cb57a25f07caaf9f5b999339501fcb15ffbf",
+        ".asm": "bb990dba2067cf219c93e7f46aace974298fe0183c3a59d22b71090cbf0b220c",
+        ".labels": "ce6b3ec8617794bac11d85fef860a63c08af2b9d2f0bb5f7b1c725e5347d5457"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_comptime_layout_builtins_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_comptime_layout_builtins_zp64.prg",
+      "sha256": {
+        ".prg": "4811b75368c3a4b363e0e8a45fad5a5958ad6537b4b996880128b59811867126",
+        ".asm": "bc3cef9a62f2b5248d7cfe01281a46cbf6142c83e71a9bb9f53bb4e21471cbc8",
+        ".labels": "7d0bb4a5215e1317d8588c5349ec06d18d2ff754cc6cc91e11c2f9ebb77a89ab"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_block_expressions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_block_expressions_zp64.prg",
+      "sha256": {
+        ".prg": "5f4bc5963fc6f66bf142831c1b82148bbbca4d49573483f347ae90e6a8026918",
+        ".asm": "6f92e0ec0e7822523ed0f8b5e114fab1ecba3b1289cec8e88c4fc3506cfb9063",
+        ".labels": "642607f4dab5d26e3da372152877d59b6b9d5dfd4b7447e5974b0f7babebb17f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/bool_short_circuit.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_bool_short_circuit_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_bool_short_circuit_zp64.prg",
+      "sha256": {
+        ".prg": "7bf77bdc7ec238987f3399fe7ff5835e58b19bc5d31dda7032b0d5c23897ae86",
+        ".asm": "e234ff6ea10abb4e99f0b1bc6d93e57cd0bae2bdcff9031f6b0cd0a2cd7b3b4a",
+        ".labels": "c03f43c52acf1f068aac6f832ac0ba9a0a33a8d57d0e4e1cc4cb680b163b5fe3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_conditions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_conditions_zp64.prg",
+      "sha256": {
+        ".prg": "c31bd508c7c77bfb69e465ed4416af2152f2c3c633758eb1187ef473ae0ac9ec",
+        ".asm": "6925c86b7792d97abb90f59e788d3f14a896abeca84694a68290b7f867fb4938",
+        ".labels": "4c30ba63fca4dc713716da8ba170fa5b1cce85d48f4b9a3e285a5536e6e52202"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_zp64.prg",
+      "sha256": {
+        ".prg": "0896f9c44a907f6a81648bde48ed7f444ef9c5453f846aa2e59de565ea765dcc",
+        ".asm": "765adad8ae2677c51e83eeae1aa3d83200c3edbb93a29cff8e4483654f7e653f",
+        ".labels": "55b274c23640c9eff9c518a291e35aa22ff1fd6fe75ceb7ab2e47f24695a36e9"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg",
+      "sha256": {
+        ".prg": "7732079f23a9f48ec5d3f0f82840305414921683b8fe6038f3376ab778905fd5",
+        ".asm": "83e06f1e54d35583a9367b2dfcc329682dea2a3cba8d346830952d9a2b512dda",
+        ".labels": "ae263c10f2fe2bb1fd6d62d170f06f4b16ee33311875658c8e0c716c6dc50276"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_discard_statements_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_discard_statements_zp64.prg",
+      "sha256": {
+        ".prg": "3330883b39dd35d3db476c4a08d951863488baa5628f7ae2cfacc96e12d8f7d7",
+        ".asm": "e8ba7eecec58bf52d62094decbbf0b4f24ef5877f490233b670d1923f0f79d00",
+        ".labels": "979e21adae41925c645fad235b9cc5c60dd7589e01b6c605276784f7731b0cf2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg",
+      "sha256": {
+        ".prg": "fc810272041292ea38ccfb6fe3f423c60c43e3fcc69b5a3097c81272eb84f4bb",
+        ".asm": "1000f79fd217be095926a77516094fb40b91aeaad63726cdd125055565bac731",
+        ".labels": "07ee06279117b70e0b5ba58c224c80c3fbee3878d19baf765a6bee20ddee9b2d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_syntax.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_else_if_syntax_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_else_if_syntax_zp64.prg",
+      "sha256": {
+        ".prg": "f04dca2f3b905cd12a573c6d0452740a78fdb00f272e0451cb9a3d66a39c708d",
+        ".asm": "dee639869006e429156212c04c839d1f9232f2d46d8e6c0940df4f951c290e55",
+        ".labels": "2687856d197420271ad0e0495024c057bf0955f9193c979597f6340cc97302c1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_loops_calls_conditions_extra_zp64.prg",
+      "sha256": {
+        ".prg": "36d4b84a70f80f2fa57afde0cd4520b1d6084855c9bafcbb4985ef491958ee96",
+        ".asm": "236794075fa31acaef035179d923ee8b472d3b2b48d70baa0e28e2805c1491aa",
+        ".labels": "61cbc8488beefd2051e9b8becd5771fb623a1fcb002cb2827f99c5a829289bf8"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_scalar_if_expressions_zp64.prg",
+      "sha256": {
+        ".prg": "b5261eabda4aee914b8cf61c95c7ef0890ec86d479cb4b718360ab5bd232d463",
+        ".asm": "42fb5755ef3012fe47d874e475dd5e63e8340354d34dda8c629a1a589423d399",
+        ".labels": "884eed18c8fbd6b253047b7938a63cf8a165b1fb4bf00a6b89e631618f102eba"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/switch_payload_captures.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_control_switch_payload_captures_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_control_switch_payload_captures_zp64.prg",
+      "sha256": {
+        ".prg": "c9037f69238cf5cc2c9905b3154489f969369fa43bb7f7d3cef73a0939cd66c8",
+        ".asm": "33b1529b2f907d88d0c5051bb10ff4f970b82f94c676efad556f451fe341772a",
+        ".labels": "5b52a9fb60a914a42b828ae02a585ed0126b976c77d038ab2b0faa924ecbe8ed"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_modules_imports_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_modules_imports_extra_zp64.prg",
+      "sha256": {
+        ".prg": "a0fd939066a130c4591461bde6aaa02d2d04bda7ad452914bf94f18b122152d6",
+        ".asm": "4363bc9f09fdcc5643933c4c18553ea35c4969799035ecc16a78c70e21fdda09",
+        ".labels": "d5d19f347a9737c535222446e9e46eb6a3ddc1e89d81700d8a00b9c8c1e37f82"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/modules.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_modules_modules_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_modules_modules_zp64.prg",
+      "sha256": {
+        ".prg": "9dc125d24850345aafd5c80c9bf33670f76feb85656cf25d3f04e017a3154c96",
+        ".asm": "21c6ff4993a3f65484d35b3ad0de67d3f116177c1d5f0c3c7d61ab525b97b54b",
+        ".labels": "678355bbaf452ec3c282dd2f7d8ec74688fa508fc3fac9a06db4b5afcc0540e1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/rodata_imports.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_modules_rodata_imports_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_modules_rodata_imports_zp64.prg",
+      "sha256": {
+        ".prg": "180bc07edd4878995cfb7642173dcabd33b1058153cac5eaebbea8793e91ebd0",
+        ".asm": "0686771cd7231a7b202281a8f3cf49415f60d4d56b346dcec1d2a802a6b603d9",
+        ".labels": "2c7a4b5b9e5bc6dafa0b7a6460eb7a7e5b2945f966cd6df16018d9e41c62b457"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg",
+      "sha256": {
+        ".prg": "038f7a6a93612868ec4fe322a2c982e690c0b938d2fc004220009d9953200575",
+        ".asm": "f67c8a4dabc059be41fd41a67184c0df247770549651dde1418a76493a69f2e6",
+        ".labels": "87e8445f7002fe73f4c5c0726a0a761aecb25dea78c97d54127dc7b216f651b0"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optionals_scalars_zp64.prg",
+      "sha256": {
+        ".prg": "afd2469eec03d114fb4e1cbfacf7c15efa28060c7010a04f65b80c1a949f5f74",
+        ".asm": "ae4a2bc82744371c99b20f215ba2f7426fe05bd3e29a632cbbf6dd4830ea19f4",
+        ".labels": "0da89b45d8f75adb1623849d18ad902ee3e43e2581062c496cee44f6f5956d46"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg",
+      "sha256": {
+        ".prg": "654481165158e69010755665308c57c6a20c975c662d8eff072a7ee770e1955e",
+        ".asm": "bbeb24b29fc7981c0b5b45755ee084f41ddb5cf29f3444797d3b96ed6e36f16d",
+        ".labels": "61eb14632c897d57d440cc263056c555ca118ce346a6002353aa3a4fe86194d5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg",
+      "sha256": {
+        ".prg": "e716cd3fda84bad6bac7a7f623aa61fd53300f44e05e875ac4a84efbeb18ce87",
+        ".asm": "8911a65aa36526e6511159591212da6e69b0b8c6e804d6dfd8f2196a015e77fe",
+        ".labels": "34004fbf0ad86ca0f4fd23690f4ed2881840321d71c191e098405f1004e1705a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointer_edges_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointer_edges_zp64.prg",
+      "sha256": {
+        ".prg": "1da099738281e6c3b5af9cbcb61c9bc9c45e3b0a9e2cc4c553f8f107cd63900f",
+        ".asm": "ae1fb0b0710a26a168dd250d32a9201b13e5f8bc15e11bfeb2f0684f849bc14f",
+        ".labels": "5e73948e6cbeba76d264239de27246896d10831455d480def2d3d8ed769e3f85"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointers_zp64.prg",
+      "sha256": {
+        ".prg": "4f10712cca71c3a6be479348031f3e7cf138aa8c26f2fccf9d4caa126ea6c8ab",
+        ".asm": "730384ff509e9abea93dd0d697503b877b216b14828327a3bdd09d87997dc96a",
+        ".labels": "7e3e0740a6c5db95f68221201e6ecb9def05afac153ce319470e1212a356c704"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointer_in_place_game_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointer_in_place_game_zp64.prg",
+      "sha256": {
+        ".prg": "2ef07dcecbdd922c840408fff9726d53c84aec8f9078ab82e555f84e3a8d4ec8",
+        ".asm": "0249b49987572a90f77a33d9d015c7844e6f5d849ad7eb58a41b0347024871a5",
+        ".labels": "8b7b244238636f0e2880b0ae8d23a1b51a98dda3a764a005b202f5189708da1c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointers_zp64.prg",
+      "sha256": {
+        ".prg": "a9461e406a85ba0b8148f914e0ff76434f4da865f4e32e6f80fe210fcb5abfa2",
+        ".asm": "946c3683ce82adf57a1ea00cf16847c2a5c76580dceb49f838946187ce0f6544",
+        ".labels": "0fcb2f30b1a16d18325492659c71c4db17a0ec96e446d71b6548340ce19448c5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_volatile_mmio_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_volatile_mmio_zp64.prg",
+      "sha256": {
+        ".prg": "b87a9354381482676affe0a74269832e3e472f41890847622c27ab5884e6f69d",
+        ".asm": "bbf239068e741d7f9e7dfd671c092c0b16d3bea5ad9c71b5efb7424a99601930",
+        ".labels": "19a5f10d9108f638f98c059f6fbea3d87814963040de39eaa11f6fa5361b17cb"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_volatile_pointer_indexing_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_volatile_pointer_indexing_zp64.prg",
+      "sha256": {
+        ".prg": "e0acdb41c0f21d7660b651edcdcdcce44ced5e89f3f1826c79689c52766d14f7",
+        ".asm": "ab84078365e9eacbb6a5d371f210f201b21688c4b5e9b8618ef60bbb23393c4f",
+        ".labels": "c85a5f21414ac82bd6e68056dc78fcf92e2b91e94aebe41c4b8386c4619c1ccd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_as_casts_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_as_casts_zp64.prg",
+      "sha256": {
+        ".prg": "209085151e17ccfc08ea57f3b62526ae69a0c258176aef6c06a86e05c94e749e",
+        ".asm": "60d689cd8db1414b3d3380a991f39ee2482b89e8fb5456dcef843a328bb81eb0",
+        ".labels": "1f9ce4989358ea63e9b5c65dd49e63363cfc7bf0be71afd942d9742dac7df166"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/assignments.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_assignments_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_assignments_zp64.prg",
+      "sha256": {
+        ".prg": "5469793fc6cbb764ef568f4edf02028d23f8afb17c7b564702d25393673243f1",
+        ".asm": "74c0dfb138a56abd73f93dc0f5e4f64795981a2adf858debda04b8f6a1668494",
+        ".labels": "4e2eea21c6bbdef47da41f2c4477ece74758ffcd655e241e1056fd251d60e67c"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_basic_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_basic_zp64.prg",
+      "sha256": {
+        ".prg": "cba7433349e2978ce41231eb3e5985597683817e92aa2052d9eeb6c75e887665",
+        ".asm": "3d463f6fbcecf9b4e247294da7f23c6467dd2f13fe824d56e7353eafca053458",
+        ".labels": "d1b705f842b6f6aeb8e20c1da790f23c6e42faaefe876210e7c73cf7507301e4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg",
+      "sha256": {
+        ".prg": "9cdb49d60f938900e016ca3bfba8bf54fa5c1b82751d70de6d7cd3c1421a0b86",
+        ".asm": "7bd7f2a2c8c1da381c5aa80ed6a80fcb45583b3a7afb0fed1e3d5de59e7dedc2",
+        ".labels": "8e9c4a022070f678b4d9a791659bcd7e92cfb645750e783d1c19f264b8eab81e"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bool.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bool_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bool_zp64.prg",
+      "sha256": {
+        ".prg": "57df56361fe7f6cb8aaa91e59b3cdcdf62857d93324eb0197d7d78872e1ae287",
+        ".asm": "6fb10613673daca29ac2183247312f5fcf556be6ad67e59357c7c6a3feb39e94",
+        ".labels": "8cc18d30d0e33ce0a6cd2a1ee0dd0ada6760e965217de1fca0eef6b613bc79de"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/char_literals.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_char_literals_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_char_literals_zp64.prg",
+      "sha256": {
+        ".prg": "bf67b5a7622b58ca2b500b1b68fdce8ec1968792975bcea4e0f640e3f73beb6c",
+        ".asm": "08356ec49689676a431b913d7b5a01670b4fbaf7221fe282f02de1ca99eea83e",
+        ".labels": "e7f4142fd8ebcd98113f9acf136a218ea10c4abd5ee5d18444650acc315618b4"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/comparisons.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_comparisons_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_comparisons_zp64.prg",
+      "sha256": {
+        ".prg": "13610be0201db8634b08b3b1d105d122acda060613bcfb8cdf110489caa9d131",
+        ".asm": "c2ef03b558acd32ee5d56bf1d7873240a2ed8defa21f7c1117d6f55f2193c7b0",
+        ".labels": "da9cac6d1c8dcd7f439d9b32691a1d958e2758bbb84f3f1e63ce03b8d44e5809"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/expressions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_expressions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_expressions_zp64.prg",
+      "sha256": {
+        ".prg": "9644314a5e8f3d91a2b06c8b7a7c5e942c7bbfee4ab023eb163515c779dad484",
+        ".asm": "4f9b354d30acbb77dc900cc5572b8679d99222151156ad61e43ec3ed2a215134",
+        ".labels": "9db7c2a910829b67d39a6f0c9358fc8948bfec95ae330e796390c4d1105b3257"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_inferred_locals_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_inferred_locals_zp64.prg",
+      "sha256": {
+        ".prg": "abbe51c6ad3f664d333e6b8b81dcfe0e8e341f0c8eda633aea85203a0b041c2d",
+        ".asm": "dd4c521744cc363ef029b25fd92a316acbbe2140a58513f95be4396db1fc8141",
+        ".labels": "3c1e36530932572446dba559dd9539c1e953cb95e18924a8ee124bfc874ed8ff"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_local_consts_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_local_consts_zp64.prg",
+      "sha256": {
+        ".prg": "116ca755464d4df64b742d1b550cedf56cc92d99887eb327e1b23e7497389a7c",
+        ".asm": "3d191016afd06c32dfa7a1d7256f6550a8409021d9005b23dc37b964f6061a0c",
+        ".labels": "c20835d732503b399a1d6e3d949726b2a9720113c0cbac55a6d40733c29b138b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg",
+      "sha256": {
+        ".prg": "01a03cfe1ba702b705293804309da6f3b6f2d4244c852245a69e5cee181306f1",
+        ".asm": "4471b10cb0e2ec9a4a49e42eaa836da1839b4613e0a609fc6a55820041614d13",
+        ".labels": "a2991ade86654f5ac3bee4afed88c6f6289778aa95ec8e87a20a1a581ca47436"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg",
+      "sha256": {
+        ".prg": "d337b5b2fb5e0227384802d37601bc2d72402256d99a983d3785a3b816c37cb8",
+        ".asm": "1c6e5b95503d0faa9620d7aef24d73bbae16e3f3d1132ed949c897fa8a1d9b3f",
+        ".labels": "9f7e72fc6dc1ccb6d66884ec77670d896398827991526d3d4d7ddd0b511394b5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/scalars.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_scalars_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_scalars_zp64.prg",
+      "sha256": {
+        ".prg": "50e3db6fd27e982addc126062c36c379b8e5c4dbd7bc508315d0ff712247a95a",
+        ".asm": "cba6319c516188e79e12b80f319fc461ea4208f512131c02dbe1ca79b3acc1f7",
+        ".labels": "9ca74b3f9a303462300fe0bd0dece807da47bd4ae610ee20c7f7816a13c353ae"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_u16_math_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_u16_math_zp64.prg",
+      "sha256": {
+        ".prg": "594d3407b1ce9c2a1dd335221d9306160931ce6bcff81767e6772f9a0f7f2b38",
+        ".asm": "0a5147dfaed7b861d70008a7b2cf25c7d8fd7dd214e8fa7c8aaa910b9936d982",
+        ".labels": "2ba7e3c8fb1a0903cbd66b61b8bdb67969961971da5b0f828942cb68aa8fa284"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/inline_asm.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_strings_asm_inline_asm_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_strings_asm_inline_asm_zp64.prg",
+      "sha256": {
+        ".prg": "de61497028bddcc59c8958a0ca2aa5b0935edd49d950b574d4c10835f6758ef5",
+        ".asm": "4ef8b79fe62daa1565b55a9c4b4caad768e466d4a61c26ca90fb23ab077d7e31",
+        ".labels": "217593583cf1e6e8af982435812e6f7d5b40ca70aaec8a33aecf92954b3e2bc7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/strings.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_strings_asm_strings_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_strings_asm_strings_zp64.prg",
+      "sha256": {
+        ".prg": "37d36cae022400417c8c27a2080188230437e38d5d2a90e3ffe7f59bb9c1effc",
+        ".asm": "d5883aea2753d77d98f06fb52be513657fa7d6c082b08e02c6304562e3377051",
+        ".labels": "689575f4ee074c744aad306818a98804a01bf49930822d3fca61e70eea9bc3ac"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unions_tagged_unions_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unions_tagged_unions_zp64.prg",
+      "sha256": {
+        ".prg": "8acc5b184197b20d1622ed570a8095dcb0871ce7faf83ab4fe62e4970d881ba3",
+        ".asm": "0357f79c7c6d1266e6802b46b925e1e558bfc02af899399a7d0c34750f8a6881",
+        ".labels": "03291470bf2c1d6f21cefe1b49ed162b88a77362f81f3d664cf7709ec2cf7f77"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/for_switch_lowering.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_for_switch_lowering_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_for_switch_lowering_zp64.prg",
+      "sha256": {
+        ".prg": "55cf0cea774e17eab15c6e0449e476025f8a4713382f9f25793ee0e47b4bf461",
+        ".asm": "fd58ef7a144112df5e6e43a2fc0091f3e194a302b6540eea2cad6d8f8f58cc14",
+        ".labels": "eb45ab4de0847fa9da538e77d6820f773172f84dbbcdeed18ea78a5d586298fd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_call_byte_widening.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_call_byte_widening_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_call_byte_widening_zp64.prg",
+      "sha256": {
+        ".prg": "e7f0b0a5aaf592b3fc36ed4d23ed15b88b1f9cafc5e8f0a7e66dd72b49df8467",
+        ".asm": "389752a8124f33ea1476dbfa4e0fa79d6029523749d5b2774a352b58986997ac",
+        ".labels": "c9a736f45841c5903a63d33e5afac9934b1676f400f71a994724309c075871b6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_comparison_operands.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_comparison_operands_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_comparison_operands_zp64.prg",
+      "sha256": {
+        ".prg": "1ddb39c5432d3329b6edf1b1e2591e0000713c4111bf24a2658c5913ec7cfc9f",
+        ".asm": "00d0f35f1c353a608c3cceebaa14fd1b06649785a7a2eac365f79af92dd8965a",
+        ".labels": "0b070d3da1734ccdf2fb7b62aa21c479cb25fa80916ddd404daf167f6ec75461"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_branches_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_branches_zp64.prg",
+      "sha256": {
+        ".prg": "46926fbdbfe37abda6bae2245ab2bcd287b0047613b289e7014f59fc173ce758",
+        ".asm": "5eb60cc0eb00068c9ecab5492ba294f201d37fcdc688e7e41594cb8752688fe0",
+        ".labels": "ba527d64493a87f4d95cb923086302129713f4f2507940d06c5783d557851a85"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_word_boundaries_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_word_boundaries_zp64.prg",
+      "sha256": {
+        ".prg": "7fa9a52075f61198b39638075fae8d112ced35e20417c10ea96461c7b8681a72",
+        ".asm": "f6a9b063a6e389f949bdee513e81a424d3682c163a6dc7a4a530d46bc35d2477",
+        ".labels": "987d52e58ce34a2eb3309faf92d4404cfe113135b4928fbb1987b692ce538c7d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_byte_zp64.prg",
+      "sha256": {
+        ".prg": "1b16895520a59cedc5a41ddee9935ae28487b558e9dcdef1c16a773153e607ee",
+        ".asm": "b20da7ef5331cb226b69358b0d643c92717557fc5aaac787cdf7bb0528db7e84",
+        ".labels": "36c56d8ff171f083098dec05ab97f9394983f436692372b7284df2a934e586b3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg",
+      "sha256": {
+        ".prg": "c5416aa23d430e23f05507fd16f7b917ff4e387162f29fdaa1657e2deea2b38f",
+        ".asm": "d9b8d3a8a176788038361f89881c14e1dbc58dbfe91126757b860836e18a8726",
+        ".labels": "105a79a0b6926d948cfbb32156f5b63c0780fd17be168b353781b4dd62684658"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg",
+      "sha256": {
+        ".prg": "affd2d3523d215ab73b6056c612b723579898a480dc3b713e99d6966c0419be4",
+        ".asm": "3332c6e3861f1cbceea049cad00e99ac9630d702bff426999445c2f2d9912e8f",
+        ".labels": "1118b8b08d514ccc622928b4b02c8d0d59dface786e7a2265f8a2de055de9fb0"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_flags_and_branches.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_flags_and_branches_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_flags_and_branches_zp64.prg",
+      "sha256": {
+        ".prg": "f1c52147efe12aa4b17f12c41cb60be3d795884b793f507c1ad7d1dd279323d8",
+        ".asm": "94e40e5475a67f5c36e7cd6d7d4fae0e2affa1fcd4d2fc94ced06fecd9acddaf",
+        ".labels": "b8e0af155f0f45b3b673531c21b0f18a86eee6375df67e28e1fb9010bb7367da"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_function_reachability.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_function_reachability_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_function_reachability_zp64.prg",
+      "sha256": {
+        ".prg": "4dcb9ae082ba34637f6c8eaee16fe2010c81968e667f443f5207f0b0c5d4407b",
+        ".asm": "deef99495f2f9e13a673681f24012b860020750186d398f7d9f83b8b361f9d4b",
+        ".labels": "eb31e2e25965758260c5102ce11af47b2f965505c508c3a2d554733f92ad9a79"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg",
+      "sha256": {
+        ".prg": "0d0fa40c09d480571346dd4ddde54ecaeef034b124e3cc7193a157aa6bb6d2c8",
+        ".asm": "225bd1bf7eebc1dbe549f8d5a188d78b89076107adb003d1656f6cd4e1eba100",
+        ".labels": "f99516ba2e6f9ca6961407ff56231a270f11e8e2e4e322c4015efb99e55082b6"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_immediate_arithmetic_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_immediate_arithmetic_zp64.prg",
+      "sha256": {
+        ".prg": "3be657cc48009dd767c20de7b5f7e535bb54d18863d76144aa2e670973ecbd9f",
+        ".asm": "16dbc49b2cdb7c8f77ad5e4a787c7f6cbe986681709f859132f422bc011e0bc5",
+        ".labels": "8dbdd0ef41e7c05eab853b62ae1c4cc942aa4ed809d56cc0a0c1ea6b926d13f3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_index_register.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_index_register_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_index_register_zp64.prg",
+      "sha256": {
+        ".prg": "1786bada8ed02a63163082523cf7e15933903089530820ad2ee6829d8a6c0623",
+        ".asm": "3efc5ccccd7926b5eca3a28c64bde5365a9521b45d9300fd82a7192da74d5ee8",
+        ".labels": "555f4826fcbea502a5736d12d45ac0d708245566918c8c760b1818e2df8a278a"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_invariants.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_loop_invariants_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_loop_invariants_zp64.prg",
+      "sha256": {
+        ".prg": "a282e6fb413c6c7e8d1d4e33915c9e28d606c69a6a984f2d3de11de1bdb65c3a",
+        ".asm": "438413d70125e1147090024929bcfc44d1181ebeda16e3352fca71593e57866a",
+        ".labels": "30396510a684ba6c61a345cbb460d99cc0bfd77c9b92a10aeec7fbdabc31f3b3"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_ranges.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_loop_ranges_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_loop_ranges_zp64.prg",
+      "sha256": {
+        ".prg": "b1a606436f8edcc5bf3dc19b6b90cde9f32d15014d5ef34428357d1050ab8225",
+        ".asm": "a1ee8b3bf901583928090bd504c3965be031caafed6540237eb424fa8a130adb",
+        ".labels": "df9d4973e702d32fb7a5f516e0462fdc741a58457fb2671c3d64946b640a8058"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_alias_barriers.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_alias_barriers_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_alias_barriers_zp64.prg",
+      "sha256": {
+        ".prg": "1a004499545f6c3f1f85b5d0ce0969013b01f1942646ab015c13f14b29cba36b",
+        ".asm": "f94b3a02b3274399e3017e623faf36d69a579773e1b92f690622ba78b23b7077",
+        ".labels": "f06a5884ff5fc4a53f13bf7726f09259341b0d43e17b13622d06854401d801ba"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_base_reuse.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_base_reuse_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_base_reuse_zp64.prg",
+      "sha256": {
+        ".prg": "235c21241367b78fa085f49852003e4ce92a8a4e9dae62dc030dd465804d5eeb",
+        ".asm": "a314a39a0bcae2f55dafc2e7999059dfdf80c9c1f12996d9594d3ebf66f15f10",
+        ".labels": "8a57f0a22ee0982ccd971d44cae0a8248d1bb705969f8bd773d9ca1fe4a4cb31"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_shifts_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_shifts_zp64.prg",
+      "sha256": {
+        ".prg": "e75db635d91c208cd0b6b621c59262f2c4afeb05d17655b04cc2932394315deb",
+        ".asm": "870a0d6cc68896b93c6a8d45e0ac9442140c09a5b86197e989c10bfac5a04020",
+        ".labels": "b4bf9f9de3976b1e287d2f8e1b56488fe12bf9ddd24c611ce3eff3b72d0476af"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_stack_cleanup_zp64.prg",
+      "sha256": {
+        ".prg": "e2a77717da817a1525f4c3bfa061b2d189ca75ed0ba8c8605a6e98aba24a2b87",
+        ".asm": "ff18d017dafd9e79e6ec028c94ba0dee032fe48b273c6888671339fb3e2a519c",
+        ".labels": "1c015fab445abecf4a396183a2c83cf74e5623c0168a540583f9977af46f72c1"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_struct_copies_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_struct_copies_zp64.prg",
+      "sha256": {
+        ".prg": "f0c3c420683f8a44f4f71c27d3741e3c34efff45e902eaa011021e057f9c3599",
+        ".asm": "07a10b4c2eea66ecb04dac91cf1c877ef8cfe2e3ab29d5413ca93b8b0b460331",
+        ".labels": "de5ee9ab9d11f8226794a83ae2e4634f5fc188d0e0629bd62d7983ca4f9dea1d"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_switch_results_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_switch_results_zp64.prg",
+      "sha256": {
+        ".prg": "dd4d5761769860b482840a6d99104ce9a513b6f6fcb8fe8c052b1b72b90a1151",
+        ".asm": "edbb0644cdb646fd57d9f2254d8b8b1a050cd4c14c0c4677ff997f596ead0025",
+        ".labels": "c757365ea33cb484386841d4580280924db41feb4783e2a6a26950e4bd8273e7"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_value_cleanup.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_value_cleanup_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_value_cleanup_zp64.prg",
+      "sha256": {
+        ".prg": "d0be24d573c81825e00eebefee7ecddf6bc182a7c2b274d6e6f7b1a80be4f37d",
+        ".asm": "582947e966174a16698b74519028ea9019f8181f47120e33985ee8b9f7efe411",
+        ".labels": "c3589a64f6b4d8838c55d68b92406f79597bdc32bc4ddf07c4c0f48db8335539"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/c64_builtins.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_c64_builtins_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_c64_builtins_zp64.prg",
+      "sha256": {
+        ".prg": "44d6512d2a62a99bcd88b7c946da56b4842bb634891ca311e49157d3b77efb83",
+        ".asm": "ceed8fb8d02d7f1f34c47c45c1eca1717b92d967e3ac87b438081475f62f115d",
+        ".labels": "48b0f314a9424d043e56f6ba7fdbd6d863412bae3d7ed617b79ef4a7d139eb04"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/control_flow.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_control_flow_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_control_flow_zp64.prg",
+      "sha256": {
+        ".prg": "56782abbf750f62e6cbf052def3e24b7e934f31da6fe2216468206de5b7de76a",
+        ".asm": "a1cfe3d272ecb417f746f2a6109d2ef59af293e7f745c4d09aa256d8d82aba50",
+        ".labels": "0cb7e4f2c1f4d09ffbae856dcb5ee97772efd1fd8ea0aa397be2f6c8f00f9c95"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/functions_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_functions_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_functions_calls_zp64.prg",
+      "sha256": {
+        ".prg": "c559ea50c1a141c60935290820d8933a87222a0615518c2388b69bef8d442d09",
+        ".asm": "e47ae96ff0372f9fe2161baab2fa5e69ab6d240bb81e0e9b6ed77cf91c0e8df0",
+        ".labels": "a9737e74e7ba818206d4f8b6f74e839c59ea78a7223c4ab689e20caf11215de5"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_inline_asm_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_inline_asm_zp64.prg",
+      "sha256": {
+        ".prg": "1f2826b460a6eddc34881f88da226807988b2c114b5291fe51993a2dfb95ad2d",
+        ".asm": "7d32a0ffe93959e7e37dd43cfc16180d72727885594cd669e275faa64675bffd",
+        ".labels": "e868a3e2603a232d8c40625f1fa8bfb31859ac01772457b9aba332000b0442a2"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm_strings.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_inline_asm_strings_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_inline_asm_strings_zp64.prg",
+      "sha256": {
+        ".prg": "58c187e93666c758ba41cb177fba1bb2b05a37efc24ddc9f06c6ef9b030d2438",
+        ".asm": "87c99c39d973ebfcea71baf0c08197e2f3250d60fef4b8bacef9effef5f8d039",
+        ".labels": "d0aadf892e67ac9f258d36eac3296a20313719ccf28c99e319fa12f7f6bbbca9"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/keyboard_input.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_keyboard_input_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_keyboard_input_zp64.prg",
+      "sha256": {
+        ".prg": "c8d5424ffa4adbe74bf798c8969675d3320e449f03e6be8952d936f889b14e7c",
+        ".asm": "dd09b67f18272d018beffb833997e7f5cc9027697e7962c64c94b26db4984ae0",
+        ".labels": "348fe5b6f3877b5c191977a3659e4f18556f2594c43fc45b68fa2b9791009c49"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/module_main.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_module_main_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_module_main_zp64.prg",
+      "sha256": {
+        ".prg": "f5fa5177f201aa213a4be1d5b17b9a94592d40e2cd1b0ee973dca97e0de8cb9e",
+        ".asm": "b60579eae15c7453961d0f1625464b01d54893cdd44ad9e525ce911c57f1fdeb",
+        ".labels": "44975e368aa9912a690890863f28d8526cbb657b80f6c8d735335bc5828f45bd"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/mutable_strings.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_mutable_strings_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_mutable_strings_zp64.prg",
+      "sha256": {
+        ".prg": "f31d5cc27a4701b7bb7e75b270241e112b70aea3e67d7d257d3c4774bc40dd44",
+        ".asm": "a756365810664212b6d3c48ee8ea6156b1b47a2af36d0d1551bec2820b87c075",
+        ".labels": "7cc534bdec66fac024b92e2a856b8d6946c3466c0998dddd418179e6188e7c9f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/nested_calls.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_nested_calls_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_nested_calls_zp64.prg",
+      "sha256": {
+        ".prg": "8396aa2e6ddd10668275ee798be61d25a5874653070ed0c2e659323625865468",
+        ".asm": "a3102e8996cc713197fe89fa42ef08206bf4a3ccde7ec11e72bd37b909e171c5",
+        ".labels": "deb423be74c472f81855142c32fa92c43cf06803f816521aebb69742d35b8441"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/scalars_assignments.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_scalars_assignments_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_scalars_assignments_zp64.prg",
+      "sha256": {
+        ".prg": "18ca4d1df8d1c0f3f3b17c8e32ddbf7c8c3c46541ca047c697c6617600d01fc2",
+        ".asm": "88e2ea6df4517097fff05730edeb58625432343f4485f435fcfef29a1a3666ad",
+        ".labels": "d8a571036bcf0ed0b6c015a013e9b24c27a7ca44e82374c7d0f21a83e83a8daa"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/strings_concat.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_strings_concat_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_strings_concat_zp64.prg",
+      "sha256": {
+        ".prg": "f4ee0446b2f640aeb96b788043510002af5624df9948b9bfd79f8a7640556af8",
+        ".asm": "4825511e911f64a7469c40cc85305aa833c866e678eea36763b6ada6a86ffbc2",
+        ".labels": "c941d6ea2195f5d20d5f5bd28632b4e92151b22e4621b54d8079ff01e7e2a33f"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/struct_fields.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_struct_fields_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_struct_fields_zp64.prg",
+      "sha256": {
+        ".prg": "bcc2e8e0e6d3749ab2679d06d175dafbad7f5b80d41c7b0519d3458bf06febb9",
+        ".asm": "f11e2ff77bbe2a654d618a5d744d96beeb6e84030a1a0dd860075e129bf441a9",
+        ".labels": "ee308a6f2212630d4ae4cfe0a98c1a68e4a0dd05a4d0f5b6e8e80902a3f8dd8b"
+      },
+      "map_equal_except_prg_path": true
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/test6502_pass.zp64",
+      "old": "build/opt-after/round35/artifacts/tests_fixtures_emu_smoke_test6502_pass_zp64.prg",
+      "new": "build/opt-after/round36/artifacts/tests_fixtures_emu_smoke_test6502_pass_zp64.prg",
+      "sha256": {
+        ".prg": "b14f49eb93b88fc8b6941a7d6345e53a2d9fdf7ebf3c5d43a62a18e56bf9247e",
+        ".asm": "0149ad2e5da7f27f3dd1328db9247af184e242ef8755d44c57b6da5015e6cd2f",
+        ".labels": "11530b29a1492bb784a25da8a60208cadc6816190e12d3acc8d051c6ecaa2ba4"
+      },
+      "map_equal_except_prg_path": true
+    }
+  ]
+}

@@ -1,8 +1,0 @@
-// zag64-emu-error: unsupported struct
-const z64 = @import("z64");
-
-const Pair = struct { lo: u8, hi: u8 };
-
-export fn main() void {
-    z64.reu.copyC64ToReu(Pair{ .lo = 0, .hi = 4 }, 0x010000, 1);
-}

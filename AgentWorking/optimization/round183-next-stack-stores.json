@@ -1,0 +1,52 @@
+{
+  "status": "green",
+  "phase": "next target only, not implemented",
+  "statement": "sty zeropage_stack_sp+1",
+  "old_source_line": 102,
+  "abstract_before_values": [
+    [
+      200,
+      200
+    ]
+  ],
+  "observed_contexts": 5,
+  "profiled_rows": [
+    {
+      "case": "seed_65535_sample_128_count_255",
+      "site": {
+        "pc": 2190,
+        "statement": "sty zeropage_stack_sp+1",
+        "owner": "function:workload_run",
+        "executions": 255,
+        "cycles": 765
+      },
+      "potential_instruction_cycles": 765
+    },
+    {
+      "case": "canonical_seed_0_sample_17_count_80",
+      "site": {
+        "pc": 2190,
+        "statement": "sty zeropage_stack_sp+1",
+        "owner": "function:workload_run",
+        "executions": 80,
+        "cycles": 240
+      },
+      "potential_instruction_cycles": 240
+    }
+  ],
+  "potential_code_bytes": 2,
+  "potential_protocol_instruction_cycles": 36300,
+  "method": "Unmodified independent main/callee byte interpreter records the actual source register and old pointer byte before each SP/FP store. Exactly one statement is idempotent across all abstract returning contexts: STY SP+1 sees oldC8/sourceYC8. Actual frozen binary bytes are84 F8. Existing long/canonical hot profiles execute it255/80 times at3cycles each. Keep LDY because Y/NZ remain live; source-private/observer, full pointer-value, raw ABI, source and physical-event proofs are required before deleting any store. Page effects and all net gains remain unmeasured for this proposed pass.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/next-stack-stores.py": "4f12c803db94314b9fdc14ad97935dc3e03c9592e101a5005e88b4a93fd3ec9b",
+    "build/opt-after/round183/native/arena_addresses.py": "64ba456d05cd3307f04020d2ad4d5d23c876274ccfd85562297aa0449488123f",
+    "build/opt-after/round183/zp64c-after": "12cb19d0e68e81bb1b236a34847d123ac09f3d10c1d4caa8e06ad626eb1529e3",
+    "build/opt-after/round183/calls/zeropage-builds.json": "4685ed5b9d3e00ce068c3eb5a07770649f99578b5d7bf2df013a12a5f0348203",
+    "build/opt-after/round183/hot/proof.json": "5ea7f6dff79b934019726dbc39455d877e4482130f8d47f1b3f0ba715cdd15cf",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "77bfd89f879f87de5525d2afd6196ac858a9e55b2497355463b166a28b792320",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "9861eed11327cb80db3fc5822bc4c7a62d1663876c3a5f0f54a72ef15a816aee",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "d113041ef4e7110bdf7bcc3923dac5520a06bb071a8fb8b38449646e43d6b34a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb"
+  }
+}

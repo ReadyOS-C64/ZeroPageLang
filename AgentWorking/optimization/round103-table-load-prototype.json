@@ -1,0 +1,54 @@
+{
+  "status": "measured",
+  "scope": "Hand-assembled direct table-to-Y loads preserve each indirect read in order. Selection still needs proof that reordered table reads target immutable ordinary storage and that the removed writes cannot alias the read targets.",
+  "rows": [
+    {
+      "bytes": [
+        3570,
+        3552
+      ],
+      "cycles": [
+        432897,
+        398217
+      ],
+      "files": {
+        "build/opt-after/round103/next-table/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "e91f4df2577737418b052958d14bfe68a1759fd0bb787d9d4ea1752e71b14873",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "7800e8a1c8025152a3cc01d530a925ba8ae5227c659b9b6449b36c16b8b4c4ad",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "db6a333c6f92e6b05414c189d7d4a3543d690d4a0affe7adaa8b2581fcf20d81",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "b07468ffcc7b6a4409e71de632755b7251bbe1a72c18f99f3e7cc4b55994db88"
+      }
+    },
+    {
+      "bytes": [
+        3293,
+        3275
+      ],
+      "cycles": [
+        419549,
+        385877
+      ],
+      "files": {
+        "build/opt-after/round103/next-table/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "18c319457764e4ab2086d62084bcdd14a52b7de29a1415181169af0eac43b2f2",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "9a073c276e55ae875e8adac8c32adbdd8de41d16aa90f40eee6e7ff2ea7cca06",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "85d2a7316a9e224f9a3524f339bde6aa9d3757b99e694726d68c3b29446da635",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "0484d12da2160d15b4583473b9aad56d24de7203693ada3c495057b51ddc96f2"
+      }
+    },
+    {
+      "bytes": [
+        3619,
+        3601
+      ],
+      "cycles": [
+        432287,
+        397479
+      ],
+      "files": {
+        "build/opt-after/round103/next-table/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "b19e67a7ac88af113b4344a72fb81dfcfeb41ad5435ce1e65365716bf08d8744",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "c476e6f60ec6ab26a35ef6436812148651104d0142ddb7cb3c037c74308e8b11",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "742179dfad6a31cdc454723ae5ec70f0525a8eca9dc6086606b41c0f2eeeab35",
+        "build/opt-after/round103/next-table/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "617974ab8d2d6e7dd01179cc8e348f77896060e79d49384d7bf7a9d3fd49347f"
+      }
+    }
+  ]
+}

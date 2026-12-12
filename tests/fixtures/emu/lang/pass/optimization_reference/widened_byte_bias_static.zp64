@@ -1,0 +1,46 @@
+const test6502 = @import("test6502");
+
+memory {
+    region inputs: c64 at 0xc100 size 1;
+    image prg { address_limit = 0xc000; }
+}
+
+fn bias16(value: u8) callconv(.static) u16 {
+    return @as(u16, value) + 0x1003;
+}
+
+fn bias81(value: u8) callconv(.static) u16 {
+    return @as(u16, value) + 0x8105;
+}
+
+fn bias98(value: u8) callconv(.static) u16 {
+    return @as(u16, value) + 0x98ff;
+}
+
+fn bias19(value: u8) callconv(.static) u16 {
+    return @as(u16, value) + 0x1905;
+}
+
+export fn main() void {
+    const input: *volatile u8 = @ptrFromInt(0xc100);
+    input.* = 0;
+    test6502.expectEqualU16(1, 0x1003, bias16(input.*));
+    test6502.expectEqualU16(2, 0x8105, bias81(input.*));
+    test6502.expectEqualU16(3, 0x98ff, bias98(input.*));
+    test6502.expectEqualU16(4, 0x1905, bias19(input.*));
+    input.* = 127;
+    test6502.expectEqualU16(5, 0x1082, bias16(input.*));
+    test6502.expectEqualU16(6, 0x8184, bias81(input.*));
+    test6502.expectEqualU16(7, 0x997e, bias98(input.*));
+    test6502.expectEqualU16(8, 0x1984, bias19(input.*));
+    input.* = 250;
+    test6502.expectEqualU16(9, 0x10fd, bias16(input.*));
+    test6502.expectEqualU16(10, 0x81ff, bias81(input.*));
+    test6502.expectEqualU16(11, 0x99f9, bias98(input.*));
+    test6502.expectEqualU16(12, 0x19ff, bias19(input.*));
+    input.* = 255;
+    test6502.expectEqualU16(13, 0x1102, bias16(input.*));
+    test6502.expectEqualU16(14, 0x8204, bias81(input.*));
+    test6502.expectEqualU16(15, 0x99fe, bias98(input.*));
+    test6502.expectEqualU16(16, 0x1a04, bias19(input.*));
+}

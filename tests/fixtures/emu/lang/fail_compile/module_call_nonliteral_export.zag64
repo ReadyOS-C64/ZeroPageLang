@@ -1,7 +1,0 @@
-// zag64-emu-error: unsupported zag64_module metadata
-const z64 = @import("z64");
-
-export fn main() void {
-    const maybe = z64.module.call("enemy_runtime", 123, .{5});
-    _ = maybe;
-}

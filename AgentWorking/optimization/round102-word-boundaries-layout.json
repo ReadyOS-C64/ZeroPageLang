@@ -1,0 +1,90 @@
+{
+  "status": "green",
+  "opcode_execution_delta": {
+    "a9": -2,
+    "8a": -3
+  },
+  "crossing_penalty_delta": {
+    "branch": 20
+  },
+  "rows": [
+    {
+      "prg": "build/opt-after/round101/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_word_boundaries_zp64.prg",
+      "sha256": "efadd2067e02cfe8cea2f41ff0e5b7080519148c282f1842cd1968db678cd404",
+      "cycles": 34740,
+      "assertions": 385,
+      "opcode_executions": {
+        "a2": 8,
+        "a9": 1172,
+        "8d": 1404,
+        "8e": 264,
+        "8a": 136,
+        "ad": 1526,
+        "c9": 273,
+        "90": 210,
+        "0a": 72,
+        "a8": 72,
+        "b9": 144,
+        "c8": 72,
+        "ae": 768,
+        "ec": 512,
+        "d0": 678,
+        "cd": 512,
+        "b0": 425,
+        "f0": 642,
+        "4c": 261,
+        "48": 384,
+        "20": 128,
+        "60": 128,
+        "68": 384,
+        "ee": 72,
+        "e0": 3
+      },
+      "crossing_penalties": {
+        "branch": 28
+      },
+      "branch_crossing_destinations": {
+        "bool_not_17_done|bool_not_17_false": 28
+      }
+    },
+    {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_condition_word_boundaries_zp64.prg",
+      "sha256": "833db8b671a03603ac821532d988164af22aedde7e99f944c36dc33462d06a23",
+      "cycles": 34750,
+      "assertions": 385,
+      "opcode_executions": {
+        "a2": 8,
+        "a9": 1170,
+        "8d": 1404,
+        "8e": 264,
+        "8a": 133,
+        "ad": 1526,
+        "c9": 273,
+        "90": 210,
+        "0a": 72,
+        "a8": 72,
+        "b9": 144,
+        "c8": 72,
+        "ae": 768,
+        "ec": 512,
+        "d0": 678,
+        "cd": 512,
+        "b0": 425,
+        "f0": 642,
+        "4c": 261,
+        "48": 384,
+        "20": 128,
+        "60": 128,
+        "68": 384,
+        "ee": 72,
+        "e0": 3
+      },
+      "crossing_penalties": {
+        "branch": 48
+      },
+      "branch_crossing_destinations": {
+        "cmp_word_3_done": 48
+      }
+    }
+  ]
+}

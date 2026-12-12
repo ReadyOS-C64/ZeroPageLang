@@ -1,0 +1,26 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "name": "lost_low_seed",
+      "pc": 3549,
+      "old_opcode": 42,
+      "new_opcode": 10,
+      "exit_code": 5,
+      "image": "build/opt-after/round261/lost_low_seed.prg",
+      "log": "build/opt-after/round261/lost_low_seed.log",
+      "diagnostic": "bad pair11 fn0 valid1/1 CPU1 cuts1 writes0 packets0 data0 clock5011/4499 peak4/4"
+    },
+    {
+      "name": "packet_C_only",
+      "pc": 3578,
+      "old_opcode": 10,
+      "new_opcode": 74,
+      "exit_code": 5,
+      "image": "build/opt-after/round261/packet_C_only.prg",
+      "log": "build/opt-after/round261/packet_C_only.log",
+      "diagnostic": "bad pair11 fn0 valid1/1 CPU1 cuts1 writes1 packets0 data1 clock5011/4499 peak4/4"
+    }
+  ],
+  "method": "Actual assembled opcode bytes mutated without refreshing expected state. Lost low carry seed rejected. Replaced only the final second ASL with LSR: A/X/Y/NZ/V/SP/data/ordinary writes/source calls and final CPU equal, raw internal packet-C comparison alone rejects. No test mask weakened."
+}

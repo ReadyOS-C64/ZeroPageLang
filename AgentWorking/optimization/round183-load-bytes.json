@@ -1,0 +1,95 @@
+{
+  "status": "green",
+  "programs": 3,
+  "reads": 3,
+  "corpus_saved_bytes": 2,
+  "benchmark_saved_bytes": 4,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+      "kind": "corpus",
+      "deleted": [
+        {
+          "pc": 2105,
+          "opcode": 177,
+          "pointer": 249,
+          "width": 2,
+          "line": 56
+        }
+      ],
+      "saved_bytes": 2
+    },
+    {
+      "source": "primary-stack-branch",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2102,
+          "opcode": 177,
+          "pointer": 249,
+          "width": 2,
+          "line": 56
+        }
+      ],
+      "saved_bytes": 2
+    },
+    {
+      "source": "default-stack-branch",
+      "kind": "benchmark",
+      "deleted": [
+        {
+          "pc": 2102,
+          "opcode": 177,
+          "pointer": 249,
+          "width": 2,
+          "line": 56
+        }
+      ],
+      "saved_bytes": 2
+    }
+  ],
+  "method": "Add test-only labels immediately before every omitted old instruction, reassemble byte-identically to its frozen PRG, then decode real B1 (zp),Y opcode and actual pointer byte from checked literal/alias equates. Each two-byte width sum must equal that program actual PRG delta. Structural edit certificate retains every other raw line including all Y setup; no data or padding saving is inferred. Corpus and benchmark totals are separate.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/load-bytes.py": "0a8330ecc03ed7384931552302a1c349e583b82f8489acc95e661542833c10b7",
+    "build/opt-after/round183/native/entry_audit.py": "875680c698a02329870c8dd5487e7c3d4f8fdf790b7ef8d97e226da4946d0814",
+    "build/opt-after/round183/native/arena_addresses.py": "64ba456d05cd3307f04020d2ad4d5d23c876274ccfd85562297aa0449488123f",
+    "build/opt-after/round183/corpus-before.json": "8070921dc9a82ad2e5aec46b936a8645499ac7ade4e2ed6edb18294758bb059d",
+    "build/opt-after/round183/corpus-after.json": "2f79e933eeed8f8dd1aeb1ae5dd9ad9171369739bb0279d6f705ac4c5c50ee04",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "25c2b187ca35a25c4ade2afb10c7f6230c157798b64d8f24fda8b9518c48dfb8",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "c554c16c2ea3e0261728480b7336d4b49f518ccefa3d70123ba7a22113ccaca4",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "4cb76bf39cea5260d780f3e878645446a77313cbcb60c1a6938ce058c8e25248",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "b66fd01357e738c336fcd2154e3dbe3bf8e063c9e58a361c194dbacf99c2171d",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "928e7f8e75f2f68a8edfdf33d8c8b39ae059b2d89a99fcd50f5e896bba2586cb",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "041f8da71b9a9587a35a4a723362b820886f25127864f3f599011e4cc99bee9c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "0756999a957a3cf10a929db3476e0a7edd21ea93b40da416bf730aec77a1bf94",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "b55ef891fa91519be30a7a7db5af144c47cd15d79494b398bb0db0c1f5c26045",
+    "build/opt-after/round183/load-bytes/0.asm": "0b74a62d3dafc204a2608908b2e90a010e11733076332274833f0d271be18fcf",
+    "build/opt-after/round183/load-bytes/0.prg": "25c2b187ca35a25c4ade2afb10c7f6230c157798b64d8f24fda8b9518c48dfb8",
+    "build/opt-after/round183/load-bytes/0.prg.labels": "73d131bc9cac20be265c1328bcd9855315c7260457848d38cceb029c89a3fbb9",
+    "build/opt-after/round183/load-bytes/0.log": "c898ada8c881455da9b67bf2dcd6d6f30baab4ffdf1f3b734496117c589f3c45",
+    "build/opt-after/round182/calls/artifacts/zeropage-stack/branch/workload.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "build/opt-after/round182/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "build/opt-after/round182/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "build/opt-after/round182/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "e60acc9c7e3adf7ea30b0cdea3b501e02f81932695eea27a957a84ad3bcd5222",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "77bfd89f879f87de5525d2afd6196ac858a9e55b2497355463b166a28b792320",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "9861eed11327cb80db3fc5822bc4c7a62d1663876c3a5f0f54a72ef15a816aee",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "d113041ef4e7110bdf7bcc3923dac5520a06bb071a8fb8b38449646e43d6b34a",
+    "build/opt-after/round183/load-bytes/1.asm": "30ee23209f5e741fb95a50095e205f925f9c277f0354b824ef105f22bb2be515",
+    "build/opt-after/round183/load-bytes/1.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "build/opt-after/round183/load-bytes/1.prg.labels": "b317f9291aef7afd966288a65ae1bdbfd8ef033fbdd5a79f200c53ec18dce7cc",
+    "build/opt-after/round183/load-bytes/1.log": "3b3e979640e21c75ad98459b62dc27da148d795acdf96373b0427257ae85fa5e",
+    "build/opt-after/round182/controls-after/zeropage-default-stack/branch.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "build/opt-after/round182/controls-after/zeropage-default-stack/branch.prg.asm": "21f53a1312a02915650315f5085cf684d5a02a9c6aeb4b67de262ccbaa2b2531",
+    "build/opt-after/round182/controls-after/zeropage-default-stack/branch.prg.labels": "18a3b559283e067b90c427f4d9fea4b2efd78604646b9604c47a2694477ae020",
+    "build/opt-after/round182/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "2804726eab555be469b103193e0f1a6fcdb7ccdea319da098ea8530039deace7",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.asm": "77bfd89f879f87de5525d2afd6196ac858a9e55b2497355463b166a28b792320",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.labels": "9861eed11327cb80db3fc5822bc4c7a62d1663876c3a5f0f54a72ef15a816aee",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "418565b63b766560df411a6928bd3422ec6c1707f9a35963be3ab75a6efd0c06",
+    "build/opt-after/round183/load-bytes/2.asm": "30ee23209f5e741fb95a50095e205f925f9c277f0354b824ef105f22bb2be515",
+    "build/opt-after/round183/load-bytes/2.prg": "0c8175dac39c35fb185b4c7991d360b17ebacc51a247f484e38c1a9039c93a02",
+    "build/opt-after/round183/load-bytes/2.prg.labels": "b317f9291aef7afd966288a65ae1bdbfd8ef033fbdd5a79f200c53ec18dce7cc",
+    "build/opt-after/round183/load-bytes/2.log": "15aab1b9da339b33ee9891dbcf476cd5501a744bb230aee1e3f02161dcbfac08"
+  }
+}

@@ -1,0 +1,454 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -40,6 +40,7 @@
+ const single_call_leaf = @import("single_call_leaf.zig");
+ const word_y_bridge = @import("word_y_bridge.zig");
+ const byte_bound_induction = @import("byte_bound_induction.zig");
++const register_values = @import("register_values.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -581,6 +582,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const available_values = register_values.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (available_values) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -59,6 +59,7 @@
+     _ = @import("codegen/tass64/single_call_leaf.zig");
+     _ = @import("codegen/tass64/word_y_bridge.zig");
+     _ = @import("codegen/tass64/byte_bound_induction.zig");
++    _ = @import("codegen/tass64/register_values.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -59,8 +59,8 @@
+     defer parsed.deinit(std.testing.allocator);
+     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
+     defer std.testing.allocator.free(asm_text);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda plus_value\n    clc\n    adc #17\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda leftPlus_value\n    clc\n    adc #17\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=plus\n    clc\n    adc #17\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=leftPlus\n    clc\n    adc #17\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sec\n    sbc #1\n    pha\n    lda minus_value+1\n    sbc #1\n    tax\n    pla\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_math_tmp:") == null);
+ }
+@@ -275,7 +275,7 @@
+     defer std.testing.allocator.free(assembly);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "stack_pairs=2 reloads=") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    pha\n    pla\n") == null);
+-    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, assembly, "lda make_items+0"));
++    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, assembly, "lda make_items+0"));
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "lda make_first") == null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "lda make_second") == null);
+ }
+@@ -2162,8 +2162,8 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "makeBoard_return_cells:") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_board_cells:") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap_cells:") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_board_cells+0\n    sta main_other_cells+0") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1\n    sta main_other_cells+0") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1\n    sta score_board_cells+0") != null);
+ }
+ 
+ test "compacts large struct value copies with generated copy loops" {
+--- a/src/literal_increment_tests.zig
++++ b/src/literal_increment_tests.zig
+@@ -35,7 +35,9 @@
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc word_value\n    bne zeropage_word_increment_") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc word_value+1\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byte_value\n    lda byte_value\n") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byteUnused_value\n    lda byteUnused_n\n") != null);
++    // A still holds n across the disjoint INC; late value forwarding removes
++    // its reload after the increment pass has established this packet.
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byteUnused_value\n    clc\n    adc #1\n") != null);
+ }
+ 
+ test "literal increment keeps status at return and retains observable operand paths" {
+--- a/src/unreachable_backend_tests.zig
++++ b/src/unreachable_backend_tests.zig
+@@ -120,7 +120,9 @@
+         if (index == 0) {
+             try std.testing.expectEqualStrings(before, actual);
+         } else {
+-            try onlyRemovedInstructions(before, actual, 1);
++            // Unreachable pruning removes its instruction; late register
++            // forwarding also removes the repeated pointer-high initializer.
++            try onlyRemovedInstructions(before, actual, 2);
+         }
+     }
+ }
+--- a/src/codegen/tass64/boolean_materialization_backend_tests.zig
++++ b/src/codegen/tass64/boolean_materialization_backend_tests.zig
+@@ -68,7 +68,12 @@
+     }
+     const completed = try late_layout.finish(allocator, program, current);
+     allocator.free(current);
+-    return completed;
++    current = completed;
++    if (try @import("register_values.zig").rewrite(allocator, program, current)) |forwarded| {
++        allocator.free(current);
++        current = forwarded;
++    }
++    return current;
+ }
+ 
+ fn expectFold(source: []const u8, and_folds: bool, or_folds: bool) !void {
+--- a/src/codegen/tass64/branch_a_forwarding_backend_tests.zig
++++ b/src/codegen/tass64/branch_a_forwarding_backend_tests.zig
+@@ -85,6 +85,10 @@
+             allocator.free(current);
+             current = cleaned;
+         }
++    }
++    if (try @import("register_values.zig").rewrite(allocator, program, current)) |forwarded| {
++        allocator.free(current);
++        current = forwarded;
+     }
+     return current;
+ }
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -126,11 +126,15 @@
+     defer allocator.free(eliminated.assembly);
+     const pruned = try storage.rewrite(allocator, eliminated.assembly);
+     defer allocator.free(pruned.assembly);
+-    const laid_out = try late_layout.finish(allocator, program, pruned.assembly);
++    var laid_out = try late_layout.finish(allocator, program, pruned.assembly);
+     errdefer allocator.free(laid_out);
+     if (try cfg.rewriteLate(allocator, program, laid_out)) |cleaned| {
+         allocator.free(laid_out);
+-        return cleaned;
++        laid_out = cleaned;
++    }
++    if (try @import("register_values.zig").rewrite(allocator, program, laid_out)) |forwarded| {
++        allocator.free(laid_out);
++        laid_out = forwarded;
+     }
+     return laid_out;
+ }
+--- /dev/null
++++ b/src/codegen/tass64/register_values.zig
+@@ -0,0 +1,308 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const storage = @import("storage_model.zig");
++const layout = @import("branch_layout.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++
++const Value = usize;
++const Fact = struct { location: storage.Location, value: Value };
++const Edit = union(enum) { keep, tentative, drop, transfer: machine.Op, literal: struct { op: machine.Op, value: u8 } };
++const masks = [_]u16{ machine.a, machine.x, machine.y };
++
++fn loadRegister(op: machine.Op) ?usize {
++    return switch (op) {
++        .lda => 0,
++        .ldx => 1,
++        .ldy => 2,
++        else => null,
++    };
++}
++fn storeRegister(op: machine.Op) ?usize {
++    return switch (op) {
++        .sta => 0,
++        .stx => 1,
++        .sty => 2,
++        else => null,
++    };
++}
++fn transfer(from: usize, to: usize) ?machine.Op {
++    return switch (from) {
++        0 => switch (to) {
++            1 => .tax,
++            2 => .tay,
++            else => null,
++        },
++        1 => if (to == 0) .txa else null,
++        2 => if (to == 0) .tya else null,
++        else => null,
++    };
++}
++
++// Full frames must remain visible RAM under the ordinary C64 mapping. A store
++// beneath ROM does not establish the value of a following visible-ROM load.
++fn visible(model: storage.Model, inst: machine.Instruction) ?storage.Location {
++    if (inst.operand != .direct) return null;
++    const location = model.resolve(inst.operand.direct, 1) orelse return null;
++    const frame = model.frames.items[location.frame];
++    return if (frame.upper <= 0xa000 or (frame.lower >= 0xc000 and frame.upper <= 0xd000)) location else null;
++}
++
++const State = struct {
++    allocator: std.mem.Allocator,
++    registers: [3]?Value = @splat(null),
++    memory: std.ArrayList(Fact) = .empty,
++    next: Value = 256, // 0..255 are exact literal bytes; other IDs are opaque.
++
++    fn clear(self: *State) void {
++        self.registers = @splat(null);
++        self.memory.clearRetainingCapacity();
++    }
++    fn fresh(self: *State) Value {
++        defer self.next += 1;
++        return self.next;
++    }
++    fn register(self: *State, index: usize) Value {
++        if (self.registers[index] == null) self.registers[index] = self.fresh();
++        return self.registers[index].?;
++    }
++    fn read(self: *State, location: storage.Location) !Value {
++        for (self.memory.items) |fact| if (std.meta.eql(fact.location, location)) return fact.value;
++        const value = self.fresh();
++        try self.memory.append(self.allocator, .{ .location = location, .value = value });
++        return value;
++    }
++    fn invalidate(self: *State, model: storage.Model, written: storage.Location) void {
++        var index: usize = 0;
++        while (index < self.memory.items.len) {
++            if (!model.disjoint(self.memory.items[index].location, 1, written, 1)) {
++                _ = self.memory.swapRemove(index);
++            } else index += 1;
++        }
++    }
++    fn loadValue(self: *State, model: storage.Model, inst: machine.Instruction) !?Value {
++        return switch (inst.operand) {
++            .immediate => |text| byte: {
++                const value = machine.integer(text) orelse break :byte null;
++                break :byte if (value <= 255) value else null;
++            },
++            .direct => if (visible(model, inst)) |location| try self.read(location) else null,
++            else => null,
++        };
++    }
++    fn observe(self: *State, model: storage.Model, inst: machine.Instruction) !void {
++        const effect = inst.effects();
++        if (effect.barrier or effect.memory == .stack) {
++            self.clear();
++            return;
++        }
++        if (inst.operand == .none) switch (inst.op) {
++            .tax => {
++                self.registers[1] = self.register(0);
++                return;
++            },
++            .tay => {
++                self.registers[2] = self.register(0);
++                return;
++            },
++            .txa => {
++                self.registers[0] = self.register(1);
++                return;
++            },
++            .tya => {
++                self.registers[0] = self.register(2);
++                return;
++            },
++            else => {},
++        };
++        switch (effect.memory) {
++            .write, .read_write => {
++                const location = visible(model, inst) orelse {
++                    self.clear();
++                    return;
++                };
++                self.invalidate(model, location);
++                if (storeRegister(inst.op)) |index| try self.memory.append(self.allocator, .{ .location = location, .value = self.register(index) });
++            },
++            .read => if (visible(model, inst) == null) {
++                self.clear();
++                return;
++            },
++            .none => {},
++            .stack => unreachable,
++        }
++        for (&self.registers, masks) |*known, mask| if (effect.writes & mask != 0) {
++            known.* = null;
++        };
++    }
++};
++
++/// Value numbers describe bytes, not the cells they once occupied. A write
++/// invalidates overlapping memory facts without changing an old register value.
++/// All stores remain. Every replacement produces identical register/NZ outputs;
++/// redundant loads additionally require a final, removal-aware NZ demand proof.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or
++        options.memory.placements.len != 0 or options.abi.default_frame != .static) return null;
++    for (options.abi.functions) |policy| if (policy.frame != .static) return null;
++    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++    var graph = try layout.parseForSize(allocator, assembly);
++    defer graph.deinit(allocator);
++    if (!graph.complete) return null;
++    var model = storage.Model.init(allocator);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    const edits = try allocator.alloc(Edit, graph.raw.items.len);
++    defer allocator.free(edits);
++    @memset(edits, .keep);
++    var state: State = .{ .allocator = allocator };
++    defer state.memory.deinit(allocator);
++    var candidates: usize = 0;
++    for (graph.nodes.items) |node| {
++        if (node.zone != .code or layout.label(node.text) != null) {
++            state.clear();
++            continue;
++        }
++        const inst = machine.Instruction.parse(node.text) orelse {
++            state.clear();
++            continue;
++        };
++        if (loadRegister(inst.op)) |dest| {
++            if (try state.loadValue(model, inst)) |value| {
++                if (state.registers[dest] == value) {
++                    edits[node.index] = .tentative;
++                } else {
++                    for (state.registers, 0..) |known, from| {
++                        if (known == value) if (transfer(from, dest)) |op| {
++                            edits[node.index] = .{ .transfer = op };
++                            break;
++                        };
++                    }
++                    if (edits[node.index] == .keep and inst.operand == .direct and value < 256)
++                        edits[node.index] = .{ .literal = .{ .op = inst.op, .value = @intCast(value) } };
++                }
++                if (edits[node.index] != .keep) candidates += 1;
++                state.registers[dest] = value;
++                continue;
++            }
++        }
++        try state.observe(model, inst);
++    }
++    if (candidates == 0 or !try image.permitsLocalShrink(allocator, graph, program)) return null;
++    var query = try cfg.OutputQuery.initWithLiteralIndex(allocator, assembly);
++    defer query.deinit();
++    // Use the maximally removed set: one disappearing load must never certify
++    // another's dead flags, including along a backedge. Restoring rejected
++    // candidates only adds NZ kills and cannot invalidate an accepted proof.
++    for (edits, 0..) |edit, index| if (edit == .tentative) query.markRemoved(index);
++    var changed: usize = 0;
++    for (edits, 0..) |*edit, index| {
++        if (edit.* == .tentative) edit.* = if (try query.deadAfterLine(index, machine.nz)) .drop else .keep;
++        if (edit.* != .keep) changed += 1;
++    }
++    if (changed == 0) return null;
++    var output: std.Io.Writer.Allocating = .init(allocator);
++    errdefer output.deinit();
++    for (graph.raw.items, edits, 0..) |line, edit, index| {
++        switch (edit) {
++            .keep => {
++                try output.writer.writeAll(line);
++                if (index + 1 < edits.len) try output.writer.writeByte('\n');
++            },
++            .drop => {},
++            .transfer => |op| try output.writer.print("    {s}\n", .{@tagName(op)}),
++            .literal => |literal| try output.writer.print("    {s} #{d}\n", .{ @tagName(literal.op), literal.value }),
++            .tentative => unreachable,
++        }
++    }
++    return try output.toOwnedSlice();
++}
++
++const parser = @import("../../parser.zig");
++const a = std.testing.allocator;
++const source = "fn f() callconv(.static) void {} export fn main() void { f(); }";
++const header = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const end = "    rts\n; zeropage_section_end owner=function:f kind=code\n" ++
++    "; zeropage_section_begin owner=function:f kind=static_frame\nf_a:\n    .byte 0\nf_b:\n    .byte 0\nf_pair:\nf_lo:\n    .byte 0\nf_hi:\n    .byte 0\nf_c:\n    .byte 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++
++fn check(body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ header, body, end });
++    defer a.free(input);
++    const result = try rewrite(a, parsed.program, input);
++    defer if (result) |text| a.free(text);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ header, want, end });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedForwarding);
++    } else try std.testing.expect(result == null);
++}
++
++test "register values forward all legal transfers through copied cells" {
++    try check("    ldy f_a\n    sty f_b\n    lda f_b\n    sta f_hi\n    ldx f_hi\n", "    ldy f_a\n    sty f_b\n    tya\n    sta f_hi\n    tax\n");
++    try check("    ldx f_hi\n    lda f_a\n    sta f_lo\n    lda f_pair+1\n", "    ldx f_hi\n    lda f_a\n    sta f_lo\n    txa\n");
++    try check("    lda f_a\n    sta f_b\n    ldy f_b\n", "    lda f_a\n    sta f_b\n    tay\n");
++}
++
++test "register values remove loads only with final removed packet flag proof" {
++    try check("    ldy f_a\n    sty f_b\n    ldy f_b\n    lda #5\n", "    ldy f_a\n    sty f_b\n    lda #5\n");
++    try check("    ldx f_a\n    lda f_b\n    ldx f_a\n", null);
++    // Neither original NZ kill may certify the other disappearing load.
++    try check("    ldx f_a\n    lda f_b\n    ldx f_a\n    lda f_b\n", null);
++    try check("    lda #5\n    ldx #9\n    lda #5\n    ldy #8\n", "    lda #5\n    ldx #9\n    ldy #8\n");
++}
++
++test "register values keep old register values distinct from overwritten aliases" {
++    try check("    ldx f_pair+1\n    lda f_a\n    sta f_hi\n    lda #9\n    lda f_pair+1\n", null);
++    try check("    ldx f_hi\n    inc f_pair+1\n    lda f_hi\n", null);
++    try check("    ldx f_hi\n    inc f_lo\n    lda f_pair+1\n", "    ldx f_hi\n    inc f_lo\n    txa\n");
++    try check("    lda f_a\n    sta f_b\n    lda #9\n    tax\n    lda f_b\n", null);
++}
++
++test "register values forward constants without inventing X Y transfers" {
++    try check("    lda #37\n    sta f_a\n    lda #8\n    ldy f_a\n", "    lda #37\n    sta f_a\n    lda #8\n    ldy #37\n");
++    try check("    ldx #37\n    ldy #37\n", null);
++    try check("    lda #37\n    ldx #37\n", "    lda #37\n    tax\n");
++    try check("    ldy f_a\n    sty f_b\n    ldx f_b\n", null);
++}
++
++test "register values invalidate at control unknown memory and mode boundaries" {
++    for ([_][]const u8{
++        "    lda $dc04\n",  "    sta $c100\n",    "    lda (pointer),y\n",   "    sta f_a,x\n",
++        "    lda f_a,x\n",  "    sed\n",          "    cld\n",               "    sei\n",
++        "    tsx\n",        "    pha\n    pla\n", "    bne again\nagain:\n", "again:\n",
++        "    jsr helper\n",
++    }) |barrier| {
++        const body = try std.mem.concat(a, u8, &.{ "    ldx f_hi\n", barrier, "    lda f_hi\n" });
++        defer a.free(body);
++        try check(body, null);
++    }
++}
++
++test "register values preserve frame bytes roots and whole image observer guards" {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = header ++ "    ldx f_hi\n    lda f_hi\n" ++ end;
++    const result = (try rewrite(a, parsed.program, input)) orelse return error.ExpectedForwarding;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nf:\n") != null);
++    try std.testing.expect(std.mem.endsWith(u8, result, end));
++    var program = parsed.program;
++    // An unused arena alone does not change otherwise static machine code.
++    program.zeropage_options.stack = .{ .base = 0xc800, .size = 256 };
++    const reserved = (try rewrite(a, program, input)) orelse return error.ExpectedForwarding;
++    defer a.free(reserved);
++    try std.testing.expectEqualStrings(result, reserved);
++    program.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try rewrite(a, program, input)) == null);
++    for ([_][]const u8{ "$a000", "$e000" }) |origin| {
++        const changed = try std.mem.replaceOwned(u8, a, input, "$2000", origin);
++        defer a.free(changed);
++        try std.testing.expect((try rewrite(a, parsed.program, changed)) == null);
++    }
++    const observer = input ++ "observed:\n    .word f\n";
++    try std.testing.expect((try rewrite(a, parsed.program, observer)) == null);
++}

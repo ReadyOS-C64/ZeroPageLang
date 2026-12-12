@@ -1,0 +1,25 @@
+const test6502 = @import("test6502");
+memory {
+    region frames: c64 at 0xc8f9 size 128;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+fn word(v: u16) callconv(.stack) u16 { test6502.hit(90); return v; }
+fn literal() callconv(.stack) u16 { return 1 + 2; }
+fn add(v: u16) callconv(.stack) u16 { return word(v) + 0x8103; }
+fn mixed(v: u8) callconv(.stack) u16 { return @as(u16, v) + 256; }
+fn chain(v: u16) callconv(.stack) u16 { return (v + v) + 1; }
+fn recursive(v: u16, n: u8) callconv(.stack) u16 {
+    if (n == 0) { return v; }
+    return recursive(v, n - 1) + 0x8103;
+}
+fn relay(v: u16) callconv(.stack) u16 { return add(v); }
+export fn main() void {
+    test6502.expectEqualU16(1, 3, literal());
+    test6502.expectEqualU16(2, 0x8102, add(65535));
+    test6502.expectEqualU16(3, 0x8102, relay(65535));
+    test6502.expectEqualU16(4, 511, mixed(255));
+    test6502.expectEqualU16(5, 65535, chain(65535));
+    test6502.expectEqualU16(6, 0x8308, recursive(65535, 3));
+    test6502.expectHitCount(90, 2);
+}

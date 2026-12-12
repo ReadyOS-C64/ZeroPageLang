@@ -1,0 +1,35 @@
+{
+  "status": "green",
+  "sources": 293,
+  "complete_prior_PRGs_identical": 292,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/wide_index_transform.zp64"
+  ],
+  "full_prior_label_sequences_equal": 292,
+  "prior_source_label_sequences_equal": 293,
+  "prior_zero_page_policy_records_equal": 293,
+  "new_private_page_labels": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/wide_index_transform.zp64": [
+      "zeropage_page_clone_while_1_top_00",
+      "zeropage_page_clone_while_1_top_01",
+      "zeropage_page_clone_while_1_top_02",
+      "zeropage_page_clone_while_1_top_03",
+      "zeropage_page_clone_while_1_top_04"
+    ]
+  },
+  "prior_physical_zero_page_layouts_equal": 293,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 293,
+  "relative_to_prior": {
+    "original_cases": 293,
+    "before_bytes": 337345,
+    "after_bytes": 337326,
+    "smaller": 1,
+    "same": 292,
+    "larger": 0,
+    "timed": 287,
+    "faster": 1,
+    "same_cycles": 286,
+    "slower": 0
+  }
+}

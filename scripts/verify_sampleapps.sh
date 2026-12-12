@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zig64tooling"
-VICE_TASKS="${ZAG64C_VICE_TASKS:-}"
+TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zeropage-tooling"
+VICE_TASKS="${ZEROPAGE_VICE_TASKS:-}"
 if [[ -z "$VICE_TASKS" ]]; then
   VICE_TASKS_CANDIDATE="$(cd "$ROOT_DIR/.." && pwd)/agenticdevharness/tools/vice_tasks_dotnet/src/ViceTasks.Binary/ViceTasks.Binary.csproj"
   if [[ -f "$VICE_TASKS_CANDIDATE" ]]; then
@@ -11,7 +11,7 @@ if [[ -z "$VICE_TASKS" ]]; then
   fi
 fi
 
-ZIG="${ZAG64C_ZIG:-$TOOLING_DIR/bin/zig}"
+ZIG="${ZEROPAGE_ZIG:-$TOOLING_DIR/bin/zig}"
 RUN_VICE=0
 SKIP_BUILD=0
 
@@ -28,7 +28,8 @@ for arg in "$@"; do
 done
 
 SAMPLE_APPS=(
-  "sampleapps/ticzagtoe/ticzagtoe.zag64"
+  "sampleapps/tictactoe/tictactoe.zp64"
+  "sampleapps/tictactoe/tictactoe_idiomatic.zp64"
 )
 
 cd "$ROOT_DIR"
@@ -38,15 +39,19 @@ fi
 
 mkdir -p build/sampleapps
 for app in "${SAMPLE_APPS[@]}"; do
-  name="$(basename "$app" .zag64)"
+  name="$(basename "$app" .zp64)"
   prg="build/sampleapps/$name.prg"
-  ./zig-out/bin/zag64c compile "$app" -o "$prg"
+  ./zig-out/bin/zp64c compile "$app" -o "$prg"
 done
 
 if [[ "$RUN_VICE" == "1" ]]; then
   if [[ -z "$VICE_TASKS" || ! -f "$VICE_TASKS" ]]; then
-    echo "VICE task harness not found; set ZAG64C_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
+    echo "VICE task harness not found; set ZEROPAGE_VICE_TASKS=/path/to/ViceTasks.Binary.csproj" >&2
     exit 1
+  fi
+
+  if [[ -z "${ZEROPAGE_VICE_TASKS:-}" ]]; then
+    VICE_TASKS="$(python3 "$ROOT_DIR/scripts/prepare_vice_harness.py" --source "$VICE_TASKS")"
   fi
 
   run_vice_plan() {
@@ -71,10 +76,10 @@ if [[ "$RUN_VICE" == "1" ]]; then
   }
 
   for app in "${SAMPLE_APPS[@]}"; do
-    name="$(basename "$app" .zag64)"
+    name="$(basename "$app" .zp64)"
     prg="build/sampleapps/$name.prg"
     plan="build/sampleapps/$name.vice.yaml"
-    ./zig-out/bin/zag64c run-vice "$prg" -o "$plan"
+    ./zig-out/bin/zp64c run-vice "$prg" -o "$plan"
     run_vice_plan "$plan"
   done
 fi

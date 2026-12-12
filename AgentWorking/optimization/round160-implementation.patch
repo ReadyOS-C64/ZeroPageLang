@@ -1,0 +1,233 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -2230,23 +2230,35 @@
+         const absolute = try self.knownStackFrameAddress(layout) != null;
+         if (wide) try self.emitSoftwareStackExprAX(function_name, layout, selected.value) else try self.emitSoftwareStackExpr(function_name, layout, selected.value);
+         const w = &self.out.writer;
+-        try w.print("; zeropage_stack_literal owner={s} offset={d} size={d} op={s} literal={d} mode={s}\n", .{ function_name, offset, width, @tagName(op), literal, if (absolute) "absolute" else "relative" });
++        try w.print("; zeropage_stack_literal owner={s} offset={d} size={d} op={s} literal={d} mode={s}\n", .{ function_name, offset, width, if (selected.reverse) "rsub" else @tagName(op), literal, if (absolute) "absolute" else "relative" });
+         const carry, const mnemonic = switch (op) {
+             .add => .{ "clc", "adc" },
+-            .sub => .{ "sec", "sbc" },
++            .sub => .{ "sec", if (selected.reverse) "adc" else "sbc" },
+         };
+-        if (!wide and !absolute) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
++        if (!wide and (!absolute or selected.reverse)) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
+         try w.print("    {s}\n", .{carry});
++        // K - value = K + ~value + 1. EOR preserves carry, including the
++        // low-byte carry into the high ADC. Do not omit a zero low literal:
++        // the complemented value still needs the +1 established by SEC.
++        if (selected.reverse) try w.writeAll("    eor #$ff\n");
+         const low: u8 = @truncate(literal);
+-        if (!wide or low != 0) try w.print("    {s} #${x:0>2}\n", .{ mnemonic, low });
++        if (!wide or low != 0 or selected.reverse) try w.print("    {s} #${x:0>2}\n", .{ mnemonic, low });
+         if (wide) {
+             // Match the old scratch math's Y result as well as A/X/flags.
+             // Absolute scratch used Y for the low result; relative scratch
+             // returned its low offset in Y. PHA/PLA avoids losing that offset.
+-            try w.writeAll(if (absolute) "    tay\n    txa\n" else "    pha\n    txa\n");
+-            if (!absolute) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
++            const low_in_y = absolute or selected.reverse;
++            try w.writeAll(if (low_in_y) "    tay\n    txa\n" else "    pha\n    txa\n");
++            if (!low_in_y) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
++            if (selected.reverse) try w.writeAll("    eor #$ff\n");
+             try w.print("    {s} #${x:0>2}\n    tax\n", .{ mnemonic, @as(u8, @truncate(literal >> 8)) });
+-            try w.writeAll(if (absolute) "    tya\n" else "    pla\n");
++            try w.writeAll(if (low_in_y) "    tya\n" else "    pla\n");
++            if (selected.reverse and !absolute) {
++                // Literal-LHS fallback needed no pending hardware save.
++                // Restore its Y offset after returning low from Y, then
++                // restore low N/Z without changing the high ADC's C/V.
++                try w.print("    ldy #${x:0>2}\n    ora #$00\n", .{@as(u8, @intCast(offset))});
++            }
+         }
+         return true;
+     }
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -112,16 +112,14 @@
+ }
+ 
+ pub const MathOp = enum { add, sub };
+-pub const LiteralMath = struct { value: ast.Expr, literal: u16 };
++pub const LiteralMath = struct { value: ast.Expr, literal: u16, reverse: bool = false };
+ 
+ // Planning and emission must agree before dropping any scratch allocation.
+ pub fn selectLiteralMath(binary: ast.BinaryExpr, op: MathOp) ?LiteralMath {
+     if (types.exprIntLiteral(binary.rhs.*)) |literal|
+         return .{ .value = binary.lhs.*, .literal = literal };
+-    if (op == .add) {
+-        if (types.exprIntLiteral(binary.lhs.*)) |literal|
+-            return .{ .value = binary.rhs.*, .literal = literal };
+-    }
++    if (types.exprIntLiteral(binary.lhs.*)) |literal|
++        return .{ .value = binary.rhs.*, .literal = literal, .reverse = op == .sub };
+     return null;
+ }
+ 
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -63,6 +63,7 @@
+     _ = @import("word_low_zero_tests.zig");
+     _ = @import("stack_literal_expression_tests.zig");
+     _ = @import("stack_literal_allocation_tests.zig");
++    _ = @import("stack_reverse_literal_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- a/src/stack_literal_allocation_tests.zig
++++ b/src/stack_literal_allocation_tests.zig
+@@ -27,7 +27,7 @@
+         .{ .name = "mixed", .size = 1, .scratch = 0 },
+         .{ .name = "chain", .size = 3, .scratch = 1 },
+         .{ .name = "nonliteral", .size = 4, .scratch = 2 },
+-        .{ .name = "subtract", .size = 4, .scratch = 2 },
++        .{ .name = "subtract", .size = 2, .scratch = 0 },
+         .{ .name = "constant", .size = 0, .scratch = 0 },
+     }) |row| {
+         const layout = try frames.planFunction(a, parsed.program, parsed.program.findFunction(row.name).?, .stack);
+@@ -42,7 +42,7 @@
+ test "literal scratch removal leaves other branches and arguments fully staged" {
+     const parsed = try parser.parseSource(a, prefix ++
+         "fn word(v:u16) callconv(.stack) u16 { return v; }" ++
+-        "fn branch(v:u16) callconv(.stack) u16 { if(v==0){return word(v)+1;} return 256-word(v); }" ++
++        "fn branch(v:u16) callconv(.stack) u16 { if(v==0){return word(v)+1;} return v-word(v); }" ++
+         "fn args(v:u16) callconv(.stack) u16 { return word(word(v)+word(v))+1; }" ++
+         "export fn main() void {}");
+     defer parsed.deinit(a);
+--- a/src/stack_literal_expression_tests.zig
++++ b/src/stack_literal_expression_tests.zig
+@@ -60,14 +60,15 @@
+     try std.testing.expect(std.mem.indexOf(u8, text, "    adc #$03\n    pha\n    txa\n    ldy #$07\n    adc #$81\n    tax\n    pla\n") != null);
+ }
+ 
+-test "stack literal expression keeps subtraction literal LHS and nonliteral RHS fallback" {
++test "stack literal expression specializes literal LHS subtraction and keeps nonliteral fallback" {
+     const text = try emit(prefix ++
+         "fn word(v:u16) callconv(.stack) u16 { return v; }" ++
+         "fn left(v:u16) callconv(.stack) u16 { return 256-word(v); }" ++
+         "fn other(v:u16) callconv(.stack) u16 { return word(v)+word(v); }" ++
+         "export fn main() void { _=left(7); _=other(7); }");
+     defer a.free(text);
+-    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=") == null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=left") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=other") == null);
+     try std.testing.expect(std.mem.indexOf(u8, text, "    pha\n    txa\n    pha\n") != null);
+ }
+ 
+--- /dev/null
++++ b/src/stack_reverse_literal_tests.zig
+@@ -0,0 +1,78 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const emitter = @import("codegen/tass64/emitter.zig");
++const frames = @import("codegen/tass64/frame_layout.zig");
++const a = std.testing.allocator;
++const prefix = "memory { region frames:c64 at 0xc800 size 256; stack in frames; image prg { address_limit=0xc000; } }\n";
++
++fn emit(source: []const u8) ![]u8 {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    return emitter.emitProgram(a, parsed.program);
++}
++
++test "reverse literal stack math selects word byte and widened operations once" {
++    const text = try emit(prefix ++
++        "fn word(v:u16) callconv(.stack) u16 { return v; }" ++
++        "fn byte(v:u8) callconv(.stack) u8 { return v; }" ++
++        "fn flip(v:u16) callconv(.stack) u16 { return 0x8103-word(v); }" ++
++        "fn narrow(v:u8) callconv(.stack) u8 { return 17-byte(v); }" ++
++        "fn mixed(v:u8) callconv(.stack) u16 { return 256-byte(v); }" ++
++        "export fn main() void { _=flip(65535);_=narrow(255);_=mixed(255); }");
++    defer a.free(text);
++    try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, text, "op=rsub"));
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, text, "jsr word\n"));
++    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "jsr byte\n"));
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sec\n    eor #$ff\n    adc #$03\n    tay\n    txa\n    eor #$ff\n    adc #$81\n    tax\n    tya\n") != null);
++    // The old byte ALU used relative scratch even with a known frame base.
++    try std.testing.expect(std.mem.indexOf(u8, text, "    ldy #$01\n    sec\n    eor #$ff\n    adc #$11\n") != null);
++}
++
++test "reverse literal zero low byte still performs complement plus carry" {
++    const text = try emit(prefix ++
++        "fn flip(v:u16) callconv(.stack) u16 { return 256-v; }" ++
++        "export fn main() void { _=flip(255); }");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sec\n    eor #$ff\n    adc #$00\n") != null);
++}
++
++test "reverse literal stack allocation omits only unused math cells" {
++    const parsed = try parser.parseSource(a, prefix ++
++        "fn word(v:u16) callconv(.stack) u16 { return v; }" ++
++        "fn flip(v:u16) callconv(.stack) u16 { return 256-word(v); }" ++
++        "fn other(v:u16) callconv(.stack) u16 { return word(v)-word(v); }" ++
++        "export fn main() void { _=flip(255);_=other(255); }");
++    defer parsed.deinit(a);
++    for ([_]struct { name: []const u8, size: u16, scratch: bool }{
++        .{ .name = "flip", .size = 2, .scratch = false },
++        .{ .name = "other", .size = 4, .scratch = true },
++    }) |row| {
++        const layout = try frames.planFunction(a, parsed.program, parsed.program.findFunction(row.name).?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expectEqual(@as(u16, 0), layout.findSlot("v").?.offset);
++        try std.testing.expectEqual(row.scratch, layout.findSlot("zeropage_math_tmp") != null);
++        try std.testing.expectEqual(row.size, layout.byte_size);
++    }
++}
++
++test "reverse literal recursive unknown FP retains offset Y convention" {
++    const text = try emit(prefix ++
++        "fn rec(v:u16,n:u8) callconv(.stack) u16 { if(n==0){return v;}return 0x8103-rec(v,n-1); }" ++
++        "export fn main() void { _=rec(65535,3); }");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sec\n    eor #$ff\n    adc #$03\n    tay\n    txa\n    eor #$ff\n    adc #$81\n    tax\n    tya\n    ldy #$07\n    ora #$00\n") != null);
++}
++
++test "reverse literal keeps frame code physical stack and public observers staged" {
++    const body = "fn flip(v:u16) callconv(.stack) u16 { return 256-v; }";
++    for ([_][]const u8{ "0x0100", "0xc800", "0x00f7", "0x081c" }) |address| {
++        const source = try std.fmt.allocPrint(a, "{s}{s}export fn main() void {{_=flip(7);const p:*volatile u8=@ptrFromInt({s});_=p.*;}}", .{ prefix, body, address });
++        defer a.free(source);
++        const text = try emit(source);
++        defer a.free(text);
++        try std.testing.expect(std.mem.indexOf(u8, text, "op=rsub") == null);
++    }
++    const text = try emit(prefix ++ body ++ "export fn public(v:u16)u16{return v;}export fn main()void{_=flip(7);}");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "op=rsub") == null);
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/optimization_reference/stack_reverse_literal.zp64
+@@ -0,0 +1,32 @@
++const test6502 = @import("test6502");
++memory {
++    region frames: c64 at 0xc8f9 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++fn word(v: u16) callconv(.stack) u16 { test6502.hit(95); return v; }
++fn byte(v: u8) callconv(.stack) u8 { test6502.hit(96); return v; }
++fn flip(v: u16) callconv(.stack) u16 { return 0x8103 - word(v); }
++fn zero(v: u16) callconv(.stack) u16 { return 0 - word(v); }
++fn sign(v: u16) callconv(.stack) u16 { return 0x8000 - word(v); }
++fn narrow(v: u8) callconv(.stack) u8 { return 17 - byte(v); }
++fn mixed(v: u8) callconv(.stack) u16 { return 256 - byte(v); }
++fn rec(v: u16, n: u8) callconv(.stack) u16 {
++    if (n == 0) { return v; }
++    return 0x8103 - rec(v, n - 1);
++}
++fn zeroValue() callconv(.stack) u16 { test6502.hit(97); return 7; }
++fn noArgs() callconv(.stack) u16 { return 256 - zeroValue(); }
++export fn main() void {
++    test6502.expectEqualU16(1, 0x8104, flip(65535));
++    test6502.expectEqualU16(2, 65535, zero(1));
++    test6502.expectEqualU16(3, 32767, sign(1));
++    test6502.expectEqualU8(4, 18, narrow(255));
++    test6502.expectEqualU16(5, 1, mixed(255));
++    test6502.expectEqualU16(6, 0x8104, rec(65535, 3));
++    test6502.expectEqualU16(7, 65535, rec(65535, 2));
++    test6502.expectEqualU16(8, 249, noArgs());
++    test6502.expectHitCount(95, 3);
++    test6502.expectHitCount(96, 2);
++    test6502.expectHitCount(97, 1);
++}

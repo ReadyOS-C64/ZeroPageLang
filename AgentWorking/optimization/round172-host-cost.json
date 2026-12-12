@@ -1,0 +1,302 @@
+{
+  "method": "Final Debug compiler subprocess wall time for asm, excluding 64tass. Alternating phase order, two warm-up pairs discarded. Ten measured pairs per small static example and three per larger/stack control; raw dispersion retained. Run alongside a separate native Peddle proof workload. Indicative local timings with alternating phases, not target CPU timing or a statistical guarantee.",
+  "rows": [
+    {
+      "source": "examples/benchmarks/calls/branch_static.zp64",
+      "before": {
+        "samples_ms": [
+          108.089209,
+          108.305792,
+          108.040292,
+          109.0405,
+          109.2355,
+          110.392917,
+          109.969417,
+          110.586333,
+          110.101167,
+          110.383458
+        ],
+        "median_ms": 109.60245850000001,
+        "minimum_ms": 108.040292,
+        "maximum_ms": 110.586333
+      },
+      "after": {
+        "samples_ms": [
+          106.669375,
+          108.186625,
+          108.620625,
+          111.083833,
+          110.324208,
+          110.260292,
+          110.381833,
+          110.398583,
+          111.633125,
+          110.074209
+        ],
+        "median_ms": 110.29225,
+        "minimum_ms": 106.669375,
+        "maximum_ms": 111.633125
+      },
+      "median_percent_change": 0.6293576890886943
+    },
+    {
+      "source": "examples/benchmarks/calls/leaf_static.zp64",
+      "before": {
+        "samples_ms": [
+          109.23425,
+          109.301792,
+          109.35675,
+          109.283375,
+          109.292375,
+          108.746,
+          108.703125,
+          108.566875,
+          108.289,
+          108.532417
+        ],
+        "median_ms": 108.990125,
+        "minimum_ms": 108.289,
+        "maximum_ms": 109.35675
+      },
+      "after": {
+        "samples_ms": [
+          109.169875,
+          108.671167,
+          109.51275,
+          108.91125,
+          109.862125,
+          108.77275,
+          108.947041,
+          108.374583,
+          108.475916,
+          108.088833
+        ],
+        "median_ms": 108.842,
+        "minimum_ms": 108.088833,
+        "maximum_ms": 109.862125
+      },
+      "median_percent_change": -0.13590680807091804
+    },
+    {
+      "source": "examples/benchmarks/calls/nested_static.zp64",
+      "before": {
+        "samples_ms": [
+          132.459625,
+          132.328625,
+          133.238459,
+          133.196208,
+          133.462875,
+          130.579917,
+          132.709041,
+          131.903958,
+          133.246084,
+          132.984791
+        ],
+        "median_ms": 132.84691600000002,
+        "minimum_ms": 130.579917,
+        "maximum_ms": 133.462875
+      },
+      "after": {
+        "samples_ms": [
+          132.736834,
+          133.34,
+          133.632375,
+          133.1405,
+          131.371292,
+          131.220958,
+          132.230125,
+          132.322417,
+          132.870916,
+          132.835041
+        ],
+        "median_ms": 132.7859375,
+        "minimum_ms": 131.220958,
+        "maximum_ms": 133.632375
+      },
+      "median_percent_change": -0.04590132901544086
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64",
+      "before": {
+        "samples_ms": [
+          7417.438584,
+          7384.997625,
+          7441.940917
+        ],
+        "median_ms": 7417.438584,
+        "minimum_ms": 7384.997625,
+        "maximum_ms": 7441.940917
+      },
+      "after": {
+        "samples_ms": [
+          7373.736584,
+          7436.719709,
+          7444.958
+        ],
+        "median_ms": 7436.719709,
+        "minimum_ms": 7373.736584,
+        "maximum_ms": 7444.958
+      },
+      "median_percent_change": 0.25994317016106994
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "before": {
+        "samples_ms": [
+          5955.111625,
+          5963.53975,
+          5964.0325
+        ],
+        "median_ms": 5963.53975,
+        "minimum_ms": 5955.111625,
+        "maximum_ms": 5964.0325
+      },
+      "after": {
+        "samples_ms": [
+          5953.797042,
+          5967.625958,
+          5963.380875
+        ],
+        "median_ms": 5963.380875,
+        "minimum_ms": 5953.797042,
+        "maximum_ms": 5967.625958
+      },
+      "median_percent_change": -0.0026641056597331847
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+      "before": {
+        "samples_ms": [
+          104.587291,
+          104.619375,
+          104.404166
+        ],
+        "median_ms": 104.587291,
+        "minimum_ms": 104.404166,
+        "maximum_ms": 104.619375
+      },
+      "after": {
+        "samples_ms": [
+          112.815,
+          112.069917,
+          113.474542
+        ],
+        "median_ms": 112.815,
+        "minimum_ms": 112.069917,
+        "maximum_ms": 113.474542
+      },
+      "median_percent_change": 7.8668344129881
+    },
+    {
+      "source": "examples/benchmarks/calls/branch_stack.zp64",
+      "before": {
+        "samples_ms": [
+          97.061125,
+          97.304542,
+          96.935875
+        ],
+        "median_ms": 97.061125,
+        "minimum_ms": 96.935875,
+        "maximum_ms": 97.304542
+      },
+      "after": {
+        "samples_ms": [
+          102.772792,
+          102.687709,
+          102.97075
+        ],
+        "median_ms": 102.772792,
+        "minimum_ms": 102.687709,
+        "maximum_ms": 102.97075
+      },
+      "median_percent_change": 5.884608281636949
+    },
+    {
+      "source": "examples/benchmarks/calls/leaf_stack.zp64",
+      "before": {
+        "samples_ms": [
+          82.511167,
+          82.749708,
+          83.825125
+        ],
+        "median_ms": 82.749708,
+        "minimum_ms": 82.511167,
+        "maximum_ms": 83.825125
+      },
+      "after": {
+        "samples_ms": [
+          89.500666,
+          89.532792,
+          90.181125
+        ],
+        "median_ms": 89.532792,
+        "minimum_ms": 89.500666,
+        "maximum_ms": 90.181125
+      },
+      "median_percent_change": 8.197109287684734
+    },
+    {
+      "source": "examples/benchmarks/calls/nested_stack.zp64",
+      "before": {
+        "samples_ms": [
+          138.368792,
+          133.937792,
+          137.193333
+        ],
+        "median_ms": 137.193333,
+        "minimum_ms": 133.937792,
+        "maximum_ms": 138.368792
+      },
+      "after": {
+        "samples_ms": [
+          143.554,
+          144.114334,
+          148.67325
+        ],
+        "median_ms": 144.114334,
+        "minimum_ms": 143.554,
+        "maximum_ms": 148.67325
+      },
+      "median_percent_change": 5.044706509171282
+    },
+    {
+      "source": "examples/benchmarks/calls/expression_stack.zp64",
+      "before": {
+        "samples_ms": [
+          84.429541,
+          83.77325,
+          83.833417
+        ],
+        "median_ms": 83.833417,
+        "minimum_ms": 83.77325,
+        "maximum_ms": 84.429541
+      },
+      "after": {
+        "samples_ms": [
+          89.367333,
+          88.875709,
+          88.97375
+        ],
+        "median_ms": 88.97375,
+        "minimum_ms": 88.875709,
+        "maximum_ms": 89.367333
+      },
+      "median_percent_change": 6.131603820944087
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round172/host-cost.py": "833926173a586f01f1d53f5d2e3c6dccda0c6cdae0dd16b1acf94b3ced91dbaa",
+    "build/opt-after/round172/zp64c-before": "d8d625a1f6f8544eac83ab5f17f4fbba99d8c8e06ddf2821dcf1c9e5a9277e40",
+    "build/opt-after/round172/zp64c-after": "c04f7fd4a14f5245ed1f786516185c4a87fa0c95b631cb520128226b0e78df9d",
+    "examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64": "5b74e40fc2b428c7b4f284af87a91a6e365714fa3f70139e49bb17ffe5e10e97",
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": "1bf1e2cb8d6cf492ae1be6cb95932ff21397ceec92ceadf38af511a4c0da06b9",
+    "examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+    "examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "examples/benchmarks/calls/expression_stack.zp64": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2"
+  }
+}

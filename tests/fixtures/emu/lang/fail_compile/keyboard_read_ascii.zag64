@@ -1,7 +1,0 @@
-// zag64-emu-error: valid Zig syntax, but unsupported Zag64 subset construct
-const c64 = @import("c64");
-
-export fn main() void {
-    var key: u8 = c64.keyboard.readAscii();
-    _ = key;
-}

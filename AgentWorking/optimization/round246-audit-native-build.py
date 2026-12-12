@@ -1,0 +1,6 @@
+import json,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round246');cmd=['/usr/bin/clang++','-std=c++20','-O2','-Ithird_party/peddle',str(w/'native.cpp'),*[str(Path('third_party/peddle/Peddle')/p)for p in('Peddle.cpp','PeddleDebugger.cpp','PeddleDisassembler.cpp','StrWriter.cpp')],'-o',str(w/'native')]
+q=subprocess.run(cmd,capture_output=True,text=True);log=w/'native-build.log';log.write_text(q.stdout+q.stderr);q.check_returncode();files=[Path(__file__),w/'native.cpp',w/'native',log,Path('third_party/peddle/zeropage_peddle.cpp'),*[Path('third_party/peddle/Peddle')/p for p in('Peddle.cpp','PeddleExec_cpp.h','PeddleDebugger.cpp','PeddleDisassembler.cpp','StrWriter.cpp')]]
+(w/'native-build-evidence.json').write_text(json.dumps(dict(status='green',command=cmd,method='Fresh O2 build of strengthened actual-native read observer. Exactly one source-bound private local high byte has separately recorded ordered actual reads, including dummy reads; all real formals/source CPU/final RAM/other ordinary and HW writes unchanged. Private intermediate writes and value changes counted honestly, not required equal. No CPU or read substitution.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n');print('fresh native read observer built',flush=True)

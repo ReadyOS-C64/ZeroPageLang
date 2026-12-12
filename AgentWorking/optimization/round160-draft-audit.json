@@ -1,0 +1,21 @@
+{
+  "status": "reproduced_rejected_draft",
+  "expected_exit": 6,
+  "method": "The saved first draft compiler freshly recompiles the unchanged relative primitive source. Only after-entry PCs are rebound in the same final verifier plan. The actual raw callee again agrees in A/X/Y/P and RAM but fails the hardware peak invariant 0/1 on the first word-zero case. The production revision replaces PHA/PLA with Y retention and restores Y/low NZ using LDY/ORA-zero; final exhaustive proofs retain the original invariant.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round160/draft-audit/run.py": "3df8efcea1294605e7ed3f1e3e286ad07724c981ee5eed72deb5ca9dea5c32c8",
+    "build/opt-after/round160/zp64c-before-y-recipe-fix": "332c798b75fbd4b4b239dea63e09fc3d0cf23318af920ddb73c7ae50847b5687",
+    "build/opt-after/round160/native/primitive-relative.zp64": "b7a5d714cbf191d340d5902e6a34395b2e81e6301b787079b62f1c0623fd3cad",
+    "build/opt-after/round160/draft-audit/relative.prg": "34e2382b3bba713404e52399561926686271f06d0f05fb47ce321ee4c29fb3ee",
+    "build/opt-after/round160/draft-audit/relative.prg.asm": "fbd10919c87229d6be2a14ffe475bc8191792dfb96926955f136f30a98f6d455",
+    "build/opt-after/round160/draft-audit/relative.prg.labels": "479fa8594499900de8b6ec7d32ecdabdf4a7efcf30b55a627257f6636fd7061a",
+    "build/opt-after/round160/draft-audit/relative.prg.zpmap.json": "a5530d2d8fcd3af07737e643b7e9eb6dc2774182fa4209f8635d7c27394823e0",
+    "build/opt-after/round160/draft-audit/compile.log": "5881a9cc9af80ae2486c54e1ff604ed15ee3910d1d4a3a9bcbff043c112cf69b",
+    "build/opt-after/round160/native/primitive-relative.txt": "571e5dadc239fed37e0861bba950481ccb89b5304dd22b7480ffbcfd56c20f82",
+    "build/opt-after/round160/draft-audit/relative.txt": "ad78f9388b3346bfa0dc178f31a21fbe70b4c42320e5466c5757625f7f845154",
+    "build/opt-after/round160/draft-audit/reproduced.log": "4a1f27791f1512cfae7beece29f96b91d8cb916c33f0cda42bd594e299dee946",
+    "build/opt-after/round160/native/primitive.cpp": "64507e5e61110571619698049146a3801c9f84f431f3f704c705d45f452caa1f",
+    "build/opt-after/round160/native/primitive": "055ad4ad746c9316132cd972a353a74f637d9c08b754287d1d1873850b8b1ffe",
+    "build/opt-after/round160/native/primitive-relative-before.prg": "7ca645fabda8d75f1cd83d6ba995ae8523a475be4c64ea75a56bea009cfcdec7"
+  }
+}

@@ -1,0 +1,17 @@
+const c64 = @import("ZeroPage");
+
+fn drawFrame() void {
+    for (0..22) |x| {
+        c64.screen.putAt(3 + x, 2, '*');
+        c64.screen.putAt(3 + x, 5, '*');
+    }
+}
+
+export fn main() void {
+    c64.screen.clear();
+    c64.vic.border = 6;
+
+    drawFrame();
+    c64.screen.putsAt(3, 3, "*      ZEROPAGE      *");
+    c64.screen.putsAt(3, 4, "*    COMMODORE 64    *");
+}

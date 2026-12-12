@@ -1,0 +1,1159 @@
+{
+  "format": "zeropage-branch-a-native-graphs-v1",
+  "status": "success",
+  "graphs": 42,
+  "pairs": 688128,
+  "decimal_pairs": 344064,
+  "reloads_replaced": 19,
+  "rows": [
+    {
+      "name": "bcc_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "taken": 8256,
+      "not_taken": 8128,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcc_forward-before.asm",
+          "sha256": "bc02d7549cec85a4bcdbab4886d15bdeb0bfb73facfb557355e1a68fd20f4ee5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcc_forward-after.asm",
+          "sha256": "c833177e1689e67b3fc363f840cfdaa2fb16da6a6bc78333671acb4d3e4658dc"
+        }
+      }
+    },
+    {
+      "name": "bcc_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 295168,
+      "after_cycles": 278656,
+      "taken": 8256,
+      "not_taken": 8128,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcc_backward-before.asm",
+          "sha256": "64ff80b960026809f022f555c816376559bc3f064a8ef536208ff8d1342b9951"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcc_backward-after.asm",
+          "sha256": "a9ce57790231bf3fbfac8ce3b30885e1d1b8df1052b714626e5744e0a39baa52"
+        }
+      }
+    },
+    {
+      "name": "bcs_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 245504,
+      "after_cycles": 229248,
+      "taken": 8128,
+      "not_taken": 8256,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcs_forward-before.asm",
+          "sha256": "aecc5c35dc697706f08184212d98a418701d43c250b942b9676680d6fd9840eb"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcs_forward-after.asm",
+          "sha256": "7ca406514e875e6f7741d5820199e4dc204ec5fa1d1851f2fa02cda849120e9c"
+        }
+      }
+    },
+    {
+      "name": "bcs_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 294656,
+      "after_cycles": 278400,
+      "taken": 8128,
+      "not_taken": 8256,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcs_backward-before.asm",
+          "sha256": "95c44d8b65bfbf5292c911ef924da71abbee147168bac023d69cd8d4e1ef0ae1"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bcs_backward-after.asm",
+          "sha256": "f9cffe3a4a52a147b417fc50586bbd672bc4de67f450a24d8300ec9a24c427a5"
+        }
+      }
+    },
+    {
+      "name": "beq_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 213248,
+      "after_cycles": 213120,
+      "taken": 64,
+      "not_taken": 16320,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/beq_forward-before.asm",
+          "sha256": "0f4ee87d5e21d13a8221a00d1410dbf5266b900347482e5a633649e7a29ed66e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/beq_forward-after.asm",
+          "sha256": "515cced2109a12a3f87afab46b5fc8bd6d841c41994206148f9d3d5ac638edab"
+        }
+      }
+    },
+    {
+      "name": "beq_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 262400,
+      "after_cycles": 262272,
+      "taken": 64,
+      "not_taken": 16320,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/beq_backward-before.asm",
+          "sha256": "8d56124e597ba1d21341cc8aeedfca5ef450fb12d5208099624c021e1050d555"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/beq_backward-after.asm",
+          "sha256": "d4a09aade638325c07643db170274aeb46737a056571076dd221d565ec51c496"
+        }
+      }
+    },
+    {
+      "name": "bne_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 278272,
+      "after_cycles": 245632,
+      "taken": 16320,
+      "not_taken": 64,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bne_forward-before.asm",
+          "sha256": "94729132db3fd52ebee903c1a9e23709ab74579f562db5e18d87bb2ee1b5fa4b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bne_forward-after.asm",
+          "sha256": "69a9525943e14c1f30b19dd764186957543a385db70c20ef35c73adebd8707ff"
+        }
+      }
+    },
+    {
+      "name": "bne_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 327424,
+      "after_cycles": 294784,
+      "taken": 16320,
+      "not_taken": 64,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bne_backward-before.asm",
+          "sha256": "595f4a1d0568a0ae9a386a6c4fdd6f99d43f4656611b6ab7eca77c4280fb057b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bne_backward-after.asm",
+          "sha256": "dcb14b92e647fdbf5a5b8515f14a1a139f498103821a2640dfe72dc810faad4f"
+        }
+      }
+    },
+    {
+      "name": "bmi_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bmi_forward-before.asm",
+          "sha256": "e330cb4376d8b8ee0113c08f98de179efa4e7d2935adb06aec406383137a8b89"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bmi_forward-after.asm",
+          "sha256": "02cdb6c0357638c82d3824f99000545860cb42bd2c0d3db63e9b642e8da8c5ac"
+        }
+      }
+    },
+    {
+      "name": "bmi_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bmi_backward-before.asm",
+          "sha256": "b31c7925edc29f515dac7698ffdc1a576c9714c31dab526a22c65007234de9cb"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bmi_backward-after.asm",
+          "sha256": "b43771d134b813258053344e821ff741c482f773a05efffbc5bfc1399d1304c8"
+        }
+      }
+    },
+    {
+      "name": "bpl_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bpl_forward-before.asm",
+          "sha256": "f471501d10baeb5309f890f4aeeb4606873a7166d01087c8fff39c9d331243da"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bpl_forward-after.asm",
+          "sha256": "d1b46b8829e7bde6a463801e836b3cfd76e126abfcb5d5060638d3e1611ce8ac"
+        }
+      }
+    },
+    {
+      "name": "bpl_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bpl_backward-before.asm",
+          "sha256": "1ec43d45491b66f9cc472cdd7da7cab96adb5141b5e4481140b8f6216f8eeb32"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bpl_backward-after.asm",
+          "sha256": "4420e31c565c3ede506560a2e1037cdd7d4b0114980c2c4fcc1ea8621c194249"
+        }
+      }
+    },
+    {
+      "name": "bvc_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvc_forward-before.asm",
+          "sha256": "edf5f98e2a1d123f4530380f8c061428e4764e79de5637d0c7ab7996ca7f368a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvc_forward-after.asm",
+          "sha256": "cae7b346b0dafadf687447018024666d2bd52488c77ce064e209da0a9f6b9a7e"
+        }
+      }
+    },
+    {
+      "name": "bvc_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvc_backward-before.asm",
+          "sha256": "1d59b3ad530a61247c02020d8771f54e3b4e560b35bdfa39b55250a728f8a6b4"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvc_backward-after.asm",
+          "sha256": "c33bdcd40efab2bdd7071ce811cff87a573a40ee8cbd9f3d290be096b84269b5"
+        }
+      }
+    },
+    {
+      "name": "bvs_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvs_forward-before.asm",
+          "sha256": "8ea92a662e2d9fcb4351d722cc73044ee64ae1be52cd53ab65fad70b147d8be0"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvs_forward-after.asm",
+          "sha256": "9ac4f2d2c281c9cb4120f72b86150cc673b6ec37301a4d1641bcd1ddaf5a5bae"
+        }
+      }
+    },
+    {
+      "name": "bvs_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "taken": 8192,
+      "not_taken": 8192,
+      "proof": [
+        {
+          "line": 8,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 12,
+          "cmp_line": 13,
+          "branch_line": 14,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvs_backward-before.asm",
+          "sha256": "ca8d2cb50a665f3a8a7ac72448d5013852218cac991025571a8028571e485b94"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/bvs_backward-after.asm",
+          "sha256": "07e9ba48efa21b3d91c44f3a71fea953cd05094ecdcbf08c4395b0b6dc99a2f4"
+        }
+      }
+    },
+    {
+      "name": "cmp_zero",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 212992,
+      "after_cycles": 212992,
+      "taken": 0,
+      "not_taken": 16384,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/cmp_zero-before.asm",
+          "sha256": "a9493ab488e89e61d57e58e385c6f7cfc3cc551151b182f7942b1cde2dcf8875"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/cmp_zero-after.asm",
+          "sha256": "cad25e6cdfc473f9f957764cde86581367cc6cb3cd9431fa282c218fa328b272"
+        }
+      }
+    },
+    {
+      "name": "same_byte_alias",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "taken": 8256,
+      "not_taken": 8128,
+      "proof": [
+        {
+          "line": 11,
+          "original": "lda counter_alias",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/same_byte_alias-before.asm",
+          "sha256": "859ac019ff9821f9c45bd67b0dac80a5404e6e8d1ba2586c819d134dfc55ca12"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/same_byte_alias-after.asm",
+          "sha256": "c833177e1689e67b3fc363f840cfdaa2fb16da6a6bc78333671acb4d3e4658dc"
+        }
+      }
+    },
+    {
+      "name": "unused_colabels",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 1,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "taken": 8256,
+      "not_taken": 8128,
+      "proof": [
+        {
+          "line": 13,
+          "original": "lda f_for_1_index",
+          "replacement": "ora #0",
+          "header_line": 6,
+          "cmp_line": 7,
+          "branch_line": 8,
+          "body_label": "for_1_body",
+          "frame": "function:f",
+          "offset": 0,
+          "address": 49408,
+          "incoming_edges": 1
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/unused_colabels-before.asm",
+          "sha256": "0a0f89c8ce0e7c4b585635ef06d5df4166db1ef32dcc4781f1ab9a3474b6b535"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/unused_colabels-after.asm",
+          "sha256": "8ed361d60d0682fc213847043b8ab0a7ea99195e263beccac963cc11f0d679e5"
+        }
+      }
+    },
+    {
+      "name": "body_fallthrough",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 286656,
+      "after_cycles": 286656,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_fallthrough-before.asm",
+          "sha256": "fe5cdc5e75a8da31d335c38ed4357eb7c83eb2c5c5888f2469068ad3c6760797"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_fallthrough-after.asm",
+          "sha256": "fe5cdc5e75a8da31d335c38ed4357eb7c83eb2c5c5888f2469068ad3c6760797"
+        }
+      }
+    },
+    {
+      "name": "header_bypass",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/header_bypass-before.asm",
+          "sha256": "38e1baa5432db8825f07ad304a8c8535a9b3b5da0e7fcfd4637a0decf7c1e0e9"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/header_bypass-after.asm",
+          "sha256": "38e1baa5432db8825f07ad304a8c8535a9b3b5da0e7fcfd4637a0decf7c1e0e9"
+        }
+      }
+    },
+    {
+      "name": "branch_bypass",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/branch_bypass-before.asm",
+          "sha256": "efff114298eff3fa0fb5ed018bbf2555fff3c4bd161e46687f4ab15dbd5e67a9"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/branch_bypass-after.asm",
+          "sha256": "efff114298eff3fa0fb5ed018bbf2555fff3c4bd161e46687f4ab15dbd5e67a9"
+        }
+      }
+    },
+    {
+      "name": "body_extra_jump",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_extra_jump-before.asm",
+          "sha256": "f97c445385ad3ad1b9c5ebb15985bd47fdc0d58197dc66f03d72272557d5099f"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_extra_jump-after.asm",
+          "sha256": "f97c445385ad3ad1b9c5ebb15985bd47fdc0d58197dc66f03d72272557d5099f"
+        }
+      }
+    },
+    {
+      "name": "body_extra_call",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_extra_call-before.asm",
+          "sha256": "481efe1022797f16f4dd6b7e0818c20188c75208366c9d319e7d88767ab175d6"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_extra_call-after.asm",
+          "sha256": "481efe1022797f16f4dd6b7e0818c20188c75208366c9d319e7d88767ab175d6"
+        }
+      }
+    },
+    {
+      "name": "body_address_reference",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_address_reference-before.asm",
+          "sha256": "3f543b57ca5f00e11d5ded8b6a3599a46f0d308eb4a26e1f72b79a66ae7ff26a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_address_reference-after.asm",
+          "sha256": "3f543b57ca5f00e11d5ded8b6a3599a46f0d308eb4a26e1f72b79a66ae7ff26a"
+        }
+      }
+    },
+    {
+      "name": "body_data_reference",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_data_reference-before.asm",
+          "sha256": "8db6cbc0bcd9312166fc7462ccc6a60d78b0b5a52ceba0877062702d5cc0406d"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_data_reference-after.asm",
+          "sha256": "8db6cbc0bcd9312166fc7462ccc6a60d78b0b5a52ceba0877062702d5cc0406d"
+        }
+      }
+    },
+    {
+      "name": "body_control_alias",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_control_alias-before.asm",
+          "sha256": "cc4af0aa218200081b101934663c372a4ff170c0420a5560082b1091389c61da"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_control_alias-after.asm",
+          "sha256": "cc4af0aa218200081b101934663c372a4ff170c0420a5560082b1091389c61da"
+        }
+      }
+    },
+    {
+      "name": "colabel_incoming",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/colabel_incoming-before.asm",
+          "sha256": "e9e4f14993a1f44eddad314ddaee49818600962d7d38eeefe664c4eef1a213a4"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/colabel_incoming-after.asm",
+          "sha256": "e9e4f14993a1f44eddad314ddaee49818600962d7d38eeefe664c4eef1a213a4"
+        }
+      }
+    },
+    {
+      "name": "colabel_address",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/colabel_address-before.asm",
+          "sha256": "971708a1ae0d30ecf090ecd2946198c390192caab44b9909a4aeb2c5332295bd"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/colabel_address-after.asm",
+          "sha256": "971708a1ae0d30ecf090ecd2946198c390192caab44b9909a4aeb2c5332295bd"
+        }
+      }
+    },
+    {
+      "name": "body_first_operation",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_first_operation-before.asm",
+          "sha256": "e81beb199cdc50d111d5dd76b684343b165c2110cea2b021bf15edab0e09904f"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/body_first_operation-after.asm",
+          "sha256": "e81beb199cdc50d111d5dd76b684343b165c2110cea2b021bf15edab0e09904f"
+        }
+      }
+    },
+    {
+      "name": "wrong_byte",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/wrong_byte-before.asm",
+          "sha256": "94470b1420b37a9ab7df02300f84f5c78183857bd494dc2d3ca10f14ab00ac76"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/wrong_byte-after.asm",
+          "sha256": "94470b1420b37a9ab7df02300f84f5c78183857bd494dc2d3ca10f14ab00ac76"
+        }
+      }
+    },
+    {
+      "name": "nonliteral_compare",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 278528,
+      "after_cycles": 278528,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/nonliteral_compare-before.asm",
+          "sha256": "fc4d7b2ee47f6a1cc318abb96fca94b477be13fcfe23bb17f6792dfcca7876af"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/nonliteral_compare-after.asm",
+          "sha256": "fc4d7b2ee47f6a1cc318abb96fca94b477be13fcfe23bb17f6792dfcca7876af"
+        }
+      }
+    },
+    {
+      "name": "numeric_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/numeric_control-before.asm",
+          "sha256": "3373f68fa17ea9efd18fc4f41a5ecf1b6c29bfebf181ee427b2d81fe40123448"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/numeric_control-after.asm",
+          "sha256": "3373f68fa17ea9efd18fc4f41a5ecf1b6c29bfebf181ee427b2d81fe40123448"
+        }
+      }
+    },
+    {
+      "name": "offset_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/offset_control-before.asm",
+          "sha256": "98c97a99b2574a41a9fc393e1770e43aba1ae09d68331a3279c44f8f5181b6b8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/offset_control-after.asm",
+          "sha256": "98c97a99b2574a41a9fc393e1770e43aba1ae09d68331a3279c44f8f5181b6b8"
+        }
+      }
+    },
+    {
+      "name": "indirect_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/indirect_control-before.asm",
+          "sha256": "bcd60b4d0a52ffecd0b14f933d25deb41fa72f5443bdf53a34f22cd46a87f69b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/indirect_control-after.asm",
+          "sha256": "bcd60b4d0a52ffecd0b14f933d25deb41fa72f5443bdf53a34f22cd46a87f69b"
+        }
+      }
+    },
+    {
+      "name": "unknown_code_directive",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/unknown_code_directive-before.asm",
+          "sha256": "eb5b3e51132d1173c7fd7689848b6b26a5dcac8ceef6ccf4591e018927b8ec21"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/unknown_code_directive-after.asm",
+          "sha256": "eb5b3e51132d1173c7fd7689848b6b26a5dcac8ceef6ccf4591e018927b8ec21"
+        }
+      }
+    },
+    {
+      "name": "global_asm",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/global_asm-before.asm",
+          "sha256": "be938582db72f79b2fba1e63a042693a02064f80c42783ee7102e595786a9091"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/global_asm-after.asm",
+          "sha256": "be938582db72f79b2fba1e63a042693a02064f80c42783ee7102e595786a9091"
+        }
+      }
+    },
+    {
+      "name": "ordinary_counter",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/ordinary_counter-before.asm",
+          "sha256": "fb2ff41f669051547f88e8d336e6b6307182fdc76ce1f2e7515336b5e54d8891"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/ordinary_counter-after.asm",
+          "sha256": "fb2ff41f669051547f88e8d336e6b6307182fdc76ce1f2e7515336b5e54d8891"
+        }
+      }
+    },
+    {
+      "name": "ordinary_body",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/ordinary_body-before.asm",
+          "sha256": "f2d28dd5f0d7d8764b79a163f2d12ce78342af6d95a158fc45442933c476ca1b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/ordinary_body-after.asm",
+          "sha256": "f2d28dd5f0d7d8764b79a163f2d12ce78342af6d95a158fc45442933c476ca1b"
+        }
+      }
+    },
+    {
+      "name": "basic_rom",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/basic_rom-before.asm",
+          "sha256": "cc7d805615483f1a333e8db8b748d914aa5474bb8f3be03c6862fdf68e64493d"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/basic_rom-after.asm",
+          "sha256": "cc7d805615483f1a333e8db8b748d914aa5474bb8f3be03c6862fdf68e64493d"
+        }
+      }
+    },
+    {
+      "name": "kernal_rom",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/kernal_rom-before.asm",
+          "sha256": "93b30cea9238e40654a31af9687472f30d5e541038dfda1b96dc6126bf427f98"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/kernal_rom-after.asm",
+          "sha256": "93b30cea9238e40654a31af9687472f30d5e541038dfda1b96dc6126bf427f98"
+        }
+      }
+    },
+    {
+      "name": "frame_cross_io",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "reloads_replaced": 0,
+      "before_cycles": 246016,
+      "after_cycles": 246016,
+      "taken": 0,
+      "not_taken": 0,
+      "proof": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/frame_cross_io-before.asm",
+          "sha256": "c49932514a83ded0422b3edf515f09618416695cf10283fac21dc419c16ca949"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/branch-a-qa-agent/graphs/frame_cross_io-after.asm",
+          "sha256": "c49932514a83ded0422b3edf515f09618416695cf10283fac21dc419c16ca949"
+        }
+      }
+    }
+  ],
+  "scope": "Actual production purepass, eachgraph all256 bytevalues timesall64 C/Z/I/D/V/Nstates. ExactAXYP/SP, all256ZP, fullnamedframebytes, resultbyte andlivecallerstack; positivebranchA/storeoracles. OnlyLDA\u2192ORA0 andlabelorderpreserved. ROMcontrols assertdeclinewithPeddleRAMmodel; noactualROMclaim. FinaltopRTSnotexecuted6cyclesexcluded."
+}

@@ -1,0 +1,74 @@
+const test6502 = @import("test6502");
+
+memory {
+    region inputs: c64 at 0xc100 size 3;
+    image prg { address_limit = 0xc000; }
+}
+
+fn advance(state: u16, index: u16) u16 {
+    return state + index + 0x8103;
+}
+
+fn run(seed: u16, count: u8) u16 {
+    var state: u16 = seed;
+    var i: u16 = 0;
+    while (i < count) {
+        state = advance(state, i);
+        i += 1;
+    }
+    return state;
+}
+
+export fn main() void {
+    const seed: *volatile u16 = @ptrFromInt(0xc100);
+    const count: *volatile u8 = @ptrFromInt(0xc102);
+    seed.* = 0;
+    count.* = 0;
+    test6502.expectEqualU16(1, 0, run(seed.*, count.*));
+    seed.* = 65535;
+    count.* = 1;
+    test6502.expectEqualU16(2, 33026, run(seed.*, count.*));
+    seed.* = 32768;
+    count.* = 2;
+    test6502.expectEqualU16(3, 33287, run(seed.*, count.*));
+    seed.* = 32767;
+    count.* = 3;
+    test6502.expectEqualU16(4, 779, run(seed.*, count.*));
+    seed.* = 1;
+    count.* = 7;
+    test6502.expectEqualU16(5, 34603, run(seed.*, count.*));
+    seed.* = 65534;
+    count.* = 8;
+    test6502.expectEqualU16(6, 2098, run(seed.*, count.*));
+    seed.* = 32640;
+    count.* = 15;
+    test6502.expectEqualU16(7, 3862, run(seed.*, count.*));
+    seed.* = 33023;
+    count.* = 16;
+    test6502.expectEqualU16(8, 37287, run(seed.*, count.*));
+    seed.* = 65280;
+    count.* = 31;
+    test6502.expectEqualU16(9, 41006, run(seed.*, count.*));
+    seed.* = 255;
+    count.* = 32;
+    test6502.expectEqualU16(10, 9039, run(seed.*, count.*));
+    seed.* = 4660;
+    count.* = 63;
+    test6502.expectEqualU16(11, 55698, run(seed.*, count.*));
+    seed.* = 32769;
+    count.* = 64;
+    test6502.expectEqualU16(12, 51361, run(seed.*, count.*));
+    seed.* = 65276;
+    count.* = 127;
+    test6502.expectEqualU16(13, 7866, run(seed.*, count.*));
+    seed.* = 256;
+    count.* = 128;
+    test6502.expectEqualU16(14, 41536, run(seed.*, count.*));
+    seed.* = 32767;
+    count.* = 254;
+    test6502.expectEqualU16(15, 65148, run(seed.*, count.*));
+    seed.* = 65535;
+    count.* = 255;
+    test6502.expectEqualU16(16, 125, run(seed.*, count.*));
+    test6502.pass();
+}

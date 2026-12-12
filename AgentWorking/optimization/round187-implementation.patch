@@ -1,0 +1,416 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -720,7 +720,7 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
+-        const redundant_transfers = register_values.rewriteTransfers(allocator, program, optimized) catch |err| {
++        const redundant_transfers = register_values.rewriteDeadTransfers(allocator, program, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+         };
+--- a/src/codegen/tass64/word_zero_compare_backend_tests.zig
++++ b/src/codegen/tass64/word_zero_compare_backend_tests.zig
+@@ -158,7 +158,7 @@
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+-    if (try @import("register_values.zig").rewriteTransfers(allocator, program, laid_out)) |forwarded| {
++    if (try @import("register_values.zig").rewriteDeadTransfers(allocator, program, laid_out)) |forwarded| {
+         allocator.free(laid_out);
+         laid_out = forwarded;
+     }
+--- a/src/codegen/tass64/register_values.zig
++++ b/src/codegen/tass64/register_values.zig
+@@ -201,7 +201,45 @@
+     return rewriteInternal(allocator, program, assembly, .transfers);
+ }
+ 
+-const Mode = enum { loads, transfers };
++/// Remove source-unobserved dead copies first, then compute byte/NZ facts
++/// afresh from the reduced text. No earlier value ID crosses that boundary.
++pub fn rewriteDeadTransfers(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++    var needs_arena = options.abi.default_frame != .static;
++    for (options.abi.functions) |policy| if (policy.frame != .static) {
++        needs_arena = true;
++        break;
++    };
++    const dead = try cfg.rewriteSourceTransfers(allocator, assembly);
++    if (dead.stats.removed == 0) {
++        allocator.free(dead.assembly);
++        return rewriteInternal(allocator, program, assembly, .source_transfers);
++    }
++    errdefer allocator.free(dead.assembly);
++    var graph = try layout.parseForSize(allocator, assembly);
++    defer graph.deinit(allocator);
++    if (!graph.complete) {
++        allocator.free(dead.assembly);
++        return null;
++    }
++    const permitted = if (needs_arena)
++        (try private_stack.prove(allocator, program, graph.raw.items)) != null and try image.permitsPrivateStackRewriteWithOverflowTrap(allocator, graph, program)
++    else
++        try image.permitsPrivateStackRewrite(allocator, graph, program);
++    if (!permitted) {
++        allocator.free(dead.assembly);
++        return null;
++    }
++    if (try rewriteInternal(allocator, program, dead.assembly, .source_transfers)) |rewritten| {
++        allocator.free(dead.assembly);
++        return rewritten;
++    }
++    return dead.assembly;
++}
++
++const Mode = enum { loads, transfers, source_transfers };
+ fn copiedRegisters(inst: machine.Instruction) ?struct { from: usize, to: usize } {
+     if (inst.operand != .none) return null;
+     return switch (inst.op) {
+@@ -248,7 +286,7 @@
+             state.clear();
+             continue;
+         };
+-        if (mode == .transfers) if (copiedRegisters(inst)) |copy| {
++        if (mode != .loads) if (copiedRegisters(inst)) |copy| {
+             const value = state.register(copy.from);
+             if (state.registers[copy.to] == value) {
+                 edits[node.index] = if (state.nz_value == value) .drop else .tentative;
+@@ -282,10 +320,10 @@
+     if (candidates == 0) return null;
+     if (arena != null) {
+         if (!try image.permitsPrivateStackRewriteWithOverflowTrap(allocator, graph, program)) return null;
+-    } else if (mode == .transfers) {
++    } else if (mode != .loads) {
+         if (!try image.permitsPrivateStackRewrite(allocator, graph, program)) return null;
+     } else if (!try image.permitsLocalShrink(allocator, graph, program)) return null;
+-    var query = try cfg.OutputQuery.initWithLiteralIndex(allocator, assembly);
++    var query = if (mode == .source_transfers) try cfg.OutputQuery.initWithSourceConsumers(allocator, assembly) else try cfg.OutputQuery.initWithLiteralIndex(allocator, assembly);
+     defer query.deinit();
+     // Same-byte/NZ and dead-NZ deletions share the maximal removal set. A
+     // disappearing transfer must not certify another candidate's dead flags.
+@@ -497,3 +535,58 @@
+     defer if (arena_result) |text| a.free(text);
+     try std.testing.expect(arena_result == null);
+ }
++
++fn checkDeadTransfers(body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ header, body, end });
++    defer a.free(input);
++    const result = try rewriteDeadTransfers(a, parsed.program, input);
++    defer if (result) |text| a.free(text);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ header, want, end });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedDeadTransfer);
++    } else try std.testing.expect(result == null);
++}
++
++test "dead register copies rebuild byte and NZ facts from retained operations" {
++    const marks = "; zeropage_inline_begin function=f\n; zeropage_word_low_zero immediate=33024 op=add\n";
++    const mark = "    ; zeropage_private_local_store owner=f binding=v label=f_a byte=0 register=a\n";
++    try checkDeadTransfers("    tya\n" ++ mark ++ "    txa\n" ++ marks ++ "    tya\n    clc\n", "    tya\n" ++ mark ++ marks ++ "    clc\n");
++    try checkDeadTransfers("    tya\n    txa\n" ++ mark ++ "    tya\n    clc\n", "    txa\n" ++ mark ++ "    tya\n    clc\n");
++}
++
++test "dead register copies never reuse facts supplied by removed definitions" {
++    // The dead pass keeps TAX because TXA remains live; idempotent cleanup
++    // can then remove TXA. It must not remove TAX using that later removal.
++    try checkDeadTransfers("    tax\n    txa\n    sta f_a\n    ldx #0\n", "    tax\n    sta f_a\n    ldx #0\n");
++    try checkDeadTransfers("    tax\n    txa\n    lda #0\n    ldx #0\n", "    lda #0\n    ldx #0\n");
++}
++
++test "dead register copies retain public and actual image hardware arena observers" {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = header ++ "    txa\n    tya\n" ++ end;
++    var funcs = try a.dupe(ast.Function, parsed.program.functions);
++    defer a.free(funcs);
++    var program = parsed.program;
++    program.functions = funcs;
++    funcs[0].exported = true;
++    try std.testing.expect((try rewriteDeadTransfers(a, program, input)) == null);
++    try std.testing.expect((try rewriteDeadTransfers(a, parsed.program, input ++ "observed:\n    .word f\n")) == null);
++    const hardware = try parser.parseSource(a, "fn f()callconv(.static)u8{const p:*volatile u8=@ptrFromInt(0x100);return p.*;}export fn main()void{_=f();}");
++    defer hardware.deinit(a);
++    const result = try rewriteDeadTransfers(a, hardware.program, input);
++    defer if (result) |text| a.free(text);
++    try std.testing.expect(result == null);
++    const arena = try parser.parseSource(a, "memory{region frames:c64 at 0xc800 size 256;stack in frames;image prg{address_limit=0xc000;}}fn f()callconv(.stack)u8{const p:*volatile u8=@ptrFromInt(0xc800);return p.*;}export fn main()void{_=f();}");
++    defer arena.deinit(a);
++    const arena_result = try rewriteDeadTransfers(a, arena.program, input);
++    defer if (arena_result) |text| a.free(text);
++    try std.testing.expect(arena_result == null);
++}
++
++test "dead register copies retain unknown source flag observers in the final NZ stage" {
++    try checkDeadTransfers("    tax\n    cmp #1\n    txa\n; zeropage_future_flags_event\n    lda #4\n", null);
++}
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -6,7 +6,7 @@
+ 
+ pub const Stats = struct { removed: usize = 0, loads_removed: usize = 0, carry_removed: usize = 0, identities_removed: usize = 0, transfers_removed: usize = 0, bytes_saved: usize = 0 };
+ pub const Result = struct { assembly: []u8, stats: Stats };
+-const Node = struct { text: []const u8, scope: usize, boundary: bool = false, instruction: ?machine.Instruction = null, label: bool = false };
++const Node = struct { text: []const u8, scope: usize, boundary: bool = false, instruction: ?machine.Instruction = null, label: bool = false, source_reads: u16 = 0 };
+ const Target = struct { index: usize, scope: usize, unique: bool = true };
+ const Key = struct { index: usize, mask: u16 };
+ const Status = enum { visiting, dead };
+@@ -153,7 +153,7 @@
+     if (key.mask == 0) return .dead;
+     if (key.index >= nodes.len) return .live;
+     const node = nodes[key.index];
+-    if (node.boundary or node.scope == 0) return .live;
++    if (node.boundary or node.scope == 0 or node.source_reads & key.mask != 0) return .live;
+     if (removed[key.index] or node.text.len == 0 or node.text[0] == ';' or node.label)
+         return .{ .children = .{ .values = .{ .{ .index = key.index + 1, .mask = key.mask }, undefined }, .count = 1 } };
+     const instruction = node.instruction orelse return .live;
+@@ -233,6 +233,71 @@
+     }
+ };
+ 
++fn identifier(text: []const u8) bool {
++    if (text.len == 0 or !(std.ascii.isAlphabetic(text[0]) or text[0] == '_')) return false;
++    for (text) |c| if (!std.ascii.isAlphanumeric(c) and c != '_') return false;
++    return true;
++}
++
++/// null closes a proof at an unknown/malformed source event. A known note has
++/// no dynamic register consumer; actual control edges remain real instructions.
++fn sourceReads(text: []const u8) ?u16 {
++    var fields = std.mem.tokenizeAny(u8, text, " \t");
++    if (!std.mem.eql(u8, fields.next() orelse return 0, ";")) return null;
++    const tag = fields.next() orelse return 0;
++    if (!std.mem.startsWith(u8, tag, "zeropage_")) return 0;
++    const names: []const []const u8 = if (std.mem.eql(u8, tag, "zeropage_private_local_store"))
++        &.{ "owner", "binding", "label", "byte", "register" }
++    else if (std.mem.eql(u8, tag, "zeropage_private_parameter_store"))
++        &.{ "caller", "owner", "binding", "label", "byte", "register" }
++    else if (std.mem.eql(u8, tag, "zeropage_private_arena_store"))
++        &.{ "owner", "binding", "offset", "width", "fp", "byte", "register" }
++    else {
++        // These are producer/placement/selection notes, not source-value
++        // assignment events. The complete typed native protocol observes only
++        // the three store-marker forms above, plus actual calls/control edges.
++        for ([_][]const u8{
++            "zeropage_inline_begin",  "zeropage_inline_end",            "zeropage_word_low_zero",
++            "zeropage_value_cleanup", "zeropage_loop_begin",            "zeropage_loop_end",
++            "zeropage_loop_capture",  "zeropage_scalar_call_selection", "zeropage_pointer_read",
++            "zeropage_loop_range",    "zeropage_switch_result",         "zeropage_loop_pointer_read",
++            "zeropage_stack_literal", "zeropage_loop_invariant",        "zeropage_pointer_reuse",
++            "zeropage_liveness",      "zeropage_stride_selection",      "zeropage_byte_bound",
++        }) |note| if (std.mem.eql(u8, tag, note)) return 0;
++        return null;
++    };
++    var seen: u16 = 0;
++    var read: u16 = 0;
++    var byte: u32 = 0;
++    var width: u32 = 2;
++    while (fields.next()) |field| {
++        const eq = std.mem.indexOfScalar(u8, field, '=') orelse return null;
++        const key = field[0..eq];
++        const value = field[eq + 1 ..];
++        var found = false;
++        for (names, 0..) |name, i| if (std.mem.eql(u8, key, name)) {
++            const bit = @as(u16, 1) << @as(u4, @intCast(i));
++            if (seen & bit != 0 or value.len == 0) return null;
++            seen |= bit;
++            found = true;
++            if (std.mem.eql(u8, key, "register")) {
++                read = if (std.mem.eql(u8, value, "a")) machine.a else if (std.mem.eql(u8, value, "x")) machine.x else if (std.mem.eql(u8, value, "y")) machine.y else return null;
++            } else if (std.mem.eql(u8, key, "byte") or std.mem.eql(u8, key, "offset") or
++                std.mem.eql(u8, key, "width") or std.mem.eql(u8, key, "fp"))
++            {
++                const number = std.fmt.parseInt(u32, value, 10) catch return null;
++                if (number > 65535) return null;
++                if (std.mem.eql(u8, key, "byte")) byte = number;
++                if (std.mem.eql(u8, key, "width")) width = number;
++            } else if (!identifier(value)) return null;
++            break;
++        };
++        if (!found) return null;
++    }
++    const required = (@as(u16, 1) << @as(u4, @intCast(names.len))) - 1;
++    return if (seen == required and width >= 1 and width <= 2 and byte < width) read else null;
++}
++
+ // Owns the unchanged R30 parser's arrays/map; node text and map keys borrow
+ // the assembly buffer. Both rewrite and the read-only query share this parser.
+ const Analysis = struct {
+@@ -317,6 +382,17 @@
+         return query;
+     }
+ 
++    /// Source-value events are consumers even when their physical stores were
++    /// virtualized. Existing callers retain the original machine-only query.
++    pub fn initWithSourceConsumers(allocator: std.mem.Allocator, assembly: []const u8) !OutputQuery {
++        const query = try initWithLiteralIndex(allocator, assembly);
++        for (query.analysis.nodes.items) |*node| {
++            if (node.text.len == 0 or node.text[0] != ';') continue;
++            if (sourceReads(node.text)) |mask| node.source_reads = mask else node.boundary = true;
++        }
++        return query;
++    }
++
+     pub fn deinit(self: *OutputQuery) void {
+         self.proof.deinit();
+         self.analysis.allocator.free(self.removed);
+@@ -360,6 +436,43 @@
+         return self.proof.dead(nodes, self.analysis.targets, self.removed, .{ .index = raw_line + 1, .mask = mask }, kill_line);
+     }
+ };
++
++/// Delete only pure register copies, each against the currently retained
++/// program. Reverse order exposes dead producers without speculatively removing
++/// a later reader and then restoring it. Every proof clears its memo cache.
++pub fn rewriteSourceTransfers(a: std.mem.Allocator, assembly: []const u8) !Result {
++    if (std.mem.indexOf(u8, assembly, "; inline asm") != null)
++        return .{ .assembly = try a.dupe(u8, assembly), .stats = .{} };
++    var query = try OutputQuery.initWithSourceConsumers(a, assembly);
++    defer query.deinit();
++    const nodes = query.analysis.nodes.items;
++    var stats: Stats = .{};
++    var index = nodes.len;
++    while (index != 0) {
++        index -= 1;
++        const node = nodes[index];
++        if (node.scope == 0 or node.boundary) continue;
++        const inst = node.instruction orelse continue;
++        if (inst.operand != .none) continue;
++        switch (inst.op) {
++            .tax, .tay, .txa, .tya => {},
++            else => continue,
++        }
++        if (!try query.deadAfterLine(index, inst.effects().writes)) continue;
++        query.markRemoved(index);
++        stats.removed += 1;
++        stats.transfers_removed += 1;
++        stats.bytes_saved += 1;
++    }
++    var output: std.Io.Writer.Allocating = .init(a);
++    errdefer output.deinit();
++    for (query.analysis.raw_lines.items, query.removed, 0..) |raw, drop, i| {
++        if (drop) continue;
++        try output.writer.writeAll(raw);
++        if (i + 1 < nodes.len) try output.writer.writeByte('\n');
++    }
++    return .{ .assembly = try output.toOwnedSlice(), .stats = stats };
++}
+ 
+ /// Borrow complete assembly; return an owned copy with proved-dead literal
+ /// loads, carry setup and numeric logical identities removed. Identity A is
+@@ -681,3 +794,109 @@
+ test "CFG proof releases partial graph DFS memo and output on allocation failures" {
+     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailure, .{});
+ }
++
++fn expectSourceTransfers(body: []const u8, wanted: []const u8, count: usize) !void {
++    const a = std.testing.allocator;
++    const prefix = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++    const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++    const input = try std.mem.concat(a, u8, &.{ prefix, body, suffix });
++    defer a.free(input);
++    const expected = try std.mem.concat(a, u8, &.{ prefix, wanted, suffix });
++    defer a.free(expected);
++    const result = try rewriteSourceTransfers(a, input);
++    defer a.free(result.assembly);
++    try std.testing.expectEqualStrings(expected, result.assembly);
++    try std.testing.expectEqual(count, result.stats.transfers_removed);
++    try std.testing.expectEqual(count, result.stats.bytes_saved);
++}
++
++test "source-aware CFG deletes all four dead copies and retains memory operations" {
++    for ([_]struct { copy: []const u8, kill: []const u8 }{
++        .{ .copy = "tax", .kill = "ldx #4" }, .{ .copy = "tay", .kill = "ldy #4" },
++        .{ .copy = "txa", .kill = "lda #4" }, .{ .copy = "tya", .kill = "lda #4" },
++    }) |pair| {
++        const a = std.testing.allocator;
++        const body = try std.fmt.allocPrint(a, "    {s}\n    {s}\n    sta $c110\n", .{ pair.copy, pair.kill });
++        defer a.free(body);
++        const expected = try std.fmt.allocPrint(a, "    {s}\n    sta $c110\n", .{pair.kill});
++        defer a.free(expected);
++        try expectSourceTransfers(body, expected, 1);
++    }
++    try expectSourceTransfers("    lda #7\n    sta $c110\n    ldx #0\n", "    lda #7\n    sta $c110\n    ldx #0\n", 0);
++}
++
++test "source-aware CFG observes all virtual scalar parameter and arena register forms" {
++    for ([_][]const u8{
++        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a",
++        "; zeropage_private_parameter_store caller=g owner=f binding=v label=f_v byte=0 register=a",
++        "; zeropage_private_arena_store owner=f binding=v offset=2 width=2 fp=51200 byte=1 register=a",
++    }) |marker| {
++        const a = std.testing.allocator;
++        const input = try std.fmt.allocPrint(a, "    txa\n    {s}\n    tya\n", .{marker});
++        defer a.free(input);
++        try expectSourceTransfers(input, input, 0);
++    }
++    const mark_x = "    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=x\n";
++    try expectSourceTransfers("    tax\n" ++ mark_x ++ "    ldx #0\n", "    tax\n" ++ mark_x ++ "    ldx #0\n", 0);
++    const mark_y = "    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=y\n";
++    try expectSourceTransfers("    tay\n" ++ mark_y ++ "    ldy #0\n", "    tay\n" ++ mark_y ++ "    ldy #0\n", 0);
++    // A virtual X event does not consume the unrelated A/NZ result of TXA.
++    try expectSourceTransfers("    txa\n" ++ mark_x ++ "    tya\n", mark_x ++ "    tya\n", 1);
++}
++
++test "source-aware CFG closes proofs at malformed and unknown event markers" {
++    for ([_][]const u8{
++        "; zeropage_private_future_store register=a",
++        "; zeropage_private_local_store register=a",
++        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=q",
++        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a register=x",
++        "; zeropage_private_local_store owner=f binding=v label=f_v byte=2 register=a",
++        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a extra=1",
++        "; zeropage_private_arena_store owner=f binding=v offset=2 width=1 fp=51200 byte=1 register=a",
++        "; zeropage_future_annotation",
++    }) |marker| {
++        const a = std.testing.allocator;
++        const input = try std.fmt.allocPrint(a, "    txa\n    {s}\n    tya\n", .{marker});
++        defer a.free(input);
++        try expectSourceTransfers(input, input, 0);
++    }
++}
++
++test "source-aware CFG notes have no fabricated register consumption" {
++    const notes = "; zeropage_inline_begin function=f\n; zeropage_word_low_zero immediate=33024 op=add\n";
++    try expectSourceTransfers("    txa\n" ++ notes ++ "    tya\n", notes ++ "    tya\n", 1);
++}
++
++test "source-aware CFG never restores a reader after deleting its producer" {
++    const counterexample = "    tax\n    txa\n    sta $c110\n    ldx #0\n";
++    try expectSourceTransfers(counterexample, counterexample, 0);
++    try expectSourceTransfers("    tax\n    txa\n    lda #0\n    ldx #0\n", "    lda #0\n    ldx #0\n", 2);
++}
++
++test "source-aware CFG checks reads before kills and retains raw return flags" {
++    for ([_][]const u8{
++        "    txa\n",                      "    tax\n    inx\n",               "    txa\n    cmp #0\n    lda #0\n",
++        "    txa\n    php\n    lda #0\n", "    tax\n    jsr f\n    ldx #0\n", "    tsx\n    ldx #0\n",
++        "    txs\n    ldx #0\n",
++    }) |body| try expectSourceTransfers(body, body, 0);
++}
++
++test "source-aware CFG traverses joins and keeps one-path source consumers" {
++    const both_kill = "    txa\n    bcc other\n    lda #1\n    jmp done\nother:\n    lda #2\ndone:\n";
++    try expectSourceTransfers(both_kill, both_kill[8..], 1);
++    const observed = "    txa\n    bcc other\n    lda #1\n    jmp done\nother:\n    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a\n    lda #2\ndone:\n";
++    try expectSourceTransfers(observed, observed, 0);
++    const loop = "    txa\nloop:\n    lda #0\n    cmp #1\n    bne loop\n";
++    try expectSourceTransfers(loop, loop[8..], 1);
++}
++
++test "source-aware CFG query is opt in and retains the legacy query meaning" {
++    const a = std.testing.allocator;
++    const input = "    txa\n; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a\n    tya\n    rts\n";
++    var legacy = try OutputQuery.initWithLiteralIndex(a, input);
++    defer legacy.deinit();
++    var source = try OutputQuery.initWithSourceConsumers(a, input);
++    defer source.deinit();
++    try std.testing.expect(try legacy.deadAfterLine(0, machine.a | machine.nz));
++    try std.testing.expect(!try source.deadAfterLine(0, machine.a | machine.nz));
++}

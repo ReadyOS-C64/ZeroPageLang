@@ -1,0 +1,120 @@
+{
+  "status": "green",
+  "prototype": false,
+  "mutation_cases": 17,
+  "positive_controls": 2,
+  "rows": [
+    {
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "mutation": "foreign-root",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "mutation": "physical-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "mutation": "source-A",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "source-unknown",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "source-malformed",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "physical-A-store",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "physical-flags",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "compare-and-flags",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "one-edge-source",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "one-edge-flags",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "wrong-X-destination",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'tax'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "wrong-Y-destination",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'txa'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "restored-reader",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 69, 'op': 'tax'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "mutation": "non-transfer-edit",
+      "detected": true,
+      "reason": "('unexpected non-transfer/code edit', 73, '    clc')"
+    },
+    {
+      "mutation": "removed-source-marker",
+      "detected": true,
+      "reason": "('unexpected non-transfer/code edit', 68, '    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=1 register=x')"
+    }
+  ],
+  "positive": [
+    {
+      "source_register": "x",
+      "accepted": true
+    },
+    {
+      "source_register": "y",
+      "accepted": true
+    }
+  ],
+  "method": "Actual original static leaf TXA/TYA dead-copy edits. Introduce virtual/physical register or flag consumers, including one-edge observations, change destinations to live X/Y, and delete a producer while restoring a reader. Exact raw grammar rejects unrelated instructions and dropped source events. Public/foreign/image/hardware roots stay guarded. Positive X/Y source events do not consume A/NZ. Every phase is independently reconstructed from retained assembly, without production value IDs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/transfer-mutations.py": "9c90ff32859db2a31d6172641dd5cf7b880516901c05c08f69592c2d4f91b1f0",
+    "build/opt-after/round187/native/entry_audit.py": "eeaaee7046c93b674cdd8f571c6169c53a4e94066de4ba8593eb8e34bda03f72",
+    "build/opt-after/round187/native/source_liveness.py": "2d5701acedd17b9a7a8ef734d247e8df0c465ba3b58b3cbd9bc6b9008d3b3b7f",
+    "build/opt-after/round187/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "build/opt-after/round187/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8",
+    "build/opt-after/round187/native/primary-zeropage-static-leaf-parameters.json": "65e39820d958a66149b9fdbdf858b870739658a080afbc5c485b8a62ffeaaf40",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg": "dc0b6c1951f0402217508aa0fba685395a64ec50cb74f46dc13dbcfc5797b408",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "46310bbdd5ef1b91b651b8ac25eac3dfd48f21cd4c58cffee8169a2529b4eb58",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "8f41cb7137610b4512ea25ef4486667cb525db95484230c329f672042897b2cb",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "41ccd4a1a046cb29468219b2985524f083883ab261ad8344ee81d2614a53c0e4",
+    "build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg": "c167f1745d65b13affe691371a5e91ad5c303a57fc17866eb9066634246329e8",
+    "build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "3dfe64a1459058540bb5fe350774187692b35f259892ee03156103702711efbc",
+    "build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "1d08e6be21c422e197a75d489ba2a682e10c5774032ba65ace663eaa20483474",
+    "build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "efcc8eb1b8dbc214890e79ab959ad37346c32c4e8ccd5b8958ba22cfd08d8baf"
+  }
+}

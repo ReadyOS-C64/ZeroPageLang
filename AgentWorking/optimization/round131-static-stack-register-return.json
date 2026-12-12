@@ -1,0 +1,80 @@
+{
+  "compiler_sha256": "b912a31cc1e47f278eb9864f7a172193288b23280e5ba28c9fdfb94e440a60e0",
+  "baseline_sha256": "7f24a6f7cf211568a130f8e9fc57f186cd47848be112a8f7e029cba30dc5bcb3",
+  "common_artifacts": 314,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64": {
+      "bytes": -14,
+      "cycles": -1280
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64": {
+      "bytes": -14,
+      "cycles": -1024
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -12,
+      "cycles": -768
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_byte_conditions.zp64": {
+      "bytes": -42,
+      "cycles": -56
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_arithmetic.zp64": {
+      "bytes": -74,
+      "cycles": -96
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64": {
+      "bytes": -6,
+      "cycles": -8
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_exact_fit.zp64": {
+      "bytes": -38,
+      "cycles": -48
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64": {
+      "bytes": -26,
+      "cycles": -32
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/compound_index_once.zp64": {
+      "bytes": -14,
+      "cycles": -16
+    },
+    "examples/small/28_static_calls_stack_helper.zp64": {
+      "bytes": -5,
+      "cycles": -4
+    }
+  },
+  "total_size_delta": -245,
+  "total_cycles_delta": -3332,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 314,
+  "focused_vice": [
+    {
+      "source": "examples/small/28_static_calls_stack_helper.zp64",
+      "prg": "build/opt-after/round131/vice/28_static_calls_stack_helper.prg",
+      "plan": "build/opt-after/round131/vice/28_static_calls_stack_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_144842/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round131/vice/28_static_calls_stack_helper.prg": "a067dd1d20d965decc32ad2eb842481020181f0a8ec46c279a62580260ada146",
+        "build/opt-after/round131/vice/28_static_calls_stack_helper.vice.yaml": "5b428d1baa5350af7ae5b04f46611bded197c38ac7914322f915a32bb239cc9a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_144842/manifest.json": "396209cf350869bab14411ab3b39b28546991bd0f49cb38f10f04e33b2243f46"
+      }
+    }
+  ],
+  "prior_standard_inputs_retained": 96,
+  "native_verification_sha256": "efe5a17333e36f20136cc06a7db13ef77375bbaf68b744571ea78b7bb7674210",
+  "native_cases": 198144,
+  "register_return_vice": {
+    "steps": 2,
+    "sha256": {
+      "build/opt-after/round131/vice/register_return.vice.yaml": "474df3de1d5a585095a9e2db07361e333d87c7199b1fb0d24503db5265ba0d9c",
+      "build/opt-after/round131/vice/register_return.prg": "fb715a7664179416cf691f8f3c962fd7eae98cbc8a9a9ca0df4da47ac429e986",
+      "build/opt-after/round131/vice/register_return.zp64": "df08ded66e285426e38609dc2cab7863b6f005da2a482fd95626b719c746129e",
+      "build/opt-after/round131/vice/register_return.vice.log": "3d419b9e62672ddf34d340577ad0aa24cc6730caea268a5b6be66bf3d8102502",
+      "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_144603/manifest.json": "daaf465c7709f1a84fdcbed80479a88d2e5b827a80aa072d6776c08005d2566f"
+    }
+  },
+  "fresh_host_pass_fixtures": [],
+  "abi_stack_write_extent_changes": {}
+}

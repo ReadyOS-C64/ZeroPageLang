@@ -1,0 +1,71 @@
+{
+  "status": "green",
+  "mutation_cases": 5,
+  "rows": [
+    {
+      "name": "wrong-low",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical active-frame source assignment value/sequence mismatch"
+    },
+    {
+      "name": "wrong-high",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical active-frame source assignment value/sequence mismatch"
+    },
+    {
+      "name": "wrong-marker-register",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical active-frame source assignment value/sequence mismatch"
+    },
+    {
+      "name": "missing-marker",
+      "detected": true,
+      "final_registers_and_call_states_equal": true,
+      "ordered_io_equal": true,
+      "result": 773,
+      "expected": 773,
+      "reason": "logical active-frame source assignment value/sequence mismatch"
+    },
+    {
+      "name": "wrong-active-owner",
+      "detected": true,
+      "reason": "active source frame ownership guard"
+    }
+  ],
+  "method": "Mutate the original private arena local low/high physical store opcode, then separately corrupt/omit the new virtual assignment marker. Each run must reject on source assignment equality while final CPU registers, all call/return states, ordered IO and result oracle still match. Old test-only labels assemble byte-identically. No original source or benchmark profile changes.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round172/native/mutations.py": "553205674b87273704afaa248966fb4c2401f88b402390300652c09da40f390c",
+    "build/opt-after/round171/calls/artifacts/zeropage-stack/nested/workload.prg": "2e7a7528552c834dec5f47a2ad581025263c88801eb06a0b3b99564347648887",
+    "build/opt-after/round172/calls/artifacts/zeropage-stack/nested/workload.prg": "55bd5021b8be9313d145dfc62742e36025b80b82406e5a0c2d9fea9f6e43a908",
+    "build/opt-after/round172/native/compare": "d62320d8ea4fa58d0443514ea07867a4fa8151acbf2f4347e8674fb60f3af21a",
+    "build/opt-after/round172/native/compare.cpp": "05f82000f6ed1c316003f8837345e756edc27b4ed3d2170b2c9369105f14bed0",
+    "build/opt-after/round172/native/mutations/assemble.log": "53d36bae14f30b68236d135118af5284f3baaac75ad02fac8212dc1e14b29a22",
+    "build/opt-after/round172/native/mutations/missing-marker.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round172/native/mutations/missing-marker.txt": "73966b4d2bdaf2ee5b0c52ab177637563d86f7280d8c1fcc178a25f442af9a22",
+    "build/opt-after/round172/native/mutations/original-annotated.asm": "1afe2ecf63592bb454d860d7adff90ed399061c198f9573f269f09cdbce0924f",
+    "build/opt-after/round172/native/mutations/original-annotated.prg": "2e7a7528552c834dec5f47a2ad581025263c88801eb06a0b3b99564347648887",
+    "build/opt-after/round172/native/mutations/original-annotated.prg.labels": "bc0c0296fe0947b4c76fd5e7e33c23cbb7892a022dd0b9a4dfccc90a68d2ea4d",
+    "build/opt-after/round172/native/mutations/wrong-active-owner.log": "eb5aa834dd378af20395f7133a3ded8e662fa4e967c40bee9f0df0cb0ca0c6b3",
+    "build/opt-after/round172/native/mutations/wrong-active-owner.txt": "3cd4bd46e8e66c0f6b5d31470ea7858682f51607c7c7a72104eed4c2ce5ecab7",
+    "build/opt-after/round172/native/mutations/wrong-high.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round172/native/mutations/wrong-high.prg": "500a283caa8307a6ca3540707e4acda44a8045122e22b256280de991f9cbbf22",
+    "build/opt-after/round172/native/mutations/wrong-low.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round172/native/mutations/wrong-low.prg": "578e94c9f0bc8b1e85b3ae9c9f83005c9c27d71f91f489ada9fcb8baf8d35ad8",
+    "build/opt-after/round172/native/mutations/wrong-marker-register.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round172/native/mutations/wrong-marker-register.txt": "307c9a47d691f0eb6a68043eebde3311bb0a2b6dd3b3314a3bd427eec3a6f42e",
+    "build/opt-after/round172/native/primary-zeropage-stack-nested-assignments.json": "a40ddb5267e12294c1ea25e5372389691743d69fb442bed18fed76b50637b929",
+    "build/opt-after/round172/native/primary-zeropage-stack-nested.txt": "00832f5ba0db3a0afeeea958d54bea89ea9bfe42269f92b42178e8db2713a11b"
+  }
+}

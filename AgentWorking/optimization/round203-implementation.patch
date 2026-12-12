@@ -1,0 +1,438 @@
+--- a/src/codegen/tass64/readonly_parameter_alias.zig
++++ b/src/codegen/tass64/readonly_parameter_alias.zig
+@@ -130,7 +130,7 @@
+     return result;
+ }
+ 
+-fn closedWindow(graph: layout.Analysis, model: storage.Model, query: *cfg.OutputQuery, span: Span, source: storage.Location, target: storage.Location, stores: usize) bool {
++fn closedWindow(graph: layout.Analysis, model: storage.Model, query: *cfg.OutputQuery, span: Span, source: storage.Location, target: storage.Location, stores: usize, width: u2) bool {
+     var scope: ?usize = null;
+     for (query.analysis.nodes.items[stores..span.end]) |node| if (node.boundary) return false;
+     for (graph.nodes.items) |node| {
+@@ -156,8 +156,8 @@
+             .direct => |ref| {
+                 if (model.resolve(ref, 1)) |location| {
+                     if (effect.memory == .write or effect.memory == .read_write) {
+-                        if (!model.disjoint(source, 2, location, 1)) return false;
+-                        if (!model.disjoint(target, 2, location, 1) and node.index != stores and node.index != stores + 1) return false;
++                        if (!model.disjoint(source, width, location, 1)) return false;
++                        if (!model.disjoint(target, width, location, 1) and (node.index < stores or node.index >= stores + width)) return false;
+                     }
+                 } else if (!storage.claimedScratch(graph.raw.items, ref)) return false;
+             },
+@@ -190,24 +190,24 @@
+     return true;
+ }
+ 
+-fn ownedWord(model: storage.Model, owner: []const u8, label: []const u8) ?storage.Location {
+-    const location = model.resolveObject(.{ .name = label }, 2) orelse return null;
++fn ownedScalar(model: storage.Model, owner: []const u8, label: []const u8, width: u2) ?storage.Location {
++    const location = model.resolveObject(.{ .name = label }, width) orelse return null;
+     const frame = model.frames.items[location.frame];
+     return if (same(frame.owner, owner) and frame.lower >= 0x200 and frame.upper <= 0xa000) location else null;
+ }
+-fn allocation(graph: layout.Analysis, model: storage.Model, label: []const u8, location: storage.Location) ?usize {
++fn allocation(graph: layout.Analysis, model: storage.Model, label: []const u8, location: storage.Location, width: u2) ?usize {
+     const node = graph.target(label) orelse return null;
+     const index = graph.nodes.items[node].index;
+-    if (index + 1 >= graph.raw.items.len or !same(trim(graph.raw.items[index + 1]), ".word 0")) return null;
++    if (index + 1 >= graph.raw.items.len or !same(trim(graph.raw.items[index + 1]), if (width == 2) ".word 0" else ".byte 0")) return null;
+     var end = model.frames.items[location.frame].bytes;
+     var labels = model.labels.iterator();
+     while (labels.next()) |other| {
+         const alias = other.value_ptr.*;
+         if (alias.frame != location.frame or same(other.key_ptr.*, label)) continue;
+-        if (alias.offset >= location.offset and alias.offset < location.offset + 2) return null;
++        if (alias.offset >= location.offset and alias.offset < location.offset + width) return null;
+         if (alias.offset > location.offset) end = @min(end, alias.offset);
+     }
+-    return if (end == location.offset + 2) index else null;
++    return if (end == location.offset + width) index else null;
+ }
+ fn outsideFrame(model: storage.Model, target: storage.Location, first: u32, end: u32) bool {
+     const frame = model.frames.items[target.frame];
+@@ -237,6 +237,7 @@
+ }
+ 
+ const Candidate = struct {
++    width: u2,
+     caller: []const u8,
+     owner: []const u8,
+     binding: []const u8,
+@@ -248,12 +249,25 @@
+     equality_mask: u2,
+ };
+ 
++fn scalarWidth(ty: ast.Type) ?u2 {
++    return switch (ty) {
++        .u16 => 2,
++        .u8, .i8, .bool => 1,
++        else => null,
++    };
++}
+ const SnapshotSource = struct { name: []const u8, equality_mask: u2 };
+ 
+ // Earlier forwarding can keep a freshly published word in A/X instead of
+ // reloading it. Both complete adjacent recipes establish exactly the bytes
+ // consumed by the following formal STA/STX, without changing registers/flags.
+-fn snapshotSource(lines: []const []const u8, stores: usize) ?SnapshotSource {
++fn snapshotSource(lines: []const []const u8, stores: usize, width: u2) ?SnapshotSource {
++    if (width == 1) {
++        if (stores == 0) return null;
++        const load = machine.Instruction.parse(trim(lines[stores - 1])) orelse return null;
++        if (load.op != .lda or load.operand != .direct or load.operand.direct.offset != 0) return null;
++        return .{ .name = load.operand.direct.name, .equality_mask = 1 };
++    }
+     if (stores < 2) return null;
+     // Word masks retain low A on the hardware stack while computing high X.
+     // Bind the complete original packet; do not delete or reconstruct a push,
+@@ -289,12 +303,12 @@
+     return null;
+ }
+ 
+-fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: SnapshotSource, source: storage.Location, mode: Mode, query: ?*cfg.OutputQuery) bool {
++fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: SnapshotSource, source: storage.Location, width: u2, mode: Mode, query: ?*cfg.OutputQuery) bool {
+     const lines = graph.raw.items;
+-    const snapshot = snapshotSource(lines, stores) orelse return false;
+-    if (stores < 2 or stores + 1 >= span.begin or !model.disjoint(source, 2, target, 2) or
++    const snapshot = snapshotSource(lines, stores, width) orelse return false;
++    if (stores < width or stores + width - 1 >= span.begin or !model.disjoint(source, width, target, width) or
+         !same(snapshot.name, actual.name) or snapshot.equality_mask != actual.equality_mask or
+-        !calls.exact(trim(lines[stores]), .sta, formal, 0) or !calls.exact(trim(lines[stores + 1]), .stx, formal, 1)) return false;
++        !calls.exact(trim(lines[stores]), .sta, formal, 0) or (width == 2 and !calls.exact(trim(lines[stores + 1]), .stx, formal, 1))) return false;
+     var reads: usize = 0;
+     // Every formal reference, including numeric/symbolic aliases and address
+     // expressions, is accounted for globally before deleting its allocation.
+@@ -316,9 +330,9 @@
+         switch (op.operand) {
+             .direct => |ref| {
+                 if (model.resolve(ref, 1)) |location| {
+-                    if (!model.disjoint(location, 1, target, 2)) {
+-                        if (!same(ref.name, formal) or ref.offset < 0 or ref.offset > 1) return false;
+-                        if (index != stores and index != stores + 1) {
++                    if (!model.disjoint(location, 1, target, width)) {
++                        if (!same(ref.name, formal) or ref.offset < 0 or ref.offset >= width) return false;
++                        if ((index < stores or index >= stores + width)) {
+                             if (index <= span.begin or index >= span.end or effects.memory != .read) return false;
+                             if (ref.offset == 1 and actual.equality_mask & 2 == 0) return false;
+                             reads += 1;
+@@ -339,7 +353,7 @@
+                     const first = @as(i64, base) + indexed.base.offset;
+                     if (first < 0 or first + 256 > 65536 or !outsideFrame(model, target, @intCast(first & 0xff00), @intCast(first + 256))) return false;
+                 } else if (model.resolve(indexed.base, 256)) |location| {
+-                    if (!model.disjoint(location, 256, target, 2)) return false;
++                    if (!model.disjoint(location, 256, target, width)) return false;
+                 } else return false;
+             },
+             .unknown => {
+@@ -351,7 +365,7 @@
+         }
+     }
+     if (reads == 0) return false;
+-    if (mode == .closed) return closedWindow(graph, model, query.?, span, source, target, stores);
++    if (mode == .closed) return closedWindow(graph, model, query.?, span, source, target, stores, width);
+     // Keep the validated source loads/publication and all raw producers. The
+     // certified read bytes equal the corresponding caller bytes. The full
+     // formal A/X value remains a source snapshot even in the low-only mode.
+@@ -387,8 +401,8 @@
+         const ref = inst.operand.direct;
+         if (model.resolve(ref, 1)) |location| {
+             if (effect.memory == .write or effect.memory == .read_write) {
+-                if (!model.disjoint(source, 2, location, 1)) return false;
+-                if (!model.disjoint(target, 2, location, 1) and index != stores and index != stores + 1) return false;
++                if (!model.disjoint(source, width, location, 1)) return false;
++                if (!model.disjoint(target, width, location, 1) and (index < stores or index >= stores + width)) return false;
+             }
+         } else if (!storage.claimedScratch(lines, ref)) return false;
+     }
+@@ -431,7 +445,7 @@
+     for (program.functions) |function| {
+         if (mode == .early) {
+             if (!eligible(program, function)) continue;
+-        } else if (roots.rootReason(program, function) != null or function.return_type != .u16) continue;
++        } else if (roots.rootReason(program, function) != null or scalarWidth(function.return_type) == null) continue;
+         const span = (if (mode == .closed) try closedSpan(temp, program, graph.raw.items, function.name) else inlineSpan(graph.raw.items, function.name)) orelse continue;
+         if (mode == .closed and !try source_purity.?.isPure(function.name)) continue;
+         const caller = program.findFunction(span.caller) orelse continue;
+@@ -441,23 +455,25 @@
+         };
+         defer plan.deinit(a);
+         for (function.params) |param| {
+-            if (param.ty != .u16) continue;
++            const width = scalarWidth(param.ty) orelse continue;
++            if (mode == .early and width != 2) continue;
++            if (width == 2 and function.return_type != .u16) continue;
+             const formal = try std.fmt.allocPrint(temp, "{s}_{s}", .{ function.name, param.name });
+-            const target = ownedWord(model, function.name, formal) orelse continue;
+-            const definition = allocation(graph, model, formal, target) orelse continue;
++            const target = ownedScalar(model, function.name, formal, width) orelse continue;
++            const definition = allocation(graph, model, formal, target, width) orelse continue;
+             for (graph.raw.items[0..span.begin], 0..) |line, stores| {
+                 if (!calls.exact(trim(line), .sta, formal, 0) or stores < 2) continue;
+-                const actual = snapshotSource(graph.raw.items, stores) orelse continue;
+-                const source = ownedWord(model, span.caller, actual.name) orelse continue;
++                const actual = snapshotSource(graph.raw.items, stores, width) orelse continue;
++                const source = ownedScalar(model, span.caller, actual.name, width) orelse continue;
+                 var typed = false;
+                 for (plan.slots) |slot| {
+-                    if ((slot.kind == .local or slot.kind == .param) and slot.ty == .u16 and slot.size == 2) {
++                    if ((slot.kind == .local or slot.kind == .param) and std.meta.activeTag(slot.ty) == std.meta.activeTag(param.ty) and slot.size == width) {
+                         const label = try std.fmt.allocPrint(temp, "{s}_{s}", .{ span.caller, slot.name });
+                         if (same(label, actual.name)) typed = true;
+                     }
+                 }
+-                if (!typed or allocation(graph, model, actual.name, source) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source, mode, if (source_query) |*q| q else null)) continue;
+-                try candidates.append(temp, .{ .caller = span.caller, .owner = function.name, .binding = param.name, .formal = formal, .actual = actual.name, .stores = stores, .definition = definition, .span = span, .equality_mask = actual.equality_mask });
++                if (!typed or allocation(graph, model, actual.name, source, width) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source, width, mode, if (source_query) |*q| q else null)) continue;
++                try candidates.append(temp, .{ .width = width, .caller = span.caller, .owner = function.name, .binding = param.name, .formal = formal, .actual = actual.name, .stores = stores, .definition = definition, .span = span, .equality_mask = actual.equality_mask });
+             }
+         }
+     }
+@@ -472,12 +488,12 @@
+         var replacement: ?[]const u8 = null;
+         for (candidates.items) |candidate| {
+             if (index == candidate.definition) {
+-                const kind = if (candidate.equality_mask == 3) "alias" else "byte_alias";
+-                const mask = if (candidate.equality_mask == 3) "" else " read_mask=1";
+-                replacement = try std.fmt.allocPrint(temp, "    ; zeropage_readonly_parameter_{s} caller={s} owner={s} binding={s} label={s} actual={s} width=2{s}\n    ; zeropage_elided_static_parameter owner={s} binding={s} label={s} width=2", .{ kind, candidate.caller, candidate.owner, candidate.binding, candidate.formal, candidate.actual, mask, candidate.owner, candidate.binding, candidate.formal });
++                const kind = if ((candidate.width == 1 or candidate.equality_mask == 3)) "alias" else "byte_alias";
++                const mask = if ((candidate.width == 1 or candidate.equality_mask == 3)) "" else " read_mask=1";
++                replacement = try std.fmt.allocPrint(temp, "    ; zeropage_readonly_parameter_{s} caller={s} owner={s} binding={s} label={s} actual={s} width={d}{s}\n    ; zeropage_elided_static_parameter owner={s} binding={s} label={s} width={d}", .{ kind, candidate.caller, candidate.owner, candidate.binding, candidate.formal, candidate.actual, candidate.width, mask, candidate.owner, candidate.binding, candidate.formal, candidate.width });
+             } else if (index == candidate.definition + 1) {
+                 replacement = "    ; zeropage_elided_static_allocation";
+-            } else if (index == candidate.stores or index == candidate.stores + 1) {
++            } else if (index >= candidate.stores and index < candidate.stores + candidate.width) {
+                 replacement = try std.fmt.allocPrint(temp, "    ; zeropage_private_parameter_store caller={s} owner={s} binding={s} label={s} byte={d} register={s}", .{ candidate.caller, candidate.owner, candidate.binding, candidate.formal, index - candidate.stores, if (index == candidate.stores) "a" else "x" });
+             } else if (index > candidate.span.begin and index < candidate.span.end) {
+                 const inst = machine.Instruction.parse(trim(raw)) orelse continue;
+@@ -863,3 +879,75 @@
+     defer test_allocator.free(high_read);
+     try std.testing.expect((try rewriteLateClosed(test_allocator, parsed.program, high_read)) == null);
+ }
++
++const byte_text =
++    "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n    lda run_state\n    sta leaf_value\n" ++
++    "; zeropage_inline_begin function=leaf\n    lda leaf_value\n    cmp #128\n    bcc byte_low\n    lda leaf_value\n    jmp byte_done\nbyte_low:\n    lda leaf_value\nbyte_done:\n; zeropage_inline_end function=leaf\n    rts\n; zeropage_section_end owner=function:run kind=code\n" ++
++    "; zeropage_section_begin owner=function:run kind=static_frame\nrun_state:\n    .byte 0\n; zeropage_section_end owner=function:run kind=static_frame\n" ++
++    "; zeropage_section_begin owner=function:leaf kind=static_frame\nleaf_value:\n    .byte 0\n; zeropage_section_end owner=function:leaf kind=static_frame\n";
++fn byteCheck(source_text: []const u8, assembly: []const u8, want: bool) !void {
++    const parsed = try parser.parseSource(test_allocator, source_text);
++    defer parsed.deinit(test_allocator);
++    const output = try rewriteLateClosed(test_allocator, parsed.program, assembly);
++    defer if (output) |s| test_allocator.free(s);
++    try std.testing.expectEqual(want, output != null);
++    if (output) |s| {
++        try std.testing.expect(std.mem.indexOf(u8, s, "label=leaf_value actual=run_state width=1\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "label=leaf_value byte=0 register=a") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "leaf_value:\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "lda leaf_value") == null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "register=x") == null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "byte_alias") == null);
++    }
++    try std.testing.expect((try rewrite(test_allocator, parsed.program, assembly)) == null);
++}
++const byte_source = "fn leaf(value:u8)u8{return value;}fn run(seed:u8)u8{var state:u8=seed;return leaf(state);}fn benchmark()callconv(.static)void{_=run(5);}export fn main()void{benchmark();}";
++test "closed byte alias preserves exact u8 i8 bool types and full one-byte publication" {
++    for ([_][]const u8{ "u8", "i8", "bool" }) |ty| {
++        const typed = try std.mem.replaceOwned(u8, test_allocator, byte_source, "u8", ty);
++        defer test_allocator.free(typed);
++        const text = try std.mem.replaceOwned(u8, test_allocator, typed, "run(5)", if (same(ty, "bool")) "run(true)" else "run(5)");
++        defer test_allocator.free(text);
++        try byteCheck(text, byte_text, true);
++    }
++}
++test "closed byte alias rejects mismatched same-width and cross-width source types" {
++    for ([_][]const u8{ "i8", "bool", "u16" }) |ty| {
++        const slot = try std.fmt.allocPrint(test_allocator, "state:{s}", .{ty});
++        defer test_allocator.free(slot);
++        const text = try std.mem.replaceOwned(u8, test_allocator, byte_source, "state:u8", slot);
++        defer test_allocator.free(text);
++        try byteCheck(text, byte_text, false);
++    }
++}
++test "closed byte alias rejects high reads writes external entry and interrupted snapshot" {
++    for ([_][2][]const u8{
++        .{ "    cmp #128", "    sta run_state\n    cmp #128" },
++        .{ "    cmp #128", "    sta leaf_value\n    cmp #128" },
++        .{ "    cmp #128", "    lda leaf_value+1\n    cmp #128" },
++        .{ "run:\n", "run:\n    jmp byte_low\n" },
++        .{ "    sta leaf_value\n", "    sta zeropage_math_tmp\n    sta leaf_value\n" },
++        .{ "    cmp #128", "    pha\n    pla\n    cmp #128" },
++        .{ "leaf_value:\n    .byte 0", "leaf_value:\n    .word 0" },
++        .{ "run_state:\n    .byte 0", "run_state:\nalias_of_state:\n    .byte 0" },
++    }) |edit| {
++        const text = try std.mem.replaceOwned(u8, test_allocator, byte_text, edit[0], edit[1]);
++        defer test_allocator.free(text);
++        try byteCheck(byte_source, text, false);
++    }
++}
++test "closed byte alias retains public and explicitly configured source roots" {
++    const exported = try std.mem.replaceOwned(u8, test_allocator, byte_source, "fn leaf", "export fn leaf");
++    defer test_allocator.free(exported);
++    try byteCheck(exported, byte_text, false);
++    const configured = try std.mem.replaceOwned(u8, test_allocator, byte_source, "fn leaf(value:u8)u8", "fn leaf(value:u8)callconv(.static)u8");
++    defer test_allocator.free(configured);
++    try byteCheck(configured, byte_text, false);
++}
++
++test "closed word eligibility stays restricted to word-returning helpers" {
++    const source_text = "fn leaf(state:u16)bool{return state==0;}fn run(state:u16)bool{return leaf(state);}fn benchmark()callconv(.static)void{_=run(5);}export fn main()void{benchmark();}";
++    const parsed = try parser.parseSource(test_allocator, source_text);
++    defer parsed.deinit(test_allocator);
++    try std.testing.expect((try rewriteLateClosed(test_allocator, parsed.program, head ++ body ++ test_tail)) == null);
++}
+--- a/build.zig
++++ b/build.zig
+@@ -33,6 +33,10 @@
+     const optimization_report_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_optimization_report.py" });
+     const optimization_report_test_step = b.step("optimization-report-test", "Test optimization measurement and comparison reports");
+     optimization_report_test_step.dependOn(&optimization_report_tests.step);
++    const byte_protocol_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_byte_call_protocol.py" });
++    const byte_protocol_test_step = b.step("byte-call-protocol-test", "Test byte calling benchmark oracles");
++    byte_protocol_test_step.dependOn(&byte_protocol_tests.step);
++    optimization_report_test_step.dependOn(&byte_protocol_tests.step);
+ 
+     const e2e_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
+     e2e_cmd.step.dependOn(b.getInstallStep());
+--- /dev/null
++++ b/scripts/byte_call_protocol.py
+@@ -0,0 +1,23 @@
++"""Independent wrapping-byte oracles shared by static/stack calling benchmarks."""
++from call_calibration_protocol import Case, COUNTS, SAMPLES, word
++WORKLOADS = ('byte_branch', 'byte_nested')
++def oracle(workload, seed, sample, count):
++    if workload == 'byte_branch':
++        # Independent sum over the selector sequence, rather than the helper calls.
++        return (seed + sum(3 if x < 64 else 17 if x < 160 else 29
++                           for x in ((sample + 9*i) & 255 for i in range(count)))) & 255
++    if workload == 'byte_nested':
++        selectors = ((sample + 9*i) & 255 for i in range(count))
++        return (seed + sum(x + (40 if x < 128 else 54) for x in selectors)) & 255
++    raise ValueError(workload)
++def cases(workload):
++    if workload not in WORKLOADS: raise ValueError(workload)
++    for a, seed in enumerate(SAMPLES):
++        for b, sample in enumerate(SAMPLES):
++            count = COUNTS[(5*a+b) % len(COUNTS)]
++            yield Case(f'seed_{seed}_sample_{sample}_count_{count}', bytes((seed,sample,count)),
++                       word(oracle(workload,seed,sample,count)),count=count)
++    yield Case('canonical_seed_255_sample_159_count_255',bytes((255,159,255)),
++               word(oracle(workload,255,159,255)),count=255)
++def required_input_offsets(workload, case):
++    return (0,2) if case.count == 0 else (0,1,2)
+--- /dev/null
++++ b/scripts/run_byte_call_calibration.py
+@@ -0,0 +1,65 @@
++"""Measure byte arithmetic/branch workloads with source-owned static/stack calls."""
++import argparse
++import json
++import os
++from pathlib import Path
++import shutil
++
++from byte_call_protocol import WORKLOADS, cases, required_input_offsets
++from call_calibration_measure import make_machine, run_workload
++from run_call_calibration import ROOT, command_tool, run, sha
++
++
++def main():
++    if not __debug__:
++        raise SystemExit('Verification requires assertions; do not use Python -O.')
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output', type=Path, required=True)
++    parser.add_argument('--compiler', type=Path, default=ROOT / 'zig-out/bin/zp64c')
++    parser.add_argument('--library', type=Path, required=True)
++    args = parser.parse_args()
++    output = args.output.resolve()
++    output.mkdir(parents=True, exist_ok=True)
++    compiler = output / 'zp64c-frozen'
++    if compiler.exists():
++        if sha(compiler) != sha(args.compiler):
++            raise RuntimeError('output belongs to a different compiler; use another directory')
++    else:
++        shutil.copy2(args.compiler.resolve(), compiler)
++    env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
++    rows = []
++    for workload in WORKLOADS:
++        for variant in ('static', 'stack'):
++            source = ROOT / f'examples/benchmarks/calls/{workload}_{variant}.zp64'
++            folder = output / workload / variant
++            folder.mkdir(parents=True, exist_ok=True)
++            artifact = folder / 'workload.prg'
++            command = [compiler, 'compile', source, '-o', artifact]
++            run(command, folder, folder / 'compile.log', env)
++            metadata = json.loads(Path(str(artifact) + '.zpmap.json').read_text())
++            arena = next((r for r in metadata['memory_regions'] if r['name'] == 'frames'), None)
++            assert bool(arena) == (variant == 'stack')
++            rows.append(dict(compiler='zeropage-byte-' + variant, compiler_sha256=sha(compiler),
++                             workload=workload, source_profile='byte-parameters', source=str(source),
++                             source_sha256=sha(source), command=list(map(str, command)), artifact=str(artifact),
++                             software_stack=dict(base=arena['start'], capacity=arena['size']) if arena else None,
++                             files={'workload.prg': sha(artifact)}))
++    manifest = output / 'byte-builds.json'
++    manifest.write_text(json.dumps(rows, indent=2) + '\n')
++    lib, machine = make_machine(args.library.resolve())
++    try:
++        measured = [run_workload(lib, machine, row, case_source=cases,
++                                 required_inputs=required_input_offsets) for row in rows]
++    finally:
++        lib.calibration_destroy(machine)
++    assert len(measured) == 4 and sum(r['cases'] for r in measured) == 1028
++    (output / 'byte-measurements.json').write_text(json.dumps(dict(status='green',
++        runner_sha256=sha(args.library), manifest_sha256=sha(manifest), rows=measured), indent=2) + '\n')
++    for row in measured:
++        print(row['compiler'], row['workload'], row['cases'], row['footprint']['prg_bytes'],
++              row['metrics']['cycles'], row['footprint']['linker']['resident_working_bytes'],
++              row['footprint']['software_stack_written_high_water'])
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/scripts/test_byte_call_protocol.py
+@@ -0,0 +1,45 @@
++"""Boundary vectors and case integrity for both calling conventions' shared oracle."""
++import unittest
++from byte_call_protocol import WORKLOADS, cases, oracle, required_input_offsets
++
++
++class ByteCallProtocolTests(unittest.TestCase):
++    def test_selector_boundaries_and_wrapping(self):
++        for workload, seed, sample, count, expected in (
++            ('byte_branch', 255, 63, 2, 19),
++            ('byte_branch', 0, 159, 2, 46),
++            ('byte_branch', 1, 255, 2, 33),
++            ('byte_nested', 255, 127, 2, 100),
++            ('byte_nested', 0, 255, 2, 101),
++        ):
++            with self.subTest(workload=workload, seed=seed, sample=sample):
++                self.assertEqual(expected, oracle(workload, seed, sample, count))
++
++    def test_zero_count_preserves_every_seed(self):
++        for workload in WORKLOADS:
++            for seed in range(256):
++                self.assertEqual(seed, oracle(workload, seed, 255, 0))
++
++    def test_case_ports_names_widths_and_count_coverage(self):
++        for workload in WORKLOADS:
++            rows = list(cases(workload))
++            self.assertEqual(257, len(rows))
++            self.assertEqual(len(rows), len({r.name for r in rows}))
++            self.assertTrue({0, 1, 127, 255} <= {r.count for r in rows})
++            for row in rows:
++                self.assertEqual(3, len(row.inputs))
++                self.assertEqual(2, len(row.outputs))
++                self.assertEqual(0, row.outputs[1])
++                self.assertEqual(row.count, row.inputs[2])
++                self.assertEqual((0, 2) if not row.count else (0, 1, 2),
++                                 required_input_offsets(workload, row))
++
++    def test_unknown_workload_rejects(self):
++        with self.assertRaises(ValueError):
++            list(cases('unknown'))
++        with self.assertRaises(ValueError):
++            oracle('unknown', 0, 0, 0)
++
++
++if __name__ == '__main__':
++    unittest.main()

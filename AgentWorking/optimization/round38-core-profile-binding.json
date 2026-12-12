@@ -1,0 +1,36 @@
+{
+  "status": "success",
+  "pairs": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "actual_main_prg": "build/opt-after/round38/profile-artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "private_profile_prg": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "0e5a17c34d7b032da14e0c72686e585a968e87c52d729b80226e9902f6458760",
+        ".asm": "dc006227bd58f494deaa9b821c12654b66c7da8c804d266669decf696309f376",
+        ".labels": "306bcfc21aa60a7fa411d9e06139e0b37909a65cef91bfa925eec85733195021"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "actual_main_prg": "build/opt-after/round38/profile-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "private_profile_prg": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "8466e31aabc9b4f6be2d84a01be914412bd8424758e869575b54972920e87427",
+        ".asm": "74f9bf113f38aa605bbbb05ca5c1f83a717b1377d366c56a4428c9d4540d40a2",
+        ".labels": "f090367c18e32c0554a10fdc07a6b19857fe80407cbcf48c3bacc14d68584be8"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "actual_main_prg": "build/opt-after/round38/profile-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "private_profile_prg": "build/zero-test-implementation/artifacts-v2/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "sha256": {
+        ".prg": "11acb842a0db57f812a979760f39d88e22cc0630bf529aa12b360439ba33f5e7",
+        ".asm": "c21b3a74f028fc382633ee695340800bd705851f52b27bb93acab6419e45b0e0",
+        ".labels": "d572f6f5ebf884aa1301328e263c3f8e109f571ada749c4cc7985623d680b412"
+      }
+    }
+  ],
+  "scope": "Actual integrated main CLI full PRG/ASM/labels exactly equal measured privatev2 and finalguard. BeforeR37 and privateR36 completePRG identities establishedby R37acceptance. Reuse six exactsource assertion/branch/index profiles; no newCPU replay counted."
+}

@@ -1,0 +1,63 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -832,6 +832,14 @@
+     if (commuted_operands) |text| {
+         allocator.free(optimized);
+         optimized = text;
++        const unread_after_commute = private_local_stores.rewriteLateParametersWithStorage(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (unread_after_commute) |cleaned| {
++            allocator.free(optimized);
++            optimized = cleaned;
++        }
+     }
+     return optimized;
+ }
+@@ -870,3 +878,45 @@
+ pub fn finalizeAssembly(allocator: std.mem.Allocator, assembly: []u8) ![]u8 {
+     return optimizer.finalizeAssembly(allocator, assembly);
+ }
++
++test "operand selection reclaims unread parameter storage and retains public parameters" {
++    const a = std.testing.allocator;
++    const source =
++        \\memory {
++        \\    region inputs: c64 at 0xc100 size 4;
++        \\    region outputs: c64 at 0xc110 size 2;
++        \\    image prg { address_limit = 0xc000; }
++        \\}
++        \\fn step(state: u16, input: u16) u16 { return (state + input) + 0x8103; }
++        \\fn run(seed: u16, count: u8) u16 {
++        \\    var state: u16 = seed;
++        \\    var i: u16 = 0;
++        \\    while (i < count) { state = step(state, i); i += 1; }
++        \\    return state;
++        \\}
++        \\fn benchmark() callconv(.static) void {
++        \\    const seed: *volatile u16 = @ptrFromInt(0xc100);
++        \\    const count: *volatile u8 = @ptrFromInt(0xc102);
++        \\    const output: *volatile u16 = @ptrFromInt(0xc110);
++        \\    output.* = run(seed.*, count.*);
++        \\}
++        \\export fn main() void { benchmark(); }
++    ;
++    for ([_]bool{ false, true }) |public| {
++        const text = if (public) try std.mem.replaceOwned(u8, a, source, "fn step", "export fn step") else try a.dupe(u8, source);
++        defer a.free(text);
++        const parsed = try @import("../../parser.zig").parseSource(a, text);
++        defer parsed.deinit(a);
++        const assembly = try emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        if (public) {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nstep_input:\n    .word 0\n") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_elided_static_parameter owner=step binding=input") == null);
++        } else {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nstep_input:\n") == null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_elided_static_parameter owner=step binding=input label=step_input width=2") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_private_parameter_store caller=run owner=step binding=input label=step_input byte=0 register=a") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_private_parameter_store caller=run owner=step binding=input label=step_input byte=1 register=x") != null);
++        }
++    }
++}

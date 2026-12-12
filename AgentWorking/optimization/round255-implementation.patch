@@ -1,0 +1,700 @@
+--- a/src/byte_range_tests.zig
++++ b/src/byte_range_tests.zig
+@@ -80,7 +80,6 @@
+ test "native byte ranges prove full current application lookup domains from original native guards" {
+     const parser = @import("parser.zig");
+     const pipeline = @import("codegen/tass64/pipeline.zig");
+-    const regions = @import("codegen/tass64/regional_control.zig");
+     const machine = @import("codegen/tass64/instruction.zig");
+     for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+         var arena = std.heap.ArenaAllocator.init(a);
+@@ -89,7 +88,17 @@
+         const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, aa, .limited(65536));
+         const parsed = try parser.parseSource(aa, source);
+         const assembly = try pipeline.emitProgram(aa, parsed.program);
+-        const ctx = try regions.prepare(aa, parsed.program, assembly) orelse return error.BadApplication;
++        // This tests native range facts on the actual FINAL image, not a
++        // code-rewrite admission. R255 adds a compiler-owned continuation
++        // whose loop contract is certified separately; a generic source-call
++        // topology gate is intentionally conservative about that new edge.
++        var model = storage.Model.init(aa);
++        try model.collect(assembly);
++        var native_lines: std.ArrayList([]const u8) = .empty;
++        var split = std.mem.splitScalar(u8, assembly, '\n');
++        while (split.next()) |line| try native_lines.append(aa, line);
++        const bounds = try physical.collect(aa, native_lines.items, model) orelse return error.BadApplication;
++        const ctx = .{ .model = model, .bounds = bounds, .lines = native_lines.items };
+         var functions: std.ArrayList(ranges.Function) = .empty;
+         var i: usize = 0;
+         while (i < ctx.lines.len) : (i += 1) {
+--- a/src/codegen/tass64/loop_word_recurrence.zig
++++ b/src/codegen/tass64/loop_word_recurrence.zig
+@@ -0,0 +1,350 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const physical = @import("leaf_region_layout.zig");
++const regions = @import("regional_control.zig");
++const loops = @import("loop_invariants.zig");
++const formals = @import("loop_formal_invariants.zig");
++const selector = @import("selector_word_add.zig");
++const cfg = @import("cfg_dead_values.zig");
++const calls = @import("single_call_leaf.zig");
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn direct(n: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const i = machine.Instruction.parse(n.text) orelse return false;
++    if (i.op != op or i.operand != .direct or !same(i.operand.direct.name, name) or i.operand.direct.offset != offset) return false;
++    const split = std.mem.indexOfAny(u8, n.text, " \t") orelse return false;
++    const actual = trim(n.text[split..]);
++    return if (offset == 0) same(actual, name) else offset == 1 and std.mem.startsWith(u8, actual, name) and same(actual[name.len..], "+1");
++}
++fn imm(n: layout.Line, op: machine.Op, value: u32) bool {
++    const i = machine.Instruction.parse(n.text) orelse return false;
++    const split = std.mem.indexOfAny(u8, n.text, " \t") orelse return false;
++    const actual = trim(n.text[split..]);
++    return i.op == op and i.operand == .immediate and actual.len > 1 and actual[0] == '#' and machine.integer(actual[1..]) == value;
++}
++fn fill(s: []const u8) ?usize {
++    const t = trim(s);
++    if (!std.mem.startsWith(u8, t, ".fill ") or !std.mem.endsWith(u8, t, ",0")) return null;
++    return std.fmt.parseInt(usize, t[6 .. t.len - 2], 10) catch null;
++}
++fn branchesFit(g: layout.Analysis) bool {
++    if (!g.complete) return false;
++    for (g.nodes.items, 0..) |node, i| {
++        const op = machine.Instruction.parse(node.text) orelse continue;
++        if (!layout.conditional(op.op)) continue;
++        if (op.operand != .direct) return false;
++        const to = g.target(op.operand.direct.name) orelse return false;
++        const width = g.maxBytes(if (to > i) i + 1 else to, if (to > i) to else i + 1) orelse return false;
++        if (width > (if (to > i) @as(usize, 127) else 128)) return false;
++    }
++    return true;
++}
++/// Old compiler padding is unobservable only with the full source certificate
++/// AND native origin separation. Following frames' full unsigned indexed
++/// accesses cannot reach backwards; ignored ordinary dummy reads are allowed.
++fn privateGap(ctx: regions.Context, anchor: usize, bytes: usize) bool {
++    const span = ctx.bounds.frames[anchor] orelse return false;
++    const gap = physical.Span{ .first = span.first, .end = std.math.add(u32, span.end, @intCast(bytes)) catch return false };
++    if (gap.first < 0x200 or gap.end >= 0x8000) return false;
++    const owner = ctx.model.frames.items[anchor];
++    for (ctx.origin_lines) |raw| {
++        if (ctx.bounds.disjointOrigins(ctx.model, &.{raw}, gap, ctx.index_bytes)) continue;
++        const op = machine.Instruction.parse(trim(raw)) orelse return false;
++        if (op.operand != .indexed) return false;
++        const q = op.operand.indexed;
++        if (q.base.offset < 0 or (q.register != machine.x and q.register != machine.y)) return false;
++        switch (op.op) {
++            .lda, .sta, .adc, .sbc, .cmp, .@"and", .ora, .eor => {},
++            .ldx => if (q.register != machine.y) return false,
++            .ldy, .inc, .dec, .asl, .lsr, .rol, .ror => if (q.register != machine.x) return false,
++            else => return false,
++        }
++        const loc = ctx.model.resolve(q.base, 1) orelse return false;
++        const frame = ctx.model.frames.items[loc.frame];
++        const actual = ctx.bounds.frames[loc.frame] orelse return false;
++        if (loc.frame <= anchor or owner.domain == 0 or frame.domain != owner.domain or !frame.valid or !frame.ordinary_ram or actual.first < 0x200 or @as(u64, actual.end) + 255 > 0x8000) return false;
++    }
++    return true;
++}
++/// This fixed opcode packet is a real callable private entry. Incoming D is
++/// detected without touching the hardware stack or changing D/I/Y. Decimal
++/// execution continues into the exact original helper body. For binary mode,
++/// index0 seeds the existing private local; later calls add a proved byte step.
++/// C/V are caller-dead facts, not return values. A/X/NZ/SP/DI/Y stay exact.
++pub fn emitEntry(a: std.mem.Allocator, p: selector.Recurrence, helper: []const u8, prefix: []const u8) ![]u8 {
++    const base = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper, p.base });
++    defer a.free(base);
++    const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper, p.selector });
++    defer a.free(index);
++    const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper, p.state });
++    defer a.free(state);
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    try out.writer.print(
++        \\; zeropage_section_begin owner=compiler:loop_step_{s} kind=code lifetime=static address=near
++        \\{s}entry:
++        \\    lda #9
++        \\    clc
++        \\    adc #1
++        \\    cmp #10
++        \\    bne {s}slow
++        \\    ldx {s}
++        \\    beq {s}seed
++        \\    lda @w {s}steps,x
++        \\    clc
++        \\    adc {s}
++        \\    sta {s}
++        \\    lda {s}+1
++        \\    adc #0
++        \\    tax
++        \\    stx {s}+1
++        \\    lda {s}
++        \\    rts
++        \\{s}seed:
++        \\    ldx {s}+1
++        \\    lda {s}
++        \\    sta {s}
++        \\    stx {s}+1
++        \\    rts
++        \\{s}slow:
++        \\    jmp {s}
++        \\; zeropage_section_end owner=compiler:loop_step_{s} kind=code
++        \\
++    , .{ helper, prefix, prefix, index, prefix, prefix, state, state, state, state, state, prefix, base, base, state, state, prefix, helper, helper });
++    return out.toOwnedSlice();
++}
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; loop word recurrence owner=") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const ctx = try regions.prepare(a, program, assembly) orelse return null;
++    // Byte-forced symbols can denote different physical memory from the
++    // ordinary object recognized by the effect parser. In particular a
++    // truncated pointer-base read could invalidate the indirect-write/alias
++    // certificate protecting the cache between calls. Keep such programs on
++    // their original path; @w immutable lookup reads remain supported.
++    for (ctx.lines) |raw| {
++        const text = trim(raw);
++        const inst = machine.Instruction.parse(text) orelse continue;
++        _ = inst;
++        const split = std.mem.indexOfAny(u8, text, " \t") orelse continue;
++        const operand = trim(text[split..]);
++        if (operand.len >= 3 and operand[0] == '@' and std.ascii.toLower(operand[1]) == 'b' and std.ascii.isWhitespace(operand[2])) return null;
++    }
++    const functions = try loops.collectFunctions(a, ctx.lines);
++    for (functions.items) |caller| {
++        const f = program.findFunction(caller.name) orelse continue;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[caller.first - 1 .. caller.end + 1]));
++        if (!ctx.admits(caller.name, caller.first - 1, caller.end, graph)) continue;
++        const ns = graph.nodes.items;
++        for (f.body) |stmt| {
++            if (stmt != .for_stmt) continue;
++            const loop = stmt.for_stmt;
++            if (loop.source != .range or loop.source.range != .int or loop.source.range.int < 2 or loop.source.range.int > 32 or loop.item_name == null or loop.body.len == 0 or loop.body[0] != .var_decl or loop.body[0].var_decl.init != .call) continue;
++            const first = loop.body[0].var_decl;
++            const call = first.init.call;
++            const helper = program.findFunction(call.target) orelse continue;
++            const count: u8 = @intCast(loop.source.range.int);
++            _ = selector.recurrenceProjection(helper, count) orelse continue;
++            if (call.args.len != 2 or call.args[0] != .value or call.args[0].value != .ident or call.args[1] != .value or call.args[1].value != .ident or !same(call.args[1].value.ident, loop.item_name.?)) continue;
++            const callee = for (functions.items) |one| {
++                if (same(one.name, helper.name)) break one;
++            } else continue;
++            const cg = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[callee.first - 1 .. callee.end + 1]));
++            if (!ctx.admits(callee.name, callee.first - 1, callee.end, cg)) continue;
++            var helper_id: ?usize = null;
++            for (program.functions, 0..) |one, id| if (same(one.name, helper.name)) {
++                helper_id = id;
++            };
++            const table = try std.fmt.allocPrint(a, "zeropage_selector_add_{d}_table", .{helper_id orelse continue});
++            const table_loc = ctx.model.resolveObject(.{ .name = table }, 1) orelse continue;
++            const lookup = for (ctx.lookups) |one| {
++                if (one.frame == table_loc.frame) break one;
++            } else continue;
++            const plan = try selector.recurrenceNative(a, helper, count, cg, table) orelse continue;
++            const base = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, plan.base });
++            const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, plan.selector });
++            const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, plan.state });
++            const base_loc = ctx.model.resolveObject(.{ .name = base }, 2) orelse continue;
++            const index_loc = ctx.model.resolveObject(.{ .name = index }, 1) orelse continue;
++            const state_loc = ctx.model.resolveObject(.{ .name = state }, 2) orelse continue;
++            if (!same(ctx.model.frames.items[base_loc.frame].owner, helper.name) or base_loc.frame != index_loc.frame or base_loc.frame != state_loc.frame or !ctx.model.disjoint(base_loc, 2, state_loc, 2) or !ctx.model.disjoint(index_loc, 1, state_loc, 2) or !formals.protectedOrigins(ctx, base_loc) or !formals.protectedOrigins(ctx, state_loc)) continue;
++            const top_name = try std.fmt.allocPrint(a, "for_{d}_top", .{loop.id});
++            const body_name = try std.fmt.allocPrint(a, "for_{d}_body", .{loop.id});
++            const next_name = try std.fmt.allocPrint(a, "for_{d}_next", .{loop.id});
++            const done_name = try std.fmt.allocPrint(a, "for_{d}_done", .{loop.id});
++            const top = graph.target(top_name) orelse continue;
++            const body = graph.target(body_name) orelse continue;
++            const next = graph.target(next_name) orelse continue;
++            const done = graph.target(done_name) orelse continue;
++            if (top < 3 or body <= top or next <= body or done != next + 3) continue;
++            const counter_op = machine.Instruction.parse(ns[top + 1].text) orelse continue;
++            if (counter_op.op != .lda or counter_op.operand != .direct or counter_op.operand.direct.offset != 0) continue;
++            const counter = counter_op.operand.direct.name;
++            const counter_loc = ctx.model.resolveObject(.{ .name = counter }, 2) orelse continue;
++            const capture = try std.fmt.allocPrint(a, "{s}_{s}", .{ caller.name, loop.item_name.? });
++            const capture_loc = ctx.model.resolveObject(.{ .name = capture }, 2) orelse continue;
++            if (!direct(ns[top + 1], .lda, counter, 0) or !imm(ns[top + 2], .cmp, count) or !direct(ns[body + 1], .sta, capture, 0) or !direct(ns[next + 1], .inc, counter, 0) or !direct(ns[next + 2], .jmp, top_name, 0) or !same(ctx.model.frames.items[counter_loc.frame].owner, caller.name) or !same(ctx.model.frames.items[capture_loc.frame].owner, caller.name) or !formals.protectedOrigins(ctx, counter_loc) or !formals.protectedOrigins(ctx, capture_loc)) continue;
++            if (!((body == top + 4 and direct(ns[top + 3], .bcs, done_name, 0)) or (body == top + 5 and direct(ns[top + 3], .bcc, body_name, 0) and direct(ns[top + 4], .jmp, done_name, 0)))) continue;
++            var zero: ?usize = null;
++            var zero_end: usize = 0;
++            var z = top;
++            while (z > 0 and top - z < 256) {
++                z -= 1;
++                if (!imm(ns[z], .lda, 0)) continue;
++                var at = z + 1;
++                var low = false;
++                var high = false;
++                while (at < top) {
++                    const op = machine.Instruction.parse(ns[at].text) orelse break;
++                    if (op.op != .sta or op.operand != .direct) break;
++                    if (direct(ns[at], .sta, counter, 0)) low = true;
++                    if (direct(ns[at], .sta, counter, 1)) high = true;
++                    at += 1;
++                }
++                if (low and high) {
++                    zero = z;
++                    zero_end = at;
++                    break;
++                }
++            }
++            const zero_start = zero orelse continue;
++            const call_raw = calls.singleDirectCallLine(ctx.lines, helper.name) orelse continue;
++            const call_at = for (ns, 0..) |node, at| {
++                if (node.index + caller.first - 1 == call_raw) break at;
++            } else continue;
++            if (call_at <= body + 3 or call_at >= next or !direct(ns[call_at], .jsr, helper.name, 0) or !direct(ns[call_at - 1], .sta, index, 0)) continue;
++            var load = call_at - 1;
++            while (load > body + 1 and call_at - load < 5) {
++                load -= 1;
++                const op = machine.Instruction.parse(ns[load].text) orelse break;
++                if (op.op == .lda) break;
++                if (op.op != .sta) break;
++            }
++            if (!direct(ns[load], .lda, capture, 0)) continue;
++            var safe = true;
++            for (ns, 0..) |node, from| {
++                const op = machine.Instruction.parse(node.text) orelse continue;
++                if (from >= zero_end and from < top and (op.op == .jsr or op.op == .rts)) {
++                    safe = false;
++                    break;
++                }
++                if (from > body and from < call_at and (op.op == .jsr or op.op == .jmp or layout.conditional(op.op) or op.op == .rts)) {
++                    safe = false;
++                    break;
++                }
++                if (from > body and from < next and op.op == .rts) {
++                    safe = false;
++                    break;
++                }
++                if (op.op != .jmp and op.op != .jsr and !layout.conditional(op.op)) continue;
++                if (op.operand != .direct or op.operand.direct.offset != 0) {
++                    safe = false;
++                    break;
++                }
++                if (op.op == .jsr) continue;
++                const to = graph.target(op.operand.direct.name) orelse {
++                    safe = false;
++                    break;
++                };
++                if ((to > zero_start and to < zero_end) or (to >= zero_end and to <= top and (from < zero_start or from >= top) and !(from == next + 2 and to == top)) or (to >= body and to < done and (from < top or from >= done)) or (to <= from and !(from == next + 2 and to == top)) or (from > body and from < next and to >= done) or (from >= zero_end and from < top and (to < zero_end or to > top))) {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe) continue;
++            var protected: std.ArrayList(formals.Protected) = .empty;
++            try protected.appendSlice(a, &.{ .{ .location = base_loc, .width = 2 }, .{ .location = state_loc, .width = 2 }, .{ .location = counter_loc, .width = 2 }, .{ .location = capture_loc, .width = 2 } });
++            for (f.params) |param| if (param.ty == .pointer) {
++                const loc = ctx.model.resolveObject(.{ .name = try std.fmt.allocPrint(a, "{s}_{s}", .{ caller.name, param.name }) }, 2) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!formals.protectedOrigins(ctx, loc)) {
++                    safe = false;
++                    break;
++                }
++                try protected.append(a, .{ .location = loc, .width = 2 });
++            };
++            if (!safe) continue;
++            const indirect = try a.alloc(bool, ns.len);
++            @memset(indirect, false);
++            for (ns[body + 1 .. next], body + 1..) |node, at| {
++                const op = machine.Instruction.parse(node.text) orelse continue;
++                if (op.effects().memory == .write and op.operand == .indirect) {
++                    if (!try formals.sourceIndirect(a, ctx, graph, f, loop.body, first.name, at)) {
++                        safe = false;
++                        break;
++                    }
++                    indirect[at] = true;
++                }
++            }
++            if (!safe or !try formals.writesSafe(a, ctx, graph, functions.items, caller, zero_end, top, &.{}, protected.items, indirect) or !try formals.writesSafe(a, ctx, graph, functions.items, caller, body + 1, next, &.{ body + 1, call_at }, protected.items, indirect)) continue;
++            var demand = try cfg.OutputQuery.initWithSourceConsumers(a, try std.mem.join(a, "\n", graph.raw.items));
++            if (!try demand.deadAfterLine(ns[call_at].index, machine.c | machine.v)) continue;
++            const prefix = try std.fmt.allocPrint(a, "zeropage_loop_step_{s}_{s}_{d}_", .{ caller.name, helper.name, loop.id });
++            var collision = false;
++            for (ctx.lines) |line| if (std.mem.indexOf(u8, line, prefix) != null) {
++                collision = true;
++            };
++            if (collision) continue;
++            const code = try emitEntry(a, plan, helper.name, prefix);
++            const code_graph = try layout.parseForSize(a, try std.mem.concat(a, u8, &.{ try std.mem.join(a, "\n", ctx.lines[callee.first - 1 .. callee.end + 1]), "\n", code }));
++            if (!branchesFit(code_graph)) continue;
++            var tail_end = lookup.section_end + 1;
++            var available: usize = 0;
++            while (tail_end < ctx.lines.len) : (tail_end += 1) {
++                const t = trim(ctx.lines[tail_end]);
++                if (t.len == 0 or (t[0] == ';' and !std.mem.startsWith(u8, t, "; zeropage_"))) continue;
++                available += fill(t) orelse break;
++            }
++            // All emitted direct operands are full owned ordinary words, and
++            // @w fixes the indexed lookup at three bytes: exactly53 code bytes.
++            const entry_graph = try layout.parseForSize(a, code);
++            const entry_bytes = entry_graph.maxBytes(0, entry_graph.nodes.items.len) orelse continue;
++            if (entry_bytes != 53) continue;
++            const used = entry_bytes + @as(usize, count);
++            if (available < used or !privateGap(ctx, lookup.frame, available)) continue;
++            var out: std.Io.Writer.Allocating = .init(a);
++            for (ctx.lines, 0..) |line, raw| {
++                if (raw == call_raw) try out.writer.print("; loop word recurrence owner={s} callee={s} count={d} cache={s} width=2 dead_cv=1\n    jsr {s}entry\n", .{ caller.name, helper.name, count, state, prefix }) else if (raw == lookup.section_end + 1) {
++                    try out.writer.writeAll(code);
++                    try out.writer.print("; zeropage_section_begin owner=compiler:loop_step_{s} kind=rodata lifetime=static address=near\n{s}steps:\n    .byte 0", .{ helper.name, prefix });
++                    for (plan.steps[0 .. count - 1]) |value| try out.writer.print(",{d}", .{value});
++                    try out.writer.print("\n; zeropage_section_end owner=compiler:loop_step_{s} kind=rodata\n; fixed-extent loop word recurrence bytes={d}\n    .fill {d},0\n", .{ helper.name, used, available - used });
++                } else if (raw > lookup.section_end + 1 and raw < tail_end) {} else try out.writer.print("{s}\n", .{line});
++            }
++            // Source and all old native/data bytes remain except one3-byte
++            // JSR target and exactly the retired literal zero-fill extent.
++            // Recollect the actual data model without pretending the generated
++            // slow JMP is an ordinary source-level call for a generic analyzer.
++            var model = storage.Model.init(a);
++            try model.collect(out.written());
++            var old_labels = ctx.model.labels.iterator();
++            while (old_labels.next()) |label| {
++                const old = label.value_ptr.*;
++                const now = model.labels.get(label.key_ptr.*) orelse {
++                    safe = false;
++                    break;
++                };
++                if (old.offset != now.offset or !same(ctx.model.frames.items[old.frame].owner, model.frames.items[now.frame].owner) or ctx.model.frames.items[old.frame].bytes != model.frames.items[now.frame].bytes or !model.frames.items[now.frame].valid or !model.frames.items[now.frame].ordinary_ram) {
++                    safe = false;
++                    break;
++                }
++            }
++            const steps = model.resolveObject(.{ .name = try std.fmt.allocPrint(a, "{s}steps", .{prefix}) }, count) orelse continue;
++            if (model.frames.items[steps.frame].bytes != count or !model.frames.items[steps.frame].ordinary_ram) safe = false;
++            if (!safe) continue;
++            return try allocator.dupe(u8, out.written());
++        }
++    }
++    return null;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_word_recurrence, final };
++
++pub fn emitBeforeWordRecurrenceForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_word_recurrence);
++}
+ 
+ pub fn emitBeforeLoopMaskForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_loop_mask);
+@@ -1236,6 +1240,15 @@
+         return err;
+     };
+     if (loop_mask) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_word_recurrence) return optimized;
++    const word_recurrence = @import("loop_word_recurrence.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (word_recurrence) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/selector_word_add.zig
++++ b/src/codegen/tass64/selector_word_add.zig
+@@ -204,6 +204,92 @@
+     }
+     if (!try cursor.formatted(a, "lda {s}", .{state}) or !cursor.take("rts") or !cursor.take("rts") or cursor.index != cursor.nodes.len) return null;
+     return start;
++}
++
++/// A finite pure word projection can become a recurrence at a separately
++/// certified sequential call site. Normal helper code/entry stays untouched.
++/// The source family and its ordinary word-add semantics are shared with the
++/// existing selector lowering; no enum bounds or narrowed formal types.
++pub const Recurrence = struct {
++    base: []const u8,
++    selector: []const u8,
++    state: []const u8,
++    count: u8,
++    offsets: [32]u16 = @splat(0),
++    steps: [31]u8 = @splat(0),
++};
++pub fn recurrenceProjection(function: ast.Function, count: u8) ?Recurrence {
++    if (count < 2 or count > 32) return null;
++    const plan = sourcePlan(function) orelse return null;
++    var result = Recurrence{ .base = plan.base, .selector = plan.selector, .state = plan.state, .count = count };
++    for (0..count) |i| {
++        var amount: u16 = if (i < plan.count) plan.entries[i] else 0;
++        for (plan.prefix[0..plan.prefix_count]) |p| if (i >= p.threshold) {
++            amount += p.amount;
++        };
++        result.offsets[i] = amount;
++        if (i == 0) {
++            if (amount != 0) return null;
++        } else {
++            if (amount < result.offsets[i - 1] or amount - result.offsets[i - 1] > 255) return null;
++            result.steps[i - 1] = @intCast(amount - result.offsets[i - 1]);
++        }
++    }
++    return result;
++}
++fn skipLabels(c: *Cursor) void {
++    while (c.index < c.nodes.len and layout.label(c.nodes[c.index].text) != null) c.index += 1;
++}
++/// Exact native certificate for the current coalesced/spill-forwarded source
++/// family. GuardedLookups independently certifies this immutable table and
++/// source payload. Each prefix is an actual binary word addition, with X
++/// carrying high; the tail's CMP upper guard establishes C=0 for its ADC.
++/// There are no incoming A/X/NZ/C dependencies or Y/SP/D/I/V observations.
++/// D=1 is NOT reassociated: a new private entry must run the original body.
++pub fn recurrenceNative(a: std.mem.Allocator, function: ast.Function, count: u8, graph: layout.Analysis, table: []const u8) !?Recurrence {
++    if (!graph.complete) return null;
++    const plan = sourcePlan(function) orelse return null;
++    const result = recurrenceProjection(function, count) orelse return null;
++    const base = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, plan.base });
++    defer a.free(base);
++    const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, plan.selector });
++    defer a.free(index);
++    const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, plan.state });
++    defer a.free(state);
++    var c = Cursor{ .nodes = graph.nodes.items };
++    if (!try c.labelAt(a, function.name) or !try c.formatted(a, "ldx {s}+1", .{base}) or !try c.formatted(a, "lda {s}", .{base}) or !try c.formatted(a, "sta {s}", .{state})) return null;
++    for (plan.prefix[0..plan.prefix_count]) |p| {
++        if (!try c.formatted(a, "lda {s}", .{index}) or !try c.formatted(a, "cmp #{d}", .{p.threshold})) return null;
++        const no = c.target("bcc") orelse return null;
++        skipLabels(&c);
++        if (!try c.formatted(a, "lda {s}", .{state}) or !c.take("clc") or !try c.formatted(a, "adc #{d}", .{p.amount}) or !try c.formatted(a, "sta {s}", .{state}) or !c.take("txa") or !c.take("adc #0") or !c.take("tax") or !try c.labelAt(a, no)) return null;
++        skipLabels(&c);
++    }
++    if (!try c.formatted(a, "stx {s}+1", .{state}) or !try c.formatted(a, "lda {s}", .{index}) or !try c.formatted(a, "cmp #{d}", .{plan.count})) return null;
++    const done = c.target("bcs") orelse return null;
++    if (!c.take("tax") or !try c.formatted(a, "lda @w {s},x", .{table})) return null;
++    const no = c.target("beq") orelse return null;
++    if (!try c.formatted(a, "adc {s}", .{state}) or !try c.formatted(a, "sta {s}", .{state}) or !try c.formatted(a, "lda {s}+1", .{state}) or !c.take("adc #0") or !c.take("tax") or !try c.formatted(a, "stx {s}+1", .{state})) return null;
++    const to = c.target("jmp") orelse return null;
++    if (!std.mem.eql(u8, to, done) or !try c.labelAt(a, no) or !try c.formatted(a, "ldx {s}+1", .{state}) or !try c.labelAt(a, done)) return null;
++    skipLabels(&c);
++    if (!try c.formatted(a, "lda {s}", .{state}) or !c.take("rts")) return null;
++    // Old lowering may leave one unreachable terminal RTS; nothing else.
++    if (c.index < c.nodes.len and c.take("rts")) {}
++    if (c.index != c.nodes.len) return null;
++    // This exact native family has selector-only paths. Price its absolute
++    // reads at their minimum, the new indexed read at its page-crossing
++    // maximum, and require a binary-mode win over the WHOLE proved loop.
++    var before: u32 = 0;
++    for (0..count) |i| {
++        var cost: u32 = 12 + 4; // initial word low and final coalesced high.
++        for (plan.prefix[0..plan.prefix_count]) |p| cost += if (i >= p.threshold) @as(u32, 26) else 9;
++        cost += if (i >= plan.count) @as(u32, 19) else if (plan.entries[i] == 0) 31 else 49;
++        before += cost;
++    }
++    const after: u32 = 40 + @as(u32, count - 1) * 53;
++    if (after >= before) return null;
++    return result;
+ }
+ 
+ pub const Lookup = struct { raw_load: usize, note_raw: usize, section_first: usize, section_end: usize, frame: usize, count: usize };
+--- a/src/loop_predicate_masks_tests.zig
++++ b/src/loop_predicate_masks_tests.zig
+@@ -26,7 +26,7 @@
+         const saved = try std.json.Stringify.valueAlloc(aa, parsed.program, .{});
+         const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
+         const after = try pass.rewrite(aa, parsed.program, before) orelse return error.ExpectedLoopMask;
+-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(aa, parsed.program));
++        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeWordRecurrenceForTest(aa, parsed.program));
+         try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(aa, parsed.program, .{}));
+         try std.testing.expect(std.mem.indexOf(u8, after, "; loop predicate mask owner=drawCell callee=glyphFilled count=9") != null);
+         try std.testing.expectEqualStrings(try section(before, "glyphFilled"), try section(after, "glyphFilled"));
+--- a/src/loop_word_recurrence_tests.zig
++++ b/src/loop_word_recurrence_tests.zig
+@@ -0,0 +1,168 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const selector = @import("codegen/tass64/selector_word_add.zig");
++const regions = @import("codegen/tass64/regional_control.zig");
++const loops = @import("codegen/tass64/loop_invariants.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++test "word recurrence projection derives row column strides without narrowing base or index" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = "fn locate(base:u16,index:u8)u16{var value=base;if(index>=3){value=value+40;}if(index>=6){value=value+40;}if(index==1 or index==4 or index==7){value=value+1;}else if(index==2 or index==5 or index==8){value=value+2;}return value;} export fn main()void{}";
++    const p = try parser.parseSource(a, source);
++    const f = p.program.findFunction("locate").?;
++    for ([_]u8{ 2, 3, 8, 9 }) |count| {
++        const plan = selector.recurrenceProjection(f, count) orelse return error.ExpectedProjection;
++        for (0..65536) |base| {
++            var value: u16 = @intCast(base);
++            for (0..count) |i| {
++                if (i != 0) value +%= plan.steps[i - 1];
++                try std.testing.expectEqual(@as(u16, @truncate(base + i / 3 * 40 + i % 3)), value);
++            }
++        }
++    }
++    try std.testing.expect(selector.recurrenceProjection(f, 10) == null); // index9 drops from82 to80, unsupported negative step.
++    var public = f;
++    public.exported = true;
++    try std.testing.expect(selector.recurrenceProjection(public, 9) == null);
++    var wide = f;
++    const ps = try a.dupe(@import("ast.zig").Param, f.params);
++    ps[1].ty = .u16;
++    wide.params = ps;
++    try std.testing.expect(selector.recurrenceProjection(wide, 9) == null);
++}
++test "word recurrence native certificate binds actual full application body and rejects altered arithmetic control effects" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    const ctx = try regions.prepare(a, p.program, before) orelse return error.ExpectedContext;
++    const functions = try loops.collectFunctions(a, ctx.lines);
++    const helper = for (functions.items) |f| {
++        if (std.mem.eql(u8, f.name, "pixelOffset")) break f;
++    } else return error.ExpectedHelper;
++    const text = try std.mem.join(a, "\n", ctx.lines[helper.first - 1 .. helper.end + 1]);
++    const graph = try layout.parseForSize(a, text);
++    const plan = try selector.recurrenceNative(a, p.program.findFunction("pixelOffset").?, 9, graph, "zeropage_selector_add_20_table") orelse return error.ExpectedNative;
++    try std.testing.expectEqualSlices(u8, &.{ 1, 1, 38, 1, 1, 38, 1, 1 }, plan.steps[0..8]);
++    for ([_][2][]const u8{ .{ "adc #40", "adc #41" }, .{ "cmp #3", "cmp #4" }, .{ "bcc if_30_else", "bcs if_30_else" }, .{ "lda pixelOffset_base", "lda @b pixelOffset_base" }, .{ "adc pixelOffset_offset", "adc pixelOffset_base" }, .{ "pixelOffset:\n", "pixelOffset:\n    php\n    plp\n" }, .{ "adc #0", "adc #1" }, .{ "stx pixelOffset_offset+1", "stx pixelOffset_base+1" } }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, text, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, text, pair[0], pair[1]);
++        try std.testing.expect((try selector.recurrenceNative(a, p.program.findFunction("pixelOffset").?, 9, try layout.parseForSize(a, changed), "zeropage_selector_add_20_table")) == null);
++    }
++}
++
++test "word recurrence shared consumer admits the complete unchanged source and keeps real calls" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    const after = try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, before) orelse return error.ExpectedRecurrence;
++    try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
++    try std.testing.expect(std.mem.indexOf(u8, after, "; loop word recurrence owner=drawCell callee=pixelOffset count=9") != null);
++    try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
++}
++test "word recurrence rejects changing cache base mode counter sequence effects entries and live return flags" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    for ([_][2][]const u8{
++        .{ "    jsr pixelOffset\n", "    jsr pixelOffset\n    php\n    plp\n" },
++        .{ "    jsr pixelOffset\n", "    jsr pixelOffset\n    bvc if_39_else\n" },
++        .{ "    jsr pixelOffset\n", "    jsr pixelOffset\n    sta pixelOffset_base\n" },
++        .{ "    jsr pixelOffset\n", "    jsr pixelOffset\n    sta pixelOffset_offset\n" },
++        .{ "    jsr pixelOffset\n", "    jsr pixelOffset\n    sed\n" },
++        .{ "    sta pixelOffset_pixel\n", "    sta @b pixelOffset_pixel\n" },
++        .{ "    lda drawCell_pixel\n", "    lda #7\n" },
++        .{ "for_8_next:\n    inc", "for_8_next:\n    dec" },
++        .{ "for_8_top:\n    lda drawCell_for_8_index", "for_8_top:\n    lda @b drawCell_for_8_index" },
++        .{ "    sta drawCell_for_8_index+1\n", "    sta drawCell_for_8_index+1\n    inc drawCell_for_8_index\n" },
++        .{ "    jsr drawCell\n", "    jsr for_8_top\n" },
++        .{ "glyphColor:\n", "glyphColor:\n    jsr pixelOffset\n" },
++        .{ "    adc drawCell_color\n", "    adc pixelOffset_offset\n" },
++        .{ "    adc drawCell_color\n", "    adc @b drawCell_color\n" },
++        .{ "    adc #40\n", "    adc #41\n" },
++        .{ "drawCell:\n", "drawCell:\nzeropage_loop_step_drawCell_pixelOffset_8_steps:\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        if ((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, changed)) != null) {
++            std.debug.print("unsafe recurrence for {s}\n", .{pair[1]});
++            return error.UnsafeRecurrence;
++        }
++    }
++    var no_space: std.Io.Writer.Allocating = .init(a);
++    var split = std.mem.splitScalar(u8, before, '\n');
++    while (split.next()) |line| {
++        const t = std.mem.trim(u8, line, " \t\r");
++        if (std.mem.startsWith(u8, t, ".fill ") and std.mem.endsWith(u8, t, ",0")) try no_space.writer.writeAll("    .fill 0,0\n") else try no_space.writer.print("{s}\n", .{line});
++    }
++    try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, no_space.written())) == null);
++}
++test "word recurrence handles renamed eight trip and twelve trip four column source families" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const original = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    for ([_]u8{ 8, 12 }) |count| {
++        const range = try std.fmt.allocPrint(a, "for (0..{d}) |pixel|", .{count});
++        var source = try std.mem.replaceOwned(u8, a, original, "for (0..9) |pixel|", range);
++        if (count == 12) {
++            const start = std.mem.indexOf(u8, source, "fn pixelOffset(").?;
++            const end = std.mem.indexOf(u8, source, "fn glyphFilled(").?;
++            const helper = "fn pixelOffset(base:u16,pixel:u8)u16{var offset=base;if(pixel>=4){offset=offset+40;}if(pixel>=8){offset=offset+40;}if(pixel==1 or pixel==5 or pixel==9){offset=offset+1;}else if(pixel==2 or pixel==6 or pixel==10){offset=offset+2;}else if(pixel==3 or pixel==7 or pixel==11){offset=offset+3;}return offset;}\n\n";
++            source = try std.mem.concat(a, u8, &.{ source[0..start], helper, source[end..] });
++        }
++        for ([_][2][]const u8{ .{ "drawCell", "paintTile" }, .{ "pixelOffset", "locateDot" }, .{ "pixel", "dot" }, .{ "offset", "distance" } }) |pair| source = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        const p = try parser.parseSource(a, source);
++        const saved = try std.json.Stringify.valueAlloc(a, p.program, .{});
++        const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++        const after = try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, before) orelse return error.ExpectedRenamedRecurrence;
++        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
++        try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, p.program, .{}));
++        try std.testing.expect(std.mem.indexOf(u8, after, "; loop word recurrence owner=paintTile callee=locateDot") != null);
++    }
++}
++test "word recurrence keeps public explicit ABI zero page stack and physical observers out of specialized entries" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const original = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    for ([_][2][]const u8{ .{ "fn pixelOffset(", "export fn pixelOffset(" }, .{ "    lda @color", "    lda $0100" }, .{ "for (0..9) |pixel|", "for (0..0) |pixel|" }, .{ "export fn main() void {", "export fn main() void {const observer:*volatile u8=@ptrFromInt(0x081c);_=observer.*;" } }) |pair| {
++        const p = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, original, pair[0], pair[1]));
++        const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++        try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, before)) == null);
++    }
++    const p = try parser.parseSource(a, original);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    var configured = p.program;
++    configured.zeropage_options.zero_page.declared = true;
++    try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, configured, before)) == null);
++    configured = p.program;
++    configured.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, configured, before)) == null);
++}
++test "word recurrence binary profitability includes seed page crossing and declines long cheap plateaus" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = "fn flat(base:u16,index:u8)u16{var value=base;if(index==28 or index==29){value=value+1;}else if(index==30 or index==31){value=value+2;}return value;} export fn main()void{}";
++    const p = try parser.parseSource(a, source);
++    const f = p.program.findFunction("flat").?;
++    const text = "; zeropage_section_begin owner=function:flat kind=code\nflat:\n ldx flat_base+1\n lda flat_base\n sta flat_value\n stx flat_value+1\n lda flat_index\n cmp #32\n bcs done\n tax\n lda @w table,x\n beq no\n adc flat_value\n sta flat_value\n lda flat_value+1\n adc #0\n tax\n stx flat_value+1\n jmp done\nno:\n ldx flat_value+1\ndone:\n lda flat_value\n rts\n; zeropage_section_end owner=function:flat kind=code\n";
++    const graph = try layout.parseForSize(a, text);
++    // Same fully matched native body: 2trips have47+47old cycles versus
++    // 40+53new worst-case cycles, including BOTH possible page penalties.
++    try std.testing.expect((try selector.recurrenceNative(a, f, 2, graph, "table")) != null);
++    try std.testing.expect(selector.recurrenceProjection(f, 32) != null);
++    // 28cheap zero cases make the32trip recurrence slower in aggregate.
++    try std.testing.expect((try selector.recurrenceNative(a, f, 32, graph, "table")) == null);
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -14,6 +14,7 @@
+ 
+ test {
+     _ = @import("finite_predicate_tests.zig");
++    _ = @import("loop_word_recurrence_tests.zig");
+     _ = @import("loop_predicate_masks_tests.zig");
+     _ = @import("codegen/tass64/stack_available_loads.zig");
+     _ = @import("regional_control_tests.zig");

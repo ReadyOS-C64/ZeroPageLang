@@ -1,0 +1,53 @@
+{
+  "status": "success",
+  "scope": "R33 observed slower rows explained by exact reverse reuse of accepted R32 profile artifacts. These are not new native executions. Only three scalar-policy PRGs differ from R31 after argument recovery.",
+  "regressions": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "round33_before_equals_profile_round32_after": true,
+      "round33_after_equals_profile_round32_before": true,
+      "before_cycles": 707064,
+      "after_cycles": 707601,
+      "delta": 537,
+      "branch_page_penalty_delta": 777,
+      "profile_reuse": "No rerun; exact complete PRG hash identity to previously independently replayed R32/R31 images."
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "round33_before_equals_profile_round32_after": true,
+      "round33_after_equals_profile_round32_before": true,
+      "before_cycles": 709774,
+      "after_cycles": 710742,
+      "delta": 968,
+      "branch_page_penalty_delta": 1024,
+      "profile_reuse": "No rerun; exact complete PRG hash identity to previously independently replayed R32/R31 images."
+    }
+  ],
+  "round31_vs_round33_changed_prgs": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+      "before_bytes": 935,
+      "after_bytes": 955,
+      "before_cycles": 11992,
+      "after_cycles": 11935
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+      "before_bytes": 868,
+      "after_bytes": 881,
+      "before_cycles": 675879,
+      "after_cycles": 679858
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "before_bytes": 1266,
+      "after_bytes": 1279,
+      "before_cycles": 681398,
+      "after_cycles": 682640
+    }
+  ],
+  "evidence": {
+    "path": "AgentWorking/optimization/round32-layout-cost-profiles.json",
+    "sha256": "875444d1be81c247631c15018b0a60025a7628f0e19241259b94a851d4842b02"
+  }
+}

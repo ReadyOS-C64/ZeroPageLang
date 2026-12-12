@@ -1,0 +1,85 @@
+{
+  "status": "green",
+  "paired_cases": 139264,
+  "rows": [
+    {
+      "family": "proof",
+      "name": "primary-zeropage-static-leaf",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          71907328,
+          70731776
+        ],
+        "gain_range": [
+          0,
+          510
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 2351104,
+        "source_boundary_value_checks": 835584
+      }
+    },
+    {
+      "family": "proof",
+      "name": "default-zeropage-default-static-leaf",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          73824256,
+          72648704
+        ],
+        "gain_range": [
+          0,
+          510
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 1175552,
+        "source_boundary_value_checks": 417792
+      }
+    }
+  ],
+  "method": "Additional executions of every freshly executed private domain using the unchanged strong public engine, with identical typed parameter, source assignment and call protocols. All 256 hardware bytes and ordered stack-bus events match modulo only validated real JSR return-byte identities; non-JSR writes clear identity. All oracle, source event and timing counts reproduce the core native engine. These repeat the same distinct input domains.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/native/strong-private.py": "6da0603c96b7144a271d4c2bbf7406a4a1d37e135d849cdc32a052a7c331ef4b",
+    "build/opt-after/round186/native/compare-public.cpp": "1988568a1a1b004c02ba595aaa13554127c8c7e3309bf6eff7576a7fae1e9563",
+    "build/opt-after/round186/native/compare-public": "302e79d331773df53817163dae27e1ce0b2e38b87701e50c316888324dbc0d33",
+    "build/opt-after/round186/native/proof.json": "4294aa8a609aebc72016028763b7bb155c28560e29ce7236f1d7c720410e9a56",
+    "build/opt-after/round186/native/strong-private/primary-zeropage-static-leaf.txt": "eb537293a222059a6d23500c012fbb8d5fe095592c6e14b120af8e8f18036ad0",
+    "build/opt-after/round186/native/primary-zeropage-static-leaf-execution.json": "193a704eb748fd55b0d52291489e09b52af0fad1519c3a6bb8ece4b90748a6f4",
+    "build/opt-after/round186/native/primary-zeropage-static-leaf.txt": "77bd787214df977cf8ee94710bc672744277d40e8de838313489d52f1e4a7e59",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/calls/artifacts/zeropage-static/leaf/workload.prg": "c5fe592e4531a3367087a61ae139f901aca10827324c5bdada4631d338873523",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg": "dc0b6c1951f0402217508aa0fba685395a64ec50cb74f46dc13dbcfc5797b408",
+    "build/opt-after/round186/native/strong-private/primary-zeropage-static-leaf.log": "51a5d2e69c283e23931fd4ea9e6c740ef36d518bb6035589d899813142e40e04",
+    "build/opt-after/round186/native/strong-private/default-zeropage-default-static-leaf.txt": "9fd02166e12e91991118a1d26f8b3763e5fc45a23d766cbdcd73f2fef6b3b110",
+    "build/opt-after/round186/native/default-zeropage-default-static-leaf-execution.json": "62811d615469c3b859b9eb9e1487ecbacea01f616c852e1754f2b2120b029595",
+    "build/opt-after/round186/native/default-zeropage-default-static-leaf.txt": "86fb2f16fce69855158ac155b387486ca7d280cb4161dba9f57ced010259db9c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/controls-before/zeropage-default-static/leaf.prg": "b8ff158b28f696c3b1b965406766e97c85e8e81c773149d382cd5ab12da75c1d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/controls-after/zeropage-default-static/leaf.prg": "c657c4b55cdb3a73d8ab00b82f3a38f0f8a06196335cbcad9e33bb3c50c68e31",
+    "build/opt-after/round186/native/strong-private/default-zeropage-default-static-leaf.log": "77a3ac7443d3195bded3f74d8c746a9444999db4ee5484afd2545ee30a08c696",
+    "build/opt-after/round186/native/placements-proof.json": "b936cc9336e78447797a22ca84e3da98174ab062f040fc7ff5c3311cd85f44c9",
+    "build/opt-after/round186/native/words-proof.json": "963077f5c6024e5e7ddf1cb0855b79fd6afd8241a2d9e40feef4ed52024ba25c",
+    "build/opt-after/round186/native/locals-proof.json": "52258c3aa3dfec29b190cd84bc8356ff3923dfce5d8c8d5dbae162ce4b43ea3a",
+    "build/opt-after/round186/native/contexts-proof.json": "f7e31cae4bc9fb00530e33e309d56df4109ac5b2eaab8503e750ebc98c360a40"
+  }
+}

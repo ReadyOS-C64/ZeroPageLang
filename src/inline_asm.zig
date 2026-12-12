@@ -1,6 +1,35 @@
 const std = @import("std");
 const ast = @import("ast.zig");
 
+/// Find assembly text in AST payloads, including nested block expressions.
+pub fn referencesText(value: anytype, comptime matches: fn ([]const u8) bool) bool {
+    const T = @TypeOf(value);
+    if (T == ast.InlineAsm) return matches(value.source);
+    return switch (@typeInfo(T)) {
+        .pointer => |pointer| switch (pointer.size) {
+            .slice => if (pointer.child == u8) false else blk: {
+                for (value) |child| if (referencesText(child, matches)) break :blk true;
+                break :blk false;
+            },
+            .one => if (pointer.child == u8 or pointer.child == anyopaque) false else referencesText(value.*, matches),
+            else => false,
+        },
+        .@"struct" => |info| blk: {
+            inline for (info.fields) |field| if (referencesText(@field(value, field.name), matches)) break :blk true;
+            break :blk false;
+        },
+        .@"union" => |info| if (info.tag_type != null) switch (value) {
+            inline else => |payload| referencesText(payload, matches),
+        } else false,
+        .optional => if (value) |child| referencesText(child, matches) else false,
+        .array => blk: {
+            for (value) |child| if (referencesText(child, matches)) break :blk true;
+            break :blk false;
+        },
+        else => false,
+    };
+}
+
 pub const Clobbers = struct {
     a: bool = false,
     x: bool = false,
@@ -61,7 +90,12 @@ pub fn analyze(allocator: std.mem.Allocator, block: ast.InlineAsm) !AnalyzedBloc
 
     for (lines.items) |line| {
         switch (line) {
-            .instruction => |inst| try validateInstructionTarget(inst, labels),
+            .instruction => |inst| {
+                if (eqlMnemonic(inst.mnemonic, "jmp") and isAbsoluteAddressLiteral(inst.operand) and lines.items.len != 1) {
+                    return error.UnsupportedInlineAsmInstruction;
+                }
+                try validateInstructionTarget(inst, labels);
+            },
             else => {},
         }
     }
@@ -90,16 +124,28 @@ fn parseInstruction(code: []const u8, source_line: usize, offset: isize) !Instru
 }
 
 fn validateInstructionTarget(inst: Instruction, labels: std.StringHashMap(isize)) !void {
-    if (isBranch(inst.mnemonic) or eqlMnemonic(inst.mnemonic, "jmp")) {
+    if (isBranch(inst.mnemonic)) {
         if (!isLabelName(inst.operand)) return error.InlineAsmJumpOutsideBlock;
         const target_offset = labels.get(inst.operand) orelse return error.InlineAsmJumpOutsideBlock;
-        if (isBranch(inst.mnemonic)) {
-            const delta = target_offset - (inst.offset + 2);
-            if (delta < -128 or delta > 127) return error.InlineAsmBranchOutOfRange;
+        const delta = target_offset - (inst.offset + 2);
+        if (delta < -128 or delta > 127) return error.InlineAsmBranchOutOfRange;
+    } else if (eqlMnemonic(inst.mnemonic, "jmp")) {
+        if (isLabelName(inst.operand)) {
+            _ = labels.get(inst.operand) orelse return error.InlineAsmJumpOutsideBlock;
+        } else if (!isAbsoluteAddressLiteral(inst.operand)) {
+            return error.InlineAsmJumpOutsideBlock;
         }
     } else if (eqlMnemonic(inst.mnemonic, "jsr")) {
         if (labels.contains(inst.operand)) return error.UnsupportedInlineAsmInstruction;
     }
+}
+
+fn isAbsoluteAddressLiteral(operand: []const u8) bool {
+    if (operand.len != 5 or operand[0] != '$') return false;
+    for (operand[1..]) |digit| {
+        if (!std.ascii.isHex(digit)) return false;
+    }
+    return true;
 }
 
 fn applyClobbers(clobbers: *Clobbers, inst: Instruction) void {
@@ -210,6 +256,24 @@ test "inline asm rejects duplicate labels" {
 test "inline asm rejects jumps outside block" {
     try std.testing.expectError(error.InlineAsmJumpOutsideBlock, analyze(std.testing.allocator, .{
         .source = "    jmp outside",
+        .source_line = 1,
+        .source_column = 5,
+    }));
+}
+
+test "inline asm accepts absolute terminal jump" {
+    const analyzed = try analyze(std.testing.allocator, .{
+        .source = "    jmp $c80f",
+        .source_line = 1,
+        .source_column = 5,
+    });
+    defer analyzed.deinit(std.testing.allocator);
+    try std.testing.expectEqual(@as(usize, 1), analyzed.lines.len);
+}
+
+test "inline asm rejects an absolute jump mixed with other lines" {
+    try std.testing.expectError(error.UnsupportedInlineAsmInstruction, analyze(std.testing.allocator, .{
+        .source = "    sei\n    jmp $c80f",
         .source_line = 1,
         .source_column = 5,
     }));

@@ -1,0 +1,146 @@
+{
+  "scope": "Hand-assembled zero-high stack lane removal with optional Y bridge in the first masked addition.",
+  "baseline_compiler_sha256": "4b76082c8822c0ee1e570020c547617765b1de7f51f961311cb133e49b784020",
+  "rows": [
+    {
+      "profile": "default-lane",
+      "cases": 262,
+      "edits": 1,
+      "prg_bytes": [
+        338,
+        330
+      ],
+      "cycles": [
+        131524,
+        127070
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg": "8a6adab4dd181c0dfc129085c91b1adae8923ab8ed940242ae2090916fcd4317",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/workload.prg": "5f7b53f934492aa468316869517f462b48c3a3650531f636f2daba276fe6c0e3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/workload.prg.asm": "e622e8582cef756270a6350ca08550916bdb03f1ac83d6d18b28d6b877a892fa",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/workload.prg.labels": "1539d869bb4a755b3d7b181d0e9b97da63a6c1e058a58dee3d61e2e2ac9717d2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/workload.prg.zpmap.json": "4e4c38fe2515131d3946ba770a5ef89e5314e44a1065cab3f3db68632914d515",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/native.txt": "5f17235cc167f2fa0c94530698ce371cf1061cdbac4a97b140fe0651dcaa0140",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-lane/native.log": "b95f24d4e1dd2c12dd2fded83372d34efdb7114cfcb3d044c1dfd2f3c42f72cd",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "b28f4325fc374e8ff59c03fa32c8839fffd2e3bd729593db6d4e57c4fb22cbda",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "69d99a68f1727c32e9e811f3b400cb8cc1993936479e96f041e46bb90fe988c6"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          17,
+          17
+        ]
+      }
+    },
+    {
+      "profile": "default-bridge",
+      "cases": 262,
+      "edits": 2,
+      "prg_bytes": [
+        338,
+        326
+      ],
+      "cycles": [
+        131524,
+        126022
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg": "8a6adab4dd181c0dfc129085c91b1adae8923ab8ed940242ae2090916fcd4317",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/workload.prg": "00a3fff2230e6c71e83d5c51aeea2ac5561f027462eebdbfe9e65526fdff4aee",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/workload.prg.asm": "d93c621b70531ff53f887219b30117a20328c74589b627d0baed93264b96246b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/workload.prg.labels": "8bc10feb499518a65872cc49682d1ca0f567e40177b50b85616bd637f44f4b8c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/workload.prg.zpmap.json": "0722a6da62afa0aa9b1ca228016430b593937cc9733eb7346a9beb6fcc7f7b89",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/native.txt": "b13509f1c9e610ab899053b5fd8a2ded6259d07b508691f8d367d89344c63df2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/default-bridge/native.log": "47f46abe2e08e961636bcc147c9d2f642dd57f49b2674e8808ff765402f299c5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "b28f4325fc374e8ff59c03fa32c8839fffd2e3bd729593db6d4e57c4fb22cbda",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "69d99a68f1727c32e9e811f3b400cb8cc1993936479e96f041e46bb90fe988c6"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "profile": "managed-lane",
+      "cases": 262,
+      "edits": 1,
+      "prg_bytes": [
+        370,
+        364
+      ],
+      "cycles": [
+        117376,
+        113446
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg": "859b95810f42ad434e1c98c3e4b1ac3c0728ed26ccc965b5f36482044f63f158",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/workload.prg": "ff9aff9d03217e9570ac52f08bc7912e402ed8406ae074583159b01e4e9dcc00",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/workload.prg.asm": "8f286a7fdbb6214fc29a125fc08a0286d2cc143fdf92c1e121beb79afed37ba6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/workload.prg.labels": "9542e0af35e8ba43a4b52e32ff15ab23a3ee46fd38acce244b5ddfc566cfa924",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/workload.prg.zpmap.json": "84fac69d81ce02e273de70e816a0a421a1d9b20a5c0c593310b3b19c853f9916",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/native.txt": "11aeec585ed7fd8dbe7c83abde04ebe1f39952938029a04e1f2a234c2c10599b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-lane/native.log": "97b4cd8d0173d2c04c98219c53964563ad55aeb226ceec394c0eb9d6bcdcf310",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg.labels": "1c6ce9aaff1e7e88bbc5060b7b944146652f95f3add80ba619b26bdd0f354a54",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg.zpmap.json": "974d5821059b43af68e5a824adc6dc019c7406070f99f39243d30eb428666a5a"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "profile": "managed-bridge",
+      "cases": 262,
+      "edits": 2,
+      "prg_bytes": [
+        370,
+        362
+      ],
+      "cycles": [
+        117376,
+        112922
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg": "859b95810f42ad434e1c98c3e4b1ac3c0728ed26ccc965b5f36482044f63f158",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/workload.prg": "151d7f6f4a70e258f6999acd8d46d2bdc3ca26557bbae61161f96be17eebae75",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/workload.prg.asm": "116ab501ec4ee968b9755a1db7a92aa05a92bf5a387a10261538dfc9fc90d818",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/workload.prg.labels": "565d9c2b71090a744e1ab0098ea71f47cd5df2ced2639320371ea1ad145434f9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/workload.prg.zpmap.json": "eb61ee099ac34891e363fa2b970b0b4fad2d2a09ea25321553fe99f8ce18a98f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/native.txt": "c04a5cc605b95d110941fc539d4d1a23ba1f5e230cca13374f5629c7c41aeff2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/managed-bridge/native.log": "b95f24d4e1dd2c12dd2fded83372d34efdb7114cfcb3d044c1dfd2f3c42f72cd",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg.labels": "1c6ce9aaff1e7e88bbc5060b7b944146652f95f3add80ba619b26bdd0f354a54",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/managed-calibration/r92/workload.prg.zpmap.json": "974d5821059b43af68e5a824adc6dc019c7406070f99f39243d30eb428666a5a"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          17,
+          17
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/replay.py": "f46905e8dd770f285809ed673a45a5080364c6373100557f8ba447b287098692",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare.cpp": "e308ff447c57ffded00931e23fdfe3f984d957f9e817b4afe663b3e393bb7e48",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare": "cf2c4294f92458a0f34220220e98d883dc41bd862ce046b047faf6ce665ea7c1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round92/zero-high-prototype/native.py": "a4085fbe104aeeeb871ce1a1b96a29158c5ddee8758292fbf8918202fe963b4f"
+  },
+  "native_scope": "Full SYS entry through RTS, all word inputs in both decimal modes. Registers, flags, stack and RAM match, including all read/write events in $c000-$cfff."
+}

@@ -1,0 +1,89 @@
+{
+  "format": "zeropage-scalar-real-rom-provenance-v1",
+  "compiler": {
+    "path": "build/scalar-qa-agent/zp64c-after",
+    "sha256": "20b6ed53b8fae8744d8b20489995c247be5b253894079c057fd4e9696433bfaf"
+  },
+  "source": {
+    "path": "tests/fixtures/optimization/zero_page_scalar_kernal_roundtrip.zp64",
+    "sha256": "7ae5bf14a1249db4872321ca6ea148fa6112ad55b4d1a9cdf75d4d8fce4817f4",
+    "imports": [
+      {
+        "name": "c64",
+        "kind": "compiler builtin",
+        "provenance": "Embedded module implementation identified by pinned compiler hash; no filesystem source import."
+      }
+    ]
+  },
+  "program": {
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg": "f75935a02f12ecbd82aee802f8f68f99db2c379ab7267446ca4fc5ea7580af30",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.asm": "7234d389bf361eaeeba7f1592aa4b7fd50cf1825fe9b16b0da196bfa8569d6f7",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.labels": "d9337c058cbc7fb387025cb08493347c646bef49a642d06dbdb52b44d5c23c66",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.zpmap.json": "6ef498447c3c61d10d6548db35b4ddbf709a5ad9f876bb3c3161f82a70dfec62"
+  },
+  "driver": {
+    "path": "build/scalar-qa-agent/vice/rom_roundtrips.py",
+    "sha256": "92902fcba131e31f6e80988d4ad414c64821adbf6837a78cba3d905d18d0c2da",
+    "command": "/opt/homebrew/bin/python3 build/scalar-qa-agent/vice/rom_roundtrips.py"
+  },
+  "harness": {
+    "binary": "build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll",
+    "sha256": "490f36a0740ec1739f4183146324b916021aa38745aeac47cd01a3d94c7cffe8",
+    "bridge_sha256": "4196f9c64fd788289a619a03e5bfc753eb4812daa81021ce399e97995f6ec7ed",
+    "working_directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice",
+    "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice/logs/vice_auto_20261110_021729/manifest.json",
+    "command": "DEVELOPER_DIR=/Library/Developer/CommandLineTools PATH=/opt/homebrew/Cellar/vice/3.10/bin:$PATH dotnet /Users/karlprosserpp/dev/c64projects/zig64/build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll run-plan --plan /Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice/launch.yaml --no-tui",
+    "manifest_sha256": "c5751d2a47aaa25a32b76aac21255d7416b795bbea3c73f0f7fb702d6258e4c5",
+    "run_dir": "/Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice/logs/vice_auto_20261110_021729",
+    "compiled_plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice/logs/generated_runners/zeropage_scalars_real_rom_roundtrip_launch/20261110_021729/compiled_plan.json",
+    "compiled_runner": "/Users/karlprosserpp/dev/c64projects/zig64/build/scalar-qa-agent/vice/logs/generated_runners/zeropage_scalars_real_rom_roundtrip_launch/20261110_021729/runner.sh"
+  },
+  "vice": {
+    "path": "/opt/homebrew/Cellar/vice/3.10/bin/x64sc",
+    "sha256": "a183f1c9b09a2d3d617b71c298f564df7ee2c8e9c31e01949a2da4a60e45269f",
+    "binary_monitor_port": 7402,
+    "text_monitor_port": 7502,
+    "installed_default_rom_files": {
+      "/opt/homebrew/Cellar/vice/3.10/share/vice/C64/basic-901226-01.bin": "89878cea0a268734696de11c4bae593eaaa506465d2029d619c0e0cbccdfa62d",
+      "/opt/homebrew/Cellar/vice/3.10/share/vice/C64/kernal-901227-03.bin": "83c60d47047d7beab8e5b7bf6f67f80daa088b7a6a27de0d7e016f6484042721"
+    },
+    "rom_note": "Launch uses -default; hashes record installed standard ROM files, not monitor-read ROM fingerprints."
+  },
+  "compile_command": "build/scalar-qa-agent/zp64c-after compile tests/fixtures/optimization/zero_page_scalar_kernal_roundtrip.zp64 -o build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg",
+  "stack_semantics": "SYS entry SP=F7; actual RTS pops two-byte ROM caller return word, resuming E147 with SP=F9. I is clear at entry/return.",
+  "workspace_scope": "All142 BASIC bytes $02\u2013$8F and actual14 borrowed claims match before entry/after actual RTS; no assertion that KERNAL/IRQ workspace $90\u2013$FA is unchanged.",
+  "live_parameter_proof": "Independent checkpoint at while_0_done after CHROUT/GETIN and a stock IRQ tick checks value=81FF and mask=DA5F in actual promoted slots. Then source XOR result=5BA0, cleanup, real RTS, BASIC POKE/PRINT1000/READY.",
+  "scope": "Normal exit only; no asynchronous STOP/RESTORE/NMI guarantee.",
+  "status": "success",
+  "shutdown": {
+    "observed": true,
+    "owned_pids_absent": [
+      69099,
+      69104,
+      69967,
+      69972
+    ],
+    "harness_exit_code": 0
+  },
+  "artifacts": {
+    "build/scalar-qa-agent/vice/real-rom-proof.json": "b8ef6a1ad62f931fe6e2fdde56df0ebea8a2b08437fd45c8178e4a3d83d371f0",
+    "build/scalar-qa-agent/vice/2_kernal-zp-before.bin": "f8419a7138703f70dd59204868c238817241c089aa91ba68ec9c5d8fdbc28094",
+    "build/scalar-qa-agent/vice/shutdown-processes.txt": "39cb00b31833f49fbb2818a3056de588b0696ebbaa3b4315d4f7e754a9eb1fe1",
+    "build/scalar-qa-agent/vice/launch.log": "a343f43932e130e693efda0a65758437007b42093fa724cfe62592b4900aa21c",
+    "build/scalar-qa-agent/vice/real-rom-proof-final.json": "a1b386a88c8d80d5d2973557c97c8bb11c7ca4e4b0fa13e97ada7fa40e599dd0",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.zpmap.json": "6ef498447c3c61d10d6548db35b4ddbf709a5ad9f876bb3c3161f82a70dfec62",
+    "build/scalar-qa-agent/vice/rom_roundtrips.py": "92902fcba131e31f6e80988d4ad414c64821adbf6837a78cba3d905d18d0c2da",
+    "build/scalar-qa-agent/vice/1_kernal-zp-after.bin": "9dbaac6b83d86eb2c9b68c1f18550eb722440318e95f1b5b246706df979afbbc",
+    "build/scalar-qa-agent/vice/monitor-transcript.txt": "0f49f1206a7a5bd3dd71b181f9434e8129dd0f2f051f062786cd2d3f338643fe",
+    "build/scalar-qa-agent/vice/2_kernal-zp-after.bin": "9cf4b096d69c4a068f5900f74c1e1807adc0a5ca7fe4075099f71cbdaaea2d7a",
+    "build/scalar-qa-agent/vice/2_kernal-screen.txt": "7b3392af3ce54129d85f165bdc0c374a44b84e95301d85e8534792e214227115",
+    "build/scalar-qa-agent/vice/observed-processes.json": "227d260b2dc01e472d60970e9003fdf8e3089b0a006b95ce9dbc5bc165de0fe2",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg": "f75935a02f12ecbd82aee802f8f68f99db2c379ab7267446ca4fc5ea7580af30",
+    "build/scalar-qa-agent/vice/launch-final.log": "26f05ba0ccadd64e9e35e0691bad42211f73483c8d53fc5e023c89a2efe2344f",
+    "build/scalar-qa-agent/vice/1_kernal-zp-before.bin": "97de0fd4ba0dc8c39f0f1d8e43043465d3fbedfc338081257ad3f53a830b7e40",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.labels": "d9337c058cbc7fb387025cb08493347c646bef49a642d06dbdb52b44d5c23c66",
+    "build/scalar-qa-agent/vice/launch.yaml": "dcdd16d974f02f3db587ff3d98529b945c20b4915e091b2b78444020e5745cbb",
+    "build/scalar-qa-agent/vice/1_kernal-screen.txt": "5500edc0ccb339343565afe6a216461f9d1a9d7c61ea44c9121aef2d891f274d",
+    "build/scalar-qa-agent/vice/zero_page_scalar_kernal_roundtrip.prg.asm": "7234d389bf361eaeeba7f1592aa4b7fd50cf1825fe9b16b0da196bfa8569d6f7"
+  }
+}

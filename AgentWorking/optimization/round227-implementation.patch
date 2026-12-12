@@ -1,0 +1,232 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -2046,11 +2046,25 @@
+         const id = self.nextLabel();
+         const wide = try self.comparisonNeedsWord(function_name, binary);
+         const direct = if (wide) frame_layout.selectDirectWordCompare(layout.slots, layout.byte_size, binary) else null;
+-        if (direct != null and try self.canRewritePrivateStackBridge()) {
++        if (direct != null and try self.canRewritePrivateStackBridge() and
++            // Mixed comparisons previously used general staging, including a
++            // possible low-byte hardware spill. Share its observer guard with
++            // planning before omitting that storage or its native effects.
++            ((!direct.?.lhs_is_byte and !direct.?.rhs_is_byte) or try self.canSpillNestedStackReturn()))
++        {
+             // Compare high first, then low only on equality. No pending value
+             // or RHS scratch survives either read, even when FP is unknown.
+-            try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 1, "lda");
+-            try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 1, "cmp");
++            if (direct.?.lhs_is_byte or direct.?.rhs_is_byte) try self.out.writer.print("; zeropage_stack_compare_width owner={s} lhs={d} rhs={d} high=implicit_zero\n", .{
++                function_name, @as(u8, if (direct.?.lhs_is_byte) 1 else 2), @as(u8, if (direct.?.rhs_is_byte) 1 else 2),
++            });
++            if (direct.?.lhs_is_byte)
++                try self.out.writer.writeAll("    lda #$00\n")
++            else
++                try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 1, "lda");
++            if (direct.?.rhs_is_byte)
++                try self.out.writer.writeAll("    cmp #$00\n")
++            else
++                try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 1, "cmp");
+             try self.out.writer.print("    bne stack_cmp_{d}_flags\n", .{id});
+             try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 0, "lda");
+             try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 0, "cmp");
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -159,15 +159,41 @@
+ }
+ 
+ pub const DirectCondition = struct { lhs: u8, rhs: DirectOperand };
++pub const DirectWordCompare = struct {
++    lhs: u8,
++    rhs: DirectOperand,
++    lhs_is_byte: bool = false,
++    rhs_is_byte: bool = false,
++};
++
++fn wordCompareSlot(slots: []const FrameSlot, size: u16, name: []const u8) ?FrameSlot {
++    if (numericSlot(slots, size, name, true)) |slot| return slot;
++    const slot = numericSlot(slots, size, name, false) orelse return null;
++    // Only unsigned bytes have the virtual zero high byte. In particular,
++    // signed bytes and source character conversions keep their existing path.
++    return if (slot.ty == .u8) slot else null;
++}
+ 
+ // Private scalar slots and literals are stable across these two reads. Keep
+ // this selection shared with scratch planning; unknown/effectful operands
+ // still need the general recursive staging path.
+-pub fn selectDirectWordCompare(slots: []const FrameSlot, size: u16, binary: ast.BinaryExpr) ?DirectCondition {
++pub fn selectDirectWordCompare(slots: []const FrameSlot, size: u16, binary: ast.BinaryExpr) ?DirectWordCompare {
+     if (binary.lhs.* != .value or binary.lhs.value != .ident) return null;
+-    const lhs = numericSlot(slots, size, binary.lhs.value.ident, true) orelse return null;
+-    const rhs = selectDirectMath(slots, size, binary.lhs.value.ident, binary.rhs.*, true) orelse return null;
+-    return .{ .lhs = @intCast(lhs.offset), .rhs = rhs };
++    const lhs = wordCompareSlot(slots, size, binary.lhs.value.ident) orelse return null;
++    if (binary.rhs.* != .value) return null;
++    var rhs_is_byte = false;
++    const rhs: DirectOperand = switch (binary.rhs.value) {
++        .int => |n| .{ .literal = n },
++        .ident => |name| blk: {
++            const slot = wordCompareSlot(slots, size, name) orelse return null;
++            rhs_is_byte = slot.size == 1;
++            break :blk .{ .slot = @intCast(slot.offset) };
++        },
++        else => return null,
++    };
++    // Pure byte comparisons retain the existing byte condition/value path.
++    if (lhs.size == 1 and (rhs_is_byte or (rhs == .literal and rhs.literal <= 255))) return null;
++    return .{ .lhs = @intCast(lhs.offset), .rhs = rhs, .lhs_is_byte = lhs.size == 1, .rhs_is_byte = rhs_is_byte };
+ }
+ 
+ pub fn selectDirectCondition(slots: []const FrameSlot, size: u16, expr: ast.Expr) ?DirectCondition {
+@@ -481,7 +507,17 @@
+                 const lhs = self.inferExprType(binary.lhs.*) catch return 2;
+                 const rhs = self.inferExprType(binary.rhs.*) catch return 2;
+                 const compare_wide = isWordType(lhs) or isWordType(rhs);
+-                if (compare_wide and selectDirectWordCompare(self.slots.items, self.next_offset, binary) != null) break :blk 0;
++                if (compare_wide) {
++                    if (selectDirectWordCompare(self.slots.items, self.next_offset, binary)) |selected| {
++                        if (!selected.lhs_is_byte and !selected.rhs_is_byte) break :blk 0;
++                        // The general mixed comparison may spill its low byte
++                        // on the hardware stack. Dropping it also requires the
++                        // existing hardware-page observer exclusion.
++                        if (self.literal_math_elision == null)
++                            self.literal_math_elision = try canElideLiteralMathScratch(self.allocator, self.program);
++                        if (self.literal_math_elision.?) break :blk 0;
++                    }
++                }
+                 break :blk @max(@as(u2, if (compare_wide) 2 else 1), @max(try self.mathExpr(binary.lhs.*, compare_wide), try self.mathExpr(binary.rhs.*, compare_wide)));
+             },
+             .bool_and, .bool_or => |binary| @max(try self.mathExpr(binary.lhs.*, false), try self.mathExpr(binary.rhs.*, false)),
+@@ -1021,3 +1057,30 @@
+         try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
+     }
+ }
++
++test "mixed word compare selection rejects signed bytes characters malformed and scratch slots" {
++    var slots = [_]FrameSlot{
++        .{ .name = "word", .ty = .u16, .kind = .param, .offset = 0, .size = 2 },
++        .{ .name = "byte", .ty = .u8, .kind = .param, .offset = 2, .size = 1 },
++    };
++    var lhs: ast.Expr = .{ .value = .{ .ident = "word" } };
++    var rhs: ast.Expr = .{ .value = .{ .ident = "byte" } };
++    const binary: ast.BinaryExpr = .{ .lhs = &lhs, .rhs = &rhs };
++    const selected = selectDirectWordCompare(&slots, 3, binary).?;
++    try std.testing.expect(!selected.lhs_is_byte and selected.rhs_is_byte);
++    try std.testing.expectEqual(@as(u8, 2), selected.rhs.slot);
++    const reverse = selectDirectWordCompare(&slots, 3, .{ .lhs = &rhs, .rhs = &lhs }).?;
++    try std.testing.expect(reverse.lhs_is_byte and !reverse.rhs_is_byte);
++    slots[1].ty = .i8;
++    try std.testing.expect(selectDirectWordCompare(&slots, 3, binary) == null);
++    slots[1].ty = .u8;
++    slots[1].kind = .compiler_scratch;
++    try std.testing.expect(selectDirectWordCompare(&slots, 3, binary) == null);
++    slots[1].kind = .param;
++    slots[1].size = 2;
++    try std.testing.expect(selectDirectWordCompare(&slots, 4, binary) == null);
++    slots[1].size = 1;
++    try std.testing.expect(selectDirectWordCompare(&slots, 2, binary) == null);
++    rhs = .{ .value = .{ .char = 'A' } };
++    try std.testing.expect(selectDirectWordCompare(&slots, 3, binary) == null);
++}
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -1410,7 +1410,7 @@
+     }
+ }
+ 
+-test "effectful and mixed width word comparisons keep recursive scratch" {
++test "effectful word comparisons keep scratch while stable mixed slots consume extension" {
+     const a = std.testing.allocator;
+     const parsed = try parser.parseSource(a,
+         \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+@@ -1426,7 +1426,12 @@
+     for ([_][]const u8{ "mixed", "effect" }) |name| {
+         var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
+         defer layout.deinit(a);
+-        try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
++        if (std.mem.eql(u8, name, "mixed")) {
++            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++            try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
++        } else {
++            try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
++        }
+     }
+ }
+ 
+@@ -5826,3 +5831,77 @@
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stride_selection") == null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_mul_rhs:\n") != null);
+ }
++
++test "mixed width stack comparisons keep full parameters without widening scratch in either order" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "==", "!=", "<", "<=", ">", ">=" }) |op| {
++        const source = try std.fmt.allocPrint(
++            a,
++            "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}}\n" ++
++                "fn left(a:u16,b:u8) callconv(.stack) bool {{return a{s}b;}}\n" ++
++                "fn right(a:u8,b:u16) callconv(.stack) bool {{return a{s}b;}}\n" ++
++                "export fn main() void {{_=left(256,255);_=right(255,256);}}",
++            .{ op, op },
++        );
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        for ([_][]const u8{ "left", "right" }) |name| {
++            var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
++            defer layout.deinit(a);
++            try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
++            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++            const first = layout.findSlot("a").?;
++            const second = layout.findSlot("b").?;
++            try std.testing.expectEqual(@as(u16, 0), first.offset);
++            try std.testing.expectEqual(@as(u16, if (std.mem.eql(u8, name, "left")) 2 else 1), first.size);
++            try std.testing.expectEqual(first.size, second.offset);
++            try std.testing.expectEqual(@as(u16, 3) - first.size, second.size);
++        }
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=left lhs=2 rhs=1 high=implicit_zero") != null);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=right lhs=1 rhs=2 high=implicit_zero") != null);
++    }
++}
++
++test "mixed width stack comparison uses real relative byte slots in recursive frames" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
++        \\fn recur(depth:u8,a:u16,b:u8) callconv(.stack) bool {
++        \\    if(depth>0){return recur(depth-1,a,b);} return a<b;
++        \\}
++        \\export fn main() void {_=recur(3,256,255);}
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=recur lhs=2 rhs=1 high=implicit_zero") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    cmp #$00\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy #$03\n    cmp (zeropage_stack_fp),y\n") != null);
++}
++
++test "mixed width stack comparisons retain staging for observers casts and calls" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "", "const p:*volatile u8=@ptrFromInt(0xc8ff);_=p.*;", "const p:*volatile u8=@ptrFromInt(0x0100);_=p.*;", "const p:*volatile u8=@ptrFromInt(0x080d);_=p.*;", "\nasm {\nnop\n}\n" }, 0..) |observer, serial| {
++        const source = try std.fmt.allocPrint(
++            a,
++            "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;image prg {{address_limit=0xc000;}}}}\n" ++
++                "fn byte(n:u8) callconv(.stack) u8 {{return n;}}\n" ++
++                "fn direct(a:u16,b:u8) callconv(.stack) bool {{return a<b;}}\n" ++
++                "fn cast(a:u16,b:u8) callconv(.stack) bool {{return a<@as(u16,b);}}\n" ++
++                "fn call(a:u16,b:u8) callconv(.stack) bool {{return a<byte(b);}}\n" ++
++                "export fn main() void {{_=direct(256,255);_=cast(256,255);_=call(256,255);{s}}}",
++            .{observer},
++        );
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expectEqual(serial == 0, std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=direct") != null);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=cast") == null);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=call") == null);
++    }
++}

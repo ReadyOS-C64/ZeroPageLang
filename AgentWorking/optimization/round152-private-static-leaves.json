@@ -1,0 +1,173 @@
+{
+  "formatting_proof": {
+    "method": "Only whitespace in test declarations changes. The complete production source prefix before the test-only parser import is byte-identical; all source text with whitespace removed matches. Full units and six runtime benchmark images are rebuilt after formatting; previous full host/native/VICE behavior proof uses identical production implementation.",
+    "before_source": "build/opt-after/round152/pre-format/reconstruction/src/codegen/tass64/single_call_leaf.zig",
+    "before_source_sha256": "33118e19e3d2aa3dc64c8ceeb3ba29ccdcf6e47ae5b0517160939a45282268ee",
+    "after_source": "src/codegen/tass64/single_call_leaf.zig",
+    "after_source_sha256": "058fcff338fb292e127fcc9845b3b9758c0357967a38b76c6d920770260a9d03",
+    "compiler_before_sha256": "271103e37fab543df7f41f6e53f3fc47670cfc7f9b6da1334019b05ca6a04ce3",
+    "compiler_after_sha256": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a"
+  },
+  "common_artifacts": 338,
+  "changed": {},
+  "total_size_delta": 0,
+  "total_cycles_delta": 0,
+  "calling_matrix": [
+    {
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": [
+        353,
+        353
+      ],
+      "cycles": [
+        1587502,
+        1587502
+      ],
+      "hardware_peak": [
+        7,
+        7
+      ],
+      "working_ram": [
+        27,
+        27
+      ]
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": [
+        314,
+        310
+      ],
+      "cycles": [
+        1964185,
+        1835545
+      ],
+      "hardware_peak": [
+        7,
+        5
+      ],
+      "working_ram": [
+        25,
+        25
+      ]
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": [
+        436,
+        432
+      ],
+      "cycles": [
+        3856170,
+        3727722
+      ],
+      "hardware_peak": [
+        9,
+        7
+      ],
+      "working_ram": [
+        35,
+        35
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": [
+        363,
+        363
+      ],
+      "cycles": [
+        1699697,
+        1699697
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "working_ram": [
+        24,
+        24
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": [
+        326,
+        326
+      ],
+      "cycles": [
+        1974905,
+        1974905
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "working_ram": [
+        19,
+        19
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": [
+        561,
+        561
+      ],
+      "cycles": [
+        5664921,
+        5664921
+      ],
+      "hardware_peak": [
+        8,
+        8
+      ],
+      "working_ram": [
+        19,
+        19
+      ]
+    }
+  ],
+  "targeted_cases": 139264,
+  "primary_cases": 1414,
+  "module_placement_prgs_equal": 103,
+  "module_sidecars_equal": 818,
+  "compiler_before_sha256": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e",
+  "compiler_after_sha256": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a",
+  "combined_rounds137_152": {
+    "common_artifacts": 321,
+    "size_delta": -2183,
+    "cycles_delta": -30408
+  },
+  "sha256": {
+    "build/opt-after/round152/record.py": "080f2c6569f5ed87f81d0536abb9ebfdd8b1c821440089f65de2624b22e5113f",
+    "build/opt-after/round152/unit-before.log": "87bd764fa0290b65cf2ed7ce1bf0f418692f0320409a06b95334b06f7324ba04",
+    "build/opt-after/round152/unit-final.log": "1945b5be4d4a84b5cfd4afb0f48632fb9b9e8e348e99f7dd1bb458233d22cd5e",
+    "build/opt-after/round152/host-final.log": "f9a4b460108f5b9aff1831b77942fe206482931469d712b0cb7adcf607ae0785",
+    "build/opt-after/round152/sections.log": "e82fe0cc1419ff8df4da66a390144e11efa52d2afc8ecb3972a4741331c0b4ee",
+    "build/opt-after/round152/native.py": "72f0df37b933ceed6225b62e208fc9883020867ff80829f21902e00e7f7b9019",
+    "build/opt-after/round152/native.json": "3f372de4e13c36182b8f3fdc24b18529bd278a85949e8b2f32c85e9f95df24e3",
+    "build/opt-after/round152/controls.py": "48dd9e5b2e183fc2b10389c2e6d38f529f4d92081aed481aea83d6e4438991ea",
+    "build/opt-after/round152/controls.json": "5d969d6ce7da58b9497dd1bd0d90c76f3f1790c76fbda30123f7e89873142606",
+    "build/opt-after/round152/vice/run.py": "bf48708c5e62180bc0e38a23b5878349f8786c4e668b6cd9f0fad7827255836d",
+    "build/opt-after/round152/vice/results.json": "be5bc1c3eb27de35d31dd326a4facded498132103d0be7cedd692c9644cababe",
+    "build/opt-after/round152/calls/zeropage-builds.json": "c34a34457acf2a040e75073e4661481ab91e4113f445de2236cf6a7f9c727496",
+    "build/opt-after/round152/calls/zeropage-measurements.json": "9ab1488503677e6edf1d7eb44d9363d9361a02632102d15f424be3243c243608",
+    "build/opt-after/round152/formatting-proof.json": "6f796c18b14087e37845ea9b626da1f6754c611a1a1522644c8eb648800311a8",
+    "build/opt-after/round152/zp64c-before": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e",
+    "build/opt-after/round152/zp64c-after": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a",
+    "src/codegen/tass64/single_call_leaf.zig": "058fcff338fb292e127fcc9845b3b9758c0357967a38b76c6d920770260a9d03"
+  }
+}

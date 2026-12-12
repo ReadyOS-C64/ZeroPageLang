@@ -7,9 +7,9 @@ pub const ToolName = enum {
 
     pub fn envVar(self: ToolName) []const u8 {
         return switch (self) {
-            .zig => "ZAG64C_ZIG",
-            .tass64 => "ZAG64C_64TASS",
-            .vice_x64sc => "ZAG64C_VICE_X64SC",
+            .zig => "ZEROPAGE_ZIG",
+            .tass64 => "ZEROPAGE_64TASS",
+            .vice_x64sc => "ZEROPAGE_VICE_X64SC",
         };
     }
 
@@ -54,18 +54,18 @@ pub fn freeResolved(allocator: std.mem.Allocator, tool: ResolvedTool) void {
 fn localCandidates(name: ToolName) []const []const u8 {
     return switch (name) {
         .zig => &[_][]const u8{
-            "../zig64tooling/bin/zig",
-            "../zig64tooling/zig/0.16.0/zig",
-            "../zig64tooling/zig/0.16.0/zig-macos-aarch64-0.16.0/zig",
-            "../zig64tooling/zig/0.16.0/zig-aarch64-macos-0.16.0/zig",
+            "../zeropage-tooling/bin/zig",
+            "../zeropage-tooling/zig/0.16.0/zig",
+            "../zeropage-tooling/zig/0.16.0/zig-macos-aarch64-0.16.0/zig",
+            "../zeropage-tooling/zig/0.16.0/zig-aarch64-macos-0.16.0/zig",
         },
         .tass64 => &[_][]const u8{
-            "../zig64tooling/bin/64tass",
-            "../zig64tooling/tass64/1.60.3243/bin/64tass",
-            "../zig64tooling/tass64/1.60.3243/64tass",
+            "../zeropage-tooling/bin/64tass",
+            "../zeropage-tooling/tass64/1.60.3243/bin/64tass",
+            "../zeropage-tooling/tass64/1.60.3243/64tass",
         },
         .vice_x64sc => &[_][]const u8{
-            "../zig64tooling/bin/x64sc",
+            "../zeropage-tooling/bin/x64sc",
             "/opt/homebrew/bin/x64sc",
         },
     };

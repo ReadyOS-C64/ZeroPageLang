@@ -1,0 +1,3876 @@
+{
+  "format": "zeropage-r35-actual-before-stage-census-v1",
+  "status": "baseline-census-not-measured-after-result",
+  "rows": [
+    {
+      "name": "focused_default",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "focused_scratch",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "focused_scalars",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 7,
+          "proofs": [
+            {
+              "line": 88,
+              "node": 78,
+              "header_node": 73,
+              "header_line": 83,
+              "branch_line": 85,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #0",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 93,
+              "node": 83,
+              "header_node": 78,
+              "header_line": 88,
+              "branch_line": 90,
+              "aliases": [
+                "if_0_then"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "frame": "function:chooseImmediate",
+              "offset": 0,
+              "address": 2238,
+              "compare": "cmp #128",
+              "original": "lda chooseImmediate_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 73,
+              "root_line": 83,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 88
+            },
+            {
+              "line": 114,
+              "node": 99,
+              "header_node": 94,
+              "header_line": 109,
+              "branch_line": 111,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp #0",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 119,
+              "node": 104,
+              "header_node": 99,
+              "header_line": 114,
+              "branch_line": 116,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                3,
+                0
+              ],
+              "frame": "function:chooseDirect",
+              "offset": 0,
+              "address": 2271,
+              "compare": "cmp chooseDirect_limit",
+              "original": "lda chooseDirect_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 94,
+              "root_line": 109,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 114
+            },
+            {
+              "line": 142,
+              "node": 122,
+              "header_node": 117,
+              "header_line": 137,
+              "branch_line": 139,
+              "aliases": [
+                "zeropage_cond_3_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp #0",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 147,
+              "node": 127,
+              "header_node": 122,
+              "header_line": 142,
+              "branch_line": 144,
+              "aliases": [
+                "zeropage_cond_2_rhs"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_limit",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 142
+            },
+            {
+              "line": 152,
+              "node": 132,
+              "header_node": 127,
+              "header_line": 147,
+              "branch_line": 149,
+              "aliases": [
+                "if_2_then"
+              ],
+              "cell": [
+                4,
+                0
+              ],
+              "frame": "function:chooseChain",
+              "offset": 0,
+              "address": 2316,
+              "compare": "cmp chooseChain_other",
+              "original": "lda chooseChain_value",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 117,
+              "root_line": 137,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 147
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "focused_asm",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-bool.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-first-cfg.asm": {
+          "sites": 0,
+          "proofs": []
+        }
+      }
+    },
+    {
+      "name": "legacy_default",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-bool.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-first-cfg.asm": {
+          "sites": 0,
+          "proofs": []
+        }
+      }
+    },
+    {
+      "name": "legacy_scratch",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-bool.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-first-cfg.asm": {
+          "sites": 0,
+          "proofs": []
+        }
+      }
+    },
+    {
+      "name": "legacy_scalars",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-bool.asm": {
+          "sites": 0,
+          "proofs": []
+        },
+        "post-first-cfg.asm": {
+          "sites": 0,
+          "proofs": []
+        }
+      }
+    },
+    {
+      "name": "core_default",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2240,
+              "node": 2031,
+              "header_node": 2026,
+              "header_line": 2235,
+              "branch_line": 2237,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2026,
+              "root_line": 2235,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2263,
+              "node": 2054,
+              "header_node": 2049,
+              "header_line": 2258,
+              "branch_line": 2260,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2049,
+              "root_line": 2258,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2286,
+              "node": 2077,
+              "header_node": 2072,
+              "header_line": 2281,
+              "branch_line": 2283,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2291,
+              "node": 2082,
+              "header_node": 2077,
+              "header_line": 2286,
+              "branch_line": 2288,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2286
+            },
+            {
+              "line": 2319,
+              "node": 2110,
+              "header_node": 2105,
+              "header_line": 2314,
+              "branch_line": 2316,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2324,
+              "node": 2115,
+              "header_node": 2110,
+              "header_line": 2319,
+              "branch_line": 2321,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2319
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2238,
+              "node": 2029,
+              "header_node": 2024,
+              "header_line": 2233,
+              "branch_line": 2235,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2024,
+              "root_line": 2233,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2261,
+              "node": 2052,
+              "header_node": 2047,
+              "header_line": 2256,
+              "branch_line": 2258,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2047,
+              "root_line": 2256,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2284,
+              "node": 2075,
+              "header_node": 2070,
+              "header_line": 2279,
+              "branch_line": 2281,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2289,
+              "node": 2080,
+              "header_node": 2075,
+              "header_line": 2284,
+              "branch_line": 2286,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2284
+            },
+            {
+              "line": 2317,
+              "node": 2108,
+              "header_node": 2103,
+              "header_line": 2312,
+              "branch_line": 2314,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2322,
+              "node": 2113,
+              "header_node": 2108,
+              "header_line": 2317,
+              "branch_line": 2319,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2317
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 10,
+          "proofs": [
+            {
+              "line": 1124,
+              "node": 1025,
+              "header_node": 1020,
+              "header_line": 1119,
+              "branch_line": 1121,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1129,
+              "node": 1030,
+              "header_node": 1025,
+              "header_line": 1124,
+              "branch_line": 1126,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1124
+            },
+            {
+              "line": 1134,
+              "node": 1035,
+              "header_node": 1030,
+              "header_line": 1129,
+              "branch_line": 1131,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1129
+            },
+            {
+              "line": 1180,
+              "node": 1075,
+              "header_node": 1066,
+              "header_line": 1171,
+              "branch_line": 1173,
+              "aliases": [
+                "cmp_19_true",
+                "cmp_19_done",
+                "bool_and_18_rhs"
+              ],
+              "cell": [
+                8,
+                0
+              ],
+              "frame": "function:blocksLine",
+              "offset": 0,
+              "address": 4576,
+              "compare": "cmp #0",
+              "original": "lda blocksLine_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1066,
+              "root_line": 1171,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2226,
+              "node": 2017,
+              "header_node": 2012,
+              "header_line": 2221,
+              "branch_line": 2223,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2012,
+              "root_line": 2221,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2249,
+              "node": 2040,
+              "header_node": 2035,
+              "header_line": 2244,
+              "branch_line": 2246,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2035,
+              "root_line": 2244,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2272,
+              "node": 2063,
+              "header_node": 2058,
+              "header_line": 2267,
+              "branch_line": 2269,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2277,
+              "node": 2068,
+              "header_node": 2063,
+              "header_line": 2272,
+              "branch_line": 2274,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2272
+            },
+            {
+              "line": 2305,
+              "node": 2096,
+              "header_node": 2091,
+              "header_line": 2300,
+              "branch_line": 2302,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2310,
+              "node": 2101,
+              "header_node": 2096,
+              "header_line": 2305,
+              "branch_line": 2307,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2305
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "core_scalars",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2240,
+              "node": 2031,
+              "header_node": 2026,
+              "header_line": 2235,
+              "branch_line": 2237,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2026,
+              "root_line": 2235,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2263,
+              "node": 2054,
+              "header_node": 2049,
+              "header_line": 2258,
+              "branch_line": 2260,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2049,
+              "root_line": 2258,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2286,
+              "node": 2077,
+              "header_node": 2072,
+              "header_line": 2281,
+              "branch_line": 2283,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2291,
+              "node": 2082,
+              "header_node": 2077,
+              "header_line": 2286,
+              "branch_line": 2288,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2286
+            },
+            {
+              "line": 2319,
+              "node": 2110,
+              "header_node": 2105,
+              "header_line": 2314,
+              "branch_line": 2316,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2324,
+              "node": 2115,
+              "header_node": 2110,
+              "header_line": 2319,
+              "branch_line": 2321,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2319
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2238,
+              "node": 2029,
+              "header_node": 2024,
+              "header_line": 2233,
+              "branch_line": 2235,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2024,
+              "root_line": 2233,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2261,
+              "node": 2052,
+              "header_node": 2047,
+              "header_line": 2256,
+              "branch_line": 2258,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2047,
+              "root_line": 2256,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2284,
+              "node": 2075,
+              "header_node": 2070,
+              "header_line": 2279,
+              "branch_line": 2281,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2289,
+              "node": 2080,
+              "header_node": 2075,
+              "header_line": 2284,
+              "branch_line": 2286,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2284
+            },
+            {
+              "line": 2317,
+              "node": 2108,
+              "header_node": 2103,
+              "header_line": 2312,
+              "branch_line": 2314,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2322,
+              "node": 2113,
+              "header_node": 2108,
+              "header_line": 2317,
+              "branch_line": 2319,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2317
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 10,
+          "proofs": [
+            {
+              "line": 1124,
+              "node": 1025,
+              "header_node": 1020,
+              "header_line": 1119,
+              "branch_line": 1121,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1129,
+              "node": 1030,
+              "header_node": 1025,
+              "header_line": 1124,
+              "branch_line": 1126,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1124
+            },
+            {
+              "line": 1134,
+              "node": 1035,
+              "header_node": 1030,
+              "header_line": 1129,
+              "branch_line": 1131,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1129
+            },
+            {
+              "line": 1180,
+              "node": 1075,
+              "header_node": 1066,
+              "header_line": 1171,
+              "branch_line": 1173,
+              "aliases": [
+                "cmp_19_true",
+                "cmp_19_done",
+                "bool_and_18_rhs"
+              ],
+              "cell": [
+                8,
+                0
+              ],
+              "frame": "function:blocksLine",
+              "offset": 0,
+              "address": 4576,
+              "compare": "cmp #0",
+              "original": "lda blocksLine_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1066,
+              "root_line": 1171,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2226,
+              "node": 2017,
+              "header_node": 2012,
+              "header_line": 2221,
+              "branch_line": 2223,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2012,
+              "root_line": 2221,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2249,
+              "node": 2040,
+              "header_node": 2035,
+              "header_line": 2244,
+              "branch_line": 2246,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2035,
+              "root_line": 2244,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2272,
+              "node": 2063,
+              "header_node": 2058,
+              "header_line": 2267,
+              "branch_line": 2269,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2277,
+              "node": 2068,
+              "header_node": 2063,
+              "header_line": 2272,
+              "branch_line": 2274,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2272
+            },
+            {
+              "line": 2305,
+              "node": 2096,
+              "header_node": 2091,
+              "header_line": 2300,
+              "branch_line": 2302,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2310,
+              "node": 2101,
+              "header_node": 2096,
+              "header_line": 2305,
+              "branch_line": 2307,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2305
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "core_scratch",
+      "stages": {
+        "pre-legacy.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4546,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2240,
+              "node": 2031,
+              "header_node": 2026,
+              "header_line": 2235,
+              "branch_line": 2237,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2026,
+              "root_line": 2235,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2263,
+              "node": 2054,
+              "header_node": 2049,
+              "header_line": 2258,
+              "branch_line": 2260,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2049,
+              "root_line": 2258,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2286,
+              "node": 2077,
+              "header_node": 2072,
+              "header_line": 2281,
+              "branch_line": 2283,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2291,
+              "node": 2082,
+              "header_node": 2077,
+              "header_line": 2286,
+              "branch_line": 2288,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2072,
+              "root_line": 2281,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2286
+            },
+            {
+              "line": 2319,
+              "node": 2110,
+              "header_node": 2105,
+              "header_line": 2314,
+              "branch_line": 2316,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2324,
+              "node": 2115,
+              "header_node": 2110,
+              "header_line": 2319,
+              "branch_line": 2321,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6566,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2105,
+              "root_line": 2314,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2319
+            }
+          ]
+        },
+        "post-bool.asm": {
+          "sites": 9,
+          "proofs": [
+            {
+              "line": 1126,
+              "node": 1027,
+              "header_node": 1022,
+              "header_line": 1121,
+              "branch_line": 1123,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1131,
+              "node": 1032,
+              "header_node": 1027,
+              "header_line": 1126,
+              "branch_line": 1128,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1126
+            },
+            {
+              "line": 1136,
+              "node": 1037,
+              "header_node": 1032,
+              "header_line": 1131,
+              "branch_line": 1133,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4544,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1022,
+              "root_line": 1121,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1131
+            },
+            {
+              "line": 2238,
+              "node": 2029,
+              "header_node": 2024,
+              "header_line": 2233,
+              "branch_line": 2235,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2024,
+              "root_line": 2233,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2261,
+              "node": 2052,
+              "header_node": 2047,
+              "header_line": 2256,
+              "branch_line": 2258,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2047,
+              "root_line": 2256,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2284,
+              "node": 2075,
+              "header_node": 2070,
+              "header_line": 2279,
+              "branch_line": 2281,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2289,
+              "node": 2080,
+              "header_node": 2075,
+              "header_line": 2284,
+              "branch_line": 2286,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2070,
+              "root_line": 2279,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2284
+            },
+            {
+              "line": 2317,
+              "node": 2108,
+              "header_node": 2103,
+              "header_line": 2312,
+              "branch_line": 2314,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2322,
+              "node": 2113,
+              "header_node": 2108,
+              "header_line": 2317,
+              "branch_line": 2319,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6549,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2103,
+              "root_line": 2312,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2317
+            }
+          ]
+        },
+        "post-first-cfg.asm": {
+          "sites": 10,
+          "proofs": [
+            {
+              "line": 1124,
+              "node": 1025,
+              "header_node": 1020,
+              "header_line": 1119,
+              "branch_line": 1121,
+              "aliases": [
+                "zeropage_cond_1_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp #0",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 1129,
+              "node": 1030,
+              "header_node": 1025,
+              "header_line": 1124,
+              "branch_line": 1126,
+              "aliases": [
+                "zeropage_cond_0_rhs"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_b_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1124
+            },
+            {
+              "line": 1134,
+              "node": 1035,
+              "header_node": 1030,
+              "header_line": 1129,
+              "branch_line": 1131,
+              "aliases": [
+                "if_1_then"
+              ],
+              "cell": [
+                7,
+                9
+              ],
+              "frame": "function:winner",
+              "offset": 9,
+              "address": 4540,
+              "compare": "cmp winner_c_cell",
+              "original": "lda winner_a_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1020,
+              "root_line": 1119,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 1129
+            },
+            {
+              "line": 1180,
+              "node": 1075,
+              "header_node": 1066,
+              "header_line": 1171,
+              "branch_line": 1173,
+              "aliases": [
+                "cmp_19_true",
+                "cmp_19_done",
+                "bool_and_18_rhs"
+              ],
+              "cell": [
+                8,
+                0
+              ],
+              "frame": "function:blocksLine",
+              "offset": 0,
+              "address": 4576,
+              "compare": "cmp #0",
+              "original": "lda blocksLine_cell",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 1066,
+              "root_line": 1171,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2226,
+              "node": 2017,
+              "header_node": 2012,
+              "header_line": 2221,
+              "branch_line": 2223,
+              "aliases": [
+                "if_22_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #6",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2012,
+              "root_line": 2221,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2249,
+              "node": 2040,
+              "header_node": 2035,
+              "header_line": 2244,
+              "branch_line": 2246,
+              "aliases": [
+                "if_24_then"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2035,
+              "root_line": 2244,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2272,
+              "node": 2063,
+              "header_node": 2058,
+              "header_line": 2267,
+              "branch_line": 2269,
+              "aliases": [
+                "zeropage_cond_5_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #2",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2277,
+              "node": 2068,
+              "header_node": 2063,
+              "header_line": 2272,
+              "branch_line": 2274,
+              "aliases": [
+                "zeropage_cond_4_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #5",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2058,
+              "root_line": 2267,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2272
+            },
+            {
+              "line": 2305,
+              "node": 2096,
+              "header_node": 2091,
+              "header_line": 2300,
+              "branch_line": 2302,
+              "aliases": [
+                "zeropage_cond_7_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #0",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": null
+            },
+            {
+              "line": 2310,
+              "node": 2101,
+              "header_node": 2096,
+              "header_line": 2305,
+              "branch_line": 2307,
+              "aliases": [
+                "zeropage_cond_6_rhs"
+              ],
+              "cell": [
+                20,
+                0
+              ],
+              "frame": "function:moveCursor",
+              "offset": 0,
+              "address": 6526,
+              "compare": "cmp #3",
+              "original": "lda moveCursor_cursor",
+              "replacement": "ora #0",
+              "legacy": false,
+              "root_node": 2091,
+              "root_line": 2300,
+              "root_unmodified_LDA": true,
+              "dependency_identity_line": 2305
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "scope": "Byte-bound actual immutable baseline CLI stage buffers. Independent ordinary-edge theorem tested on every source LDA and combined immutable-root DAG; potential opportunities only, not actual after compiler selections or measured savings."
+}

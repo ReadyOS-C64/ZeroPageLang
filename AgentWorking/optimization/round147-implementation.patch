@@ -1,0 +1,252 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -2018,38 +2018,50 @@
+         try self.validateComparison(function_name, binary, op);
+         const id = self.nextLabel();
+         const wide = try self.comparisonNeedsWord(function_name, binary);
+-        try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, wide);
+-        const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+-        const w = &self.out.writer;
+-        if (wide) {
+-            if (scratch.size < 2) return error.MissingStackScratch;
+-            if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+-                try w.print("    cpx ${x:0>4}\n    bne stack_cmp_{d}_flags\n    cmp ${x:0>4}\n", .{ address + 1, id, address });
++        const direct = if (wide) frame_layout.selectDirectWordCompare(layout.slots, layout.byte_size, binary) else null;
++        if (direct != null and try self.canRewritePrivateStackBridge()) {
++            // Compare high first, then low only on equality. No pending value
++            // or RHS scratch survives either read, even when FP is unknown.
++            try self.emitSoftwareStackCompareByte(layout, .{ .slot = direct.?.lhs }, 1, "lda");
++            try self.emitSoftwareStackCompareByte(layout, direct.?.rhs, 1, "cmp");
++            try self.out.writer.print("    bne stack_cmp_{d}_flags\n", .{id});
++            try self.emitSoftwareStackCompareByte(layout, .{ .slot = direct.?.lhs }, 0, "lda");
++            try self.emitSoftwareStackCompareByte(layout, direct.?.rhs, 0, "cmp");
++            try self.out.writer.print("stack_cmp_{d}_flags:\n", .{id});
++        } else {
++            try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, wide);
++            const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
++            const w = &self.out.writer;
++            if (wide) {
++                if (scratch.size < 2) return error.MissingStackScratch;
++                if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
++                    try w.print("    cpx ${x:0>4}\n    bne stack_cmp_{d}_flags\n    cmp ${x:0>4}\n", .{ address + 1, id, address });
++                } else {
++                    // CMP is independent of decimal mode. Keep the low byte while
++                    // comparing high bytes through (FP),Y. On a high difference,
++                    // discard it and restore Z=0 without changing CMP's carry.
++                    try w.print(
++                        \\    pha
++                        \\    txa
++                        \\    ldy #${x:0>2}
++                        \\    cmp (zeropage_stack_fp),y
++                        \\    bne stack_cmp_{d}_word_high
++                        \\    pla
++                        \\    dey
++                        \\    cmp (zeropage_stack_fp),y
++                        \\    jmp stack_cmp_{d}_flags
++                        \\stack_cmp_{d}_word_high:
++                        \\    pla
++                        \\    ora #1
++                        \\
++                    , .{ @as(u8, @intCast(scratch.offset + 1)), id, id, id });
++                }
++                // Reuse the comparison ID; adding this internal join must not
++                // perturb subsequent if/while/helper label numbering.
++                try w.print("stack_cmp_{d}_flags:\n", .{id});
+             } else {
+-                // CMP is independent of decimal mode. Keep the low byte while
+-                // comparing high bytes through (FP),Y. On a high difference,
+-                // discard it and restore Z=0 without changing CMP's carry.
+-                try w.print(
+-                    \\    pha
+-                    \\    txa
+-                    \\    ldy #${x:0>2}
+-                    \\    cmp (zeropage_stack_fp),y
+-                    \\    bne stack_cmp_{d}_word_high
+-                    \\    pla
+-                    \\    dey
+-                    \\    cmp (zeropage_stack_fp),y
+-                    \\    jmp stack_cmp_{d}_flags
+-                    \\stack_cmp_{d}_word_high:
+-                    \\    pla
+-                    \\    ora #1
+-                    \\
+-                , .{ @as(u8, @intCast(scratch.offset + 1)), id, id, id });
++                try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+             }
+-            // Reuse the comparison ID; adding this internal join must not
+-            // perturb subsequent if/while/helper label numbering.
+-            try w.print("stack_cmp_{d}_flags:\n", .{id});
+-        } else {
+-            try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+         }
+         switch (op) {
+             .eq => try self.out.writer.print("    beq stack_cmp_{d}_true\n", .{id}),
+@@ -2060,6 +2072,23 @@
+             .gte => try self.out.writer.print("    bcs stack_cmp_{d}_true\n", .{id}),
+         }
+         try self.out.writer.print("stack_cmp_{d}_false:\n    lda #0\n    jmp stack_cmp_{d}_done\nstack_cmp_{d}_true:\n    lda #1\nstack_cmp_{d}_done:\n", .{ id, id, id, id });
++    }
++
++    fn emitSoftwareStackCompareByte(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, byte: u1, mnemonic: []const u8) !void {
++        switch (operand) {
++            .literal => |value| try self.out.writer.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(value >> (@as(u4, byte) * 8))) }),
++            .slot => |offset| {
++                for (layout.slots) |slot| {
++                    if (slot.offset != offset) continue;
++                    if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
++                        try self.out.writer.print("    {s} ${x:0>4}\n", .{ mnemonic, address + byte });
++                        return;
++                    }
++                    break;
++                }
++                try self.out.writer.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ offset + @as(u8, byte), mnemonic });
++            },
++        }
+     }
+ 
+     fn knownStackSlotAddress(self: *Emitter, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, width: u16) !?u16 {
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -138,6 +138,16 @@
+ 
+ pub const DirectCondition = struct { lhs: u8, rhs: DirectOperand };
+ 
++// Private scalar slots and literals are stable across these two reads. Keep
++// this selection shared with scratch planning; unknown/effectful operands
++// still need the general recursive staging path.
++pub fn selectDirectWordCompare(slots: []const FrameSlot, size: u16, binary: ast.BinaryExpr) ?DirectCondition {
++    if (binary.lhs.* != .value or binary.lhs.value != .ident) return null;
++    const lhs = numericSlot(slots, size, binary.lhs.value.ident, true) orelse return null;
++    const rhs = selectDirectMath(slots, size, binary.lhs.value.ident, binary.rhs.*, true) orelse return null;
++    return .{ .lhs = @intCast(lhs.offset), .rhs = rhs };
++}
++
+ pub fn selectDirectCondition(slots: []const FrameSlot, size: u16, expr: ast.Expr) ?DirectCondition {
+     const binary = switch (expr) {
+         .eq, .ne, .lt, .lte, .gt, .gte => |b| b,
+@@ -438,6 +448,7 @@
+                 const lhs = self.inferExprType(binary.lhs.*) catch return 2;
+                 const rhs = self.inferExprType(binary.rhs.*) catch return 2;
+                 const compare_wide = isWordType(lhs) or isWordType(rhs);
++                if (compare_wide and selectDirectWordCompare(self.slots.items, self.next_offset, binary) != null) break :blk 0;
+                 break :blk @max(@as(u2, if (compare_wide) 2 else 1), @max(try self.mathExpr(binary.lhs.*, compare_wide), try self.mathExpr(binary.rhs.*, compare_wide)));
+             },
+             .bool_and, .bool_or => |binary| @max(try self.mathExpr(binary.lhs.*, false), try self.mathExpr(binary.rhs.*, false)),
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -628,7 +628,7 @@
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$05\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$04\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zeropage_stack_sp+1") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c800") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda $c800") != null);
+@@ -1198,12 +1198,54 @@
+         if (observed) {
+             try expectContainsInOrder(assembly, &.{ "less:", "pha\n    txa\n    ldy #$05\n    cmp (zeropage_stack_fp),y", "pla\n    dey\n    cmp (zeropage_stack_fp),y", "stack_cmp_0_word_high:\n    pla\n    ora #1", "stack_cmp_0_flags:" });
+         } else {
+-            try expectContainsInOrder(assembly, &.{ "less:", "cpx $c904\n    bne stack_cmp_0_flags\n    cmp $c903\nstack_cmp_0_flags:" });
++            try expectContainsInOrder(assembly, &.{ "less:", "lda $c900\n    cmp $c902\n    bne stack_cmp_0_flags\n    lda $c8ff\n    cmp $c901\nstack_cmp_0_flags:" });
+         }
+         try std.testing.expect(std.mem.indexOf(u8, assembly, "if_1_else:") != null);
+         var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("less").?, .stack);
+         defer layout.deinit(a);
+-        try std.testing.expectEqual(@as(u16, 6), layout.byte_size);
++        try std.testing.expectEqual(@as(u16, if (observed) 6 else 4), layout.byte_size);
++        if (observed) {
++            try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
++        } else try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++    }
++}
++
++test "stable word compares omit staging with conflicting frame contexts" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn compare(a: u16, b: u16) callconv(.stack) bool { return a >= b; }
++        \\fn nested(a: u16, b: u16) callconv(.stack) bool { return compare(a, b); }
++        \\fn literal(a: u16) callconv(.stack) bool { return a < 0x8100; }
++        \\export fn main() void { _ = compare(0x8000, 0x7fff); _ = nested(0x8000, 0x7fff); _ = literal(0x80ff); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "compare:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    ldy #$03\n    cmp (zeropage_stack_fp),y\n    bne stack_cmp_0_flags\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    ldy #$02\n    cmp (zeropage_stack_fp),y\nstack_cmp_0_flags:", "literal:", "lda $c900\n    cmp #$81", "lda $c8ff\n    cmp #$00" });
++    for ([_][]const u8{ "compare", "literal" }) |name| {
++        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++    }
++}
++
++test "effectful and mixed width word comparisons keep recursive scratch" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn bump(n: u16) callconv(.stack) u16 { return n + 1; }
++        \\fn mixed(a: u16, b: u8) callconv(.stack) bool { return a < b; }
++        \\fn effect(a: u16, b: u16) callconv(.stack) bool { return bump(a) < b; }
++        \\export fn main() void { _ = mixed(0x0100, 255); _ = effect(0x0100, 255); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "effect:", "jsr bump", "cpx", "stack_cmp_1_flags:" });
++    for ([_][]const u8{ "mixed", "effect" }) |name| {
++        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
++        defer layout.deinit(a);
+         try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
+     }
+ }
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64
+@@ -0,0 +1,34 @@
++const test6502 = @import("test6502");
++memory {
++    region frames: c64 at 0xc8ff size 128;
++    stack in frames zp sp 0xe0 fp 0xe2;
++}
++fn relation(a: u16, b: u16) callconv(.stack) u8 {
++    var bits: u8 = 0;
++    if (a == b) { bits += 1; }
++    if (a != b) { bits += 2; }
++    if (a < b) { bits += 4; }
++    if (a <= b) { bits += 8; }
++    if (a > b) { bits += 16; }
++    if (a >= b) { bits += 32; }
++    return bits;
++}
++fn nested(a: u16, b: u16) callconv(.stack) u8 { return relation(a, b); }
++fn below(a: u16) callconv(.stack) bool { return a < 0x8100; }
++fn above(a: usize) callconv(.stack) bool { return a > 0x00ff; }
++fn count(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    var total: u16 = 0;
++    while (value > 0) { value -= 1; total += 1; }
++    return total;
++}
++export fn main() void {
++    test6502.expectEqualU8(1, 14, relation(0x00ff, 0x0100));
++    test6502.expectEqualU8(2, 50, nested(0x8000, 0x7fff));
++    test6502.expectEqualU8(3, 41, nested(0xffff, 0xffff));
++    test6502.expectEqualBool(4, true, below(0x80ff));
++    test6502.expectEqualBool(5, false, below(0x8100));
++    test6502.expectEqualBool(6, true, above(0x0100));
++    test6502.expectEqualBool(7, false, above(0x00ff));
++    test6502.expectEqualU16(8, 257, count(257));
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare_exact.zp64
+@@ -0,0 +1,10 @@
++const test6502 = @import("test6502");
++memory { region frames: c64 at 0xcffc size 4; stack in frames zp sp 0xe0 fp 0xe2; }
++fn eq(a: u16, b: u16) callconv(.stack) bool { return a == b; }
++fn less(a: u16) callconv(.stack) bool { return a < 0x0100; }
++export fn main() void {
++    test6502.expectEqualBool(1, false, eq(0x0100, 0));
++    test6502.expectEqualBool(2, true, eq(0xffff, 0xffff));
++    test6502.expectEqualBool(3, true, less(0x00ff));
++    test6502.expectEqualBool(4, false, less(0x0100));
++}

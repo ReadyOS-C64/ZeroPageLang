@@ -1,0 +1,54 @@
+[
+  {
+    "name": "canonical",
+    "before_hex": "8d00c18e01c118a5fb6d00c185fba5fc6d01c185fc60",
+    "after_hex": "8d00c18e01c11865fb85fb8a65fc85fc60",
+    "same_actual_store_addresses_in_order": [
+      49408,
+      49409,
+      251,
+      252
+    ],
+    "actual_code_bytes_saved": 5,
+    "all_byte_opcodes_verified": true
+  },
+  {
+    "name": "explicit_pair",
+    "before_hex": "8d00c18e01c118a5206d00c18520a5216d01c1852160",
+    "after_hex": "8d00c18e01c118652085208a6521852160",
+    "same_actual_store_addresses_in_order": [
+      49408,
+      49409,
+      32,
+      33
+    ],
+    "actual_code_bytes_saved": 5,
+    "all_byte_opcodes_verified": true
+  },
+  {
+    "name": "low_ram_value",
+    "before_hex": "8d00028e010218a5fb6d000285fba5fc6d010285fc60",
+    "after_hex": "8d00028e01021865fb85fb8a65fc85fc60",
+    "same_actual_store_addresses_in_order": [
+      512,
+      513,
+      251,
+      252
+    ],
+    "actual_code_bytes_saved": 5,
+    "all_byte_opcodes_verified": true
+  },
+  {
+    "name": "post_allocation_encoding",
+    "before_hex": "8524862518a52065248520a5216525852160",
+    "after_hex": "8524862518652085208a6521852160",
+    "same_actual_store_addresses_in_order": [
+      36,
+      37,
+      32,
+      33
+    ],
+    "actual_code_bytes_saved": 3,
+    "all_byte_opcodes_verified": true
+  }
+]

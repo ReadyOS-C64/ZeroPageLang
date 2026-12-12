@@ -1,0 +1,13 @@
+--- before/tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64
+@@ -731,7 +731,9 @@
+ for_0_start:
+     lda $c901
+     cmp #$04
+-    bcs for_0_end
++    bcc zeropage_stack_cond_3_body
++    jmp for_0_end
++zeropage_stack_cond_3_body:
+     ldx $c902
+     lda $c901
+     sta $c903

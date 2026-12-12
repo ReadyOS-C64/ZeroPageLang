@@ -1,0 +1,100 @@
+{
+  "status": "green",
+  "prior_measurement_sha256": "27e09fb2e0e4fafd3e38ca985f98be0eb7c3221eefc4d2a2c229c7019663cdf6",
+  "base_proof_sha256": "b1c6149561f5da878a97b6b3537c5a6ad80f3e71611571836b6ede3c98e93546",
+  "compiler_sha256": "3106057a65bada4d6c9568e3e1e2be866a0460c7c89e571f3a6af190c34bff34",
+  "measurement_sha256": "6d43e531fbc4000c6060b66c27a827f81311a9d048a62b6ec0a1e0be41dd462f",
+  "build_manifest_sha256": "b1aff54ac281033ced993811bc55338a62820659daf62ddf32676100589d451e",
+  "deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        364,
+        345
+      ],
+      "cycles": [
+        143052,
+        134668
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "7826026c2a7803bbd221adee7db7ba20fc4921cef55795f8c2a1a6d1fdfaa963",
+        "7f6f86010b74a1db1873880ecf28e4fe403e9929f251fd8dc2f024cf4a288d3d"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        639,
+        639
+      ],
+      "cycles": [
+        128493,
+        128493
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "602b144e303ff7c2239d71f1e2facb80a8cf9df3d5a71a907cb8f9da96bcc603",
+        "602b144e303ff7c2239d71f1e2facb80a8cf9df3d5a71a907cb8f9da96bcc603"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "cycles": [
+        48989,
+        48989
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            255
+          ]
+        ],
+        [
+          [
+            251,
+            255
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c"
+      ]
+    }
+  ]
+}

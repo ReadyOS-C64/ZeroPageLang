@@ -1,0 +1,120 @@
+{
+  "status": "success",
+  "format": "zeropage-r27-private-source-supplement-v1",
+  "cases": 17408,
+  "decimal_cases": 8704,
+  "functions": {
+    "byte": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 884736,
+      "after_cycles": 884736,
+      "slower_cases": 0
+    },
+    "partial": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 80832,
+      "after_cycles": 76992,
+      "slower_cases": 0
+    },
+    "volatile": {
+      "cases": 64,
+      "decimal_cases": 32,
+      "before_cycles": 7744,
+      "after_cycles": 7744,
+      "slower_cases": 0
+    }
+  },
+  "entries": [
+    {
+      "variant": "byte",
+      "phase": "before",
+      "cycles": 439,
+      "instructions": 140,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "byte",
+      "phase": "after",
+      "cycles": 438,
+      "instructions": 140,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "partial",
+      "phase": "before",
+      "cycles": 528,
+      "instructions": 167,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "partial",
+      "phase": "after",
+      "cycles": 406,
+      "instructions": 125,
+      "assertion_hooks": 2
+    },
+    {
+      "variant": "volatile",
+      "phase": "before",
+      "cycles": 509,
+      "instructions": 161,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "volatile",
+      "phase": "after",
+      "cycles": 508,
+      "instructions": 161,
+      "assertion_hooks": 3
+    }
+  ],
+  "artifacts": [
+    {
+      "variant": "byte",
+      "phase": "before",
+      "path": "build/x-forward-qa-agent/before/dead_write_byte.prg",
+      "sha256": "9e87b4988fa68b66c7f3d0fde93038c4374fa9a153e60118f009e5bb8431c141",
+      "bytes": 178
+    },
+    {
+      "variant": "byte",
+      "phase": "after",
+      "path": "build/x-forward-qa-agent/after/dead_write_byte.prg",
+      "sha256": "d833df38810eeaca22eed0f83602e250907d5e2abb5595cef24457954d8d1b7c",
+      "bytes": 177
+    },
+    {
+      "variant": "partial",
+      "phase": "before",
+      "path": "build/x-forward-qa-agent/before/dead_write_partial.prg",
+      "sha256": "8891f617af0f429e12995b885bd7eb6c39db74e472719b4acd1031d9c0784bd2",
+      "bytes": 206
+    },
+    {
+      "variant": "partial",
+      "phase": "after",
+      "path": "build/x-forward-qa-agent/after/dead_write_partial.prg",
+      "sha256": "31525603c49d7193e971e57debf1f983121a6829f9db67156961c537eeddc3de",
+      "bytes": 199
+    },
+    {
+      "variant": "volatile",
+      "phase": "before",
+      "path": "build/x-forward-qa-agent/before/dead_write_volatile.prg",
+      "sha256": "c7c00de4c29d4067a316737b388ab78c6dc63377530bf50a89665b45a7badcf4",
+      "bytes": 237
+    },
+    {
+      "variant": "volatile",
+      "phase": "after",
+      "path": "build/x-forward-qa-agent/after/dead_write_volatile.prg",
+      "sha256": "a1b068f7026f90a34f94b375cc12ade3c089f6c5692baa8dbd129edeec6e8e5c",
+      "bytes": 236
+    }
+  ],
+  "scope": "Independent byte/word return and ordered CIA-read oracles, raw preJSR/exit AXYP/SP and all named sourceobjects; every input byte atall64flags,15wordboundaries plus statefulvolatileproducer. Actual post-X read/escape proof selects exact private capture bytes for comparison; all noneligible and read-needed capture bytes and every source/formal object remain exact.",
+  "round": 28,
+  "capture_scope": "Native compares every noneligible capture byte and all actual post-X read-mask bytes. Only independently proved unread private capture bytes are excluded. Every source/formal byte remains individually compared."
+}

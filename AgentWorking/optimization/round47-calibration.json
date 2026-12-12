@@ -1,0 +1,151 @@
+{
+  "status": "green",
+  "compiler_sha256": "c805066f110bf88fd3e4de7fff103df671ae87c42f66ec275a99597173d4ef69",
+  "initial_proof": "build/page-copy-address-agent/calibration-r47/proof.json",
+  "initial_proof_sha256": "ac816a755f3a220b61f3924d153e3df42a851a660954c9507fa3a25a2e23744d",
+  "artifact_identity": [
+    {
+      "workload": "odd_constant_multiply",
+      "command": [
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round47/zp64c-final",
+        "compile",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/workload.zp64",
+        "-o",
+        "workload.prg"
+      ],
+      "cwd": "build/opt-after/round47/calibration-final/odd_constant_multiply",
+      "files": {
+        "workload.prg": "955195b433e29b4be99e1bc7d7041a61ee3f521c91b92e1e479e9af58dfbf2f7",
+        "workload.prg.asm": "2cb5b3531e24b2a00f08788d18bafa3b4d87bbd594400ae66c137ed9fa14c487",
+        "workload.prg.labels": "7db11f786db0ed5693ddef5330e9d5cadee546bd5c2dc075aa4a9d7fa57d877f",
+        "workload.prg.zpmap.json": "1733f841cbf6c6e52eff965cb0f267b15e1c77e94fde3086acf6f73897bfa75b"
+      }
+    },
+    {
+      "workload": "bounded_reduction",
+      "command": [
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round47/zp64c-final",
+        "compile",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/workload.zp64",
+        "-o",
+        "workload.prg"
+      ],
+      "cwd": "build/opt-after/round47/calibration-final/bounded_reduction",
+      "files": {
+        "workload.prg": "815b42770a7d000f87ccf588a2b6e27843c86bb6c6cad9999febc32482e9daa7",
+        "workload.prg.asm": "29c506f6c7a3d57aa790d969a290d00d1473e84b1aa1eb7fd682353f1ff47fd4",
+        "workload.prg.labels": "70c7933941b0665a4cc6011640b1096acfc001f584bf279b4f1a13fdfa635ac3",
+        "workload.prg.zpmap.json": "2cd91ef1315ecb9d60a9567562295418171fae3bc52d5710240f7934ff07a7a0"
+      }
+    },
+    {
+      "workload": "page_cross_copy",
+      "command": [
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round47/zp64c-final",
+        "compile",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/workload.zp64",
+        "-o",
+        "workload.prg"
+      ],
+      "cwd": "build/opt-after/round47/calibration-final/page_cross_copy",
+      "files": {
+        "workload.prg": "53186237475fca2a6affeacb7a8e0fa8b4eb20165296bc8641760797c52cd84a",
+        "workload.prg.asm": "0a0dcde6a26f06b04d5b837c2751b877750b74ad8c92748ef0840e100a836e28",
+        "workload.prg.labels": "7f495b44269ec2cdb91c69541f693130a49971fb989fe4b7112e2a7f1f584e61",
+        "workload.prg.zpmap.json": "38d5aa7ef11964661716d49d07723a0d8434bc4c82c9188531ba73dae356867f"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        822,
+        768
+      ],
+      "cycles": [
+        1545276,
+        332478
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "7f7a74665a9d5f995fca4faa325957c3fdf5214ac303f12e547ccafb38613c6c",
+        "955195b433e29b4be99e1bc7d7041a61ee3f521c91b92e1e479e9af58dfbf2f7"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        963,
+        859
+      ],
+      "cycles": [
+        2230833,
+        421470
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6ce2e485c1bad0e189cd4261986b5e7b79a3289a1d1d68ed2c93b13a15f310ae",
+        "815b42770a7d000f87ccf588a2b6e27843c86bb6c6cad9999febc32482e9daa7"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        370,
+        370
+      ],
+      "cycles": [
+        374247,
+        374247
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "53186237475fca2a6affeacb7a8e0fa8b4eb20165296bc8641760797c52cd84a",
+        "53186237475fca2a6affeacb7a8e0fa8b4eb20165296bc8641760797c52cd84a"
+      ]
+    }
+  ]
+}

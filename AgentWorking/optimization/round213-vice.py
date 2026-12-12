@@ -1,0 +1,30 @@
+"""Normal-IRQ batch calls original compiled benchmark bodies without recompiling source wrappers."""
+import json,os,re,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from optimization_report import digest
+from call_calibration_protocol import oracle as word_oracle
+from parameter_alias_protocol import oracle as xor_oracle
+from byte_call_protocol import oracle as byte_oracle
+from call_calibration_measure import labels
+w=Path('build/opt-after/round213');out=w/'vice-original-bodies';out.mkdir(exist_ok=True);profiles=json.loads((w/'production/profile-builds.json').read_text());tasks=[r for r in profiles if r['changed']]+[next(r for r in profiles if r['compiler']=='zeropage-static'and r['workload']==k)for k in('leaf','nested')];rows=[];files=[Path(__file__)]
+for r in tasks:
+ name=r['compiler']+'-'+r['workload'];images=[];proof=[]
+ for phase,key in [('before','reference_artifact'),('after','artifact')]:
+  original=Path(r[key]);raw=original.read_bytes();lab=labels(Path(str(original)+'.labels'));assert raw[:2]==b'\x01\x08'and raw[7:11]==b'2061'and 2049+len(raw)-2<0x1000;boot=bytearray(raw);boot[7:11]=b'4096';load=out/(name+'-'+phase+'-boot.prg');load.write_bytes(boot);asm=out/(name+'-'+phase+'.asm');code=['* = $0801','.binary '+json.dumps(str(load.resolve()))+', 2','* = $1000','harness:','    cld','    lda #0','    sta $c120'];cases=[]
+  for i,(seed,sample,count)in enumerate([(0,0,0),(65535,63,1),(33023,64,2),(4660,127,15),(43981,128,16),(1,159,17),(65535,255,255)]):
+   byte=r['workload'].startswith('byte_');actual_seed=seed&255 if byte else seed;expected=byte_oracle(r['workload'],actual_seed,sample,count)if byte else xor_oracle(seed,count)if r['workload']=='xor'else word_oracle(r['workload'],seed,count);cases.append(dict(seed=actual_seed,sample=sample if byte else None,count=count,expected=expected))
+   if stack:=r.get('software_stack'):
+    stack=dict(stack);equates=Path(str(original)+'.asm').read_text()
+    for field,symbol in [('zp_sp','zeropage_stack_sp'),('zp_fp','zeropage_stack_fp')]:
+     value=re.search(r'(?m)^'+symbol+r' = \$([0-9a-fA-F]+)$',equates);assert value;stack[field]=int(value[1],16)
+    for addr,value in[(stack['zp_sp'],stack['base']&255),(stack['zp_sp']+1,stack['base']>>8),(stack['zp_fp'],stack['base']&255),(stack['zp_fp']+1,stack['base']>>8)]:code.extend([f'    lda #{value}',f'    sta ${addr:04x}'])
+   inputs=[actual_seed&255,sample if byte else seed>>8,count]
+   for a,value in enumerate(inputs):code.extend([f'    lda #{value}',f'    sta ${0xc100+a:04x}'])
+   code.append(f'    jsr ${lab["benchmark"]:04x}')
+   for b in(0,1):code.extend([f'    lda ${0xc110+b:04x}',f'    cmp #{expected>>(8*b)&255}',f'    beq okay_{i}_{b}','    jmp failed',f'okay_{i}_{b}:'])
+  code.extend(['    lda #5','    sta $c120','    rts','failed:','    lda #2','    sta $c120','    rts']);asm.write_text('\n'.join(code)+'\n');image=out/(name+'-'+phase+'.prg');q=subprocess.run(['../zeropage-tooling/bin/64tass','--m65xx','--cbm-prg','-o',str(image),str(asm)],capture_output=True,text=True);log=asm.with_suffix('.assemble.log');log.write_text(q.stdout+q.stderr);q.check_returncode();wrapped=image.read_bytes();assert wrapped[2:len(raw)]==bytes(boot[2:]);assert bytes(boot[2:7])==raw[2:7]and bytes(boot[11:])==raw[11:];images.append(image);proof.append(dict(original=str(original),original_sha256=digest(original),all_original_code_and_data_bytes_exact=True,only_original_boot_change='BASIC SYS2061→4096, same four digits; harness at$1000 beyond original image',benchmark_entry=lab['benchmark']));files.extend([original,load,asm,image,log])
+  if phase=='after':observed_cases=cases
+  if phase=='before':continue
+  plan=out/(name+'.vice.yaml');template=Path('build/opt-after/round143/vice/known-base.vice.yaml').read_text();plan.write_text(re.sub(r'(?m)^    autostart_prg: .+$','    autostart_prg: '+json.dumps(str(image.resolve())),template).replace('zeropage_stack_known_base','zeropage_stack_register_packets_r213_'+name).replace('assert_border','assert_result').replace('start: 53280','start: 49440').replace('end: 53280','end: 49440').replace('equals_hex: "f5"','equals_hex: "05"'))
+  env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools',PATH='/opt/homebrew/Cellar/vice/3.10/bin:'+os.environ['PATH']);q=subprocess.run(['dotnet','build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll','run-plan','--plan',str(plan.resolve()),'--no-tui','--close-vice'],capture_output=True,text=True,env=env);log=out/(name+'-run.log');log.write_text(q.stdout+q.stderr);q.check_returncode();response=json.loads(q.stdout);manifest=Path(response['Manifest']);m=json.loads(manifest.read_text(encoding='utf-8-sig'));assert response['Status']==m['status']=='success'and not m['degraded_steps']and all(s['status']=='ok'for s in m['steps']);rows.append(dict(compiler=r['compiler'],workload=r['workload'],source_cases=7,steps=len(m['steps']),changed=r['changed'],original_byte_proof=proof,cases=observed_cases,manifest=str(manifest)));files.extend([plan,log,manifest]);print(name,'seven original-body oracle cases green',flush=True)
+(out/'proof.json').write_text(json.dumps(dict(status='green',rows=rows,source_cases=sum(r['source_cases']for r in rows),steps=sum(r['steps']for r in rows),method='Six changed actual stack PRGs and two real static counterparts, without recompiling modified main source. Exact original code/data bytes remain at their actual native addresses; only BASIC SYS four-digit target selects a small appended machine harness at$1000. Harness initializes the declared software SP/FP as original main does, leaves IRQ enabled, supplies seven volatile-input cases and calls actual benchmark entry by JSR. Independent word/XOR/byte oracles and status memory check. All original source/call/arena/ZP policies and optimized bytes are preserved. This is correctness evidence, not the timing/size image. Source-wrapper experimentation had lost known-frame facts in nested cases; no guard was weakened.',sha256={str(p):digest(p)for p in files}),indent=2)+'\n')

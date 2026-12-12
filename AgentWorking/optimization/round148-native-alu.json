@@ -1,0 +1,369 @@
+{
+  "cases": 1397184,
+  "rows": [
+    {
+      "mode": "known",
+      "function": "plus",
+      "cases": 131584,
+      "frame_bytes": 5,
+      "cycles": [
+        5000192,
+        3947520
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "minus",
+      "cases": 131584,
+      "frame_bytes": 5,
+      "cycles": [
+        5000192,
+        3947520
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "byte_plus",
+      "cases": 131072,
+      "frame_bytes": 2,
+      "cycles": [
+        1835008,
+        1310720
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "byte_minus",
+      "cases": 131072,
+      "frame_bytes": 2,
+      "cycles": [
+        1835008,
+        1310720
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "page",
+      "cases": 131072,
+      "frame_bytes": 2,
+      "cycles": [
+        2359296,
+        1835008
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "page_sub",
+      "cases": 131072,
+      "frame_bytes": 2,
+      "cycles": [
+        2359296,
+        1835008
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "widened",
+      "cases": 131072,
+      "frame_bytes": 4,
+      "cycles": [
+        7340032,
+        5505024
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "same",
+      "cases": 131072,
+      "frame_bytes": 3,
+      "cycles": [
+        4849664,
+        3932160
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "update",
+      "cases": 131584,
+      "frame_bytes": 7,
+      "cycles": [
+        17632256,
+        15526912
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "nested",
+      "cases": 131584,
+      "frame_bytes": 8,
+      "cycles": [
+        18158592,
+        14211072
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": 1,
+      "cycles": [
+        6144,
+        6144
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "plus",
+      "cases": 8224,
+      "frame_bytes": 5,
+      "cycles": [
+        427648,
+        427648
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "minus",
+      "cases": 8224,
+      "frame_bytes": 5,
+      "cycles": [
+        427648,
+        427648
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "byte_plus",
+      "cases": 4096,
+      "frame_bytes": 2,
+      "cycles": [
+        66560,
+        66560
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "byte_minus",
+      "cases": 4096,
+      "frame_bytes": 2,
+      "cycles": [
+        66560,
+        66560
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "page",
+      "cases": 7712,
+      "frame_bytes": 2,
+      "cycles": [
+        156168,
+        156168
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "page_sub",
+      "cases": 7712,
+      "frame_bytes": 2,
+      "cycles": [
+        156168,
+        156168
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "widened",
+      "cases": 4096,
+      "frame_bytes": 4,
+      "cycles": [
+        286720,
+        286720
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "same",
+      "cases": 7712,
+      "frame_bytes": 3,
+      "cycles": [
+        399096,
+        399096
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "update",
+      "cases": 8224,
+      "frame_bytes": 7,
+      "cycles": [
+        1780496,
+        1780496
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "nested",
+      "cases": 8224,
+      "frame_bytes": 8,
+      "cycles": [
+        1430976,
+        1430976
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": 1,
+      "cycles": [
+        7680,
+        7680
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "plus",
+      "cases": 544,
+      "frame_bytes": 6,
+      "cycles": [
+        28288,
+        28288
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "minus",
+      "cases": 544,
+      "frame_bytes": 6,
+      "cycles": [
+        28288,
+        28288
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "byte_plus",
+      "cases": 4096,
+      "frame_bytes": 4,
+      "cycles": [
+        129024,
+        129024
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "byte_minus",
+      "cases": 4096,
+      "frame_bytes": 4,
+      "cycles": [
+        129024,
+        129024
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "page",
+      "cases": 32,
+      "frame_bytes": 4,
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "page_sub",
+      "cases": 32,
+      "frame_bytes": 4,
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "widened",
+      "cases": 4096,
+      "frame_bytes": 4,
+      "cycles": [
+        286720,
+        286720
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "same",
+      "cases": 32,
+      "frame_bytes": 4,
+      "cycles": [
+        1656,
+        1656
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "update",
+      "cases": 544,
+      "frame_bytes": 8,
+      "cycles": [
+        136544,
+        136544
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "nested",
+      "cases": 544,
+      "frame_bytes": 8,
+      "cycles": [
+        94656,
+        94656
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": 3,
+      "cycles": [
+        15488,
+        15488
+      ]
+    }
+  ],
+  "method": "Complete byte pairs and full word left inputs with mapped partners for known frames, sampled full address domain with conflicting FP, observed fallback and boundary pairs. Binary independent oracles; both decimal modes compared exactly in A, word X and full P. Balanced pointers/SP and active-prefix/canary checks.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round148/native/alu.py": "ca427549891e0278d1c4d6ca1b6944008ff370617a84f14aa221a745e3b32946",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64": "885b0b9c44e02ceeec2deb8165c251daaad3816461795f2bac2e7dd2d47393b3",
+    "build/opt-after/round148/native/alu-known.zp64": "8775faabb653a54f7a7e0456be9f4a53a0aea04c55ba01b6ae5c3b4c9bf2754c",
+    "build/opt-after/round148/zp64c-before": "f982681a32bc05b744a917066fa71148f38f32c0330498ec61ab1812acabe1aa",
+    "build/opt-after/round148/native/alu-known-before.prg": "debcff3e93b59b530cd9fb1f26e6c48cdb8b06d38fee594f0351f541d275648a",
+    "build/opt-after/round148/native/alu-known-before.prg.asm": "88e2b055d39bf3c1cb495367299c9eeee2b8426b5f325eda33da410190de6988",
+    "build/opt-after/round148/native/alu-known-before.prg.labels": "90188d423fcd3da7342de214c10b17df5095de42021a246595300aeaa8ef3c05",
+    "build/opt-after/round148/native/frames-known-before.tsv": "3b4fc176c8be4e4cf22bae751969dcd09773c2b507ef93caea5d980be541bf0b",
+    "build/opt-after/round148/zp64c-after": "deca62d7dd2c3dfd2297cbb56b96037dda8db63786e764546eefd6591ed3d0d5",
+    "build/opt-after/round148/native/alu-known-after.prg": "cbbd7adb20ebbbb8886257bf3df72dad8d691c06a733487485af3d12686578d1",
+    "build/opt-after/round148/native/alu-known-after.prg.asm": "2c73fb57461a51ca9e954c31433a40f7c14cb7cf2d39799aca7d20fd04d608ce",
+    "build/opt-after/round148/native/alu-known-after.prg.labels": "609e8070233ad3999dd25d528d1f5d612cf2a68929fabd8d726f6cacfa7e0679",
+    "build/opt-after/round148/native/frames-known-after.tsv": "3b4fc176c8be4e4cf22bae751969dcd09773c2b507ef93caea5d980be541bf0b",
+    "build/opt-after/round148/native/alu-conflicting.zp64": "bab78c582d47822564006a992c49f873889bb9a3ac6dbbec05b8900d5dc46a0b",
+    "build/opt-after/round148/native/alu-conflicting-before.prg": "9ae38925e5f59b805e0c983314e3cf88a9c59f417184adc7c3e70233cd744876",
+    "build/opt-after/round148/native/alu-conflicting-before.prg.asm": "264f486e0214c1894991fc41c59e8eeabdeee31253775bd9700052c4a7b08e6b",
+    "build/opt-after/round148/native/alu-conflicting-before.prg.labels": "fea4314ec79883f6e54dfc91918c0db4fa1c38ca200ddc6e6971a23154985de4",
+    "build/opt-after/round148/native/frames-conflicting-before.tsv": "aa7a665b5917babd72b524a5ddd44d172b9a70aed084a51b3fed366ea6c1c13a",
+    "build/opt-after/round148/native/alu-conflicting-after.prg": "9ae38925e5f59b805e0c983314e3cf88a9c59f417184adc7c3e70233cd744876",
+    "build/opt-after/round148/native/alu-conflicting-after.prg.asm": "264f486e0214c1894991fc41c59e8eeabdeee31253775bd9700052c4a7b08e6b",
+    "build/opt-after/round148/native/alu-conflicting-after.prg.labels": "fea4314ec79883f6e54dfc91918c0db4fa1c38ca200ddc6e6971a23154985de4",
+    "build/opt-after/round148/native/frames-conflicting-after.tsv": "aa7a665b5917babd72b524a5ddd44d172b9a70aed084a51b3fed366ea6c1c13a",
+    "build/opt-after/round148/native/alu-observed.zp64": "ac8ca3aed199901bc1d48b12ecb10d289ce7bc20b83704fa4b67e1cabf9ebf98",
+    "build/opt-after/round148/native/alu-observed-before.prg": "3d9e77fe8cfe167e5ba39e04277293675dcaacf36c23c7ff1f5d17cfb158ede0",
+    "build/opt-after/round148/native/alu-observed-before.prg.asm": "907c1d340c53b82a8b0273463ae09281c023eb9f5f08581ecadeb59d64704d9c",
+    "build/opt-after/round148/native/alu-observed-before.prg.labels": "b59bf01cb1dfbab9e14928f007a41529ac48e0bb1fa1d669152c871173b791cd",
+    "build/opt-after/round148/native/frames-observed-before.tsv": "ea0b4d79d7fd7ee2b3d18c6ba38fc278802699da406522299b16d91045bf9f39",
+    "build/opt-after/round148/native/alu-observed-after.prg": "3d9e77fe8cfe167e5ba39e04277293675dcaacf36c23c7ff1f5d17cfb158ede0",
+    "build/opt-after/round148/native/alu-observed-after.prg.asm": "907c1d340c53b82a8b0273463ae09281c023eb9f5f08581ecadeb59d64704d9c",
+    "build/opt-after/round148/native/alu-observed-after.prg.labels": "b59bf01cb1dfbab9e14928f007a41529ac48e0bb1fa1d669152c871173b791cd",
+    "build/opt-after/round148/native/frames-observed-after.tsv": "ea0b4d79d7fd7ee2b3d18c6ba38fc278802699da406522299b16d91045bf9f39"
+  }
+}

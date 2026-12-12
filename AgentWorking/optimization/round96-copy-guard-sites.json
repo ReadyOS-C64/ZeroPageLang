@@ -1,0 +1,92 @@
+{
+  "status": "green",
+  "compiler_sha256": "6b51ea72e74d640c4c1081680e9740cfba7f74613197406fc157e5548575c305",
+  "baseline_sha256": "bbb39cc5ba6fb92641799867e780386d9c5f7427ef301b6e867d0afbbf4a2d48",
+  "corpus_changes": [],
+  "profiles": [
+    {
+      "profile": "calibration",
+      "sites": 2,
+      "only_bounds_changed": true,
+      "prg_bytes": [
+        509,
+        505
+      ],
+      "assembly_diff": [
+        "--- ",
+        "+++ ",
+        "@@ -40,16 +40,14 @@",
+        "     bcc zeropage_stream_copy_0_fallback",
+        " zeropage_stream_copy_0_bounds:",
+        "     lda copyWindow_source+1",
+        "-    cmp #>(zeropage_stream_copy_image_end-1)",
+        "+    cmp #(((>(zeropage_stream_copy_image_end-1))+1) <? $ff)",
+        "     bcc zeropage_stream_copy_0_fallback",
+        "-    beq zeropage_stream_copy_0_fallback",
+        "     adc copyWindow_count+1",
+        "     bcs zeropage_stream_copy_0_fallback",
+        "     bmi zeropage_stream_copy_0_fallback",
+        "     lda copyWindow_target+1",
+        "-    cmp #>(zeropage_stream_copy_image_end-1)",
+        "+    cmp #(((>(zeropage_stream_copy_image_end-1))+1) <? $ff)",
+        "     bcc zeropage_stream_copy_0_fallback",
+        "-    beq zeropage_stream_copy_0_fallback",
+        "     adc copyWindow_count+1",
+        "     bcs zeropage_stream_copy_0_fallback",
+        "     bpl zeropage_stream_copy_0_fast"
+      ],
+      "files": {
+        "build/opt-after/round95/calibration/artifacts/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "build/opt-after/round95/calibration/artifacts/page_cross_copy/workload.prg.asm": "3709e939a917d4d199af8ef534a5e8267debc7a0111c01e3f53ffdf79ae77ebb",
+        "build/opt-after/round95/calibration/artifacts/page_cross_copy/workload.prg.labels": "b60fcf51fb1192be56350f330e464058c7658c6b9927d2088d556f8207fff1da",
+        "build/opt-after/round95/calibration/artifacts/page_cross_copy/workload.prg.zpmap.json": "7a4812e4fabbcfd0622e40a73af3853253a17857cd4de3bf8b24e49fb3ab95b3",
+        "build/opt-after/round96/calibration/artifacts/page_cross_copy/workload.prg": "bc4d1e6034d3d4e6436089c8112242aa4dcac08696c23f6f27cfb48fcf5f0301",
+        "build/opt-after/round96/calibration/artifacts/page_cross_copy/workload.prg.asm": "48dbacfe011c47566f7d0985a0130ad98f9187fefa0f2543cbe34fa447522813",
+        "build/opt-after/round96/calibration/artifacts/page_cross_copy/workload.prg.labels": "96d990e6fcf68929e3b96f9156a89b6117ad24bcc1066f9764a4658ce29a95f0",
+        "build/opt-after/round96/calibration/artifacts/page_cross_copy/workload.prg.zpmap.json": "843ea0ddf1f9652e0eef122e011bceef7c0d1ba0c97ada2893341023cedcb002"
+      }
+    },
+    {
+      "profile": "vice",
+      "sites": 2,
+      "only_bounds_changed": true,
+      "prg_bytes": [
+        940,
+        936
+      ],
+      "assembly_diff": [
+        "--- ",
+        "+++ ",
+        "@@ -318,16 +318,14 @@",
+        "     bcc zeropage_stream_copy_0_fallback",
+        " zeropage_stream_copy_0_bounds:",
+        "     lda transfer_source+1",
+        "-    cmp #>(zeropage_stream_copy_image_end-1)",
+        "+    cmp #(((>(zeropage_stream_copy_image_end-1))+1) <? $ff)",
+        "     bcc zeropage_stream_copy_0_fallback",
+        "-    beq zeropage_stream_copy_0_fallback",
+        "     adc transfer_count+1",
+        "     bcs zeropage_stream_copy_0_fallback",
+        "     bmi zeropage_stream_copy_0_fallback",
+        "     lda transfer_target+1",
+        "-    cmp #>(zeropage_stream_copy_image_end-1)",
+        "+    cmp #(((>(zeropage_stream_copy_image_end-1))+1) <? $ff)",
+        "     bcc zeropage_stream_copy_0_fallback",
+        "-    beq zeropage_stream_copy_0_fallback",
+        "     adc transfer_count+1",
+        "     bcs zeropage_stream_copy_0_fallback",
+        "     bpl zeropage_stream_copy_0_fast"
+      ],
+      "files": {
+        "build/opt-after/round96/vice/baseline.prg": "13db853e74ed9b49da59ae0afb8b70a3a170887f5259aea0127de47467e3f47e",
+        "build/opt-after/round96/vice/baseline.prg.asm": "981a975350157640650fbda7534d2c97e304aa1d2daa764d5f0ff5647b0ee3af",
+        "build/opt-after/round96/vice/baseline.prg.labels": "56f55c68044a01619970a909cdc040f85e9a4da193984af256b49782eb5d6167",
+        "build/opt-after/round96/vice/baseline.prg.zpmap.json": "b190e2ae9ca30da561e3c6a2c172058c670e8b16d666884ba0fbf96a57239bee",
+        "build/opt-after/round96/vice/copy_guard.prg": "8fcabe6b821b424e62dbea8c6d845a05989b6c9701efa024153ea82365ded507",
+        "build/opt-after/round96/vice/copy_guard.prg.asm": "25e47625d0b996f0f5bd790323c7a0b5a98fc850ed741f5adf15c685809e70e5",
+        "build/opt-after/round96/vice/copy_guard.prg.labels": "a6d3f222c2251bc7e58d885619376bdb1bd6c0db43cf5d10b3a6f49ca1b12e4e",
+        "build/opt-after/round96/vice/copy_guard.prg.zpmap.json": "77326238518c891ef611ffa6d2e6415205f7ef0d7b96675834fcf6c7ad1e54a5"
+      }
+    }
+  ]
+}

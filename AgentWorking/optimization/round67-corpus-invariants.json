@@ -1,0 +1,29 @@
+{
+  "status": "green",
+  "sources": 301,
+  "complete_prior_PRGs_identical": 297,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/counted_struct_byte_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64"
+  ],
+  "full_prior_label_sequences_equal": 301,
+  "prior_source_label_sequences_equal": 301,
+  "prior_zero_page_policy_records_equal": 301,
+  "prior_physical_zero_page_layouts_equal": 301,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 301,
+  "relative_to_prior": {
+    "original_cases": 301,
+    "before_bytes": 340166,
+    "after_bytes": 340146,
+    "smaller": 4,
+    "same": 297,
+    "larger": 0,
+    "timed": 295,
+    "faster": 4,
+    "same_cycles": 291,
+    "slower": 0
+  }
+}

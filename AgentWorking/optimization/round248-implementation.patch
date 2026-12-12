@@ -1,0 +1,651 @@
+--- a/src/codegen/tass64/fresh_call_tree.zig
++++ b/src/codegen/tass64/fresh_call_tree.zig
+@@ -0,0 +1,129 @@
++const std = @import("std");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const cfg = @import("cfg_dead_values.zig");
++pub const Bits = std.StaticBitSet(4096);
++pub const Access = union(enum) { byte: usize, control };
++pub const Function = struct { name: []const u8, first: usize, end: usize, params: Bits, callable: bool = true, must_call: ?[]const u8 = null };
++pub const Result = struct { defined: Bits, written: Bits };
++const Flow = struct { defined: Bits, depth: u8, called: bool = false };
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn meet(slot: *?Flow, value: Flow) bool {
++    if (slot.*) |*old| {
++        if (old.depth != value.depth) return false;
++        old.defined.setIntersection(value.defined);
++        old.called = old.called and value.called;
++    } else slot.* = value;
++    return true;
++}
++/// Callers provide exact source/native storage identities, complete typed
++/// parameters and a closed list of real call entries. This core supplies
++/// all-path freshness, final-write and balanced-spill proofs, not ABI admission.
++pub const Engine = struct {
++    a: std.mem.Allocator,
++    graph: layout.Analysis,
++    query: *cfg.OutputQuery,
++    functions: []const Function,
++    accesses: []const ?Access,
++    allow_spills: bool = false,
++    steps: usize = 0,
++    pub fn analyze(self: *Engine, fi: usize, initial: Bits) !?Result {
++        return self.window(fi, initial, &.{});
++    }
++    fn window(self: *Engine, fi: usize, initial: Bits, active: []const usize) anyerror!?Result {
++        if (active.len >= 32) return null;
++        for (active) |i| if (i == fi) return null;
++        const f = self.functions[fi];
++        const ns = self.graph.nodes.items;
++        const first = f.first;
++        const end = f.end;
++        if (first >= end or end > ns.len) return null;
++        var missing = f.params;
++        missing.setIntersection(initial.complement());
++        if (missing.count() != 0) return null;
++        const scope = ns[first].scope;
++        for (self.query.analysis.nodes.items[ns[first].index .. ns[end - 1].index + 1]) |n| if (n.boundary) return null;
++        for (ns[first + 1 .. end]) |n| if (layout.label(n.text)) |label| {
++            for (ns) |other| {
++                if (other.index == n.index or !layout.tokenPresent(other.text, label)) continue;
++                const op = machine.Instruction.parse(other.text) orelse return null;
++                if (other.scope != scope or (op.op != .jmp and !layout.conditional(op.op)) or op.operand != .direct or op.operand.direct.offset != 0 or !same(op.operand.direct.name, label)) return null;
++            }
++        };
++        const chain = try self.a.alloc(usize, active.len + 1);
++        @memcpy(chain[0..active.len], active);
++        chain[active.len] = fi;
++        const incoming = try self.a.alloc(?Flow, end - first);
++        @memset(incoming, null);
++        incoming[0] = .{ .defined = initial, .depth = 0 };
++        var writes = Bits.initEmpty();
++        var exit: ?Flow = null;
++        for (first..end) |i| {
++            self.steps += 1;
++            if (self.steps > 16384) return null;
++            var flow = incoming[i - first] orelse continue;
++            const node = ns[i];
++            if (layout.label(node.text) == null) {
++                const inst = machine.Instruction.parse(node.text) orelse return null;
++                if (inst.op == .rts) {
++                    if (f.must_call != null and !flow.called) return null;
++                    if (!f.callable or flow.depth != 0 or !meet(&exit, flow)) return null;
++                    continue;
++                }
++                if (inst.op == .jsr) {
++                    if (inst.operand != .direct or inst.operand.direct.offset != 0) return null;
++                    const child = for (self.functions, 0..) |one, j| {
++                        if (one.callable and same(one.name, inst.operand.direct.name)) break j;
++                    } else return null;
++                    if (self.graph.target(inst.operand.direct.name) != self.functions[child].first) return null;
++                    const result = try self.window(child, flow.defined, chain) orelse return null;
++                    if (f.must_call) |name| if (same(name, self.functions[child].name)) {
++                        flow.called = true;
++                    };
++                    flow.defined = result.defined;
++                    writes.setUnion(result.written);
++                } else if (inst.op == .jmp or layout.conditional(inst.op)) {
++                    if (inst.operand != .direct or inst.operand.direct.offset != 0) return null;
++                    const to = self.graph.target(inst.operand.direct.name) orelse return null;
++                    if (to <= i or to >= end or !meet(&incoming[to - first], flow)) return null;
++                    if (inst.op == .jmp) continue;
++                } else if (self.allow_spills and (inst.op == .pha or inst.op == .pla)) {
++                    if (inst.operand != .none) return null;
++                    if (inst.op == .pha) {
++                        if (flow.depth >= 16) return null;
++                        flow.depth += 1;
++                    } else {
++                        if (flow.depth == 0) return null;
++                        flow.depth -= 1;
++                    }
++                } else {
++                    const effect = inst.effects();
++                    if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & (machine.d | machine.i) != 0) return null;
++                    if (effect.memory != .none) switch (self.accesses[i] orelse return null) {
++                        .control => {
++                            if (effect.memory != .write or (inst.op != .sta and inst.op != .stx and inst.op != .sty)) return null;
++                        },
++                        .byte => |bit| {
++                            if ((effect.memory == .read or effect.memory == .read_write) and !flow.defined.isSet(bit)) return null;
++                            if (effect.memory == .write or effect.memory == .read_write) {
++                                flow.defined.set(bit);
++                                writes.set(bit);
++                            }
++                        },
++                    };
++                }
++            }
++            if (i + 1 == end) {
++                if (f.must_call != null and !flow.called) return null;
++                if (f.callable or flow.depth != 0 or !meet(&exit, flow)) return null;
++            } else if (!meet(&incoming[i + 1 - first], flow)) return null;
++        }
++        const defined = (exit orelse return null).defined;
++        missing = writes;
++        missing.setIntersection(defined.complement());
++        if (missing.count() != 0) return null;
++        return .{ .defined = defined, .written = writes };
++    }
++};
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, final };
++
++pub fn emitBeforeStaticPrefixForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_static_prefix);
++}
+ 
+ pub fn emitBeforePrivateHighForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_private_high);
+@@ -1148,6 +1152,15 @@
+         return err;
+     };
+     if (private_high) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_static_prefix) return optimized;
++    const static_prefix = @import("static_recurrence_prefix.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (static_prefix) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/stack_recurrence_closure.zig
++++ b/src/codegen/tass64/stack_recurrence_closure.zig
+@@ -8,132 +8,21 @@
+ const recurrence = @import("loop_recurrence.zig");
+ const cfg = @import("cfg_dead_values.zig");
+ const private = @import("private_stack_memory.zig");
+-const Bits = std.StaticBitSet(4096);
++const tree = @import("fresh_call_tree.zig");
++const Bits = tree.Bits;
+ fn same(a: []const u8, b: []const u8) bool {
+     return std.mem.eql(u8, a, b);
+ }
+ fn singleton(b: pointers.PointerBounds) ?u16 {
+     return if (b == .known and b.known.minimum == b.known.maximum) b.known.minimum else null;
+ }
+-const Result = struct { defined: Bits, written: Bits };
+-const Engine = struct {
+-    a: std.mem.Allocator,
+-    program: ast.Program,
+-    shape: recurrence.Shape,
+-    graph: layout.Analysis,
+-    query: *cfg.OutputQuery,
+-    model: storage.Model,
+-    proof: pointers.Certificate,
+-    offsets: []const ?u16,
+-    domain: private.Domain,
+-    allowed: Bits,
+-    steps: usize = 0,
+-    fn helper(self: *Engine, name: []const u8, initial: Bits, active: []const []const u8) anyerror!?Result {
+-        if (active.len >= 32) return null;
+-        for (active) |n| if (same(n, name)) return null;
+-        var found = false;
+-        for (self.shape.helpers[0..self.shape.helper_count]) |n| if (same(n.?, name)) {
+-            found = true;
+-        };
+-        if (!found) return null;
+-        const f = self.program.findFunction(name) orelse return null;
+-        const fi = for (self.program.functions, 0..) |one, i| {
+-            if (same(one.name, name)) break i;
+-        } else return null;
+-        if (frames.effectivePolicy(self.program, name) != .stack) return null;
+-        const offset = self.offsets[fi] orelse return null;
+-        const plan = try frames.planFunction(self.a, self.program, f, .stack);
+-        const fp = self.domain.start + offset;
+-        const entry = self.graph.target(name) orelse return null;
+-        const ns = self.graph.nodes.items;
+-        const scope = ns[entry].scope;
+-        if (singleton(self.proof.frame_pointer_bounds[ns[entry].index]) != @as(u16, @intCast(fp)) or singleton(self.proof.stack_pointer_bounds[ns[entry].index]) != @as(u16, @intCast(fp + plan.byte_size))) return null;
+-        for (plan.slots) |slot| if (slot.kind == .param) {
+-            for (0..slot.size) |j| if (!initial.isSet(@intCast(offset + slot.offset + j))) return null;
+-        };
+-        var end = entry + 1;
+-        while (end < ns.len and ns[end].scope == scope) : (end += 1) {}
+-        for (self.query.analysis.nodes.items[ns[entry].index .. ns[end - 1].index + 1]) |n| if (n.boundary) return null;
+-        // An interior label may only have a same-function direct control edge.
+-        // A separately callable interior entry would bypass must-definitions.
+-        for (ns[entry + 1 .. end]) |n| if (layout.label(n.text)) |label| {
+-            for (ns) |other| {
+-                if (other.index == n.index or !layout.tokenPresent(other.text, label)) continue;
+-                const op = machine.Instruction.parse(other.text) orelse return null;
+-                if (other.scope != scope or (op.op != .jmp and !layout.conditional(op.op)) or op.operand != .direct or op.operand.direct.offset != 0 or !same(op.operand.direct.name, label)) return null;
+-            }
+-        };
+-        const chain = try self.a.alloc([]const u8, active.len + 1);
+-        @memcpy(chain[0..active.len], active);
+-        chain[active.len] = name;
+-        const incoming = try self.a.alloc(?Bits, end - entry);
+-        @memset(incoming, null);
+-        incoming[0] = initial;
+-        var writes = Bits.initEmpty();
+-        var exit: ?Bits = null;
+-        for (entry..end) |i| {
+-            self.steps += 1;
+-            if (self.steps > 16384) return null;
+-            var defs = incoming[i - entry] orelse continue;
+-            const node = ns[i];
+-            if (layout.label(node.text) == null) {
+-                const inst = machine.Instruction.parse(node.text) orelse return null;
+-                if (inst.op == .rts) {
+-                    if (exit) |*old| old.setIntersection(defs) else exit = defs;
+-                    continue;
+-                }
+-                if (inst.op == .jsr) {
+-                    if (inst.operand != .direct or inst.operand.direct.offset != 0) return null;
+-                    const child = try self.helper(inst.operand.direct.name, defs, chain) orelse return null;
+-                    defs = child.defined;
+-                    writes.setUnion(child.written);
+-                } else if (inst.op == .jmp or layout.conditional(inst.op)) {
+-                    if (inst.operand != .direct or inst.operand.direct.offset != 0) return null;
+-                    const to = self.graph.target(inst.operand.direct.name) orelse return null;
+-                    if (to <= i or to >= end) return null;
+-                    if (incoming[to - entry]) |*old| old.setIntersection(defs) else incoming[to - entry] = defs;
+-                    if (inst.op == .jmp) continue;
+-                } else {
+-                    const effect = inst.effects();
+-                    if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & (machine.d | machine.i) != 0) return null;
+-                    if (effect.memory != .none) {
+-                        // Control bytes may be written by the original complete
+-                        // call protocol. No read of inherited control is admitted.
+-                        const control = inst.operand == .direct and inst.operand.direct.offset >= 0 and inst.operand.direct.offset < 2 and (same(inst.operand.direct.name, "zeropage_stack_sp") or same(inst.operand.direct.name, "zeropage_stack_fp"));
+-                        if (control) {
+-                            if (effect.memory != .write or (inst.op != .sta and inst.op != .stx and inst.op != .sty)) return null;
+-                        } else {
+-                            const at: u16 = if (inst.operand == .address) inst.operand.address else singleton(self.proof.access_bounds[node.index]) orelse return null;
+-                            if (at < self.domain.start or at >= self.domain.end) return null;
+-                            const bit: usize = @intCast(at - self.domain.start);
+-                            if (!self.allowed.isSet(bit)) return null;
+-                            if ((effect.memory == .read or effect.memory == .read_write) and !defs.isSet(bit)) return null;
+-                            if (effect.memory == .write or effect.memory == .read_write) {
+-                                defs.set(bit);
+-                                writes.set(bit);
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+-            if (i + 1 == end) return null;
+-            if (incoming[i + 1 - entry]) |*old| old.setIntersection(defs) else incoming[i + 1 - entry] = defs;
+-        }
+-        const defined = exit orelse return null;
+-        // Every possibly written byte must be overwritten on EVERY return.
+-        // Otherwise removed iterations could leave a visible final local value.
+-        var missing = writes;
+-        missing.setIntersection(defined.complement());
+-        if (missing.count() != 0) return null;
+-        return .{ .defined = defined, .written = writes };
+-    }
+-};
+-
+ /// Prove a complete acyclic stack-helper tree reads only freshly defined
+ /// source frame bytes and unconditionally replaces all bytes it might write.
+ /// The original last call tree remains, including its full software protocol.
+ pub fn prove(a: std.mem.Allocator, program: ast.Program, shape: recurrence.Shape, graph: layout.Analysis, query: *cfg.OutputQuery, model: storage.Model, proof: pointers.Certificate, offsets: []const ?u16, domain: private.Domain, entry_name: []const u8, params: []const u16) !bool {
++    _ = model;
+     var allowed = Bits.initEmpty();
++    var functions: std.ArrayList(tree.Function) = .empty;
+     for (shape.helpers[0..shape.helper_count]) |name| {
+         const f = program.findFunction(name.?) orelse return false;
+         const i = for (program.functions, 0..) |one, j| {
+@@ -147,12 +36,40 @@
+             if (allowed.isSet(bit)) return false;
+             allowed.set(bit);
+         }
++        const ns = graph.nodes.items;
++        const entry = graph.target(f.name) orelse return false;
++        const fp = domain.start + offset;
++        if (singleton(proof.frame_pointer_bounds[ns[entry].index]) != @as(u16, @intCast(fp)) or singleton(proof.stack_pointer_bounds[ns[entry].index]) != @as(u16, @intCast(fp + plan.byte_size))) return false;
++        var end = entry + 1;
++        while (end < ns.len and ns[end].scope == ns[entry].scope) : (end += 1) {}
++        var required = Bits.initEmpty();
++        for (plan.slots) |slot| if (slot.kind == .param) {
++            for (0..slot.size) |j| required.set(@intCast(offset + slot.offset + j));
++        };
++        try functions.append(a, .{ .name = f.name, .first = entry, .end = end, .params = required });
+     }
+     var initial = Bits.initEmpty();
+     for (params) |at| {
+         if (at < domain.start or at >= domain.end) return false;
+         initial.set(@intCast(at - domain.start));
+     }
+-    var engine: Engine = .{ .a = a, .program = program, .shape = shape, .graph = graph, .query = query, .model = model, .proof = proof, .offsets = offsets, .domain = domain, .allowed = allowed };
+-    return try engine.helper(entry_name, initial, &.{}) != null;
++    const accesses = try a.alloc(?tree.Access, graph.nodes.items.len);
++    @memset(accesses, null);
++    for (graph.nodes.items, 0..) |node, i| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (inst.effects().memory == .none or inst.effects().memory == .stack) continue;
++        if (inst.operand == .direct and inst.operand.direct.offset >= 0 and inst.operand.direct.offset < 2 and (same(inst.operand.direct.name, "zeropage_stack_sp") or same(inst.operand.direct.name, "zeropage_stack_fp"))) {
++            accesses[i] = .control;
++            continue;
++        }
++        const at: u16 = if (inst.operand == .address) inst.operand.address else singleton(proof.access_bounds[node.index]) orelse continue;
++        if (at < domain.start or at >= domain.end) continue;
++        const bit: usize = @intCast(at - domain.start);
++        if (allowed.isSet(bit)) accesses[i] = .{ .byte = bit };
++    }
++    const entry = for (functions.items, 0..) |f, i| {
++        if (same(f.name, entry_name)) break i;
++    } else return false;
++    var engine: tree.Engine = .{ .a = a, .graph = graph, .query = query, .functions = functions.items, .accesses = accesses };
++    return try engine.analyze(entry, initial) != null;
+ }
+--- a/src/codegen/tass64/static_recurrence_prefix.zig
++++ b/src/codegen/tass64/static_recurrence_prefix.zig
+@@ -0,0 +1,199 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const frames = @import("frame_layout.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++const recurrence = @import("loop_recurrence.zig");
++const summaries = @import("closed_word_recurrence.zig");
++const tree = @import("fresh_call_tree.zig");
++const Cell = struct { location: storage.Location };
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn direct(n: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const i = machine.Instruction.parse(n.text) orelse return false;
++    return i.op == op and i.operand == .direct and same(i.operand.direct.name, name) and i.operand.direct.offset == offset;
++}
++fn bit(cells: []const Cell, loc: storage.Location) ?usize {
++    for (cells, 0..) |c, i| if (c.location.frame == loc.frame and c.location.offset == loc.offset) return i;
++    return null;
++}
++fn claim(a: std.mem.Allocator, cells: *std.ArrayList(Cell), model: storage.Model, loc: storage.Location, width: u32) !bool {
++    const f = model.frames.items[loc.frame];
++    if (!f.valid or !f.ordinary_ram or f.lower < 0x200 or f.upper > 0x8000 or loc.offset + width > f.bytes) return false;
++    for (0..width) |j| {
++        const cell = storage.Location{ .frame = loc.frame, .offset = loc.offset + @as(u32, @intCast(j)) };
++        if (bit(cells.items, cell) != null) continue;
++        if (cells.items.len == 4096) return false;
++        for (cells.items) |other| if (!model.disjoint(other.location, 1, cell, 1)) return false;
++        try cells.append(a, .{ .location = cell });
++    }
++    return true;
++}
++fn branchesFit(graph: layout.Analysis) bool {
++    for (graph.nodes.items, 0..) |n, i| {
++        const op = machine.Instruction.parse(n.text) orelse continue;
++        if (!layout.conditional(op.op)) continue;
++        if (op.operand != .direct or op.operand.direct.offset != 0) return false;
++        const to = graph.target(op.operand.direct.name) orelse return false;
++        const size = graph.maxBytes(if (to > i) i + 1 else to, if (to > i) to else i + 1) orelse return false;
++        if (size > (if (to > i) @as(usize, 127) else 128)) return false;
++    }
++    return true;
++}
++fn bodyProved(a: std.mem.Allocator, p: ast.Program, s: recurrence.Shape, graph: layout.Analysis, query: *cfg.OutputQuery, model: storage.Model, owner: []const u8, first: usize, end: usize, state: []const u8, index: []const u8) !bool {
++    const ns = graph.nodes.items;
++    var cells: std.ArrayList(Cell) = .empty;
++    var funcs: std.ArrayList(tree.Function) = .empty;
++    var initial = tree.Bits.initEmpty();
++    // The original loop state and full induction word are the only inherited
++    // values. Every scratch/local/formal read must be freshly defined thereafter.
++    for ([_][]const u8{ state, index }) |name| {
++        const loc = model.resolveObject(.{ .name = name }, 2) orelse return false;
++        if (!same(model.frames.items[loc.frame].owner, owner) or !try claim(a, &cells, model, loc, 2)) return false;
++        initial.set(bit(cells.items, loc).?);
++        initial.set(bit(cells.items, .{ .frame = loc.frame, .offset = loc.offset + 1 }).?);
++    }
++    try funcs.append(a, .{ .name = owner, .first = first, .end = end, .params = initial, .callable = false, .must_call = s.helpers[0].? });
++    for (s.helpers[0..s.helper_count]) |name| {
++        const f = p.findFunction(name.?) orelse return false;
++        if (frames.effectivePolicy(p, f.name) != .static) return false;
++        const entry = graph.target(f.name) orelse return false;
++        var stop = entry + 1;
++        while (stop < ns.len and ns[stop].scope == ns[entry].scope) : (stop += 1) {}
++        var owned = false;
++        for (model.frames.items, 0..) |frame, fi| if (same(frame.owner, f.name)) {
++            owned = true;
++            if (!try claim(a, &cells, model, .{ .frame = fi, .offset = 0 }, frame.bytes)) return false;
++        };
++        if (!owned) return false;
++        var params = tree.Bits.initEmpty();
++        for (f.params) |param| {
++            if (param.ty != .u16) return false;
++            const symbol = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, param.name });
++            const loc = model.resolveObject(.{ .name = symbol }, 2) orelse return false;
++            if (!same(model.frames.items[loc.frame].owner, f.name)) return false;
++            for (0..2) |j| params.set(bit(cells.items, .{ .frame = loc.frame, .offset = loc.offset + @as(u32, @intCast(j)) }) orelse return false);
++        }
++        try funcs.append(a, .{ .name = f.name, .first = entry, .end = stop, .params = params });
++    }
++    // Claim actual complete ordinary compiler argument words, never arbitrary
++    // numeric aliases or the pointer/MMIO scratch used by outside consumers.
++    for (0..32) |i| {
++        const name = try std.fmt.allocPrint(a, "zeropage_call_arg_{d}", .{i});
++        const loc = model.resolveObject(.{ .name = name }, 2) orelse continue;
++        if (!same(model.frames.items[loc.frame].owner, "compiler:scratch") or !try claim(a, &cells, model, loc, 2)) return false;
++    }
++    var calls: usize = 0;
++    for (ns[first..end]) |node| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (inst.op == .jsr) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0 or !same(inst.operand.direct.name, s.helpers[0].?)) return false;
++            calls += 1;
++        }
++        // There is one actual top call; the shared all-path meet also proves
++        // every native staging path executes it before the continuation.
++        if (inst.op == .rts) return false;
++    }
++    if (calls != 1) return false;
++    const incoming_y_dead = try query.deadAfterLine(ns[first].index - 1, machine.y);
++    const accesses = try a.alloc(?tree.Access, ns.len);
++    @memset(accesses, null);
++    for (funcs.items) |f| for (ns[f.first..f.end], f.first..) |node, i| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        // Incoming Y must be dead before any read/call in the caller body,
++        // or the complete body/tree must preserve it across iterations.
++        if (!incoming_y_dead and inst.effects().writes & machine.y != 0) return false;
++        if (inst.effects().memory == .none or inst.effects().memory == .stack or inst.op == .jsr or inst.op == .rts or inst.op == .jmp or layout.conditional(inst.op)) continue;
++        if (inst.operand != .direct) return false;
++        const loc = model.resolveObject(inst.operand.direct, 1) orelse return false;
++        accesses[i] = .{ .byte = bit(cells.items, loc) orelse return false };
++    };
++    var engine: tree.Engine = .{ .a = a, .graph = graph, .query = query, .functions = funcs.items, .accesses = accesses, .allow_spills = true };
++    return try engine.analyze(0, initial) != null;
++}
++
++/// Summarize a private binary recurrence prefix, retaining the full actual
++/// last static call tree, frame contents and declared interfaces unchanged.
++pub fn rewrite(allocator: std.mem.Allocator, p: ast.Program, assembly: []const u8) !?[]u8 {
++    const o = p.zeropage_options;
++    if (o.stack != null or p.zeropage_module != null or o.modules != null or o.memory.placements.len != 0 or o.zero_page.declared or o.abi.default_frame != .static or std.mem.indexOf(u8, assembly, "; static recurrence prefix ") != null or std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
++    for (p.functions) |f| if (frames.effectivePolicy(p, f.name) != .static or (f.exported and !same(f.name, "main"))) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const graph = try layout.parseForSize(a, assembly);
++    if (!graph.complete or !try image.permitsPrivateStackRewrite(a, graph, p)) return null;
++    var model = storage.Model.init(a);
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
++    const ns = graph.nodes.items;
++    for (p.functions) |f| {
++        const s = try recurrence.analyzeRetainedCalls(a, p, f) orelse continue;
++        if (s.helper_count == 0) continue;
++        const linear = s.update.state == 1 and s.update.index == 1;
++        const doubling = s.update.state == 2 and s.update.index >= 3 and s.update.index <= 129 and std.math.isPowerOfTwo(s.update.index - 1);
++        if (!linear and !doubling) continue;
++        const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.state });
++        const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.index });
++        const count = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.count });
++        const counter = model.resolveObject(.{ .name = index }, 2) orelse continue;
++        const bound = model.resolveObject(.{ .name = count }, 1) orelse continue;
++        const value = model.resolveObject(.{ .name = state }, 2) orelse continue;
++        if (!same(model.frames.items[counter.frame].owner, f.name) or !same(model.frames.items[bound.frame].owner, f.name) or !same(model.frames.items[value.frame].owner, f.name) or !model.disjoint(counter, 2, bound, 1) or !model.disjoint(value, 2, counter, 2) or !model.disjoint(value, 2, bound, 1)) continue;
++        for (ns, 0..) |node, top| {
++            const label = layout.label(node.text) orelse continue;
++            if (!std.mem.startsWith(u8, label, "while_") or !std.mem.endsWith(u8, label, "_top") or top < 4 or top + 6 >= ns.len) continue;
++            if (!same(ns[top - 4].text, "ldx #0") or !same(ns[top - 3].text, "txa") or !direct(ns[top - 2], .sta, index, 0) or !direct(ns[top - 1], .stx, index, 1)) continue;
++            if (!direct(ns[top + 1], .lda, index, 0) or !direct(ns[top + 2], .cmp, count, 0) or layout.label(ns[top + 3].text) == null or layout.label(ns[top + 5].text) == null) continue;
++            const branch = machine.Instruction.parse(ns[top + 4].text) orelse continue;
++            if (branch.op != .bcs or branch.operand != .direct or branch.operand.direct.offset != 0) continue;
++            const done = graph.target(branch.operand.direct.name) orelse continue;
++            if (done < top + 12 or ns[done].scope != node.scope or !direct(ns[done - 1], .jmp, label, 0) or !same(ns[done - 2].text, "clv") or !direct(ns[done - 3], .inc, index, 0) or !direct(ns[done - 4], .stx, state, 1) or !direct(ns[done - 5], .sta, state, 0)) continue;
++            if (!try query.deadAfterLine(ns[top + 5].index, machine.a) or !try bodyProved(a, p, s, graph, &query, model, f.name, top + 6, done - 3, state, index)) continue;
++            // Every original entry into the transformed header/body/latch must
++            // remain under the original counter initialization and gate.
++            var sealed = true;
++            for (graph.raw.items, 0..) |raw, i| {
++                const text = std.mem.trim(u8, raw, " \t\r");
++                if (i == node.index or i == ns[done - 1].index or text.len == 0 or text[0] == ';') continue;
++                if (layout.tokenPresent(text, label)) sealed = false;
++            }
++            for (ns[top + 5 .. done]) |inside| if (layout.label(inside.text)) |name| for (graph.raw.items, 0..) |raw, i| {
++                const text = std.mem.trim(u8, raw, " \t\r");
++                if ((i < node.index or i > ns[done - 1].index) and text.len != 0 and text[0] != ';' and layout.tokenPresent(text, name)) sealed = false;
++            };
++            if (!sealed) continue;
++            var end = done;
++            while (end < ns.len and ns[end].scope == node.scope) : (end += 1) {}
++            const tail = ns[end - 1].index + 1;
++            const repeat = try std.fmt.allocPrint(a, "zeropage_static_prefix_{s}_repeat", .{index});
++            const plain = try std.fmt.allocPrint(a, "zeropage_static_prefix_{s}_body", .{index});
++            const summary = try std.fmt.allocPrint(a, "zeropage_static_prefix_{s}_summary", .{index});
++            for ([_][]const u8{ repeat, plain, summary }) |name| for (graph.raw.items) |raw| {
++                const text = std.mem.trim(u8, raw, " \t\r");
++                if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, name)) sealed = false;
++            };
++            if (!sealed) continue;
++            var out: std.Io.Writer.Allocating = .init(a);
++            for (graph.raw.items, 0..) |raw, i| {
++                if (i == ns[top + 5].index + 1) try out.writer.print("; static recurrence prefix owner={s} callee={s} counter={s} state={s} count={s} minimum=4 preserve_y=1\n    lda {s}\n    cmp #4\n    bcc {s}\n    php\n    pla\n    and #8\n    bne {s}\n    jmp {s}\n{s}:\n    lda {s}\n    cmp {s}\n    bcs {s}\n{s}:\n", .{ f.name, s.helpers[0].?, index, state, count, count, plain, repeat, summary, repeat, index, count, branch.operand.direct.name, plain });
++                if (i == tail) {
++                    try out.writer.print("{s}:\n    dec {s}\n", .{ summary, count });
++                    if (!try summaries.writeProvedSummary(&out.writer, f.name, state, index, count, s.update, true)) return null;
++                    try out.writer.print("    inc {s}\n    clv\n    jmp {s}\n", .{ count, repeat });
++                }
++                if (i == ns[done - 1].index) try out.writer.print("    jmp {s}\n", .{repeat}) else try out.writer.print("{s}\n", .{raw});
++            }
++            const final = try layout.parseForSize(a, out.written());
++            const before = try image.residentLayoutUpperBound(a, assembly) orelse continue;
++            const after = try image.residentLayoutUpperBound(a, out.written()) orelse continue;
++            if (!final.complete or !branchesFit(final) or after > before + 256 or after > o.image.address_limit or !try image.permitsPrivateStackRewrite(a, final, p)) continue;
++            return try allocator.dupe(u8, out.written());
++        }
++    }
++    return null;
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -20,6 +20,7 @@
+     _ = @import("parity_membership_tests.zig");
+     _ = @import("loop_capture_high_tests.zig");
+     _ = @import("private_high_store_tests.zig");
++    _ = @import("static_recurrence_prefix_tests.zig");
+     _ = @import("parser_error_cleanup_tests.zig");
+     _ = @import("regional_ram_availability_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+--- a/src/static_recurrence_prefix_tests.zig
++++ b/src/static_recurrence_prefix_tests.zig
+@@ -0,0 +1,91 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/static_recurrence_prefix.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "static prefix retains original configured full helpers source frames and balanced spills" {
++    for ([_][]const u8{ "examples/benchmarks/calls/real_calls/leaf_static.zp64", "examples/benchmarks/calls/real_calls/nested_static.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const old = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(old);
++        const before = try pipeline.emitBeforeStaticPrefixForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pass.rewrite(a, parsed.program, before) orelse return error.MissingStaticPrefix;
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; static recurrence prefix owner=workload_run callee=") != null);
++        try std.testing.expect(std.mem.indexOf(u8, after, "    php\n    pla\n    and #8\n    bne zeropage_static_prefix_") != null);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
++        const new = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(new);
++        try std.testing.expectEqualStrings(old, new);
++        for (parsed.program.functions) |f| {
++            if (!std.mem.startsWith(u8, f.name, "workload_") or std.mem.eql(u8, f.name, "workload_run")) continue;
++            const entry = try std.fmt.allocPrint(a, "{s}:\n", .{f.name});
++            defer a.free(entry);
++            const end = try std.fmt.allocPrint(a, "; zeropage_section_end owner=function:{s} kind=code", .{f.name});
++            defer a.free(end);
++            const i = std.mem.indexOf(u8, before, entry).?;
++            const j = std.mem.indexOf(u8, after, entry).?;
++            try std.testing.expectEqualStrings(before[i .. i + std.mem.indexOf(u8, before[i..], end).?], after[j .. j + std.mem.indexOf(u8, after[j..], end).?]);
++        }
++        const again = try pass.rewrite(a, parsed.program, after);
++        defer if (again) |s| a.free(s);
++        try std.testing.expect(again == null);
++    }
++}
++test "static prefix rejects stale formals partial final locals stack imbalance callbacks and entries" {
++    const source = try read("examples/benchmarks/calls/real_calls/nested_static.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeStaticPrefixForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "    sta workload_mix_word+1\n", "    nop\n" },
++        .{ "    lda workload_mix_salt\n", "    lda workload_update_right\n" },
++        .{ "    sta workload_update_left\n", "    bne missing_left\n    sta workload_update_left\nmissing_left:\n" },
++        .{ "workload_mix:\n", "workload_mix:\n    pha\n" },
++        .{ "workload_mix:\n", "workload_mix:\n    pha\n    bne unbalanced\n    pla\nunbalanced:\n" },
++        .{ "    jsr workload_mix\n", "    jsr benchmark\n" },
++        .{ "    jsr workload_update\n", "    bne skipped_top\n    jsr workload_update\nskipped_top:\n" },
++        .{ "    jsr workload_run\n", "    jsr zeropage_stack_bias_carry_0\n" },
++        .{ "workload_mix:\n", "workload_mix:\n    lda $0100\n" },
++        .{ "workload_mix:\n", "workload_mix:\n    tay\n" },
++        .{ "workload_mix:\n", "workload_mix:\n; zeropage_future_register_consumer\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(changed);
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
++test "static prefix retains public observer opaque and unsupported source fallbacks" {
++    const source = try read("examples/benchmarks/calls/real_calls/nested_static.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn workload_mix(", "export fn workload_mix(" },
++        .{ "export fn main() void {", "export fn observer() void {}\nexport fn main() void {" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x01ff);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {asm {\n nop\n}\n" },
++        .{ "count: u8", "count: u16" },
++    }) |pair| {
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeStaticPrefixForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}

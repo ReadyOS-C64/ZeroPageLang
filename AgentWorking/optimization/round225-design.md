@@ -1,0 +1,42 @@
+# R225 candidate: closed affine word sums
+
+Status: verified R225 normal compiler bb8ed76c7a4299c4211b55509a6171fa076a6f31391cc1c9b956c22b8c10f2ed. The frozen record and installation.json are authoritative for acceptance/promotion; saved pre-optimization compiler is R22271a18ae…. R223/R224 remain analysis-only checkpoints. Main thread only. Preserve all dirty refactoring/first-class source artifacts; no commits/remotes/subagents. This increment follows the user's broader-loop priority after two application-analysis foundations.
+
+## Selected existing opportunity
+
+The current affine reduction pass replaces expensive per-iteration multiplication with a running affine term, but still executes n additions. Its complete original typed source/exact native loop/four disjoint owned cells/entry/ordinary RAM/whole-image source observer/ABI/stack/module/asm/binary-mode guards already apply. Reuse that admission and preserve its compact running-term fallback and grouped reductions. Do not use the new conditional application queries as whole-app safety certificates.
+
+For total += a*i+b, i=0..n-1, u16 accumulator/index/seed and u8 n:
+
+- n odd: seed+n*(a*floor(n/2)+b)
+- n even: seed+(n/2)*(a*(n-1)+2*b)
+
+Factor integer parity BEFORE word modular reduction. The original index word holds the factor and an at-most-eight-step word-by-byte shift/add product accumulates into original total. Compact constant multiplication handles powers of two and selected binary/signed-digit recipes; a three-times-byte recipe retains both independent carries. No new RAM, Y use, hidden flags, source narrowing, helper calls or hardware-stack space.
+
+The full native induction value and original zero-trip state return unchanged. At a CLV latch only the last term's low pending stack byte matters, so reconstruct it directly and retain the actual original one PHA/PLA pair. At an INC latch reconstruct the full last term and recover the last addition's overflow with inverse word subtraction. Original A=count/X=0/N0/Z1/C1, V behavior, Y and full index are restored before retained return/postlude code. Raw physical ABI remains strict.
+
+The encoded candidate may grow at most128 bytes against the already compact running-term replacement. The existing fallback must itself pass its original encoded size/branch policy; this does not broaden raw-loop admission. Larger closed recipes, including the current full INC example, retain the running loop. Current short trips can regress; retain every case and code growth. No performance guarantee or compiler-wide percentage. No new syntax/configuration or compiler option.
+
+Internal labels use their own prefix without changing source while/helper numbering. Preexisting closed-prefix names decline to avoid collisions. The prior running-term pipeline inspections use a private test view through the shared pipeline; ordinary CLI always selects the final candidate. Grouped kernels and source diagnostics are retained.
+
+## Measured scope and tradeoffs
+
+Fresh existing354-corpus comparison changes exactly one original fixture: affine_reduction.zp64,357→447 PRG bytes and21952→12583 host cycles (42.68% fewer). All original data allocation owners/widths remain.353 images are exact. Original321-input cumulative history versus R137 is−6525B/−121963cy; the prior R222 result was−6615B/−112594cy. The90-byte growth is explicit.30 matched natural/default/expression/static/stack/byte/explicit-real-call profiles are exact across7070 fresh cases per compiler. Public/module/placement103PRGs/818sidecars and110 prior source archives remain exact.
+
+Additive runtime-fed affine_sum_static.zp64 has three slopes3/7/256, full-word seeds/index/total, byte counts, six source physical callsites and twelve full output byte writes per run. Same256 runtime tuples per saved/current compiler:663→923 PRG bytes (+260), timed4139904→655872cy (84.16% fewer). Working25→25B; loaded661→921B; additional hardware peak4→4B; distinct ZP2→2B; no software stack.64 short-trip regressions remain: each of16 seeds at count0/1/2/3 costs+10/+564/+312/+382cy. Count7 and all larger measured counts improve. These are three-sum benchmark totals, not a compiler-wide/application percentage. No competitor refresh or whole-application runtime gain is claimed. Complete tic-tac-toe7677B and spreadsheet35058B remain exactly unchanged.
+
+## Behavior, effects and acceptance evidence
+
+1535 Zig tests plus optimization-report tests, full host239 language pass/571 compile-fail/9 runtime-fail/109 smoke,74 section-marker roundtrips and74 normal-IRQ VICE cases/20 successful steps pass. VICE executes six existing static/stack/explicit controls and BOTH saved/current new benchmark and original changed fixture images; a same-width BASIC SYS launcher plus external harness leaves every original code/data byte exact. CLD follows the source ABI, IRQs remain normal. Wrapped images supply behavior only; reported timing/size use unwrapped originals.
+
+48 exact current-production old/new recipe pairs pass3563520 physical Peddle comparisons. All65536 seeds at count1, word edges×all256counts and32 binary-status/four rotating SP contexts cover independent iterative arithmetic, complete word seed/count/state/index, raw header/exit/return AXYP/SP, actual JSR/RTS and PHA/PLA, whole hardware-page bytes and every ordered hardware read/write journal. CLV and INC recipes are both tested even when current size admission rejects INC. No CPU/source substitution, mask or decimal-mode support is inferred. QA grid cycles are execution accounting, not a weighted benchmark.
+
+Full unchanged original AST, real source frames and parameter widths, six original caller prefixes and complete edits are certified for both changed source inputs. New benchmark74240 whole-program pairs exercise445440 physical helper calls/2672640 full parameter bytes PER phase; only verified real code-return bytes normalize to own actual call identities, with every own PC/payload checked. All retained frame/scratch/ZP bytes, twelve ordered output writes, readonly inputs/canaries and real AXYP/SP boundaries agree. Existing changed corpus fixture32768 whole-main pairs exercise196608 physical calls/1179648 parameter bytes per phase. Seven original test6502 RTS stubs execute as real native instructions with independent source-literal AX checks; full raw hardware RAM/journals agree with no normalization required. Wide INC/postlude and everything outside the sole changed loop are exact. Six injected faults reject: shifted word seed/index, false slope/bias, wrong retained word mapping and a corrupted actual ADC immediate. Source/effect/public/stack/image/namespace/cap adverse gates also pass.
+
+Initial generator219B versus63B running kernel exceeded128B growth cap. Compact byte carries/power-of-two lanes and low-only spill reconstruction reduced recipes without raising the cap. A unit initially expected INC selection; authoritative admission/size showed legitimate fallback, now asserted. Early namespace-test/provisional compiler failures are retained, final proofs bind current bb8ed76c… source/binary. No compiler changes follow the final green gates/build/proofs.
+
+## Aggregate growth and stack-example findings
+
+Because the old pass only shrank code, new growth requires repeating complete resident visibility/memory-separation and configured-limit checks on the aggregate candidate with a fresh canonical model. A new cap test proves falling back to the existing running-term edits; all old optimizations are retained if the larger candidate is unsafe. The final arithmetic and ordinary-source proofs bind this guard.
+
+The new static three-sum example compiles663→923B with three closed sums; the complete timing/source/native evidence above covers its real original calls. An attempted full-stack sibling exposed preexisting unsupported multiplication (kept rejected) and, with full-width additions, out-of-range conditional branches in the saved R222 compiler. The source, actual assembly and diagnostic are archived under rejected-benchmark-attempts, not shipped as a broken example or relabeled as a valid comparison. Existing matched30profile static/stack/real-call controls remain the ABI comparison and are measured fresh. Follow up long stack-loop conditional lowering as a separate small existing-language correctness/coverage increment after this optimization's acceptance; do not add stack multiplication merely to make a benchmark work. No existing sample or source width was rewritten to manufacture gains.

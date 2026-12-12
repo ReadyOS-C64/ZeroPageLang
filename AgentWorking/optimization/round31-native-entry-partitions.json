@@ -1,0 +1,2310 @@
+{
+  "format": "zeropage-r31-native-entries-v1",
+  "status": "success",
+  "source_entry_pairs": 6,
+  "source_entry_phase_runs": 12,
+  "entries": [
+    {
+      "variant": "default",
+      "phase": "before",
+      "cycles": 742,
+      "instructions": 224,
+      "enter_cycles": 0,
+      "body_cycles": 742,
+      "leave_cycles": 0,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "below0_value": "0000",
+        "atLeast0_value": "ffff",
+        "below1_value": "0000",
+        "atLeast1_value": "ffff",
+        "below2_value": "0000",
+        "atLeast2_value": "ffff",
+        "below127_value": "0000",
+        "atLeast127_value": "ffff",
+        "below128_value": "0000",
+        "atLeast128_value": "ffff",
+        "below255_value": "0000",
+        "atLeast255_value": "ffff",
+        "voidBelow_value": "0001",
+        "voidAtLeast_value": "0000",
+        "equal256_value": "0001",
+        "below257_value": "0001"
+      },
+      "calls": [
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            249
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            249
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "default",
+      "phase": "after",
+      "cycles": 704,
+      "instructions": 210,
+      "enter_cycles": 0,
+      "body_cycles": 704,
+      "leave_cycles": 0,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "below0_value": "0000",
+        "atLeast0_value": "ffff",
+        "below1_value": "0000",
+        "atLeast1_value": "ffff",
+        "below2_value": "0000",
+        "atLeast2_value": "ffff",
+        "below127_value": "0000",
+        "atLeast127_value": "ffff",
+        "below128_value": "0000",
+        "atLeast128_value": "ffff",
+        "below255_value": "0000",
+        "atLeast255_value": "ffff",
+        "voidBelow_value": "0001",
+        "voidAtLeast_value": "0000",
+        "equal256_value": "0001",
+        "below257_value": "0001"
+      },
+      "calls": [
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            249
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            249
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "scratch",
+      "phase": "before",
+      "cycles": 742,
+      "instructions": 224,
+      "enter_cycles": 0,
+      "body_cycles": 742,
+      "leave_cycles": 0,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "below0_value": "0000",
+        "atLeast0_value": "ffff",
+        "below1_value": "0000",
+        "atLeast1_value": "ffff",
+        "below2_value": "0000",
+        "atLeast2_value": "ffff",
+        "below127_value": "0000",
+        "atLeast127_value": "ffff",
+        "below128_value": "0000",
+        "atLeast128_value": "ffff",
+        "below255_value": "0000",
+        "atLeast255_value": "ffff",
+        "voidBelow_value": "0001",
+        "voidAtLeast_value": "0000",
+        "equal256_value": "0001",
+        "below257_value": "0001"
+      },
+      "calls": [
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            249
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            249
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "scratch",
+      "phase": "after",
+      "cycles": 704,
+      "instructions": 210,
+      "enter_cycles": 0,
+      "body_cycles": 704,
+      "leave_cycles": 0,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "below0_value": "0000",
+        "atLeast0_value": "ffff",
+        "below1_value": "0000",
+        "atLeast1_value": "ffff",
+        "below2_value": "0000",
+        "atLeast2_value": "ffff",
+        "below127_value": "0000",
+        "atLeast127_value": "ffff",
+        "below128_value": "0000",
+        "atLeast128_value": "ffff",
+        "below255_value": "0000",
+        "atLeast255_value": "ffff",
+        "voidBelow_value": "0001",
+        "voidAtLeast_value": "0000",
+        "equal256_value": "0001",
+        "below257_value": "0001"
+      },
+      "calls": [
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            249
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            249
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            249
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            249
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            249
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            249
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "scalars",
+      "phase": "before",
+      "cycles": 2126,
+      "instructions": 705,
+      "enter_cycles": 922,
+      "body_cycles": 674,
+      "leave_cycles": 530,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "voidAtLeast_value": "0000",
+        "voidBelow_value": "0001",
+        "atLeast0_value": "ffff",
+        "atLeast127_value": "ffff",
+        "atLeast128_value": "ffff",
+        "atLeast1_value": "ffff",
+        "atLeast255_value": "ffff",
+        "atLeast2_value": "ffff",
+        "below0_value": "0000",
+        "below127_value": "0000",
+        "below128_value": "0000",
+        "below1_value": "0000",
+        "below255_value": "0000",
+        "below257_value": "0001",
+        "below2_value": "0000",
+        "equal256_value": "0001"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {}
+        ],
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            247
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            247
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            247
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            247
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            247
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            247
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428b00000001ffffffffffffffffffffffff00000000000000000000000100000001f43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "scalars",
+      "phase": "after",
+      "cycles": 2084,
+      "instructions": 691,
+      "enter_cycles": 922,
+      "body_cycles": 636,
+      "leave_cycles": 526,
+      "assertion_hooks": 15,
+      "endpoint_registers": [
+        1,
+        1,
+        43,
+        32,
+        249
+      ],
+      "active_objects": {
+        "voidAtLeast_value": "0000",
+        "voidBelow_value": "0001",
+        "atLeast0_value": "ffff",
+        "atLeast127_value": "ffff",
+        "atLeast128_value": "ffff",
+        "atLeast1_value": "ffff",
+        "atLeast255_value": "ffff",
+        "atLeast2_value": "ffff",
+        "below0_value": "0000",
+        "below127_value": "0000",
+        "below128_value": "0000",
+        "below1_value": "0000",
+        "below255_value": "0000",
+        "below257_value": "0001",
+        "below2_value": "0000",
+        "equal256_value": "0001"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {}
+        ],
+        [
+          "below0",
+          [
+            0,
+            0,
+            43,
+            34,
+            247
+          ],
+          {
+            "below0_value": "0000"
+          }
+        ],
+        [
+          "atLeast0",
+          [
+            255,
+            255,
+            43,
+            161,
+            247
+          ],
+          {
+            "atLeast0_value": "ffff"
+          }
+        ],
+        [
+          "below1",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below1_value": "0000"
+          }
+        ],
+        [
+          "atLeast1",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast1_value": "ffff"
+          }
+        ],
+        [
+          "below2",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below2_value": "0000"
+          }
+        ],
+        [
+          "atLeast2",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast2_value": "ffff"
+          }
+        ],
+        [
+          "below127",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below127_value": "0000"
+          }
+        ],
+        [
+          "atLeast127",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast127_value": "ffff"
+          }
+        ],
+        [
+          "below128",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below128_value": "0000"
+          }
+        ],
+        [
+          "atLeast128",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast128_value": "ffff"
+          }
+        ],
+        [
+          "below255",
+          [
+            0,
+            0,
+            43,
+            35,
+            247
+          ],
+          {
+            "below255_value": "0000"
+          }
+        ],
+        [
+          "atLeast255",
+          [
+            255,
+            255,
+            43,
+            160,
+            247
+          ],
+          {
+            "atLeast255_value": "ffff"
+          }
+        ],
+        [
+          "voidBelow",
+          [
+            1,
+            1,
+            43,
+            33,
+            247
+          ],
+          {
+            "voidBelow_value": "0001"
+          }
+        ],
+        [
+          "voidAtLeast",
+          [
+            255,
+            255,
+            43,
+            161,
+            247
+          ],
+          {
+            "voidAtLeast_value": "ffff"
+          }
+        ],
+        [
+          "equal256",
+          [
+            1,
+            1,
+            43,
+            32,
+            247
+          ],
+          {
+            "equal256_value": "0001"
+          }
+        ],
+        [
+          "below257",
+          [
+            1,
+            1,
+            43,
+            33,
+            247
+          ],
+          {
+            "below257_value": "0001"
+          }
+        ]
+      ],
+      "body_zero_page": "428b00000001ffffffffffffffffffffffff00000000000000000000000100000001f43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438cd51e67b0f9",
+      "basic_restored": 142
+    },
+    {
+      "variant": "wide_default",
+      "phase": "before",
+      "cycles": 730726,
+      "instructions": 224444,
+      "enter_cycles": 0,
+      "body_cycles": 730726,
+      "leave_cycles": 0,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "fill_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_i": "0004"
+      },
+      "calls": [
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            249
+          ],
+          {
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ],
+            "fill_i": "a1ea"
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            249
+          ],
+          {
+            "retainLast_a": [
+              "absolute",
+              24576
+            ],
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55"
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            249
+          ],
+          {
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ],
+            "indexBytes_i": "99e2"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    },
+    {
+      "variant": "wide_default",
+      "phase": "after",
+      "cycles": 710742,
+      "instructions": 216756,
+      "enter_cycles": 0,
+      "body_cycles": 710742,
+      "leave_cycles": 0,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "fill_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_i": "0004"
+      },
+      "calls": [
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            249
+          ],
+          {
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ],
+            "fill_i": "a1ea"
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            249
+          ],
+          {
+            "retainLast_a": [
+              "absolute",
+              24576
+            ],
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55"
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            249
+          ],
+          {
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ],
+            "indexBytes_i": "99e2"
+          }
+        ]
+      ],
+      "body_zero_page": "428bd41d66aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    },
+    {
+      "variant": "wide_scalars",
+      "phase": "before",
+      "cycles": 701864,
+      "instructions": 224645,
+      "enter_cycles": 382,
+      "body_cycles": 701256,
+      "leave_cycles": 226,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_i": "0004",
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ]
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {
+            "main_a": "f740",
+            "main_b": "0851",
+            "main_i": "7fc8",
+            "main_expected_a": "b8",
+            "main_expected_b": "c9",
+            "main_low": "f8"
+          }
+        ],
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            247
+          ],
+          {
+            "fill_i": "a1ea",
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ]
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            247
+          ],
+          {
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55",
+            "retainLast_a": [
+              "absolute",
+              24576
+            ]
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            247
+          ],
+          {
+            "indexBytes_i": "99e2",
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ]
+          }
+        ]
+      ],
+      "body_zero_page": "428b0004006000600068006000684089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    },
+    {
+      "variant": "wide_scalars",
+      "phase": "after",
+      "cycles": 681624,
+      "instructions": 216957,
+      "enter_cycles": 382,
+      "body_cycles": 681016,
+      "leave_cycles": 226,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_i": "0004",
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ]
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {
+            "main_a": "f740",
+            "main_b": "0851",
+            "main_i": "7fc8",
+            "main_expected_a": "b8",
+            "main_expected_b": "c9",
+            "main_low": "f8"
+          }
+        ],
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            247
+          ],
+          {
+            "fill_i": "a1ea",
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ]
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            247
+          ],
+          {
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55",
+            "retainLast_a": [
+              "absolute",
+              24576
+            ]
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            247
+          ],
+          {
+            "indexBytes_i": "99e2",
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ]
+          }
+        ]
+      ],
+      "body_zero_page": "428b0004006000600068006000684089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    },
+    {
+      "variant": "wide_scratch",
+      "phase": "before",
+      "cycles": 703963,
+      "instructions": 224484,
+      "enter_cycles": 76,
+      "body_cycles": 703828,
+      "leave_cycles": 59,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "fill_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_i": "0004"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {
+            "main_a": "f740",
+            "main_b": "0851",
+            "main_i": "7fc8",
+            "main_expected_a": "b8",
+            "main_expected_b": "c9",
+            "main_low": "f8"
+          }
+        ],
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            247
+          ],
+          {
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ],
+            "fill_i": "a1ea"
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            247
+          ],
+          {
+            "retainLast_a": [
+              "absolute",
+              24576
+            ],
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55"
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            247
+          ],
+          {
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ],
+            "indexBytes_i": "99e2"
+          }
+        ]
+      ],
+      "body_zero_page": "428b000466aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    },
+    {
+      "variant": "wide_scratch",
+      "phase": "after",
+      "cycles": 682699,
+      "instructions": 216796,
+      "enter_cycles": 76,
+      "body_cycles": 682564,
+      "leave_cycles": 59,
+      "assertion_hooks": 3078,
+      "endpoint_registers": [
+        198,
+        4,
+        0,
+        160,
+        249
+      ],
+      "active_objects": {
+        "main_a": "0060",
+        "main_b": "0068",
+        "main_i": "0004",
+        "main_expected_a": "35",
+        "main_expected_b": "c6",
+        "main_low": "00",
+        "fill_a": [
+          "absolute",
+          24576
+        ],
+        "fill_b": [
+          "absolute",
+          26624
+        ],
+        "fill_i": "0004",
+        "retainLast_a": [
+          "absolute",
+          24576
+        ],
+        "retainLast_i": "0004",
+        "retainLast_last": "ff63",
+        "indexBytes_a": [
+          "absolute",
+          24576
+        ],
+        "indexBytes_b": [
+          "absolute",
+          26624
+        ],
+        "indexBytes_i": "0004"
+      },
+      "calls": [
+        [
+          "main",
+          [
+            231,
+            24,
+            43,
+            32,
+            249
+          ],
+          {
+            "main_a": "f740",
+            "main_b": "0851",
+            "main_i": "7fc8",
+            "main_expected_a": "b8",
+            "main_expected_b": "c9",
+            "main_low": "f8"
+          }
+        ],
+        [
+          "fill",
+          [
+            104,
+            104,
+            0,
+            33,
+            247
+          ],
+          {
+            "fill_a": [
+              "absolute",
+              24576
+            ],
+            "fill_b": [
+              "absolute",
+              26624
+            ],
+            "fill_i": "a1ea"
+          }
+        ],
+        [
+          "retainLast",
+          [
+            96,
+            96,
+            0,
+            33,
+            247
+          ],
+          {
+            "retainLast_a": [
+              "absolute",
+              24576
+            ],
+            "retainLast_i": "115a",
+            "retainLast_last": "0c55"
+          }
+        ],
+        [
+          "indexBytes",
+          [
+            104,
+            104,
+            0,
+            32,
+            247
+          ],
+          {
+            "indexBytes_a": [
+              "absolute",
+              24576
+            ],
+            "indexBytes_b": [
+              "absolute",
+              26624
+            ],
+            "indexBytes_i": "99e2"
+          }
+        ]
+      ],
+      "body_zero_page": "428b000466aff8418ad31c65aef74089d21b64adf63f88d11a63acf53e87d01962abf43d86cf1861aaf33c85ce1760a9f23b84cd165fa8f13a83cc155ea7f03982cb145da6ef3881ca135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a539ce52e77c009529be42d76bf08519ae32c75be075099e22b74bd064f98e12a73bc054e97e02972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb7004992db246db6ff4891da236cb5fe4790d9226bb4fd468fd8216ab3fc458ed72069b2fb448dd61f68b1fa438c006c67b0f9",
+      "basic_restored": 142,
+      "wide_ram_sha256": {
+        "a": "8fb184686eabe1900bef2fdd187bac1f41794e5731e459e55ecfb60d28f5cd8c",
+        "b": "ffc0408cb8d5bfca8e000288471d85ee786730e936e109589648ba4ef38217f1"
+      }
+    }
+  ],
+  "core_binary_identity_controls": [
+    {
+      "variant": "core_default",
+      "before": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/tictactoe_core.prg",
+      "after": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/tictactoe_core.prg",
+      "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282",
+      "reuses": "AgentWorking/optimization/round30-native-entry-partitions.json"
+    },
+    {
+      "variant": "core_scalars",
+      "before": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/scalars_tictactoe_core.prg",
+      "after": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/scalars_tictactoe_core.prg",
+      "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a",
+      "reuses": "AgentWorking/optimization/round30-native-entry-partitions.json"
+    },
+    {
+      "variant": "core_scratch",
+      "before": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/before/zero_page_tictactoe_core.prg",
+      "after": "/Users/karlprosserpp/dev/c64projects/zig64/build/word-zero-qa-agent/after/zero_page_tictactoe_core.prg",
+      "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19",
+      "reuses": "AgentWorking/optimization/round30-native-entry-partitions.json"
+    }
+  ],
+  "scope": "SixcompleteD0entrypairs:3focusedprofiles+3wideindexprofiles, mainhookscheckedthroughfinalnativeRTSboundaryandnormalcleanup. Wideindex3078intercepts(3077checks+pass)andindependentcomplete1280-bytearraysA/Boracles; allsource/formalbytesbeforestorage release, rawpostcleanupCPU/actualusercalleeCPU, BASIC142restore/livecaller/appguards. Sourcepointerparamsaloneusetypednamed-objectidentity; fixedRAMwidepointervaluesrawsame. Core3completePRGidentityreusespriorR30entryproofwithoutredundantnativeexecution. FinaltopRTSnotexecuted6cyclesexcluded. NoVICE."
+}
