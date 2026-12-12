@@ -134,4 +134,27 @@ and the visible store and CPU checks on all 168 direct trials per
 variant. The hardware stack version adds one byte of peak stack
 in two leaf functions. The private byte version keeps those peaks
 unchanged and costs one byte of working RAM. Test that version first.
-These figures exclude full gameplay and remain outside compiler gains.
+These are assembly estimates and remain outside compiler gains.
+
+### Follow-up gameplay check
+
+The private byte prototype passed all 272 keyboard scenarios per game
+with zero slower cases. Original cycles fell from 17,013,944 to
+16,921,413 and idiomatic cycles from 16,940,739 to 16,850,384.
+Both kept a 16-byte hardware peak. For each game, Peddle checked the
+ordered sequence of 1,025,352 screen and IO writes, game state, game
+pointer and CPU registers at every GETIN boundary. The harness checked
+32,904 calls per image and validated actual JSR and RTS payloads in
+each run. The two binaries still need a complete address, read and
+write correspondence proof. A matching GETIN boundary cannot exclude
+an intermediate scratch observer or a changed branch page.
+
+Run from the project root with the R287 compiler installed.
+
+```sh
+python3 -B AgentWorking/optimization/round287-tail-keys.py build/opt-after/round287/tail-replay
+```
+
+The experiment uses recorded game labels and requires the exact R287
+and experimental PRG hashes. A compiler implementation must discover
+equivalent tails from control flow and reject unverifiable programs.

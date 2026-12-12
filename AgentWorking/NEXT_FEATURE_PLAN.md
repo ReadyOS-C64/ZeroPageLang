@@ -9,7 +9,9 @@ stack pairs and the complete application differential.
    saved index register. Prioritize combining a private byte save with
    [shared tails](optimization/round287-shared-tails.json). This saves
    693 bytes per game in assembly and has no slower direct cases out
-   of 168. The 722-byte hardware stack version slows 28 cases. Prove
+   of 168. [Keyboard replay](ROTATED_LOOP_R287.md#follow-up-gameplay-check)
+   also ties or improves all 544 trials. The 722-byte hardware stack
+   version slows 28 direct cases. Prove
    identical suffixes, continuation and register state at each join. Reject the faster unsaved X variant because
    its CPU comparison failed. Try a dead-register proof first. Compare
    the stack and private RAM versions against the same real scenarios.
