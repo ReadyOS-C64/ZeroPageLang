@@ -1,5 +1,12 @@
 # Optimizations
 
+For a private counted loop with a word stride, a mask and two
+page-aligned pointer stores per arm, the compiler can move the binary
+loop test to the end and keep the high byte in X. The original decimal
+loop remains. [R287](../AgentWorking/ROTATED_LOOP_R287.md) saves
+15.39% and 15.26% of renderer cycles in the two Tic-Tac-Toe programs.
+The faster loop fits in existing padding and uses no extra RAM.
+
 A private binary stride can keep its table index in Y across both
 the first iteration and later updates. Only the decimal helper return
 reloads the selector. [R286](../AgentWorking/STRIDE_INDEX_R286.md)

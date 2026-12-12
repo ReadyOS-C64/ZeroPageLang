@@ -1,20 +1,26 @@
 # Next optimizer work on application size and loop speed
 
-Use [R286](STRIDE_INDEX_R286.md) as the baseline. Work exclusively in the
+Use [R287](ROTATED_LOOP_R287.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
-1. **Specialize binary screen and color writes.** The [R286 probes](optimization/round286-probes.json)
-   recover 513 and 504 cycles at startup. The 68-byte variant fits in
-   73 bytes of unreachable padding. Prove section ownership and all
-   indexed observers. Verify source boundaries, mask updates, pointer
-   bytes, volatile effects, branch pages and flags for both predicate
-   arms. Keep the real decimal path. Test a more compact shared tail
-   and a faster loop backedge before settling on layout.
+1. **Compact literal display runs.** The [R287 size experiments](optimization/round287-literal-probes.json)
+   save 74 bytes from repeated A loads alone or 288–326 bytes with a
+   saved index register. Prioritize combining a private byte save with
+   [shared tails](optimization/round287-shared-tails.json). This saves
+   693 bytes per game in assembly and has no slower direct cases out
+   of 168. The 722-byte hardware stack version slows 28 cases. Prove
+   identical suffixes, continuation and register state at each join. Reject the faster unsaved X variant because
+   its CPU comparison failed. Try a dead-register proof first. Compare
+   the stack and private RAM versions against the same real scenarios.
+   Keep visible stores in order. Check every changed operand, page,
+   real call and return payload, and any stack or scratch high water.
+   Require a per-run cycle benefit and retain the R287 binary loop.
 2. **Prove the affected byte ranges for further compaction.** The
    [R283 prototypes](optimization/round283-startup-probes.json) save
    58, 157 or 237 bytes relative to R283. R285 already captures the
-   305 startup cycles and eight bytes. Seek the remaining bytes while
+   305 startup cycles and eight bytes. R287 uses 100 bytes at $0900.
+   Recompute capacity before pursuing a tail move. Seek savings while
    retaining the original game and board addresses. Prefer the largest
    proven layout. The [index scan](optimization/round284-startup-observers.json)
    identifies 16 reachable operand bytes for an unconstrained counter.
@@ -35,6 +41,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R287](ROTATED_LOOP_R287.md) moved the binary loop check to the
+latch and saved 15.39% and 15.26% of redraw cycles. The repeated
+decimal guard and register reuse opportunity is now covered.
 
 [R286](STRIDE_INDEX_R286.md) kept the stride index in Y and saved
 324 cycles per redraw. [R285](STARTUP_PLACEMENT_R285.md) recovered
@@ -83,7 +93,7 @@ R272 completes private call-input liveness after R271’s recurrence inlining. S
 
 R273 adds exact edge-aware flag facts and a complete-application consumer: renderer cycles79,419,284/80,041,364, another1.100477/1.092017% reduction; sizes/working RAM/peaks unchanged. All1715root/9Debug/1656358native/fullhost/74sections/46interactiveVICE pass. [R273 evidence](FLAG_FLOW_R273.md), `optimization/round273-exact-flag-flow.json`. Do not plan its two removed CLCs again.
 
-## Highest impact for effort
+## Historical priority assessment at R273
 
 Continue ranking repeated target benefit and reusable proof against effort, following the user's priorities: broader recurrence/loop transformations, software-stack overhead, and safe coverage in complete applications. Do not plan the shipped link-write, word-return reload, recurrence inline or private call-input removals again.
 
@@ -95,7 +105,7 @@ The user's assessment of major remaining opportunities is the planning premise: 
 
 Use Peddle inside increments and one appropriate settled VICE batch after relevant full checks. Source arithmetic/address ABI remains D clear; supplemental tests do not widen it. Competitor reruns remain deferred.
 
-## Current measured state
+## Earlier measurements
 
 R267: original225-case XOR2,380,102→2,249,170cycles(5.501109%),370→366B. Original5,879-case stack-parameter division42,783,883→42,642,787cycles(0.329788%),568→564B. Resident working20/23B, arenas256B, allocated high-water9/8B, normal HW10/8B and lifecycle ZP6B each remain. Timed write high-water9→4and8→4is reduced traffic/coverage, not allocation release. Staticdivision remains504B/29workingB/41,808,699cycles. All33other prior profiles and paired ABI controls exact.80,346actual native pairs,6real opcode faults plus separate provenance-metadata fault,1,690root+15runnerunits,7targetedDebugentries(4newtests),4filteredoriginal-backend entries,fullhost241/571/9/109,74sections andfour-image36case/eight-stepVICEpass.41installedCLIemissions exact checkedcandidate. Two host fixtures improve−24B/−72cycles:original321round−20/−60,cumulative−6,682B/−126,442hostcycles;additive35round−4/−12separate.117archives/103modulePRGs/818sidecars exact. All3fullapps exactR266:its5.79–6.13%renderer reduction remains, no new app gain. Prior46interactiveVICEsteps transfer by exact identity. Host compile costs separate/no host speedclaim. Mainthread/noagents/no git mutation; CLTSDK/libc works.
 

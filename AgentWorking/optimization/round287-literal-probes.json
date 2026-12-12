@@ -1,0 +1,430 @@
+[
+  {
+    "status": "assembly experiments only",
+    "baseline": "R287",
+    "method": "Repeated immediate accumulator loads in literal display runs. Equal uses A only. Xcolor also dedicates X to color 1, without proving X dead. Check at first keyboard entry across 32 binary statuses. First trial gives flags, before and after cycles, before and after screen, color, game and SP/A/X/Y/P digest. Record pointer checked separately. PC changes, register liveness, hardware returns, page costs and observers still require proof.",
+    "rows": [
+      {
+        "name": "original",
+        "variant": "equal",
+        "prg_bytes": [
+          7443,
+          7369
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "f8c9332202895fbdaa5a852427b5c65f687e6012cd26fc20fe0053cc456c360d"
+        ],
+        "runs": 17,
+        "changed_runs": 13,
+        "removed_instruction_bytes": 74,
+        "cycles_saved": 29,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21206,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "original",
+        "variant": "xcolor",
+        "prg_bytes": [
+          7443,
+          7049
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "c547e3ab1c73afc2d8113f4a71c0a8e1713c0f96d21e3240eded72300482723b"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 394,
+        "cycles_saved": 163,
+        "cases": 32,
+        "matching": 0,
+        "first_trial": [
+          32,
+          21235,
+          21072,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "775452b4a40fbf597fa1ec98caace153c185f3a69a90c774efecc36ffedd7a22"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "equal",
+        "prg_bytes": [
+          7602,
+          7528
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "170bfd294d0c2bcdc80bb83dc04099419183ee1547bc1b8ddb30d508c5c7ee70"
+        ],
+        "runs": 17,
+        "changed_runs": 13,
+        "removed_instruction_bytes": 74,
+        "cycles_saved": 28,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21112,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "xcolor",
+        "prg_bytes": [
+          7602,
+          7215
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "2928faf74932d2bf9de4fff87d2c9199018a38a9e741d874dc1533d720807c7b"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 394,
+        "cycles_saved": 159,
+        "cases": 32,
+        "matching": 0,
+        "first_trial": [
+          32,
+          21140,
+          20981,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "775452b4a40fbf597fa1ec98caace153c185f3a69a90c774efecc36ffedd7a22"
+        ]
+      }
+    ]
+  },
+  {
+    "status": "assembly experiments only",
+    "baseline": "R287",
+    "method": "Repeated immediate accumulator loads in literal display runs. Save index through A and PHA, restore via PLA before the final immediate load. No HW stack proof. Check at first keyboard entry across 32 binary statuses. First trial gives flags, before and after cycles, before and after screen, color, game and SP/A/X/Y/P digest. Record pointer checked separately. PC changes, register liveness, hardware returns, page costs and observers still require proof.",
+    "rows": [
+      {
+        "name": "original",
+        "variant": "xsave",
+        "prg_bytes": [
+          7443,
+          7117
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "93144c6a8555e5adfe0259b97e287aadb2514690067be3fa0d94f931188f71d2"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 326,
+        "cycles_saved": 107,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21128,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "original",
+        "variant": "ysave",
+        "prg_bytes": [
+          7443,
+          7117
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "ec9311770a5a519357d1252d86bdd32a194882e8bc928c3c3b2bc081f7e3c2b4"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 326,
+        "cycles_saved": 107,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21128,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "xsave",
+        "prg_bytes": [
+          7602,
+          7276
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "e6668cae73b00035c1150a405e94eaf1bfe26474e76f147cfa36305e8d9d5242"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 326,
+        "cycles_saved": 107,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21033,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "ysave",
+        "prg_bytes": [
+          7602,
+          7276
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "d37ab1793f0694ea3e0d66e48bed773fc10a15b8d2ad5dce9ba091129787d2d4"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 326,
+        "cycles_saved": 107,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21033,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      }
+    ]
+  },
+  {
+    "status": "assembly experiments only",
+    "baseline": "R287",
+    "method": "Repeated immediate accumulator loads in literal display runs. Save index via one reserved byte in the remaining gap and restore before final immediate load. No stack change. Mutability and possible scratch observers require proof. Check at first keyboard entry across 32 binary statuses. First trial gives flags, before and after cycles, before and after screen, color, game and SP/A/X/Y/P digest. Record pointer checked separately. PC changes, register liveness, hardware returns, page costs and observers still require proof.",
+    "rows": [
+      {
+        "name": "original",
+        "variant": "xram",
+        "prg_bytes": [
+          7443,
+          7151
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "da9c662f3883ea4fa9bc0935dd2a121741b228698de4ad5337b8bff83ad50f63"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 292,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21113,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "original",
+        "variant": "yram",
+        "prg_bytes": [
+          7443,
+          7151
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "2c6f05c9e03bbd905c686f111c44b72b7d8478fe1ad0ad77174426f650b7e987"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 292,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21113,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "xram",
+        "prg_bytes": [
+          7602,
+          7310
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "34e9aa4236b9923cb16b255029f46b0c2fe55d0efdb239c4fe3f4cc86a26fb27"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 292,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21018,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "yram",
+        "prg_bytes": [
+          7602,
+          7310
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "a9167e81a1a8a2e4580c02fdc2c33ea5d8f03d12f1192af4053eaad3101c1313"
+        ],
+        "runs": 17,
+        "changed_runs": 17,
+        "removed_instruction_bytes": 292,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21018,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      }
+    ]
+  },
+  {
+    "status": "assembly experiments only",
+    "baseline": "R287",
+    "method": "Repeated immediate accumulator loads in literal display runs. Require at least seven removed LDA immediate operations. Save index via one reserved byte in the remaining gap and restore before final immediate load. No stack change. Mutability and possible scratch observers require proof. Check at first keyboard entry across 32 binary statuses. First trial gives flags, before and after cycles, before and after screen, color, game and SP/A/X/Y/P digest. Record pointer checked separately. PC changes, register liveness, hardware returns, page costs and observers still require proof.",
+    "rows": [
+      {
+        "name": "original",
+        "variant": "xselect",
+        "prg_bytes": [
+          7443,
+          7155
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "1b11b61360951c8a33ac545d2aab546715ab73c11c8245166bb5c4b641668be8"
+        ],
+        "runs": 17,
+        "changed_runs": 15,
+        "removed_instruction_bytes": 288,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21113,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "original",
+        "variant": "yselect",
+        "prg_bytes": [
+          7443,
+          7155
+        ],
+        "prg_sha256": [
+          "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+          "c76830ff1f3686ed96fc8091de67d38e0df06ab30216b4bda2341ca05ea16634"
+        ],
+        "runs": 17,
+        "changed_runs": 15,
+        "removed_instruction_bytes": 288,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21235,
+          21113,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "xselect",
+        "prg_bytes": [
+          7602,
+          7314
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "e7b86a7614cdc24c41c23ad5beb53968ccdb1e1ad0efdfec2a588cd17e4cb08e"
+        ],
+        "runs": 17,
+        "changed_runs": 15,
+        "removed_instruction_bytes": 288,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21018,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      },
+      {
+        "name": "idiomatic",
+        "variant": "yselect",
+        "prg_bytes": [
+          7602,
+          7314
+        ],
+        "prg_sha256": [
+          "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+          "c3d0ba5b6ce960d254723999d728eb692531b8cbcf2c904de8d2f7bcac9aed0e"
+        ],
+        "runs": 17,
+        "changed_runs": 15,
+        "removed_instruction_bytes": 288,
+        "cycles_saved": 122,
+        "cases": 32,
+        "matching": 32,
+        "first_trial": [
+          32,
+          21140,
+          21018,
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+          "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+        ]
+      }
+    ]
+  }
+]

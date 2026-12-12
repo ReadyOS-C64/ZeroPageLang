@@ -1,0 +1,589 @@
+{
+  "status": "assembly experiments only",
+  "baseline": "R287",
+  "method": "Share five identical instruction tails per game from a common immediate LDA to the same return, including four identical border calls. Test alone, and combined with the index register experiments. Check at first keyboard entry across 32 binary statuses. First trial gives flags, before and after cycles, before and after screen, color, game and SP/A/X/Y/P digest. Full gameplay, stack, return payloads, placement, page costs and observers still require proof. Direct entry compares CPU A/X/Y/SP/P, ordered absolute screen and IO stores and final border, for modes and messages 0/1/2, turns 1/2, outcomes 0/1/2/3/4/255 and statuses $20/$ff. Stack peak counts additional bytes below entry SP.",
+  "rows": [
+    {
+      "name": "original",
+      "variant": "tails",
+      "prg_bytes": [
+        7443,
+        6959
+      ],
+      "prg_sha256": [
+        "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+        "590af7831a6542443f9a98ce6bfd32eab5cbeb88dc4091078fcbbf66bc43128a"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_40_else:\n"
+          ],
+          "common_instructions": 58
+        },
+        {
+          "edges": [
+            "if_44_then:\n",
+            "if_48_then:\n"
+          ],
+          "common_instructions": 34
+        },
+        {
+          "edges": [
+            "if_45_then:\n",
+            "if_49_then:\n"
+          ],
+          "common_instructions": 34
+        },
+        {
+          "edges": [
+            "if_46_then:\n",
+            "if_50_then:\n"
+          ],
+          "common_instructions": 26
+        },
+        {
+          "edges": [
+            "if_47_then:\n",
+            "if_50_else:\n"
+          ],
+          "common_instructions": 46
+        }
+      ],
+      "cycles_saved": -3,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21235,
+        21238,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            0,
+            0
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            0,
+            0
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            -3,
+            0
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 12
+        }
+      }
+    },
+    {
+      "name": "original",
+      "variant": "xram-tails",
+      "prg_bytes": [
+        7443,
+        6750
+      ],
+      "prg_sha256": [
+        "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+        "9cff6223f67177cd2774cd5e612ff18674e8dad376374c84187e59270eefe997"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_40_else:\n"
+          ],
+          "common_instructions": 41
+        },
+        {
+          "edges": [
+            "if_44_then:\n",
+            "if_48_then:\n"
+          ],
+          "common_instructions": 27
+        },
+        {
+          "edges": [
+            "if_45_then:\n",
+            "if_49_then:\n"
+          ],
+          "common_instructions": 27
+        },
+        {
+          "edges": [
+            "if_46_then:\n",
+            "if_50_then:\n"
+          ],
+          "common_instructions": 20
+        },
+        {
+          "edges": [
+            "if_47_then:\n",
+            "if_50_else:\n"
+          ],
+          "common_instructions": 34
+        }
+      ],
+      "cycles_saved": 123,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21235,
+        21112,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            14,
+            45
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            36,
+            38
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            0,
+            18
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 0
+        }
+      }
+    },
+    {
+      "name": "original",
+      "variant": "xsave-tails",
+      "prg_bytes": [
+        7443,
+        6721
+      ],
+      "prg_sha256": [
+        "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d",
+        "8be8db6ea575fe7d5c1b8f539fa3fc132458bec139f8710e8600b0e4d22c393b"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_40_else:\n"
+          ],
+          "common_instructions": 42
+        },
+        {
+          "edges": [
+            "if_44_then:\n",
+            "if_48_then:\n"
+          ],
+          "common_instructions": 28
+        },
+        {
+          "edges": [
+            "if_45_then:\n",
+            "if_49_then:\n"
+          ],
+          "common_instructions": 28
+        },
+        {
+          "edges": [
+            "if_46_then:\n",
+            "if_50_then:\n"
+          ],
+          "common_instructions": 21
+        },
+        {
+          "edges": [
+            "if_47_then:\n",
+            "if_50_else:\n"
+          ],
+          "common_instructions": 35
+        }
+      ],
+      "cycles_saved": 108,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21235,
+        21127,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            11,
+            42
+          ],
+          "peak_stack": [
+            0,
+            1
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            33,
+            35
+          ],
+          "peak_stack": [
+            0,
+            1
+          ],
+          "slower": 0
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            -3,
+            15
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 14
+        }
+      }
+    },
+    {
+      "name": "idiomatic",
+      "variant": "tails",
+      "prg_bytes": [
+        7602,
+        7103
+      ],
+      "prg_sha256": [
+        "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+        "f5c0ee20ba0e756b8f0c1ec5acba6e2ebc304c683813699351ccf40acf70edab"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_36_then:\n",
+            "if_36_else:\n"
+          ],
+          "common_instructions": 58
+        },
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_44_then:\n"
+          ],
+          "common_instructions": 34
+        },
+        {
+          "edges": [
+            "if_41_then:\n",
+            "if_45_then:\n"
+          ],
+          "common_instructions": 34
+        },
+        {
+          "edges": [
+            "if_42_then:\n",
+            "if_46_then:\n"
+          ],
+          "common_instructions": 26
+        },
+        {
+          "edges": [
+            "if_43_then:\n",
+            "if_46_else:\n"
+          ],
+          "common_instructions": 46
+        }
+      ],
+      "cycles_saved": 0,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21140,
+        21140,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            0,
+            0
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            -3,
+            0
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 2
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            -3,
+            0
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 18
+        }
+      }
+    },
+    {
+      "name": "idiomatic",
+      "variant": "xram-tails",
+      "prg_bytes": [
+        7602,
+        6909
+      ],
+      "prg_sha256": [
+        "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+        "2170a3f7b87fb1600edff39f65202d1d31b9cdd6f626a60ed2ee0904b94b3858"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_36_then:\n",
+            "if_36_else:\n"
+          ],
+          "common_instructions": 41
+        },
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_44_then:\n"
+          ],
+          "common_instructions": 27
+        },
+        {
+          "edges": [
+            "if_41_then:\n",
+            "if_45_then:\n"
+          ],
+          "common_instructions": 27
+        },
+        {
+          "edges": [
+            "if_42_then:\n",
+            "if_46_then:\n"
+          ],
+          "common_instructions": 20
+        },
+        {
+          "edges": [
+            "if_43_then:\n",
+            "if_46_else:\n"
+          ],
+          "common_instructions": 34
+        }
+      ],
+      "cycles_saved": 121,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21140,
+        21019,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            14,
+            43
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            35,
+            36
+          ],
+          "peak_stack": [
+            0,
+            0
+          ],
+          "slower": 0
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            0,
+            18
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 0
+        }
+      }
+    },
+    {
+      "name": "idiomatic",
+      "variant": "xsave-tails",
+      "prg_bytes": [
+        7602,
+        6880
+      ],
+      "prg_sha256": [
+        "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b",
+        "ae51a23d487a1f5becb28032033ea53444c5a895a8dc1877520c90225429c9d1"
+      ],
+      "shared": [
+        {
+          "edges": [
+            "if_36_then:\n",
+            "if_36_else:\n"
+          ],
+          "common_instructions": 42
+        },
+        {
+          "edges": [
+            "if_40_then:\n",
+            "if_44_then:\n"
+          ],
+          "common_instructions": 28
+        },
+        {
+          "edges": [
+            "if_41_then:\n",
+            "if_45_then:\n"
+          ],
+          "common_instructions": 28
+        },
+        {
+          "edges": [
+            "if_42_then:\n",
+            "if_46_then:\n"
+          ],
+          "common_instructions": 21
+        },
+        {
+          "edges": [
+            "if_43_then:\n",
+            "if_46_else:\n"
+          ],
+          "common_instructions": 35
+        }
+      ],
+      "cycles_saved": 106,
+      "cases": 32,
+      "matching": 32,
+      "first_trial": [
+        32,
+        21140,
+        21034,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0",
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ],
+      "direct": {
+        "renderMessage": {
+          "cases": 6,
+          "cycles_saved": [
+            11,
+            40
+          ],
+          "peak_stack": [
+            0,
+            1
+          ],
+          "slower": 0
+        },
+        "renderMode": {
+          "cases": 6,
+          "cycles_saved": [
+            32,
+            33
+          ],
+          "peak_stack": [
+            0,
+            1
+          ],
+          "slower": 0
+        },
+        "renderOutcome": {
+          "cases": 72,
+          "cycles_saved": [
+            -3,
+            16
+          ],
+          "peak_stack": [
+            4,
+            4
+          ],
+          "slower": 14
+        }
+      }
+    }
+  ]
+}

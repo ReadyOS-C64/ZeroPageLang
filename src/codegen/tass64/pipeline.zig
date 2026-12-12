@@ -1383,7 +1383,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         return err;
     };
+    const rotation = @import("rotated_loop.zig");
+    var rotated: ?rotation.Plan = null;
     if (recurrence_inline) |text| {
+        rotated = rotation.plan(loop_call_arena.allocator(), optimized, text) catch |err| {
+            allocator.free(text);
+            allocator.free(optimized);
+            return err;
+        };
         allocator.free(optimized);
         optimized = text;
     }
@@ -1408,7 +1415,7 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         }
     }
     if (@import("builtin").is_test and stop == .before_constant_placement) return optimized;
-    const placed = @import("constant_placement.zig").rewrite(allocator, program, optimized) catch |err| {
+    const placed = @import("constant_placement.zig").rewriteWithRotation(allocator, program, optimized, rotated) catch |err| {
         allocator.free(optimized);
         return err;
     };

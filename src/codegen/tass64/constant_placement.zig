@@ -419,6 +419,10 @@ fn transform(a: Allocator, p: ast.Program, image: Image) !?Text {
 }
 
 pub fn rewrite(allocator: Allocator, p: ast.Program, assembly: Text) !?[]u8 {
+    return rewriteWithRotation(allocator, p, assembly, null);
+}
+
+pub fn rewriteWithRotation(allocator: Allocator, p: ast.Program, assembly: Text, rotation: ?@import("rotated_loop.zig").Plan) !?[]u8 {
     if (std.mem.indexOf(u8, assembly, "; fixed-extent regional control ") == null or
         std.mem.indexOf(u8, assembly, "; placed immutable tables ") != null or
         (std.mem.indexOf(u8, assembly, "zeropage_lookup_") == null and std.mem.indexOf(u8, assembly, "zeropage_arr_") == null)) return null;
@@ -432,6 +436,11 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, assembly: Text) !?[]u8 {
     const image = try Image.scan(a, p, assembly, index_bytes) orelse return null;
     const result = try transform(a, p, image) orelse return null;
     const startup = try @import("startup_placement.zig").rewrite(a, p, result, index_bytes);
+    if (startup) |placed| {
+        if (rotation) |r| {
+            if (try r.apply(a, p, placed, index_bytes)) |edited| return try allocator.dupe(u8, edited);
+        }
+    }
     return try allocator.dupe(u8, startup orelse result);
 }
 

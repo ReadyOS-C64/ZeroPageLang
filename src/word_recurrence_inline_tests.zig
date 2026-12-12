@@ -221,3 +221,23 @@ test "stride index survives both binary exits and is reloaded only after the dec
         }
     }
 }
+
+test "rotated binary loop consumes a proven startup gap and leaves the decimal loop intact" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const renamed = try std.mem.replaceOwned(u8, a, text, "drawCell", "paintTile");
+    const moved = try std.mem.replaceOwned(u8, a, renamed, "0x0400", "0xc000");
+    const parsed = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, moved, "0xd800", "0x9000"));
+    const after = try pipeline.emitProgram(a, parsed.program);
+    const prefix = "zeropage_loop_inline_paintTile_pixelOffset_8_";
+    const stop = std.mem.indexOf(u8, after, "zeropage_resume_init:") orelse return error.NoStartup;
+    try std.testing.expect(std.mem.indexOf(u8, after[0..stop], prefix ++ "set:\n    adc #191\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after[0..stop], "    adc #192\n") != null);
+    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after[0..stop], "    adc #144\n"));
+    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "rotate:\n    sta paintTile_pixel\n    sta pixelOffset_pixel\n    tay\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "binary:\n    sta paintTile_offset\n    stx paintTile_offset+1\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "    cmp #9\n    bcc " ++ prefix ++ "rotate\n    jmp for_8_done\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "    jmp " ++ prefix ++ "binary\n" ++ prefix ++ "decimal:\n    lda #16\n" ++ prefix ++ "slow:\n    jsr pixelOffset\n") != null);
+}

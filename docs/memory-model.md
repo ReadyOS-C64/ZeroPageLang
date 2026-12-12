@@ -664,3 +664,12 @@ ZP reservation and releases no software arena capacity; an actual hardware peak
 can grow by one byte. Physical software/hardware stack observers retain the
 ordinary scratch path. Report loaded-code reduction, software allocation and
 hardware high-water separately. See `AgentWorking/RELATIVE_WORD_TRANSPORT_R276.md`.
+
+### Binary loop placement
+
+A closed static program can place a private binary loop inside the
+verified gap after the startup jump. In the [R287 games](../AgentWorking/ROTATED_LOOP_R287.md)
+the new section begins at $0900. Its 100 instruction bytes and 109
+padding bytes end just before the scratch words at $09d1. No new
+zero-page bytes, stack space, arenas or static data are reserved.
+The whole section counts toward the loaded image.

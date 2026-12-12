@@ -1,5 +1,21 @@
 # Testing
 
+## Replaying R287 binary loop rotation
+
+Use the R286 compiler at 4bd8d79 for BEFORE and the R287 build for
+AFTER. Use unchanged game sources and the pinned assembler.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_rotated_loop.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 32,768 seed cases per game in source-binding-proof.json,
+44 rejected corruptions in adverse/proof.json and 1,656,358
+application comparisons in native-proof.json. The [R287 report](../AgentWorking/ROTATED_LOOP_R287.md)
+explains the mask, ordered memory accesses and expected timing.
+
 ## Replaying R286 stride index forwarding
 
 Use the R285 compiler at `0dd751e` for BEFORE and the R286 build for

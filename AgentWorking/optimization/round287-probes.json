@@ -1,0 +1,599 @@
+{
+  "status": "assembly experiment only",
+  "baseline": "R286",
+  "rows": [
+    {
+      "name": "original",
+      "mode": "startup",
+      "status": "green",
+      "pairs": 32,
+      "matched_instructions": 102752,
+      "cycles": [
+        743936,
+        679712
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        10,
+        10
+      ],
+      "source_cuts": [
+        7392,
+        7392
+      ],
+      "formal_bytes": [
+        23232,
+        23232
+      ],
+      "source_masks": [
+        1609433088,
+        1609433088
+      ],
+      "real_jsrs": [
+        1216,
+        1216
+      ],
+      "validated_return_payload_bytes": [
+        2432,
+        2432
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        32,
+        32
+      ],
+      "binary_cells": 288,
+      "removed_reads": 7200
+    },
+    {
+      "name": "original",
+      "mode": "keys",
+      "status": "green",
+      "pairs": 272,
+      "matched_instructions": 2695981,
+      "cycles": [
+        18558425,
+        17013944
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        16,
+        16
+      ],
+      "source_cuts": [
+        182956,
+        182956
+      ],
+      "formal_bytes": [
+        568716,
+        568716
+      ],
+      "source_masks": [
+        2146435071,
+        2146435071
+      ],
+      "real_jsrs": [
+        32904,
+        32904
+      ],
+      "validated_return_payload_bytes": [
+        65808,
+        65808
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        759,
+        759
+      ],
+      "binary_cells": 6831,
+      "removed_reads": 170775
+    },
+    {
+      "name": "original",
+      "mode": "cell",
+      "status": "green",
+      "pairs": 81920,
+      "matched_instructions": 31866260,
+      "cycles": [
+        156880208,
+        146113912
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        4,
+        4
+      ],
+      "source_cuts": [
+        2703360,
+        2703360
+      ],
+      "formal_bytes": [
+        8273920,
+        8273920
+      ],
+      "source_masks": [
+        16252928,
+        16252928
+      ],
+      "real_jsrs": [
+        614400,
+        614400
+      ],
+      "validated_return_payload_bytes": [
+        1228800,
+        1228800
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        0,
+        0
+      ],
+      "binary_cells": 40960,
+      "removed_reads": 1024000
+    },
+    {
+      "name": "original",
+      "mode": "kernels",
+      "status": "green",
+      "pairs": 741347,
+      "matched_instructions": 19759609,
+      "cycles": [
+        56341651,
+        56341651
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        2,
+        2
+      ],
+      "source_cuts": [
+        1482694,
+        1482694
+      ],
+      "formal_bytes": [
+        4276108,
+        4276108
+      ],
+      "source_masks": [
+        7413760,
+        7413760
+      ],
+      "real_jsrs": [
+        741347,
+        741347
+      ],
+      "validated_return_payload_bytes": [
+        1482694,
+        1482694
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        0,
+        0
+      ],
+      "binary_cells": 0,
+      "removed_reads": 0
+    },
+    {
+      "name": "original",
+      "mode": "renderer",
+      "status": "green",
+      "pairs": 4608,
+      "matched_instructions": 5061076,
+      "cycles": [
+        70350740,
+        59523488
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "source_cuts": [
+        1004544,
+        1004544
+      ],
+      "formal_bytes": [
+        3161088,
+        3161088
+      ],
+      "source_masks": [
+        31981568,
+        31981568
+      ],
+      "real_jsrs": [
+        129024,
+        129024
+      ],
+      "validated_return_payload_bytes": [
+        258048,
+        258048
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        4608,
+        4608
+      ],
+      "binary_cells": 41472,
+      "removed_reads": 1036800
+    },
+    {
+      "name": "idiomatic",
+      "mode": "startup",
+      "status": "green",
+      "pairs": 32,
+      "matched_instructions": 101504,
+      "cycles": [
+        740896,
+        676672
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        10,
+        10
+      ],
+      "source_cuts": [
+        7392,
+        7392
+      ],
+      "formal_bytes": [
+        22336,
+        22336
+      ],
+      "source_masks": [
+        1609433088,
+        1609433088
+      ],
+      "real_jsrs": [
+        1216,
+        1216
+      ],
+      "validated_return_payload_bytes": [
+        2432,
+        2432
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        32,
+        32
+      ],
+      "binary_cells": 288,
+      "removed_reads": 7200
+    },
+    {
+      "name": "idiomatic",
+      "mode": "keys",
+      "status": "green",
+      "pairs": 272,
+      "matched_instructions": 2665250,
+      "cycles": [
+        18485220,
+        16940739
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        16,
+        16
+      ],
+      "source_cuts": [
+        182956,
+        182956
+      ],
+      "formal_bytes": [
+        547464,
+        547464
+      ],
+      "source_masks": [
+        2146435071,
+        2146435071
+      ],
+      "real_jsrs": [
+        32904,
+        32904
+      ],
+      "validated_return_payload_bytes": [
+        65808,
+        65808
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        759,
+        759
+      ],
+      "binary_cells": 6831,
+      "removed_reads": 170775
+    },
+    {
+      "name": "idiomatic",
+      "mode": "cell",
+      "status": "green",
+      "pairs": 81920,
+      "matched_instructions": 31866260,
+      "cycles": [
+        157207888,
+        146441592
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        4,
+        4
+      ],
+      "source_cuts": [
+        2703360,
+        2703360
+      ],
+      "formal_bytes": [
+        8273920,
+        8273920
+      ],
+      "source_masks": [
+        16252928,
+        16252928
+      ],
+      "real_jsrs": [
+        614400,
+        614400
+      ],
+      "validated_return_payload_bytes": [
+        1228800,
+        1228800
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        0,
+        0
+      ],
+      "binary_cells": 40960,
+      "removed_reads": 1024000
+    },
+    {
+      "name": "idiomatic",
+      "mode": "kernels",
+      "status": "green",
+      "pairs": 741347,
+      "matched_instructions": 19766502,
+      "cycles": [
+        56435554,
+        56435554
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        2,
+        2
+      ],
+      "source_cuts": [
+        1482694,
+        1482694
+      ],
+      "formal_bytes": [
+        4276108,
+        4276108
+      ],
+      "source_masks": [
+        7413760,
+        7413760
+      ],
+      "real_jsrs": [
+        741347,
+        741347
+      ],
+      "validated_return_payload_bytes": [
+        1482694,
+        1482694
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        0,
+        0
+      ],
+      "binary_cells": 0,
+      "removed_reads": 0
+    },
+    {
+      "name": "idiomatic",
+      "mode": "renderer",
+      "status": "green",
+      "pairs": 4608,
+      "matched_instructions": 5226964,
+      "cycles": [
+        70972820,
+        60145568
+      ],
+      "regressions": 0,
+      "worst_delta": 0,
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "source_cuts": [
+        1004544,
+        1004544
+      ],
+      "formal_bytes": [
+        3096576,
+        3096576
+      ],
+      "source_masks": [
+        31981568,
+        31981568
+      ],
+      "real_jsrs": [
+        129024,
+        129024
+      ],
+      "validated_return_payload_bytes": [
+        258048,
+        258048
+      ],
+      "changed_raw_hardware_bytes_with_actual_call_provenance": 0,
+      "board_oracles": [
+        4608,
+        4608
+      ],
+      "binary_cells": 41472,
+      "removed_reads": 1036800
+    }
+  ],
+  "method": "R286 post-assembly experiments. First trial gives binary flags, old and new cycles to first input and common screen, color, game and SP/A/X/Y/P digest. Record pointer checked independently. Full application Peddle rows are for rotated only. No VICE or compiler claims for these probes.",
+  "probes": [
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "a7334c0424cc207f8c34e3c4cb934cd64e1ae557b55d9904ed622e41678c8900"
+      ],
+      "fast_path": [
+        5946,
+        6009
+      ],
+      "filled": 5992,
+      "cycles_saved": 513,
+      "variant": "short",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        22729,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "cc9f7ae4faa113da14fe2d3bb1eb0ca59696a857c0ec1812e1fc5a4e0ddb4e6b"
+      ],
+      "fast_path": [
+        6101,
+        6164
+      ],
+      "filled": 6147,
+      "cycles_saved": 504,
+      "variant": "short",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        22643,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "de29abad2c68396ad454d944ae8647d6236d912a51e83023f9e81c72379a46cf"
+      ],
+      "fast_path": [
+        2272,
+        2378
+      ],
+      "filled": 2318,
+      "cycles_saved": 1494,
+      "variant": "loop",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        21748,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "cccbe43023a5918b97d589b2019b78377a5111977ac9292bce3a44d21224440d"
+      ],
+      "fast_path": [
+        2272,
+        2378
+      ],
+      "filled": 2318,
+      "cycles_saved": 1494,
+      "variant": "loop",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        21653,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "858ab8ed628657952b449574e7133278f342e7fb18a696131483b7da53c7906d"
+      ],
+      "fast_path": [
+        2304,
+        2404
+      ],
+      "filled": 2372,
+      "cycles_saved": 2007,
+      "variant": "rotated",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        21235,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "19f4269b7891fcd00555ec5230484d7e615077adb037cecc5a39b637ac951c4b"
+      ],
+      "fast_path": [
+        2304,
+        2404
+      ],
+      "filled": 2372,
+      "cycles_saved": 2007,
+      "variant": "rotated",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        21140,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    }
+  ]
+}

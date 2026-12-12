@@ -13,7 +13,16 @@ test "constant placement recovers both groups in complete applications" {
         const before = try pipeline.emitBeforeConstantPlacementForTest(a, p);
         const after = try placement.rewrite(a, p, before) orelse return error.NoPlacement;
         try std.testing.expect(std.mem.indexOf(u8, after, "; placed immutable tables bytes=67 ") != null);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+        const original = try pipeline.emitBeforeRecurrenceInlineForTest(a, p);
+        const inline_text = try @import("codegen/tass64/word_recurrence_inline.zig").rewrite(a, p, original) orelse return error.NoInline;
+        const rotation = try @import("codegen/tass64/rotated_loop.zig").plan(a, original, inline_text) orelse return error.NoRotation;
+        const final = try placement.rewriteWithRotation(a, p, before, rotation) orelse return error.NoPlacement;
+        try std.testing.expect(!std.mem.eql(u8, final, after));
+        try std.testing.expectEqualStrings(final, try pipeline.emitProgram(a, p));
+        const damaged = try std.mem.replaceOwned(u8, a, before, "    lda drawCell_chosen_color\n", "    lda drawCell_cell\n");
+        try std.testing.expect(!std.mem.eql(u8, damaged, before));
+        const fallback = try placement.rewriteWithRotation(a, p, damaged, rotation) orelse return error.NoPlacement;
+        try std.testing.expect(std.mem.indexOf(u8, fallback, "owner=compiler:rotate_") == null);
         try std.testing.expect(try placement.rewrite(a, p, after) == null);
     }
 }

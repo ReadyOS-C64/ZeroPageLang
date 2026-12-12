@@ -1,5 +1,20 @@
 # ZeroPage Design Learnings
 
+## Carrying proof across layout passes
+
+[R287](ROTATED_LOOP_R287.md) builds a binary loop only from a successful
+private recurrence rewrite. Capture the original instructions, replacement
+and all label fragments in storage that outlives the inlined image. A
+direct pass test can keep borrowed slices alive accidentally. Run the full
+pipeline after intervening passes free their input. Recheck the original
+body, all labels and the final program extent before committing a plan.
+
+Keep a mode test on entry and move the repeated counter check to the
+latch. Prove that no operation in the specialized path can change D and
+that the next index is nonzero. For masked writes, compare the effects
+per pixel and measure both arms. A fixed cycles-per-board claim can hide
+the different costs of empty and filled pixels.
+
 ## Keeping an index through a control-flow join
 
 [R286](STRIDE_INDEX_R286.md) ties the register choice for the stride
