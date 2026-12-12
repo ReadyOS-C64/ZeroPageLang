@@ -1,5 +1,21 @@
 # Testing
 
+## Replaying R286 stride index forwarding
+
+Use the R285 compiler at `0dd751e` for BEFORE and the R286 build for
+AFTER. Run with the pinned assembler and unchanged game sources.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_stride_index.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 73,728 isolated cases per game in source-binding-proof.json,
+26 rejected corruptions in adverse/proof.json and 1,656,358 application
+pairs in native-proof.json. See [R286](../AgentWorking/STRIDE_INDEX_R286.md)
+for the binary and decimal checks and cumulative timings.
+
 ## Replaying R285 startup placement
 
 Set `BEFORE` to the compiler from R284 at `58266f4` and `AFTER` to the

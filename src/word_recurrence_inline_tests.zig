@@ -21,7 +21,7 @@ test "word recurrence inline retains real normal and private entries and complet
         try std.testing.expect(std.mem.indexOf(u8, after, "; word recurrence inline owner=drawCell callee=pixelOffset growth=54 retained_entries=1") != null);
         try std.testing.expect(std.mem.indexOf(u8, after, "    jsr zeropage_loop_step_drawCell_pixelOffset_8_entry\n") == null);
         try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_loop_inline_drawCell_pixelOffset_8_slow:\n    jsr pixelOffset\nzeropage_loop_inline_drawCell_pixelOffset_8_done:\n") != null);
-        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, "    jmp zeropage_loop_inline_drawCell_pixelOffset_8_done\n"));
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, "    jmp zeropage_loop_inline_drawCell_pixelOffset_8_ready\n"));
         const original_start = std.mem.indexOf(u8, before, "; zeropage_section_begin owner=compiler:loop_step_pixelOffset kind=code").?;
         const original_end = std.mem.indexOfPos(u8, before, original_start, "; fixed-extent loop word recurrence bytes=").?;
         try std.testing.expect(std.mem.indexOf(u8, after, before[original_start..original_end]) != null);
@@ -112,7 +112,7 @@ test "inline binary stride keeps the low result in A and publishes every high by
             \\    inx
             \\zeropage_loop_inline_drawCell_{0s}_8_publish:
             \\    stx {0s}_offset+1
-            \\    jmp zeropage_loop_inline_drawCell_{0s}_8_done
+            \\    jmp zeropage_loop_inline_drawCell_{0s}_8_ready
         , .{name});
         try std.testing.expect(std.mem.indexOf(u8, after, expected) != null);
         const collision = try std.fmt.allocPrint(a, "zeropage_loop_inline_drawCell_{s}_8_publish", .{name});
@@ -131,7 +131,7 @@ test "recurrence forwards only the adjacent private capture and preserves its st
     const start = std.mem.indexOf(u8, after, "; zeropage_loop_capture source=drawCell_pixel\n    sta drawCell_pixel\n").?;
     const end = std.mem.indexOfPos(u8, after, start, "    sta pixelOffset_pixel\n").?;
     try std.testing.expect(std.mem.indexOf(u8, after[start..end], "    lda drawCell_pixel\n") == null);
-    try std.testing.expect(std.mem.indexOf(u8, after[end..], "    ldy drawCell_pixel\n    sty zeropage_call_arg_2\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after[end..], "    ldy drawCell_pixel\nzeropage_loop_inline_drawCell_pixelOffset_8_ready:\n    sta drawCell_offset\n    stx drawCell_offset+1\n    sty zeropage_call_arg_2\n") != null);
     try std.testing.expectEqual(std.mem.count(u8, before, "    sta drawCell_pixel\n"), std.mem.count(u8, after, "    sta drawCell_pixel\n"));
     try std.testing.expectEqual(std.mem.count(u8, before, "    sta pixelOffset_pixel\n"), std.mem.count(u8, after, "    sta pixelOffset_pixel\n"));
     for ([_][]const u8{ "    lda #0", "    tax", "    sta drawCell_chosen_color", "entry_before_reload:", "; zeropage_future_observer", "    beq for_8_done" }) |edit| {
@@ -154,7 +154,7 @@ test "inline carry guard restores decimal entry and feeds binary ADC without CLC
     const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
     const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
     const prefix = "zeropage_loop_inline_drawCell_pointAt_8_";
-    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "entry:\n    lda #153\n    adc #1\n    bcs " ++ prefix ++ "decimal\n    ldx pointAt_pixel\n    beq " ++ prefix ++ "seed\n    lda @w zeropage_loop_step_drawCell_pointAt_8_steps,x\n    adc pointAt_offset\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "entry:\n    lda #153\n    adc #1\n    bcs " ++ prefix ++ "decimal\n    ldy pointAt_pixel\n    beq " ++ prefix ++ "seed\n    lda @w zeropage_loop_step_drawCell_pointAt_8_steps,y\n    adc pointAt_offset\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "decimal:\n    lda #16\n" ++ prefix ++ "slow:\n    jsr pointAt\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_loop_step_drawCell_pointAt_8_entry:\n    lda #9\n    clc\n    adc #1\n    cmp #10\n") != null);
     for ([_][2][]const u8{
@@ -177,7 +177,7 @@ test "recurrence selector uses Y only across a closed predicate and two killing 
     const parsed = try parser.parseSource(a, input);
     const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
     const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
-    const selected = "    ldy paintTile_pixel\n    sty zeropage_call_arg_2\n    sty glyphFilled_pixel\n";
+    const selected = "    ldy paintTile_pixel\nzeropage_loop_inline_paintTile_pixelOffset_8_ready:\n    sta paintTile_offset\n    stx paintTile_offset+1\n    sty zeropage_call_arg_2\n    sty glyphFilled_pixel\n";
     try std.testing.expect(std.mem.indexOf(u8, after, selected) != null);
     try std.testing.expect(std.mem.indexOf(u8, after, "if_39_then:\n    clc\n    adc #0\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, after, "if_39_else:\n    adc #0\n") != null);
@@ -196,5 +196,28 @@ test "recurrence selector uses Y only across a closed predicate and two killing 
         try std.testing.expect(!std.mem.eql(u8, before, changed));
         if (try pass.rewrite(a, parsed.program, changed)) |result|
             try std.testing.expect(std.mem.indexOf(u8, result, "    ldy paintTile_pixel\n") == null);
+    }
+}
+
+test "stride index survives both binary exits and is reloaded only after the decimal call" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const parsed = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "pixelOffset", "locate"));
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
+    const prefix = "zeropage_loop_inline_drawCell_locate_8_";
+    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, "    jmp " ++ prefix ++ "ready\n"));
+    try std.testing.expect(std.mem.indexOf(u8, after, "    jsr locate\n" ++ prefix ++ "done:\n    ldy drawCell_pixel\n" ++ prefix ++ "ready:\n    sta drawCell_offset\n    stx drawCell_offset+1\n    sty zeropage_call_arg_2\n    sty glyphFilled_pixel\n") != null);
+    // A different source at the second call must retain its own load.
+    for ([_][]const u8{ "drawCell_offset", "drawCell_chosen_color" }) |other| {
+        const old = "    lda drawCell_pixel\n    sta zeropage_call_arg_2\n";
+        const changed = try std.mem.replaceOwned(u8, a, before, old, try std.fmt.allocPrint(a, "    lda {s}\n    sta zeropage_call_arg_2\n", .{other}));
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        if (try pass.rewrite(a, parsed.program, changed)) |result| {
+            try std.testing.expect(std.mem.indexOf(u8, result, prefix ++ "ready:") == null);
+            try std.testing.expect(std.mem.indexOf(u8, result, "    ldx locate_pixel\n") != null);
+        }
     }
 }

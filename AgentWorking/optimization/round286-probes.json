@@ -1,0 +1,157 @@
+{
+  "status": "assembly experiments only",
+  "baseline": "R286",
+  "method": "Use existing padding for a binary path. Compare from main to first keyboard entry across 32 binary flags. First trial gives flags, old and new cycles and common screen, color, game and SP/A/X/Y/P digest. Record pointer checked separately. No complete gameplay, observer, bus, source cut or VICE claim.",
+  "rows": [
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "873195ae970add8f7efe68d71304e8bc8eaf328aace5aa47115721e1b5082871"
+      ],
+      "fast_path": [
+        5949,
+        6013
+      ],
+      "empty": 5997,
+      "cycles_saved": 432,
+      "variant": "pointer",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        22810,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "16757753c8e5d0aea04fba8dd95978896d69489de68584c0781b38a3d81145cf"
+      ],
+      "fast_path": [
+        6104,
+        6168
+      ],
+      "empty": 6152,
+      "cycles_saved": 360,
+      "variant": "pointer",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        22787,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "08f0214a99099e6132c46191747c4d2dc99cbdbe39e886d1b8dfd3938a9b1c70"
+      ],
+      "fast_path": [
+        5946,
+        6017
+      ],
+      "filled": 5992,
+      "cycles_saved": 513,
+      "variant": "split",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        22729,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "74950d7d915caf2632e0c38e5cbb13eb5aba843b4e3357aefe409a7e17019bac"
+      ],
+      "fast_path": [
+        6101,
+        6172
+      ],
+      "filled": 6147,
+      "cycles_saved": 504,
+      "variant": "split",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        22643,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8",
+        "4c5a2b67f0b4b3b3e8e8921808d419762be57b1e1fd4113d3d754fe2335b0cb3"
+      ],
+      "fast_path": [
+        5946,
+        6014
+      ],
+      "filled": 5992,
+      "cycles_saved": 513,
+      "variant": "common",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23242,
+        22729,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc",
+        "72f0a0176d353ca36e22abbe381da0b8c41f72ed6348f61df1539e268868a9e5"
+      ],
+      "fast_path": [
+        6101,
+        6169
+      ],
+      "filled": 6147,
+      "cycles_saved": 504,
+      "variant": "common",
+      "cases": 32,
+      "first_trial": [
+        32,
+        23147,
+        22643,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    }
+  ]
+}

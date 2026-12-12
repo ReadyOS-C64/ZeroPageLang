@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Keeping an index through a control-flow join
+
+[R286](STRIDE_INDEX_R286.md) ties the register choice for the stride
+load to a later reload of an equal capture. Match the last two physical
+stores of A, protect the captured byte from aliasing writes and check
+all incoming edges by PC. If a helper may clobber Y, place the reload
+on its return path. Check the exact instruction killing N/Z after the
+join. Compare register state at real calls and compare operand traces
+even if the final frame bytes agree.
+
 ## Packing private storage into an initializer
 
 Protect each changed instruction operand as well as the source and

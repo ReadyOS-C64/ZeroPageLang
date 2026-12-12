@@ -1,15 +1,16 @@
 # Next optimizer work on application size and loop speed
 
-Use [R285](STARTUP_PLACEMENT_R285.md) as the baseline. Work exclusively in the
+Use [R286](STRIDE_INDEX_R286.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
-1. **Reuse Y through the word recurrence.** The
-   [R285 binary experiment](optimization/round285-probes.json) saves
-   another 324 cycles to first input in each game. Bind the capture and
-   its formal, both binary paths, Y-indexed stride and decimal reload.
-   Verify N/Z at the LSR, actual stores, helper registers, call sites
-   and all input domains. Recheck the startup map after changing code.
+1. **Specialize binary screen and color writes.** The [R286 probes](optimization/round286-probes.json)
+   recover 513 and 504 cycles at startup. The 68-byte variant fits in
+   73 bytes of unreachable padding. Prove section ownership and all
+   indexed observers. Verify source boundaries, mask updates, pointer
+   bytes, volatile effects, branch pages and flags for both predicate
+   arms. Keep the real decimal path. Test a more compact shared tail
+   and a faster loop backedge before settling on layout.
 2. **Prove the affected byte ranges for further compaction.** The
    [R283 prototypes](optimization/round283-startup-probes.json) save
    58, 157 or 237 bytes relative to R283. R285 already captures the
@@ -26,11 +27,7 @@ stack pairs and the complete application differential.
    Check split section ownership and all branch pages. The earlier
    [256-byte shift](optimization/round282-initialization-probes.json)
    also needs proof for relocated pointer values.
-3. **Reduce repeated screen and color address arithmetic.** Measure a
-   binary path that avoids recomputing the low byte. Preserve full-word
-   arithmetic and decimal behavior, direct helper domains, volatile
-   write order, pointer bytes, and register and flag consumers.
-4. **Revisit stack frames and calls.** Profile the paired nested
+3. **Revisit stack frames and calls.** Profile the paired nested
    applications for repeated stack parameter and frame traffic. Preserve
    real calls and the original ABI, module and DLL roots.
 
@@ -38,6 +35,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R286](STRIDE_INDEX_R286.md) kept the stride index in Y and saved
+324 cycles per redraw. [R285](STARTUP_PLACEMENT_R285.md) recovered
+eight bytes and 305 startup cycles in both games.
 
 [R284](SELECTOR_REGISTER_R284.md) kept a word in A/X while copying a
 selector in Y and saved 324 cycles per redraw.

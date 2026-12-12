@@ -1,5 +1,10 @@
 # Optimizations
 
+A private binary stride can keep its table index in Y across both
+the first iteration and later updates. Only the decimal helper return
+reloads the selector. [R286](../AgentWorking/STRIDE_INDEX_R286.md)
+saves four cycles per pixel at unchanged PRG size in both games.
+
 A closed static image can reuse space from repeated register definitions
 and compiler scratch stores at startup. A jump skips the relocated call
 arguments. The compiler checks each operand for observers and keeps
