@@ -4,13 +4,13 @@ Use [R304](PRIVATE_WORD_WRITES_R304.md) as the baseline. Reproduce
 the [display trial](optimization/round304-display-probe.py) and keep
 the eight paired ABI controls, XOR and both application families.
 
-1. Prove a bounded seed and stride range for the closed binary loop.
-   Require every indexed store to have the same effective address
-   and dummy read. Preserve the decimal path, both incoming jumps,
-   original helper table, final private bytes, flags and page costs.
-2. Keep Y across both stores by compensating each stride for INY.
-   The trial saves 66 cycles per cell. Separately prove carry clear
-   after the screen high addition to save another 18 cycles.
+1. Prove bounded seed and stride ranges for the closed binary loop.
+   Keep the screen page in X and Y zero at the stores. The trial
+   saved 40 cycles per cell. The indexed variant changed 6,072 dummy
+   reads per game and must stay disabled.
+2. Check both entry jumps, page transitions, final X, C and V,
+   the private bytes and decimal path. Reject unknown base ranges,
+   observers, extra incoming edges and page cost regressions.
 3. Replay both games at cell, board, render and keyboard boundaries.
    Check ordered bus accesses, calls, all source bytes and return
    registers. Include faults at page boundaries. Broaden the same

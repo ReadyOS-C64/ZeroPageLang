@@ -80,6 +80,16 @@ byte and flags at exit. It saves 66 cycles per cell. Reusing carry
 after a bounded screen page addition saves another 18. With both
 changes, 272 keyboard runs per game dropped from 14,087,420 to
 13,513,616 cycles and 14,015,221 to 13,441,417. Size stayed at 6,654
-and 6,819 bytes. These results are experimental. The compiler still
-needs to establish bounds on all base values and indexed dummy reads,
-preserve private state and prove the alternate entry and decimal paths.
+and 6,819 bytes. Reject this variant. Four pixel positions
+per board crossed a page during indexing. Peddle observed 6,072
+changed dummy reads per game despite identical display writes.
+
+Keeping the screen page in X instead leaves Y zero for each store.
+The seed adds the screen page once, INX carries the offset across
+pages and the exit subtracts the page. Mask carry survives through
+the screen store, so each arm can use a different immediate to
+calculate the color page. This saved 40 cycles per cell and 273,240
+cycles per game, with no change in size or any of the 900,174 screen
+and color reads per game. This remains an assembly trial. The compiler
+needs proof of bounds, incoming edges, private state and return flags,
+especially V and C after the final subtraction.

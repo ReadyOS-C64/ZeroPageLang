@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Check the read before an indexed store
+
+The [R304 display trial](PRIVATE_WORD_WRITES_R304.md#separate-display-experiment)
+showed why matching screen writes alone is insufficient. The 6502
+reads the uncorrected page before an indexed store. Replacing Y zero
+with a pixel index can change this read even when every written address
+and value agrees. Check ordered reads with idle accesses enabled.
+
 ## Follow physical bytes across software frame reuse
 
 [R304](PRIVATE_WORD_WRITES_R304.md) follows each nominated byte until
