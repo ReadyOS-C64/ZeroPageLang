@@ -129,9 +129,16 @@ test "stack guard compact removes only certified fallthrough and preserves all c
             const fused = try step.rewrite(a, p, shortened) orelse return error.NoRestoringStep;
             try std.testing.expectEqualStrings(fused, final);
             try std.testing.expect(try step.rewrite(a, p, final) == null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    ldy #16\nwhile_0_top:") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    sty divide_count\n    lda divide_quotient\n    and #$fe\n    tay\n    cmp divide_quotient") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    sta divide_count\n") == null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    ldx divide_quotient+1\n    stx zeropage_shift_value+1\n    lda divide_quotient\n    rts") != null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    inc divide_quotient\n") != null);
             for ([_][2][]const u8{
                 .{ "    lda #16", "    lda #15" },
+                .{ "    sta divide_count", "    sta divide_count\n    lda zeropage_math_tmp" },
+                .{ "    jsr benchmark", "zeropage_restore_while_0_done_even:\n    jsr benchmark" },
+                .{ "    ora divide_quotient", "    jsr benchmark\n    ora divide_quotient" },
                 .{ "    and #$fe", "    and #$fc" },
                 .{ "    cpx divide_denominator+1", "    cpx divide_bits+1" },
                 .{ "    sta divide_count", "    sta $d020" },

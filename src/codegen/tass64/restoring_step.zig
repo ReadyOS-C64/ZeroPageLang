@@ -66,6 +66,8 @@ const Pattern = struct {
             }
             self.labels[i] = sym;
         }
+        const internal = try std.fmt.allocPrint(a, "zeropage_restore_{s}_", .{self.labels[7]});
+        for (ctx.lines) |raw| if (std.ascii.indexOfIgnoreCase(raw, internal) != null) return null;
         if (!try self.owned(ctx)) return null;
         const expected = try self.render(a, false);
         if (!same(expected, try std.mem.join(a, "\n", lines[0..84]))) return null;
@@ -75,8 +77,14 @@ const Pattern = struct {
     // ASL/ROL passes bit 15 straight into the remainder. AND leaves C
     // intact, and the two pushes preserve the original hardware bytes.
     // The quotient is even, so INC cannot carry into the high byte.
-    // Keep the byte countdown as SEC/SBC for decimal mode and V. CMP
-    // on loop exit restores C and the original carry into the caller.
+    // Keep SEC/SBC for decimal mode and V. The only reads of count
+    // and scratch in this closed loop consume its own stores. Carry the
+    // counter in Y, then publish everything before the original return.
+    // The last incoming dividend bit equals remainder bit zero on the
+    // no-subtract edge. The last quotient bit identifies that edge.
+    // Masking the bit also restores the pre-increment Y. Comparing this
+    // even value to the quotient sets C exactly on the no-subtract edge.
+    // Loads preserve C, so BCC skips the alternative without a JMP.
     fn render(self: Pattern, a: Allocator, comptime selected: bool) !Text {
         const c = self.cells;
         const l = self.labels;
@@ -168,13 +176,13 @@ const Pattern = struct {
             \\    rts
         , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], self.owner, c[1][prefix..], c[0][prefix..] });
         return std.fmt.allocPrint(a,
-            \\    lda #16
-            \\    sta {4s}
+            \\    ldy #16
             \\{5s}:
             \\{6s}:
+            \\    tya
             \\    sec
             \\    sbc #1
-            \\    sta {4s}
+            \\    tay
             \\    asl {0s}
             \\    rol {0s}+1
             \\    lda {1s}
@@ -192,9 +200,6 @@ const Pattern = struct {
             \\{7s}:
             \\    asl {2s}
             \\    rol {2s}+1
-            \\    lda {2s}+1
-            \\    sta zeropage_shift_value+1
-            \\    ldy {2s}
             \\    lda {1s}
             \\    cpx {3s}+1
             \\    bne {8s}
@@ -202,28 +207,36 @@ const Pattern = struct {
             \\{8s}:
             \\    bcc {10s}
             \\{9s}:
-            \\    ldx {3s}+1
-            \\    stx zeropage_math_tmp+1
-            \\    ldx {3s}
-            \\    stx zeropage_math_tmp
             \\    sbc {3s}
             \\    sta {1s}
             \\    lda {1s}+1
             \\    sbc {3s}+1
             \\    sta {1s}+1
             \\    inc {2s}
-            \\    jmp {11s}
             \\{10s}:
-            \\    and #1
-            \\    sta zeropage_math_tmp
-            \\    lda #0
-            \\    sta zeropage_math_tmp+1
             \\{11s}:
-            \\    lda {4s}
+            \\    tya
             \\    bne {6s}
-            \\    cmp #0
+            \\    sty {4s}
+            \\    lda {2s}
+            \\    and #$fe
+            \\    tay
+            \\    cmp {2s}
+            \\    bcs zeropage_restore_{12s}_even
+            \\    lda {3s}
+            \\    ldx {3s}+1
+            \\    bcc zeropage_restore_{12s}_publish
+            \\zeropage_restore_{12s}_even:
+            \\    lda {1s}
+            \\    and #1
+            \\    ldx #0
+            \\zeropage_restore_{12s}_publish:
+            \\    sta zeropage_math_tmp
+            \\    stx zeropage_math_tmp+1
+            \\    sec
             \\{12s}:
             \\    ldx {2s}+1
+            \\    stx zeropage_shift_value+1
             \\    lda {2s}
             \\    rts
         , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7] });
@@ -267,9 +280,8 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     const checked = try regions.prepareStaticRegions(a, p, result) orelse return null;
     for (edits.items) |pattern| if (!try pattern.owned(checked)) return null;
     const after = try shifts.admissible(a, p, result) orelse return null;
-    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 54 * edits.items.len) return null;
-    // All conditional targets survive. The header test moves to the
-    // latch. Bound both new displacements and post-operand page costs.
+    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 57 * edits.items.len) return null;
+    // Check the latch and both new exit branches at their final PCs.
     for (after.graph.nodes.items, 0..) |node, j| {
         const inst = Inst.parse(node.text) orelse continue;
         if (!layout.conditional(inst.op)) continue;

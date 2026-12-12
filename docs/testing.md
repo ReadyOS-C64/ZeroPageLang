@@ -1,5 +1,18 @@
 # Testing
 
+## Replaying R315 division and the word-call trial
+
+Use BEFORE at `0ea15df` and AFTER at R315. The Peddle library and
+comparison tool paths follow R314 below. The last command edits
+temporary assembly for a separate experiment.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_restoring_step.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B scripts/compare_division.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/compare"
+python3 -B AgentWorking/optimization/round315-frame-probe.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/trial"
+```
+
 ## Replaying R314 division and the compiler comparison
 
 Set BEFORE to R313 at `e9708e9`, AFTER to the R314 executable and

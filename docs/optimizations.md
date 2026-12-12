@@ -1,5 +1,10 @@
 # Optimizations
 
+[R315](../AgentWorking/EXIT_STORES_R315.md) keeps the count in Y
+and reconstructs four private bytes at the division loop exit.
+Both division images shrink by three bytes and take 17.89% to
+18.50% fewer cycles than R314 with unchanged memory footprints.
+
 [R314](../AgentWorking/RESTORING_STEP_R314.md) combines a private
 16-step unsigned division loop into a carry chain and a conditional
 increment. The two division examples save 54 PRG bytes each and use

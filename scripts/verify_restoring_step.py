@@ -15,6 +15,11 @@ def plan(images, path):
     a, b = map(bind, images)
     starts = [t[0].index('while_0_top:') for t in (a,b)]
     ends = [t[0].index('while_0_done:') for t in (a,b)]
+    deferred = b[0][starts[1]-1] == 'ldy #16'
+    if deferred:
+        starts[0] -= 2
+        starts[1] -= 1
+        ends = [t[0].index('rts', i) for t, i in zip((a,b),ends)]
     assert a[0][:starts[0]] == b[0][:starts[1]] and a[0][ends[0]:] == b[0][ends[1]:]
     offset = ends[0]-ends[1]
     sites = [(pc, b[1][i if i < starts[0] else i-offset])
@@ -23,22 +28,34 @@ def plan(images, path):
     sites.extend((0, pc) for i, pc in b[1].items() if starts[1] <= i < ends[1])
     objects = []
     for x, y in zip(a[3], b[3], strict=True):
-        assert (x['kind'], x['owner'], sorted(x['labels'])) == (y['kind'], y['owner'], sorted(y['labels']))
+        added = []
+        if deferred and x['owner']=='function:math_divide' and x['kind']=='code':
+            added = ['zeropage_restore_while_0_done_'+k for k in ('even','publish')]
+        assert (x['kind'], x['owner'], sorted(x['labels']+added)) == (y['kind'], y['owner'], sorted(y['labels']))
         if x['kind'] != 'code' and x['size']:
             assert x['size'] == y['size']
             objects.append((x['start'], y['start'], x['size']))
     with path.open('w') as f:
-        print(a[2]['benchmark'], file=f)
-        for _, pcs, syms, _ in (a,b):
-            print(syms['while_0_top'], syms['while_0_done'],
+        print(a[2]['benchmark'], int(deferred), file=f)
+        for index, (_, pcs, syms, _) in enumerate((a,b)):
+            print(pcs[starts[index]] if deferred else 0, syms['while_0_top'],
+                  pcs[ends[index]] if deferred else syms['while_0_done'],
                   *(syms['math_divide_'+key] for key in ('bits','remainder','quotient','denominator','count')),
                   syms['zeropage_math_tmp'], syms['zeropage_shift_value'], file=f)
         for group in (sites, objects):
             print(len(group), file=f)
             for row in group:
                 print(*row, file=f)
-    return [b[1][b[0].index(op,starts[1],ends[1])] for op in
-            ('rol math_divide_bits+1', 'and #$fe', 'inc math_divide_quotient', 'cmp #0')]
+    if deferred:
+        faults = [('ldy #16',1,0), ('rol math_divide_bits+1',0,0x0e),
+                  ('inc math_divide_quotient',0,0xce), ('sty math_divide_count',1,0),
+                  ('cmp math_divide_quotient',0,0xcd ^ 0x80), ('sta zeropage_math_tmp',1,0),
+                  ('stx zeropage_shift_value+1',1,0), ('sec',0,0x18)]
+    else:
+        faults = [('rol math_divide_bits+1',0,0x0e), ('and #$fe',1,0),
+                  ('inc math_divide_quotient',0,0xce), ('cmp #0',0,0x49)]
+    return [(b[1][b[0].index(op,starts[1],ends[1])], offset, value)
+            for op, offset, value in faults]
 
 
 def main():
@@ -82,7 +99,7 @@ def main():
                              image_sha256=list(map(sha,images)), source_sha256=sha(zp),
                              sites_sha256=sha(binding), inputs_sha256=sha(data)))
         adverse[abi] = []
-        for at, offset, op in zip(faults, (0,1,0,0), (0x0e,0,0xce,0x49)):
+        for at, offset, op in faults:
             bad = folder/'fault.prg'
             raw = bytearray(images[1].read_bytes())
             pos = at-0x801+2+offset

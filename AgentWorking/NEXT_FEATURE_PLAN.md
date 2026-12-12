@@ -1,23 +1,30 @@
-# Next optimizer work on loop state and application coverage
+# Next optimizer work on private calls and full applications
 
-Start from [R314](RESTORING_STEP_R314.md). Its
-[loop-exit trial](optimization/round314-exit-probe.py) saves three
-bytes and 767 to 982 cycles on every input in both parameter modes.
+Start from [R315](EXIT_STORES_R315.md). Its separate
+[word-call trial](optimization/round315-frame-probe.py) saves 14
+cycles per static iteration and 16 per stack iteration in two
+workloads.
 
-1. Carry the counter in Y. Only defer scratch and counter writes
-   when the exact private loop has no intervening readers, aliases,
-   calls, observers or alternate entries. Prove the last quotient
-   bit restores both scratch values and the original Y. Check status,
-   decimal countdown, pushes and own returns with the real Peddle loop.
-2. Repeat both parameter modes and the matched Oscar64 and Prog8
-   comparison. Measure the remaining costs of frame traffic and
-   stack spills before changing zero-page use.
-3. Continue the [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md)
-   with precise address bounds for indirect accesses and inline
-   assembly. Keep the fixed-extent PHA/PLA candidate separate until
-   observer and hardware-stack proof covers the full application.
+1. Establish safe argument forwarding for a private, single-entry
+   wrapper. Prove both paths of the carry adjustment, identify every
+   observer of the destination and retain the original formal stores.
+   Start with static frames. For the stack variant prove bounds,
+   frame lifetimes and absence of observers above SP. If the earlier
+   store cannot be justified, keep the stores in the callee.
+2. Check physical register state, formal writes, stack links and
+   relocated return bytes in the four real images. Include alternate
+   entries, aliasing, callbacks, variable stack depth and exported
+   routines as rejection cases. Rerun the paired calibration grid.
+3. Close the remaining division gap by measuring the cost of preserving
+   both PHA payloads and repeatedly loading the remainder. Continue the
+   [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md) with precise
+   address bounds for indirect accesses and inline assembly.
 
 ## Earlier milestones
+
+[R315](EXIT_STORES_R315.md) publishes four private bytes once at loop
+exit and uses Y for the counter. This saves three bytes and 17.89% to
+18.50% of division cycles.
 
 [R314](RESTORING_STEP_R314.md) reconstructs the carry chain in the
 unsigned division loop, saving 54 bytes and over 31% of benchmark

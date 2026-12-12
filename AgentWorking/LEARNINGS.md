@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Separate loop-carried values from return-only state
+
+[R315](EXIT_STORES_R315.md) recovers the final subtraction decision
+from quotient bit zero. This frees Y for the counter. A scratch word
+may still be live at return even when no next iteration consumes its
+intermediate contents. Prove the absence of other readers and list
+each deferred byte in the paired checker. At exit compare everything,
+including flags and hardware stack contents. Decimal-mode behavior
+can rule out a cheaper decrement even for a constant trip count.
+
 ## Recover carry chains across adjacent word operations
 
 [R314](RESTORING_STEP_R314.md) uses the dividend's final outgoing
