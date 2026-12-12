@@ -1,5 +1,11 @@
 # Optimizations
 
+[R294](../AgentWorking/NESTED_FORWARD_R294.md) reuses the first
+word argument of a private stack call when it duplicates a local
+and survives the call unchanged. The explicit nested stack benchmark
+shrinks from 494 to 480 bytes and uses 1.74% fewer cycles. The paired
+static benchmark stays at 447 bytes and 138,290 cycles.
+
 [R293](../AgentWorking/DISPLAY_LAYOUT_R293.md) shares identical
 display stores across two arms, shortens the branch and checks the
 page costs of two routine orders. The programs shrink by 46 and 74

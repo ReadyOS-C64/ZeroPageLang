@@ -1,16 +1,15 @@
-# Next optimizer work on nested calls and loop speed
+# Next optimizer work on loop speed and private frames
 
-Use [R293](DISPLAY_LAYOUT_R293.md) as the baseline. Work exclusively
-in the canonical GitHub checkout on the main thread. Retain the
-application grids, occupancy probes, module sidecars and all eight
-static and stack pairs.
+Use [R294](NESTED_FORWARD_R294.md) as the baseline in the canonical
+GitHub checkout. Retain all eight static and stack pairs, the nested
+decimal grid, application domains and module sidecars.
 
-1. **Check duplicate word traffic on nested calls.** In the R292
-   profile the caller stores a word into its private frame and then
-   copies both bytes to a child argument. Investigate forwarding from
-   the child only if it cannot change or escape. Check the original
-   caller slot for later reads, pointer aliases and observers. Also
-   test direct high-byte stores when A and N/Z die before use.
+1. **Narrow a shrinking predicate mask.** Both games shift a two-byte
+   mask nine times per cell. Prove the high byte is zero or one at
+   entry. After the first shift it is zero, so later iterations can
+   shift only the low byte. Measure the extra entry cost and branch
+   pages. Preserve the inlined formal, both mask bytes, CPU state and
+   ordered display writes. Keep the decimal path intact.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual

@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Forwarding across a private stack call
+
+[R294](NESTED_FORWARD_R294.md) checks the physical word over all
+frame lifetimes. A callee's parameter can remain usable after return
+when no other instruction can write it and no alternate path can
+bypass its definition. Check the caller's local separately for aliasing
+and observers. Validate its old concrete value and new untouched
+bytes on every call. Record touched bytes, high-water mark and
+reserved capacity separately.
+
 ## Placing code after a branch changes width
 
 [R293](DISPLAY_LAYOUT_R293.md) tracks the original source row of each

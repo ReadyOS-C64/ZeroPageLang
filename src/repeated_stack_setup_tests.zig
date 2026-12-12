@@ -87,3 +87,51 @@ test "repeated stack setup costs the next PC for shifted loop entries" {
         } else try std.testing.expect(std.mem.indexOf(u8, after, "stack setup branch padding") == null);
     }
 }
+
+test "nested argument forwarding keeps real calls and reads the unchanged child word" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/real_calls/nested_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoForward;
+    try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+    for ([_][]const u8{ "$c806", "$c807", "    .fill 7,0" }) |s| try std.testing.expect(std.mem.indexOf(u8, after, s) == null);
+    for ([_][]const u8{ "adc $c80c", "adc $c80d" }) |s| try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, s));
+    try std.testing.expect(std.mem.indexOf(u8, after, "sta $c80c\n    stx $c80d\n") != null);
+    for ([_][]const u8{ "jsr ", "sta zeropage_stack_", "sty zeropage_stack_" }) |s| try std.testing.expectEqual(std.mem.count(u8, before, s), std.mem.count(u8, after, s));
+    try std.testing.expect(try pass.rewrite(a, parsed.program, after) == null);
+}
+
+test "nested argument forwarding rejects clobbers observers aliases and alternate entries" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/real_calls/nested_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+    for ([_][2][]const u8{
+        .{ "workload_mix:\n", "workload_mix:\n    inc $c80d\n" },
+        .{ "workload_mix:\n", "workload_mix:\n    lda $c806\n" },
+        .{ "workload_mix:\n", "workload_mix:\n    sta $c807\n" },
+        .{ "    sta $c806\n", "    bne zeropage_stack_guard_0_ok\n    sta $c806\n" },
+        .{ "    sta $c80d\n", "    sta $c80d\n    tay\n" },
+        .{ "    sta $c80d\n", "    sta $c80d\n    php\n    pla\n" },
+        .{ "    sta $c80d\n", "    sta $c80d\n    ; zeropage_future_observer register=a\n" },
+        .{ "    adc $c806\n", "    sta $c80c\n    adc $c806\n" },
+        .{ "    adc $c807\n", "    adc $c806\n" },
+        .{ "    sta $c80c\n", "    sta $c80e\n" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, text, before));
+        try std.testing.expect(try pass.rewrite(a, parsed.program, text) == null);
+    }
+    for ([_][]const u8{ "0xc806", "0x0100", "0x0855" }) |address| {
+        const extra = try std.fmt.allocPrint(a, "const p:*volatile u8=@ptrFromInt({s});_=p.*;benchmark();", .{address});
+        const observer = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, source, "benchmark();", extra));
+        try std.testing.expect(try pass.rewrite(a, observer.program, before) == null);
+    }
+    const public = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, source, "fn workload_mix(", "export fn workload_mix("));
+    try std.testing.expect(try pass.rewrite(a, public.program, before) == null);
+}

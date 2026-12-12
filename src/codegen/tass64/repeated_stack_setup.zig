@@ -18,7 +18,9 @@ fn same(x: []const u8, y: []const u8) bool {
     return std.mem.eql(u8, x, y);
 }
 
-const Context = struct {
+const forwarding = @import("stack_argument_forward.zig");
+pub const Context = struct {
+    model: storage.Model,
     graph: layout.Analysis,
     domain: private.Domain,
     proof: pointers.Certificate,
@@ -34,7 +36,7 @@ const Context = struct {
         try model.collectWithPromotedParameters(text, graph.raw.items);
         const code = try functions.collectFunctions(a, graph.raw.items);
         const proof = try pointers.proveWithStoredValues(a, graph, &model, domain, code.items) orelse return null;
-        return .{ .graph = graph, .domain = domain, .proof = proof, .code = code.items };
+        return .{ .model = model, .graph = graph, .domain = domain, .proof = proof, .code = code.items };
     }
 };
 
@@ -153,8 +155,19 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
         if (n.zone != .code or n.runtime or !links.guard(n.text)) continue;
         if (try candidate(a, program, ctx, offsets, i)) |plan| try plans.append(a, plan);
     }
-    if (plans.items.len == 0) return null;
     var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
+    // Replay one proof at a time. Link removal keeps its original priority.
+    var forward: ?forwarding.Forward = null;
+    if (plans.items.len == 0) {
+        for (ns, 0..) |n, i| {
+            if (n.zone != .code or n.runtime or !links.guard(n.text)) continue;
+            forward = try forwarding.find(a, program, ctx, &query, i) orelse continue;
+            break;
+        }
+        const word = forward orelse return null;
+        for (word.local) |raw| query.markRemoved(raw);
+        query.markRemoved(word.transfer);
+    }
     for (plans.items) |plan| {
         for (plan.loads) |raw| query.markRemoved(raw);
         for (plan.stores) |raw| query.markRemoved(raw);
@@ -186,6 +199,9 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
     const fill = selectFill(graph, pcs, shift, gap, budget) orelse return null;
     var out: std.Io.Writer.Allocating = .init(a);
     for (graph.raw.items, 0..) |line, i| {
+        if (forward) |word| {
+            for (word.local, 0..) |raw, k| if (i == raw) try out.writer.print("{s}\n", .{word.markers[k]});
+        }
         if (query.removed[i]) continue;
         if (gap != ns.len) {
             if (i + 1 == ns[gap].index) continue;
@@ -194,7 +210,8 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
                 continue;
             }
         }
-        try out.writer.writeAll(line);
+        const replacement = if (forward) |word| try word.replacement(a, i) else null;
+        try out.writer.writeAll(replacement orelse line);
         if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
     }
     const proposed = out.written();
@@ -205,10 +222,14 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
         if (query.removed[n.index] or (i == gap and fill == 0)) continue;
         if (j >= actual.len or actual[j] != pcs[i] - shift[i] + (if (i > gap) fill else 0)) return null;
         const retained = final.graph.nodes.items[j];
-        if (i != gap and !same(retained.text, n.text)) return null;
+        const replacement = if (forward) |word| try word.replacement(a, n.index) else null;
+        if (i != gap and !same(retained.text, if (replacement) |text| std.mem.trim(u8, text, " ") else n.text)) return null;
+        const expected = if (forward) |word| word.access(n.index) else null;
+        if (expected) |address| {
+            if (links.singleton(final.proof.access_bounds[retained.index]) != address) return null;
+        } else if (!std.meta.eql(ctx.proof.access_bounds[n.index], final.proof.access_bounds[retained.index])) return null;
         if (!std.meta.eql(ctx.proof.frame_pointer_bounds[n.index], final.proof.frame_pointer_bounds[retained.index]) or
-            !std.meta.eql(ctx.proof.stack_pointer_bounds[n.index], final.proof.stack_pointer_bounds[retained.index]) or
-            !std.meta.eql(ctx.proof.access_bounds[n.index], final.proof.access_bounds[retained.index])) return null;
+            !std.meta.eql(ctx.proof.stack_pointer_bounds[n.index], final.proof.stack_pointer_bounds[retained.index])) return null;
         j += 1;
     }
     if (j != actual.len) return null;

@@ -1,5 +1,26 @@
 # Testing
 
+## Replaying R294 nested stack forwarding
+
+Use the R293 compiler at `a38bba8` as BEFORE and R294 as AFTER.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_nested_forward.py --output "$out/nested" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/word" --word-stack \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+```
+
+The nested checker expects 225 original inputs, 69,632 additional
+binary cases, 1,152 decimal cases and eight rejected corruptions.
+The other commands guard the shared Peddle checker and both ABIs.
+
 ## Replaying R293 display layout
 
 Set BEFORE to the R292 compiler at `5565bdf` and AFTER to R293.

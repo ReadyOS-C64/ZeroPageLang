@@ -33,6 +33,39 @@ class Machine : public ZeroPagePeddleMachine {
     unsigned limit, op, pc, sp, pushed;
     unsigned mix_size = 0;
     bool running = false;
+    bool nested = false, forwarded = false;
+    unsigned localWrites = 0, mixCalls = 0;
+    // Only the dead local may differ. Check both representations before
+    // excluding those two physical cells from the shared RAM snapshot.
+    void nestedSnapshot(unsigned end) {
+        for (unsigned a = 0xc800; a < end; ++a) {
+            if (a == 0xc806 || a == 0xc807) {
+                if (forwarded || !mixCalls) check(memory[a] == initial[a], "unexpected local write");
+                else check(memory[a] == memory[a + 6], "local and formal disagree");
+            } else trace.stack_frames.push_back(memory[a]);
+        }
+    }
+    void nestedFrame(unsigned id, bool entering) {
+        constexpr unsigned base = 0xc800, update = 3, mix = 4;
+        const unsigned fp = word(0xf9), top = word(0xf7);
+        if (id == update || id == mix) {
+            if (entering) {
+                check(!active.empty() && active.back().id == id - 1, "nested caller");
+                if (id == mix) {
+                    ++mixCalls;
+                    check(localWrites == (forwarded ? 0 : 2 * mixCalls), "local count");
+                }
+                check(fp < 0xc900, "frame range");
+                for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
+                params += 4;
+            }
+            check(fp == base + (id == mix ? 12 : 0) && top == fp + (id == mix ? 6 : 10), "nested pointers");
+        } else if (!entering || id != 0) {
+            check(fp == base && top == base, "nested restoration");
+        }
+        trace.stack_frames.insert(trace.stack_frames.end(), memory + 0xf7, memory + 0xfb);
+        nestedSnapshot(base + 18);
+    }
     unsigned stack(unsigned s) const {
         return memory[256 + ((s + 1) & 255)] | unsigned(memory[256 + ((s + 2) & 255)]) << 8;
     }
@@ -71,7 +104,8 @@ public:
     uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
     unsigned peak = 0;
 
-    void load(const char *path, std::istream &plan, bool word_stack) {
+    void load(const char *path, std::istream &plan, bool word_stack, bool nested_profile, bool candidate) {
+        nested = nested_profile; forwarded = candidate;
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
         check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
@@ -103,6 +137,7 @@ public:
     }
 
     unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
+        localWrites = mixCalls = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
         resetCpu();
@@ -129,12 +164,14 @@ public:
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
+                if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
             }
             if (op == 0x60) {
                 check(!active.empty() || pc == 0x3003, "RTS depth");
                 check(stack(sp) == (active.empty() ? 0xcdff : active.back().address), "RTS payload");
+                if (nested) nestedFrame(active.empty() ? 0 : active.back().id, false);
                 if (mix_size) wordFrame(active.empty() ? 0 : active.back().id, false);
                 trace.states.push_back(cpu());
             }
@@ -160,10 +197,11 @@ public:
         }
         check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
         check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
-        check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        if (!nested || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
+        if (nested) nestedSnapshot(0xc900);
         if (mix_size) trace.stack_frames.insert(trace.stack_frames.end(), memory + 0xc800, memory + 0xc900);
         cycles += elapsed;
         return elapsed;
@@ -172,7 +210,14 @@ public:
 protected:
     peddle::u8 read(peddle::u16 addr) override {
         const auto value = ZeroPagePeddleMachine::read(addr);
-        if (running && addr >= 0xc100) trace.ports.push_back((unsigned(addr) << 8) | value);
+        if (running && addr >= 0xc100) {
+            unsigned actual = addr;
+            if (nested && (addr == 0xc806 || addr == 0xc807)) {
+                check(!forwarded && op == 0x6d && !active.empty() && active.back().id == 3, "local read");
+                actual += 6;
+            }
+            trace.ports.push_back((actual << 8) | value);
+        }
         return value;
     }
     void write(peddle::u16 addr, peddle::u8 value) override {
@@ -186,6 +231,15 @@ protected:
             }
             ++pushed;
             hw[addr - 256] = value;
+        } else if (running && nested && addr >= 0xc800 && addr < 0xc900) {
+            check(addr < 0xc812, "nested arena high water");
+            if (addr == 0xc806 || addr == 0xc807) {
+                check(!forwarded && !active.empty() && active.back().id == 3 &&
+                      addr == 0xc806 + (localWrites & 1), "local store");
+                ++localWrites;
+            } else trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+        } else if (running && nested && addr >= 0xf7 && addr <= 0xfa) {
+            trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
             check(addr < 0xc810, "word arena high water");
         } else if (running && addr >= 0xc100) {
@@ -202,10 +256,11 @@ int main(int argc, char **argv) {
     unsigned index = 0;
     try {
         bool word_stack = argc == 6 && std::string(argv[5]) == "--word-stack";
-        check(argc == 5 || word_stack, "expected old.prg new.prg bindings cases [--word-stack]");
+        bool nested = argc == 6 && std::string(argv[5]) == "--nested-stack";
+        check(argc == 5 || word_stack || nested, "expected old.prg new.prg bindings cases [--word-stack|--nested-stack]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
-        old.load(argv[1], plan, word_stack); next.load(argv[2], plan, word_stack);
+        old.load(argv[1], plan, word_stack, nested, false); next.load(argv[2], plan, word_stack, nested, true);
         unsigned count, width;
         check(bool(cases >> count >> width) && count && width <= 6 && width, "cases");
         Bytes input(4), output(width);
