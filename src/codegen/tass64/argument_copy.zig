@@ -193,3 +193,128 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     }
     return null;
 }
+
+// ADC is commutative, including carry-in and the resulting flags. Where
+// every caller leaves the right operand in A/X we can add the left from
+// memory instead. Installing a child frame can overwrite A but preserves X.
+const Addition = struct {
+    start: usize,
+    low: Text,
+    high: Text,
+};
+
+fn incomingAdd(a: Allocator, p: ast.Program, ctx: Context, functions: []const loops.Function, f: loops.Function) !?Addition {
+    const fun = p.findFunction(f.name) orelse return null;
+    const stack = ctx.stack != null;
+    if (!words(fun) or frames.effectivePolicy(p, f.name) != (if (stack) ast.FramePolicy.stack else ast.FramePolicy.static)) return null;
+    const ns = ctx.graph.nodes.items;
+    const entry = ctx.graph.target(f.name) orelse return null;
+    const start = entry + @as(usize, if (stack) 2 else 1);
+    if (entry == 0 or start + 9 > ns.len or ns[entry].index != f.first or ns[entry].runtime or ns[entry].zone != .code) return null;
+    if (ns[entry - 1].zone != .data and !same(ns[entry - 1].text, "rts")) return null;
+    if (stack and !same(ns[entry + 1].text, "ldy zeropage_stack_fp")) return null;
+    const w = ns[start..][0..9];
+    if (w[8].index >= f.end or w[8].scope != ns[entry].scope or w[8].index != f.first + start - entry + 8) return null;
+    if (!same(w[2].text, "clc") or !same(w[5].text, "txa") or
+        !(same(w[4].text, "pha") or (!stack and same(w[4].text, "tay")))) return null;
+
+    var args: [4]Text = undefined;
+    var frame_bytes: u16 = 0;
+    var page: u16 = 0;
+    if (ctx.stack) |arena| {
+        const frame = try frames.planFunction(a, p, fun, .stack);
+        frame_bytes = frame.byte_size;
+        for (fun.params, 0..) |param, i| {
+            const slot = frame.findSlot(param.name) orelse return null;
+            if (slot.kind != .param or slot.offset != 2 * i or slot.size != 2) return null;
+        }
+        page = @intCast(arena.domain.start & 0xff00);
+        for (&args, 0..) |*arg, i| arg.* = try std.fmt.allocPrint(a, "${x:0>4},y", .{page + i});
+    } else {
+        var loc: [2]@import("storage_model.zig").Location = undefined;
+        for (fun.params, 0..) |param, i| {
+            const name = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, param.name });
+            loc[i] = ctx.model.resolveObject(.{ .name = name }, 2) orelse return null;
+            const owner = ctx.model.frames.items[loc[i].frame];
+            if (!same(owner.owner, f.name) or owner.lower < 0x200 or owner.upper > 0xa000) return null;
+            args[2 * i] = name;
+            args[2 * i + 1] = try std.mem.concat(a, u8, &.{ name, "+1" });
+        }
+        if (!ctx.model.disjoint(loc[0], 2, loc[1], 2)) return null;
+    }
+    for ([_]usize{ 0, 1, 3, 6 }, [_]Text{ "ldx ", "lda ", "adc ", "adc " }, [_]usize{ 1, 0, 2, 3 }) |i, op, slot| {
+        if (!same(w[i].text, try std.mem.concat(a, u8, &.{ op, args[slot] }))) return null;
+    }
+    // X now holds the other addend until overwritten.
+    if (!same(w[7].text, "tax") and !(same(w[7].text, "pha") and
+        same(w[8].text, try std.mem.concat(a, u8, &.{ "ldx ", args[3] })))) return null;
+
+    const call = try std.mem.concat(a, u8, &.{ "jsr ", f.name });
+    var found = false;
+    for (ns, 0..) |n, i| {
+        if (i == entry or !layout.tokenPresent(n.text, f.name)) continue;
+        if (n.zone != .code or n.runtime or !same(n.text, call)) return null;
+        var end = i;
+        var low = args[2];
+        var high = args[3];
+        if (ctx.stack) |arena| {
+            const fp = links.singleton(arena.proof.frame_pointer_bounds[n.index]) orelse return null;
+            const sp = links.singleton(arena.proof.stack_pointer_bounds[n.index]) orelse return null;
+            if (fp < arena.domain.start or sp > arena.domain.end or @as(u32, fp) + frame_bytes != sp or (fp & 0xff00) != page or (fp & 255) > 252) return null;
+            low = try std.fmt.allocPrint(a, "${x:0>4}", .{fp + 2});
+            high = try std.fmt.allocPrint(a, "${x:0>4}", .{fp + 3});
+            if (i >= 4 and same(ns[i - 1].text, "sta zeropage_stack_sp")) {
+                if (imm(ns[i - 2], .lda) != @as(u8, @truncate(sp)) or !same(ns[i - 3].text, "sta zeropage_stack_fp") or imm(ns[i - 4], .lda) != @as(u8, @truncate(fp))) return null;
+                end -= 4;
+            }
+        }
+        if (end < 2 or ns[end - 2].scope != n.scope or !same(ns[end - 2].text, try std.mem.concat(a, u8, &.{ "sta ", low })) or
+            !same(ns[end - 1].text, try std.mem.concat(a, u8, &.{ "stx ", high }))) return null;
+        for (ns[end - 2 .. i], end - 2..) |line, j| {
+            for (ctx.graph.raw.items[line.index + 1 .. ns[j + 1].index]) |note| {
+                if (!std.mem.startsWith(u8, std.mem.trim(u8, note, " \t\r"), "; call input dead value ")) return null;
+            }
+        }
+        for (functions) |parent| {
+            if (ns[end - 2].index < parent.first or n.index >= parent.end) continue;
+            const caller = p.findFunction(parent.name) orelse return null;
+            if (!links.calls(p, caller.body, f.name)) return null;
+            found = true;
+            break;
+        } else return null;
+    }
+    if (!found) return null;
+    return .{ .start = w[0].index, .low = try std.mem.concat(a, u8, &.{ "    adc ", args[0] }), .high = try std.mem.concat(a, u8, &.{ "    adc ", args[1] }) };
+}
+
+pub fn addition(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
+    if (!image.privateProgram(p) or std.mem.indexOf(u8, text, "    txa\n    adc ") == null or std.mem.indexOf(u8, text, "; inline asm") != null) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const ctx = try Context.buildForMode(a, p, text, true) orelse return null;
+    if (!image.movable(ctx)) return null;
+    const raw = ctx.graph.raw.items;
+    const functions = try loops.collectFunctions(a, raw);
+    const removed: usize = if (ctx.stack != null) 1 else 2;
+    for (functions.items) |f| {
+        const edit = try incomingAdd(a, p, ctx, functions.items, f) orelse continue;
+        var out: std.Io.Writer.Allocating = .init(a);
+        const map = try a.alloc(usize, raw.len - removed);
+        var k: usize = 0;
+        for (raw, 0..) |line, i| {
+            if (i >= edit.start and i < edit.start + removed) continue;
+            if (k != 0) try out.writer.writeByte('\n');
+            // Bind each commuted ADC to the old read of that same byte
+            // for the independent width, frame and access-range check.
+            const low = removed == 2 and i == edit.start + 3;
+            const high = i == edit.start + 6;
+            map[k] = if (high) edit.start else if (low) edit.start + 1 else i;
+            try out.writer.writeAll(if (high) edit.high else if (low) edit.low else line);
+            k += 1;
+        }
+        const final = try image.verifyShortening(a, p, ctx, out.written(), map) orelse continue;
+        if (ctx.pcs[ctx.pcs.len - 1] - final.end == removed * 3) return try allocator.dupe(u8, final.text);
+    }
+    return null;
+}

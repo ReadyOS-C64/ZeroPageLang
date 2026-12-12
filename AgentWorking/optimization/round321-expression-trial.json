@@ -1,0 +1,44 @@
+[
+  {
+    "workload": "word_expression",
+    "abi": "stack",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -3060,
+    "max_delta": 0,
+    "cycles": [
+      5232704,
+      5104832
+    ],
+    "prg_bytes": [
+      374,
+      371
+    ],
+    "source_sha256": "c3ccb4007e7b7510a191f8b68b96112385a7a60d9d02d949bcab052aa45c10f6",
+    "images": [
+      "5797a45bb135cbd4f53bde3442595db0045b2376f6caa3cde75b43e1cebeff53",
+      "cba4c88a8aa0e23c6c82da90cd6e3912dc1090d1f98ef03f8a915a0ac13c3693"
+    ]
+  },
+  {
+    "workload": "word_expression",
+    "abi": "static",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -3060,
+    "max_delta": 0,
+    "cycles": [
+      4598176,
+      4470304
+    ],
+    "prg_bytes": [
+      329,
+      326
+    ],
+    "source_sha256": "c9a654bc724c78e1e4025a305ebad4eafa5369c07fcdb8430385fd6190571227",
+    "images": [
+      "aac3c1373d3b7bac0f50a2b748d208e445c989d47043cda506f3711534fe7094",
+      "0592876bd8a532a06871d3dbbf0c76f348b9ab14d11e7cffcb7e196b7fe6f52d"
+    ]
+  }
+]

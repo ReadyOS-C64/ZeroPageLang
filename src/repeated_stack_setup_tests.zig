@@ -899,7 +899,7 @@ test "argument copy reuses incoming registers for both private word conventions"
             const old = if (stack) "    lda $c800\n    sta $c80a\n    lda $c801\n    sta $c80b\n    ldx $c803\n    lda $c802\n" else "    ldx workload_adjust_state+1\n    lda workload_adjust_state\n    sta workload_mix_state\n    stx workload_mix_state+1\n    ldx workload_adjust_input+1\n    lda workload_adjust_input\n";
             const new = if (stack) "    ldy $c800\n    sty $c80a\n    ldy $c801\n    sty $c80b\n    ldy #$08\n" else "    lda workload_adjust_state\n    sta workload_mix_state\n    lda workload_adjust_state+1\n    sta workload_mix_state+1\n    tya\n";
             try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, old, new), after);
-            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+            try std.testing.expectEqualStrings(after, try pipeline.emitBeforeEntryAddForTest(a, p));
             try std.testing.expect(try copy.rewrite(a, p, after) == null);
             for ([_][2][]const u8{
                 .{ "    jsr workload_adjust", "    inx\n    jsr workload_adjust" },
@@ -917,6 +917,48 @@ test "argument copy reuses incoming registers for both private word conventions"
             }
             const exported = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn workload_adjust(", "export fn workload_adjust("))).program;
             try std.testing.expect(try copy.rewrite(a, exported, before) == null);
+        }
+    }
+}
+
+test "incoming word addition reuses registers across every private call" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const entry = @import("codegen/tass64/argument_copy.zig");
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        for ([_][]const u8{ "static", "stack" }) |abi| {
+            const stack = std.mem.eql(u8, abi, "stack");
+            const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_{s}.zp64", .{ name, abi });
+            const src = try read(a, path);
+            const p = (try parser.parseSource(a, src)).program;
+            const before = try pipeline.emitBeforeEntryAddForTest(a, p);
+            const after = try entry.addition(a, p, before) orelse return error.ExpectedEntryAddition;
+            const prefix = if (stack) "    ldx $c801,y\n" else "    ldx workload_mix_state+1\n    lda workload_mix_state\n";
+            const first = try std.mem.replaceOwned(u8, a, before, prefix, "");
+            const second = if (stack) first else try std.mem.replaceOwned(u8, a, first, "adc workload_mix_input\n", "adc workload_mix_state\n");
+            const expected = try std.mem.replaceOwned(u8, a, second, if (stack) "adc $c803,y" else "adc workload_mix_input+1", if (stack) "adc $c801,y" else "adc workload_mix_state+1");
+            try std.testing.expectEqualStrings(expected, after);
+            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+            try std.testing.expect(try entry.addition(a, p, after) == null);
+            const exported = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn workload_mix(", "export fn workload_mix("))).program;
+            try std.testing.expect(try entry.addition(a, exported, before) == null);
+            for ([_][2][]const u8{
+                .{ "    jsr workload_mix", "    inx\n    jsr workload_mix" },
+                .{ "    jsr benchmark", "    jsr workload_mix\n    jsr benchmark" },
+                .{ "    jsr benchmark", "    jmp workload_mix\n    jsr benchmark" },
+                .{ "    jsr benchmark", "    lda $0100\n    jsr benchmark" },
+                .{ "    clc\n    adc ", "    sec\n    adc " },
+                .{ if (stack) "adc $c803,y" else "adc workload_mix_input+1", if (stack) "adc $c802,y" else "adc workload_mix_input" },
+                .{ if (stack) "    stx $c80d" else "    stx workload_mix_input+1", if (stack) "    stx $c80c" else "    sta workload_mix_input+1" },
+                .{ if (stack) "    sta zeropage_stack_fp\n" else "    sta workload_mix_input\n", if (stack) "    sta zeropage_stack_fp\n    ldx #0\n" else "    sta workload_mix_input\n    lda #0\n" },
+                .{ if (stack) "    ldy zeropage_stack_fp" else "    ldx workload_mix_state+1", if (stack) "    ldy zeropage_stack_sp" else "    ldx workload_mix_input+1" },
+                .{ if (stack) "    adc $c803,y\n" else "    adc workload_mix_input+1\n", if (stack) "    adc $c803,y\n    txa\n" else "    adc workload_mix_input+1\n    txa\n" },
+            }) |change| {
+                const altered = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+                try std.testing.expect(!std.mem.eql(u8, before, altered));
+                if (try entry.addition(a, p, altered) != null) return error.UnsafeEntryAddition;
+            }
         }
     }
 }

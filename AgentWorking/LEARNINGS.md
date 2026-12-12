@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Track each byte across the call
+
+[R321](ENTRY_ADD_R321.md) commutes ADC separately for the low and
+high bytes. Installing an inner frame kills A while preserving X.
+Require every source and machine call to agree and keep the existing
+stores. Check the changed ADC against the old access to the same
+byte, even when the instruction order has changed.
+
 ## Separate pointer setup from the validity of its input
 
 [R320](INDIRECT_ORIGINS_R320.md) binds listing addresses and typed

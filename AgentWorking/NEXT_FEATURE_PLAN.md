@@ -1,13 +1,13 @@
 # Next optimizer work on full applications
 
-Use [R318](ARGUMENT_COPY_R318.md) as the compiler baseline and
+Use [R321](ENTRY_ADD_R321.md) as the compiler baseline and
 [R319](SHEET_TRIAL_R319.md) as the experimental target. The full
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Implement the [R320](INDIRECT_ORIGINS_R320.md) word addition trial
-   for private functions. Validate argument stores at every incoming
-   call and the lifetime of X after the addition for both conventions.
+1. Reuse X after pushing an expression's partial sum. Check that
+   the following low load replaces the flags, prevent page-crossing
+   regressions and verify the R321 trial on both parameter conventions.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -17,6 +17,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R321](ENTRY_ADD_R321.md) saves 24 static or 12 stack cycles per
+iteration on word addition and expression workloads.
 
 [R320](INDIRECT_ORIGINS_R320.md) traces 443 conditional pointer
 origins across the two builds. Keep unresolved sites explicit.
