@@ -1,0 +1,14 @@
+const c64 = @import("c64");
+
+fn draw(alternate: bool) void {
+    if (alternate) {
+        c64.screen.putsAt(3, 7, "X    COMMON ENDING");
+    } else {
+        c64.screen.putsAt(3, 7, "Y    COMMON ENDING");
+    }
+}
+
+export fn main() void {
+    draw(true);
+    draw(false);
+}

@@ -1,5 +1,12 @@
 # Optimizations
 
+For repeated literal screen and color stores, the compiler can keep a
+constant in X and share matching instruction suffixes ending in a
+return. [R288](../AgentWorking/DISPLAY_RUNS_R288.md) reduces seven
+demos by 332 bytes and 259 cycles in total. Each uses one more byte
+of private scratch. The pass checks the cycle cost on both edges
+and keeps every screen and color write in order.
+
 For a private counted loop with a word stride, a mask and two
 page-aligned pointer stores per arm, the compiler can move the binary
 loop test to the end and keep the high byte in X. The original decimal

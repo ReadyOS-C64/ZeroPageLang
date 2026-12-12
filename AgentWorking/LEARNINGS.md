@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## Sharing the ends of display runs
+
+[R288](DISPLAY_RUNS_R288.md) compares actual emitted instructions.
+Match the incoming X value, preserve the original X in each arm and
+join on a load that replaces A/N/Z. Charge both the jump to the join
+and the destination exit against the less profitable incoming path.
+A source literal can already have fewer loads than stores. Count
+physical loads when pricing candidates. Even an improved whole-game
+cycle total can hide a new page crossing on an independent loop.
+Check every branch against the post-operand PC. Give VICE plans unique
+manifest paths when running short cases back to back.
+
 ## Carrying proof across layout passes
 
 [R287](ROTATED_LOOP_R287.md) builds a binary loop only from a successful

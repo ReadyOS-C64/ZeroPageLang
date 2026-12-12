@@ -673,3 +673,12 @@ the new section begins at $0900. Its 100 instruction bytes and 109
 padding bytes end just before the scratch words at $09d1. No new
 zero-page bytes, stack space, arenas or static data are reserved.
 The whole section counts toward the loaded image.
+
+### Private display scratch
+
+[R288](../AgentWorking/DISPLAY_RUNS_R288.md) may append one byte named
+`zeropage_literal_save` to a closed static image for display stores.
+Every transformed run saves X before reading this byte. No call occurs
+until X has been restored. The map includes the byte as compiler scratch.
+The pass requires a net reduction in loaded size and preserves stack
+usage and zero-page reservations.

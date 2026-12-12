@@ -150,3 +150,49 @@ test "startup placement refuses prefix observers and indeterminate copy domains"
         }
     }
 }
+
+test "display store planning shares true return tails on both complete applications" {
+    const runs = @import("codegen/tass64/display_runs.zig");
+    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const a = arena.allocator();
+        const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+        const p = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "renderOutcome", "paintResult"))).program;
+        const asm_text = try pipeline.emitProgram(a, p);
+        const first = std.mem.indexOf(u8, asm_text, "\npaintResult:\n").?;
+        const last = std.mem.indexOfPos(u8, asm_text, first, "; zeropage_section_end owner=function:paintResult kind=code").?;
+        var lines: std.ArrayList([]const u8) = .empty;
+        var it = std.mem.splitScalar(u8, asm_text[first..last], '\n');
+        while (it.next()) |line| try lines.append(a, line);
+        const result = try runs.plan(a, lines.items, "tmp", "fold") orelse return error.NoPlan;
+        try std.testing.expectEqual(11, result.packets);
+        try std.testing.expectEqual(4, result.joins);
+        try std.testing.expectEqual(7, std.mem.count(u8, result.text, "    jsr setBorderAsm\n"));
+    }
+}
+
+test "direct display compaction preserves stores and rejects public, configured and observable programs" {
+    const src = "const c64=@import(\"c64\"); fn draw()void { c64.screen.putsAt(0,0,\"CODING ON THE C64\"); } export fn main()void { draw(); }";
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const p = (try parser.parseSource(a, src)).program;
+    const before = try pipeline.emitBeforeConstantPlacementForTest(a, p);
+    const after = try pipeline.emitProgram(a, p);
+    try std.testing.expect(std.mem.indexOf(u8, after, "    stx zeropage_literal_save\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "    ldx zeropage_literal_save\n    lda #1\n    sta $d810\n") != null);
+    try std.testing.expectEqual(34, std.mem.count(u8, after, " $d8") + std.mem.count(u8, after, " $04"));
+    const display = @import("codegen/tass64/display_placement.zig");
+    try std.testing.expect(try display.rewrite(a, p, after) == null);
+    for ([_][]const u8{ "lda $0100", "lda $08a0", "lda $07ff,x", "lda #<draw", "tsx", "jmp $080e", "sta (zeropage_ptr_tmp),y", "lda $ffff,x", "lda $d800", "sta $0001", "jsr $ffe4", "; zeropage_unknown" }) |bad| {
+        const changed = try std.mem.replaceOwned(u8, a, before, "\ndraw:\n", try std.fmt.allocPrint(a, "\ndraw:\n    {s}\n", .{bad}));
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        try std.testing.expect(try display.rewrite(a, p, changed) == null);
+    }
+    var configured = p;
+    configured.zeropage_options.zero_page.declared = true;
+    try std.testing.expect(try display.rewrite(a, configured, before) == null);
+    const public = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn draw", "export fn draw"))).program;
+    try std.testing.expect(try display.rewrite(a, public, before) == null);
+}

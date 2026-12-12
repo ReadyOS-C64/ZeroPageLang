@@ -1,23 +1,17 @@
 # Next optimizer work on application size and loop speed
 
-Use [R287](ROTATED_LOOP_R287.md) as the baseline. Work exclusively in the
+Use [R288](DISPLAY_RUNS_R288.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
-1. **Compact literal display runs.** The [R287 size experiments](optimization/round287-literal-probes.json)
-   save 74 bytes from repeated A loads alone or 288–326 bytes with a
-   saved index register. Prioritize combining a private byte save with
-   [shared tails](optimization/round287-shared-tails.json). This saves
-   693 bytes per game in assembly and has no slower direct cases out
-   of 168. [Keyboard replay](ROTATED_LOOP_R287.md#follow-up-gameplay-check)
-   also ties or improves all 544 trials. The 722-byte hardware stack
-   version slows 28 direct cases. Prove
-   identical suffixes, continuation and register state at each join. Reject the faster unsaved X variant because
-   its CPU comparison failed. Try a dead-register proof first. Compare
-   the stack and private RAM versions against the same real scenarios.
-   Keep visible stores in order. Check every changed operand, page,
-   real call and return payload, and any stack or scratch high water.
-   Require a per-run cycle benefit and retain the R287 binary loop.
+1. **Extend display placement to indirect programs.** The R288
+   planner found all 17 store runs and five shared tails on both games
+   without fixed labels. Keep the original 693-byte target and the
+   idiomatic 659-byte alignment variant. Prove every changed operand,
+   caller pointer, branch page, relocated data range, indexed read and
+   return payload. Use the R287 game differential. Retain direct-image
+   fallbacks. Also extend matching to repeated STA without a new LDA
+   when the reaching accumulator is proved. Reprice from actual loads.
 2. **Prove the affected byte ranges for further compaction.** The
    [R283 prototypes](optimization/round283-startup-probes.json) save
    58, 157 or 237 bytes relative to R283. R285 already captures the
@@ -43,6 +37,9 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R288](DISPLAY_RUNS_R288.md) saves 332 bytes across seven direct
+programs. Each uses one byte of private scratch.
 
 [R287](ROTATED_LOOP_R287.md) moved the binary loop check to the
 latch and saved 15.39% and 15.26% of redraw cycles. The repeated

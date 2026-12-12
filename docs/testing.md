@@ -1193,3 +1193,22 @@ The [R279 differential](../AgentWorking/LOOP_CALL_SCHEDULING_R279.md)
 compares the original and scheduled calls at their real JSR with Peddle.
 Timing starts and ends at different boundaries for keyboard replay and
 the standalone startup experiment. Compare like intervals only.
+
+### Replaying R288 literal display stores
+
+Use a ReleaseSafe R287 executable from af2316d as the baseline. With
+the current executable built, run the following from the checkout root.
+
+```sh
+python3 -B scripts/verify_display_runs.py \
+  --before build/opt-after/round288/zp64c-before \
+  --after zig-out/bin/zp64c --output build/opt-after/round288/recheck
+```
+
+The [R288 replay](../AgentWorking/DISPLAY_RUNS_R288.md) checks complete
+PRGs in Peddle through the main exit label. It pairs ordinary writes by
+map byte, display writes by address, and call entries by label. It checks
+registers at calls and returns, real return bytes and stack depth. It
+also corrupts both arms, destinations, color loads, a shared character
+and the private save and restore. The machine record separates the
+shared-tail fixture from the seven existing programs.

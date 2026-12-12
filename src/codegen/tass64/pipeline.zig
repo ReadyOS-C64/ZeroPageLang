@@ -1423,6 +1423,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    const display = @import("display_placement.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (display) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     return optimized;
 }
 
