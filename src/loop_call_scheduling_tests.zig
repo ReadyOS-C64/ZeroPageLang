@@ -12,7 +12,7 @@ test "loop call scheduling retains the indexed read before all formal writes in 
     const a = arena.allocator();
     for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
         const parsed = try parser.parseSource(a, try source(a, path));
-        const after = try pipeline.emitProgram(a, parsed.program);
+        const after = try pipeline.emitBeforeConstantPlacementForTest(a, parsed.program);
         const initial = try pipeline.emitBeforeWordRecurrenceForTest(a, parsed.program);
         const plan = try scheduler.plan(a, parsed.program, initial) orelse return error.MissingPlan;
         const prior = try pipeline.emitBeforeLoopCallsForTest(a, parsed.program);

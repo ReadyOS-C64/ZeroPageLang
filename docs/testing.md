@@ -1,5 +1,28 @@
 # Testing
 
+## Replaying the R280 table placement differential
+
+Run from the repository root with `BEFORE` pointing to the R279 compiler
+from `54beba8` and `AFTER` pointing to the R280 compiler. Use the pinned
+64tass. The runner checks the recorded application sources and prior PRGs,
+reconstructs both output images and runs the Peddle comparisons. The
+test intentionally rejects unrelated changes to the instruction stream.
+
+```sh
+out=$(mktemp -d)
+c++ -std=c++20 -O2 -Ithird_party/peddle -Ithird_party/peddle/Peddle \
+  AgentWorking/optimization/round279-native.cpp \
+  third_party/peddle/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_constant_placement.py --output "$out/results" \
+  --oracle "$out/check" --before "$BEFORE" --after "$AFTER"
+```
+
+The expected results are 20 rejected corruptions and 1,656,358 matched
+pairs. Inspect `adverse/proof.json`, `source-binding-proof.json` and
+`native-proof.json` in the results directory.
+
+## Native byte values
+
 `zig build native-values-test` independently checks the compiler's compact
 native byte-value facts against Peddle. The generated grids cover logical
 operands, shifts, register/memory wrapping counters and real comparison/branch

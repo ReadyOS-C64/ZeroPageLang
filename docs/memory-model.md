@@ -18,6 +18,12 @@ ZeroPage targets one 64 KB C64 address space plus optional REU storage. The comp
 
 `$d020`, used by the border example, is a VIC-II register rather than compiler-owned storage.
 
+Private read-only tables may occupy otherwise unused space between a
+function and its static frame. Consult the final section map for their
+addresses. The layout pass keeps the frame and entry addresses fixed.
+It skips modules, exported helpers and custom placement or zero-page
+policies. It reserves no additional zero-page bytes.
+
 ## Source-owned zero-page policy
 
 The main application may declare zero-page ownership in its `memory` block.

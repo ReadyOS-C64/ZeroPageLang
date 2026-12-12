@@ -1,5 +1,11 @@
 # Optimizations
 
+The final layout pass can move private byte arrays and compiler lookup
+tables into unused padding after a return. It checks each indexed load for
+bounds and page crossings, then verifies that code and writable addresses
+are unchanged. [R280](../AgentWorking/CONSTANT_PLACEMENT_R280.md) saves
+67 loaded bytes in each Tic-Tac-Toe application at unchanged cycle counts.
+
 A counted loop calling a private static helper can reuse proven pointer
 constants and an index already in Y. The compiler keeps potentially
 aliasing argument reads ahead of parameter writes. It retains the real

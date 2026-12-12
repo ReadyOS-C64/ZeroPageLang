@@ -1,25 +1,16 @@
-# Next optimizer work on application size and loops
+# Next optimizer work on loop speed and application size
 
-Use [R279](LOOP_CALL_SCHEDULING_R279.md) as the baseline. Work exclusively
+Use [R280](CONSTANT_PLACEMENT_R280.md) as the baseline. Work exclusively
 in the canonical GitHub checkout on the main thread. Keep the eight paired
 static and stack workloads and the complete application differential.
 
-1. **Recover unused bytes in application images.** The
-   [tail placement experiments](optimization/round279-tail-probes.json)
-   saved 34 or 67 bytes in both games without moving code, working storage
-   or any other label. Start with private, guarded compiler switch tables.
-   Require a physically unused region with no reachable fallthrough or
-   interior entry. Prove every source and native access, including aliases
-   and biased Y loads. Preserve section ownership and reject address
-   exposure. Check page crossings per index. Packing 67 bytes together
-   slowed eight idiomatic keyboard cases. Splitting the two groups tied
-   all 1,656,358 pairs. Keep the adverse cases and a fresh installed build
-   in the qualification. Treat source arrays separately.
-2. **Broaden recurrence and loop transforms.** Profile repeated pointer
-   setup and redundant address calculation in the inner renderer. Preserve
-   direct decimal-mode paths, all physical observations and visible writes.
-   Prefer reusable value facts over special cases for the source example.
-3. **Compact repeated initialization.** The
+1. **Broaden recurrence and loop transforms.** Measure the inner renderer.
+   It repeats a decimal-mode check on every pixel and rebuilds the high
+   screen and color addresses after computing the low byte twice. Check
+   whether an invariant guard and a binary path can preserve the exact
+   fallback, register state, reachable labels and order of observable writes.
+   Keep direct decimal-mode cases in the Peddle comparison.
+2. **Compact repeated initialization.** The
    [R278 experiment](optimization/round278-application-probes.json)
    found 136 and 131 recoverable bytes in startup. Account for alignment,
    public entry, indexed crossings and relocated addresses. Check R137 and
@@ -27,6 +18,9 @@ static and stack workloads and the complete application differential.
    settled VICE.
 
 ## Earlier milestones
+
+[R279](LOOP_CALL_SCHEDULING_R279.md) scheduled private call arguments in
+counted loops and saved 333 cycles per board in both complete games.
 
 R278 [reuses private software-stack setup](REPEATED_STACK_SETUP_R278.md).
 The two nested word programs save 4.72% and 2.95% in cycles and 32 and 6

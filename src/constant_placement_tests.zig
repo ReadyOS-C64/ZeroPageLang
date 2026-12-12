@@ -1,0 +1,84 @@
+const std = @import("std");
+const parser = @import("parser.zig");
+const pipeline = @import("codegen/tass64/pipeline.zig");
+const placement = @import("codegen/tass64/constant_placement.zig");
+
+test "constant placement recovers both groups in complete applications" {
+    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const a = arena.allocator();
+        const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+        const p = (try parser.parseSource(a, text)).program;
+        const before = try pipeline.emitBeforeConstantPlacementForTest(a, p);
+        const after = try placement.rewrite(a, p, before) orelse return error.NoPlacement;
+        try std.testing.expect(std.mem.indexOf(u8, after, "; placed immutable tables bytes=67 ") != null);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+        try std.testing.expect(try placement.rewrite(a, p, after) == null);
+    }
+}
+
+test "constant placement rejects escaped and writable tables, wider indices and unproved control" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
+    const p = (try parser.parseSource(a, text)).program;
+    const before = try pipeline.emitBeforeConstantPlacementForTest(a, p);
+    const load = "    lda zeropage_arr_win_a,y";
+    for ([_][2][]const u8{
+        .{ load, "    sta zeropage_arr_win_a,y" },
+        .{ load, "    lda #<zeropage_arr_win_a" },
+        .{ load, "    lda zeropage_arr_win_a" },
+        .{ load, "    lda @b zeropage_arr_win_a,y" },
+        .{ load, "    lda zeropage_arr_win_a+1,y" },
+        .{ load, "    ldy #8\n    lda zeropage_arr_win_a,y" },
+        .{ "    cmp #8\n    bcc for_3_body", "    cmp #9\n    bcc for_3_body" },
+        .{ "    jsr blocksLine", "    jsr for_3_body" },
+        .{ "    jsr blocksLine", "    jsr zeropage_lookup_3_ready" },
+        .{ "    jsr blocksLine", "    jsr zeropage_arr_win_a" },
+        .{ "    jsr blocksLine", "    jsr $1550" },
+        .{ "    jsr blocksLine", "    jmp (zeropage_ptr_tmp)" },
+        .{ "    lda @w zeropage_lookup_55_lo-1,y", "    lda @w zeropage_lookup_55_lo-2,y" },
+        .{ "    lda @w zeropage_lookup_55_lo-1,y", "    lda @w zeropage_lookup_55_lo,y" },
+        .{ "    lda #<main_game+0", "    lda #<zeropage_arr_win_a" },
+        // Replacing a two-byte immediate with a three-byte load moves the
+        // old table start from $251a to $251b.
+        .{ "    lda #<main_game+0", "    lda $251b" },
+        .{ "    lda #<main_game+0", "    lda $255d" },
+        .{ "    lda #<main_game+0", "    lda #>zeropage_arr_ai_order" },
+        .{ "    lda #<main_game+0", "    lda #<zeropage_lookup_3_lo" },
+        .{ "    lda #<main_game+0", "    lda zeropage_lookup_3_lo-1" },
+        .{ "    lda #<main_game+0", "    lda #<zeropage_lookup_3_lo-1" },
+        .{ "    lda #<main_game+0", "    lda #0\n; zeropage_unknown_observer" },
+        .{ "    lda #<main_game+0", "    lda $24ff,x" },
+        .{ "zeropage_ptr_tmp = $fb", "zeropage_ptr_tmp = $fc" },
+        .{ "    .byte 0,3,6,0,1,2,0,2", "    .byte <winner,3,6,0,1,2,0,2" },
+    }) |edit| {
+        const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        if (try placement.rewrite(a, p, changed) != null) {
+            std.debug.print("unexpected table relocation for {s}\n", .{edit[1]});
+            return error.UnsafeMove;
+        }
+    }
+    // Keep every existing PC. Removing the terminal return must make the
+    // first gap unavailable even though its size is unchanged.
+    const open = try std.mem.replaceOwned(u8, a, before, "    rts\n\n; zeropage_section_end owner=function:moveCursor kind=code", "    nop\n\n; zeropage_section_end owner=function:moveCursor kind=code");
+    try std.testing.expect(!std.mem.eql(u8, open, before));
+    // The other large gap is in range of a different indexed load, so
+    // the conservative full-byte check also excludes that alternative.
+    try std.testing.expect(try placement.rewrite(a, p, open) == null);
+    const renamed = try std.mem.replaceOwned(u8, a, text, "moveCursor", "shiftMarker");
+    const renamed_program = (try parser.parseSource(a, renamed)).program;
+    const renamed_input = try std.mem.replaceOwned(u8, a, before, "moveCursor", "shiftMarker");
+    const shifted = try placement.rewrite(a, renamed_program, renamed_input) orelse return error.NoRenamedPlacement;
+    try std.testing.expect(std.mem.indexOf(u8, shifted, "zeropage_arr_win_a:").? < std.mem.indexOf(u8, shifted, "shiftMarker_cursor:").?);
+    var configured = p;
+    configured.zeropage_options.zero_page.declared = true;
+    try std.testing.expect(try placement.rewrite(a, configured, before) == null);
+    const public = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "fn winner(", "export fn winner("))).program;
+    try std.testing.expect(try placement.rewrite(a, public, before) == null);
+    const alias = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "@ptrFromInt(0x0400)", "@ptrFromInt(0x1550)"))).program;
+    try std.testing.expect(try placement.rewrite(a, alias, before) == null);
+}

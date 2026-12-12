@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## Moving private tables into padding
+
+A 6502 load such as `table-1,y` pays the page penalty from the encoded
+base. Even a table that begins at a page boundary can cost an extra cycle
+for every valid index. Solve the actual index range at the instruction.
+Verify that each element belongs to that object and check the biased base
+against the highest reachable index. Independently exclude unrelated
+indexed operations over their full possible span, including accesses into
+previously unused bytes. In the section map the next label closes the
+preceding extent, so leave residual fill **before** the relocated section.
+See [R280](CONSTANT_PLACEMENT_R280.md) for a measured counterexample.
+
 Typed current-module `load()` and `acquire()` share AST variants with dependency
 operations. The early payload scan must recognize those variants when
 `from_binding` is set and the target id matches the current module. The

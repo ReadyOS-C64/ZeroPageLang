@@ -124,7 +124,7 @@ pub const Bounds = struct {
 fn trim(s: []const u8) []const u8 {
     return std.mem.trim(u8, s, " \t\r");
 }
-fn dataWidth(text: []const u8) ?u32 {
+pub fn dataWidth(text: []const u8) ?u32 {
     if (std.mem.startsWith(u8, text, ".text ")) {
         const value = trim(text[6..]);
         if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return null;

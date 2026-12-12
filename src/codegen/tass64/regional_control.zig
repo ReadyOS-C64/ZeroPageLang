@@ -20,7 +20,7 @@ fn lower(a: std.mem.Allocator, text: []const u8) ![]u8 {
 // In particular there is no computed/numeric/interior entry that can bypass a
 // compiler lookup guard. ROM JSRs cannot enter an unlabelled resident packet;
 // their caller itself is not admitted as a region by regionControls.
-fn globalControls(a: std.mem.Allocator, lines: []const []const u8, model: storage.Model) !bool {
+pub fn globalControls(a: std.mem.Allocator, lines: []const []const u8, model: storage.Model) !bool {
     var names = std.StringHashMap(void).init(a);
     for (lines) |raw| if (layout.label(trim(raw))) |name| {
         const entry = try names.getOrPut(try lower(a, name));
