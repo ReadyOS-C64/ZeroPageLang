@@ -31,9 +31,6 @@ test "constant placement recovers both groups in complete applications" {
         const narrow = "    sty glyphFilled_pixel\n    lsr zeropage_loop_mask_drawCell_8_low\n";
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, final, narrow));
         try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, final, "    lsr zeropage_loop_mask_drawCell_8_high\n"));
-        const message = std.mem.indexOf(u8, final, "\nrenderMessage:\n").?;
-        const outcome = std.mem.indexOf(u8, final, "\nrenderOutcome:\n").?;
-        try std.testing.expectEqual(std.mem.endsWith(u8, path, "_idiomatic.zp64"), message < outcome);
         const placed = try rotation.apply(a, p, after, 1248) orelse return error.NoRotation;
         const display = @import("codegen/tass64/display_placement.zig");
         for ([_][2][]const u8{
@@ -60,7 +57,44 @@ test "constant placement recovers both groups in complete applications" {
         const slots = @import("codegen/tass64/display_slots.zig");
         const compact = try slots.rewrite(a, p, scheduled, 1248, rotation.owner) orelse return error.NoSlots;
         const screen = @import("codegen/tass64/screen_page.zig");
-        try std.testing.expectEqualStrings(final, try screen.rewrite(a, p, compact, 1248, rotation) orelse return error.NoScreenPage);
+        const unpruned = try screen.rewrite(a, p, compact, 1248, rotation) orelse return error.NoScreenPage;
+        const message = std.mem.indexOf(u8, unpruned, "\nrenderMessage:\n").?;
+        const outcome = std.mem.indexOf(u8, unpruned, "\nrenderOutcome:\n").?;
+        try std.testing.expectEqual(std.mem.endsWith(u8, path, "_idiomatic.zp64"), message < outcome);
+        const prune = @import("codegen/tass64/private_placement.zig");
+        try std.testing.expectEqualStrings(final, try prune.rewrite(a, p, scheduled, unpruned, 1248, rotation) orelse return error.NoPruning);
+        try std.testing.expect(std.mem.indexOf(u8, final, "\nglyphFilled:\n") == null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "glyphFilled_cell:\n    .byte 0\nglyphFilled_selected:\n    .byte 0\nglyphFilled_pixel:\n") != null);
+        try std.testing.expect(try prune.rewrite(a, p, scheduled, final, 1248, rotation) == null);
+        for ([_][2][]const u8{
+            .{ "    jsr glyphColor", "    jsr glyphFilled" },
+            .{ "    jsr glyphColor", "    lda #<glyphFilled" },
+            .{ "    jsr glyphColor", "    lda $01ff" },
+            .{ "    jsr glyphColor", "    jmp zeropage_loop_step_drawCell_pixelOffset_8_entry" },
+            .{ "    jsr glyphColor", "    jmp for_8_body" },
+            .{ "    jsr glyphColor", "    jmp zeropage_loop_inline_drawCell_pixelOffset_8_rotate" },
+            .{ "    cmp #9\n    bcs zeropage_selector_add_", "    cmp #10\n    bcs zeropage_selector_add_" },
+            .{ "    cpy #9\n    bcc zeropage_loop_inline_", "    cpy #10\n    bcc zeropage_loop_inline_" },
+            .{ "    rts\n    rts\n; zeropage_section_end owner=function:pixelOffset", "    rts\n    nop\n; zeropage_section_end owner=function:pixelOffset" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, unpruned, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, unpruned));
+            try std.testing.expect(try prune.rewrite(a, p, scheduled, bad, 1248, rotation) == null);
+        }
+        // Use a real interior entry from this build. The two source
+        // variants assign different statement IDs to the same predicate.
+        const guard = "glyphFilled:\n    lda glyphFilled_cell\n    cmp #0\n    bne ";
+        const interior = (std.mem.indexOf(u8, unpruned, guard) orelse return error.NoGuard) + guard.len;
+        const target = std.mem.sliceTo(unpruned[interior..], '\n');
+        const jump = try std.fmt.allocPrint(a, "    jmp {s}", .{target});
+        const live = try std.mem.replaceOwned(u8, a, unpruned, "    jsr glyphColor", jump);
+        try std.testing.expect(try prune.rewrite(a, p, scheduled, live, 1248, rotation) == null);
+        for (p.functions) |*func| {
+            if (!std.mem.eql(u8, func.name, "glyphFilled")) continue;
+            func.exported = true;
+            defer func.exported = false;
+            try std.testing.expect(try prune.rewrite(a, p, scheduled, unpruned, 1248, rotation) == null);
+        }
         try std.testing.expect(try screen.rewrite(a, p, final, 1248, rotation) == null);
         try std.testing.expect(try screen.rewrite(a, p, compact, 2048, rotation) == null);
         const prefix = "zeropage_loop_inline_drawCell_pixelOffset_8_";
@@ -83,7 +117,9 @@ test "constant placement recovers both groups in complete applications" {
         }
         try std.testing.expect(try slots.rewrite(a, p, final, 1248, rotation.owner) == null);
         const prior = try placement.Image.scan(a, p, scheduled, 1248) orelse return error.NoImage;
-        const now = try placement.Image.scan(a, p, final, 1248) orelse return error.NoImage;
+        const now = try placement.Image.scan(a, p, unpruned, 1248) orelse return error.NoImage;
+        const packed_image = try placement.Image.scan(a, p, final, 1248) orelse return error.NoImage;
+        try std.testing.expectEqual(now.pc[now.lines.len] - 201, packed_image.pc[packed_image.lines.len]);
         try std.testing.expectEqual(prior.pc[prior.lines.len] - 50, now.pc[now.lines.len]);
         try std.testing.expectEqual(prior.labels.get("zeropage_forward_staged").? - 9, now.labels.get("zeropage_math_tmp").?);
         try std.testing.expectEqual(prior.labels.get("zeropage_scheduled_call_drawBoard_9").? - 29, now.labels.get("keyboardWaitPetscii").?);

@@ -1,26 +1,45 @@
-# Next optimizer work on private code after inlining
+# Next optimizer work on Y liveness across private calls
 
-Use [R305](SCREEN_PAGE_R305.md) as the baseline and reproduce the
-[size experiment](optimization/round305-size-probe.py). Both games
-can save 201 bytes while keeping their keyboard timings.
+Use [R306](PRIVATE_PLACEMENT_R306.md) as the baseline. Start with
+the [paired word trial](optimization/round306-word-probe.py). It cut
+0.65–3.93% of cycles across four profiles and saved four bytes on
+each stack image. Prove Y dead through every return and caller
+continuation. Reject a single live path, alternate entry, hardware
+stack observer or unknown call. Check flag consumers separately,
+including decimal and zero-trip cases. Keep intermediate and final
+register observations explicit in the native comparison.
 
-1. Track direct, indirect, exported, module and DLL roots through
-   inlining. Remove a private standalone routine only when every
-   remaining entry and physical observer is excluded. Preserve frame
-   bytes still used by the inline code.
-2. Reorder whole groups with their private data. Check branch pages,
-   indexed reads, old and new encoded operand addresses, pointer
-   origins and real return words. Keep the measured slow deletion
-   as a negative control. Use bounded layout search.
-3. Check every retained entry and the source behavior of the removed
-   routine, including decimal calls. Replay both games, the spreadsheet,
-   all paired ABI and XOR controls and module sidecars. Look for other
-   size opportunities beyond the closed display family.
+For the complete games, reproduce
+the [argument staging experiment](optimization/round306-argument-probe.py)
+before changing the compiler. A leaf store and four overwritten
+argument stores alone save 15 bytes. Removing three more stores
+and a redundant X load saves 26 bytes and about 1.68% of keyboard
+cycles. Only the assembly experiment has shown these extra savings.
 
-Keep R137 and previous-round results separate. R274 remains provisional.
-Use Peddle first and settle the candidate in VICE.
+1. Implement byte liveness for compiler-owned call scratch across
+   real native edges. Start with definite overwrites. Preserve final
+   RAM, flags and true argument values. Check calls, split functions,
+   indirect readers, assembly, MMIO, alternate entries and decimal
+   paths. Reuse the private layout proof and search for safe pages.
+2. Treat both successors independently. Oscar64's
+   [argument store pass](https://github.com/drmortalwombat/oscar64/blob/1a4bd50982a344c7726cd77745258796c3dd5cbb/oscar64/InterCode.cpp#L13928-L13996)
+   tracks required argument bytes backwards. The pinned join at
+   line 13966 combines the true successor with itself. Test each
+   possible one-sided read. Use its
+   [non-aliased store check](https://github.com/drmortalwombat/oscar64/blob/1a4bd50982a344c7726cd77745258796c3dd5cbb/oscar64/NativeCodeGenerator.cpp#L38206-L38270)
+   and [Prog8's flag and IO guards](https://github.com/irmen/prog8/blob/e3e7ab57a03561d92c0123267afaf3eb4fe2b941/codeGenCpu6502/src/prog8/codegen/cpu6502/AsmOptimizer.kt#L654-L695)
+   as references.
+3. The [step trial](optimization/round306-step-probe.py) saves 87 bytes
+   per game at unchanged keyboard timings. Recheck both relocated
+   tables before eliminating the isolated clone and fill. Keep the spreadsheet,
+   all paired ABI and XOR controls and module sidecars in the run.
+   Keep R137 and the previous round separate. R274 is provisional.
+   Use Peddle first and settle the candidate in VICE.
 
 ## Earlier milestones
+
+[R306](PRIVATE_PLACEMENT_R306.md) removes 201 bytes from each game
+with unchanged measured cycles and stack peaks.
 
 [R305](SCREEN_PAGE_R305.md) carries the screen page in X and saves
 360 cycles per board in both games at unchanged size.
@@ -104,7 +123,7 @@ stride and saved 357 cycles per redraw.
 [R280](CONSTANT_PLACEMENT_R280.md) recovered 67 bytes in each complete
 game by placing private tables into existing gaps.
 
-[R279](LOOP_CALL_SCHEDULING_R279.md) scheduled private call arguments in
+[R279](LOOP_CALL_SCHEDULING_R279.md) scheduled Y liveness across private calls in
 counted loops and saved 333 cycles per board in both complete games.
 
 R278 [reuses private software-stack setup](REPEATED_STACK_SETUP_R278.md).

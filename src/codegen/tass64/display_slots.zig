@@ -33,7 +33,7 @@ fn at(im: Image, name: Text) u32 {
 // entry or transfer in between. Thus a previous GETIN payload left
 // above SP is never a value source. The address audit separately
 // excludes raw stack reads, TSX/TXS, foreign calls and IRQ hooks.
-fn privateStack(im: Image) bool {
+pub fn privateStack(im: Image) bool {
     var stack: [8]machine.Op = undefined;
     var depth: usize = 0;
     var inputs: usize = 0;

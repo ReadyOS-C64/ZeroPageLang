@@ -1,5 +1,30 @@
 # Testing
 
+## Replaying R306 private placement
+
+Set BEFORE to the R305 compiler at `c1d770b` and AFTER to R306.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_private_placement.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round306-argument-probe.py "$out/args" --compiler "$AFTER"
+python3 -B AgentWorking/optimization/round306-step-probe.py "$out"
+python3 -B AgentWorking/optimization/round306-word-probe.py "$out/word" \
+  --library "$CALIBRATION_PEDDLE" --compiler "$AFTER"
+```
+
+The first command reconstructs both images from the R305 layout,
+checks 1,545,766 ordinary application pairs across seven domains and
+rejects 18 corruptions. It also tests the predicate on separate
+temporary sources that explicitly export it. Count those 262,144
+pairs separately. The old predicate runs on R305 alone to reconcile
+the original kernel totals. Use the occupancy checker on the normal
+candidate images. The last three commands measure separate assembly trials. Set
+CALIBRATION_PEDDLE to the native library used by the word calibration.
+See the [R306 record](../AgentWorking/PRIVATE_PLACEMENT_R306.md).
+
 ## Replaying R305 screen page carry
 
 Use R304 at `1323bd5` for BEFORE and R305 for AFTER.

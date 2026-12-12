@@ -177,16 +177,21 @@ fn stableWindow(before: Image, after: Image, base: u32) bool {
 // observe low memory. The literal audit and the occupancy proof constrain
 // all indirect data accesses. No record address may change.
 pub fn addresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
-    return checkAddresses(before, after, root, checked, false);
+    return checkAddresses(before, after, root, checked, false, &.{});
 }
 
 // After display compaction, screen and color literals can also be stored from X.
 // Preserve the original producer-side restriction before that pass.
 pub fn finalAddresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
-    return checkAddresses(before, after, root, checked, true);
+    return checkAddresses(before, after, root, checked, true, &.{});
 }
 
-fn checkAddresses(before: Image, after: Image, root: Text, checked: []const usize, compacted: bool) bool {
+// Only after the late layout pass proves the exact table load sites.
+pub fn boundedAddresses(before: Image, after: Image, root: Text, checked: []const usize, bounded: []const usize) bool {
+    return checkAddresses(before, after, root, checked, true, bounded);
+}
+
+fn checkAddresses(before: Image, after: Image, root: Text, checked: []const usize, compacted: bool, bounded: []const usize) bool {
     const base = before.labels.get(root) orelse return false;
     if (after.labels.get(root) != base) return false;
     for (before.lines, 0..) |line, i| {
@@ -228,7 +233,7 @@ fn checkAddresses(before: Image, after: Image, root: Text, checked: []const usiz
                 if (old == now and op.op == .lda and idx.base.offset == 0 and
                     (std.mem.startsWith(u8, name, "zeropage_loop_step_") or std.mem.startsWith(u8, name, "zeropage_selector_add_")))
                 {
-                    if (!stableWindow(before, after, old)) return false;
+                    if (std.mem.indexOfScalar(usize, bounded, i) == null and !stableWindow(before, after, old)) return false;
                     continue;
                 }
                 if (std.mem.indexOfScalar(usize, checked, i) == null) return false;

@@ -1,5 +1,13 @@
 # Optimizations
 
+[R306](../AgentWorking/PRIVATE_PLACEMENT_R306.md) removes a private
+routine after all its native calls have been inlined. Its parameter
+frame is still used and stays in the image. A bounded search orders
+code and data together so the two games save 201 bytes each with
+unchanged measured execution time. This currently applies only after
+closed display placement. Exports and configured module layouts retain
+their existing treatment.
+
 [R305](../AgentWorking/SCREEN_PAGE_R305.md) carries the screen page
 in X across a bounded binary loop. Both complete game examples save
 40 cycles per cell, or 360 per board. PRG size and working storage

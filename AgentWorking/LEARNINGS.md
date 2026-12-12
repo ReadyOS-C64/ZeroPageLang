@@ -1,5 +1,21 @@
 # ZeroPage Design Learnings
 
+## Separate live frame bytes from dead entry points
+
+[R306](PRIVATE_PLACEMENT_R306.md) finds no remaining native users
+of the standalone predicate after mask inlining. The inlined code
+still uses every formal. Recheck every control target in the deleted
+interval and preserve the frame as a separate object. Check the
+incoming branch guard and the actual table extent before shrinking
+a full unsigned index window. When code moves, validate the real
+return payload on each side before comparing logical call sites.
+
+With whole groups and no padding, a subset of groups fixes the
+next PC independently of order. Memoize failed subsets, preserve
+PC+2 page costs and verify the resulting labels. Use real interior
+labels from the emitted code in rejection tests. Equivalent source
+variants can assign the same statement ID to different functions.
+
 ## Recover the last arithmetic flags when biasing a register
 
 [R305](SCREEN_PAGE_R305.md) keeps the screen page in X. The final
