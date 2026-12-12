@@ -35,7 +35,8 @@ class Machine : public ZeroPagePeddleMachine {
     bool running = false;
     bool nested = false, forwarded = false;
     bool entryMode = false, branch = false, baseline = false;
-    bool loop = false, wordReturns = false;
+    bool loop = false, wordReturns = false, indexedFrames = false;
+    unsigned indexedAccesses = 0, fpReads = 0;
     unsigned childPc = 0, outerPc = 0, state = 0, resultAX = 0;
     unsigned childReads = 0, outerReads = 0;
     unsigned compare = 0, counter = 0, high = 0;
@@ -98,7 +99,8 @@ class Machine : public ZeroPagePeddleMachine {
             check(active.back().id == 2 || (nested && id == mix), "wrong stack caller");
             check(fp == base + (nested ? 10 : 0), "frame pointer");
             check(top == fp + (id == mix ? mix_size : 8), "stack pointer");
-            if (wordReturns && id == adjust) ++entries;
+            if ((wordReturns || indexedFrames) && id == adjust) ++entries;
+            if (indexedFrames && id == mix) ++mixCalls;
             if (nested) check(word(fp - 2) == base, "saved link");
             for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
             params += 4;
@@ -113,6 +115,7 @@ class Machine : public ZeroPagePeddleMachine {
     }
 
 public:
+    unsigned indexSaving() const { return mix_size == 5 ? 33 : 84; }
     Trace trace;
     uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
     unsigned peak = 0, entries = 0, comparisons = 0;
@@ -125,6 +128,7 @@ public:
         forwarded = (nested && profile != "--nested-stack") || candidate;
         baseline = !candidate;
         wordReturns = profile == "--word-returns";
+        indexedFrames = profile == "--indexed-frames";
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
         check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
@@ -168,7 +172,7 @@ public:
     }
 
     unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
-        outerReads = childReads = comparisons = reloads = entries = localWrites = mixCalls = 0;
+        indexedAccesses = fpReads = outerReads = childReads = comparisons = reloads = entries = localWrites = mixCalls = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
         resetCpu();
@@ -199,7 +203,7 @@ public:
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
-                if (entryMode || loop || wordReturns) trace.states.push_back(cpu());
+                if (entryMode || loop || wordReturns || indexedFrames) trace.states.push_back(cpu());
                 if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
@@ -236,11 +240,15 @@ public:
         }
         check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
         check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
-        if (!(nested || loop || wordReturns) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        if (!(nested || loop || wordReturns || indexedFrames) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
-        if (wordReturns) {
+        if (indexedFrames) {
+            const unsigned slots = mix_size == 5 ? 4 : 10;
+            check(mixCalls == 3 * entries && indexedAccesses == slots * mixCalls, "frame access count");
+            check(fpReads == mixCalls * (baseline ? 2 * slots : mix_size == 5 ? 1 : 2), "FP read count");
+        } else if (wordReturns) {
             check(childReads == (baseline ? entries : 0) && outerReads == 2 * childReads, "word reload count");
         } else check(reloads == (baseline ? entries : 0), "entry read count");
         if (nested) nestedSnapshot(0xc900);
@@ -252,16 +260,24 @@ public:
 protected:
     peddle::u8 read(peddle::u16 addr) override {
         const auto value = ZeroPagePeddleMachine::read(addr);
-        if (running && wordReturns) {
+        if (running && indexedFrames && !active.empty() && active.back().id == 3) {
+            if (addr == 0xf9 || addr == 0xfa) {
+                check(baseline ? addr == 0xf9 + (fpReads & 1) : addr == 0xf9 && op == 0xa4, "FP read");
+                ++fpReads;
+            }
+            if (addr >= 0xc800 && addr < 0xc900 && op != 0x91 && op != 0x99)
+                verifySlot(addr);
+        }
+        if (running && (wordReturns || indexedFrames)) {
             // Verify each eliminated load at its original PC against the
             // actual mix return, before excluding it from the read journal.
-            if (baseline && pc == childPc && addr == 0xc804) {
+            if (wordReturns && baseline && pc == childPc && addr == 0xc804) {
                 check(op == 0xad && active.back().id == 4 && childReads == entries - 1 &&
                       word(addr) == resultAX && reg.a == value && reg.x == memory[addr + 1], "child reload");
                 ++childReads;
                 return value;
             }
-            if (baseline && (pc == outerPc || pc == outerPc + 3) && (addr == state || addr == state + 1)) {
+            if (wordReturns && baseline && (pc == outerPc || pc == outerPc + 3) && (addr == state || addr == state + 1)) {
                 const bool highByte = pc == outerPc;
                 check(active.back().id == 2 && word(state) == resultAX && addr == state + highByte &&
                       op == (highByte ? 0xae : 0xad) && outerReads == 2 * entries + !highByte, "caller reload");
@@ -290,6 +306,16 @@ protected:
         }
         return value;
     }
+    // The same leaf is entered with two different frame bases. Bind each
+    // effective address to its slot, including both scratch stores.
+    void verifySlot(unsigned addr) {
+        constexpr unsigned offsets[] = {1, 0, 2, 3, 3, 2, 4, 5, 4, 5};
+        const unsigned slot = offsets[indexedAccesses++ % (mix_size == 5 ? 4 : 10)];
+        const unsigned fp = word(0xf9);
+        check(addr == fp + slot && (fp >> 8) == (addr >> 8), "slot address");
+        if (baseline) check(reg.y == slot, "indirect offset");
+        else check(reg.y == (fp & 255) && word(pc + 1) == 0xc800 + slot, "page index");
+    }
     void write(peddle::u16 addr, peddle::u8 value) override {
         if (running && addr >= 256 && addr < 512) {
             check(addr == 256 + ((sp - pushed) & 255), "push address");
@@ -308,16 +334,17 @@ protected:
                       addr == 0xc806 + (localWrites & 1), "local store");
                 ++localWrites;
             } else trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
-        } else if (running && (nested || wordReturns) && addr >= 0xf7 && addr <= 0xfa) {
+        } else if (running && (nested || wordReturns || indexedFrames) && addr >= 0xf7 && addr <= 0xfa) {
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
             check(addr < 0xc810, "word arena high water");
-            if (wordReturns) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+            if (indexedFrames && !active.empty() && active.back().id == 3) verifySlot(addr);
+            if (wordReturns || indexedFrames) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && addr >= 0xc100) {
             check(addr >= 0xc110 && addr < 0xc116, "external write");
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running) {
-            if ((loop || wordReturns) && addr >= 0x801 && addr < limit) {
+            if ((loop || wordReturns || indexedFrames) && addr >= 0x801 && addr < limit) {
                 // Caller and helper may move by different distances.
                 auto it = std::find(frame_cells.begin(), frame_cells.end(), addr);
                 check(it != frame_cells.end(), "unbound static write");
@@ -333,11 +360,11 @@ int main(int argc, char **argv) {
     unsigned index = 0;
     try {
         const std::string profile = argc == 6 ? argv[5] : "";
-        const bool word_stack = profile == "--word-stack" || profile == "--word-returns";
+        const bool word_stack = profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
         check(argc == 5 || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--word-stack|--word-returns|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+              "expected old.prg new.prg bindings cases [--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -358,6 +385,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (profile == "--indexed-frames") {
+                check(old.entries == next.entries && old.entries == input[2], "adjust count");
+                check(a - b == old.entries * old.indexSaving(), "indexed cycle delta");
+            }
             if (profile == "--word-returns") {
                 check(old.entries == next.entries && old.entries == input[2], "adjust count");
                 check(a - b == 14 * old.entries, "word return cycle delta");

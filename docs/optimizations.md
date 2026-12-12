@@ -1,5 +1,11 @@
 # Optimizations
 
+[R301](../AgentWorking/INDEXED_FRAMES_R301.md) reuses the low frame
+pointer in Y when every incoming frame shares one page. The stack
+word sum benchmark saves 7.67% of cycles and three PRG bytes. The
+stack expression benchmark saves 11.84% of cycles at the same size.
+The compiler preserves hardware stack peaks and working RAM.
+
 [R300](../AgentWorking/WORD_RETURNS_R300.md) uses A and X from a
 word return to populate the next private stack frame. The stack
 word sum benchmark uses 3.15% fewer cycles and 10 fewer PRG bytes.

@@ -1,5 +1,32 @@
 # Testing
 
+## Replaying R301 indexed frames
+
+Set BEFORE to R300 at `8d306f6` and AFTER to R301. The last command
+runs a separate assembly experiment against AFTER.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_static_calls.py --indexed-frames --output "$out/word" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round301-loop-order-probe.py "$out/probe" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The two stack workloads reuse the R300 binary and decimal grids. Each
+leaf access must reach the expected slot at its actual incoming FP.
+The old sum and expression helpers read 8 and 20 pointer bytes per
+call, respectively. The new helpers read 1 and 2. Both sides retain
+the full frame read and write journal. The replay checks the exact
+cycle saving per iteration, 33 for sum and 84 for expression, and
+rejects 20 corrupted images. The R300 replay keeps its separate
+baseline reload checks.
+
 ## Replaying R300 word returns
 
 Set BEFORE to the R299 compiler at `3b69dc0` and AFTER to R300.

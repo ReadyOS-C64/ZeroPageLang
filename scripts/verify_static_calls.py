@@ -105,7 +105,7 @@ def return_sites(image, syms, baseline):
     return child, outer, state
 
 
-def bind(image, params, stack_profile=None, return_baseline=None):
+def bind(image, params, stack_profile=None, return_baseline=None, indexed=False):
     syms = labels(Path(str(image) + '.labels'))
     meta = json.loads(Path(str(image) + '.zpmap.json').read_text())
     entries = dict(main=(), benchmark=(), **params)
@@ -133,7 +133,7 @@ def bind(image, params, stack_profile=None, return_baseline=None):
     frames = [sections['function:' + name, 'static_frame'] for name in entries
               if not (stack_profile and name in WORD_PARAMS)]
     cells = [a for frame in frames if frame['size'] for a in range(frame['start'], frame['end'])]
-    if return_baseline is not None:
+    if return_baseline is not None or indexed:
         for section in meta['sections']:
             if section['kind'] == 'scratch' and section['owner'] == 'compiler':
                 cells.extend(range(section['start'], section['end']))
@@ -158,7 +158,7 @@ def write_cases(path, rows):
     return len(rows)
 
 
-def adverse(oracle_path, folder, word_stack=False, word_returns=False):
+def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=False):
     # Mutate copies only. Target the emitted store, not an arbitrary matching
     # byte in data or another function. Return validation must catch a status
     # change even if the output word still agrees.
@@ -198,6 +198,18 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False):
                        ('state_alias', outer - 2, word(state)),
                        ('wrong_old_reload', return_sites(before, labels(Path(str(before) + '.labels')),
                                                          True)[0] - 0x7ff + 1, b'\x05')])
+    if indexed:
+        leaf = syms['workload_mix'] - 0x7ff
+        assert original[leaf:leaf+8] == bytes.fromhex('a4f9be01c8b900c8')
+        restore = original.index(bytes.fromhex('a0046860'), leaf, start)
+        faults.extend([('wrong_index', leaf + 1, b'\xf7'),
+                       ('wrong_page', leaf + 4, b'\xc9'),
+                       ('wrong_slot', leaf + 6, b'\x01'),
+                       ('wrong_return_y', restore + 1, b'\x05')])
+        if folder.name == 'word_expression':
+            reload = original.index(bytes.fromhex('a4f99904c8'), leaf, start)
+            faults.extend([('lost_index_after_tay', reload + 1, b'\xfa'),
+                           ('scratch_alias', reload + 3, b'\x05')])
     # On the count-one run this is the final latch. SED replaces CLV
     # after arithmetic and before the last compare and return.
     done = syms['while_0_done'] - 0x801 + 2
@@ -212,6 +224,8 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False):
         path = folder / (name + '.prg')
         path.write_bytes(data)
         options = ['--word-returns' if word_returns else '--word-stack'] if word_stack else []
+        if indexed:
+            options = ['--indexed-frames']
         images = [path, after] if old else [before, path]
         result = subprocess.run([oracle_path, *images, folder / 'bindings.txt',
                                  folder / 'original.txt', *options], capture_output=True, text=True)
@@ -230,16 +244,17 @@ def main():
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--indexed-frames', action='store_true', help='compare R300 and indexed stack frames')
     modes.add_argument('--word-returns', action='store_true', help='verify the R300 A/X stack return rewrite')
     modes.add_argument('--word-stack', action='store_true', help='exercise both word workloads with stack helpers')
     args = ap.parse_args()
     options = []
     domains = [('original', records), ('supplement', supplement)]
-    if args.word_returns:
+    if args.word_returns or args.indexed_frames:
         from verify_nested_forward import decimal
         domains.append(('decimal', lambda _: decimal()))
         args.word_stack = True
-        options.append('--word-returns')
+        options.append('--word-returns' if args.word_returns else '--indexed-frames')
     elif args.word_stack:
         options.append('--word-stack')
     abi = 'stack' if args.word_stack else 'static'
@@ -258,7 +273,8 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
         plan.write_text(''.join(bind(image, params, name if args.word_stack else None,
-                                     image == images[0] if args.word_returns else None) for image in images))
+                                     image == images[0] if args.word_returns else None,
+                                     indexed=args.indexed_frames) for image in images))
         for domain, cases_fn in domains:
             path = folder / (domain + '.txt')
             count = write_cases(path, cases_fn(name))
@@ -271,9 +287,16 @@ def main():
             rows.append(dict(profile=name, domain=domain, source_sha256=sha(source(name, abi)),
                              image_sha256=list(map(sha, images)), bindings_sha256=sha(plan),
                              cases_sha256=sha(path), **result))
+    faults = []
+    for workload in (('word_sum', 'word_expression') if args.indexed_frames else ('word_sum',)):
+        for fault in adverse(args.oracle.resolve(), root / workload, args.word_stack, args.word_returns,
+                             args.indexed_frames):
+            if args.indexed_frames:
+                fault['workload'] = workload
+            faults.append(fault)
     result = dict(status='green', abi=abi, before_sha256=sha(args.before), after_sha256=sha(args.after),
                   oracle_sha256=sha(args.oracle), runner_sha256=sha(__file__), rows=rows,
-                  adverse=adverse(args.oracle.resolve(), root / 'word_sum', args.word_stack, args.word_returns))
+                  adverse=faults)
     (root / 'proof.json').write_text(json.dumps(result, indent=2) + '\n')
 
 

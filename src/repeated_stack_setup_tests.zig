@@ -334,7 +334,7 @@ test "stack word returns forward into two contexts without removing any store" {
         try std.testing.expect(std.mem.indexOf(u8, after, "    jsr workload_mix\n    sta workload_run_state\n    stx workload_run_state+1\n    ldy #$08\n    sty zeropage_stack_sp\n    sta $c800\n    stx $c801\n    ldy #$c8\n    lda workload_run_i\n") != null);
         for ([_][]const u8{ "jsr ", "    st", " zeropage_stack_sp\n", " zeropage_stack_fp\n" }) |s| try std.testing.expectEqual(std.mem.count(u8, before, s), std.mem.count(u8, after, s));
         if (index == 1) try std.testing.expect(std.mem.indexOf(u8, after, ".fill 30,0") != null);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCallsForTest(a, parsed.program));
         try std.testing.expect(try pass.forwardReturns(a, parsed.program, after) == null);
     }
 }
@@ -418,4 +418,81 @@ test "stack word returns keep external roots and memory observers unchanged" {
     }
     const incompatible = try std.mem.replaceOwned(u8, a, before, ".fill 26,0", ".fill 25,0");
     try std.testing.expect(try pass.forwardReturns(a, parsed.program, incompatible) == null);
+}
+
+test "indexed stack frames reuse FP low across typed loads, recover after TAY and preserve final Y" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "word_sum", "word_expression" }, 0..) |name, index| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_stack.zp64", .{name});
+        const parsed = try parser.parseSource(a, try read(a, path));
+        const before = try pipeline.emitBeforeLoopCallsForTest(a, parsed.program);
+        const after = try pass.indexFrames(a, parsed.program, before) orelse return error.NoIndex;
+        try std.testing.expect(std.mem.indexOf(u8, after, "    ldy zeropage_stack_fp\n    ldx $c801,y\n    lda $c800,y\n    clc\n    adc $c802,y\n    pha\n    txa\n    adc $c803,y\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    tax\n    ldy #$04\n    pla\n    rts\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "(zeropage_stack_fp),y") == null);
+        for ([_][]const u8{ "    pha\n", "    pla\n", "    jsr ", "    rts\n" }) |text| try std.testing.expectEqual(std.mem.count(u8, before, text), std.mem.count(u8, after, text));
+        if (index == 1) {
+            try std.testing.expect(std.mem.indexOf(u8, after, "    ldx $c803,y\n    lda $c802,y\n") != null);
+            try std.testing.expect(std.mem.indexOf(u8, after, "    tya\n    ldy zeropage_stack_fp\n    sta $c804,y\n    txa\n    sta $c805,y\n") != null);
+            try std.testing.expect(std.mem.indexOf(u8, after, ".fill 35,0") != null);
+        }
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expect(try pass.indexFrames(a, parsed.program, after) == null);
+    }
+}
+
+test "indexed stack frames prove relocated shared pages and refuse split frames and wrap" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_sum_stack.zp64");
+    for ([_][]const u8{ "0xca31", "0xc8f2", "0xc8f3", "0xc8f6" }, 0..) |base, i| {
+        const moved = try std.mem.replaceOwned(u8, a, source, "0xc800", base);
+        const parsed = try parser.parseSource(a, moved);
+        const before = try pipeline.emitBeforeLoopCallsForTest(a, parsed.program);
+        const after = try pass.indexFrames(a, parsed.program, before);
+        if (i < 2) {
+            const expected = if (i == 0) "    ldx $ca01,y\n" else "    ldx $c801,y\n";
+            try std.testing.expect(std.mem.indexOf(u8, after orelse return error.NoRelocation, expected) != null);
+        } else try std.testing.expect(after == null);
+    }
+}
+
+test "indexed stack frames decline live Y, flag consumers, split entries and observers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_sum_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeLoopCallsForTest(a, parsed.program);
+    const high = "    ldy #$01\n";
+    const add = "    ldy #$02\n";
+    const tail = "    ldy #$04\n    pla\n";
+    for ([_][2][]const u8{
+        .{ high, high ++ "    tya\n" },
+        .{ high, high ++ "    php\n    pla\n" },
+        .{ high, high ++ "    ; zeropage_future_observer register=y\n" },
+        .{ high, high ++ "    bne skip\nskip:\n" },
+        .{ add, "    sty zeropage_stack_fp\n" ++ add },
+        .{ tail, "    tya\n" ++ tail },
+        .{ tail, "    pla\n" },
+        .{ "    sta zeropage_stack_fp+1\n", "    sta zeropage_stack_fp+1\n    clc\n    adc #0\n    sta zeropage_stack_fp+1\n" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        const after = try pass.indexFrames(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, after, "    ldx $c801,y\n") == null);
+    }
+    for ([_][2][]const u8{
+        .{ "fn workload_mix(", "export fn workload_mix(" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0xc801);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x01fd);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x0820);_=ptr.*;benchmark();" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, source, mutation[0], mutation[1]);
+        const observer = try parser.parseSource(a, changed);
+        try std.testing.expect(try pass.indexFrames(a, observer.program, before) == null);
+    }
 }

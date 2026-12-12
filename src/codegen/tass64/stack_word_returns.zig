@@ -15,17 +15,7 @@ const Text = []const u8;
 const Line = layout.Line;
 const Inst = machine.Instruction;
 
-pub const Edits = struct {
-    replace: []?Text,
-    restore_y: []?Text,
-
-    pub fn init(a: Allocator, len: usize) !Edits {
-        const edits = Edits{ .replace = try a.alloc(?Text, len), .restore_y = try a.alloc(?Text, len) };
-        @memset(edits.replace, null);
-        @memset(edits.restore_y, null);
-        return edits;
-    }
-};
+const Edits = @import("repeated_stack_setup.zig").Edits;
 
 fn same(x: Text, y: Text) bool {
     return std.mem.eql(u8, x, y);

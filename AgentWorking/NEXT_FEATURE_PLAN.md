@@ -1,24 +1,25 @@
-# Next optimizer work on indexed software frames
+# Next optimizer work on loop registers and function order
 
-Use [R300](WORD_RETURNS_R300.md) as the baseline. Keep all eight static
-and stack pairs, decimal grids, complete applications and module checks.
+Use [R301](INDEXED_FRAMES_R301.md) as the baseline. Keep the eight
+static and stack pairs, decimal callers, application checks and module
+sidecars. The [assembly trials](optimization/round301-loop-order-probe.py)
+include isolated and combined results.
 
-1. **Reuse the low frame pointer in Y.** The [measured assembly
-   experiment](optimization/round300-index-probe.py) saves 351,648
-   cycles on each stack word workload for the first addition alone.
-   Prove a single high byte for every incoming FP and no page wrap at
-   any slot, including the indexed store dummy reads. Verify private
-   RAM and reject external observers. Price LDY, all access widths,
-   branch padding and the final PC. Preserve reads in order, decimal
-   ADC and the hardware stack journal. Test relocated arenas, mixed
-   pages, offsets near 255, live Y, flags and observer failures.
-2. **Extend through the expression helper.** Reuse Y at the second pair
-   of loads. After TAY, recover the index before the local stores and
-   restore the original Y before PLA. The full trial saves 895,104
-   cycles including the first addition. Check against R300 with the
-   full word replay, retaining every read and write and testing faults.
-   Keep R300's old-load exclusions exclusive to the historical replay.
-3. **Generalize admission by evidence.** R291 covers one counted record
+1. **Carry X without carrying A.** Extend the loop register pass to
+   recognize an INC latch and a byte-bound header with a comparison
+   label. Use LDA #0 and two STA instructions to initialize the counter
+   without disturbing the seed high byte in X. Prove both incoming
+   edges, SP publication, the absence of other entries, disjoint
+   writes, NZ demand and high-byte equality at both body and exit.
+   This saved 43,968 cycles across 224 cases in each word profile.
+2. **Reclaim page padding by ordering functions.** Try moving the
+   closed loop function and its static frame before the helpers. Keep
+   main fixed. Reject external roots, observers, unbound data and
+   fallthrough. Reprice every branch from its following PC. Recheck
+   frame ownership, relocations, labels, maps and return journals.
+   Combined with X forwarding the trial saved 42 PRG bytes in stack
+   expression, seven in stack sum and nine in each static image.
+3. **Broaden whole-program admission.** R291 covers one counted record
    layout and a private startup gap with one remaining fill byte.
    Extract reusable bounded read and write effects for other closed
    records. Keep unknown calls, escaping pointers and observers out.
@@ -27,6 +28,9 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R301](INDEXED_FRAMES_R301.md) indexes private frames sharing a page,
+saving 351,648 and 895,104 cycles in the two stack word workloads.
 
 [R300](WORD_RETURNS_R300.md) forwards A/X to two private stack calls,
 saving 149,184 cycles in each word workload and 16 PRG bytes in total.

@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## A varying frame base can still have a constant page
+
+[R301](INDEXED_FRAMES_R301.md) uses FP low as an index and adds each
+slot offset to the page address. Prove the endpoints of every effective
+address range and exclude page carry, including dummy reads on stores.
+A caller's decimal flag can invalidate arithmetic used to infer a page.
+The mode-independent proof treats ADC and SBC results as unknown.
+Measure each contiguous sequence separately. A later sequence can be
+profitable even if it uses a byte saved by an earlier one. Use signed
+layout shifts because the first instruction can grow before later
+deletions pay for it. Recheck the final layout and all pointer ranges.
+
 ## Verify the removed reads individually
 
 [R300](WORD_RETURNS_R300.md) keeps a returned word in A/X even while

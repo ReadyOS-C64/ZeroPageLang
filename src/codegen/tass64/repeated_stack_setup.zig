@@ -27,6 +27,10 @@ pub const Context = struct {
     code: []const functions.Function,
 
     pub fn build(a: std.mem.Allocator, program: ast.Program, text: []const u8) !?Context {
+        return buildForMode(a, program, text, false);
+    }
+
+    fn buildForMode(a: std.mem.Allocator, program: ast.Program, text: []const u8, indexed: bool) !?Context {
         const graph = try layout.parseForSize(a, text);
         if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
         const domain = try private.prove(a, program, graph.raw.items) orelse return null;
@@ -35,7 +39,7 @@ pub const Context = struct {
         var model = storage.Model.init(a);
         try model.collectWithPromotedParameters(text, graph.raw.items);
         const code = try functions.collectFunctions(a, graph.raw.items);
-        const proof = try pointers.proveWithStoredValues(a, graph, &model, domain, code.items) orelse return null;
+        const proof = (if (indexed) try pointers.proveAllDecimalModes(a, graph, &model, domain, code.items) else try pointers.proveWithStoredValues(a, graph, &model, domain, code.items)) orelse return null;
         return .{ .model = model, .graph = graph, .domain = domain, .proof = proof, .code = code.items };
     }
 };
@@ -122,15 +126,15 @@ fn crosses(next: u32, target: u32) bool {
 
 // Reclaim only compiler padding immediately after a closed function tail.
 // Try the smallest fill that keeps every originally same-page branch fast.
-fn selectFill(graph: layout.Analysis, pcs: []const u32, shift: []const u32, gap: usize, max: u32) ?u32 {
+fn selectFill(graph: layout.Analysis, pcs: []const u32, shift: []const i64, gap: usize, max: u32) ?u32 {
     var fill: u32 = 0;
     outer: while (fill <= max) : (fill += 1) {
         for (graph.nodes.items, 0..) |node, i| {
             const inst = machine.Instruction.parse(node.text) orelse continue;
             if (!layout.conditional(inst.op)) continue;
             const to = graph.target(inst.operand.direct.name) orelse return null;
-            const next = pcs[i] + 2 - shift[i] + (if (i > gap) fill else 0);
-            const target = pcs[to] - shift[to] + (if (to > gap) fill else 0);
+            const next: u32 = @intCast(@as(i64, pcs[i]) + 2 - shift[i] + (if (i > gap) fill else 0));
+            const target: u32 = @intCast(@as(i64, pcs[to]) - shift[to] + (if (to > gap) fill else 0));
             const distance = @as(i64, target) - next;
             if (distance < -128 or distance > 127 or
                 (!crosses(pcs[i] + 2, pcs[to]) and crosses(next, target))) continue :outer;
@@ -195,6 +199,19 @@ pub fn forwardEntries(allocator: std.mem.Allocator, program: ast.Program, assemb
     return apply(allocator, a, program, ctx, &query, null, null);
 }
 
+pub const Edits = struct {
+    indexed: bool = false,
+    replace: []?[]const u8,
+    restore_y: []?[]const u8,
+
+    pub fn init(a: std.mem.Allocator, len: usize) !Edits {
+        const edits = Edits{ .replace = try a.alloc(?[]const u8, len), .restore_y = try a.alloc(?[]const u8, len) };
+        @memset(edits.replace, null);
+        @memset(edits.restore_y, null);
+        return edits;
+    }
+};
+
 const returns = @import("stack_word_returns.zig");
 
 pub fn forwardReturns(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
@@ -209,12 +226,24 @@ pub fn forwardReturns(allocator: std.mem.Allocator, program: ast.Program, assemb
     return apply(allocator, a, program, ctx, &query, null, edits);
 }
 
-fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Program, ctx: Context, query: *cfg.OutputQuery, forward: ?forwarding.Forward, edits: ?returns.Edits) !?[]u8 {
+pub fn indexFrames(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+    if (program.zeropage_options.stack == null or program.zeropage_options.zero_page.declared or
+        program.module_bindings.len != 0 or std.mem.count(u8, assembly, "(zeropage_stack_fp),y") < 2) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const ctx = try Context.buildForMode(a, program, assembly, true) orelse return null;
+    var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
+    const edits = try @import("indexed_stack_frames.zig").collect(a, program, ctx, &query) orelse return null;
+    return apply(allocator, a, program, ctx, &query, null, edits);
+}
+
+fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Program, ctx: Context, query: *cfg.OutputQuery, forward: ?forwarding.Forward, edits: ?Edits) !?[]u8 {
     const graph = ctx.graph;
     const ns = graph.nodes.items;
     const pcs = try image.instructionPCs(a, graph) orelse return null;
-    const shift = try a.alloc(u32, ns.len);
-    var saved: u32 = 0;
+    const shift = try a.alloc(i64, ns.len);
+    var saved: i64 = 0;
     var gap: usize = ns.len;
     var budget: u32 = 0;
     const prefix = if (edits != null) "; stack setup branch padding bytes=" else "; call input loop layout padding bytes=";
@@ -226,17 +255,27 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
         }
         if (edits) |e| {
             if (e.restore_y[n.index] != null) saved -= 2;
+            if (e.replace[n.index]) |text| {
+                // Indexed absolute operands grow by a byte. An index
+                // restoration may also replace a one-byte INY or DEY.
+                if (e.indexed) {
+                    if (i + 1 == ns.len) return null;
+                    const width: i64 = if (layout.literalIndex(std.mem.trim(u8, text, " ")) != null) 3 else 2;
+                    saved += @as(i64, pcs[i + 1]) - pcs[i] - width;
+                }
+            }
         }
-        if (i == 0 or n.index == 0 or n.zone != .unsectioned or saved == 0 or gap != ns.len or !same(ns[i - 1].text, "rts")) continue;
+        if (i == 0 or n.index == 0 or n.zone != .unsectioned or saved <= 0 or gap != ns.len or !same(ns[i - 1].text, "rts")) continue;
         const note = graph.raw.items[n.index - 1];
         if (!std.mem.startsWith(u8, note, prefix)) continue;
         const amount = machine.integer(note[prefix.len..]) orelse return null;
         if (amount > 255 or !same(n.text, try std.fmt.allocPrint(a, ".fill {d},0", .{amount}))) return null;
         gap = i;
         saved += amount;
-        budget = saved;
+        budget = @intCast(saved);
     }
-    const fill = selectFill(graph, pcs, shift, gap, budget) orelse return null;
+    if (saved < 0) return null;
+    const fill = selectFill(graph, pcs, shift, gap, @min(budget, @as(u32, @intCast(saved)))) orelse return null;
     var out: std.Io.Writer.Allocating = .init(a);
     for (graph.raw.items, 0..) |line, i| {
         if (forward) |word| {
@@ -258,17 +297,19 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
         if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
     }
     const proposed = out.written();
-    const final = try Context.build(a, program, proposed) orelse return null;
+    const final = try Context.buildForMode(a, program, proposed, edits != null and edits.?.indexed) orelse return null;
     const actual = try image.instructionPCs(a, final.graph) orelse return null;
     var j: usize = 0;
     for (ns, 0..) |n, i| {
         if (query.removed[n.index] or (i == gap and fill == 0)) continue;
-        if (j >= actual.len or actual[j] != pcs[i] - shift[i] + (if (i > gap) fill else 0)) return null;
+        if (j >= actual.len or actual[j] != @as(i64, pcs[i]) - shift[i] + (if (i > gap) fill else 0)) return null;
         const retained = final.graph.nodes.items[j];
         const replacement = if (forward) |word| try word.replacement(a, n.index) else if (edits) |e| e.replace[n.index] else null;
         if (i != gap and !same(retained.text, if (replacement) |text| std.mem.trim(u8, text, " ") else n.text)) return null;
         const expected = if (forward) |word| word.access(n.index) else null;
-        if (expected) |address| {
+        if (replacement != null and same(replacement.?, "    ldy zeropage_stack_fp")) {
+            if (links.singleton(final.proof.access_bounds[retained.index]) != program.zeropage_options.stack.?.zp.fp) return null;
+        } else if (expected) |address| {
             if (links.singleton(final.proof.access_bounds[retained.index]) != address) return null;
         } else if (!std.meta.eql(ctx.proof.access_bounds[n.index], final.proof.access_bounds[retained.index])) return null;
         if (!std.meta.eql(ctx.proof.frame_pointer_bounds[n.index], final.proof.frame_pointer_bounds[retained.index]) or

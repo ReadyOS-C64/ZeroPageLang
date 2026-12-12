@@ -126,6 +126,7 @@ const Engine = struct {
     // Bounds allocation and repeated interprocedural dataflow, independently
     // of source execution time. Exhaustion declines this optional proof.
     budget: usize = 8_000_000,
+    unknown_decimal: bool,
 
     fn recordPointer(self: *Engine, raw: usize, state: State) void {
         if (self.sp_address) |address| self.recordBound(&self.stack_pointer_bounds[raw], address, state);
@@ -272,7 +273,7 @@ const Engine = struct {
             .clv => state.flags[3] = false,
             .adc, .sbc => {
                 const rhs = try self.read(state.*, inst.operand, raw);
-                if (state.registers[0] != null and rhs != null and state.flags[0] != null) {
+                if (!self.unknown_decimal and state.registers[0] != null and rhs != null and state.flags[0] != null) {
                     const left = state.registers[0].?;
                     const right = if (inst.op == .sbc) ~rhs.? else rhs.?;
                     const sum = @as(u16, left) + right + @intFromBool(state.flags[0].?);
@@ -401,31 +402,37 @@ const Engine = struct {
 /// Constants start unknown at actual main entry. No source FP annotation is
 /// treated as a machine fact. Any unproved path/effect declines the certificate.
 pub fn prove(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
-    return proveInternal(a, graph, model, domain, functions, false, false);
+    return proveInternal(a, graph, model, domain, functions, false, false, false);
 }
 
 pub fn proveWithLoadedValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
-    return proveInternal(a, graph, model, domain, functions, true, false);
+    return proveInternal(a, graph, model, domain, functions, true, false, false);
 }
 
 /// Same unknown-entry value engine for standalone static storage. No SP/FP
 /// address is fabricated when the image has no software stack.
 pub fn proveStaticWithLoadedValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
-    return proveInternal(a, graph, model, null, functions, true, false);
+    return proveInternal(a, graph, model, null, functions, true, false, false);
 }
 
 pub fn proveStatic(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
-    return proveInternal(a, graph, model, null, functions, false, false);
+    return proveInternal(a, graph, model, null, functions, false, false, false);
 }
 
 /// Compare previous and incoming bytes for tracked cells. Each consumer
 /// must separately prove the destination is private and safe to elide.
 /// Equality must hold in every context even when the equal bytes vary between calls.
 pub fn proveWithStoredValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
-    return proveInternal(a, graph, model, domain, functions, false, true);
+    return proveInternal(a, graph, model, domain, functions, false, true, false);
 }
 
-fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool, capture_stores: bool) !?Certificate {
+/// A page proof must cover callers that entered with D set. Treat all
+/// ADC/SBC results and affected flags as unknown, including branch inputs.
+pub fn proveAllDecimalModes(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
+    return proveInternal(a, graph, model, domain, functions, false, false, true);
+}
+
+fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool, capture_stores: bool, unknown_decimal: bool) !?Certificate {
     var arena = std.heap.ArenaAllocator.init(a);
     defer arena.deinit();
     const scratch = arena.allocator();
@@ -477,7 +484,7 @@ fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const sto
     const fp_address = if (domain != null) bindings.get("zeropage_stack_fp") orelse return null else null;
     if (sp_address) |address| if (address < 2 or address >= 255) return null;
     if (fp_address) |address| if (address < 2 or address >= 255) return null;
-    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .stored_values = if (capture_stores) stored_values else null, .sp_address = sp_address, .fp_address = fp_address };
+    var engine: Engine = .{ .unknown_decimal = unknown_decimal, .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .stored_values = if (capture_stores) stored_values else null, .sp_address = sp_address, .fp_address = fp_address };
     const cells = try scratch.alloc(?u8, count);
     @memset(cells, null);
     _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
