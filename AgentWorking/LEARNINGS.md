@@ -1,5 +1,14 @@
 # ZeroPage Design Learnings
 
+## Placing code after a branch changes width
+
+[R293](DISPLAY_LAYOUT_R293.md) tracks the original source row of each
+branch when whole routines move. Compare the page of the PC **after**
+the operand with the page of the target. A branch ending at a fill
+boundary stays put while a target starting there moves. Repeat the
+checks after conditional alignment. Count padding in resident bytes
+even when a section map assigns it to the preceding frame.
+
 ## Moving private stores to a loop exit
 
 [R292](ROTATE_PUBLICATION_R292.md) uses the low pointer byte as a

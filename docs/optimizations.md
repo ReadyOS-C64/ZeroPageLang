@@ -1,5 +1,10 @@
 # Optimizations
 
+[R293](../AgentWorking/DISPLAY_LAYOUT_R293.md) shares identical
+display stores across two arms, shortens the branch and checks the
+page costs of two routine orders. The programs shrink by 46 and 74
+bytes. Each dispatch saves one or two cycles.
+
 [R292](../AgentWorking/ROTATE_PUBLICATION_R292.md) keeps the high
 offset of a private display loop in X and reuses its pointer low
 byte. The compiler writes the remaining private results at the loop

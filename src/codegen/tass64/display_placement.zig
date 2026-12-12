@@ -176,7 +176,7 @@ fn stableWindow(before: Image, after: Image, base: u32) bool {
 // Only the compiler's own protected pointer and balanced spills may
 // observe low memory. The literal audit and the occupancy proof constrain
 // all indirect data accesses. No record address may change.
-fn addresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
+pub fn addresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
     const base = before.labels.get(root) orelse return false;
     if (after.labels.get(root) != base) return false;
     for (before.lines, 0..) |line, i| {
@@ -267,7 +267,7 @@ pub fn indirect(a: Allocator, p: ast.Program, assembly: Text, index: u32) !?Text
         const text = if (n == 0) trial else try std.fmt.allocPrint(a, "{s}    .fill {d},0\n{s}", .{ head, n, tail });
         const after = if (n == 0) initial else try Image.scan(a, p, text, index) orelse return null;
         if (!fits(before, after, plan.joins, slot) or !addresses(before, after, root, checked)) return null;
-        return text;
+        return try @import("display_layout.zig").compact(a, p, before, checked, after, boundary, @intCast(n), root) orelse text;
     }
     return null;
 }

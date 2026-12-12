@@ -22,10 +22,15 @@ test "constant placement recovers both groups in complete applications" {
         try std.testing.expectEqual(8, std.mem.count(u8, final, "    sta $0400,x\n"));
         try std.testing.expect(std.mem.indexOf(u8, final, "clearScreenLoop:\n    jmp zeropage_clear_unrolled\n") != null);
         try std.testing.expect(std.mem.indexOf(u8, final, "    bne zeropage_clear_unrolled\n    rts\n    .fill 1,0\n") != null);
-        try std.testing.expectEqual(17, std.mem.count(u8, final, "    stx zeropage_literal_save\n"));
+        try std.testing.expectEqual(16, std.mem.count(u8, final, "    stx zeropage_literal_save\n"));
         try std.testing.expectEqual(5, std.mem.count(u8, final, "    jmp zeropage_display_tail_"));
         try std.testing.expect(std.mem.indexOf(u8, final, "    ldy glyphFilled_pixel\n    iny\n    cpy #9\n") != null);
         try std.testing.expect(std.mem.indexOf(u8, final, "    adc zeropage_ptr_tmp\n    bcc zeropage_loop_inline_") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "renderMode:\n    stx zeropage_literal_save\n    ldx #1\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    lda renderMode_mode\n    cmp #1\n    bne ") != null);
+        const message = std.mem.indexOf(u8, final, "\nrenderMessage:\n").?;
+        const outcome = std.mem.indexOf(u8, final, "\nrenderOutcome:\n").?;
+        try std.testing.expectEqual(std.mem.endsWith(u8, path, "_idiomatic.zp64"), message < outcome);
         const placed = try rotation.apply(a, p, after, 1248) orelse return error.NoRotation;
         const display = @import("codegen/tass64/display_placement.zig");
         for ([_][2][]const u8{

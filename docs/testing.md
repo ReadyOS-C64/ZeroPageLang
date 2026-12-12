@@ -1,5 +1,23 @@
 # Testing
 
+## Replaying R293 display layout
+
+Set BEFORE to the R292 compiler at `5565bdf` and AFTER to R293.
+Use the pinned assembler, Peddle and unedited game sources.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_display_layout.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+```
+
+The first check binds moved instructions and data to their original
+owners and verifies actual return addresses on the hardware stack.
+Expect 1,807,910 paired executions across the core, display and prefix
+grids, 16 rejected corruptions and zero slower cases. The occupancy
+check uses both generated images and a separate oracle.
+
 ## Replaying R292 loop publication
 
 Build BEFORE at R291 (`25ca790`) and AFTER at R292. Use the pinned

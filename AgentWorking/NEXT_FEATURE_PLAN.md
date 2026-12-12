@@ -1,19 +1,16 @@
-# Next optimizer work on application size and loop speed
+# Next optimizer work on nested calls and loop speed
 
-Use [R292](ROTATE_PUBLICATION_R292.md) as the baseline. Work exclusively
-in the canonical GitHub checkout on the main thread. Retain all eight
-static and stack pairs, the five existing Peddle domains, the complete
-render grid and the separate occupancy checks.
+Use [R293](DISPLAY_LAYOUT_R293.md) as the baseline. Work exclusively
+in the canonical GitHub checkout on the main thread. Retain the
+application grids, occupancy probes, module sidecars and all eight
+static and stack pairs.
 
-1. **Make the measured display size opportunity safe.** Replay the
-   [layout probe](optimization/round292-layout-probe.py). Sharing five
-   common prefix pairs recovered 45 bytes in the original game. In the
-   idiomatic game a 79-byte saving made all 272 keyboard cases slower.
-   Reordering the two adjacent closed sections with five bytes of fill
-   saved 74 bytes and 44 cycles in the same replay. Require proof of
-   private entries, killed A and flags, complete sections ending in
-   returns, table windows, branch pages and relocated stack payloads.
-   Verify the full native grid, then VICE before counting savings.
+1. **Check duplicate word traffic on nested calls.** In the R292
+   profile the caller stores a word into its private frame and then
+   copies both bytes to a child argument. Investigate forwarding from
+   the child only if it cannot change or escape. Check the original
+   caller slot for later reads, pointer aliases and observers. Also
+   test direct high-byte stores when A and N/Z die before use.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual

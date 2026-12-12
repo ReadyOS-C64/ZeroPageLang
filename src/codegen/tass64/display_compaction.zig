@@ -36,31 +36,46 @@ fn privateEntry(lines: []const Text, name: Text, expected: usize) bool {
 // No store touches the compared byte. The first divergent LDA on each
 // arm kills the comparison's A/N/Z. Keep the original branch and labels.
 fn lift(lines: []Text, i: usize) bool {
-    if (i + 6 >= lines.len) return false;
-    const load = machine.Instruction.parse(lines[i]) orelse return false;
-    if (load.op != .lda or load.operand != .direct or !starts(trim(lines[i + 1]), "cmp #")) return false;
-    if (same(load.operand.direct.name, "zeropage_literal_save")) return false;
-    const branch = machine.Instruction.parse(lines[i + 2]) orelse return false;
-    if (!layout.conditional(branch.op)) return false;
+    return liftPrefix(lines, i, false) != null;
+}
+
+// The packed indirect path may have STX stores before the next LDA.
+// They only consume X. Stop at any other operation or incoming edge.
+fn killed(lines: []const Text, allow_x: bool) bool {
+    for (lines) |line| {
+        const op = machine.Instruction.parse(line) orelse return false;
+        if (op.op == .lda and op.operand == .immediate) return true;
+        if (!allow_x or op.op != .stx or op.operand != .address) return false;
+    }
+    return false;
+}
+
+pub fn liftPrefix(lines: []Text, i: usize, allow_x: bool) ?usize {
+    if (i + 6 >= lines.len) return null;
+    const load = machine.Instruction.parse(lines[i]) orelse return null;
+    if (load.op != .lda or load.operand != .direct or !starts(trim(lines[i + 1]), "cmp #")) return null;
+    if (same(load.operand.direct.name, "zeropage_literal_save")) return null;
+    const branch = machine.Instruction.parse(lines[i + 2]) orelse return null;
+    if (!layout.conditional(branch.op)) return null;
     const long = starts(trim(lines[i + 3]), "jmp ");
     const first = i + 3 + @as(usize, @intFromBool(long));
-    const name = layout.label(trim(lines[first])) orelse return false;
-    if (long and !same(target(trim(lines[i + 2])) orelse return false, name)) return false;
-    const other = target(trim(lines[first - 1])) orelse return false;
+    const name = layout.label(trim(lines[first])) orelse return null;
+    if (long and !same(target(trim(lines[i + 2])) orelse return null, name)) return null;
+    const other = target(trim(lines[first - 1])) orelse return null;
     const left = first + 1;
-    if (!same(trim(lines[left]), spill) or !starts(trim(lines[left + 1]), "ldx #")) return false;
+    if (!same(trim(lines[left]), spill) or !starts(trim(lines[left + 1]), "ldx #")) return null;
     var right = left;
     while (right < lines.len) : (right += 1) {
         if (layout.label(trim(lines[right]))) |label| {
-            if (!same(label, other)) return false;
+            if (!same(label, other)) return null;
             break;
         }
     }
     if (right == lines.len or !privateEntry(lines, name, if (long) i + 2 else lines.len) or
-        !privateEntry(lines, other, first - 1)) return false;
+        !privateEntry(lines, other, first - 1)) return null;
     var exit = right;
     while (exit > left and same(trim(lines[exit - 1]), "nop")) exit -= 1;
-    if (exit == left or !(same(trim(lines[exit - 1]), "rts") or starts(trim(lines[exit - 1]), "jmp "))) return false;
+    if (exit == left or !(same(trim(lines[exit - 1]), "rts") or starts(trim(lines[exit - 1]), "jmp "))) return null;
     right += 1;
     var n: usize = 0;
     while (right + n < lines.len and same(lines[left + n], lines[right + n])) : (n += 1) {
@@ -68,13 +83,26 @@ fn lift(lines: []Text, i: usize) bool {
         if (n >= 2 and !(starts(s, "lda #") or starts(s, "sta $") or starts(s, "stx $"))) break;
     }
     while (n > 2) : (n -= 1) {
-        if (right + n < lines.len and starts(trim(lines[left + n]), "lda #") and starts(trim(lines[right + n]), "lda #")) {
+        if (right + n < lines.len and killed(lines[left + n ..], allow_x) and killed(lines[right + n ..], allow_x)) {
             std.mem.rotate(Text, lines[i .. left + n], left - i);
             @memset(lines[right .. right + n], "");
-            return true;
+            return n;
         }
     }
-    return false;
+    return null;
+}
+
+test "display prefix tolerates only X stores before the accumulator is redefined" {
+    const prefix = [_]Text{ spill, "ldx #1", "lda #8", "sta $0400", "stx $d800" };
+    const code = [_]Text{ "lda flag", "cmp #1", "beq yes", "jmp no", "yes:" } ++ prefix ++ [_]Text{ "stx $0401", "stx $d801", "lda #11", "rts", "no:" } ++ prefix ++ [_]Text{ "lda #12", "rts" };
+    var changed = code;
+    try std.testing.expectEqual(prefix.len, liftPrefix(&changed, 0, true).?);
+    for ([_]Text{ "sta $0401", "sta tmp", "bne yes", "jsr helper", "rts", "label:", "stx $0401,y" }) |bad| {
+        changed = code;
+        changed[10] = bad;
+        try std.testing.expect(!killed(changed[10..], true));
+        if (liftPrefix(&changed, 0, true)) |n| try std.testing.expect(n < prefix.len);
+    }
 }
 
 test "lift a common display prefix only across private entries and killed A" {

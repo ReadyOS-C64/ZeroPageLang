@@ -172,7 +172,7 @@ test "threaded backedges preserve the JMP entry and require signed branch range"
     try std.testing.expect(output == null);
 }
 
-fn inverse(op: machine.Op) ?machine.Op {
+pub fn inverse(op: machine.Op) ?machine.Op {
     return switch (op) {
         .bcc => .bcs,
         .bcs => .bcc,
