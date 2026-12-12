@@ -98,6 +98,14 @@ fn lowerSourceToAsmWithOptions(allocator: std.mem.Allocator, path: []const u8, b
     };
 }
 
+/// Host diagnostics must see the same prefixed imports and source metadata
+/// as compilation. The input and loaded imports live in the caller's arena.
+pub fn loadForAnalysis(arena: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype) !ast.Program {
+    const loaded = try loadProgram(arena, path, bytes, stderr);
+    try validateProgramMetadata(arena, loaded.program, path, stderr);
+    return loaded.program;
+}
+
 fn loadProgram(allocator: std.mem.Allocator, path: []const u8, bytes: []const u8, stderr: anytype) !LoadedProgram {
     var loaded_imports: std.ArrayList(source.SourceFile) = .empty;
     errdefer {

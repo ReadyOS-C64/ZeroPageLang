@@ -5,10 +5,9 @@ Use [R318](ARGUMENT_COPY_R318.md) as the compiler baseline and
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Add an analysis-only report binding indirect accesses to their
-   source origins, beginning with grid movement and expression code.
-   Keep unresolved accesses visible by function and line. Include
-   loop joins, pointer updates and carry/wrap rejection tests.
+1. Implement the [R320](INDIRECT_ORIGINS_R320.md) word addition trial
+   for private functions. Validate argument stores at every incoming
+   call and the lifetime of X after the addition for both conventions.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -18,6 +17,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R320](INDIRECT_ORIGINS_R320.md) traces 443 conditional pointer
+origins across the two builds. Keep unresolved sites explicit.
 
 [R319](SHEET_TRIAL_R319.md) measures both Spreadsheet applications
 with a fixed-address trial. The compiler still emits R318 code.

@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Separate pointer setup from the validity of its input
+
+[R320](INDIRECT_ORIGINS_R320.md) binds listing addresses and typed
+pointer carriers. Peddle can check the setup for every index while
+assuming the carrier value. That assumption still needs independent
+validation before a code motion or a change to observable RAM. Close
+the owner at each section end, including before runtime code.
+
 ## Measure an enclosing application routine before expanding eligibility
 
 [R319](SHEET_TRIAL_R319.md) times the real decimal display entry in

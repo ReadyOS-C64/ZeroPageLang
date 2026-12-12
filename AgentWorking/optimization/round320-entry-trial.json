@@ -1,0 +1,86 @@
+[
+  {
+    "workload": "word_sum",
+    "abi": "stack",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -3060,
+    "max_delta": 0,
+    "cycles": [
+      3634304,
+      3506432
+    ],
+    "prg_bytes": [
+      346,
+      343
+    ],
+    "source_sha256": "5bdfc046deb1a1e2c288419abc3758ea7ca172f7606baf8368c6c1bcae312885",
+    "images": [
+      "47e4f134cc31d1e9773a4f0f0bd5da2d1ba13c9436c474c9bada008c6ada7fa0",
+      "7abf51233b50ea0fa5cc0eab62c173116257d29dc8a32be607ab4599cf1dca66"
+    ]
+  },
+  {
+    "workload": "word_sum",
+    "abi": "static",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -6120,
+    "max_delta": 0,
+    "cycles": [
+      3063712,
+      2807968
+    ],
+    "prg_bytes": [
+      298,
+      292
+    ],
+    "source_sha256": "a74c5a6db2d21a6d9e3cf8814c6523f1a43d32ca58a9154d1c8487c4913eaf1e",
+    "images": [
+      "0afefbb6c11fc6fb5da23d8f9fb6cf5d4eec1dd5c42cadd24676ba619b848cd8",
+      "b62acbc8bf313fb6b7c1bdd1d9a4a20c656cb749f049c0dd29e277c03cc2cbc6"
+    ]
+  },
+  {
+    "workload": "word_expression",
+    "abi": "stack",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -3060,
+    "max_delta": 0,
+    "cycles": [
+      5360576,
+      5232704
+    ],
+    "prg_bytes": [
+      377,
+      374
+    ],
+    "source_sha256": "c3ccb4007e7b7510a191f8b68b96112385a7a60d9d02d949bcab052aa45c10f6",
+    "images": [
+      "a2f5b8bc40acef7fc59028542b12b6b91d7f6d436117eeb976cb5e5329c8a375",
+      "5797a45bb135cbd4f53bde3442595db0045b2376f6caa3cde75b43e1cebeff53"
+    ]
+  },
+  {
+    "workload": "word_expression",
+    "abi": "static",
+    "cases": 224,
+    "faster": 208,
+    "min_delta": -6120,
+    "max_delta": 0,
+    "cycles": [
+      4853920,
+      4598176
+    ],
+    "prg_bytes": [
+      335,
+      329
+    ],
+    "source_sha256": "c9a654bc724c78e1e4025a305ebad4eafa5369c07fcdb8430385fd6190571227",
+    "images": [
+      "9b73cf9c9bcf856bfccb007654a97c979064ee58314dfcf67c658d409347a812",
+      "aac3c1373d3b7bac0f50a2b748d208e445c989d47043cda506f3711534fe7094"
+    ]
+  }
+]

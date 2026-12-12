@@ -52,6 +52,7 @@ test {
     _ = @import("codegen/tass64/saved_frame_links.zig");
     _ = @import("codegen/tass64/source_integer_ranges.zig");
     _ = @import("codegen/tass64/source_access_ranges.zig");
+    _ = @import("codegen/tass64/indirect_origins.zig");
     _ = @import("codegen/tass64/private_return_demand.zig");
     _ = cli;
     _ = diag;
