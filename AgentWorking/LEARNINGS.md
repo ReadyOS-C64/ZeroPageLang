@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Separate the first iteration from the rotated backedge
+
+[R310](RECURRENCE_SEED_R310.md) checks the emitted counter and mask
+setup against the typed producer. A decimal helper that can clear D
+would invalidate specialization on the next visit. Preserve the
+status-setting instructions on that path even when their branch
+is gone. When moving stores across a leaf, reject intervening reads
+and writes, compare the original store values, and audit every skipped
+byte until its replacement write. Never waive the whole frame.
+
 ## Keep table data when deleting a recurrence helper
 
 [R309](RECURRENCE_CLONE_R309.md) keeps both tables inside an otherwise

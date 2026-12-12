@@ -125,10 +125,43 @@ test "constant placement recovers both groups in complete applications" {
         const staged = try prune.optimize(a, p, scheduled, unpruned, 1248, rotation, true) orelse return error.NoStaging;
         const staged_image = try placement.Image.scan(a, p, staged, 1248) orelse return error.NoStagedImage;
         try std.testing.expectEqual(initial.pc[initial.lines.len] - 22, staged_image.pc[staged_image.lines.len]);
-        try std.testing.expectEqual(staged_image.pc[staged_image.lines.len] - 87, packed_image.pc[packed_image.lines.len]);
+        const compacted = try prune.compact(a, p, staged, 1248, rotation) orelse return error.NoCompact;
+        const compact_image = try placement.Image.scan(a, p, compacted, 1248) orelse return error.NoCompactImage;
+        try std.testing.expectEqual(staged_image.pc[staged_image.lines.len] - 87, compact_image.pc[compact_image.lines.len]);
+        try std.testing.expectEqual(compact_image.pc[compact_image.lines.len] - 53, packed_image.pc[packed_image.lines.len]);
+        try std.testing.expectEqualStrings(final, try prune.specialize(a, p, compacted, 1248, rotation) orelse return error.NoSeed);
+        try std.testing.expect(try prune.specialize(a, p, final, 1248, rotation) == null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    sta drawCell_base\n    sta pixelOffset_base\n    stx drawCell_base+1\n    stx pixelOffset_base+1") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    clc\n    lda #153\n    adc #1\n    bcs for_8_top\n    ldy #0") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    adc #1\n" ++ prefix ++ "decimal:\n    lda #16") != null);
+        for ([_][2][]const u8{
+            .{ "pixelOffset:\n    ldx pixelOffset_base+1", "pixelOffset:\n    cld" },
+            .{ "pixelOffset:\n    ldx pixelOffset_base+1", "pixelOffset:\n    jsr glyphColor" },
+            .{ "    lda glyphColor_selected", "    lda glyphFilled_cell" },
+            .{ "    lda glyphColor_selected", "    lda pixelOffset_base+1" },
+            .{ "    lda glyphColor_selected", "    ldx glyphColor_selected" },
+            .{ "    lda glyphColor_selected", "    sta drawCell_base" },
+            .{ "    lda glyphColor_selected", "    lda (zeropage_ptr_tmp),y" },
+            .{ "    lda drawCell_base+1", "    lda drawCell_base" },
+            .{ "    sta glyphFilled_selected", "    sta glyphFilled_cell" },
+            .{ "    jsr $ffe4", "    jmp zeropage_forward_staged" },
+            .{ "    jsr $ffe4", "    jsr zeropage_forward_leaf" },
+            .{ "    jsr $ffe4", "    jmp for_8_top" },
+            .{ "    jsr $ffe4", "    jmp " ++ prefix ++ "seed" },
+            .{ "    lda #0\n    sta drawCell_for_8_index", "    lda #1\n    sta drawCell_for_8_index" },
+            .{ "    sty pixelOffset_pixel", "    sty pixelOffset_base" },
+            .{ "    stx pixelOffset_offset+1\n    stx drawCell_offset+1", "    stx drawCell_offset+1\n    stx drawCell_offset+1" },
+            .{ "    cpy #9\n    bcc " ++ prefix, "    cpy #10\n    bcc " ++ prefix },
+            .{ "    lda #153\n    adc #1", "    lda #152\n    adc #1" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, compacted, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, compacted));
+            try std.testing.expect(try prune.specialize(a, p, bad, 1248, rotation) == null);
+        }
         const step = "zeropage_loop_step_drawCell_pixelOffset_8_";
         try std.testing.expect(!packed_image.labels.contains(step ++ "entry"));
-        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, final, "lda @w " ++ step ++ "steps,y"));
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, compacted, "lda @w " ++ step ++ "steps,y"));
+        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, final, "lda @w " ++ step ++ "steps,y"));
         try std.testing.expect(std.mem.indexOf(u8, final, "    jsr pixelOffset\n") != null);
         for ([_][]const u8{ "zeropage_selector_add_20_table", step ++ "steps" }, [_]u32{ 24, 77 }) |table, delta| {
             const addr = packed_image.labels.get(table) orelse return error.LostTable;

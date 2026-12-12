@@ -15,11 +15,11 @@ fn operand(line: Text, op: machine.Op) ?Text {
     return ins.operand.direct.name;
 }
 
-const Bytes = struct {
+pub const Bytes = struct {
     used: [32]u32 = undefined,
     count: usize = 0,
 
-    fn claim(self: *Bytes, image: placement.Image, name: Text, width: u32) bool {
+    pub fn claim(self: *Bytes, image: placement.Image, name: Text, width: u32) bool {
         _ = image.model.resolveObject(.{ .name = name }, width) orelse return false;
         const base = image.labels.get(name) orelse return false;
         if (base < 0x801 or base + width > 0x8000 or self.count + width > self.used.len) return false;
@@ -37,6 +37,11 @@ const Bytes = struct {
 // the full shift. On every backedge the high byte is already zero, so
 // LSR low produces exactly the carry, N and Z of LSR high / ROR low.
 fn narrowMask(a: std.mem.Allocator, p: ast.Program, text: Text, plan: Plan, high: Text, low: Text, counter: Text, capture: Text, limit: u32) !bool {
+    const join = try fmt(a, "{s}masked", .{plan.prefix});
+    return std.ascii.indexOfIgnoreCase(text, join) == null and try replayMask(a, p, text, plan, high, low, counter, capture, limit, plan.code);
+}
+
+pub fn replayMask(a: std.mem.Allocator, p: ast.Program, text: Text, plan: Plan, high: Text, low: Text, counter: Text, capture: Text, limit: u32, rotated: Text) !bool {
     if (limit > 9) return false;
     const owner = p.findFunction(plan.owner) orelse return false;
     const finite = @import("finite_predicate.zig");
@@ -76,10 +81,9 @@ fn narrowMask(a: std.mem.Allocator, p: ast.Program, text: Text, plan: Plan, high
         // belong to the producer, its scratch declarations and two bodies.
         const storage = try fmt(a, "{s}:\n    .byte 0\n{s}:\n    .byte 0\n", .{ low, high });
         if (std.mem.count(u8, text, storage) != 1) return false;
-        const expected = std.mem.count(u8, region, prefix) + std.mem.count(u8, storage, prefix) + std.mem.count(u8, plan.code, prefix);
+        const expected = std.mem.count(u8, region, prefix) + std.mem.count(u8, storage, prefix) + std.mem.count(u8, rotated, prefix);
         if (std.mem.count(u8, text, prefix) != expected) return false;
-        const join = try fmt(a, "{s}masked", .{plan.prefix});
-        return std.ascii.indexOfIgnoreCase(text, join) == null;
+        return true;
     }
     return false;
 }

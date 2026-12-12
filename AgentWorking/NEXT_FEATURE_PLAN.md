@@ -1,26 +1,27 @@
-# Next optimizer work on call forwarding and the first loop iteration
+# Next optimizer work on shared stack callees
 
-Use [R309](RECURRENCE_CLONE_R309.md) at the canonical ZeroPageLang
-checkout. Reproduce the [seed probe](optimization/round309-seed-probe.py)
-using [the replay instructions](../docs/testing.md). Its 2.57–2.58%
-keyboard gain includes forwarding and seed specialization.
+Use [R310](RECURRENCE_SEED_R310.md) in ZeroPageLang. The
+[link experiment](optimization/round310-link-probe.py) measures a
+10-byte and 12-cycle-per-iteration saving on both stack word profiles.
 
-1. Move invariant private stores beside their producers. Check both
-   register and byte liveness through the color routine, the return
-   path, split code and all scratch observers. Eliminate the jump
-   over unused fill only with an entry and page proof.
-2. Prove the binary first iteration has a zero counter, that the
-   rotated backedge cannot return to the seed, and that the ordinary
-   helper remains reachable on the decimal path. Check V as well as
-   C and N/Z. Preserve all observable reads and final private bytes.
-   Do not reuse the R304 Y-index experiment with changed dummy reads.
-3. Separate timing proof from compaction. Validate final placement
-   and range guards. Run the full native domains, static and stack
-   pairs, host and installed controls, then settle the candidate in
-   VICE. Compare against R137 and the prior round. Reprofile repeated
-   software-stack costs across the paired word workloads next.
+1. Distinguish incoming call sites for the shared leaf. Preserve the
+   exact caller frame, saved FP, reservation, typed parameters, SP/FP
+   at that particular call and the runtime trap. Keep the ABI intact.
+2. Check every physical read across all visits. A combined interval
+   for two disjoint frame contexts may spuriously cover both link
+   bytes. Preserve any possible reader, including aliases, alternate
+   contexts, read-modify-write, numeric and unvisited accesses.
+3. Measure the two stack and static pairs, other profiles and full
+   applications. Exercise multiple arena bases, decimal mode, unknown
+   pointers, overflow and public entry boundaries. Check native call
+   frames, flags, registers and hardware payloads. Run host and
+   installed checks, then VICE on a settled candidate.
 
 ## Earlier milestones
+
+[R310](RECURRENCE_SEED_R310.md) saves 53 bytes and 459 cycles per
+rendered board in each game.
+
 
 [R309](RECURRENCE_CLONE_R309.md) reclaims 87 bytes in each game.
 The relocated selector improves the idiomatic cell and kernel suites.

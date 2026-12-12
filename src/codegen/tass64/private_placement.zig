@@ -152,10 +152,23 @@ const Group = struct {
     }
 };
 
+// Only these four edges differ between the entry-specialized and
+// unspecialized streams. Every other branch retains its cost budget.
+const SeedBranches = struct {
+    added: Text,
+    removed: [3]Text,
+
+    fn dropped(self: SeedBranches, line: Text) bool {
+        for (self.removed) |t| if (same(line, t)) return true;
+        return false;
+    }
+};
+
 const Search = struct {
     groups: [8]Group = undefined,
     count: usize = 0,
     order: [8]usize = undefined,
+    seed: ?SeedBranches = null,
     failed: [256]bool = @splat(false),
 
     fn group(self: *Search, im: Image, pc: u32) ?*Group {
@@ -168,16 +181,19 @@ const Search = struct {
         for (im.lines, 0..) |line, i| {
             const ins = machine.Instruction.parse(line) orelse continue;
             if (layout.conditional(ins.op)) {
-                // Staging changes widths but leaves every branch in order.
-                // Charge against the original post-operand PC on both passes.
-                while (old < before.lines.len) : (old += 1) {
-                    const prior = machine.Instruction.parse(before.lines[old]) orelse continue;
-                    if (layout.conditional(prior.op)) break;
+                var free = true;
+                if (self.seed == null or !same(self.seed.?.added, line)) {
+                    while (old < before.lines.len) : (old += 1) {
+                        const prior = machine.Instruction.parse(before.lines[old]) orelse continue;
+                        if (!layout.conditional(prior.op)) continue;
+                        if (self.seed) |seed| if (seed.dropped(before.lines[old])) continue;
+                        break;
+                    }
+                    if (old == before.lines.len or !same(line, before.lines[old])) return false;
+                    const dest = before.labels.get(ins.operand.direct.name) orelse return false;
+                    free = before.pc[old + 1] >> 8 == dest >> 8;
+                    old += 1;
                 }
-                if (old == before.lines.len or !same(line, before.lines[old])) return false;
-                const dest = before.labels.get(ins.operand.direct.name) orelse return false;
-                const free = before.pc[old + 1] >> 8 == dest >> 8;
-                old += 1;
                 if (dead.contains(im, im.pc[i])) continue;
                 const target = im.labels.get(ins.operand.direct.name) orelse return false;
                 const owner = self.group(im, im.pc[i]);
@@ -196,6 +212,10 @@ const Search = struct {
                 if (bytes == 0 or !g.span.contains(im, base + bytes - 1)) return false;
                 g.constrain(im, base, base + bytes - 1);
             }
+        }
+        for (before.lines[old..]) |line| {
+            const prior = machine.Instruction.parse(line) orelse continue;
+            if (layout.conditional(prior.op) and (self.seed == null or !self.seed.?.dropped(line))) return false;
         }
         return true;
     }
@@ -251,7 +271,8 @@ fn mapIndexed(a: Allocator, prior: Image, im: Image, checked: ?[]const usize) !?
 
 pub fn rewrite(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan) !?Text {
     const staged = try optimize(a, p, scheduled, text, index, plan, true) orelse return null;
-    return try compact(a, p, staged, index, plan) orelse staged;
+    const packed_text = try compact(a, p, staged, index, plan) orelse return staged;
+    return try specialize(a, p, packed_text, index, plan) orelse packed_text;
 }
 pub fn optimize(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan, staging: bool) !?Text {
     if (p.zeropage_module != null or p.zeropage_options.modules != null) return null;
@@ -272,7 +293,7 @@ pub fn optimize(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index
     if (im.pc[tail] != im.pc[im.lines.len]) return null;
     const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
     const checked = try replay(a, p, scheduled, im) orelse return null;
-    const pruned = try arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked, bounded, null) orelse return null;
+    const pruned = try arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked, bounded, null, null) orelse return null;
     if (!staging) return pruned;
     return try stage(a, p, pruned, index, plan, pred, root) orelse pruned;
 }
@@ -292,7 +313,7 @@ fn stage(a: Allocator, p: ast.Program, pruned: Text, index: u32, plan: Plan, pre
     const frame = find(im, 0, try fmt(a, "; zeropage_section_begin owner=function:{s} kind=static_frame ", .{pred.name})) orelse return null;
     const tail = find(im, frame, "; module rodata constants") orelse return null;
     const fs = (try loops.collectFunctions(a, im.lines)).items;
-    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked, bounded, null);
+    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked, bounded, null, null);
 }
 
 const Tables = struct {
@@ -363,12 +384,67 @@ pub fn compact(a: Allocator, p: ast.Program, text: Text, index: u32, plan: Plan)
     if (selectors != 1) return null;
     const tail = find(im, frame, "; module rodata constants") orelse return null;
     const fs = (try loops.collectFunctions(a, im.lines)).items;
-    return arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked.items, bounded, tables);
+    return arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked.items, bounded, tables, null);
 }
 
-fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span, frame: usize, tail: usize, fs: []const loops.Function, pred: Predicate, root: Text, checked: []const usize, bounded: []const usize, tables: ?Tables) !?Text {
+// The input is the successful compacted image. The seed edit deletes
+// exactly one bounded table read. No new indexed operations are emitted.
+pub fn specialize(a: Allocator, p: ast.Program, text: Text, index: u32, plan: Plan) !?Text {
+    const before = try Image.scan(a, p, text, index) orelse return null;
+    const pred = try predicate(a, p, plan) orelse return null;
+    const proof = try @import("occupancy.zig").prove(a, p) orelse return null;
+    const root = try fmt(a, "main_{s}", .{proof.root});
+    const candidate = try @import("recurrence_seed.zig").emit(a, p, before, text, plan) orelse return null;
+    const im = try Image.scan(a, p, candidate, index) orelse return null;
+    if (im.pc[im.lines.len] + 53 != before.pc[before.lines.len]) return null;
+    const frame = find(im, 0, try fmt(a, "; zeropage_section_begin owner=function:{s} kind=static_frame ", .{pred.name})) orelse return null;
+    const tail = find(im, frame, "; module rodata constants") orelse return null;
+    var checked: std.ArrayList(usize) = .empty;
+    var bounded: std.ArrayList(usize) = .empty;
+    var cursor: usize = 0;
+    var steps: usize = 0;
+    for (before.lines) |line| {
+        const op = machine.Instruction.parse(line) orelse continue;
+        if (op.operand != .indexed) continue;
+        const name = op.operand.indexed.base.name;
+        const step = same(name, pred.steps);
+        const table = step or std.mem.startsWith(u8, name, "zeropage_selector_add_");
+        if (table and (op.op != .lda or op.operand.indexed.base.offset != 0 or im.labels.get(name) != before.labels.get(name))) return null;
+        if (step) {
+            steps += 1;
+            if (steps == 2) continue;
+        }
+        while (cursor < im.lines.len) : (cursor += 1) {
+            const next = machine.Instruction.parse(im.lines[cursor]) orelse continue;
+            if (next.operand != .indexed) continue;
+            if (!same(line, im.lines[cursor])) return null;
+            try checked.append(a, cursor);
+            if (table) try bounded.append(a, cursor);
+            cursor += 1;
+            break;
+        } else return null;
+    }
+    if (steps != 2 or bounded.items.len != 2) return null;
+    for (im.lines[cursor..]) |line| {
+        const op = machine.Instruction.parse(line) orelse continue;
+        if (op.operand == .indexed) return null;
+    }
+    const fs = (try loops.collectFunctions(a, im.lines)).items;
+    const top = layout.label(std.mem.sliceTo(plan.replacement, '\n')) orelse return null;
+    const branches = SeedBranches{
+        .added = try fmt(a, "    bcs {s}", .{top}),
+        .removed = .{
+            try fmt(a, "    bcs {s}decimal", .{plan.prefix}),
+            try fmt(a, "    beq {s}seed", .{plan.prefix}),
+            try fmt(a, "    bcc {s}publish", .{plan.prefix}),
+        },
+    };
+    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked.items, bounded.items, null, branches);
+}
+
+fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span, frame: usize, tail: usize, fs: []const loops.Function, pred: Predicate, root: Text, checked: []const usize, bounded: []const usize, tables: ?Tables, seed: ?SeedBranches) !?Text {
     const index = im.index_bytes;
-    var search = Search{};
+    var search = Search{ .seed = seed };
     var last: Text = "";
     var start = frame;
     for (fs) |item| {

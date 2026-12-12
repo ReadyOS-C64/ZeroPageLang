@@ -1,5 +1,11 @@
 # Optimizations
 
+[R310](../AgentWorking/RECURRENCE_SEED_R310.md) sends a known
+zero-index binary first iteration directly into a rotated display
+loop and forwards arguments across a private leaf. Both games save
+53 bytes and 459 cycles per board with unchanged stack peaks and
+zero-page reservations. Decimal execution retains the source helper.
+
 [R309](../AgentWorking/RECURRENCE_CLONE_R309.md) reclaims 87 bytes in
 each game by removing the unused out-of-line recurrence routine and
 padding while retaining both nine-byte tables. The idiomatic selector

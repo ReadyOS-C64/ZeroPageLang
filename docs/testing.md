@@ -1,5 +1,26 @@
 # Testing
 
+## Replaying R310 first-iteration specialization
+
+Set BEFORE to R309 at `e18958d` and AFTER to R310. Set LIBRARY to
+the Peddle calibration library for the optional stack experiment.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_recurrence_seed.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B scripts/run_word_context_calibration.py --compiler "$AFTER" \
+  --output "$out/words" --library "$LIBRARY"
+python3 -B AgentWorking/optimization/round310-link-probe.py \
+  "$out/words/measurements.json" "$out/trial" --library "$LIBRARY"
+```
+
+The [R310 record](../AgentWorking/RECURRENCE_SEED_R310.md) separates
+production game results from the last command's assembly experiment.
+The game replay reconstructs both PRGs, checks both sides of moved
+stores and runs 18 negative controls against real machine code.
+
 ## Replaying R309 recurrence compaction
 
 Set BEFORE to R308 at `24aeb0c` and AFTER to R309.
