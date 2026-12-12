@@ -1586,6 +1586,16 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    // Cost only surviving scalar loads. Earlier selection can replace a
+    // faster straight-line clear once register cleanup removes reloads.
+    const clear = @import("record_clear.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (clear) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     return optimized;
 }
 
@@ -1831,5 +1841,65 @@ test "late scalar storage retains mutable assignments and real private entry whi
             try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_elided_static_local owner=workload_update binding=delta") == null);
             try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr workload_update") != null);
         }
+    }
+}
+
+test "record clear selects complete private initialization and preserves scalar fallbacks" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source =
+        \\const Score = struct { low:u16, high:u16 };
+        \\const State = struct { score:Score, bytes:[32]u8 };
+        \\export fn main() void {
+        \\    var state = State{ .score=Score{.low=0,.high=0}, .bytes=[_]u8{
+        \\        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        \\        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        \\    }};
+        \\    state.score.low = 5;
+        \\}
+    ;
+    const pass = @import("record_clear.zig");
+    const parser = @import("../../parser.zig");
+    const p = (try parser.parseSource(a, source)).program;
+    const raw = try optimizer.finalizeAssemblyWithOptions(a, try emitUnoptimizedAssembly(a, p), .{ .cleanup_values = true });
+    const compacted = try pass.rewrite(a, p, raw) orelse return error.NoRecordClear;
+    try std.testing.expect(try pass.rewrite(a, p, compacted) == null);
+    const final = try emitProgram(a, p);
+    try std.testing.expect(std.mem.indexOf(u8, final, "zeropage_record_clear_loop:") == null);
+    try std.testing.expect(std.mem.indexOf(u8, final, "    sta main_state_bytes+1\n    sta main_state_bytes+2\n") != null);
+    for ([_][2][]const u8{
+        .{ "    sta main_state_bytes+3\n", "    sta main_state_bytes+4\n" },
+        .{ "    sta main_state_bytes+3\n", "    sta $d020\n" },
+        .{ "    sta main_state_bytes+3\n", "entry:\n    sta main_state_bytes+3\n" },
+        .{ "    ldx #0\n", "    ldx #1\n" },
+        .{ "main:\n", "zeropage_record_clear_loop:\nmain:\n" },
+        .{ "main:\n", "; inline asm\nmain:\n" },
+    }) |change| {
+        const different = try std.mem.replaceOwned(u8, a, raw, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, different, raw));
+        try std.testing.expect(try pass.rewrite(a, p, different) == null);
+    }
+    const video = try std.mem.replaceOwned(u8, a, source, "state.score.low = 5;", "state.score.low = 5; const screen: [*]volatile u8 = @ptrFromInt(1024); screen[state.score.low] = 7;");
+    const video_program = (try parser.parseSource(a, video)).program;
+    const video_final = try emitProgram(a, video_program);
+    try std.testing.expect(std.mem.indexOf(u8, video_final, "zeropage_record_clear_loop:") != null);
+    const table = try std.mem.replaceOwned(u8, a, source, "state.score.low = 5;", "const values = [_]u16{1,2}; const pos: u8 = 1; state.score.low = values[pos];");
+    const table_program = (try parser.parseSource(a, table)).program;
+    try std.testing.expect(!try placement_domains.observesRecordLayout(a, table_program));
+    var alternate = p;
+    alternate.zeropage_options.zero_page.interrupts = .application;
+    try std.testing.expect(try pass.rewrite(a, alternate, raw) == null);
+    for ([_][2][]const u8{
+        .{ ".low=0", ".low=1" },
+        .{ "var state", "const ptr: [*]volatile u8 = @ptrFromInt(8192); var state" },
+        .{ "export fn main", "export fn external() void {} export fn main" },
+        .{ "state.score.low = 5;", "const ptr: [*]volatile u8 = @ptrFromInt(1024); const pos: u16 = 1025; state.score.low = ptr[pos];" },
+        .{ "state.score.low = 5;", "const ptr: [*]volatile u8 = @ptrFromInt(1024); const pos: u16 = 1025; ptr[pos] |= 1;" },
+    }) |change| {
+        const changed = try std.mem.replaceOwned(u8, a, source, change[0], change[1]);
+        const parsed = try parser.parseSource(a, changed);
+        const other = try optimizer.finalizeAssemblyWithOptions(a, try emitUnoptimizedAssembly(a, parsed.program), .{ .cleanup_values = true });
+        try std.testing.expect(try pass.rewrite(a, parsed.program, other) == null);
     }
 }

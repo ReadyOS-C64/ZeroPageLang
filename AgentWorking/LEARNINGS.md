@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Measure the whole program when compacting an initializer
+
+[R325](RECORD_CLEAR_R325.md) preserves each private record byte and
+initializes it again on reentry. Select only after call-capture pruning and
+register cleanup. A 14-byte scalar clear can cost either 60 or 84
+cycles depending on which loads remain. The loop takes 83 or 84.
+Compare page-sensitive routines and zero-page claims in the linked
+application. The smallest loop regressed both.
+Keep dynamic pointer reads and read-modify-write operations separate
+from plain video stores when checking for layout observations.
+
 ## Pack only the bits that the loop will consume
 
 [R324](PACKED_DIVISION_R324.md) prepositions the six unused decimal

@@ -102,6 +102,19 @@ pub fn observesMovableImage(allocator: std.mem.Allocator, program: ast.Program, 
     return observesRange(allocator, program, image, false);
 }
 
+// During initial instruction selection, exclude explicit observations of
+// resident addresses. The record is still unpublished at this point.
+pub fn observesRecordLayout(a: std.mem.Allocator, p: ast.Program) !bool {
+    var scan = try scanProgram(a, p, .{ .start = 0x0801, .end = 0xd000 }, false, false);
+    defer scan.deinit();
+    if (scan.observes_image or scan.external_input or scan.unproven or scan.dynamic_pointer_read) return true;
+    for (scan.literals.items) |literal| {
+        const count = @as(u64, scan.max_literal_index orelse 0) + 1;
+        if (scan.observesAddress(literal.base, count * literal.width)) return true;
+    }
+    return false;
+}
+
 pub fn observesPrivateStack(allocator: std.mem.Allocator, program: ast.Program, stack: ImageRange) !bool {
     return observesRange(allocator, program, stack, true);
 }
@@ -225,6 +238,7 @@ const Scan = struct {
     site: usize = 0,
     external_input: bool = false,
     observes_image: bool = false,
+    dynamic_pointer_read: bool = false,
     unproven: bool = false,
     first_pointee: ?Evidence = null,
     first_dynamic_index: ?Evidence = null,
@@ -385,6 +399,20 @@ const Scan = struct {
         };
         if (child == .custom and self.program.findEnum(child.custom) == null) self.observes_image = true;
     }
+    // An indexed read through a raw pointer may inspect an instruction
+    // even when its base is outside the image. Treat read-modify-write
+    // expressions the same way. Typed array objects remain symbolic.
+    fn observeIndexedRead(self: *Scan, name: []const u8, expr: ast.Expr) void {
+        if (self.image == null or self.dynamic_pointer_read or int(expr) != null) return;
+        if (self.arrayType(name) != null) return;
+        // Inferred local array literals own their elements even without
+        // an explicit declaration type. Do not treat them as raw pointers.
+        for (self.program.functions[self.function_index].body) |stmt| {
+            if (stmt == .var_decl and std.mem.eql(u8, name, stmt.var_decl.name) and
+                stmt.var_decl.init == .array_literal and stmt.var_decl.init.array_literal.ty != null) return;
+        }
+        self.dynamic_pointer_read = true;
+    }
     fn index(self: *Scan, site: Evidence, expr: ast.Expr) !void {
         self.pointee(site);
         if (int(expr)) |number| {
@@ -543,6 +571,7 @@ const Scan = struct {
                     try self.expression(assign.value, null);
                 },
                 inline .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => |assign| {
+                    if (stmt != .array_assign and stmt != .array_field_assign) self.observeIndexedRead(assign.name, assign.index);
                     self.indexedType(assign.name);
                     try self.index(site, assign.index);
                     try self.expression(assign.index, null);
@@ -701,6 +730,7 @@ const Scan = struct {
             .call => |v| try self.call(site, v),
             .array_literal => |v| for (v.values) |element| try self.expression(element, null),
             inline .array_index, .array_field_index => |v| {
+                self.observeIndexedRead(v.name, v.index.*);
                 self.indexedType(v.name);
                 try self.index(site, v.index.*);
                 try self.expression(v.index.*, null);

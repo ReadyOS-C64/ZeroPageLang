@@ -1,0 +1,136 @@
+[
+  {
+    "name": "matched",
+    "alternate_record": [
+      {
+        "returned": 20,
+        "occupied": 0
+      },
+      {
+        "returned": 0,
+        "occupied": 200
+      }
+    ],
+    "sites": 4,
+    "prg_bytes": [
+      12716,
+      12680
+    ],
+    "hashes": [
+      "3eedd68bb96a5d3f0ca2b99d886fde753feff2987b38c76f793ad70ec09dbb90",
+      "ff1468c4cc091814bedc11a5fd398ef798aa371a0cd67a826bee4da2c1402460"
+    ],
+    "assertions": 1740,
+    "cases": [
+      {
+        "name": "empty",
+        "cycles": [
+          2904,
+          2604
+        ]
+      },
+      {
+        "name": "full",
+        "cycles": [
+          26661,
+          20661
+        ]
+      },
+      {
+        "name": "four",
+        "cycles": [
+          24313,
+          18073
+        ]
+      },
+      {
+        "name": "one",
+        "cycles": [
+          23873,
+          17588
+        ]
+      },
+      {
+        "name": "middle",
+        "cycles": [
+          13578,
+          10308
+        ]
+      },
+      {
+        "name": "alternating",
+        "cycles": [
+          24146,
+          18296
+        ]
+      }
+    ]
+  },
+  {
+    "name": "matched-tuned",
+    "alternate_record": [
+      {
+        "returned": 20,
+        "occupied": 0
+      },
+      {
+        "returned": 0,
+        "occupied": 200
+      }
+    ],
+    "sites": 4,
+    "prg_bytes": [
+      11838,
+      11802
+    ],
+    "hashes": [
+      "7dcc0ad62ccf2a55526025e94279f8e5e94324ac5f74883c5669f8871ce90ff6",
+      "33f944fd6c354b69ab27c85602bcd2f76a440fa03f7797ab30c3885f8b8ac0aa"
+    ],
+    "assertions": 1740,
+    "cases": [
+      {
+        "name": "empty",
+        "cycles": [
+          2816,
+          2516
+        ]
+      },
+      {
+        "name": "full",
+        "cycles": [
+          26813,
+          20813
+        ]
+      },
+      {
+        "name": "four",
+        "cycles": [
+          23825,
+          17585
+        ]
+      },
+      {
+        "name": "one",
+        "cycles": [
+          23265,
+          16980
+        ]
+      },
+      {
+        "name": "middle",
+        "cycles": [
+          13290,
+          10020
+        ]
+      },
+      {
+        "name": "alternating",
+        "cycles": [
+          23926,
+          18076
+        ]
+      }
+    ]
+  }
+]

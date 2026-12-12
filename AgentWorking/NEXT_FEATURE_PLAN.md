@@ -1,14 +1,20 @@
 # Next optimizer work on full applications
 
-Use [R324](PACKED_DIVISION_R324.md) as the compiler baseline and
+Use [R325](RECORD_CLEAR_R325.md) as the compiler baseline and
 [R319](SHEET_TRIAL_R319.md) as the experimental target. The full
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Target large private record initializers. Verify the emitted stores,
-   object bounds, visibility and final registers. Compare compact indexed
-   loops with straight-line stores on both size and cycles. Measure the
-   complete Sidetris images and replay gameplay before accepting a gain.
+1. Prove when a private leaf can preload its sole record pointer.
+   The [R325 experiment](RECORD_CLEAR_R325.md#next-target) cuts
+   four-column clearing by 5,810 cycles and 30 bytes per game.
+   Check the actual argument, writes to the parameter and zero-page
+   pair, indirect store range, decimal arithmetic, entry liveness and
+   system IRQ contract. Retain the dynamic address and volatile access
+   order. Require the second-record driver from the [pointer trial](optimization/round325-pointer-trial.py).
+   Its absolute variant passes the normal game suite but fails on a
+   second valid record. Recheck six profiles and both plans. The display
+   helper runs 457 times during layout and is the next candidate.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -18,6 +24,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R325](RECORD_CLEAR_R325.md) saves 1,077 and 1,089 bytes in two
+Sidetris builds and 232 cycles per record initialization.
 
 [R324](PACKED_DIVISION_R324.md) packs the dividend and quotient and
 saves 358 cycles per paired input for 11 additional bytes per build.
