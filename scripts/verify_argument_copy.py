@@ -28,6 +28,12 @@ def damage(check, folder, images, abi, addition, mode):
                    ('old_adc_low', 0, start+8, 1), ('old_adc_high', 0, start+13, 1),
                    ('carry', 1, adc, 0x20), ('low', 1, adc+2, 1),
                    ('transfer', 1, adc+5, 0x12), ('high', 1, adc+7, 1)]
+    if mode.startswith('--reuse-high-'):
+        reload_pc = 15 if stack else 10
+        changes = [('old_high_read', 0, reload_pc+1, 1), ('old_low_read', 0, reload_pc+4, 1),
+                   ('old_transfer', 0, reload_pc-5, 0x12), ('old_add', 0, reload_pc-3, 1),
+                   ('low_read', 1, reload_pc+1, 1), ('carry', 1, reload_pc+3, 0x20),
+                   ('transfer', 1, reload_pc-5, 0x12), ('add', 1, reload_pc-3, 1)]
     faults = []
     for name, side, offset, mask in changes:
         pair = images.copy()
@@ -49,12 +55,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('before', 'after', 'oracle', 'output'):
         parser.add_argument('--' + key, type=Path, required=True)
-    parser.add_argument('--addition', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--addition', action='store_true')
+    modes.add_argument('--reuse-high', action='store_true')
     args = parser.parse_args()
-    addition = args.addition
+    addition = args.addition or args.reuse_high
     env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
     rows, adverse = [], {}
-    for name, abi in ((n, a) for n in ('word_expression', 'word_sum') for a in ('stack', 'static')):
+    workloads = ('word_expression',) if args.reuse_high else ('word_expression', 'word_sum')
+    for name, abi in ((n, a) for n in workloads for a in ('stack', 'static')):
         path = source(name, abi)
         folder = args.output / (name + '-' + abi)
         folder.mkdir(parents=True, exist_ok=True)
@@ -62,12 +71,17 @@ def main():
         for compiler, image in zip((args.before, args.after), images, strict=True):
             subprocess.run([compiler.resolve(), 'compile', path, '-o', image], env=env, check=True,
                            capture_output=True)
-        mode = ('--entry-add-' if addition else '--argument-copy-') + abi
+        mode = ('--reuse-high-' if args.reuse_high else '--entry-add-' if addition else '--argument-copy-') + abi
         plan = folder / 'bindings.txt'
         stack = abi == 'stack'
         plan.write_text(''.join(bind(image, dict(workload_run=RUN, **WORD_PARAMS),
                                      name if stack else None, indexed=True) for image in images))
-        saved = (3 if stack else 6) if addition else (4 if stack else 5)
+        if args.reuse_high:
+            saved, cycles = 3, 12
+        elif addition:
+            saved, cycles = (3, 12) if stack else (6, 24)
+        else:
+            saved, cycles = (4 if stack else 5), 6
         assert images[0].stat().st_size - images[1].stat().st_size == saved
         for domain, cases in [('original', records(name)), ('supplement', supplement(name)), ('decimal', decimal())]:
             inputs = folder / (domain + '.txt')
@@ -79,7 +93,7 @@ def main():
             assert count == result['pairs'] and result['parameter_bytes_per_side'] > 0
             assert result['improved'] == sum(data[2] != 0 for data, *_ in cases)
             iterations = sum(data[2] for data, *_ in cases)
-            assert result['cycles'][0] - result['cycles'][1] == iterations * ((12 if stack else 24) if addition else 6)
+            assert result['cycles'][0] - result['cycles'][1] == iterations * cycles
             rows.append(dict(profile=name, abi=abi, domain=domain, source_sha256=sha(path),
                              image_sha256=list(map(sha, images)), bindings_sha256=sha(plan),
                              cases_sha256=sha(inputs), iterations=iterations, **result))

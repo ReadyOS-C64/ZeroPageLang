@@ -37,7 +37,8 @@ class Machine : public ZeroPagePeddleMachine {
     bool entryMode = false, branch = false, baseline = false;
     bool wordLoop = false, expression = false, privateWrites = false;
     bool privateY = false, sharedLinks = false, argumentCopy = false;
-    bool entryAdd = false;
+    bool entryAdd = false, reuseHigh = false;
+    unsigned highReads = 0;
     unsigned addReads = 0;
     unsigned copySource = 0, copyReads = 0, copyCalls = 0;
     unsigned linkWrites = 0;
@@ -212,7 +213,8 @@ public:
         indexedFrames = profile == "--indexed-frames";
         wordLoop = profile == "--word-loop-stack" || profile == "--word-loop-static";
         expression = profile == "--expression-static" || profile == "--expression-stack";
-        entryAdd = profile == "--entry-add-static" || profile == "--entry-add-stack";
+        reuseHigh = profile == "--reuse-high-stack" || profile == "--reuse-high-static";
+        entryAdd = reuseHigh || profile == "--entry-add-static" || profile == "--entry-add-stack";
         argumentCopy = entryAdd || profile == "--argument-copy-stack" || profile == "--argument-copy-static";
         sharedLinks = argumentCopy || profile == "--shared-links-stack" || profile == "--shared-links-static";
         privateY = profile == "--private-y-stack" || profile == "--private-y-static";
@@ -328,7 +330,7 @@ public:
 
     unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
         exits = indexedAccesses = fpReads = outerReads = childReads = comparisons = reloads = entries = localWrites = mixCalls = 0;
-        addReads = copyCalls = copyReads = eliminated = checkpoints = scratchWrites = 0;
+        highReads = addReads = copyCalls = copyReads = eliminated = checkpoints = scratchWrites = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
         linkWrites = omitted = dummyReads = 0;
@@ -440,8 +442,10 @@ public:
         if (sharedLinks) {
             check(mixCalls == 3 * inputs[2], "shared leaf count");
             check(linkWrites == (!argumentCopy && baseline && mix_size ? 2 * inputs[2] : 0), "saved link writes");
+            if (reuseHigh)
+                check(highReads == mixCalls, "high input observations");
             if (entryAdd)
-                check(addReads == (baseline ? 4 : mix_size ? 3 : 2) * mixCalls, "addition reads");
+                check(addReads == (baseline && !reuseHigh ? 4 : mix_size ? 3 : 2) * mixCalls, "addition reads");
             if (argumentCopy)
                 check(copyCalls == inputs[2] && copyReads == (baseline && !entryAdd ? 4 : 2) * copyCalls, "copy reads");
         }
@@ -487,7 +491,16 @@ protected:
         if (running && entryAdd && !active.empty() && active.back().id == 3) {
             const unsigned start = functions[3].entry + (mix_size ? 2 : 0);
             const unsigned base = mix_size ? word(0xf9) : functions[3].params[0];
-            if (pc >= start && pc < start+(baseline ? 15 : mix_size ? 12 : 9) &&
+            const bool oldEntry = baseline && !reuseHigh;
+            const unsigned reload = start + (mix_size ? 13 : 10);
+            if (reuseHigh && pc == reload && addr >= base && addr < base+4) {
+                const unsigned slot = baseline ? 3 : 2;
+                const unsigned code = baseline ? (mix_size ? 0xbe : 0xae) : (mix_size ? 0xb9 : 0xad);
+                check(op == code && addr == base+slot && word(pc+1)+(mix_size ? reg.y : 0) == addr &&
+                      reg.x == memory[base+3] && ++highReads == mixCalls, "retained high argument");
+                if (baseline) return value;
+            }
+            if (pc >= start && pc < start+(oldEntry ? 15 : mix_size ? 12 : 9) &&
                 addr >= base && addr < base+4) {
                 struct Read { unsigned site, slot, opcode; };
                 const unsigned adc = mix_size ? 0x79u : 0x6du;
@@ -495,8 +508,8 @@ protected:
                                        {7,2,adc}, {12,3,adc}};
                 const Read stack[] = {{0,0,0xb9}, {4,2,adc}, {9,1,adc}};
                 const Read direct[] = {{1,0,adc}, {6,1,adc}};
-                const unsigned count = baseline ? 4 : mix_size ? 3 : 2;
-                const auto &r = (baseline ? before : mix_size ? stack : direct)[addReads % count];
+                const unsigned count = oldEntry ? 4 : mix_size ? 3 : 2;
+                const auto &r = (oldEntry ? before : mix_size ? stack : direct)[addReads % count];
                 check(pc == start+r.site && op == r.opcode && addr == base+r.slot &&
                       word(pc+1)+(mix_size ? reg.y : 0) == addr && value == memory[addr] &&
                       addReads/count+1 == mixCalls, "addition operand read");
@@ -705,11 +718,11 @@ int main(int argc, char **argv) {
         const bool writes = profile == "--writes-static" || profile == "--writes-stack";
         const bool expression = profile == "--expression-stack" || profile == "--expression-static";
         const bool word_loop = profile == "--word-loop-static" || profile == "--word-loop-stack";
-        const bool word_stack = profile == "--entry-add-stack" || profile == "--argument-copy-stack" || profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
+        const bool word_stack = profile == "--reuse-high-stack" || profile == "--entry-add-stack" || profile == "--argument-copy-stack" || profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
-        check(argc == 5 || profile == "--entry-add-static" || profile == "--argument-copy-static" || profile == "--division-x" || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--entry-add-static|--entry-add-stack|--argument-copy-static|--argument-copy-stack|--division-x|--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+        check(argc == 5 || profile == "--reuse-high-static" || profile == "--entry-add-static" || profile == "--argument-copy-static" || profile == "--division-x" || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
+              "expected old.prg new.prg bindings cases [--reuse-high-static|--reuse-high-stack|--entry-add-static|--entry-add-stack|--argument-copy-static|--argument-copy-stack|--division-x|--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -730,6 +743,8 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (profile == "--reuse-high-static" || profile == "--reuse-high-stack")
+                check(a-b == 12*input[2] && old.peak == next.peak, "retained high timing or stack");
             if (profile == "--entry-add-static" || profile == "--entry-add-stack")
                 check(a-b == (word_stack ? 12 : 24)*input[2] && old.peak == next.peak, "addition timing or stack");
             if (profile == "--argument-copy-stack" || profile == "--argument-copy-static")

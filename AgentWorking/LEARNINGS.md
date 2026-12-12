@@ -1,5 +1,12 @@
 # ZeroPage Design Learnings
 
+## Recheck the first consumer after operand commutation
+
+[R322](REUSE_HIGH_R322.md) shows how the new operand order can make a
+later reload unnecessary. Prove the value and the flag lifetime,
+then retry the shorter original edit if the larger saving would
+introduce a page crossing.
+
 ## Track each byte across the call
 
 [R321](ENTRY_ADD_R321.md) commutes ADC separately for the low and

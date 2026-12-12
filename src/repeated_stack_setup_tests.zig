@@ -937,7 +937,9 @@ test "incoming word addition reuses registers across every private call" {
             const prefix = if (stack) "    ldx $c801,y\n" else "    ldx workload_mix_state+1\n    lda workload_mix_state\n";
             const first = try std.mem.replaceOwned(u8, a, before, prefix, "");
             const second = if (stack) first else try std.mem.replaceOwned(u8, a, first, "adc workload_mix_input\n", "adc workload_mix_state\n");
-            const expected = try std.mem.replaceOwned(u8, a, second, if (stack) "adc $c803,y" else "adc workload_mix_input+1", if (stack) "adc $c801,y" else "adc workload_mix_state+1");
+            const commuted = try std.mem.replaceOwned(u8, a, second, if (stack) "adc $c803,y" else "adc workload_mix_input+1", if (stack) "adc $c801,y" else "adc workload_mix_state+1");
+            const reload = if (stack) "    ldx $c803,y\n" else "    ldx workload_mix_input+1\n";
+            const expected = try std.mem.replaceOwned(u8, a, commuted, reload, "");
             try std.testing.expectEqualStrings(expected, after);
             try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
             try std.testing.expect(try entry.addition(a, p, after) == null);
@@ -958,6 +960,28 @@ test "incoming word addition reuses registers across every private call" {
                 const altered = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
                 try std.testing.expect(!std.mem.eql(u8, before, altered));
                 if (try entry.addition(a, p, altered) != null) return error.UnsafeEntryAddition;
+            }
+        }
+    }
+}
+
+test "incoming word addition retains the high reload across a flag consumer" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const entry = @import("codegen/tass64/argument_copy.zig");
+    for ([_][]const u8{ "stack", "static" }) |abi| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/word_expression_{s}.zp64", .{abi});
+        const p = (try parser.parseSource(a, try read(a, path))).program;
+        const before = try pipeline.emitBeforeEntryAddForTest(a, p);
+        const reload = if (std.mem.eql(u8, abi, "stack")) "    ldx $c803,y\n" else "    ldx workload_mix_input+1\n";
+        const result = try entry.addition(a, p, before) orelse return error.ExpectedEntryAddition;
+        try std.testing.expect(std.mem.indexOf(u8, result, reload) == null);
+        for ([_][]const u8{ "    php\n    plp\n", "    nop\n", "; another boundary\n" }) |barrier| {
+            const kept = try std.mem.concat(a, u8, &.{ reload, barrier });
+            const altered = try std.mem.replaceOwned(u8, a, before, reload, kept);
+            if (try entry.addition(a, p, altered)) |changed| {
+                try std.testing.expect(std.mem.indexOf(u8, changed, kept) != null);
             }
         }
     }

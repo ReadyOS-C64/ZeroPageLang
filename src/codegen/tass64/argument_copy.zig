@@ -201,6 +201,7 @@ const Addition = struct {
     start: usize,
     low: Text,
     high: Text,
+    reuse_high: bool,
 };
 
 fn incomingAdd(a: Allocator, p: ast.Program, ctx: Context, functions: []const loops.Function, f: loops.Function) !?Addition {
@@ -249,6 +250,12 @@ fn incomingAdd(a: Allocator, p: ast.Program, ctx: Context, functions: []const lo
     if (!same(w[7].text, "tax") and !(same(w[7].text, "pha") and
         same(w[8].text, try std.mem.concat(a, u8, &.{ "ldx ", args[3] })))) return null;
 
+    // The commuted high ADC leaves X equal to the right high byte.
+    // A PHA only touches the hardware stack. If a low load immediately
+    // replaces N/Z, the reload after the push is redundant too.
+    const reuse_high = same(w[7].text, "pha") and start + 9 < ns.len and
+        ns[start + 9].index == w[8].index + 1 and ns[start + 9].index < f.end and
+        same(ns[start + 9].text, try std.mem.concat(a, u8, &.{ "lda ", args[2] }));
     const call = try std.mem.concat(a, u8, &.{ "jsr ", f.name });
     var found = false;
     for (ns, 0..) |n, i| {
@@ -284,7 +291,7 @@ fn incomingAdd(a: Allocator, p: ast.Program, ctx: Context, functions: []const lo
         } else return null;
     }
     if (!found) return null;
-    return .{ .start = w[0].index, .low = try std.mem.concat(a, u8, &.{ "    adc ", args[0] }), .high = try std.mem.concat(a, u8, &.{ "    adc ", args[1] }) };
+    return .{ .start = w[0].index, .reuse_high = reuse_high, .low = try std.mem.concat(a, u8, &.{ "    adc ", args[0] }), .high = try std.mem.concat(a, u8, &.{ "    adc ", args[1] }) };
 }
 
 pub fn addition(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
@@ -296,25 +303,40 @@ pub fn addition(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     if (!image.movable(ctx)) return null;
     const raw = ctx.graph.raw.items;
     const functions = try loops.collectFunctions(a, raw);
-    const removed: usize = if (ctx.stack != null) 1 else 2;
+    const prefix: usize = if (ctx.stack != null) 1 else 2;
     for (functions.items) |f| {
         const edit = try incomingAdd(a, p, ctx, functions.items, f) orelse continue;
-        var out: std.Io.Writer.Allocating = .init(a);
-        const map = try a.alloc(usize, raw.len - removed);
-        var k: usize = 0;
-        for (raw, 0..) |line, i| {
-            if (i >= edit.start and i < edit.start + removed) continue;
-            if (k != 0) try out.writer.writeByte('\n');
-            // Bind each commuted ADC to the old read of that same byte
-            // for the independent width, frame and access-range check.
-            const low = removed == 2 and i == edit.start + 3;
-            const high = i == edit.start + 6;
-            map[k] = if (high) edit.start else if (low) edit.start + 1 else i;
-            try out.writer.writeAll(if (high) edit.high else if (low) edit.low else line);
-            k += 1;
+        // Try both layouts if deleting the extra load introduces a
+        // new branch page crossing. Keep the original entry proof.
+        var reuse = edit.reuse_high;
+        while (true) {
+            if (try renderAdd(a, p, ctx, edit, prefix, reuse)) |text_out| return try allocator.dupe(u8, text_out);
+            if (!reuse) break;
+            reuse = false;
         }
-        const final = try image.verifyShortening(a, p, ctx, out.written(), map) orelse continue;
-        if (ctx.pcs[ctx.pcs.len - 1] - final.end == removed * 3) return try allocator.dupe(u8, final.text);
     }
+    return null;
+}
+
+fn renderAdd(a: Allocator, p: ast.Program, ctx: Context, edit: Addition, prefix: usize, reuse: bool) !?Text {
+    const raw = ctx.graph.raw.items;
+    const removed = prefix + @as(usize, @intFromBool(reuse));
+    var out: std.Io.Writer.Allocating = .init(a);
+    const map = try a.alloc(usize, raw.len - removed);
+    var k: usize = 0;
+    for (raw, 0..) |line, i| {
+        if (i >= edit.start and i < edit.start + prefix) continue;
+        if (reuse and i == edit.start + 8) continue;
+        if (k != 0) try out.writer.writeByte('\n');
+        // Bind each commuted ADC to the old read of that same byte
+        // for the independent width, frame and access-range check.
+        const low = prefix == 2 and i == edit.start + 3;
+        const high = i == edit.start + 6;
+        map[k] = if (high) edit.start else if (low) edit.start + 1 else i;
+        try out.writer.writeAll(if (high) edit.high else if (low) edit.low else line);
+        k += 1;
+    }
+    const final = try image.verifyShortening(a, p, ctx, out.written(), map) orelse return null;
+    if (ctx.pcs[ctx.pcs.len - 1] - final.end == removed * 3) return final.text;
     return null;
 }

@@ -1,13 +1,12 @@
 # Next optimizer work on full applications
 
-Use [R321](ENTRY_ADD_R321.md) as the compiler baseline and
+Use [R322](REUSE_HIGH_R322.md) as the compiler baseline and
 [R319](SHEET_TRIAL_R319.md) as the experimental target. The full
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Reuse X after pushing an expression's partial sum. Check that
-   the following low load replaces the flags, prevent page-crossing
-   regressions and verify the R321 trial on both parameter conventions.
+1. Rotate the quotient using the carry at the subtraction join.
+   Check all loop boundaries and both decimal states against R322.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -17,6 +16,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R322](REUSE_HIGH_R322.md) removes a high-byte reload in both
+expression builds, saving another 12 cycles per iteration.
 
 [R321](ENTRY_ADD_R321.md) saves 24 static or 12 stack cycles per
 iteration on word addition and expression workloads.
