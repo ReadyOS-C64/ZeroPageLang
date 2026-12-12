@@ -175,7 +175,7 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
     // No simultaneous deletion can hide a live argument or callee input.
     for (plans.items) |plan| if (!try plan.valid(&query)) return null;
 
-    return apply(allocator, a, program, ctx, &query, forward);
+    return apply(allocator, a, program, ctx, &query, forward, null);
 }
 
 pub fn forwardEntries(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
@@ -192,10 +192,24 @@ pub fn forwardEntries(allocator: std.mem.Allocator, program: ast.Program, assemb
         if (try @import("stack_entry.zig").mark(a, program, ctx, &query, f)) changed = true;
     }
     if (!changed) return null;
-    return apply(allocator, a, program, ctx, &query, null);
+    return apply(allocator, a, program, ctx, &query, null, null);
 }
 
-fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Program, ctx: Context, query: *cfg.OutputQuery, forward: ?forwarding.Forward) !?[]u8 {
+const returns = @import("stack_word_returns.zig");
+
+pub fn forwardReturns(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+    if (program.zeropage_options.stack == null or program.zeropage_options.zero_page.declared or
+        program.module_bindings.len != 0 or std.mem.indexOf(u8, assembly, "    stx $") == null) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const ctx = try Context.build(a, program, assembly) orelse return null;
+    var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
+    const edits = try returns.collect(a, program, ctx, &query) orelse return null;
+    return apply(allocator, a, program, ctx, &query, null, edits);
+}
+
+fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Program, ctx: Context, query: *cfg.OutputQuery, forward: ?forwarding.Forward, edits: ?returns.Edits) !?[]u8 {
     const graph = ctx.graph;
     const ns = graph.nodes.items;
     const pcs = try image.instructionPCs(a, graph) orelse return null;
@@ -203,12 +217,15 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
     var saved: u32 = 0;
     var gap: usize = ns.len;
     var budget: u32 = 0;
-    const prefix = "; call input loop layout padding bytes=";
+    const prefix = if (edits != null) "; stack setup branch padding bytes=" else "; call input loop layout padding bytes=";
     for (ns, 0..) |n, i| {
         shift[i] = saved;
         if (query.removed[n.index]) {
             if (i + 1 == ns.len) return null;
             saved += pcs[i + 1] - pcs[i];
+        }
+        if (edits) |e| {
+            if (e.restore_y[n.index] != null) saved -= 2;
         }
         if (i == 0 or n.index == 0 or n.zone != .unsectioned or saved == 0 or gap != ns.len or !same(ns[i - 1].text, "rts")) continue;
         const note = graph.raw.items[n.index - 1];
@@ -233,8 +250,11 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
                 continue;
             }
         }
-        const replacement = if (forward) |word| try word.replacement(a, i) else null;
+        const replacement = if (forward) |word| try word.replacement(a, i) else if (edits) |e| e.replace[i] else null;
         try out.writer.writeAll(replacement orelse line);
+        if (edits) |e| {
+            if (e.restore_y[i]) |line_y| try out.writer.print("\n{s}", .{line_y});
+        }
         if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
     }
     const proposed = out.written();
@@ -245,7 +265,7 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
         if (query.removed[n.index] or (i == gap and fill == 0)) continue;
         if (j >= actual.len or actual[j] != pcs[i] - shift[i] + (if (i > gap) fill else 0)) return null;
         const retained = final.graph.nodes.items[j];
-        const replacement = if (forward) |word| try word.replacement(a, n.index) else null;
+        const replacement = if (forward) |word| try word.replacement(a, n.index) else if (edits) |e| e.replace[n.index] else null;
         if (i != gap and !same(retained.text, if (replacement) |text| std.mem.trim(u8, text, " ") else n.text)) return null;
         const expected = if (forward) |word| word.access(n.index) else null;
         if (expected) |address| {
@@ -254,6 +274,13 @@ fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Progra
         if (!std.meta.eql(ctx.proof.frame_pointer_bounds[n.index], final.proof.frame_pointer_bounds[retained.index]) or
             !std.meta.eql(ctx.proof.stack_pointer_bounds[n.index], final.proof.stack_pointer_bounds[retained.index])) return null;
         j += 1;
+        if (edits) |e| {
+            if (e.restore_y[n.index]) |line_y| {
+                if (j >= actual.len or actual[j] != actual[j - 1] + 3 or
+                    !same(final.graph.nodes.items[j].text, std.mem.trim(u8, line_y, " "))) return null;
+                j += 1;
+            }
+        }
     }
     if (j != actual.len) return null;
     return try allocator.dupe(u8, proposed);

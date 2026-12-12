@@ -1,5 +1,11 @@
 # Optimizations
 
+[R300](../AgentWorking/WORD_RETURNS_R300.md) uses A and X from a
+word return to populate the next private stack frame. The stack
+word sum benchmark uses 3.15% fewer cycles and 10 fewer PRG bytes.
+Word expression uses 1.94% fewer cycles and 6 fewer bytes. Both
+retain every local and argument store and their original stack peaks.
+
 [R299](../AgentWorking/LOOP_CARRY_R299.md) reuses the loop counter in A
 and the high byte of a running total in X. The branch workload uses
 6.54% fewer cycles and 9 fewer PRG bytes with static calls, and 7.11%

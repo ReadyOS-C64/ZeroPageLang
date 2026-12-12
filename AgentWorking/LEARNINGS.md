@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Verify the removed reads individually
+
+[R300](WORD_RETURNS_R300.md) keeps a returned word in A/X even while
+publishing a low SP byte with Y. Bind each old reload to its exact PC
+and storage address. Check its value against the saved return before
+excluding it from a differential trace. Compare relocated static cells
+by owner and offset and keep the arena addresses literal. An incorrect
+Y restoration can leave the result and memory unchanged, so capture
+flags and registers at the next JSR as well as each RTS. An edit can
+save cycles while giving all its bytes back as branch padding.
+
 ## Separate the entry edge from the repeated edge
 
 [R299](LOOP_CARRY_R299.md) proves register equality from the last store

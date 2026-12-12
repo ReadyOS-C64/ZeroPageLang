@@ -1,38 +1,35 @@
-# Next optimizer work on forwarding word returns
+# Next optimizer work on indexed software frames
 
-Use [R299](LOOP_CARRY_R299.md) as the baseline. Keep all eight paired
-static and stack domains, both decimal grids, applications and module
-sidecars. Preserve physical parameters, stack links and all real calls.
+Use [R300](WORD_RETURNS_R300.md) as the baseline. Keep all eight static
+and stack pairs, decimal grids, complete applications and module checks.
 
-1. **Keep A and X across the next SP change.** The
-   [word experiment](optimization/round299-word-probe.py) saves
-   85,248 cycles and six bytes in each stack word benchmark. Move
-   the Y constant after the stores. Use LDY/STY for the low stack
-   pointer update and store A/X directly into the next formals.
-   Preserve pointer publication order, Y, all flags at the first
-   consumer and both state writes. Verify exact incoming/outgoing
-   calls, frame bounds, observers, aliases and all feasible entries.
-2. **Forward both bytes through the next guard.** The first child
-   returns A/X and writes the local word. With no other guard entry,
-   write the same A/X to the outgoing formal. Preserve local and
-   formal stores. Prove the next loads replace transient flags and A.
-   The old word oracle reports the missing private low-byte read.
-   Extend it to check and count only that exact original load at
-   the expected PC with the same value, and compare all remaining
-   reads and writes. Keep full register traces and return payloads.
-   Reprice branch pages and padding. The two edits together predict
-   149,184 cycles saved in each word workload. Recheck the full grid,
-   all adverse mutations, host parity and settled VICE.
-3. **Generalize admission by evidence.** R291 covers one counted
-   record layout and a private startup gap with one remaining fill byte.
+1. **Reuse the low frame pointer in Y.** The [measured assembly
+   experiment](optimization/round300-index-probe.py) saves 351,648
+   cycles on each stack word workload for the first addition alone.
+   Prove a single high byte for every incoming FP and no page wrap at
+   any slot, including the indexed store dummy reads. Verify private
+   RAM and reject external observers. Price LDY, all access widths,
+   branch padding and the final PC. Preserve reads in order, decimal
+   ADC and the hardware stack journal. Test relocated arenas, mixed
+   pages, offsets near 255, live Y, flags and observer failures.
+2. **Extend through the expression helper.** Reuse Y at the second pair
+   of loads. After TAY, recover the index before the local stores and
+   restore the original Y before PLA. The full trial saves 895,104
+   cycles including the first addition. Check against R300 with the
+   full word replay, retaining every read and write and testing faults.
+   Keep R300's old-load exclusions exclusive to the historical replay.
+3. **Generalize admission by evidence.** R291 covers one counted record
+   layout and a private startup gap with one remaining fill byte.
    Extract reusable bounded read and write effects for other closed
    records. Keep unknown calls, escaping pointers and observers out.
-   Do not treat the current shape proof as general alias analysis.
 
 Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R300](WORD_RETURNS_R300.md) forwards A/X to two private stack calls,
+saving 149,184 cycles in each word workload and 16 PRG bytes in total.
 
 [R299](LOOP_CARRY_R299.md) carries the counter and high state byte
 on loop edges, saving 98,856 static and 97,828 stack cycles across the

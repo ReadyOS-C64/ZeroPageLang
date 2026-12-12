@@ -15,7 +15,7 @@ test "repeated stack setup preserves multi-context calls and avoids slower exit 
         const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_stack.zp64", .{name});
         const parsed = try parser.parseSource(a, try read(a, path));
         const before = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
-        const after = try pipeline.emitProgram(a, parsed.program);
+        const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoSetup;
         for ([_][]const u8{ "sta $c808\n", "sta $c809\n", "lda #$0a\n    sta zeropage_stack_fp\n" }) |store| {
             try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, before, store));
             try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, store));
@@ -317,4 +317,105 @@ test "loop register carry prices the PC after the conditional operand" {
         const result = try carry.rewrite(a, parsed.program, changed);
         try std.testing.expectEqual(offset == 3, result != null);
     }
+}
+
+test "stack word returns forward into two contexts without removing any store" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "word_sum", "word_expression" }, 0..) |name, index| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_stack.zp64", .{name});
+        const parsed = try parser.parseSource(a, try read(a, path));
+        const initial = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+        const before = try pass.rewrite(a, parsed.program, initial) orelse return error.NoSetup;
+        const after = try pass.forwardReturns(a, parsed.program, before) orelse return error.NoReturns;
+        try std.testing.expect(std.mem.indexOf(u8, after, "    sta $c804\n    stx $c805\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_stack_guard_1_ok:\n    sta $c80a\n    stx $c80b\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    jsr workload_mix\n    sta workload_run_state\n    stx workload_run_state+1\n    ldy #$08\n    sty zeropage_stack_sp\n    sta $c800\n    stx $c801\n    ldy #$c8\n    lda workload_run_i\n") != null);
+        for ([_][]const u8{ "jsr ", "    st", " zeropage_stack_sp\n", " zeropage_stack_fp\n" }) |s| try std.testing.expectEqual(std.mem.count(u8, before, s), std.mem.count(u8, after, s));
+        if (index == 1) try std.testing.expect(std.mem.indexOf(u8, after, ".fill 30,0") != null);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expect(try pass.forwardReturns(a, parsed.program, after) == null);
+    }
+}
+
+test "stack word returns reject guard entries mismatched stores and live AX or flags independently" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_sum_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const initial = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+    const before = try pass.rewrite(a, parsed.program, initial) orelse return error.NoSetup;
+    const guard = "zeropage_stack_guard_1_ok:\n";
+    const reload = "    lda $c804\n";
+    const high = "    sta $c80b\n    ldx $c801\n";
+    const outer = "    lda #$08\n    sta zeropage_stack_sp\n";
+    const use = "    stx $c801\n    lda workload_run_i\n";
+    const inner_edit = guard ++ "    sta $c80a\n    stx $c80b\n";
+    const outer_edit = "    ldy #$08\n    sty zeropage_stack_sp\n    sta $c800\n";
+    for ([_][2][]const u8{
+        .{ guard, guard ++ "    inx\n" },
+        .{ guard, guard ++ "    ; zeropage_future_observer register=a\n" },
+        .{ guard, guard ++ "    bcc zeropage_stack_guard_1_ok\n" },
+        .{ reload, "    lda $c805\n" },
+        .{ reload, "    inc $c804\n" ++ reload },
+        .{ high, "    sta $c80b\n    tay\n    ldx $c801\n" },
+        .{ high, "    sta $c80b\n    bmi used\nused:\n    ldx $c801\n" },
+        .{ high, "    sta $c80c\n    ldx $c801\n" },
+        .{ "    stx $c805\n", "    stx $c804\n" },
+        .{ "    stx $c805\n", "    stx $c805\n    bcs zeropage_stack_guard_1_overflow\n" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        const result = try pass.forwardReturns(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, result, inner_edit) == null);
+        try std.testing.expect(std.mem.indexOf(u8, result, "    stx $c80b\n") == null);
+        try std.testing.expect(std.mem.indexOf(u8, result, "    txa\n    sta $c80") != null);
+    }
+    for ([_][2][]const u8{
+        .{ outer, "    lda #$07\n    sta zeropage_stack_sp\n" },
+        .{ outer, outer ++ "    inc workload_run_state\n" },
+        .{ outer, outer ++ "    ; zeropage_future_observer register=y\n" },
+        .{ outer, outer ++ "    bcc skipped\nskipped:\n" },
+        .{ outer, outer ++ "    jsr workload_mix\n" },
+        .{ "    ldx workload_run_state+1\n", "    ldx workload_run_seed+1\n" },
+        .{ "    stx workload_run_state+1\n", "    stx workload_run_state\n" },
+        .{ use, "    stx $c801\n    beq used\nused:\n    lda workload_run_i\n" },
+        .{ use, "    stx $c802\n    lda workload_run_i\n" },
+        .{ "    jsr workload_adjust\n", "    jsr workload_mix\n" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        const result = try pass.forwardReturns(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, result, outer_edit) == null);
+    }
+    const inside = try std.mem.replaceOwned(u8, a, before, reload, "    lda $c805\n");
+    const outside = try std.mem.replaceOwned(u8, a, before, outer, outer ++ "    nop\n");
+    try std.testing.expect(std.mem.indexOf(u8, (try pass.forwardReturns(a, parsed.program, inside)).?, outer_edit) != null);
+    try std.testing.expect(std.mem.indexOf(u8, (try pass.forwardReturns(a, parsed.program, outside)).?, inner_edit) != null);
+}
+
+test "stack word returns keep external roots and memory observers unchanged" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_expression_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const initial = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+    const before = try pass.rewrite(a, parsed.program, initial) orelse return error.NoSetup;
+    for ([_][2][]const u8{
+        .{ "fn workload_adjust(", "export fn workload_adjust(" },
+        .{ "fn workload_mix(", "export fn workload_mix(" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0xc804);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x01fd);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x0820);_=ptr.*;benchmark();" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, source, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, changed, source));
+        const observer = try parser.parseSource(a, changed);
+        try std.testing.expect(try pass.forwardReturns(a, observer.program, before) == null);
+    }
+    const incompatible = try std.mem.replaceOwned(u8, a, before, ".fill 26,0", ".fill 25,0");
+    try std.testing.expect(try pass.forwardReturns(a, parsed.program, incompatible) == null);
 }

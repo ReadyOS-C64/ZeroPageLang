@@ -1,5 +1,32 @@
 # Testing
 
+## Replaying R300 word returns
+
+Set BEFORE to the R299 compiler at `3b69dc0` and AFTER to R300.
+Use the calibration library for the separate assembly experiment.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_static_calls.py --word-returns --output "$out/word" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round300-index-probe.py "$out/index" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The word replay checks 71,136 pairs per workload. Each has 224 original
+cases, 65,536 seeds at count one, 16 seeds at every byte count, 128
+status and hardware stack variations and 1,152 decimal-mode cases.
+Decimal mode uses R299 output and CPU behavior as the reference. The
+binary cases also check the independent formula. The expected cycle
+saving is exactly 14 times the input count. The replay binds three old
+reloads and rejects 11 intentional faults. Use the older `--word-stack`
+mode for historical pairs without this particular rewrite.
+
 ## Replaying R299 loop-carried registers
 
 Use R298 at `3b73682` as BEFORE and R299 as AFTER. The last command

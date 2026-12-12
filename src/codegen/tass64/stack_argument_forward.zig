@@ -31,13 +31,13 @@ pub const Forward = struct {
     }
 };
 
-fn address(n: layout.Line, op: machine.Op) ?u16 {
+pub fn address(n: layout.Line, op: machine.Op) ?u16 {
     const inst = machine.Instruction.parse(n.text) orelse return null;
     if (inst.op != op or inst.operand != .address or inst.operand.address >= 65535) return null;
     return @intCast(inst.operand.address);
 }
 
-fn unused(graph: layout.Analysis, at: usize) bool {
+pub fn unused(graph: layout.Analysis, at: usize) bool {
     const label = layout.label(graph.nodes.items[at].text) orelse return false;
     for (graph.nodes.items, 0..) |node, i| if (i != at and layout.tokenPresent(node.text, label)) return false;
     return true;

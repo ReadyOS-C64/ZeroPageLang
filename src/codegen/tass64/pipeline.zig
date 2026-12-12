@@ -1415,6 +1415,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    const returns = @import("repeated_stack_setup.zig").forwardReturns(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (returns) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     if (@import("builtin").is_test and stop == .before_loop_calls) return optimized;
     if (loop_call) |plan| {
         const applied = plan.apply(allocator, optimized) catch |err| {
