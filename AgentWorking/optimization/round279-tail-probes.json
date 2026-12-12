@@ -1,0 +1,174 @@
+{
+  "status": "exploratory",
+  "method": "Reassemble copies of the R279 CLI output with 34 or 67 trailing constant bytes placed inside a 67-byte region of unused fill, verify all labels and table contents, then run Peddle from main to first input for 32 initial states. Compare screen, color, 64 game bytes, game pointer, instruction count and registers. No compiler change. Full safety and gameplay still unproved.",
+  "rows": [
+    {
+      "index": 39,
+      "prg_bytes": [
+        7518,
+        7484
+      ],
+      "sha256": [
+        "dce1982a7c412f7c0df162302d22891ac1e3a887eb48b9f0311166ef8f7cd8b1",
+        "0ef3c30ba3ec2c31cb1a06a1eb006792866ab92aad823453cc12a92b7fbb3671"
+      ],
+      "relocated": {
+        "zeropage_lookup_55_lo": [
+          9549,
+          5967
+        ],
+        "zeropage_lookup_3_lo": [
+          9531,
+          5949
+        ],
+        "zeropage_lookup_3_hi": [
+          9540,
+          5958
+        ],
+        "zeropage_lookup_55_hi": [
+          9557,
+          5975
+        ]
+      },
+      "startup_cycles": [
+        805824,
+        805824
+      ],
+      "matched_visible_state_and_registers": 32
+    },
+    {
+      "index": 39,
+      "prg_bytes": [
+        7518,
+        7451
+      ],
+      "sha256": [
+        "dce1982a7c412f7c0df162302d22891ac1e3a887eb48b9f0311166ef8f7cd8b1",
+        "ee439c16c2069d6df1ac2b39021f74fc8ec8b69a39d9cb0147b2ee3ac39e63b0"
+      ],
+      "relocated": {
+        "zeropage_lookup_55_lo": [
+          9549,
+          6000
+        ],
+        "zeropage_lookup_3_lo": [
+          9531,
+          5982
+        ],
+        "zeropage_arr_win_b": [
+          9506,
+          5957
+        ],
+        "zeropage_lookup_3_hi": [
+          9540,
+          5991
+        ],
+        "zeropage_lookup_55_hi": [
+          9557,
+          6008
+        ],
+        "zeropage_arr_win_c": [
+          9514,
+          5965
+        ],
+        "zeropage_arr_ai_order": [
+          9522,
+          5973
+        ],
+        "zeropage_arr_win_a": [
+          9498,
+          5949
+        ]
+      },
+      "startup_cycles": [
+        805824,
+        805824
+      ],
+      "matched_visible_state_and_registers": 32
+    },
+    {
+      "index": 40,
+      "prg_bytes": [
+        7677,
+        7643
+      ],
+      "sha256": [
+        "08b7eb1ee0ed9ad681a973848be25519c04a2fa5881b813bb66bac3db30bbc15",
+        "662ae74eef8f6baf8f1d596844c0d6f9730a57da3458ad21324bc2d6e215c223"
+      ],
+      "relocated": {
+        "zeropage_lookup_1_lo": [
+          9690,
+          6104
+        ],
+        "zeropage_lookup_57_lo": [
+          9708,
+          6122
+        ],
+        "zeropage_lookup_1_hi": [
+          9699,
+          6113
+        ],
+        "zeropage_lookup_57_hi": [
+          9716,
+          6130
+        ]
+      },
+      "startup_cycles": [
+        802784,
+        802784
+      ],
+      "matched_visible_state_and_registers": 32
+    },
+    {
+      "index": 40,
+      "prg_bytes": [
+        7677,
+        7610
+      ],
+      "sha256": [
+        "08b7eb1ee0ed9ad681a973848be25519c04a2fa5881b813bb66bac3db30bbc15",
+        "cacd099e5d0d83f032cb2b8595409837de12d13901e0b12f0dee822b46e77146"
+      ],
+      "relocated": {
+        "zeropage_lookup_1_lo": [
+          9690,
+          6137
+        ],
+        "zeropage_lookup_57_lo": [
+          9708,
+          6155
+        ],
+        "zeropage_lookup_1_hi": [
+          9699,
+          6146
+        ],
+        "zeropage_arr_win_c": [
+          9673,
+          6120
+        ],
+        "zeropage_arr_ai_order": [
+          9681,
+          6128
+        ],
+        "zeropage_lookup_57_hi": [
+          9716,
+          6163
+        ],
+        "zeropage_arr_win_a": [
+          9657,
+          6104
+        ],
+        "zeropage_arr_win_b": [
+          9665,
+          6112
+        ]
+      },
+      "startup_cycles": [
+        802784,
+        802784
+      ],
+      "matched_visible_state_and_registers": 32
+    }
+  ]
+}

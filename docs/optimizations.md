@@ -1,5 +1,11 @@
 # Optimizations
 
+A counted loop calling a private static helper can reuse proven pointer
+constants and an index already in Y. The compiler keeps potentially
+aliasing argument reads ahead of parameter writes. It retains the real
+call and its address. The [renderer tests](../AgentWorking/LOOP_CALL_SCHEDULING_R279.md)
+measure 333 fewer cycles per board at unchanged PRG size.
+
 For consecutive private software-stack calls, the compiler can reuse a
 saved frame link and the existing frame and stack pointers. It proves the
 values at the particular call, even when other callers use a different

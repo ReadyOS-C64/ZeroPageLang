@@ -1041,3 +1041,14 @@ It exercises every 16-bit seed at count one, every byte count on 16 seeds,
 additional status and hardware SP values, and five deliberately damaged
 programs. The two modes check their own ABI against the saved compiler.
 See [R278 measurements](../AgentWorking/REPEATED_STACK_SETUP_R278.md).
+
+### Private calls inside counted loops
+
+Run `zig test src/root.zig --test-filter "loop call scheduling"` from
+the checkout root. The tests cover both application sources, a renamed
+eight-iteration loop, different pointer low bytes, an unavailable Y value,
+alias and control hazards, late caller changes and public interfaces.
+The [R279 differential](../AgentWorking/LOOP_CALL_SCHEDULING_R279.md)
+compares the original and scheduled calls at their real JSR with Peddle.
+Timing starts and ends at different boundaries for keyboard replay and
+the standalone startup experiment. Compare like intervals only.

@@ -1,33 +1,36 @@
-# Next optimizer work on application calls and loop cost
+# Next optimizer work on application size and loops
 
-R278 [reuses private software-stack setup](REPEATED_STACK_SETUP_R278.md).
-The two nested word programs save 4.72% and 2.95% in cycles, 32 and 6
-PRG bytes, and no working RAM. [R277](STATIC_CALL_SCHEDULING_R277.md)
-improved all eight explicit static programs. Use the R278 compiler and
-paired grids for subsequent comparisons. Work in the canonical GitHub
-checkout, main thread only.
+Use [R279](LOOP_CALL_SCHEDULING_R279.md) as the baseline. Work exclusively
+in the canonical GitHub checkout on the main thread. Keep the eight paired
+static and stack workloads and the complete application differential.
 
-1. **Schedule arguments inside application loops.** The [measured assembly
-   experiments](optimization/round278-application-probes.json) save 225
-   cycles per board redraw in both game variants while retaining scratch
-   stores and every code and data label. Extend the physical argument proof
-   to private static regions. Establish disjointness across later reads,
-   especially indexed and indirect board accesses. Preserve argument order,
-   status, all formal bytes and the actual JSR. Test hostile overlaps,
-   unknown pointer origins, alternate entries and late argument calls.
-2. **Broaden recurrence and loop transforms.** Measure the inner draw loop,
-   then prioritize repeated tests, invariant pointer setup and redundant
-   loads by executed frequency. Preserve direct decimal-mode helper paths,
-   numeric pointer consumers and visible write order. Use the R273 full
-   renderer and gameplay comparison alongside the paired ABI grids.
-3. **Compact initialization with layout checks.** The startup experiment
-   found 136 and 131 recoverable bytes in the two games. Account for the
-   clear-screen alignment directive, indexed data crossings, public main
-   entry and relocatable observations before shrinking anything. All three
-   experiments are exploratory. Keep R274 allocations separate and compare
-   the R137 cohort and preceding compiler. Run Peddle before settled VICE.
+1. **Recover unused bytes in application images.** The
+   [tail placement experiments](optimization/round279-tail-probes.json)
+   saved 34 or 67 bytes in both games without moving code, working storage
+   or any other label. Start with private, guarded compiler switch tables.
+   Require a physically unused region with no reachable fallthrough or
+   interior entry. Prove every source and native access, including aliases
+   and biased Y loads. Preserve section ownership and reject address
+   exposure. Check page crossings per index. The idiomatic 67-byte probe
+   straddles a page. Test the full renderer, keyboard paths and adverse
+   binaries before claiming a reduction. Treat source arrays separately.
+2. **Broaden recurrence and loop transforms.** Profile repeated pointer
+   setup and redundant address calculation in the inner renderer. Preserve
+   direct decimal-mode paths, all physical observations and visible writes.
+   Prefer reusable value facts over special cases for the source example.
+3. **Compact repeated initialization.** The
+   [R278 experiment](optimization/round278-application-probes.json)
+   found 136 and 131 recoverable bytes in startup. Account for alignment,
+   public entry, indexed crossings and relocated addresses. Check R137 and
+   prior-round results separately. Keep R274 provisional. Run Peddle before
+   settled VICE.
 
 ## Earlier milestones
+
+R278 [reuses private software-stack setup](REPEATED_STACK_SETUP_R278.md).
+The two nested word programs save 4.72% and 2.95% in cycles and 32 and 6
+PRG bytes. [R277](STATIC_CALL_SCHEDULING_R277.md) improved all eight
+explicit static programs.
 
 R276 relative word-result transport is installed and qualified against the
 reconciled R275 development compiler. New full-width static/stack pairs show

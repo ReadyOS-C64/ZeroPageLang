@@ -1026,3 +1026,15 @@ callee can also be used at another frame address. The compiler preserves
 all formal writes, frame sizes, reservations, overflow handling and return
 behavior. Exported, module and DLL interfaces keep their existing contract.
 See [the proof and measurements](../AgentWorking/REPEATED_STACK_SETUP_R278.md).
+
+### Private arguments in counted loops
+
+When the compiler proves that a private static helper receives invariant
+pointer words, it may reuse their bytes while preparing a call. A later
+argument can still read the old formal storage through an index or pointer.
+The compiler keeps that read ahead of every formal write. It may interleave
+writes to distinct parameter cells with the remaining independent loads
+and scratch writes. It preserves the scratch values, complete parameter
+bytes, incoming registers and flags, physical JSR and return address.
+The rule excludes exported helpers, modules and custom stack or zero-page
+configurations. See [R279](../AgentWorking/LOOP_CALL_SCHEDULING_R279.md).

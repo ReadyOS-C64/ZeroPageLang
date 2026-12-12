@@ -16,7 +16,7 @@ test "word recurrence inline retains real normal and private entries and complet
         const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
         const cert = try proof.certify(a, parsed.program, before) orelse return error.ExpectedActualContinuation;
         const after = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedActualInline;
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCallsForTest(a, parsed.program));
         try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, parsed.program, .{}));
         try std.testing.expect(std.mem.indexOf(u8, after, "; word recurrence inline owner=drawCell callee=pixelOffset growth=54 retained_entries=1") != null);
         try std.testing.expect(std.mem.indexOf(u8, after, "    jsr zeropage_loop_step_drawCell_pixelOffset_8_entry\n") == null);

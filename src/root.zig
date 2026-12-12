@@ -23,6 +23,7 @@ test {
     _ = @import("codegen/tass64/stack_register_packets.zig");
     _ = @import("static_bridge_link_tests.zig");
     _ = @import("loop_argument_hoisting_tests.zig");
+    _ = @import("loop_call_scheduling_tests.zig");
     _ = @import("literal_stack_guard_tests.zig");
     _ = @import("word_funnel_tests.zig");
     _ = @import("finite_predicate_tests.zig");

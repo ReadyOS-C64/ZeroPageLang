@@ -92,7 +92,7 @@ test "flag flow consumer retains complete original applications and fixed reserv
         const input = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
         const before = (try pass.rewriteBeforeFlagFlowForTest(a, parsed.program, input)).?;
         const after = (try pass.rewrite(a, parsed.program, input)).?;
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCallsForTest(a, parsed.program));
         try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, parsed.program, .{}));
         try std.testing.expect(std.mem.indexOf(u8, after, "; exact flag flow owner=drawCell definitions=2 tail_bytes=2\n    .fill 2,0\n") != null);
         try std.testing.expectEqual(std.mem.count(u8, before, "    clc\n") - 2, std.mem.count(u8, after, "    clc\n"));

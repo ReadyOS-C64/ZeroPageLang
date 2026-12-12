@@ -4304,3 +4304,18 @@ Charge 6502 branch crossings from PC + 2. In the expression benchmark a
 branch at $08fe reaches $0961 without a penalty. A compact layout would
 add a cycle to every zero-trip run. Verify final instruction locations
 after any padding decision. See [R278](REPEATED_STACK_SETUP_R278.md).
+
+## R279 · Scheduling arguments in application loops
+
+A literal pointer proof does not permit an early formal write. Another
+argument can still read the previous formal through an unrelated pointer.
+Retain the original scratch writes and delay every formal until the last
+possibly aliasing read. Check disjointness for later direct loads and the
+entire register state at the real JSR. A new jump label needs a control
+check against the proposed image. The old label inventory cannot certify it.
+
+If two stages need the original call sequence, collect the plan on that
+sequence, then bind it to the exact complete unchanged caller at commit.
+Review the assumptions of intervening stages when changing their scope.
+Track fixed-extent padding separately from shipped byte savings. See
+[R279](LOOP_CALL_SCHEDULING_R279.md) and the candidate table placements.
