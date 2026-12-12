@@ -56,7 +56,7 @@ pub const Plan = struct {
             final.labels.get(try fmt(a, "{s}rotate", .{self.prefix})) != start) return null;
         var entries = image.labels.iterator();
         while (entries.next()) |e| if (final.labels.get(e.key_ptr.*) != e.value_ptr.*) return null;
-        return edited;
+        return try @import("clear_loop.zig").inGap(a, p, edited, final, start + self.width, after) orelse edited;
     }
 };
 

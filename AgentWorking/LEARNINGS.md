@@ -1,5 +1,21 @@
 # ZeroPage Design Learnings
 
+## Using a proven gap for a second loop
+
+[R290](GAP_CLEAR_R290.md) reuses the unused end of an earlier placement.
+Keep the original proof alive and validate the exact remaining fill,
+the separate redirect site, all old labels and the final section map.
+A JMP can replace a three-byte store without moving the caller's JSR
+or its return bytes. Include the redirect in the cycle budget.
+When reusing a differential checker after a transformation lands on
+both sides, carry its source checkpoints onto the common path too.
+
+In the two game fixtures a legal count of seven can already alias
+the count itself when the O-history offset uses decimal ADC. Keep
+the binary occupancy proof tied to the D-clear ABI. A passing board
+grid supplies regression evidence only. Require a compiler proof
+before narrowing any unchecked index.
+
 ## Spending fewer bytes on a faster clear loop
 
 [R289](DISPLAY_COMPACTION_R289.md) prices the whole image against

@@ -68,6 +68,14 @@ def bind(name, before, after, plan):
         assert raw[k] == 0x4c and raw[k+1:k+3] == (pivot+3).to_bytes(2, 'little')
         expected[k+1:k+3] = (fast+22).to_bytes(2, 'little')
     assert after.read_bytes() == expected
+    formal, state, output = write_plan(name, old, raw, expected, fast, pivot, start, stop, plan)
+    return dict(name=name, source=source['source'], source_sha256=source['source_sha256'],
+                prg_sha256=[sha(before), sha(after)], start=start, stop=stop, fast=fast,
+                formal=formal, state=state, output=output, plan_sha256=sha(plan))
+
+
+def write_plan(name, old, raw, expected, fast, pivot, start, stop, plan):
+    """Recover both instruction maps for the R287 rotation differential."""
     counter = old['drawCell_for_8_index']
     lo, hi = [old['zeropage_loop_mask_drawCell_8_'+k] for k in ('low','high')]
     color = old['drawCell_chosen_color']
@@ -135,9 +143,7 @@ def bind(name, before, after, plan):
     result = [str(len(code)), *code, str(len(objects)), *objects,
               *lines[count+2+size:-14], f'{start} {stop} {fast} {formal} {state} {output} {counter} {lo} {hi} {color}']
     plan.write_text('\n'.join(result) + '\n')
-    return dict(name=name, source=source['source'], source_sha256=source['source_sha256'],
-                prg_sha256=[sha(before), sha(after)], start=start, stop=stop, fast=fast,
-                formal=formal, state=state, output=output, plan_sha256=sha(plan))
+    return formal, state, output
 
 
 def adverse(oracle, out, bindings):

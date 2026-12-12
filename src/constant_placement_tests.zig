@@ -19,6 +19,9 @@ test "constant placement recovers both groups in complete applications" {
         const final = try placement.rewriteWithRotation(a, p, before, rotation) orelse return error.NoPlacement;
         try std.testing.expect(!std.mem.eql(u8, final, after));
         try std.testing.expectEqualStrings(final, try pipeline.emitProgram(a, p));
+        try std.testing.expectEqual(8, std.mem.count(u8, final, "    sta $0400,x\n"));
+        try std.testing.expect(std.mem.indexOf(u8, final, "clearScreenLoop:\n    jmp zeropage_clear_unrolled\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    bne zeropage_clear_unrolled\n    rts\n    .fill 2,0\n") != null);
         const damaged = try std.mem.replaceOwned(u8, a, before, "    lda drawCell_chosen_color\n", "    lda drawCell_cell\n");
         try std.testing.expect(!std.mem.eql(u8, damaged, before));
         const fallback = try placement.rewriteWithRotation(a, p, damaged, rotation) orelse return error.NoPlacement;

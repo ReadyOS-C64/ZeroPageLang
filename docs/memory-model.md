@@ -686,3 +686,11 @@ usage and zero-page reservations.
 [R289](../AgentWorking/DISPLAY_COMPACTION_R289.md) omits the byte
 when every run can restore X from a known value. This removes one
 byte of static RAM from the assignment math demo.
+
+### Screen clear in startup padding
+
+[R290](../AgentWorking/GAP_CLEAR_R290.md) can place a second compiler
+code section immediately after the rotated loop. Both game maps
+attribute 100 bytes to the rotation and 109 to the clear routine,
+including two trailing fill bytes. No existing labels, frame locations,
+hardware return addresses or zero-page reservations move.

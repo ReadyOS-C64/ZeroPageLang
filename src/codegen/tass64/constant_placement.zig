@@ -259,6 +259,10 @@ fn private(image: Image, span: Span, accesses: []const Access) bool {
     return true;
 }
 
+pub fn unobserved(image: Image, start: u32, end: u32) bool {
+    return start < end and private(image, .{ .first = start, .end = end }, &.{});
+}
+
 fn pageSafe(base: u32, group: Group, accesses: []const Access) bool {
     var seen = false;
     for (accesses) |access| {

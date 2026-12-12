@@ -1,6 +1,6 @@
 # Next optimizer work on application size and loop speed
 
-Use [R289](DISPLAY_COMPACTION_R289.md) as the baseline. Work exclusively in the
+Use [R290](GAP_CLEAR_R290.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
@@ -16,12 +16,17 @@ stack pairs and the complete application differential.
    [R283 prototypes](optimization/round283-startup-probes.json) save
    58, 157 or 237 bytes relative to R283. R285 already captures the
    305 startup cycles and eight bytes. R287 uses 100 bytes at $0900.
+   R290 uses 107 bytes at $0964, leaving two bytes for scratch.
    Recompute capacity before pursuing a tail move. Seek savings while
    retaining the original game and board addresses. Prefer the largest
    proven layout. The [index scan](optimization/round284-startup-observers.json)
    identifies 16 reachable operand bytes for an unconstrained counter.
-   Prove count bounded by occupancy across resets, valid moves and
-   restored AI simulations. An O-history counter of 13 can already
+   The R290 Peddle checks cover both turns on every ternary board,
+   including temporary AI writes. Build a compiler invariant over
+   reset, guarded empty-cell insertion, nonempty turn changes and
+   temporary mark restoration. Reject unknown writers and escaped
+   aliases. Keep the binary bound separate from decimal arithmetic
+   which already overwrites the count at seven. An O-history counter of 13 can already
    hit the pointer. Check binary and decimal index arithmetic separately.
    Include changed scratch operands in early code, indexed copy loops, all fixed origins
    and return bytes. If an index can reach a changed byte, require a
@@ -37,6 +42,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R290](GAP_CLEAR_R290.md) saves 669 cycles on each complete screen
+clear with no size or memory growth. The game state probes provide
+a regression oracle for the next occupancy proof.
 
 [R289](DISPLAY_COMPACTION_R289.md) shares display prefixes, recovers
 known X values and unrolls the exact screen clear loop. Across seven

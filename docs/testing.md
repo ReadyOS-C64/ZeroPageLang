@@ -1230,3 +1230,22 @@ the clear loop, the second increment, the shared text, the comparison
 and each branch in separate runs. It permits removal of the private
 save when X can be recovered without memory. Every other mapped data
 byte must match, as must all ordered display writes.
+
+### Replaying R290 screen clearing and game state checks
+
+Use a ReleaseSafe R289 compiler from `0bdf217` and the new executable.
+The first command builds both game variants, validates every changed
+byte and reruns the full game differential. The second tests the
+resulting candidate helpers with all ternary boards and both turns.
+
+```sh
+python3 -B scripts/verify_gap_clear.py \
+  --before build/opt-after/round290/zp64c-before --after zig-out/bin/zp64c \
+  --output build/opt-after/round290/recheck
+python3 -B scripts/verify_game_occupancy.py --output build/opt-after/round290/recheck
+```
+
+The [R290 record](../AgentWorking/GAP_CLEAR_R290.md) distinguishes
+normal binary ABI runs from isolated decimal address probes. The
+helper tests accept only the reviewed image layouts. Their results
+cannot authorize transformations on other sources.

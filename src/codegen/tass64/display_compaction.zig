@@ -3,7 +3,7 @@
 const std = @import("std");
 const machine = @import("instruction.zig");
 const layout = @import("branch_layout.zig");
-const runtime = @import("runtime.zig");
+const clear_loop = @import("clear_loop.zig");
 const Image = @import("constant_placement.zig").Image;
 const Text = []const u8;
 const Allocator = std.mem.Allocator;
@@ -268,22 +268,8 @@ fn prune(lines: []Text) void {
     }
 }
 
-// The runtime always starts at X=0 and exits on wrap. Duplicating
-// the body in powers of two leaves the final INX, flags and overlapping
-// stores unchanged. Only the latch may target the interior label.
-fn clearLoop(a: Allocator, text: Text) !?Text {
-    var buf: std.Io.Writer.Allocating = .init(a);
-    try runtime.emitClearScreenRoutine(&buf.writer);
-    const routine = buf.written();
-    if (std.mem.indexOf(u8, text, routine) == null or
-        !starts(routine, "clearScreen:\n    ldx #0\n    lda #32\n") or
-        std.mem.indexOf(u8, routine, "clearScreenLoop:\n    sta $0400,x\n    sta $0500,x\n    sta $0600,x\n    sta $06e8,x\n    inx\n    bne clearScreenLoop\n    rts\n") == null) return null;
-    if (std.mem.count(u8, text, "clearScreenLoop") != 3) return null;
-    return routine;
-}
-
 pub fn compact(a: Allocator, p: @import("../../ast.zig").Program, base: Image, text: Text, pages: anytype) !Text {
-    const clear = try clearLoop(a, text);
+    const clear = try clear_loop.routine(a, text);
     const lines = try a.dupe(Text, base.lines);
     for (0..lines.len) |i| _ = lift(lines, i);
     var i = lines.len;
@@ -306,13 +292,9 @@ pub fn compact(a: Allocator, p: @import("../../ast.zig").Program, base: Image, t
         var candidate: Text = compacted;
         if (factor > 1) {
             const routine = clear orelse continue;
-            const start = std.mem.indexOf(u8, routine, "    sta $0400,x\n") orelse continue;
-            const end = std.mem.indexOf(u8, routine, "    bne clearScreenLoop\n") orelse continue;
-            const body = routine[start..end];
             var loop: std.Io.Writer.Allocating = .init(a);
-            try loop.writer.writeAll("clearScreen:\n    ldx #0\n    lda #32\nclearScreenLoop:\n");
-            for (0..factor) |_| try loop.writer.writeAll(body);
-            try loop.writer.writeAll(routine[end..]);
+            try loop.writer.writeAll("clearScreen:\n    ldx #0\n    lda #32\n");
+            try clear_loop.emit(&loop.writer, "clearScreenLoop", @intCast(factor));
             candidate = try std.mem.replaceOwned(u8, a, compacted, routine, loop.written());
         }
         const after = try Image.scan(a, p, candidate, base.index_bytes) orelse continue;

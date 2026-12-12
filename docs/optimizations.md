@@ -1,5 +1,11 @@
 # Optimizations
 
+[R290](../AgentWorking/GAP_CLEAR_R290.md) reuses private startup padding
+after rotating a counted loop. If a separate runtime entry patch is
+also private, the screen clear can execute eight iterations per branch
+without growing the loaded image. Both Tic-Tac-Toe applications save
+669 cycles per redraw with unchanged data and stack usage.
+
 [R289](../AgentWorking/DISPLAY_COMPACTION_R289.md) shares identical
 initial display writes between two branches and reuses known X
 values. In closed direct images, the compiler can spend part of
