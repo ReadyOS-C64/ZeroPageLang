@@ -52,7 +52,29 @@ test "constant placement recovers both groups in complete applications" {
         }
         const packed_text = try display.indirect(a, p, placed, 1248) orelse return error.NoDisplay;
         const publication = @import("codegen/tass64/rotate_publication.zig");
-        try std.testing.expectEqualStrings(final, try publication.rewrite(a, p, packed_text, 1248, rotation) orelse return error.NoPublication);
+        const published = try publication.rewrite(a, p, packed_text, 1248, rotation) orelse return error.NoPublication;
+        const calls = @import("codegen/tass64/display_calls.zig");
+        try std.testing.expectEqualStrings(final, try calls.rewrite(a, p, published, 1248, rotation.owner) orelse return error.NoForwarding);
+        try std.testing.expect(try calls.rewrite(a, p, final, 1248, rotation.owner) == null);
+        for ([_][2][]const u8{
+            .{ "    lda glyphColor_selected", "    sta zeropage_call_arg_1" },
+            .{ "    sta glyphFilled_selected", "    sta drawCell_cell" },
+            .{ "    sta drawCell_chosen_color", "    sta zeropage_call_arg_0" },
+            .{ "    sta glyphColor_cell", "    sta glyphColor_selected" },
+            .{ "    sta pixelOffset_offset\n", "    sta drawCell_cursor\n" },
+            .{ "    sta drawCell_offset\n", "    sta drawCell_screen\n" },
+            .{ "    sta drawCell_selected", "    sta (zeropage_ptr_tmp),y" },
+            .{ "    jsr $ffe4", "    jmp for_9_body" },
+            .{ "    sta drawCell_cursor", "    sta drawCell_color" },
+            .{ "    lda drawBoard_cursor", "    lda drawBoard_i" },
+            .{ "    sta glyphFilled_selected", "    cmp glyphFilled_selected" },
+            .{ "    adc #216\n    sta zeropage_ptr_tmp+1", "    adc #25\n    sta zeropage_ptr_tmp+1" },
+            .{ "    jsr $ffe4", "    jsr drawCell" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, published, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, published));
+            try std.testing.expect(try calls.rewrite(a, p, bad, 1248, rotation.owner) == null);
+        }
         try std.testing.expect(try publication.rewrite(a, p, final, 1248, rotation) == null);
         for ([_][2][]const u8{
             .{ "    .fill 32,0", "    .fill 31,0" },

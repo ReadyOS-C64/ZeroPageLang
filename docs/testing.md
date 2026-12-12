@@ -1,5 +1,21 @@
 # Testing
 
+## Replaying R296 display calls
+
+Use R295 at `7ab46b0` as BEFORE and R296 as AFTER.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_display_calls.py --output "$out" --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round296-layout-probe.py "$out/probe" --compiler "$AFTER"
+```
+
+The first command checks the exact R295 and R296 images, all native
+joins, 16 negative controls and 1,807,910 Peddle pairs. The occupancy
+check is independent. The last command measures a separate assembly
+experiment and is excluded from compiler comparisons.
+
 ## Replaying R295 mask narrowing
 
 Use the R294 compiler at `b1e7376` as BEFORE and R295 as AFTER.

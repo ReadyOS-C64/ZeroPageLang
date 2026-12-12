@@ -1,17 +1,19 @@
-# Next optimizer work on call setup and private frames
+# Next optimizer work on placement and private frames
 
-Use [R295](MASK_SHIFT_R295.md) as the baseline in the canonical
+Use [R296](DISPLAY_CALLS_R296.md) as the baseline in the canonical
 GitHub checkout. Retain all eight static and stack pairs, the nested
 decimal grid, application domains and module sidecars.
 
-1. **Reduce repeated staging and move invariant arguments.** The
-   [call experiment](optimization/round295-call-probe.py) measured
-   268,686 cycles per game across 272 keyboard scenarios. Prove both
-   formal and scratch ownership through the entire callee tree. Keep
-   exact argument bytes, real hardware return addresses, flags, CPU
-   state and the decimal path. Treat pointer-based and by-value
-   boards separately. Run the full application and occupancy grids
-   before counting any gain.
+1. **Reuse the two call gaps and carry the index in Y.** The
+   [layout probe](optimization/round296-layout-probe.py) saved
+   50 bytes and 27,324 keyboard cycles per game. First prove that
+   moving TAY before scratch publication preserves Y and that the
+   following board read replaces A/N/Z. Then move the nine-byte
+   tail only into a private, initialized, unreachable gap. Preserve
+   section ownership in the map and check every absolute and indexed
+   observer. Relocate the keyboard and clear routines only with
+   proof for the GETIN return addresses, branch pages, hardware stack
+   and IRQ behavior. Keep a smaller fallback when that proof fails.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual
@@ -27,6 +29,11 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R296](DISPLAY_CALLS_R296.md) saves 354 cycles per board by reusing
+staged values and moving invariant arguments before the loop.
+[R295](MASK_SHIFT_R295.md) saves 405 cycles per board by narrowing
+the predicate shift after the seed.
 
 [R294](NESTED_FORWARD_R294.md) saves 14 bytes and 2,570 cycles across
 225 explicit nested stack inputs. [R293](DISPLAY_LAYOUT_R293.md)

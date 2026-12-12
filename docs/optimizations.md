@@ -1,5 +1,10 @@
 # Optimizations
 
+[R296](../AgentWorking/DISPLAY_CALLS_R296.md) reuses staged arguments
+across a read-only leaf and initializes invariant arguments before a
+private display loop. Both games save 354 cycles per board. File sizes,
+RAM and hardware stack peaks stay unchanged.
+
 [R295](../AgentWorking/MASK_SHIFT_R295.md) shifts a predicate mask
 at full width on the first iteration. When the remaining bits fit
 one byte, later iterations use a single shift. Both games save 405

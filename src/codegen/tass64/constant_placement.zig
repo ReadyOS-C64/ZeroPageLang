@@ -447,7 +447,9 @@ pub fn rewriteWithRotation(allocator: Allocator, p: ast.Program, assembly: Text,
                 const packed_display = try @import("display_placement.zig").indirect(a, p, edited, index_bytes);
                 const display_text = packed_display orelse return try allocator.dupe(u8, edited);
                 const published = try @import("rotate_publication.zig").rewrite(a, p, display_text, index_bytes, r);
-                return try allocator.dupe(u8, published orelse display_text);
+                const final = published orelse return try allocator.dupe(u8, display_text);
+                const calls = try @import("display_calls.zig").rewrite(a, p, final, index_bytes, r.owner);
+                return try allocator.dupe(u8, calls orelse final);
             }
         }
     }

@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## A call can preserve staged arguments
+
+[R296](DISPLAY_CALLS_R296.md) checks scratch, source and formal
+bytes independently. A leaf that preserves scratch can still leave
+the wrong A/N/Z for a removed reload. Verify the last surviving load,
+every intervening store and the real CPU at the join. Moving a formal
+store before a loop also requires checking nested helpers and the
+loop's own argument reads. Use varied inputs when mutating operands.
+Two different argument bytes can both be zero on an empty board.
+
 ## A loop can narrow its own state
 
 [R295](MASK_SHIFT_R295.md) exposes a smaller range after one
