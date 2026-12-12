@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Prove the first visit before folding private argument traffic
+
+In [R308](PRIVATE_ARGUMENTS_R308.md), merging the initial zero counter
+with backedge states invented a zero-trip path. Keep them distinct until
+a counter write invalidates the initial fact. Track differences through
+JSR and every return path, and test both sides of each branch. Check all
+scratch bytes at GETIN and at exit. Compare branch page costs with the
+image before deleting any bytes. A smaller intermediate image can put
+the wrong branches across a page.
+
 ## Keep the frame root and prove the value at each caller
 
 [R307](PRIVATE_Y_R307.md) follows Y across emitted calls and private

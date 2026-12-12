@@ -182,7 +182,12 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=F
         pc = original.index(b'\x8e' + word(high), start, end)
         call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
         leaf = syms['workload_mix'] - 0x801 + 2
-        final = original.index(b'\x68\x60', leaf, start)
+        # R307 can end this leaf with TYA instead of PLA. Bind the
+        # entire TAX/restore/RTS tail and require one unambiguous site.
+        tails = [i + 1 for i in range(leaf, start - 2)
+                 if original[i:i + 3] in (b'\xaa\x68\x60', b'\xaa\x98\x60')]
+        assert len(tails) == 1, tails
+        final = tails[0]
         faults = [('high_from_wrong_register', pc, b'\x8d'), ('high_aliases_low', pc + 1, word(high - 1)),
                   ('wrong_callee', call + 1, word(syms['workload_mix'] + 1)),
                   ('lost_low_return', final, b'\x8a')]

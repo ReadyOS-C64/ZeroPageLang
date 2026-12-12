@@ -119,7 +119,40 @@ test "constant placement recovers both groups in complete applications" {
         const prior = try placement.Image.scan(a, p, scheduled, 1248) orelse return error.NoImage;
         const now = try placement.Image.scan(a, p, unpruned, 1248) orelse return error.NoImage;
         const packed_image = try placement.Image.scan(a, p, final, 1248) orelse return error.NoImage;
-        try std.testing.expectEqual(now.pc[now.lines.len] - 201, packed_image.pc[packed_image.lines.len]);
+        const unstaged = try prune.optimize(a, p, scheduled, unpruned, 1248, rotation, false) orelse return error.NoPruning;
+        const initial = try placement.Image.scan(a, p, unstaged, 1248) orelse return error.NoInitial;
+        try std.testing.expectEqual(now.pc[now.lines.len] - 201, initial.pc[initial.lines.len]);
+        try std.testing.expectEqual(initial.pc[initial.lines.len] - 22, packed_image.pc[packed_image.lines.len]);
+        const staging = @import("codegen/tass64/display_arguments.zig");
+        try std.testing.expect(try staging.rewrite(a, p, packed_image, rotation) == null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    stx drawCell_color+1\n    stx zeropage_call_arg_1+1\n    lda drawBoard_cursor\n    sta drawCell_cursor\n    sta zeropage_call_arg_4\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    sta drawCell_cell\n    sty zeropage_call_arg_3\n    sty drawCell_index\n    jmp zeropage_scheduled_call_") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    lda drawCell_index\n    sta cellOffset_index\n    jsr cellOffset") != null);
+        // Each edge of the private diamond, every incoming register,
+        // the first-iteration proof, aliasing and split-entry guards.
+        for ([_][2][]const u8{
+            .{ "cmp_82_true:\n    lda #1", "cmp_82_true:\n    lda zeropage_call_arg_0" },
+            .{ "cmp_82_false:\n    lda #0", "cmp_82_false:\n    lda zeropage_call_arg_2" },
+            .{ "    lda drawCell_index\n    cmp drawCell_cursor", "    adc drawCell_index\n    cmp drawCell_cursor" },
+            .{ "    lda drawCell_index\n    cmp drawCell_cursor", "    lda drawCell_index,x\n    cmp drawCell_cursor" },
+            .{ "    lda drawCell_index\n    cmp drawCell_cursor", "    bne cmp_82_true\n    cmp drawCell_cursor" },
+            .{ "    lda cellOffset_index", "    lda zeropage_call_arg_0" },
+            .{ "    sta drawCell_chosen_color", "    sta zeropage_call_arg_4" },
+            .{ "    sta drawCell_chosen_color", "    sta zeropage_call_arg_1+1" },
+            .{ "    sta drawCell_chosen_color", "    sta drawBoard_cursor" },
+            .{ "    sta drawCell_chosen_color", "    lda (zeropage_ptr_tmp),y" },
+            .{ "    sta drawCell_chosen_color", "    sta (zeropage_ptr_tmp),y" },
+            .{ "    lda #0\n    sta drawCell_for_8_index", "    lda #9\n    sta drawCell_for_8_index" },
+            .{ "    jsr glyphColor", "    jmp for_9_body" },
+            .{ "    jsr glyphColor", "    jsr $ffe4" },
+            .{ "    sta drawBoard_i+1", "    sta zeropage_call_arg_4" },
+        }) |edit| {
+            const prefix_id = if (std.mem.endsWith(u8, path, "_idiomatic.zp64")) @as([]const u8, "cmp_84_") else "cmp_82_";
+            const bad = try std.mem.replaceOwned(u8, a, unstaged, try std.mem.replaceOwned(u8, a, edit[0], "cmp_82_", prefix_id), try std.mem.replaceOwned(u8, a, edit[1], "cmp_82_", prefix_id));
+            try std.testing.expect(!std.mem.eql(u8, bad, unstaged));
+            const changed = try placement.Image.scan(a, p, bad, 1248) orelse continue;
+            try std.testing.expect(try staging.rewrite(a, p, changed, rotation) == null);
+        }
         try std.testing.expectEqual(prior.pc[prior.lines.len] - 50, now.pc[now.lines.len]);
         try std.testing.expectEqual(prior.labels.get("zeropage_forward_staged").? - 9, now.labels.get("zeropage_math_tmp").?);
         try std.testing.expectEqual(prior.labels.get("zeropage_scheduled_call_drawBoard_9").? - 29, now.labels.get("keyboardWaitPetscii").?);

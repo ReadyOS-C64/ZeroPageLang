@@ -1,39 +1,26 @@
-# Next optimizer work on call argument stores in the display loop
+# Next optimizer work on redundant recurrence code and padding
 
-Use [R307](PRIVATE_Y_R307.md) as the baseline. Reproduce the
-[scratch comparison](optimization/round307-scratch-probe.py). The
-26-byte R306 deletion trial changed three compiler bytes at GETIN.
-Keep the index publication. The 22-byte R307 trial preserves all 12
-bytes there and saves 1.74–1.75% of keyboard cycles.
+Use [R308](PRIVATE_ARGUMENTS_R308.md) as the baseline. The
+[step experiment](optimization/round306-step-probe.py) reproduced
+87 removable bytes per game on the R308 emissions. The raw deletion
+slows all keyboard cases. Retain the selector and step tables, the
+real pixel offset function, the decimal path and both live frames.
 
-Start with five overwritten stores and a redundant X load (17 bytes).
-Then prove the two invariant stores can move to the existing preheader
-in a nonempty loop. Test incoming A, X and N/Z uses in the split
-callee path before dropping any remaining loads. Compare every slot
-by label through all observed reads and at GETIN. Test page crossings
-and both screen and color RAM writes after each layout change.
-
-1. Implement byte liveness for compiler-owned call scratch across
-   real native edges. Start with definite overwrites. Preserve final
-   RAM, flags and true argument values. Check calls, split functions,
-   indirect readers, assembly, MMIO, alternate entries and decimal
-   paths. Reuse the private layout proof and search for safe pages.
-2. Treat both successors independently. Oscar64's
-   [argument store pass](https://github.com/drmortalwombat/oscar64/blob/1a4bd50982a344c7726cd77745258796c3dd5cbb/oscar64/InterCode.cpp#L13928-L13996)
-   tracks required argument bytes backwards. The pinned join at
-   line 13966 combines the true successor with itself. Test each
-   possible one-sided read. Use its
-   [non-aliased store check](https://github.com/drmortalwombat/oscar64/blob/1a4bd50982a344c7726cd77745258796c3dd5cbb/oscar64/NativeCodeGenerator.cpp#L38206-L38270)
-   and [Prog8's flag and IO guards](https://github.com/irmen/prog8/blob/e3e7ab57a03561d92c0123267afaf3eb4fe2b941/codeGenCpu6502/src/prog8/codegen/cpu6502/AsmOptimizer.kt#L654-L695)
-   as references.
-3. The [step trial](optimization/round306-step-probe.py) saves 87 bytes
-   per game at unchanged keyboard timings. Recheck both relocated
-   tables before eliminating the isolated clone and fill. Keep the spreadsheet,
-   all paired ABI and XOR controls and module sidecars in the run.
-   Keep R137 and the previous round separate. R274 is provisional.
-   Use Peddle first and settle the candidate in VICE.
+1. Bind the unreachable routine, all three padding regions and the
+   fallthrough and branch boundaries. Reject other references,
+   observations of relocated bytes and any interior entry.
+2. Validate both nine-byte lookup ranges before and after packing.
+   Preserve the indexed page costs and existing branch constraints.
+   Recheck final labels and return addresses on assembled images.
+3. Run the paired native domains, static and stack profiles, host,
+   spreadsheet, module and installed comparisons before settled VICE.
+   Keep R137 and prior-round deltas separate. Then profile remaining
+   repeated word-stack setup and application hot paths.
 
 ## Earlier milestones
+
+[R308](PRIVATE_ARGUMENTS_R308.md) trims both game images by 22 bytes
+and saves 316 cycles per board with all 26 control profiles unchanged.
 
 [R307](PRIVATE_Y_R307.md) uses interprocedural Y demand for word
 returns. Eight of 26 profiles improve with no slower cases. Both

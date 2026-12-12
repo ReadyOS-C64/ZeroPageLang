@@ -12,7 +12,7 @@ from run_call_calibration import ROOT, command_tool, sha
 from verify_binary_stride import HISTORY, MODES, ORIGIN, read
 
 
-def checker(out):
+def checker_source():
     base = HISTORY / "round279-native.cpp"
     assert sha(base) == "0ab458dad5cfa9e1a2ba3c4f66d4f62421f3363321934b857d2ed20c0efa7696"
     src = base.read_text()
@@ -70,6 +70,12 @@ def checker(out):
     }
  }else if(mode=="cell"){""",
     )
+    return src
+
+
+def checker(out, src=None):
+    if src is None:
+        src = checker_source()
     cpp = out / "check.cpp"
     cpp.write_text(src)
     engine = out / "check"

@@ -163,18 +163,30 @@ const Search = struct {
         return null;
     }
 
-    fn costs(self: *Search, im: Image, dead: Span) bool {
+    fn costs(self: *Search, im: Image, dead: Span, before: Image) bool {
+        var old: usize = 0;
         for (im.lines, 0..) |line, i| {
             const ins = machine.Instruction.parse(line) orelse continue;
-            if (dead.contains(im, im.pc[i])) continue;
             if (layout.conditional(ins.op)) {
+                // Staging changes widths but leaves every branch in order.
+                // Charge against the original post-operand PC on both passes.
+                while (old < before.lines.len) : (old += 1) {
+                    const prior = machine.Instruction.parse(before.lines[old]) orelse continue;
+                    if (layout.conditional(prior.op)) break;
+                }
+                if (old == before.lines.len or !same(line, before.lines[old])) return false;
+                const dest = before.labels.get(ins.operand.direct.name) orelse return false;
+                const free = before.pc[old + 1] >> 8 == dest >> 8;
+                old += 1;
+                if (dead.contains(im, im.pc[i])) continue;
                 const target = im.labels.get(ins.operand.direct.name) orelse return false;
                 const owner = self.group(im, im.pc[i]);
                 if (owner != self.group(im, target)) return false;
+                if (!free) continue;
                 if (owner) |g| {
-                    if (im.pc[i + 1] >> 8 == target >> 8) g.constrain(im, im.pc[i + 1], target);
-                }
-            } else if (ins.operand == .indexed and ins.op != .sta) {
+                    g.constrain(im, im.pc[i + 1], target);
+                } else if (im.pc[i + 1] >> 8 != target >> 8) return false;
+            } else if (!dead.contains(im, im.pc[i]) and ins.operand == .indexed and ins.op != .sta) {
                 const ref = ins.operand.indexed.base;
                 const base = im.labels.get(ref.name) orelse return false;
                 const g = self.group(im, base) orelse continue;
@@ -212,6 +224,10 @@ fn replay(a: Allocator, p: ast.Program, scheduled: Text, im: Image) !?[]const us
     const prior = try Image.scan(a, p, scheduled, im.index_bytes) orelse return null;
     const fs = (try loops.collectFunctions(a, prior.lines)).items;
     const checked = try placement.checkedReads(a, p, prior, fs) orelse return null;
+    return mapIndexed(a, prior, im, checked);
+}
+
+fn mapIndexed(a: Allocator, prior: Image, im: Image, checked: ?[]const usize) !?[]const usize {
     var mapped: std.ArrayList(usize) = .empty;
     var cursor: usize = 0;
     for (prior.lines, 0..) |line, i| {
@@ -221,7 +237,7 @@ fn replay(a: Allocator, p: ast.Program, scheduled: Text, im: Image) !?[]const us
             const next = machine.Instruction.parse(im.lines[cursor]) orelse continue;
             if (next.operand != .indexed) continue;
             if (!same(line, im.lines[cursor])) return null;
-            if (std.mem.indexOfScalar(usize, checked, i) != null) try mapped.append(a, cursor);
+            if (checked == null or std.mem.indexOfScalar(usize, checked.?, i) != null) try mapped.append(a, cursor);
             cursor += 1;
             break;
         } else return null;
@@ -234,6 +250,9 @@ fn replay(a: Allocator, p: ast.Program, scheduled: Text, im: Image) !?[]const us
 }
 
 pub fn rewrite(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan) !?Text {
+    return optimize(a, p, scheduled, text, index, plan, true);
+}
+pub fn optimize(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan, staging: bool) !?Text {
     if (p.zeropage_module != null or p.zeropage_options.modules != null) return null;
     const pred = try predicate(a, p, plan) orelse return null;
     const proof = try @import("occupancy.zig").prove(a, p) orelse return null;
@@ -250,6 +269,33 @@ pub fn rewrite(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index:
     if (im.labels.get(pred.name) != im.pc[dead.first] or !isolated(im, dead)) return null;
     const tail = find(im, frame, "; module rodata constants") orelse return null;
     if (im.pc[tail] != im.pc[im.lines.len]) return null;
+    const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
+    const checked = try replay(a, p, scheduled, im) orelse return null;
+    const pruned = try arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked, bounded) orelse return null;
+    if (!staging) return pruned;
+    return try stage(a, p, pruned, index, plan, pred, root) orelse pruned;
+}
+
+// The first placement can reorder indexed loads. Bind the second edit to
+// the already certified image. Its changes contain no indexed operations.
+fn stage(a: Allocator, p: ast.Program, pruned: Text, index: u32, plan: Plan, pred: Predicate, root: Text) !?Text {
+    const before = try Image.scan(a, p, pruned, index) orelse return null;
+    const text = try @import("display_arguments.zig").rewrite(a, p, before, plan) orelse return null;
+    const im = try Image.scan(a, p, text, index) orelse return null;
+    const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
+    if (before.pc[before.lines.len] != im.pc[im.lines.len] + 22 or im.labels.count() != before.labels.count()) return null;
+    const checked = try mapIndexed(a, before, im, null) orelse return null;
+    const previous = try mapIndexed(a, im, before, null) orelse return null;
+    const old_tables = try tableReads(a, before, pruned, plan, pred) orelse return null;
+    if (!@import("display_placement.zig").boundedAddresses(before, im, root, previous, old_tables)) return null;
+    const frame = find(im, 0, try fmt(a, "; zeropage_section_begin owner=function:{s} kind=static_frame ", .{pred.name})) orelse return null;
+    const tail = find(im, frame, "; module rodata constants") orelse return null;
+    const fs = (try loops.collectFunctions(a, im.lines)).items;
+    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked, bounded);
+}
+
+fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span, frame: usize, tail: usize, fs: []const loops.Function, pred: Predicate, root: Text, checked: []const usize, bounded: []const usize) !?Text {
+    const index = im.index_bytes;
     var search = Search{};
     var last: Text = "";
     var start = frame;
@@ -270,9 +316,7 @@ pub fn rewrite(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index:
     if (search.count == 0 or !terminated(im, start, tail)) return null;
     const removed = dead.size(im);
     const first = search.groups[0].span.first;
-    if (removed == 0 or !search.costs(im, dead) or !search.pack(im, im.pc[first] - removed, 0, 0)) return null;
-    const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
-    const checked = try replay(a, p, scheduled, im) orelse return null;
+    if (!search.costs(im, dead, baseline) or !search.pack(im, im.pc[first] - removed, 0, 0)) return null;
     var lines: std.ArrayList(Text) = .empty;
     try lines.appendSlice(a, im.lines[0..dead.first]);
     try lines.appendSlice(a, im.lines[frame..first]);

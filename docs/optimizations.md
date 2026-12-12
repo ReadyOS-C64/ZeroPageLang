@@ -1,5 +1,11 @@
 # Optimizations
 
+[R308](../AgentWorking/PRIVATE_ARGUMENTS_R308.md) eliminates five
+overwritten argument stores, moves two invariant stores outside a
+private display loop and drops three loads. Both game examples save
+22 bytes and 316 cycles per board. Their renderer suites use 3.33%
+and 3.28% fewer cycles with the same stack peaks.
+
 [R307](../AgentWorking/PRIVATE_Y_R307.md) follows Y through private
 calls and returns. At eligible word returns it saves the low byte in
 Y while calculating the high byte. It drops a literal Y load only

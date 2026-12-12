@@ -1,5 +1,21 @@
 # Testing
 
+## Replaying R308 display argument optimization
+
+Use the R307 compiler at `abe67f1` for BEFORE and R308 for AFTER.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_display_arguments.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+```
+
+The [native results](../AgentWorking/PRIVATE_ARGUMENTS_R308.md)
+include the entry and exit register checks, corruption tests and
+separate exported predicate controls. The layout inputs require the
+exact baseline PRGs. Verify compiler paths and 64tass if binding fails.
+
 ## Replaying R307 private Y optimization
 
 Use the R306 compiler at `17f2d8c` for BEFORE and R307 for AFTER.
