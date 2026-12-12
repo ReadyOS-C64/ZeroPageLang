@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying R285 startup placement
+
+Set `BEFORE` to the compiler from R284 at `58266f4` and `AFTER` to the
+R285 build. Use the pinned assembler and unchanged sources.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_startup_placement.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 16,384 initializer cases and 22 relocated operands per game in
+`source-binding-proof.json`, 36 rejected corruptions in `adverse/proof.json`
+and 1,656,358 application pairs in `native-proof.json`. The
+[round notes](../AgentWorking/STARTUP_PLACEMENT_R285.md) cover the
+address checks, timings and memory layout.
+
 ## Replaying the R284 selector register change
 
 Use the R283 compiler at `076d391` for `BEFORE` and the R284 build for

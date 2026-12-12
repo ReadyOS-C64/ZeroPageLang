@@ -431,7 +431,8 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, assembly: Text) !?[]u8 {
     const index_bytes = try @import("placement_domains.zig").boundedLeafIndexBytes(a, p, .{ .start = options.image.load_addr, .end = 0x8000 }) orelse return null;
     const image = try Image.scan(a, p, assembly, index_bytes) orelse return null;
     const result = try transform(a, p, image) orelse return null;
-    return try allocator.dupe(u8, result);
+    const startup = try @import("startup_placement.zig").rewrite(a, p, result, index_bytes);
+    return try allocator.dupe(u8, startup orelse result);
 }
 
 test "constant placement checks the biased base on both sides of a page" {

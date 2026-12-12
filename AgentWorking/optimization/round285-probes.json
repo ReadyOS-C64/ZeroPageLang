@@ -1,0 +1,138 @@
+{
+  "status": "assembly experiments only",
+  "method": "32 binary entry flag combinations from main to keyboardWaitPetscii per variant. Check record pointer, screen, color, first 64 game bytes and registers A/X/Y/P/SP. First trial fields are status, prior and experimental cycles, common state digest. Full indirect access, direct entries, keyboard and VICE proofs excluded.",
+  "rows": [
+    {
+      "experiment": "unreachable padding only",
+      "baseline": "R284",
+      "name": "original",
+      "prg_bytes": [
+        7451,
+        7451
+      ],
+      "prg_sha256": [
+        "1fd62d9962927bce934645a1fedd80cd1f8aea1c0ded4a118995bca4a9f314dc",
+        "b2c2d66d7a03c07d6a2462fcd26630f80b61e446408e8776b8d1e4ad2d9e9e74"
+      ],
+      "end": 2521,
+      "cases": 32,
+      "cycle_saving": 305,
+      "first_trial": [
+        32,
+        23871,
+        23566,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "experiment": "unreachable padding only",
+      "baseline": "R284",
+      "name": "idiomatic",
+      "prg_bytes": [
+        7610,
+        7610
+      ],
+      "prg_sha256": [
+        "f903c06fbf5a10d884a12a4556d2fc8d7ae1c1be8b10e398c8d4f670eee22fe5",
+        "bc485d815a1cc859eedad9af024643113d5cc3ef83d1641a74d4df78b4125910"
+      ],
+      "end": 2521,
+      "cases": 32,
+      "cycle_saving": 305,
+      "first_trial": [
+        32,
+        23776,
+        23471,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "experiment": "relocate all six call arguments",
+      "baseline": "R284",
+      "name": "original",
+      "prg_bytes": [
+        7451,
+        7439
+      ],
+      "prg_sha256": [
+        "1fd62d9962927bce934645a1fedd80cd1f8aea1c0ded4a118995bca4a9f314dc",
+        "080eae52c738777faa30cabdf963ae9ef27ae317b9a07ad830ae7891ba497026"
+      ],
+      "end": 2521,
+      "cases": 32,
+      "cycle_saving": 305,
+      "first_trial": [
+        32,
+        23871,
+        23566,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "experiment": "relocate all six call arguments",
+      "baseline": "R284",
+      "name": "idiomatic",
+      "prg_bytes": [
+        7610,
+        7598
+      ],
+      "prg_sha256": [
+        "f903c06fbf5a10d884a12a4556d2fc8d7ae1c1be8b10e398c8d4f670eee22fe5",
+        "31307227b9e6225bf77afd8f347284d02497539aab026ddb2af869b94584e6c7"
+      ],
+      "end": 2521,
+      "cases": 32,
+      "cycle_saving": 305,
+      "first_trial": [
+        32,
+        23776,
+        23471,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "experiment": "binary selector in Y",
+      "baseline": "R285",
+      "name": "original",
+      "prg_bytes": [
+        7443,
+        7443
+      ],
+      "prg_sha256": [
+        "48a836b834ac7febde6c039cabed2fc7ae09dfcd084ad5eeac113a44e0ef16ee",
+        "ce924f39f255ccd43c65f3a96fd1620ed9638ea0135bd14d5e9091f9978d54f8"
+      ],
+      "ready": 6332,
+      "cases": 32,
+      "cycle_saving": 324,
+      "first_trial": [
+        32,
+        23566,
+        23242,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    },
+    {
+      "experiment": "binary selector in Y",
+      "baseline": "R285",
+      "name": "idiomatic",
+      "prg_bytes": [
+        7602,
+        7602
+      ],
+      "prg_sha256": [
+        "1dcaa6b02fee3b86d27d9e06920e15a1a38194d0e0fa5cf2f5ab0939bfd3aab6",
+        "b0fd5481c492a932c2101953af84e8517d6fe89d15c7938619cb14762ef419dc"
+      ],
+      "ready": 6487,
+      "cases": 32,
+      "cycle_saving": 324,
+      "first_trial": [
+        32,
+        23471,
+        23147,
+        "32036a03c6b7fe53fa0e0747b19d983c7f1f588152d9c86e018d522c39cf02c0"
+      ]
+    }
+  ]
+}

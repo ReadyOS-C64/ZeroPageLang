@@ -82,3 +82,62 @@ test "constant placement rejects escaped and writable tables, wider indices and 
     const alias = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "@ptrFromInt(0x0400)", "@ptrFromInt(0x1550)"))).program;
     try std.testing.expect(try placement.rewrite(a, alias, before) == null);
 }
+
+test "startup placement skips repeated state and moves only private call words" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+        const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+        const p = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "x_history", "prior_marks"))).program;
+        const after = try pipeline.emitProgram(a, p);
+        const end = std.mem.indexOf(u8, after, "    ldx #>main_game+0").?;
+        const startup = after[0..end];
+        try std.testing.expect(std.mem.indexOf(u8, startup, "    jmp zeropage_resume_init\n") != null);
+        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, startup, "    sta zeropage_math_tmp\n"));
+        try std.testing.expectEqual(@as(usize, 20), std.mem.count(u8, startup, "    sta main_game_prior_marks+"));
+        try std.testing.expect(std.mem.indexOf(u8, startup, "zeropage_call_arg_2:\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after[end..], "zeropage_call_arg_1:\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after[end..], "zeropage_math_tmp:\n") != null);
+    }
+}
+
+test "startup placement refuses prefix observers and indeterminate copy domains" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
+    const p = (try parser.parseSource(a, text)).program;
+    // Put a last-slot operand inside the full 256-byte range of the
+    // board copy, beyond its actual nine bytes. Losing the copy proof
+    // must now prevent moving even the final argument.
+    const emitted = try pipeline.emitBeforeConstantPlacementForTest(a, p);
+    const before = try std.mem.replaceOwned(u8, a, emitted, "handleKey:\n    lda handleKey_key", "handleKey:\n    lda zeropage_call_arg_5");
+    try std.testing.expect(!std.mem.eql(u8, emitted, before));
+    const safe = try placement.rewrite(a, p, before) orelse return error.NoPlacement;
+    try std.testing.expect(std.mem.indexOf(u8, safe, "zeropage_resume_init:") != null);
+    for ([_][2][]const u8{
+        .{ "main:\n    lda #0", "main:\n    lda #0\nextra_entry:" },
+        .{ "    sta main_game_board_cells+0", "    sta $d020" },
+        .{ "    sta main_game_board_cells+0", "    sta main_game_board_cells+0\n    php" },
+        .{ "    sta main_game_board_cells+0", "    sta main_game_board_cells+0\n; zeropage_future_observer" },
+        .{ "    ldx #>main_game+0", "    ldx #>zeropage_call_arg_5" },
+        .{ "    lda main_game_cursor", "    lda $0930" },
+        .{ "    lda main_game_cursor", "    lda $07ff,x" },
+        .{ "    lda main_game_cursor", "    lda zeropage_call_arg_5,x" },
+        .{ "    lda main_game_cursor", "    lda zeropage_call_arg_5+2" },
+        .{ "    cpx #9\n    bne zeropage_copy_103_loop", "    cpx #0\n    bne zeropage_copy_103_loop" },
+        .{ "    ldx #0\nzeropage_copy_103_loop:", "    ldx #1\nzeropage_copy_103_loop:" },
+        .{ "    jsr handleKey", "    jmp zeropage_copy_103_loop" },
+        .{ "zeropage_call_arg_5:\n    .word 0", "zeropage_call_arg_5:\n    .word 1" },
+    }) |edit| {
+        const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        if (try placement.rewrite(a, p, changed)) |result| {
+            if (std.mem.indexOf(u8, result, "zeropage_resume_init:") != null) {
+                std.debug.print("unexpected startup placement for {s}\n", .{edit[1]});
+                return error.UnsafeMove;
+            }
+        }
+    }
+}

@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## Packing private storage into an initializer
+
+Protect each changed instruction operand as well as the source and
+destination bytes. Moving a whole section can change early operands
+inside the reach of a record pointer. In [R285](STARTUP_PLACEMENT_R285.md)
+only the last four call words qualify. Check copy loop entry and
+backedge independently. To test that a copy bound matters, put a
+relocatable operand inside its full indexed range and beyond the actual
+copy length. An unrelated long copy may still permit a safe suffix.
+Keep section markers balanced across both parts of the entry function
+and compare the assembled map against the original section extents.
+
 ## Preserving A across a two-way predicate
 
 When A holds the low byte of a word, move a short ordinary byte copy to

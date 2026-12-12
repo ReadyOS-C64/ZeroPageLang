@@ -1,29 +1,36 @@
 # Next optimizer work on application size and loop speed
 
-Use [R284](SELECTOR_REGISTER_R284.md) as the baseline. Work exclusively in the
+Use [R285](STARTUP_PLACEMENT_R285.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
-1. **Prove the affected byte ranges for startup compaction.** The
+1. **Reuse Y through the word recurrence.** The
+   [R285 binary experiment](optimization/round285-probes.json) saves
+   another 324 cycles to first input in each game. Bind the capture and
+   its formal, both binary paths, Y-indexed stride and decimal reload.
+   Verify N/Z at the LSR, actual stores, helper registers, call sites
+   and all input domains. Recheck the startup map after changing code.
+2. **Prove the affected byte ranges for further compaction.** The
    [R283 prototypes](optimization/round283-startup-probes.json) save
-   58, 157 or 237 bytes in both games and 305 startup cycles while
+   58, 157 or 237 bytes relative to R283. R285 already captures the
+   305 startup cycles and eight bytes. Seek the remaining bytes while
    retaining the original game and board addresses. Prefer the largest
    proven layout. The [index scan](optimization/round284-startup-observers.json)
    identifies 16 reachable operand bytes for an unconstrained counter.
    Prove count bounded by occupancy across resets, valid moves and
    restored AI simulations. An O-history counter of 13 can already
-   hit the pointer. Check binary and decimal index arithmetic separately. Include changed
-   scratch operands in early code, indexed copy loops, all fixed origins
+   hit the pointer. Check binary and decimal index arithmetic separately.
+   Include changed scratch operands in early code, indexed copy loops, all fixed origins
    and return bytes. If an index can reach a changed byte, require a
    proven bound or retain the existing layout. Keep public roots out.
    Check split section ownership and all branch pages. The earlier
    [256-byte shift](optimization/round282-initialization-probes.json)
    also needs proof for relocated pointer values.
-2. **Reduce repeated screen and color address arithmetic.** Measure a
+3. **Reduce repeated screen and color address arithmetic.** Measure a
    binary path that avoids recomputing the low byte. Preserve full-word
    arithmetic and decimal behavior, direct helper domains, volatile
    write order, pointer bytes, and register and flag consumers.
-3. **Revisit stack frames and calls.** Profile the paired nested
+4. **Revisit stack frames and calls.** Profile the paired nested
    applications for repeated stack parameter and frame traffic. Preserve
    real calls and the original ABI, module and DLL roots.
 
@@ -31,6 +38,9 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R284](SELECTOR_REGISTER_R284.md) kept a word in A/X while copying a
+selector in Y and saved 324 cycles per redraw.
 
 [R283](CARRY_GUARD_R283.md) reused carry for 306 cycles per redraw.
 

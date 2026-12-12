@@ -1,5 +1,11 @@
 # Optimizations
 
+A closed static image can reuse space from repeated register definitions
+and compiler scratch stores at startup. A jump skips the relocated call
+arguments. The compiler checks each operand for observers and keeps
+all user initialization stores in order. [R285](../AgentWorking/STARTUP_PLACEMENT_R285.md)
+saves eight PRG bytes and 305 startup cycles in both games.
+
 The compiler can use Y to copy an argument across a predicate while
 keeping a word in A/X. Both arms must overwrite Y before its next use
 and the first addition must replace the flags from the omitted reload.
