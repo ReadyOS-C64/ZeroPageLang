@@ -3,6 +3,7 @@
 // count in Y to the original counter and rejoins at the actual RTS.
 // R316 also carries the high remainder in X and drops both temporary pushes.
 // R317 normalizes the trip count once before the first shift.
+// R323 rotates the quotient with carry from the comparison or subtraction.
 struct Loop {
     unsigned entry, top, done, bits, rem, q, d, counter, tmp, shift;
     bool run(Machine &m, bool compact, bool deferred, bool inX) const {
@@ -61,9 +62,9 @@ int main(int argc, char **argv) {
     for (auto &map : p.data) map.fill(-1);
     std::ifstream plan(argv[3]), cases(argv[4]);
     unsigned bench, n;
-    bool deferred, inX, countdown;
+    bool deferred, inX, countdown, rotate;
     Loop s[2];
-    if (!(plan >> bench >> deferred >> inX >> countdown)) return 4;
+    if (!(plan >> bench >> deferred >> inX >> countdown >> rotate)) return 4;
     for (auto &v : s) if (!(plan >> v.entry >> v.top >> v.done >> v.bits >> v.rem >> v.q >> v.d >> v.counter >> v.tmp >> v.shift)) return 4;
     if (!(plan >> n)) return 4;
     for (unsigned i = 0; i < n; ++i) {
@@ -96,12 +97,18 @@ int main(int argc, char **argv) {
             for (unsigned i = 0; i < 4; ++i) m->memory[0xc100+i] = input >> (8*i);
         }
         uint64_t start=0, ca=0, cb=0, visits=0;
+        unsigned subtractions = 0;
         while (a.reg.pc != 0xce00) {
             if (a.clock > 1000000) return 5;
             if (a.reg.pc == bench) start = a.clock;
             if (deferred && a.reg.pc == s[0].entry) {
                 if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu() || !a.step() || !b.step()) return 5;
-                if (countdown) {
+                if (rotate) {
+                    for (unsigned i=0; i<4; ++i)
+                        if (!a.step() || !b.step() || !a.writes.empty() || !b.writes.empty() ||
+                            !a.io.empty() || !b.io.empty() || a.cpu()!=b.cpu()) return 5;
+                    if (b.reg.y!=((flags&8) ? 10 : 16) || b.reg.x!=b.memory[s[1].rem+1]) return 5;
+                } else if (countdown) {
                     if (!a.step()) return 5;
                     for (unsigned i=0;i<4;++i)
                         if (!b.step() || !b.writes.empty() || !b.io.empty()) return 5;
@@ -122,6 +129,7 @@ int main(int argc, char **argv) {
                 if (b.reg.pc != s[1].top || !s[0].run(a,deferred,inX,countdown) ||
                     !s[1].run(b,true,deferred,inX)) return 5;
                 bool exit = a.reg.pc==s[0].done;
+                if (rotate) subtractions += a.memory[s[0].q]&1;
                 if (a.reg.sp!=b.reg.sp || ((a.getP()^b.getP())&0x4c) ||
                     exit!=(b.reg.pc==s[1].done)) return 5;
                 if (deferred && !exit) {
@@ -159,7 +167,7 @@ int main(int argc, char **argv) {
             }
         }
         if (b.reg.pc != 0xce00 || !a.returns.empty() || !b.returns.empty() ||
-            !start || !visits || ca <= cb || a.peak != b.peak+(inX && !countdown ? 2 : 0) || a.realCalls != b.realCalls) return 5;
+            !start || !visits || (rotate ? ca != cb + 6*subtractions : ca <= cb) || a.peak != b.peak+(inX && !countdown ? 2 : 0) || a.realCalls != b.realCalls) return 5;
         for (unsigned i=0; i<width; ++i)
             if (a.memory[0xc110+i] != ((output >> (8*i)) & 255)) return 5;
         for (auto &d : p.objects)

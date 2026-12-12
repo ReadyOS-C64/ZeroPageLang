@@ -40,7 +40,7 @@ def audit(engine, old, new, out, abi):
         sites.extend((0,pc) if j else (pc,0) for i,pc in b[1].items() if start[j]<=i<end[j])
     plan = out/(abi+'.plan')
     with plan.open('w') as f:
-        print(bindings[0][2]['benchmark'], 1, 1, 1, file=f)
+        print(bindings[0][2]['benchmark'], 1, 1, 1, 1, file=f)
         for i,(_,pc,syms,_) in enumerate(bindings):
             print(pc[start[i]], syms['while_0_top'], pc[end[i]],
                   *(syms['math_divide_'+k] for k in ('bits','remainder','quotient','denominator','count')),
@@ -115,21 +115,6 @@ if __name__ == '__main__':
     args.output.mkdir(parents=True, exist_ok=True)
     common = checker_source()
     driver = (Path(__file__).resolve().parents[2]/'tests/perf/restoring_step_peddle.cpp').read_text()
-    # Both sides run R317's normalized setup. Pair it instruction by
-    # instruction and keep the existing every-iteration state checks.
-    driver = driver[:driver.index('            if (deferred && a.reg.pc == s[0].entry)')] + """
-            if (a.reg.pc == s[0].entry) {
-                if (b.reg.pc != s[1].entry) return 5;
-                for (unsigned i=0; i<5; ++i)
-                    if (a.cpu()!=b.cpu() || !a.step() || !b.step() || !a.writes.empty() ||
-                        !b.writes.empty() || !a.io.empty() || !b.io.empty()) return 5;
-                if (a.cpu()!=b.cpu() || a.reg.y!=((flags&8) ? 10 : 16) ||
-                    a.reg.pc!=s[0].top || b.reg.pc!=s[1].top) return 5;
-            }
-""" + driver[driver.index('            if (a.reg.pc == s[0].top)'):]
-    # Every image performs two divisions per input. Even if neither
-    # division subtracts, a tie is valid.
-    driver = driver.replace('ca <= cb', 'ca < cb')
     engine = checker(args.output.resolve(),common[:common.index('int main(')]+driver)
     lib, machine = make_machine(args.library.resolve())
     try:

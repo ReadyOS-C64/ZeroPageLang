@@ -1,0 +1,106 @@
+[
+  {
+    "abi": "stack",
+    "audit": {
+      "original": {
+        "pairs": 5687,
+        "iterations": 181984,
+        "cycles": [
+          14860848,
+          13939554
+        ],
+        "calls": 28435
+      },
+      "flags": {
+        "pairs": 256,
+        "iterations": 6656,
+        "cycles": [
+          556160,
+          528256
+        ],
+        "calls": 1280
+      },
+      "decimal": {
+        "pairs": 5687,
+        "iterations": 113740,
+        "cycles": [
+          10677069,
+          10358597
+        ],
+        "calls": 28435
+      }
+    },
+    "cases": 5687,
+    "faster": 5687,
+    "min_delta": -162,
+    "max_delta": -162,
+    "peaks": [
+      6,
+      6
+    ],
+    "cycles": [
+      14860848,
+      13939554
+    ],
+    "prg_bytes": [
+      433,
+      455
+    ],
+    "images": [
+      "0bc3920ecfc586b5ec365c6a5f7f126b71ed3c8ef569f3c1b01f6fda25d2ad6e",
+      "4cc1e1bce3364a2fd8849601185c2d2abbcab590b2d7eb22d2eb7e7524b22212"
+    ]
+  },
+  {
+    "abi": "static",
+    "audit": {
+      "original": {
+        "pairs": 5687,
+        "iterations": 181984,
+        "cycles": [
+          14024859,
+          13103565
+        ],
+        "calls": 28435
+      },
+      "flags": {
+        "pairs": 256,
+        "iterations": 6656,
+        "cycles": [
+          518528,
+          490624
+        ],
+        "calls": 1280
+      },
+      "decimal": {
+        "pairs": 5687,
+        "iterations": 113740,
+        "cycles": [
+          9841080,
+          9522608
+        ],
+        "calls": 28435
+      }
+    },
+    "cases": 5687,
+    "faster": 5687,
+    "min_delta": -162,
+    "max_delta": -162,
+    "peaks": [
+      6,
+      6
+    ],
+    "cycles": [
+      14024859,
+      13103565
+    ],
+    "prg_bytes": [
+      364,
+      386
+    ],
+    "images": [
+      "50f15752a2fb0fc927871c981c65017d16da2d18183c4e6d64af146891344a32",
+      "1ece54a1df9e06a0434365a46ff35485b624987df335cf6211a2ab93f781bae3"
+    ]
+  }
+]

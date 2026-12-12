@@ -18,7 +18,17 @@ def plan(images, path):
     countdown = b[0][starts[1]-5:starts[1]] == ['lda #16','sec','sbc #1','tay','iny']
     deferred = countdown or b[0][starts[1]-1] == 'ldy #16'
     in_x = b[0][starts[1]-2:starts[1]] == ['ldx math_divide_remainder+1','ldy #16']
-    if countdown:
+    rotate = countdown and a[0][starts[0]-5:starts[0]] == b[0][starts[1]-5:starts[1]]
+    if rotate:
+        in_x = True
+        starts = [i-5 for i in starts]
+        assert 'inc math_divide_quotient' in a[0][starts[0]:ends[0]]
+        assert 'inc math_divide_quotient' not in b[0][starts[1]:ends[1]]
+        idx = b[0].index('rol math_divide_quotient', starts[1], ends[1])
+        assert b[0][idx-4:idx+3] == ['sbc math_divide_denominator+1', 'tax', 'if_1_else:',
+                                    'if_1_done:', 'rol math_divide_quotient',
+                                    'rol math_divide_quotient+1', 'dey']
+    elif countdown:
         assert a[0][starts[0]-2:starts[0]] == ['ldx math_divide_remainder+1','ldy #16']
         assert b[0][starts[1]-6] == 'stx math_divide_remainder+1'
         in_x = True
@@ -46,7 +56,7 @@ def plan(images, path):
             assert x['size'] == y['size']
             objects.append((x['start'], y['start'], x['size']))
     with path.open('w') as f:
-        print(a[2]['benchmark'], int(deferred), int(in_x), int(countdown), file=f)
+        print(a[2]['benchmark'], int(deferred), int(in_x), int(countdown), int(rotate), file=f)
         for index, (_, pcs, syms, _) in enumerate((a,b)):
             print(pcs[starts[index]] if deferred else 0, syms['while_0_top'],
                   pcs[ends[index]] if deferred else syms['while_0_done'],
@@ -61,6 +71,10 @@ def plan(images, path):
                   ('inc math_divide_quotient',0,0xce), ('sty math_divide_count',1,0),
                   ('cmp math_divide_quotient',0,0xcd ^ 0x80), ('sta zeropage_math_tmp',1,0),
                   ('stx zeropage_shift_value+1',1,0), ('sec',0,0x18)]
+        if rotate:
+            faults[2] = ('rol math_divide_quotient',0,0x0e)
+            faults += [('rol math_divide_quotient+1',0,0x0e),
+                       ('sbc math_divide_denominator+1',0,0x6d)]
         if in_x:
             faults += [('rol math_divide_remainder',0,0x0e), ('stx math_divide_remainder+1',1,0),
                        ('txa',0,0x98), ('rol',0,0x0a)]
@@ -92,7 +106,10 @@ def main():
             subprocess.run([compiler.resolve(), 'compile', zp, '-o', image], check=True, capture_output=True)
         binding = folder/'sites'
         faults = plan(images, binding)
-        for domain, samples in domains('divide'):
+        inputs = list(domains('divide'))
+        if int(binding.read_text().splitlines()[0].split()[-1]):
+            inputs.append(('decimal', [(arg, b'', 0x2c, 247) for arg, *_ in inputs[0][1]]))
+        for domain, samples in inputs:
             if domain == 'flags':
                 # Exercise each flag/stack combination on different operand pairs.
                 grid = list(domains('divide'))[0][1]

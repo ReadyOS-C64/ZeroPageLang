@@ -84,7 +84,11 @@ const Pattern = struct {
     // No consumer needs the two old push payloads. The protected-stack
     // check in shifts.admissible excludes physical observers. No active
     // return address or saved register occupies either temporary byte.
-    // The quotient is even, so INC cannot carry into the high byte.
+    // Rotate the quotient after the comparison. On the no-subtract
+    // path BCC leaves C clear. Otherwise the unsigned comparison and
+    // two SBCs guarantee no final borrow, including in decimal mode.
+    // TAX preserves C. The next shift overwrites the outgoing carry
+    // and the exit comparison restores it on the last iteration.
     // Keep SEC/SBC for decimal mode and V. The only reads of count
     // and scratch in this closed loop consume its own stores. Carry the
     // counter in Y, then publish everything before the original return.
@@ -215,8 +219,6 @@ const Pattern = struct {
             \\    rol
             \\    tax
             \\{7s}:
-            \\    asl {2s}
-            \\    rol {2s}+1
             \\    lda {1s}
             \\    cpx {3s}+1
             \\    bne {8s}
@@ -229,9 +231,10 @@ const Pattern = struct {
             \\    txa
             \\    sbc {3s}+1
             \\    tax
-            \\    inc {2s}
             \\{10s}:
             \\{11s}:
+            \\    rol {2s}
+            \\    rol {2s}+1
             \\    {13s}
             \\    bne {6s}
             \\    stx {1s}+1
@@ -299,7 +302,7 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     var saved: usize = 0;
     for (edits.items) |pattern| {
         if (!try pattern.owned(checked)) return null;
-        saved += if (pattern.reuse_x) @as(usize, 72) else 70;
+        saved += if (pattern.reuse_x) @as(usize, 75) else 73;
     }
     const after = try shifts.admissible(a, p, result) orelse return null;
     if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + saved) return null;

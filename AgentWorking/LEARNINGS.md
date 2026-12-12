@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Use flags at a join when all incoming paths agree on their meaning
+
+[R323](QUOTIENT_CARRY_R323.md) carries a quotient decision in C
+through both outcomes of a 16-bit comparison. Check the precise
+flag producers on each edge, including decimal SBC. For packed
+recurrences also check the relationship between both original
+words after every iteration and reconstruct them at exit.
+
 ## Recheck the first consumer after operand commutation
 
 [R322](REUSE_HIGH_R322.md) shows how the new operand order can make a

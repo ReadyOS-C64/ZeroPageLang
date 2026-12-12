@@ -148,7 +148,9 @@ test "stack guard compact removes only certified fallthrough and preserves all c
             try std.testing.expect(std.mem.indexOf(u8, body, "    rol divide_remainder\n    txa\n    rol\n    tax") != null);
             for ([_][]const u8{ "    pha\n", "    pla\n", "    lda divide_remainder+1", "    sta divide_remainder+1" }) |dead|
                 try std.testing.expect(std.mem.indexOf(u8, body, dead) == null);
-            try std.testing.expect(std.mem.indexOf(u8, final, "    inc divide_quotient\n") != null);
+            try std.testing.expect(std.mem.indexOf(u8, body, "    inc divide_quotient\n") == null);
+            try std.testing.expect(std.mem.indexOf(u8, body, "    asl divide_quotient\n") == null);
+            try std.testing.expect(std.mem.indexOf(u8, body, "    sbc divide_denominator+1\n    tax\nif_1_else:\nif_1_done:\n    rol divide_quotient\n    rol divide_quotient+1\n    dey") != null);
             for ([_][2][]const u8{
                 .{ "    lda #16", "    lda #15" },
                 .{ "    jsr benchmark", "    jsr benchmark\n    lda $0100" },

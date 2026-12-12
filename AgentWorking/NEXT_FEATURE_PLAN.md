@@ -1,12 +1,14 @@
 # Next optimizer work on full applications
 
-Use [R322](REUSE_HIGH_R322.md) as the compiler baseline and
+Use [R323](QUOTIENT_CARRY_R323.md) as the compiler baseline and
 [R319](SHEET_TRIAL_R319.md) as the experimental target. The full
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Rotate the quotient using the carry at the subtraction join.
-   Check all loop boundaries and both decimal states against R322.
+1. Measure whether the packed division loop can avoid the 22-byte
+   exit cost. Prove which private frame and scratch results have
+   readers, especially on the ten-iteration decimal path. Compare the
+   paired static and stack builds to R323 including full return state.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -16,6 +18,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R323](QUOTIENT_CARRY_R323.md) rotates the quotient after the
+comparison. Both builds save three bytes and 189,210 cycles.
 
 [R322](REUSE_HIGH_R322.md) removes a high-byte reload in both
 expression builds, saving another 12 cycles per iteration.
