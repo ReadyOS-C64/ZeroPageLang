@@ -65,3 +65,44 @@ fn allocationFailure(failing: std.mem.Allocator, program: @import("../../ast.zig
     };
     defer failing.free(after);
 }
+
+const explicit_pair = "fn leaf(a:u16,b:u16) callconv(.static) u16{return a+b;} ";
+const call_pair = "export fn main()void{_=leaf(0x8134,0x7fff);}";
+
+fn checkExplicit(source: []const u8, expected: ?[]const u8) !void {
+    const parsed = try parser.parseSource(allocator, source);
+    defer parsed.deinit(allocator);
+    const before = try emitter.emitProgram(allocator, parsed.program);
+    defer allocator.free(before);
+    const after = try rewrite.rewrite(allocator, parsed.program, before);
+    defer allocator.free(after);
+    if (expected) |needle| {
+        try std.testing.expect(std.mem.indexOf(u8, after, needle) != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "leaf:\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "leaf_a:\n    .word 0") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "leaf_b:\n    .word 0") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    sta leaf_b\n    stx leaf_b+1\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    lda leaf_b+1\n    jsr leaf\n") != null);
+        if (std.mem.indexOf(u8, source, "later()") != null) {
+            try std.testing.expect(std.mem.indexOf(u8, after, "    sta zeropage_call_arg_0\n    stx zeropage_call_arg_0+1\n    jsr later\n") != null);
+            try std.testing.expect(std.mem.indexOf(u8, after, "    lda zeropage_call_arg_0+1\n    sta leaf_a+1\n") != null);
+        }
+    } else {
+        try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_scalar_call_selection") == null);
+    }
+}
+
+test "explicit static arguments retain both formal words and final high byte at the actual JSR" {
+    try checkExplicit(explicit_pair ++ call_pair, "direct_arguments=2 final_words=1");
+    try checkExplicit(explicit_pair ++ "fn later()u16{return 7;} export fn main()void{_=leaf(1,later());}", "direct_arguments=1 final_words=1");
+}
+
+test "explicit static arguments keep exported recursive and physical observer boundaries" {
+    try checkExplicit("export " ++ explicit_pair ++ call_pair, null);
+    try checkExplicit("fn leaf(a:u16,b:u16) callconv(.static) u16{if(a==0){return b;}return leaf(a-1,b);} " ++ call_pair, null);
+    try checkExplicit(explicit_pair ++ "export fn main()void{const p:*volatile u8=@ptrFromInt(0x081e);_=leaf(1,2);_=p.*;}", null);
+    try checkExplicit(explicit_pair ++ "export fn main()void{const p:*volatile u8=@ptrFromInt(0x0140);_=leaf(1,2);_=p.*;}", null);
+    // An unchecked index can read past a movable table even when it
+    // never names the callee or a compiler scratch symbol.
+    try checkExplicit(explicit_pair ++ "const table=[_]u8{3,5,7,9}; fn read(i:u8)u8{return table[i];} export fn main()void{_=leaf(1,2);_=read(33);}", null);
+}

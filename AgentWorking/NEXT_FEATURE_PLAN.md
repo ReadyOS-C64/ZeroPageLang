@@ -1,4 +1,36 @@
-# Next optimizer work: broader loops and safe application coverage
+# Next optimizer work on stack setup and branch pages
+
+R277 ships [direct static arguments](STATIC_CALL_SCHEDULING_R277.md).
+Every explicit static benchmark improved, with 0.73–24.49% fewer cycles
+and 13–75 fewer PRG bytes. The eight stack counterparts provide the next
+baseline. Complete applications stayed exact. Continue in the canonical
+GitHub checkout, main thread only. The broader goal remains active.
+
+1. **Reduce repeated software-stack setup.** On both multi-context word
+   benchmarks a late call to `stack_available_loads.rewriteStores` after
+   transient cleanup already proves two FP/SP stores redundant. Reuse the
+   all-path equality analysis and remove immediate producers only with real
+   A/N/Z liveness. For the saved link require both physical cells, native
+   call-site FP/SP, source frame identity, unaffected intermediate effects
+   and equal values on every edge. The current global singleton check in
+   `saved_frame_links.zig` correctly declines a leaf used in two contexts.
+   Preserve real calls, formal writes, software reservations, overflow and
+   restored FP/SP. Test aliasing, changed leaf writes, alternate paths,
+   unknown origins and public observers before enabling it.
+2. **Charge actual branch costs.** The [reassembled probes](optimization/round277-stack-probes.json)
+   save 234,432 cycles per 224 inputs in each word program with suitable
+   layout. Word sum can save 32 bytes. Compacting word expression by 32
+   bytes makes its loop exit cross a page and adds one cycle to all 16
+   zero-count cases. Keeping 26 bytes of fill moves the next PC of BCS to
+   $0900, saves six bytes overall and avoids all regressions. Generalize
+   from encoded offsets and final branch targets. Never hard-code this
+   padding or use these probes as accepted gains.
+3. Continue broader recurrence and application work below. Recheck the
+   original R137 cohort, the latest additive fixtures, all 41 surveyed
+   profiles and the four new word controls. Keep the R274 allocation
+   qualification separate. Run Peddle first and VICE on settled batches.
+
+## Earlier milestones
 
 R276 relative word-result transport is installed and qualified against the
 reconciled R275 development compiler. New full-width static/stack pairs show

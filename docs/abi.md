@@ -561,10 +561,15 @@ The complete destination and capture frames must have proved unique ownership
 and visible, readable/writable RAM; MMIO and RAM beneath visible ROM cannot
 justify replacing a capture load. Actual typed storage, canonical interval disjointness, and suffix checks
 cover both destination and removed temporary. Unknown or aliasing effects retain
-staging. Public/configured ABI roots, escaped or recursive cells, source ASM,
-software-stack, module and placement paths keep their existing guards. Source
-effect summaries alone cannot authorize the rewrite without lowered machine,
-storage and helper/scratch proofs. This introduces no source setting or public
+staging. A private helper with explicit `callconv(.static)` remains an ABI
+root with its own physical parameters. Its caller may apply the same scheduling
+proof in a standalone program after checking retained source addresses and
+indexing, machine controls, image movement and page-one observers. Exported
+helpers, recursive or escaped parameters, source ASM, managed zero page,
+software-stack, module and placement paths remain excluded from this extension.
+The high-byte reload describes the immediate result of scheduling. Later
+liveness analysis may discard a register setup that the callee overwrites
+before use. The actual JSR and typed formal bytes remain required. This introduces no source setting or public
 calling-convention change. The store/load transformation itself also preserves
 decimal mode; ordinary source arithmetic retains its documented D-clear ABI.
 

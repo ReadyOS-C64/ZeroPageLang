@@ -1,0 +1,201 @@
+"""Check static call scheduling in full before/after CLI images with Peddle."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from call_calibration_measure import labels
+from call_calibration_protocol import Case, SEEDS, cases as real_cases, word
+from run_call_calibration import ROOT, command_tool, sha
+from run_real_call_calibration import PARAMS
+from run_word_context_calibration import PARAMS as WORD_PARAMS, cases as word_cases, oracle
+
+RUN = (('seed', 2), ('count', 1))
+PROFILES = {
+    'branch': dict(PARAMS['branch'], workload_run=(('seed', 2), ('first', 1), ('count', 1))),
+    'leaf': dict(PARAMS['leaf'], workload_run=RUN),
+    'nested': dict(PARAMS['nested'], workload_run=RUN),
+    'word_sum': dict(WORD_PARAMS, workload_run=RUN),
+    'word_expression': dict(WORD_PARAMS, workload_run=RUN),
+    'affine_sum_additions': {f'sum{n}': (('count', 1), ('seed', 2)) for n in (3, 7, 256)},
+    'mixed_compare': {'maskLeft': (('word', 2), ('byte', 1)), 'maskRight': (('byte', 1), ('word', 2))},
+    'divide': {'divide': (('a', 2), ('b', 2)), 'math_divide': (('numerator', 2), ('denominator', 2))},
+}
+
+
+def source(name):
+    folder = ('calls/real_calls' if name in PARAMS else 'calls' if name.startswith('word_')
+              else 'arithmetic' if name == 'divide' else 'loops')
+    return ROOT / 'examples/benchmarks' / folder / (name + '_static.zp64')
+
+
+def mask(a, b):
+    return sum(1 << i for i, flag in enumerate((a == b, a != b, a < b, a <= b, a > b, a >= b)) if flag)
+
+
+def division(a, b):
+    return word(1 + (a // b if b else 65535))
+
+
+def cases(name):
+    if name in PARAMS:
+        yield from real_cases(name)
+    elif name.startswith('word_'):
+        yield from word_cases(name)
+    elif name == 'affine_sum_additions':
+        for seed in SEEDS:
+            for n in (0, 1, 2, 3, 7, 8, 15, 16, 31, 32, 63, 64, 127, 128, 254, 255):
+                result = b''.join(word(seed + m * n * (n - 1) // 2 + b * n)
+                                  for m, b in ((3, 7), (7, 509), (256, 65535)))
+                yield Case(f'{seed}_{n}', bytes([n, 0x83]) + word(seed), result)
+    elif name == 'mixed_compare':
+        for a in SEEDS:
+            for b in (0, 1, 2, 7, 17, 31, 63, 127, 128, 129, 159, 160, 192, 253, 254, 255):
+                yield Case(f'{a}_{b}', word(a) + bytes([b]), bytes([mask(a, b), mask(b, a)]))
+    elif name == 'divide':
+        for a in range(0, 65536, 127):
+            for b in (0, 1, 2, 3, 7, 255, 256, 257, 32767, 32768, 65535):
+                yield Case(f'{a}_{b}', word(a) + word(b), division(a, b) + division(b, a))
+    else:
+        raise ValueError(name)
+
+
+def records(name):
+    for case in cases(name):
+        yield case.inputs, case.outputs, 0x24, 247
+    if name == 'divide':
+        # Preserve the historical 192 extra status/SP runs, including repeats.
+        for bits in range(64):
+            for sp in (127, 247, 253):
+                yield word(65535) + word(257), word(256) + word(1), 0x20 | (bits & 7) | ((bits & 48) << 2), sp
+
+
+def supplement(name):
+    if name.startswith('word_'):
+        for seed in range(65536):
+            yield word(seed) + bytes([1]), word(oracle(name, seed, 1)), 0x20 | (seed & 0xc7), seed & 255
+        for n in range(256):
+            for seed in SEEDS:
+                yield word(seed) + bytes([n]), word(oracle(name, seed, n)), 0x20 | (n & 0xc7), n
+    last = list(cases(name))[-1]
+    for bits in range(32):
+        for sp in (0, 127, 249, 253):
+            yield last.inputs, last.outputs, 0x20 | (bits & 7) | ((bits & 24) << 3), sp
+
+
+def bind(image, params):
+    syms = labels(Path(str(image) + '.labels'))
+    meta = json.loads(Path(str(image) + '.zpmap.json').read_text())
+    entries = dict(main=(), benchmark=(), **params)
+    sections = {(s['owner'], s['kind']): s for s in meta['sections'] if s['owner'].startswith('function:')}
+    assert set(entries) == {owner[9:] for owner, kind in sections if kind == 'code'}
+    lines = [str(len(entries))]
+    for name, fields in entries.items():
+        owner = 'function:' + name
+        assert syms[name] == sections[owner, 'code']['start']
+        frame = sections[owner, 'static_frame']
+        addresses = []
+        for field, width in fields:
+            label = name + '_' + field
+            assert label in frame['labels'] and syms[label] == frame['start'] + len(addresses)
+            assert syms[label] + width <= frame['end']
+            addresses.extend(range(syms[label], syms[label] + width))
+        lines.append(' '.join(map(str, [syms[name], len(addresses), *addresses])))
+    frames = [sections['function:' + name, 'static_frame'] for name in entries]
+    cells = [a for frame in frames if frame['size'] for a in range(frame['start'], frame['end'])]
+    assert len(cells) == len(set(cells))
+    lines.append(' '.join(map(str, [len(cells), *cells])))
+    return '\n'.join(lines) + '\n'
+
+
+def write_cases(path, rows):
+    pad = ((0xc103 * 29) ^ 0xc1 ^ 0x73) & 255
+    rows = list(rows)
+    width = len(rows[0][1])
+    with path.open('w') as f:
+        print(len(rows), width, file=f)
+        for inputs, outputs, status, sp in rows:
+            assert len(inputs) in (3, 4) and len(outputs) == width
+            print(*inputs.ljust(4, bytes([pad])), *outputs, status, sp, file=f)
+    return len(rows)
+
+
+def adverse(oracle_path, folder):
+    # Mutate copies only. Target the emitted store, not an arbitrary matching
+    # byte in data or another function. Return validation must catch a status
+    # change even if the output word still agrees.
+    before, after = (folder / (p + '.prg') for p in ('before', 'after'))
+    syms = labels(Path(str(after) + '.labels'))
+    original = after.read_bytes()
+    start = syms['workload_adjust'] - 0x801 + 2
+    end = syms['workload_adjust_state'] - 0x801 + 2
+    high = syms['workload_mix_state'] + 1
+    pc = original.index(b'\x8e' + word(high), start, end)
+    call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
+    leaf = syms['workload_mix'] - 0x801 + 2
+    final = original.index(b'\x68\x60', leaf, start)
+    faults = [('high_from_wrong_register', pc, b'\x8d'), ('high_aliases_low', pc + 1, word(high - 1)),
+              ('wrong_callee', call + 1, word(syms['workload_mix'] + 1)),
+              ('lost_low_return', final, b'\x8a')]
+    # On the count-one run this is the final latch. SED replaces CLV
+    # after arithmetic and before the last compare and return.
+    done = syms['while_0_done'] - 0x801 + 2
+    assert original[done - 4:done] == b'\xb8\x4c' + word(syms['while_0_top'])
+    faults.append(('decimal_flag_at_return', done - 4, b'\xf8'))
+    failures = []
+    for name, offset, replacement in faults:
+        data = bytearray(original)
+        data[offset:offset + len(replacement)] = replacement
+        assert data != original
+        path = folder / (name + '.prg')
+        path.write_bytes(data)
+        result = subprocess.run([oracle_path, before, path, folder / 'bindings.txt',
+                                 folder / 'original.txt'], capture_output=True, text=True)
+        assert result.returncode == 1 and 'failed:' in result.stderr, (name, result)
+        if name == 'decimal_flag_at_return':
+            assert 'return registers or flags' in result.stderr
+        failures.append(dict(name=name, pc=offset + 0x801 - 2, replacement=replacement.hex(),
+                             diagnostic=result.stderr.strip(), sha256=sha(path)))
+    return failures
+
+
+def main():
+    if not __debug__:
+        raise SystemExit('Use Python with assertions enabled')
+    ap = argparse.ArgumentParser(description=__doc__)
+    for key in ('before', 'after', 'oracle', 'output'):
+        ap.add_argument('--' + key, type=Path, required=True)
+    args = ap.parse_args()
+    root = args.output.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
+    rows = []
+    for name, params in PROFILES.items():
+        folder = root / name
+        folder.mkdir(exist_ok=True)
+        images = [folder / (phase + '.prg') for phase in ('before', 'after')]
+        for compiler, image in zip((args.before, args.after), images, strict=True):
+            subprocess.run([compiler.resolve(), 'compile', source(name), '-o', image], env=env,
+                           check=True, stdout=subprocess.DEVNULL)
+        plan = folder / 'bindings.txt'
+        plan.write_text(''.join(bind(image, params) for image in images))
+        for domain, cases_fn in (('original', records), ('supplement', supplement)):
+            path = folder / (domain + '.txt')
+            count = write_cases(path, cases_fn(name))
+            proc = subprocess.run([args.oracle.resolve(), *images, plan, path], text=True,
+                                  stdout=subprocess.PIPE, check=True)
+            result = json.loads(proc.stdout)
+            assert result['pairs'] == count and result['parameter_bytes_per_side'] > 0
+            print(name, domain, count, result['cycles'], flush=True)
+            rows.append(dict(profile=name, domain=domain, source_sha256=sha(source(name)),
+                             image_sha256=list(map(sha, images)), bindings_sha256=sha(plan),
+                             cases_sha256=sha(path), **result))
+    result = dict(status='green', before_sha256=sha(args.before), after_sha256=sha(args.after),
+                  oracle_sha256=sha(args.oracle), runner_sha256=sha(__file__), rows=rows,
+                  adverse=adverse(args.oracle.resolve(), root / 'word_sum'))
+    (root / 'proof.json').write_text(json.dumps(result, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main()

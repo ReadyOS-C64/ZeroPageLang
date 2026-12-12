@@ -998,3 +998,26 @@ forged source-slot claim must fail. Compiler scratch dummy-read values can
 differ; their addresses and each phase's reconstructed bytes remain checked.
 Peddle's documented PLA dummy-read callback gap still applies; this is not an
 exact VIC/IRQ/bus simulator. Settled VICE qualification remains separate.
+
+## Explicit static call scheduling
+
+Save an R276 compiler in `BEFORE` and the candidate in `AFTER` as paths.
+Run the following from the repository root with Python assertions enabled.
+The comparison uses the normal CLI and 64tass for each source, then runs both
+images in Peddle. The adverse checks target the R277 word-sum instructions.
+
+```sh
+out=build/static-call-check
+mkdir -p "$out"
+c++ -O2 -std=c++20 -Ithird_party/peddle -Ithird_party/peddle/Peddle \
+  tests/perf/static_call_peddle.cpp third_party/peddle/Peddle/Peddle.cpp \
+  third_party/peddle/Peddle/PeddleDebugger.cpp third_party/peddle/Peddle/PeddleDisassembler.cpp \
+  third_party/peddle/Peddle/StrWriter.cpp -o "$out/compare"
+python3 -B scripts/verify_static_calls.py --before "$BEFORE" --after "$AFTER" \
+  --oracle "$out/compare" --output "$out/results"
+```
+
+Inspect `results/proof.json` for input and image hashes, hardware peaks
+including the outer caller, executed calls and differential timings. The
+benchmark cycle interval omits the outer caller. Keep the separate stack
+controls and resource measurements in the [round history](../AgentWorking/STATIC_CALL_SCHEDULING_R277.md).

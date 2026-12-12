@@ -4264,3 +4264,23 @@ profiles require complete source-call coverage. Two old memory/DLL sources
 changed during the first-class artifact migration: current unchanged-source
 history is 319 of the original 321 inputs. Keep both fingerprints and cohort
 counts, rather than relaxing hash checks or relabeling changed sources.
+
+## R277 · Parameter retention and caller scheduling
+
+A private explicit static entry can stay pinned while its caller writes
+directly to its formal cells. Keep scheduling permission separate from the
+ABI root reason and prove the complete copy and alias window per argument.
+A later call blocks an earlier direct store. Even an unrelated retained
+array can expose adjacent relocated bytes through unchecked indexing. Reject
+that case without a complete bound. In tests vary hardware SP through wrap,
+reconstruct each relocated JSR payload and compare typed inputs, returns
+and final frames. A missing high-byte mutation must remove the instruction
+actually emitted. The VICE harness can reuse a log
+directory for two subsecond plans. Verify distinct final manifest paths,
+hashes and plan IDs after the batch. See [R277](STATIC_CALL_SCHEDULING_R277.md).
+
+Transient pointer restore removal can expose new equal stores. A leaf used
+at two distinct frame addresses needs call-site context. For the next stack
+round, account for a branch crossing from the PC *after* the instruction,
+including zero-trip loops. Reassembled copies are useful for selecting work
+and cannot certify compiler changes.

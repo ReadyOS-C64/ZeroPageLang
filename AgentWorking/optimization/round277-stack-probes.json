@@ -1,0 +1,112 @@
+{
+  "status": "exploratory only",
+  "method": "Edited copies of R277 CLI assembly reassembled with 64tass. Actual Peddle benchmark grids with independent oracles and four strict call traces per variant. Only timing and file size are compared. Working-section addresses were shifted for the probe harness. No compiler implementation or allocation claim.",
+  "modes": {
+    "pointers": "Omit second repeated FP and SP low-byte stores and immediate loads between calls to workload_mix in workload_adjust.",
+    "links": "Omit the second two-byte saved FP write and its immediate loads.",
+    "both": "Omit both groups, retain existing 14 bytes of fill.",
+    "compact": "Omit both groups and the 14 bytes of fill.",
+    "align": "Omit both groups and increase 14 bytes of fill to 26 so the exit BCS next PC lands at $0900."
+  },
+  "rows": [
+    {
+      "name": "word_sum",
+      "mode": "pointers",
+      "prg_delta": -8,
+      "cycles_delta": -106560,
+      "regressions": 0,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "f8f32cdd6d3b6863b908e88edce982eb7fa8766081a36e2f9d815ea86a50b528",
+      "probe_sha256": "342cd757a3a9632b1a6d97585977a96d912e75b1fdface7f73d797279812a578"
+    },
+    {
+      "name": "word_sum",
+      "mode": "links",
+      "prg_delta": -10,
+      "cycles_delta": -127872,
+      "regressions": 0,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "f8f32cdd6d3b6863b908e88edce982eb7fa8766081a36e2f9d815ea86a50b528",
+      "probe_sha256": "5bf117e912c86b72c2465a8c861196455f97c959dd44a36619a1bd14a1e00e66"
+    },
+    {
+      "name": "word_sum",
+      "mode": "both",
+      "prg_delta": -18,
+      "cycles_delta": -234432,
+      "regressions": 0,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "f8f32cdd6d3b6863b908e88edce982eb7fa8766081a36e2f9d815ea86a50b528",
+      "probe_sha256": "932252439b9b3beb99e1f81031a1de2f08ada85f90b2e2f218e3779f9ba22a6a"
+    },
+    {
+      "name": "word_sum",
+      "mode": "compact",
+      "prg_delta": -32,
+      "cycles_delta": -234432,
+      "regressions": 0,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "f8f32cdd6d3b6863b908e88edce982eb7fa8766081a36e2f9d815ea86a50b528",
+      "probe_sha256": "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b"
+    },
+    {
+      "name": "word_expression",
+      "mode": "pointers",
+      "prg_delta": -8,
+      "cycles_delta": -106336,
+      "regressions": 16,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "probe_sha256": "8207ef3b8b3706fe7e4641287f81976d446224c3ac759694e4699d7e20e53711"
+    },
+    {
+      "name": "word_expression",
+      "mode": "links",
+      "prg_delta": -10,
+      "cycles_delta": -127648,
+      "regressions": 16,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "probe_sha256": "48cffb9de015a756cde72e78c02d8f4aca3329bc2520812b10e777024f40fcda"
+    },
+    {
+      "name": "word_expression",
+      "mode": "both",
+      "prg_delta": -18,
+      "cycles_delta": -234208,
+      "regressions": 16,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "probe_sha256": "ade4c6d5c675d6365a92e80fb69fec786e87399cef707e496c0a0a3887a8eec9"
+    },
+    {
+      "name": "word_expression",
+      "mode": "compact",
+      "prg_delta": -32,
+      "cycles_delta": -234208,
+      "regressions": 16,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "probe_sha256": "5bafa5a90a9cc8d15172bae8094dc3aff5565389acbc1fd18377a4474c19d00d"
+    },
+    {
+      "name": "word_expression",
+      "mode": "align",
+      "prg_delta": -6,
+      "cycles_delta": -234432,
+      "regressions": 0,
+      "cases": 224,
+      "traces": 4,
+      "baseline_sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "probe_sha256": "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc"
+    }
+  ]
+}

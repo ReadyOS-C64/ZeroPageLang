@@ -5,6 +5,8 @@ const storage = @import("storage_model.zig");
 const allocation = @import("zero_page_allocation.zig");
 const scalars = @import("zero_page_scalars.zig");
 
+const layout = @import("branch_layout.zig");
+const image = @import("unreachable_code.zig");
 const proof = @import("call_argument_proof.zig");
 const Marker = proof.Marker;
 const Replacement = union(enum) { capture: Marker, reload_high: Marker };
@@ -45,6 +47,30 @@ fn suffixSafe(model: storage.Model, lines: []const []const u8, store: Marker, co
     return true;
 }
 
+// Check all retained source origins and native controls before moving code
+// or dropping a scratch write around an explicit ABI entry. This permission
+// is deliberately independent of reachability, placement and frame policy.
+fn pinnedCallsAllowed(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !bool {
+    const options = program.zeropage_options;
+    if (options.stack != null or options.zero_page.declared or options.modules != null) return false;
+    for (program.functions) |f| if (f.exported and !std.mem.eql(u8, f.name, "main")) return false;
+    var graph = try layout.parseForSize(a, assembly);
+    defer graph.deinit(a);
+    if (!graph.complete) return false;
+    // Indexing from a movable symbol can reach adjacent scratch or code.
+    // Fixed numeric indexes receive a full footprint check below. Pointer
+    // dereferences also require the retained source origin audit.
+    for (graph.nodes.items) |node| {
+        const inst = machine.Instruction.parse(node.text) orelse continue;
+        switch (inst.operand) {
+            .indexed => return false,
+            .unknown => if (layout.literalIndex(node.text) == null) return false,
+            else => {},
+        }
+    }
+    return image.permitsPrivateStackRewrite(a, graph, program);
+}
+
 // Borrow complete unoptimized assembly; return owned assembly. Source-owned
 // ZP relocation and the existing optimizer run only AFTER this proof/rewrite.
 pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) ![]u8 {
@@ -65,6 +91,7 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
     const replacements = try allocator.alloc(?Replacement, lines.items.len);
     defer allocator.free(replacements);
     @memset(replacements, null);
+    var pinned_allowed: ?bool = null;
     var selected: usize = 0;
     var final_words: usize = 0;
     const calls = try proof.collect(allocator, program, lines.items, decisions, model);
@@ -75,7 +102,10 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
             // Placement-only layout/domain exclusions may only enter this
             // consumer-specific proof after all other typed/storage exclusions
             // and the complete producer call grammar have been checked.
-            if (decision.reason != .eligible and decision.reason != .layout_observer and decision.reason != .unproven_memory_domain) continue;
+            if (decision.static_call_candidate) {
+                if (pinned_allowed == null) pinned_allowed = try pinnedCallsAllowed(allocator, program, assembly);
+                if (!pinned_allowed.?) continue;
+            } else if (decision.reason != .eligible and decision.reason != .layout_observer and decision.reason != .unproven_memory_domain) continue;
             const store = argument.store.?;
             const copied = argument.copy.?;
             const later_copy = store.index + 1 < call.arguments.len;

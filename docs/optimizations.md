@@ -1,5 +1,14 @@
 # Optimizations
 
+A private `callconv(.static)` helper can receive scalar arguments directly in
+its existing parameter cells. This saves the copy through compiler scratch
+while retaining the real call and frame. Each argument must be safe to write
+early. For example, in `pair(first, later())` the first value stays staged
+across `later()`. A proven final word can still use direct stores. The
+[ABI rules](abi.md) describe the register and memory checks. The
+[paired measurements](../AgentWorking/STATIC_CALL_SCHEDULING_R277.md) include
+the unchanged software-stack controls.
+
 Native value analysis combines unsigned bounds with known bits. Actual logical
 instructions, shifts, wrapping byte updates and comparison edges can establish
 tighter facts than intervals alone. Calls and aliases invalidate affected facts;

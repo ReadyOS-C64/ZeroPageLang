@@ -47,6 +47,9 @@ pub const Decision = struct {
     parameter_name: []const u8,
     size: u16,
     reason: Reason,
+    // A pinned policy root must keep its entry, frame and physical formals.
+    // This separate fact licenses only a caller-side scheduling check.
+    static_call_candidate: bool = false,
 
     pub fn eligible(self: Decision) bool {
         return self.reason == .eligible;
@@ -82,7 +85,18 @@ pub fn classifyParameters(allocator: std.mem.Allocator, program: ast.Program, fa
             // every older, more specific exclusion reason.
             if (reason == .eligible and graph.layout_observer) reason = .layout_observer;
             if (reason == .eligible and domains.unproven) reason = .unproven_memory_domain;
-            try decisions.append(allocator, .{ .label = label, .function_name = function.name, .parameter_name = parameter.name, .size = width orelse 0, .reason = reason });
+            const static_call_candidate = reason == .abi_root and width != null and
+                !graph.layout_observer and !graph.indexed_or_address_taken and
+                graph.staticOwnerExclusion(index) == null and
+                classifyStorage(function.name, parameter.name, label, width.?, graph.nodes[index], facts) == .eligible;
+            try decisions.append(allocator, .{
+                .label = label,
+                .function_name = function.name,
+                .parameter_name = parameter.name,
+                .size = width orelse 0,
+                .reason = reason,
+                .static_call_candidate = static_call_candidate,
+            });
         }
     }
     return decisions.toOwnedSlice(allocator);
@@ -147,6 +161,7 @@ const Node = struct {
     unknown_reachable: bool = false,
     recursive: bool = false,
     layout_observer: bool = false,
+    indexes_storage: bool = false,
 };
 
 const Graph = struct {
@@ -156,6 +171,7 @@ const Graph = struct {
     retained: std.StringHashMap(void),
     opaque_retained: bool = false,
     layout_observer: bool = false,
+    indexed_or_address_taken: bool = false,
     sites: ?[]SiteCount = null,
 
     fn init(allocator: std.mem.Allocator, program: ast.Program, sites: ?[]SiteCount) !Graph {
@@ -174,6 +190,8 @@ const Graph = struct {
         for (program.functions, 0..) |function, index| {
             try graph.statements(index, function.body);
             if (graph.retained.contains(function.name)) {
+                const node = graph.nodes[index];
+                if (node.indexes_storage or node.addresses.items.len != 0) graph.indexed_or_address_taken = true;
                 if (graph.nodes[index].in_assembly) graph.opaque_retained = true;
                 if (graph.nodes[index].layout_observer) graph.layout_observer = true;
             }
@@ -225,6 +243,11 @@ const Graph = struct {
         if (function.exported) return .exported;
         if (self.program.findFunctionPlacement(function.name) != null) return .fixed_placement;
         for (self.program.zeropage_options.abi.functions) |configured| if (std.mem.eql(u8, configured.name, function.name)) return .abi_root;
+        return self.staticOwnerExclusion(index);
+    }
+
+    fn staticOwnerExclusion(self: Graph, index: usize) ?Reason {
+        const function = self.program.functions[index];
         if (frame_layout.effectivePolicy(self.program, function.name) != .static) return .nonstatic;
         if (!self.retained.contains(function.name)) return .not_retained;
         if (self.opaque_retained) return .opaque_assembly;
@@ -266,6 +289,7 @@ const Graph = struct {
                 try self.expression(owner, assign.value);
             },
             inline .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => |assign| {
+                self.nodes[owner].indexes_storage = true;
                 try self.expression(owner, assign.index);
                 try self.expression(owner, assign.value);
             },
@@ -273,7 +297,10 @@ const Graph = struct {
                 try self.expression(owner, loop.condition);
                 try self.statements(owner, loop.body);
             },
-            .for_stmt => |loop| try self.statements(owner, loop.body),
+            .for_stmt => |loop| {
+                self.nodes[owner].indexes_storage = true;
+                try self.statements(owner, loop.body);
+            },
             .switch_stmt => |selection| {
                 try self.expression(owner, selection.operand);
                 for (selection.prongs) |prong| try self.statements(owner, prong.body);
@@ -338,7 +365,10 @@ const Graph = struct {
             .block_expr => |block| try self.statements(owner, block.body),
             .call => |target| try self.call(owner, target),
             .array_literal => |array| for (array.values) |element| try self.expression(owner, element),
-            inline .array_index, .array_field_index => |index| try self.expression(owner, index.index.*),
+            inline .array_index, .array_field_index => |index| {
+                self.nodes[owner].indexes_storage = true;
+                try self.expression(owner, index.index.*);
+            },
             .struct_literal => |record| for (record.fields) |field| try self.expression(owner, field.value),
         }
     }

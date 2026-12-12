@@ -1,0 +1,203 @@
+// Compare normal CLI images across relocation and caller-side scheduling.
+// The plan lists actual code entries and typed parameter byte addresses.
+// Each side executes its own JSR/RTS payloads. No registers are patched.
+#include "../../third_party/peddle/zeropage_peddle.cpp"
+#include <array>
+#include <cstdio>
+#include <fstream>
+#include <stdexcept>
+
+using Bytes = std::vector<unsigned>;
+struct Function {
+    unsigned entry;
+    Bytes params;
+};
+
+struct Trace {
+    Bytes calls, returns, ports, pushes, final_frames;
+    std::vector<uint64_t> states;
+    bool operator==(const Trace &) const = default;
+};
+static void check(bool ok, const char *reason) {
+    if (!ok) throw std::runtime_error(reason);
+}
+
+class Machine : public ZeroPagePeddleMachine {
+    struct Call { unsigned id, address, sp; };
+    std::array<uint8_t, 65536> initial{};
+    std::array<uint8_t, 256> hw{};
+    std::vector<Function> functions;
+    Bytes frame_cells;
+    std::vector<Call> active;
+    unsigned limit, op, pc, sp, pushed;
+    bool running = false;
+    unsigned stack(unsigned s) const {
+        return memory[256 + ((s + 1) & 255)] | unsigned(memory[256 + ((s + 2) & 255)]) << 8;
+    }
+    uint64_t cpu() const {
+        return reg.a | uint64_t(reg.x) << 8 | uint64_t(reg.y) << 16 |
+               uint64_t(getP()) << 24 | uint64_t(reg.sp) << 32;
+    }
+    unsigned word(unsigned a) const { return memory[a] | unsigned(memory[a + 1]) << 8; }
+
+public:
+    Trace trace;
+    uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
+    unsigned peak = 0;
+
+    void load(const char *path, std::istream &plan) {
+        std::ifstream file(path, std::ios::binary);
+        std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
+        check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
+        limit = 0x801 + bytes.size() - 2;
+        check(limit < 0x3000, "size");
+        for (unsigned i = 0; i < 65536; ++i) initial[i] = (i * 29) ^ (i >> 8) ^ 0x73;
+        initial[0] = 0x2f; initial[1] = 0x37;
+        std::copy(bytes.begin() + 2, bytes.end(), initial.begin() + 0x801);
+        unsigned n;
+        check(bool(plan >> n) && n >= 3 && n < 32, "functions");
+        for (unsigned i = 0; i < n; ++i) {
+            unsigned entry, count;
+            check(bool(plan >> entry >> count) && count <= 16, "function");
+            Function fn{entry, Bytes(count)};
+            for (auto &a : fn.params) check(bool(plan >> a) && a >= 0x801 && a < limit, "formal");
+            functions.push_back(fn);
+        }
+        check(bool(plan >> n) && n && n < 512, "frame size");
+        frame_cells.resize(n);
+        for (auto &a : frame_cells) check(bool(plan >> a) && a >= 0x801 && a < limit, "frame address");
+        initial[0x3000] = 0x20;
+        initial[0x3001] = functions[0].entry;
+        initial[0x3002] = functions[0].entry >> 8;
+        initial[0x3003] = 0x60;
+    }
+
+    unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
+        running = false;
+        std::copy(initial.begin(), initial.end(), memory);
+        resetCpu();
+        clock = 0;
+        std::copy(inputs.begin(), inputs.end(), memory + 0xc100);
+        memory[256 + ((base + 1) & 255)] = 0xff;
+        memory[256 + ((base + 2) & 255)] = 0xcd;
+        std::copy(memory + 256, memory + 512, hw.begin());
+        trace.calls.clear(); trace.returns.clear(); trace.ports.clear();
+        trace.pushes.clear(); trace.states.clear(); active.clear();
+        reg.a = status ^ 0x56; reg.x = 0x9b; reg.y = status ^ 0xa7;
+        reg.sp = base; setP(status); setPc(0x3000);
+        unsigned start = 0, elapsed = 0;
+        for (unsigned i = 0; reg.pc != 0xce00; ++i) {
+            check(i < 1000000, "execution budget");
+            pc = reg.pc; op = memory[pc]; sp = reg.sp; pushed = 0;
+            check((pc >= 0x80d && pc < limit) || pc == 0x3000 || pc == 0x3003, "control");
+            check(op != 0 && op != 0x40, "trap");
+            if (op == 0x20) {
+                unsigned id = 0;
+                while (id < functions.size() && functions[id].entry != word(pc + 1)) ++id;
+                check(id < functions.size(), "unbound JSR");
+                const auto &fn = functions[id];
+                trace.calls.push_back(id);
+                for (auto a : fn.params) trace.calls.push_back(memory[a]);
+                params += fn.params.size(); ++calls;
+                active.push_back({id, pc + 2, sp});
+            }
+            if (op == 0x60) {
+                check(!active.empty() || pc == 0x3003, "RTS depth");
+                check(stack(sp) == (active.empty() ? 0xcdff : active.back().address), "RTS payload");
+                trace.states.push_back(cpu());
+            }
+            running = true;
+            stepInstruction();
+            running = false;
+            ++steps;
+            if (op == 0x20) {
+                check(pushed == 2 && reg.pc == functions[active.back().id].entry &&
+                      reg.sp == ((sp - 2) & 255) && stack(reg.sp) == pc + 2, "JSR");
+                if (active.back().id == 1) {
+                    check(start == 0, "benchmark entered twice");
+                    start = clock;
+                }
+            } else if (op == 0x60 && !active.empty()) {
+                auto call = active.back();
+                active.pop_back();
+                check(reg.pc == call.address + 1 && reg.sp == call.sp, "return target");
+                trace.returns.push_back(call.id);
+                if (call.id == 1) elapsed = clock - start;
+            }
+            if (reg.pc != 0xce00) peak = std::max(peak, (base - reg.sp) & 255);
+        }
+        check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
+        check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
+        check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        trace.states.push_back(cpu());
+        trace.final_frames.clear();
+        for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
+        cycles += elapsed;
+        return elapsed;
+    }
+
+protected:
+    peddle::u8 read(peddle::u16 addr) override {
+        const auto value = ZeroPagePeddleMachine::read(addr);
+        if (running && addr >= 0xc100) trace.ports.push_back((unsigned(addr) << 8) | value);
+        return value;
+    }
+    void write(peddle::u16 addr, peddle::u8 value) override {
+        if (running && addr >= 256 && addr < 512) {
+            check(addr == 256 + ((sp - pushed) & 255), "push address");
+            if (op == 0x20) {
+                check(pushed < 2 && value == uint8_t((pc + 2) >> (pushed ? 0 : 8)), "payload byte");
+            } else {
+                check((op == 0x48 || op == 0x08) && !pushed, "unknown hardware write");
+                trace.pushes.push_back((unsigned(addr) << 8) | value);
+            }
+            ++pushed;
+            hw[addr - 256] = value;
+        } else if (running && addr >= 0xc100) {
+            check(addr >= 0xc110 && addr < 0xc116, "external write");
+            trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+        } else if (running) {
+            check((addr >= 0x801 && addr < limit) || (addr >= 0xfb && addr <= 0xfe), "unexpected RAM");
+        }
+        ZeroPagePeddleMachine::write(addr, value);
+    }
+};
+
+int main(int argc, char **argv) {
+    unsigned index = 0;
+    try {
+        check(argc == 5, "expected old.prg new.prg bindings cases");
+        std::ifstream plan(argv[3]), cases(argv[4]);
+        Machine old, next;
+        old.load(argv[1], plan); next.load(argv[2], plan);
+        unsigned count, width;
+        check(bool(cases >> count >> width) && count && width <= 6 && width, "cases");
+        Bytes input(4), output(width);
+        unsigned faster = 0;
+        for (; index < count; ++index) {
+            unsigned status, sp;
+            for (auto &b : input) check(bool(cases >> b) && b < 256, "input");
+            for (auto &b : output) check(bool(cases >> b) && b < 256, "oracle");
+            check(bool(cases >> status >> sp) && status < 256 && sp < 256, "status/SP");
+            unsigned a = old.run(input, output, status, sp);
+            unsigned b = next.run(input, output, status, sp);
+            check(old.trace.calls == next.trace.calls, "typed arguments");
+            check(old.trace.states == next.trace.states, "return registers or flags");
+            check(old.trace.final_frames == next.trace.final_frames, "final static frames");
+            check(old.trace == next.trace, "return order, pushes or ports");
+            check(b <= a, "cycle regression");
+            faster += b < a;
+        }
+        std::string extra;
+        check(!(cases >> extra) && !(plan >> extra), "extra records");
+        std::printf("{\"pairs\":%u,\"improved\":%u,\"cycles\":[%llu,%llu],"
+                    "\"instructions\":[%llu,%llu],\"calls_per_side\":%llu,"
+                    "\"parameter_bytes_per_side\":%llu,\"peak_including_caller\":[%u,%u]}\n",
+                    count, faster, (unsigned long long)old.cycles, (unsigned long long)next.cycles,
+                    (unsigned long long)old.steps, (unsigned long long)next.steps,
+                    (unsigned long long)old.calls, (unsigned long long)old.params, old.peak, next.peak);
+    } catch (const std::exception &e) {
+        std::fprintf(stderr, "case %u failed: %s\n", index, e.what());
+        return 1;
+    }
+}

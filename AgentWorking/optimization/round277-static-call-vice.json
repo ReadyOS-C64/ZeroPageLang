@@ -1,0 +1,921 @@
+{
+  "status": "green",
+  "compiler_sha256": "a1a114bf8d36bce9fc641e095d193ddf8607f8096eafffceb9e042701834e562",
+  "tasks": [
+    {
+      "name": "branch_static",
+      "plan": "branch_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/24/workload.prg",
+      "sha256": "45d479e8aa8d7b11548faf09575fd55b0ef33ee876b9c2eb1f45a4f6aa2768ed",
+      "launcher_sha256": "3095d383c99aa4bb486f245e00fb4d273d5d5f5179145d355beb5a50071c0013",
+      "cases": [
+        {
+          "name": "seed_0_sample_0_count_0",
+          "inputs": "00000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_sample_1_count_1",
+          "inputs": "00000101",
+          "outputs": "0300"
+        },
+        {
+          "name": "seed_0_sample_2_count_2",
+          "inputs": "00000202",
+          "outputs": "0600"
+        },
+        {
+          "name": "seed_0_sample_127_count_17",
+          "inputs": "00007f11",
+          "outputs": "061a"
+        },
+        {
+          "name": "seed_0_sample_192_count_255",
+          "inputs": "0000c0ff",
+          "outputs": "c01e"
+        },
+        {
+          "name": "seed_257_sample_0_count_127",
+          "inputs": "0101007f",
+          "outputs": "6d86"
+        },
+        {
+          "name": "seed_65535_sample_1_count_16",
+          "inputs": "ffff0110",
+          "outputs": "1409"
+        },
+        {
+          "name": "seed_65535_sample_255_count_16",
+          "inputs": "ffffff10",
+          "outputs": "140a"
+        },
+        {
+          "name": "canonical_seed_0_sample_17_count_80",
+          "inputs": "00001150",
+          "outputs": "3f57"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234748/manifest.json",
+      "manifest_sha256": "a82de30c5a2d59890f66ffa2e1c5bfa76ad28fd3be466e9f1dd07ed806650441",
+      "steps": 2
+    },
+    {
+      "name": "branch_stack",
+      "plan": "branch_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/25/workload.prg",
+      "sha256": "5cfd716d7a6ca313aa2d04e68665900cb32631c9a325a88ad0c5d2d6f6cb021d",
+      "launcher_sha256": "d67689ea04560f0e78ccf208435b17521bf0ad72a24a34e849cf18bb184c7101",
+      "cases": [
+        {
+          "name": "seed_0_sample_0_count_0",
+          "inputs": "00000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_sample_1_count_1",
+          "inputs": "00000101",
+          "outputs": "0300"
+        },
+        {
+          "name": "seed_0_sample_2_count_2",
+          "inputs": "00000202",
+          "outputs": "0600"
+        },
+        {
+          "name": "seed_0_sample_127_count_17",
+          "inputs": "00007f11",
+          "outputs": "061a"
+        },
+        {
+          "name": "seed_0_sample_192_count_255",
+          "inputs": "0000c0ff",
+          "outputs": "c01e"
+        },
+        {
+          "name": "seed_257_sample_0_count_127",
+          "inputs": "0101007f",
+          "outputs": "6d86"
+        },
+        {
+          "name": "seed_65535_sample_1_count_16",
+          "inputs": "ffff0110",
+          "outputs": "1409"
+        },
+        {
+          "name": "seed_65535_sample_255_count_16",
+          "inputs": "ffffff10",
+          "outputs": "140a"
+        },
+        {
+          "name": "canonical_seed_0_sample_17_count_80",
+          "inputs": "00001150",
+          "outputs": "3f57"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234749/manifest.json",
+      "manifest_sha256": "76cf908cfdd7917776802c32fda7dabe1c4c5d3576601379d419bdc1963c339b",
+      "steps": 2
+    },
+    {
+      "name": "leaf_static",
+      "plan": "leaf_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/26/workload.prg",
+      "sha256": "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5",
+      "launcher_sha256": "01606d452e52d6fd1f307c73f3b43a0870c281d2fd105956ce1e34177b73ebb6",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0381"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "0702"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "bb91"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "7e00"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_255",
+          "inputs": "feffff",
+          "outputs": "7c00"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "7d00"
+        },
+        {
+          "name": "canonical_seed_33025_count_64",
+          "inputs": "018140",
+          "outputs": "a1c9"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234750/manifest.json",
+      "manifest_sha256": "815e3f4848572ec18507038f9b504a5756842473a2a16a16ab8453b7cb134dd9",
+      "steps": 2
+    },
+    {
+      "name": "leaf_stack",
+      "plan": "leaf_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/27/workload.prg",
+      "sha256": "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+      "launcher_sha256": "add0e33dcd71b904ca6122e76f1b67a2db155b70b62373e0667b856d62ad6de0",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0381"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "0702"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "bb91"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "7e00"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_255",
+          "inputs": "feffff",
+          "outputs": "7c00"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "7d00"
+        },
+        {
+          "name": "canonical_seed_33025_count_64",
+          "inputs": "018140",
+          "outputs": "a1c9"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234751/manifest.json",
+      "manifest_sha256": "893da3de662f193aef002d5d82caf054087535d43844ce07a76072528e7f47cb",
+      "steps": 2
+    },
+    {
+      "name": "nested_static",
+      "plan": "nested_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/28/workload.prg",
+      "sha256": "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de",
+      "launcher_sha256": "8b71ac45f2413efb429c49abaf11f76e9ce659b5a8145402f6111115a6f53e96",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0503"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "1809"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "59fc"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_255",
+          "inputs": "feffff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "canonical_seed_12345_count_48",
+          "inputs": "393030",
+          "outputs": "42fb"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234752/manifest.json",
+      "manifest_sha256": "1fee6a43f4ca3612642b68c12e373251fb1fbdfc060479e8f7e592a2cf984b58",
+      "steps": 2
+    },
+    {
+      "name": "nested_stack",
+      "plan": "nested_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/29/workload.prg",
+      "sha256": "3bf78901dfe6b3ce536579f15792cc3a3869d0c4df641fab5dedbf7132dbf2a2",
+      "launcher_sha256": "726e305097fb04c96699b5aa9d0bc5f4731d16c204a35f42117b9babe60d0a78",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0503"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "1809"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "59fc"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_255",
+          "inputs": "feffff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "fbf3"
+        },
+        {
+          "name": "canonical_seed_12345_count_48",
+          "inputs": "393030",
+          "outputs": "42fb"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234753/manifest.json",
+      "manifest_sha256": "744719719d21d5794230cb266d9965a3afc7f0195f010d157dff67327ea0c813",
+      "steps": 2
+    },
+    {
+      "name": "word_sum_static",
+      "plan": "word_sum_static.vice.yaml",
+      "prg": "build/opt-after/round277/word-after/word_sum-static/workload.prg",
+      "sha256": "ac6848de1622f01c1f8bc12c632cc6edb9a6add237d0d1995b77b2d1ab009a94",
+      "launcher_sha256": "c7b27c0fe8bdca4e4174fddb02b2f15b511fe287237c038b7d9d5272d5cef0b9",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0202"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "0a06"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "b6fd"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "fef9"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_127",
+          "inputs": "feff7f",
+          "outputs": "fefb"
+        },
+        {
+          "name": "seed_65535_count_127",
+          "inputs": "ffff7f",
+          "outputs": "fefb"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "fef9"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234754/manifest.json",
+      "manifest_sha256": "07ba786336eb1910cc7c2d693ecc200fdd7f56b735eb545dfd546a965c02f0e0",
+      "steps": 2
+    },
+    {
+      "name": "word_sum_stack",
+      "plan": "word_sum_stack.vice.yaml",
+      "prg": "build/opt-after/round277/word-after/word_sum-stack/workload.prg",
+      "sha256": "f8f32cdd6d3b6863b908e88edce982eb7fa8766081a36e2f9d815ea86a50b528",
+      "launcher_sha256": "7b0f5f61ad0e8be6cbf5c0a43324aec73f547dd80785f9c77907b519d7a3ba76",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "0202"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "0a06"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "b6fd"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "fef9"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_127",
+          "inputs": "feff7f",
+          "outputs": "fefb"
+        },
+        {
+          "name": "seed_65535_count_127",
+          "inputs": "ffff7f",
+          "outputs": "fefb"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "fef9"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234817/manifest.json",
+      "manifest_sha256": "3df07a7385c9ec1fb4a6f8a5846254c2ef875edd45bcc332c317c4e1f382877c",
+      "steps": 2
+    },
+    {
+      "name": "word_expression_static",
+      "plan": "word_expression_static.vice.yaml",
+      "prg": "build/opt-after/round277/word-after/word_expression-static/workload.prg",
+      "sha256": "5e6680ff7ea989bc94edbcd91d0a1dec206de44d60d26793d500a13fed269460",
+      "launcher_sha256": "4c04e426f341a6f82272258457a517374c6b4416239cc245a4ee2b63e088dbb9",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "fefd"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "01f8"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "e664"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "d961"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_127",
+          "inputs": "feff7f",
+          "outputs": "43b5"
+        },
+        {
+          "name": "seed_65535_count_127",
+          "inputs": "ffff7f",
+          "outputs": "eedd"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "2ebb"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234755/manifest.json",
+      "manifest_sha256": "999fe49b2d4f83c261bedfe4a5ab5d05b1d8af3b6fd510b986221cf244a511d4",
+      "steps": 2
+    },
+    {
+      "name": "word_expression_stack",
+      "plan": "word_expression_stack.vice.yaml",
+      "prg": "build/opt-after/round277/word-after/word_expression-stack/workload.prg",
+      "sha256": "099621c18c2566d61e637db367fa39988c94686c45ca58d67d4dd8c30e2be482",
+      "launcher_sha256": "43ce4bd8eefe30c9ded648c55a41fba7e66ad978d3968c7de0ddad509fe2bc65",
+      "cases": [
+        {
+          "name": "seed_0_count_0",
+          "inputs": "000000",
+          "outputs": "0000"
+        },
+        {
+          "name": "seed_0_count_1",
+          "inputs": "000001",
+          "outputs": "fefd"
+        },
+        {
+          "name": "seed_0_count_2",
+          "inputs": "000002",
+          "outputs": "01f8"
+        },
+        {
+          "name": "seed_0_count_17",
+          "inputs": "000011",
+          "outputs": "e664"
+        },
+        {
+          "name": "seed_0_count_255",
+          "inputs": "0000ff",
+          "outputs": "d961"
+        },
+        {
+          "name": "seed_257_count_0",
+          "inputs": "010100",
+          "outputs": "0101"
+        },
+        {
+          "name": "seed_65534_count_127",
+          "inputs": "feff7f",
+          "outputs": "43b5"
+        },
+        {
+          "name": "seed_65535_count_127",
+          "inputs": "ffff7f",
+          "outputs": "eedd"
+        },
+        {
+          "name": "seed_65535_count_255",
+          "inputs": "ffffff",
+          "outputs": "2ebb"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234756/manifest.json",
+      "manifest_sha256": "48130271b720c672551a19044759ac789ae547e4ae3d9158612baaf08812101a",
+      "steps": 2
+    },
+    {
+      "name": "affine_sum_additions_static",
+      "plan": "affine_sum_additions_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/30/workload.prg",
+      "sha256": "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1",
+      "launcher_sha256": "70e882838fc0cf1d6ae8e360df02574c7a1da5f14754f6f9b1602e6c9c49621b",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "00830000",
+          "outputs": "000000000000"
+        },
+        {
+          "name": "0_1",
+          "inputs": "01830000",
+          "outputs": "0700fd01ffff"
+        },
+        {
+          "name": "0_2",
+          "inputs": "02830000",
+          "outputs": "11000104fe00"
+        },
+        {
+          "name": "0_16",
+          "inputs": "10830000",
+          "outputs": "d8011823f077"
+        },
+        {
+          "name": "0_128",
+          "inputs": "80830000",
+          "outputs": "c062c0dc80bf"
+        },
+        {
+          "name": "257_0",
+          "inputs": "00830101",
+          "outputs": "010101010101"
+        },
+        {
+          "name": "65535_0",
+          "inputs": "0083ffff",
+          "outputs": "ffffffffffff"
+        },
+        {
+          "name": "65535_254",
+          "inputs": "fe83ffff",
+          "outputs": "7a7f9a670182"
+        },
+        {
+          "name": "65535_255",
+          "inputs": "ff83ffff",
+          "outputs": "7b8289700080"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234757/manifest.json",
+      "manifest_sha256": "1ba1af0b39b207daf2856c9d4bbd39d7e2c5e9a153163d1ccdcef9250b605eaa",
+      "steps": 2
+    },
+    {
+      "name": "affine_sum_additions_stack",
+      "plan": "affine_sum_additions_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/31/workload.prg",
+      "sha256": "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08",
+      "launcher_sha256": "ccd228cb4cf280278fb65feb821758666059e5409a43c1906a8d259ed7bb1a29",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "00830000",
+          "outputs": "000000000000"
+        },
+        {
+          "name": "0_1",
+          "inputs": "01830000",
+          "outputs": "0700fd01ffff"
+        },
+        {
+          "name": "0_2",
+          "inputs": "02830000",
+          "outputs": "11000104fe00"
+        },
+        {
+          "name": "0_16",
+          "inputs": "10830000",
+          "outputs": "d8011823f077"
+        },
+        {
+          "name": "0_128",
+          "inputs": "80830000",
+          "outputs": "c062c0dc80bf"
+        },
+        {
+          "name": "257_0",
+          "inputs": "00830101",
+          "outputs": "010101010101"
+        },
+        {
+          "name": "65535_0",
+          "inputs": "0083ffff",
+          "outputs": "ffffffffffff"
+        },
+        {
+          "name": "65535_254",
+          "inputs": "fe83ffff",
+          "outputs": "7a7f9a670182"
+        },
+        {
+          "name": "65535_255",
+          "inputs": "ff83ffff",
+          "outputs": "7b8289700080"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234758/manifest.json",
+      "manifest_sha256": "aed860332a8d7c92792b4078a21bec27bf944017cd2246c3dcf82e31f2e8281c",
+      "steps": 2
+    },
+    {
+      "name": "mixed_compare_static",
+      "plan": "mixed_compare_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/32/workload.prg",
+      "sha256": "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773",
+      "launcher_sha256": "5228b2807151eff9ee7c14f69f6f89751a160e55917feb8ff4297dd5a96c3f1d",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "000000",
+          "outputs": "2929"
+        },
+        {
+          "name": "0_1",
+          "inputs": "000001",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_2",
+          "inputs": "000002",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_127",
+          "inputs": "00007f",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_253",
+          "inputs": "0000fd",
+          "outputs": "0e32"
+        },
+        {
+          "name": "257_0",
+          "inputs": "010100",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_0",
+          "inputs": "ffff00",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_254",
+          "inputs": "fffffe",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_255",
+          "inputs": "ffffff",
+          "outputs": "320e"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234759/manifest.json",
+      "manifest_sha256": "e153f1364f854106e458268aa043bf8a8a93f4e5ccfdf5a3a5021206b2d5a6f3",
+      "steps": 2
+    },
+    {
+      "name": "mixed_compare_stack",
+      "plan": "mixed_compare_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/33/workload.prg",
+      "sha256": "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0",
+      "launcher_sha256": "ec5012a3ed5e583b49e47611a9ca51f534333727d772a43dcff5a2a2650db81d",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "000000",
+          "outputs": "2929"
+        },
+        {
+          "name": "0_1",
+          "inputs": "000001",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_2",
+          "inputs": "000002",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_127",
+          "inputs": "00007f",
+          "outputs": "0e32"
+        },
+        {
+          "name": "0_253",
+          "inputs": "0000fd",
+          "outputs": "0e32"
+        },
+        {
+          "name": "257_0",
+          "inputs": "010100",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_0",
+          "inputs": "ffff00",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_254",
+          "inputs": "fffffe",
+          "outputs": "320e"
+        },
+        {
+          "name": "65535_255",
+          "inputs": "ffffff",
+          "outputs": "320e"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234800/manifest.json",
+      "manifest_sha256": "11cc30ff2581d29c28fe2d5bcda869d460ce1b92a224fb31c648d1d1d4ea3905",
+      "steps": 2
+    },
+    {
+      "name": "divide_static",
+      "plan": "divide_static.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/37/workload.prg",
+      "sha256": "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a",
+      "launcher_sha256": "dd01bba16b72fba26d43ff3ad75ec3f531c2187343ccc31abea938c6b5453c6e",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "00000000",
+          "outputs": "00000000"
+        },
+        {
+          "name": "0_1",
+          "inputs": "00000100",
+          "outputs": "01000000"
+        },
+        {
+          "name": "0_2",
+          "inputs": "00000200",
+          "outputs": "01000000"
+        },
+        {
+          "name": "0_257",
+          "inputs": "00000101",
+          "outputs": "01000000"
+        },
+        {
+          "name": "127_2",
+          "inputs": "7f000200",
+          "outputs": "40000100"
+        },
+        {
+          "name": "32766_255",
+          "inputs": "fe7fff00",
+          "outputs": "81000100"
+        },
+        {
+          "name": "65405_256",
+          "inputs": "7dff0001",
+          "outputs": "00010100"
+        },
+        {
+          "name": "65532_32768",
+          "inputs": "fcff0080",
+          "outputs": "02000100"
+        },
+        {
+          "name": "65532_65535",
+          "inputs": "fcffffff",
+          "outputs": "01000200"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234801/manifest.json",
+      "manifest_sha256": "df17c2ed8727ca8726df0e9b248cb75a9e07ed432e760d4ce53df55c7cc9bb62",
+      "steps": 2
+    },
+    {
+      "name": "divide_stack",
+      "plan": "divide_stack.vice.yaml",
+      "prg": "build/opt-after/round277/after-emissions/36/workload.prg",
+      "sha256": "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee",
+      "launcher_sha256": "098a382f9afed077ae4bc50a3038df40224ea5ba58d094bd9f8e63d2a4e43309",
+      "cases": [
+        {
+          "name": "0_0",
+          "inputs": "00000000",
+          "outputs": "00000000"
+        },
+        {
+          "name": "0_1",
+          "inputs": "00000100",
+          "outputs": "01000000"
+        },
+        {
+          "name": "0_2",
+          "inputs": "00000200",
+          "outputs": "01000000"
+        },
+        {
+          "name": "0_257",
+          "inputs": "00000101",
+          "outputs": "01000000"
+        },
+        {
+          "name": "127_2",
+          "inputs": "7f000200",
+          "outputs": "40000100"
+        },
+        {
+          "name": "32766_255",
+          "inputs": "fe7fff00",
+          "outputs": "81000100"
+        },
+        {
+          "name": "65405_256",
+          "inputs": "7dff0001",
+          "outputs": "00010100"
+        },
+        {
+          "name": "65532_32768",
+          "inputs": "fcff0080",
+          "outputs": "02000100"
+        },
+        {
+          "name": "65532_65535",
+          "inputs": "fcffffff",
+          "outputs": "01000200"
+        }
+      ],
+      "manifest": "logs/vice_auto_20261211_234802/manifest.json",
+      "manifest_sha256": "ef5df467749a4e8d729b4b1bdc1685d59c3c4e101a8da84d38db29c3b11b8e8d",
+      "steps": 2
+    }
+  ],
+  "steps": 32,
+  "cases": 144,
+  "method": "External launcher at $2000, same-width BASIC SYS redirection, every native code/data byte unchanged. Calls original main, checks all output bytes and restored FP/SP for stack controls."
+}

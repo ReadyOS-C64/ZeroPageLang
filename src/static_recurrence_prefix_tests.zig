@@ -47,7 +47,7 @@ test "static prefix rejects stale formals partial final locals stack imbalance c
     const before = try pipeline.emitBeforeStaticPrefixForTest(a, parsed.program);
     defer a.free(before);
     for ([_][2][]const u8{
-        .{ "    sta workload_mix_word+1\n", "    nop\n" },
+        .{ "    stx workload_mix_word+1\n", "    nop\n" },
         .{ "    lda workload_mix_salt\n", "    lda workload_update_right\n" },
         .{ "    sta workload_update_left\n", "    bne missing_left\n    sta workload_update_left\nmissing_left:\n" },
         .{ "workload_mix:\n", "workload_mix:\n    pha\n" },
