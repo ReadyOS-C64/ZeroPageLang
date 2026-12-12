@@ -1,5 +1,11 @@
 # Optimizations
 
+[R305](../AgentWorking/SCREEN_PAGE_R305.md) carries the screen page
+in X across a bounded binary loop. Both complete game examples save
+40 cycles per cell, or 360 per board. PRG size and working storage
+stay unchanged. The decimal path and both indexed store addresses
+remain intact.
+
 [R304](../AgentWorking/PRIVATE_WORD_WRITES_R304.md) tracks unused
 local word writes across private calls. On word sum and expression
 this saves six bytes and eight cycles per iteration with static calls,

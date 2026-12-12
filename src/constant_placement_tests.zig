@@ -58,7 +58,29 @@ test "constant placement recovers both groups in complete applications" {
         try std.testing.expect(std.mem.indexOf(u8, scheduled, "    sta drawBoard_i\n    tay\n    lda #0\n") != null);
         try std.testing.expect(std.mem.indexOf(u8, scheduled, "    lda drawBoard_i\n    tay\n") == null);
         const slots = @import("codegen/tass64/display_slots.zig");
-        try std.testing.expectEqualStrings(final, try slots.rewrite(a, p, scheduled, 1248, rotation.owner) orelse return error.NoSlots);
+        const compact = try slots.rewrite(a, p, scheduled, 1248, rotation.owner) orelse return error.NoSlots;
+        const screen = @import("codegen/tass64/screen_page.zig");
+        try std.testing.expectEqualStrings(final, try screen.rewrite(a, p, compact, 1248, rotation) orelse return error.NoScreenPage);
+        try std.testing.expect(try screen.rewrite(a, p, final, 1248, rotation) == null);
+        try std.testing.expect(try screen.rewrite(a, p, compact, 2048, rotation) == null);
+        const prefix = "zeropage_loop_inline_drawCell_pixelOffset_8_";
+        try std.testing.expect(std.mem.indexOf(u8, final, prefix ++ "screen:\n    ldy #0\n    stx zeropage_ptr_tmp+1\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    txa\n    adc #211\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    sbc #4\n    tax\n    jmp " ++ prefix ++ "exit") != null);
+        for ([_][2][]const u8{
+            .{ "    .byte 0,1,1,38,1,1,38,1,1", "    .byte 0,1,1,39,1,1,38,1,1" },
+            .{ "    jsr $ffe4", "    jmp " ++ prefix ++ "masked" },
+            .{ "    jsr $ffe4", "    jmp " ++ prefix ++ "binary" },
+            .{ "    sta $d020", "    sta $090f" },
+            .{ "    adc #216", "    adc #217" },
+            .{ "    ldy #0\n    txa\n    bcs " ++ prefix, "    ldy #1\n    txa\n    bcs " ++ prefix },
+            .{ "    adc #1\n    bcs " ++ prefix, "    adc #2\n    bcs " ++ prefix },
+            .{ "    jmp " ++ prefix ++ "binary", "    jmp " ++ prefix ++ "rotate" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, compact, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, compact));
+            try std.testing.expect(try screen.rewrite(a, p, bad, 1248, rotation) == null);
+        }
         try std.testing.expect(try slots.rewrite(a, p, final, 1248, rotation.owner) == null);
         const prior = try placement.Image.scan(a, p, scheduled, 1248) orelse return error.NoImage;
         const now = try placement.Image.scan(a, p, final, 1248) orelse return error.NoImage;

@@ -124,7 +124,6 @@ pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, pla
     const state = operand(lines[5], .adc) orelse return null;
     const output = operand(lines[12], .sta) orelse return null;
     const scratch = operand(lines[14], .sty) orelse return null;
-    const pixel = operand(lines[15], .sty) orelse return null;
     const counter = operand(lines[45], .inc) orelse return null;
     const stride = machine.Instruction.parse(std.mem.trim(u8, lines[4], " ")) orelse return null;
     if (stride.op != .lda or stride.operand != .indexed or stride.operand.indexed.base.offset != 0 or !std.mem.endsWith(u8, lines[4], ",y")) return null;
@@ -134,7 +133,7 @@ pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, pla
     if (count_limit < 4 or count_limit > 32) return null;
     if (!std.mem.eql(u8, lines[13], try fmt(a, "    stx {s}+1", .{output}))) return null;
     var bytes: Bytes = .{};
-    for ([_]Text{ capture, formal, scratch, pixel, counter, operand(lines[16], .lsr) orelse return null, operand(lines[17], .ror) orelse return null }) |name| {
+    for ([_]Text{ capture, formal, scratch, operand(lines[15], .sty) orelse return null, counter, operand(lines[16], .lsr) orelse return null, operand(lines[17], .ror) orelse return null }) |name| {
         if (!bytes.claim(image, name, 1)) return null;
     }
     if (!bytes.claim(image, state, 2) or !bytes.claim(image, output, 2) or !bytes.claim(image, stride.operand.indexed.base.name, count_limit)) return null;
@@ -150,22 +149,8 @@ pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, pla
     try w.writeAll(sections);
     try w.print("{s}exit:\n    dey\n    sty {s}\n    sty {s}\n    sty {s}\n", .{ prefix, capture, formal, scratch });
     try w.print("    stx {s}+1\n    stx {s}+1\n    lda zeropage_ptr_tmp\n    sta {s}\n    sta {s}\n    lda #{d}\n    ldy #0\n{s}\n", .{ state, output, state, output, count_limit, lines[49] });
-    // CPY leaves carry clear on every taken backedge. The two arms
-    // overwrite only the pointer high byte after caching the low byte.
-    try w.print("{s}\n{s}\n    adc zeropage_ptr_tmp\n{s}\n{s}\n{s}\n", .{ lines[0], lines[4], lines[7], lines[8], lines[9] });
-    const low = operand(lines[17], .ror).?;
-    const narrow = try narrowMask(a, p, text, plan, operand(lines[16], .lsr).?, low, counter, capture, count_limit);
-    if (narrow) {
-        try w.print("{s}\n    lsr {s}\n{s}masked:\n", .{ lines[15], low, prefix });
-    } else {
-        try w.print("{s}\n", .{lines[11]});
-        for (lines[15..18]) |line| try w.print("{s}\n", .{line});
-    }
-    for (lines[18..45]) |line| try w.print("{s}\n", .{line});
-    try w.print("    ldy {s}\n    iny\n    cpy #{d}\n{s}\n    sty {s}\n    jmp {s}exit\n", .{ pixel, count_limit, lines[48], counter, prefix });
-    if (narrow) {
-        try w.print("{s}\n{s}\n{s}\n{s}\n    jmp {s}masked\n    .fill 13,0\n", .{ lines[11], lines[15], lines[16], lines[17], prefix });
-    } else try w.writeAll("    .fill 22,0\n");
+    const narrow = try narrowMask(a, p, text, plan, operand(lines[16], .lsr).?, operand(lines[17], .ror).?, counter, capture, count_limit);
+    try w.writeAll(try emitBody(a, plan, if (narrow) .narrow else .wide) orelse return null);
     const edited = try std.mem.replaceOwned(u8, a, text, before, buf.written());
     const final = try placement.Image.scan(a, p, edited, index) orelse return null;
     if (final.labels.count() != image.labels.count() + 1 + @as(usize, @intFromBool(narrow)) or final.pc[final.lines.len] != image.pc[image.lines.len] or final.labels.get(rotate) != pc) return null;
@@ -176,4 +161,61 @@ pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, pla
         if (final.labels.get(item.key_ptr.*) != addr) return null;
     }
     return edited;
+}
+
+pub const Mode = enum { wide, narrow, screen };
+
+// Reproduce the exact earlier schedule when checking a later candidate.
+// All operands come from the real recurrence inliner, including both arms.
+pub fn emitBody(a: std.mem.Allocator, plan: Plan, mode: Mode) !?Text {
+    const prefix = plan.prefix;
+    var lines: [50]Text = undefined;
+    var it = std.mem.tokenizeScalar(u8, plan.code, '\n');
+    for (&lines) |*line| line.* = it.next() orelse return null;
+    if (it.next() != null) return null;
+    const low = operand(lines[17], .ror) orelse return null;
+    const pixel = operand(lines[15], .sty) orelse return null;
+    const counter = operand(lines[45], .inc) orelse return null;
+    const compare = machine.Instruction.parse(lines[47]) orelse return null;
+    if (compare.op != .cmp or compare.operand != .immediate) return null;
+    const count_limit = machine.integer(compare.operand.immediate) orelse return null;
+    var buf: std.Io.Writer.Allocating = .init(a);
+    const w = &buf.writer;
+    // CPY leaves carry clear on every taken backedge. The two arms
+    // overwrite only the pointer high byte after caching the low byte.
+    try w.print("{s}\n{s}\n    adc zeropage_ptr_tmp\n{s}\n{s}\n{s}\n", .{ lines[0], lines[4], lines[7], lines[8], lines[9] });
+    if (mode != .wide) {
+        try w.print("{s}\n    lsr {s}\n{s}masked:\n", .{ lines[15], low, prefix });
+    } else {
+        try w.print("{s}\n", .{lines[11]});
+        for (lines[15..18]) |line| try w.print("{s}\n", .{line});
+    }
+    if (mode == .screen) {
+        if (!std.mem.eql(u8, lines[22], "    adc #4") or !std.mem.eql(u8, lines[34], "    adc #3") or
+            !std.mem.eql(u8, lines[28], "    adc #216") or !std.mem.eql(u8, lines[40], "    adc #216")) return null;
+        try w.print("    sta zeropage_ptr_tmp\n{s}screen:\n    ldy #0\n    stx zeropage_ptr_tmp+1\n{s}\n", .{ prefix, lines[21] });
+        // LDA, STA and TXA preserve the branch carry. Add $d8-$04
+        // on the clear arm and one less on the set arm.
+        for ([_]usize{ 24, 36 }, 0..) |first, arm| {
+            try w.print("{s}\n    sta (zeropage_ptr_tmp),y\n    txa\n    adc #{d}\n    sta zeropage_ptr_tmp+1\n{s}\n    sta (zeropage_ptr_tmp),y\n", .{ lines[first], 0xd8 - 4 - arm, lines[first + 6] });
+            if (arm == 0) try w.print("{s}\n{s}\n", .{ lines[32], lines[33] });
+        }
+        try w.print("{s}\n", .{lines[44]});
+    } else for (lines[18..45]) |line| try w.print("{s}\n", .{line});
+    try w.print("    ldy {s}\n    iny\n    cpy #{d}\n{s}\n    sty {s}\n", .{ pixel, count_limit, lines[48], counter });
+    // CPY sets carry on exit. For X in 4..7, SBC #4 restores the
+    // offset high with C=1 and V=0, matching CPY after ADC #216 on
+    // 0..3. The shared exit restores A/Y/N/Z before the original join.
+    if (mode == .screen) try w.writeAll("    txa\n    sbc #4\n    tax\n");
+    try w.print("    jmp {s}exit\n", .{prefix});
+    if (mode == .wide) {
+        try w.writeAll("    .fill 22,0\n");
+    } else {
+        try w.print("{s}\n", .{lines[11]});
+        if (mode == .screen) try w.writeAll("    sta zeropage_ptr_tmp\n    txa\n    clc\n    adc #4\n    tax\n");
+        try w.print("{s}\n{s}\n{s}\n    jmp {s}{s}\n    .fill {d},0\n", .{
+            lines[15], lines[16], lines[17], prefix, if (mode == .screen) "screen" else "masked", @as(u8, if (mode == .screen) 11 else 13),
+        });
+    }
+    return buf.written();
 }

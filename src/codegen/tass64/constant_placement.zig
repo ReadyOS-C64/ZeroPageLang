@@ -451,7 +451,9 @@ pub fn rewriteWithRotation(allocator: Allocator, p: ast.Program, assembly: Text,
                 const calls = try @import("display_calls.zig").rewrite(a, p, final, index_bytes, r.owner);
                 const scheduled = calls orelse return try allocator.dupe(u8, final);
                 const compact = try @import("display_slots.zig").rewrite(a, p, scheduled, index_bytes, r.owner);
-                return try allocator.dupe(u8, compact orelse scheduled);
+                const packed_text = compact orelse return try allocator.dupe(u8, scheduled);
+                const screen = try @import("screen_page.zig").rewrite(a, p, packed_text, index_bytes, r);
+                return try allocator.dupe(u8, screen orelse packed_text);
             }
         }
     }

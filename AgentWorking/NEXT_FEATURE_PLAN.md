@@ -1,25 +1,29 @@
-# Next optimizer work on indexed display loops
+# Next optimizer work on private code after inlining
 
-Use [R304](PRIVATE_WORD_WRITES_R304.md) as the baseline. Reproduce
-the [display trial](optimization/round304-display-probe.py) and keep
-the eight paired ABI controls, XOR and both application families.
+Use [R305](SCREEN_PAGE_R305.md) as the baseline and reproduce the
+[size experiment](optimization/round305-size-probe.py). Both games
+can save 201 bytes while keeping their keyboard timings.
 
-1. Prove bounded seed and stride ranges for the closed binary loop.
-   Keep the screen page in X and Y zero at the stores. The trial
-   saved 40 cycles per cell. The indexed variant changed 6,072 dummy
-   reads per game and must stay disabled.
-2. Check both entry jumps, page transitions, final X, C and V,
-   the private bytes and decimal path. Reject unknown base ranges,
-   observers, extra incoming edges and page cost regressions.
-3. Replay both games at cell, board, render and keyboard boundaries.
-   Check ordered bus accesses, calls, all source bytes and return
-   registers. Include faults at page boundaries. Broaden the same
-   bounds analysis to other display loops and the spreadsheet.
+1. Track direct, indirect, exported, module and DLL roots through
+   inlining. Remove a private standalone routine only when every
+   remaining entry and physical observer is excluded. Preserve frame
+   bytes still used by the inline code.
+2. Reorder whole groups with their private data. Check branch pages,
+   indexed reads, old and new encoded operand addresses, pointer
+   origins and real return words. Keep the measured slow deletion
+   as a negative control. Use bounded layout search.
+3. Check every retained entry and the source behavior of the removed
+   routine, including decimal calls. Replay both games, the spreadsheet,
+   all paired ABI and XOR controls and module sidecars. Look for other
+   size opportunities beyond the closed display family.
 
-Keep R137 and prior-round results separate. R274 remains provisional.
-Use Peddle first and run VICE after the candidate settles.
+Keep R137 and previous-round results separate. R274 remains provisional.
+Use Peddle first and settle the candidate in VICE.
 
 ## Earlier milestones
+
+[R305](SCREEN_PAGE_R305.md) carries the screen page in X and saves
+360 cycles per board in both games at unchanged size.
 
 [R304](PRIVATE_WORD_WRITES_R304.md) removes private word stores across
 calls. Four profiles save 48 bytes and 681,984 cycles in total.

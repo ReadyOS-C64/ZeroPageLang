@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Recover the last arithmetic flags when biasing a register
+
+[R305](SCREEN_PAGE_R305.md) keeps the screen page in X. The final
+SBC restores the offset and must reproduce the previous C and V.
+TAX sets Z from the offset high byte while the old CPY always set Z.
+Check this precise intermediate value, then verify equality after
+DEY. Moving the initial pointer write across the mask update also
+requires checking its actual address and value. Replaying the old
+and new schedules through a shared emitter keeps that proof tied
+to the real code.
+
 ## Check the read before an indexed store
 
 The [R304 display trial](PRIVATE_WORD_WRITES_R304.md#separate-display-experiment)

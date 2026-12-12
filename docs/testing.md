@@ -1,5 +1,24 @@
 # Testing
 
+## Replaying R305 screen page carry
+
+Use R304 at `1323bd5` for BEFORE and R305 for AFTER.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_screen_page.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round305-size-probe.py "$out/size" --compiler "$AFTER"
+```
+
+The replay binds both games to the previous image hashes and the
+screen-page trial. It checks the loaded mask parameters, screen and
+color pre-write reads, display writes, page carry, exit registers and
+real calls. The seven domains include the original binary and decimal
+cell grid. Each binary cell must save exactly 40 cycles. The last
+command prices a separate experiment removing an unused routine.
+
 ## Replaying R304 private word writes
 
 Use the R303 compiler at `7c51730` for BEFORE and R304 for AFTER.
