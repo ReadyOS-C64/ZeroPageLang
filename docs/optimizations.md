@@ -1,5 +1,11 @@
 # Optimizations
 
+The compiler can use Y to copy an argument across a predicate while
+keeping a word in A/X. Both arms must overwrite Y before its next use
+and the first addition must replace the flags from the omitted reload.
+[R284](../AgentWorking/SELECTOR_REGISTER_R284.md) saves 324 cycles
+per board redraw in both games at unchanged size.
+
 In a private inlined word recurrence with proven clear carry, the compiler
 can test decimal mode by adding one to $99. The binary path reuses clear
 carry for the stride. The decimal path restores the original register and

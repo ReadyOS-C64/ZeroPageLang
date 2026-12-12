@@ -131,7 +131,7 @@ test "recurrence forwards only the adjacent private capture and preserves its st
     const start = std.mem.indexOf(u8, after, "; zeropage_loop_capture source=drawCell_pixel\n    sta drawCell_pixel\n").?;
     const end = std.mem.indexOfPos(u8, after, start, "    sta pixelOffset_pixel\n").?;
     try std.testing.expect(std.mem.indexOf(u8, after[start..end], "    lda drawCell_pixel\n") == null);
-    try std.testing.expect(std.mem.indexOf(u8, after[end..], "    lda drawCell_pixel\n    sta zeropage_call_arg_2\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after[end..], "    ldy drawCell_pixel\n    sty zeropage_call_arg_2\n") != null);
     try std.testing.expectEqual(std.mem.count(u8, before, "    sta drawCell_pixel\n"), std.mem.count(u8, after, "    sta drawCell_pixel\n"));
     try std.testing.expectEqual(std.mem.count(u8, before, "    sta pixelOffset_pixel\n"), std.mem.count(u8, after, "    sta pixelOffset_pixel\n"));
     for ([_][]const u8{ "    lda #0", "    tax", "    sta drawCell_chosen_color", "entry_before_reload:", "; zeropage_future_observer", "    beq for_8_done" }) |edit| {
@@ -165,5 +165,36 @@ test "inline carry guard restores decimal entry and feeds binary ADC without CLC
         const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
         try std.testing.expect(!std.mem.eql(u8, before, changed));
         try std.testing.expect(try pass.rewrite(a, parsed.program, changed) == null);
+    }
+}
+
+test "recurrence selector uses Y only across a closed predicate and two killing arms" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const input = try std.mem.replaceOwned(u8, a, text, "drawCell", "paintTile");
+    const parsed = try parser.parseSource(a, input);
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
+    const selected = "    ldy paintTile_pixel\n    sty zeropage_call_arg_2\n    sty glyphFilled_pixel\n";
+    try std.testing.expect(std.mem.indexOf(u8, after, selected) != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "if_39_then:\n    clc\n    adc #0\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "if_39_else:\n    adc #0\n") != null);
+    try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, after, "    lda paintTile_offset\n"));
+    for ([_][2][]const u8{
+        .{ "    sta glyphFilled_pixel\n", "    sta paintTile_offset\n" },
+        .{ "    sta glyphFilled_pixel\n", "    sta glyphFilled_pixel\n    tya\n" },
+        .{ "    sta glyphFilled_pixel\n", "    sta glyphFilled_pixel\n    sty paintTile_selected\n" },
+        .{ "    sta glyphFilled_pixel\n", "    sta glyphFilled_pixel\n; zeropage_future_observer\n" },
+        .{ "    bcc if_39_else\n", "    bcc if_39_done\n" },
+        .{ "    ror zeropage_loop_mask_paintTile_8_low\n", "    ror paintTile_offset\n" },
+        .{ "    lda paintTile_offset\n", "    lda paintTile_offset+1\n" },
+        .{ "paintTile:\n", "paintTile:\n    bne if_39_then\n" },
+    }) |edit| {
+        const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        if (try pass.rewrite(a, parsed.program, changed)) |result|
+            try std.testing.expect(std.mem.indexOf(u8, result, "    ldy paintTile_pixel\n") == null);
     }
 }

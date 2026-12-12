@@ -1,5 +1,21 @@
 # Testing
 
+## Replaying the R284 selector register change
+
+Use the R283 compiler at `076d391` for `BEFORE` and the R284 build for
+`AFTER`. Keep the unchanged application sources and pinned assembler.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_selector_register.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 32,768 extra cases per game in `source-binding-proof.json`,
+28 rejected corruptions in `adverse/proof.json` and 1,656,358 pairs
+in `native-proof.json`. See [R284](../AgentWorking/SELECTOR_REGISTER_R284.md)
+for the register comparison and timing domains.
+
 ## Replaying the R283 carry guard
 
 Set `BEFORE` to the R282 compiler from `b08e991` and `AFTER` to the R283

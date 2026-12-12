@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Preserving A across a two-way predicate
+
+When A holds the low byte of a word, move a short ordinary byte copy to
+Y if both successors overwrite Y before using it. Check the addressing
+mode of every replacement, physical destinations of intervening writes,
+all entry edges and the flags of the skipped reload. The [R284 replay](SELECTOR_REGISTER_R284.md)
+compares both conditional paths up to the first shared register state.
+Preserve inlined argument checks inside the window even when physical
+registers differ. Record unreachable padding separately from size gains.
+
 ## Reusing a mode check's carry
 
 A test for binary arithmetic can double as a carry definition. For the

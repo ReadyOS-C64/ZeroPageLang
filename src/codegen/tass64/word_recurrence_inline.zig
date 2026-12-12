@@ -359,7 +359,9 @@ fn carryGuard(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, 
         if (!checked) return null;
         edges += 1;
     }
-    return if (edges == 3) result else null;
+    if (edges != 3) return null;
+    const done = try std.fmt.allocPrint(a, "{s}done", .{prefix});
+    return try @import("selector_register.zig").rewrite(a, program, after, done) orelse result;
 }
 
 fn pageSafe(old_pc: u32, old_target: u32, new_pc: u32, new_target: u32) bool {

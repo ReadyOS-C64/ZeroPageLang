@@ -1,6 +1,6 @@
 # Next optimizer work on application size and loop speed
 
-Use [R283](CARRY_GUARD_R283.md) as the baseline. Work exclusively in the
+Use [R284](SELECTOR_REGISTER_R284.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
@@ -8,8 +8,11 @@ stack pairs and the complete application differential.
    [R283 prototypes](optimization/round283-startup-probes.json) save
    58, 157 or 237 bytes in both games and 305 startup cycles while
    retaining the original game and board addresses. Prefer the largest
-   proven layout. Trace unchecked writes through each record pointer,
-   particularly the move counter and history stores. Include changed
+   proven layout. The [index scan](optimization/round284-startup-observers.json)
+   identifies 16 reachable operand bytes for an unconstrained counter.
+   Prove count bounded by occupancy across resets, valid moves and
+   restored AI simulations. An O-history counter of 13 can already
+   hit the pointer. Check binary and decimal index arithmetic separately. Include changed
    scratch operands in early code, indexed copy loops, all fixed origins
    and return bytes. If an index can reach a changed byte, require a
    proven bound or retain the existing layout. Keep public roots out.
@@ -28,6 +31,8 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R283](CARRY_GUARD_R283.md) reused carry for 306 cycles per redraw.
 
 [R282](CAPTURE_FORWARDING_R282.md) forwarded a private loop capture and
 saved 324 cycles per redraw.
