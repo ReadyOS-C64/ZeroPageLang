@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Keep argument stores on the owning side of a call
+
+[R318](ARGUMENT_COPY_R318.md) preserves the second word in registers
+while the wrapper copies the first. Every incoming edge must prove
+both the source value and a way to restore the borrowed register.
+At fixed stack depth an immediate LDY can restore Y, provided the
+next frame setup kills N/Z. Check the removed reads individually
+and keep all writes in the comparison. Hoisting stores above the
+current software stack can expose a future frame to observers.
+
 ## Convert a decimal-sensitive countdown before using DEY
 
 [R317](COUNTDOWN_R317.md) handles a count of $10 by subtracting one

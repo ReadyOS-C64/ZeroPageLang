@@ -851,7 +851,7 @@ test "shared stack links preserve child frames but skip an unread saved pair" {
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, before, packet));
         const after = try links.shared(a, p, before) orelse return error.ExpectedSharedLink;
         try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, packet, ""), after);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeArgumentCopyForTest(a, p));
         try std.testing.expect(try links.shared(a, p, after) == null);
         for ([_][2][]const u8{
             .{ "    ldy zeropage_stack_fp\n", "    ldy zeropage_stack_fp\n    lda $c808,y\n" },
@@ -879,6 +879,44 @@ test "shared stack links preserve child frames but skip an unread saved pair" {
             try std.testing.expect(!std.mem.eql(u8, source, variant));
             const q = (try parser.parseSource(a, variant)).program;
             try std.testing.expect(try links.shared(a, q, before) == null);
+        }
+    }
+}
+
+test "argument copy reuses incoming registers for both private word conventions" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const copy = @import("codegen/tass64/argument_copy.zig");
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        for ([_][]const u8{ "static", "stack" }) |abi| {
+            const stack = std.mem.eql(u8, abi, "stack");
+            const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_{s}.zp64", .{ name, abi });
+            const src = try read(a, path);
+            const p = (try parser.parseSource(a, src)).program;
+            const before = try pipeline.emitBeforeArgumentCopyForTest(a, p);
+            const after = try copy.rewrite(a, p, before) orelse return error.ExpectedArgumentCopy;
+            const old = if (stack) "    lda $c800\n    sta $c80a\n    lda $c801\n    sta $c80b\n    ldx $c803\n    lda $c802\n" else "    ldx workload_adjust_state+1\n    lda workload_adjust_state\n    sta workload_mix_state\n    stx workload_mix_state+1\n    ldx workload_adjust_input+1\n    lda workload_adjust_input\n";
+            const new = if (stack) "    ldy $c800\n    sty $c80a\n    ldy $c801\n    sty $c80b\n    ldy #$08\n" else "    lda workload_adjust_state\n    sta workload_mix_state\n    lda workload_adjust_state+1\n    sta workload_mix_state+1\n    tya\n";
+            try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, old, new), after);
+            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+            try std.testing.expect(try copy.rewrite(a, p, after) == null);
+            for ([_][2][]const u8{
+                .{ "    jsr workload_adjust", "    inx\n    jsr workload_adjust" },
+                .{ "    jsr workload_adjust", "    jsr workload_adjust\n    jsr workload_adjust" },
+                .{ "workload_adjust:\n", "workload_adjust:\n    iny\n" },
+                .{ "    jsr benchmark", "    bcc zeropage_stack_bias_carry_0\n    jsr benchmark" },
+                .{ "    jsr benchmark", "    jmp workload_adjust\n    jsr benchmark" },
+                .{ "    jsr benchmark", "    lda $0101\n    jsr benchmark" },
+                .{ if (stack) "    ldy #$08\n    sty zeropage_stack_sp" else "    tay\n    ldx #1", if (stack) "    ldy #$09\n    sty zeropage_stack_sp" else "    tax\n    ldx #1" },
+                .{ if (stack) "    sta $c80b" else "    sta workload_mix_state\n", if (stack) "    sta $c803" else "    sta workload_adjust_input\n" },
+            }) |edit| {
+                const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+                try std.testing.expect(!std.mem.eql(u8, before, changed));
+                if (try copy.rewrite(a, p, changed) != null) return error.UnsafeArgumentCopy;
+            }
+            const exported = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn workload_adjust(", "export fn workload_adjust("))).program;
+            try std.testing.expect(try copy.rewrite(a, exported, before) == null);
         }
     }
 }

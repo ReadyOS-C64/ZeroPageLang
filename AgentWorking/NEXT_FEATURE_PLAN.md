@@ -1,24 +1,26 @@
-# Next optimizer work on private argument forwarding
+# Next optimizer work on full applications
 
-Start from [R317](COUNTDOWN_R317.md). Its [callee-side trial](optimization/round317-argument-probe.py)
-saves six cycles per iteration in both word workloads and both
-calling conventions. All parameter writes stay in their original
-routine. Preserve this advantage over the earlier R315 experiment.
+Start from [R318](ARGUMENT_COPY_R318.md). Use the two Spreadsheet
+images to test the restoring loop in a larger program.
 
-1. Establish the register values at each incoming JSR and prove the
-   absence of other entries. Bind both words to private frames and
-   preserve store order. Restore Y and N/Z before the nested call.
-   Check both paths of the carry adjustment and final branch layout.
-2. Verify the four images with Peddle at every call and return.
-   Compare typed arguments, hardware payloads, stack links and
-   registers. Include alternate entries, aliasing, variable stack
-   depth and exported routines as rejection cases. Rerun the paired
-   calibration grid.
-3. Continue the [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md)
-   with precise address bounds for indirect accesses and inline
-   assembly.
+1. Evaluate fixed-address replacements for the PHA/PLA form of
+   division. Preserve incoming Y, hardware stack contents, scratch
+   bytes, decimal behavior and all code and data outside the edit.
+   Measure each routine with Peddle before changing compiler policy.
+2. Inspect [R313](PRIVATE_SHIFTS_R313.md) observer constraints.
+   Check the addresses reached by indirect operations and inline
+   assembly, including possible banking and interrupt effects.
+   Distinguish reads of code from accesses to ordinary RAM.
+3. Keep exports and modules protected. Verify any compiler change
+   against both parameter conventions, production images, Peddle
+   and normal IRQ VICE. Report application and routine timing
+   separately.
 
 ## Earlier milestones
+
+[R318](ARGUMENT_COPY_R318.md) reuses both bytes of an incoming word
+inside a private wrapper. Four profiles each save six cycles per
+iteration and four to five PRG bytes.
 
 [R317](COUNTDOWN_R317.md) normalizes the countdown once and reuses
 X. Both division programs save two bytes and 184 cycles per case.

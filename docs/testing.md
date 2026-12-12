@@ -1,5 +1,23 @@
 # Testing
 
+## Replaying R318 private argument copies
+
+Use BEFORE at `b8c0eda` and AFTER at R318. Use the pinned assembler
+and Peddle sources as for R317. The first command after compilation
+checks both calling conventions and rejects damaged images. The
+second replays the existing static call suite.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_argument_copy.py --oracle "$out/check" \
+  --before "$BEFORE" --after "$AFTER" --output "$out/words"
+python3 -B scripts/verify_static_calls.py --oracle "$out/check" \
+  --before "$BEFORE" --after "$AFTER" --output "$out/static"
+```
+
 ## Replaying R317 countdown and the private argument trial
 
 Use BEFORE at `dbc07ec`, AFTER at R317 and the tools described under

@@ -191,6 +191,13 @@ fn render(a: Allocator, p: ast.Program, ctx: Context, plan: Plan, order: ?Order)
 // Map every retained line back to its original instruction, including
 // reordered stores. The caller proves the semantics of each changed window.
 pub fn verifyShortening(a: Allocator, p: ast.Program, ctx: Context, text: Text, original: []const usize) !?Result {
+    return verifyMapped(a, p, ctx, text, original, null);
+}
+
+// A shortening may replace an absolute load with a shorter register
+// transfer or literal at one proved site. Keep all pointer, layout and
+// access checks for every other instruction, including every store.
+pub fn verifyMapped(a: Allocator, p: ast.Program, ctx: Context, text: Text, original: []const usize, replaced_load: ?usize) !?Result {
     const ns = ctx.graph.nodes.items;
     const lines = ctx.graph.raw.items;
     const final = try Context.buildForMode(a, p, text, true) orelse return null;
@@ -203,14 +210,25 @@ pub fn verifyShortening(a: Allocator, p: ast.Program, ctx: Context, text: Text, 
         const raw = original[node.index];
         const i = old_node[raw] orelse return null;
         if (ns[i].zone != node.zone or ns[i].runtime != node.runtime) return null;
+        const shorter = raw == replaced_load;
+        if (shorter) {
+            const load = Inst.parse(ns[i].text) orelse return null;
+            const replacement = Inst.parse(node.text) orelse return null;
+            if (load.op != .ldx or (load.operand != .address and load.operand != .direct)) return null;
+            if (!same(node.text, "tya") and !(replacement.op == .ldy and replacement.operand == .immediate and
+                (machine.integer(replacement.operand.immediate) orelse return null) < 256)) return null;
+        }
         if (ctx.stack) |stack| {
             const after = final.stack.?.proof;
             if (!std.meta.eql(stack.proof.frame_pointer_bounds[raw], after.frame_pointer_bounds[node.index]) or
                 !std.meta.eql(stack.proof.stack_pointer_bounds[raw], after.stack_pointer_bounds[node.index]) or
-                !std.meta.eql(stack.proof.access_bounds[raw], after.access_bounds[node.index])) return null;
+                (!shorter and !std.meta.eql(stack.proof.access_bounds[raw], after.access_bounds[node.index]))) return null;
+            if (shorter and after.access_bounds[node.index] != .unvisited) return null;
         }
         if (i + 1 < ns.len and j + 1 < final.pcs.len and node.zone == .code and layout.label(node.text) == null) {
-            if (ctx.pcs[i + 1] - ctx.pcs[i] != final.pcs[j + 1] - final.pcs[j]) return null;
+            const old_width = ctx.pcs[i + 1] - ctx.pcs[i];
+            const new_width = final.pcs[j + 1] - final.pcs[j];
+            if (if (shorter) old_width != 3 or new_width >= old_width else old_width != new_width) return null;
         }
         const inst = Inst.parse(node.text) orelse continue;
         if (layout.conditional(inst.op)) {

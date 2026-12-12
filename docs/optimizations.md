@@ -1,5 +1,11 @@
 # Optimizations
 
+[R318](../AgentWorking/ARGUMENT_COPY_R318.md) reuses a second word
+argument across private wrapper calls. The sum and expression
+benchmarks save six cycles per iteration and four to five bytes in
+both static and software-stack builds. All parameter stores remain
+in the wrapper.
+
 [R317](../AgentWorking/COUNTDOWN_R317.md) uses a single subtraction
 to preserve both binary and decimal trip counts before switching
 to DEY. The division programs each save two bytes and another 6.50%
