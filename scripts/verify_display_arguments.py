@@ -247,10 +247,10 @@ def staged_checker(out):
     return checker(out, src)
 
 
-def main():
+def verify(description, history, build_checker, bind_images):
     if not __debug__:
         raise RuntimeError("requires Python assertions")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
@@ -259,8 +259,8 @@ def main():
         parser.error("provide both compilers or use existing emissions")
     out = args.output
     out.mkdir(exist_ok=True, parents=True)
-    oracle = staged_checker(out)
-    prior = read(HISTORY / "round306-private-placement.json")
+    oracle = build_checker(out)
+    prior = read(HISTORY / history)
     compilers = (args.before or out / "zp64c-before", args.after or out / "zp64c-candidate")
     jobs, bindings, faults = [], [], []
     for index, name in enumerate(("original", "idiomatic"), 39):
@@ -276,7 +276,7 @@ def main():
                     capture_output=True,
                 )
         plan = out / f"{name}.plan"
-        binding = bind(name, before, after, plan, prior)
+        binding = bind_images(name, before, after, plan, prior)
         images, special = exported(out, binding["source"], name, compilers)
         binding["export_sha256"] = sha(images[1])
         jobs.append((name, "export", *images, special))
@@ -287,8 +287,9 @@ def main():
             data = bytearray(raw)
             data[addr - ORIGIN + 2] ^= 1
             damaged.write_bytes(data)
+            mode = binding.get("fault_mode", "keys")
             q = subprocess.run(
-                [oracle, before, damaged, plan, "keys"], check=False, capture_output=True, text=True
+                [oracle, before, damaged, plan, mode], check=False, capture_output=True, text=True
             )
             assert q.returncode == 5 and "native failure" in q.stderr, (addr, q.stderr)
             faults.append({"name": name, "pc": addr})
@@ -356,4 +357,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    verify(__doc__, "round306-private-placement.json", staged_checker, bind)

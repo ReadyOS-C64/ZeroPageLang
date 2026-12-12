@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying R309 recurrence compaction
+
+Set BEFORE to R308 at `24aeb0c` and AFTER to R309.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_recurrence_clone.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round309-seed-probe.py "$out"
+```
+
+The [native replay](../AgentWorking/RECURRENCE_CLONE_R309.md)
+reconstructs the full PRGs and runs the R306 lockstep checker. The
+last command measures separate experimental edits to the emitted
+assembly. Only the first two commands check the shipped images.
+
 ## Replaying R308 display argument optimization
 
 Use the R307 compiler at `abe67f1` for BEFORE and R308 for AFTER.

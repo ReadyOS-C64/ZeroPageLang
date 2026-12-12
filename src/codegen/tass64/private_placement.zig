@@ -250,7 +250,8 @@ fn mapIndexed(a: Allocator, prior: Image, im: Image, checked: ?[]const usize) !?
 }
 
 pub fn rewrite(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan) !?Text {
-    return optimize(a, p, scheduled, text, index, plan, true);
+    const staged = try optimize(a, p, scheduled, text, index, plan, true) orelse return null;
+    return try compact(a, p, staged, index, plan) orelse staged;
 }
 pub fn optimize(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index: u32, plan: Plan, staging: bool) !?Text {
     if (p.zeropage_module != null or p.zeropage_options.modules != null) return null;
@@ -271,7 +272,7 @@ pub fn optimize(a: Allocator, p: ast.Program, scheduled: Text, text: Text, index
     if (im.pc[tail] != im.pc[im.lines.len]) return null;
     const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
     const checked = try replay(a, p, scheduled, im) orelse return null;
-    const pruned = try arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked, bounded) orelse return null;
+    const pruned = try arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked, bounded, null) orelse return null;
     if (!staging) return pruned;
     return try stage(a, p, pruned, index, plan, pred, root) orelse pruned;
 }
@@ -291,10 +292,81 @@ fn stage(a: Allocator, p: ast.Program, pruned: Text, index: u32, plan: Plan, pre
     const frame = find(im, 0, try fmt(a, "; zeropage_section_begin owner=function:{s} kind=static_frame ", .{pred.name})) orelse return null;
     const tail = find(im, frame, "; module rodata constants") orelse return null;
     const fs = (try loops.collectFunctions(a, im.lines)).items;
-    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked, bounded);
+    return arrange(a, p, im, before, .{ .first = frame, .end = frame }, frame, tail, fs, pred, root, checked, bounded, null);
 }
 
-fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span, frame: usize, tail: usize, fs: []const loops.Function, pred: Predicate, root: Text, checked: []const usize, bounded: []const usize) !?Text {
+const Tables = struct {
+    keep: [2]Span,
+
+    fn bytes(t: Tables, im: Image) u32 {
+        return t.keep[0].size(im) + t.keep[1].size(im);
+    }
+};
+
+// The rotated loop still reads the step table and the decimal fallback
+// calls the source function. Only the old native clone and literal padding
+// between these two tables and the surrounding functions are disposable.
+// This consumes a successfully placed private display image, whose other
+// indexed accesses have already passed replay and the address audit.
+pub fn compact(a: Allocator, p: ast.Program, text: Text, index: u32, plan: Plan) !?Text {
+    if (!@import("word_loop_layout.zig").privateProgram(p)) return null;
+    const pred = try predicate(a, p, plan) orelse return null;
+    const proof = try @import("occupancy.zig").prove(a, p) orelse return null;
+    const root = try fmt(a, "main_{s}", .{proof.root});
+    const im = try Image.scan(a, p, text, index) orelse return null;
+    const bounded = try tableReads(a, im, text, plan, pred) orelse return null;
+    const selector = find(im, 0, "; zeropage_section_begin owner=compiler:selector_add_") orelse return null;
+    const code = find(im, 0, "; zeropage_section_begin owner=compiler:loop_step_") orelse return null;
+    const end = find(im, code, "; zeropage_section_end owner=compiler:loop_step_") orelse return null;
+    const steps = end + 1;
+    if (code != selector + 4 or selector < 6 or steps + 6 >= im.lines.len or
+        !std.mem.endsWith(u8, im.lines[code], " kind=code lifetime=static address=near") or
+        !std.mem.startsWith(u8, im.lines[steps], "; zeropage_section_begin owner=compiler:loop_step_")) return null;
+    const tables = Tables{ .keep = .{
+        .{ .first = selector, .end = code },
+        .{ .first = steps, .end = steps + 4 },
+    } };
+    const select_name = layout.label(im.lines[selector + 1]) orelse return null;
+    if (!same(layout.label(im.lines[steps + 1]) orelse return null, pred.steps)) return null;
+    for (tables.keep) |span| {
+        const name = layout.label(im.lines[span.first + 1]) orelse return null;
+        if (span.size(im) != pred.limit or im.labels.get(name) != im.pc[span.first] or
+            !std.mem.endsWith(u8, im.lines[span.end - 1], " kind=rodata") or
+            storage.dataBytes(std.mem.trim(u8, im.lines[span.first + 2], " ")) != pred.limit) return null;
+    }
+    // Derive the removed extent from adjacent numeric zero fills. A
+    // marker alone must never license deleting an instruction or label.
+    var first = selector;
+    while (first >= 2 and std.mem.startsWith(u8, im.lines[first - 2], "; ") and
+        !std.mem.startsWith(u8, im.lines[first - 2], "; zeropage_") and
+        std.mem.startsWith(u8, im.lines[first - 1], "    .fill ") and
+        std.mem.endsWith(u8, im.lines[first - 1], ",0")) first -= 2;
+    const frame = steps + 6;
+    if (!std.mem.startsWith(u8, im.lines[steps + 4], "; fixed-extent loop word recurrence ") or
+        !std.mem.startsWith(u8, im.lines[steps + 5], "    .fill ") or !std.mem.endsWith(u8, im.lines[steps + 5], ",0") or
+        storage.sectionOwner(im.lines[frame], "static_frame") == null) return null;
+    const dead = Span{ .first = first, .end = frame };
+    if (!isolated(im, dead) or dead.size(im) <= tables.bytes(im)) return null;
+    var checked: std.ArrayList(usize) = .empty;
+    var selectors: usize = 0;
+    for (im.lines, 0..) |line, i| {
+        const ins = machine.Instruction.parse(line) orelse continue;
+        if (ins.operand != .indexed) continue;
+        const ref = ins.operand.indexed.base;
+        const addr = im.labels.get(ref.name) orelse return null;
+        if (dead.contains(im, addr)) {
+            if (std.mem.indexOfScalar(usize, bounded, i) == null) return null;
+            if (same(ref.name, select_name)) selectors += 1 else if (!same(ref.name, pred.steps)) return null;
+        }
+        try checked.append(a, i);
+    }
+    if (selectors != 1) return null;
+    const tail = find(im, frame, "; module rodata constants") orelse return null;
+    const fs = (try loops.collectFunctions(a, im.lines)).items;
+    return arrange(a, p, im, im, dead, frame, tail, fs, pred, root, checked.items, bounded, tables);
+}
+
+fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span, frame: usize, tail: usize, fs: []const loops.Function, pred: Predicate, root: Text, checked: []const usize, bounded: []const usize, tables: ?Tables) !?Text {
     const index = im.index_bytes;
     var search = Search{};
     var last: Text = "";
@@ -314,11 +386,14 @@ fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span,
         search.count += 1;
     }
     if (search.count == 0 or !terminated(im, start, tail)) return null;
-    const removed = dead.size(im);
+    const removed = dead.size(im) - if (tables) |t| t.bytes(im) else 0;
     const first = search.groups[0].span.first;
     if (!search.costs(im, dead, baseline) or !search.pack(im, im.pc[first] - removed, 0, 0)) return null;
     var lines: std.ArrayList(Text) = .empty;
     try lines.appendSlice(a, im.lines[0..dead.first]);
+    if (tables) |t| {
+        for (t.keep) |span| try lines.appendSlice(a, im.lines[span.first..span.end]);
+    }
     try lines.appendSlice(a, im.lines[frame..first]);
     for (search.order[0..search.count]) |j| {
         const span = search.groups[j].span;
@@ -350,6 +425,19 @@ fn arrange(a: Allocator, p: ast.Program, im: Image, baseline: Image, dead: Span,
         }
         if (out.labels.get(entry.key_ptr.*) != expected) return null;
         kept += 1;
+    }
+    if (tables) |t| {
+        // Only these two aliases survive inside the deleted interval.
+        // Require every last reachable index on the new base page.
+        var addr = im.pc[dead.first];
+        for (t.keep) |span| {
+            const name = layout.label(im.lines[span.first + 1]) orelse return null;
+            const width = span.size(im);
+            if (out.labels.get(name) != addr or (addr & 255) + width > 256) return null;
+            if (out.model.resolveObject(.{ .name = name }, width) == null) return null;
+            addr += width;
+            kept += 1;
+        }
     }
     if (kept != out.labels.count()) return null;
     if (out.pc[out.lines.len] + removed != im.pc[tail] or !@import("display_placement.zig").boundedAddresses(im, out, root, checked, bounded)) return null;

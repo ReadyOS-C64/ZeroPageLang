@@ -1,23 +1,29 @@
-# Next optimizer work on redundant recurrence code and padding
+# Next optimizer work on call forwarding and the first loop iteration
 
-Use [R308](PRIVATE_ARGUMENTS_R308.md) as the baseline. The
-[step experiment](optimization/round306-step-probe.py) reproduced
-87 removable bytes per game on the R308 emissions. The raw deletion
-slows all keyboard cases. Retain the selector and step tables, the
-real pixel offset function, the decimal path and both live frames.
+Use [R309](RECURRENCE_CLONE_R309.md) at the canonical ZeroPageLang
+checkout. Reproduce the [seed probe](optimization/round309-seed-probe.py)
+using [the replay instructions](../docs/testing.md). Its 2.57–2.58%
+keyboard gain includes forwarding and seed specialization.
 
-1. Bind the unreachable routine, all three padding regions and the
-   fallthrough and branch boundaries. Reject other references,
-   observations of relocated bytes and any interior entry.
-2. Validate both nine-byte lookup ranges before and after packing.
-   Preserve the indexed page costs and existing branch constraints.
-   Recheck final labels and return addresses on assembled images.
-3. Run the paired native domains, static and stack profiles, host,
-   spreadsheet, module and installed comparisons before settled VICE.
-   Keep R137 and prior-round deltas separate. Then profile remaining
-   repeated word-stack setup and application hot paths.
+1. Move invariant private stores beside their producers. Check both
+   register and byte liveness through the color routine, the return
+   path, split code and all scratch observers. Eliminate the jump
+   over unused fill only with an entry and page proof.
+2. Prove the binary first iteration has a zero counter, that the
+   rotated backedge cannot return to the seed, and that the ordinary
+   helper remains reachable on the decimal path. Check V as well as
+   C and N/Z. Preserve all observable reads and final private bytes.
+   Do not reuse the R304 Y-index experiment with changed dummy reads.
+3. Separate timing proof from compaction. Validate final placement
+   and range guards. Run the full native domains, static and stack
+   pairs, host and installed controls, then settle the candidate in
+   VICE. Compare against R137 and the prior round. Reprofile repeated
+   software-stack costs across the paired word workloads next.
 
 ## Earlier milestones
+
+[R309](RECURRENCE_CLONE_R309.md) reclaims 87 bytes in each game.
+The relocated selector improves the idiomatic cell and kernel suites.
 
 [R308](PRIVATE_ARGUMENTS_R308.md) trims both game images by 22 bytes
 and saves 316 cycles per board with all 26 control profiles unchanged.

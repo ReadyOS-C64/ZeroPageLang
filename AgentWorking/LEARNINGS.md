@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Keep table data when deleting a recurrence helper
+
+[R309](RECURRENCE_CLONE_R309.md) keeps both tables inside an otherwise
+unreachable interval. Record the removed fill separately from the
+object length in the map. Check each actual indexed load before
+relocation, check the new last byte against the new page and check
+the post-operand PC of every retained relative branch. Reconstruct
+even the skipped operands. The binary backedge bypasses an old
+nonzero-index load, so changing it can evade runtime corruption tests.
+
 ## Prove the first visit before folding private argument traffic
 
 In [R308](PRIVATE_ARGUMENTS_R308.md), merging the initial zero counter

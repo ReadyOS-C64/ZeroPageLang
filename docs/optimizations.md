@@ -1,5 +1,10 @@
 # Optimizations
 
+[R309](../AgentWorking/RECURRENCE_CLONE_R309.md) reclaims 87 bytes in
+each game by removing the unused out-of-line recurrence routine and
+padding while retaining both nine-byte tables. The idiomatic selector
+now fits on one page. The board and keyboard suites keep R308 timings.
+
 [R308](../AgentWorking/PRIVATE_ARGUMENTS_R308.md) eliminates five
 overwritten argument stores, moves two invariant stores outside a
 private display loop and drops three loads. Both game examples save

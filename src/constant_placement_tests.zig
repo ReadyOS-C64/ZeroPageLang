@@ -122,7 +122,34 @@ test "constant placement recovers both groups in complete applications" {
         const unstaged = try prune.optimize(a, p, scheduled, unpruned, 1248, rotation, false) orelse return error.NoPruning;
         const initial = try placement.Image.scan(a, p, unstaged, 1248) orelse return error.NoInitial;
         try std.testing.expectEqual(now.pc[now.lines.len] - 201, initial.pc[initial.lines.len]);
-        try std.testing.expectEqual(initial.pc[initial.lines.len] - 22, packed_image.pc[packed_image.lines.len]);
+        const staged = try prune.optimize(a, p, scheduled, unpruned, 1248, rotation, true) orelse return error.NoStaging;
+        const staged_image = try placement.Image.scan(a, p, staged, 1248) orelse return error.NoStagedImage;
+        try std.testing.expectEqual(initial.pc[initial.lines.len] - 22, staged_image.pc[staged_image.lines.len]);
+        try std.testing.expectEqual(staged_image.pc[staged_image.lines.len] - 87, packed_image.pc[packed_image.lines.len]);
+        const step = "zeropage_loop_step_drawCell_pixelOffset_8_";
+        try std.testing.expect(!packed_image.labels.contains(step ++ "entry"));
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, final, "lda @w " ++ step ++ "steps,y"));
+        try std.testing.expect(std.mem.indexOf(u8, final, "    jsr pixelOffset\n") != null);
+        for ([_][]const u8{ "zeropage_selector_add_20_table", step ++ "steps" }, [_]u32{ 24, 77 }) |table, delta| {
+            const addr = packed_image.labels.get(table) orelse return error.LostTable;
+            try std.testing.expectEqual(staged_image.labels.get(table).? - delta, addr);
+            try std.testing.expect((addr & 255) + 9 <= 256);
+        }
+        try std.testing.expect(try prune.compact(a, p, final, 1248, rotation) == null);
+        for ([_][2][]const u8{
+            .{ "    jsr glyphColor", "    jsr " ++ step ++ "seed" },
+            .{ "    jsr glyphColor", "    jmp " ++ step ++ "steps" },
+            .{ "    jsr glyphColor", "    lda #<" ++ step ++ "steps" },
+            .{ "    jsr glyphColor", "    lda " ++ step ++ "steps+1,x" },
+            .{ "    cmp #9\n    bcs zeropage_selector_add_", "    cmp #10\n    bcs zeropage_selector_add_" },
+            .{ "    .fill 10,0\n; zeropage_section_begin owner=function:pixelOffset", "    nop\n; zeropage_section_begin owner=function:pixelOffset" },
+            .{ "    .byte 0,1,1,38,1,1,38,1,1", "    .byte 0,1,1,38,1,1,38,1" },
+            .{ "    rts\n    rts\n; zeropage_section_end owner=function:pixelOffset", "    rts\n    nop\n; zeropage_section_end owner=function:pixelOffset" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, staged, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, staged));
+            try std.testing.expect(try prune.compact(a, p, bad, 1248, rotation) == null);
+        }
         const staging = @import("codegen/tass64/display_arguments.zig");
         try std.testing.expect(try staging.rewrite(a, p, packed_image, rotation) == null);
         try std.testing.expect(std.mem.indexOf(u8, final, "    stx drawCell_color+1\n    stx zeropage_call_arg_1+1\n    lda drawBoard_cursor\n    sta drawCell_cursor\n    sta zeropage_call_arg_4\n") != null);
