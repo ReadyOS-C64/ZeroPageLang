@@ -1,22 +1,26 @@
 # Next optimizer work on full applications
 
-Start from [R318](ARGUMENT_COPY_R318.md). Use the two Spreadsheet
-images to test the restoring loop in a larger program.
+Use [R318](ARGUMENT_COPY_R318.md) as the compiler baseline and
+[R319](SHEET_TRIAL_R319.md) as the experimental target. The full
+integer display routine takes 54.44% fewer cycles with the trial
+division loop in both Spreadsheet images.
 
-1. Evaluate fixed-address replacements for the PHA/PLA form of
-   division. Preserve incoming Y, hardware stack contents, scratch
-   bytes, decimal behavior and all code and data outside the edit.
-   Measure each routine with Peddle before changing compiler policy.
-2. Inspect [R313](PRIVATE_SHIFTS_R313.md) observer constraints.
-   Check the addresses reached by indirect operations and inline
-   assembly, including possible banking and interrupt effects.
-   Distinguish reads of code from accesses to ordinary RAM.
-3. Keep exports and modules protected. Verify any compiler change
-   against both parameter conventions, production images, Peddle
-   and normal IRQ VICE. Report application and routine timing
-   separately.
+1. Add an analysis-only report binding indirect accesses to their
+   source origins, beginning with grid movement and expression code.
+   Keep unresolved accesses visible by function and line. Include
+   loop joins, pointer updates and carry/wrap rejection tests.
+2. Prove which accesses may observe an edited code interval or the
+   state of the active routine. Model inline assembly, banking,
+   interrupts and DMA separately. Do not waive whole-image checks.
+3. Once eligibility is established, constrain selection to typed
+   private loops. Recheck public interfaces and both parameter
+   conventions, Peddle register and RAM equivalence, production
+   images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R319](SHEET_TRIAL_R319.md) measures both Spreadsheet applications
+with a fixed-address trial. The compiler still emits R318 code.
 
 [R318](ARGUMENT_COPY_R318.md) reuses both bytes of an incoming word
 inside a private wrapper. Four profiles each save six cycles per

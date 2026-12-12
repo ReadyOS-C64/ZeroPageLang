@@ -1,0 +1,340 @@
+{
+  "kind": "experiment",
+  "compiler_revision": "06b556d6c49c3c43405a186039be812c2ed8a7d4",
+  "compiler_sha256": "7e5d1d95f31810f168ebf0d43e11247cbdfe245b69f44674a874a0ecffbb4f4e",
+  "sources": {
+    "AgentWorking/optimization/round319-sheet-probe.py": "e700fdfa03753d2d4b49435890b96efcab912f9bab90f947b3878ff66fab698e",
+    "AgentWorking/optimization/round319-sheet-vice.py": "d9b59b98276bfa529c7d2750e51bbb2efff3a2324e2c0eb10bf2eed8fed2832f",
+    "sampleapps/spreadsheet/digits.zp64": "db14faa82744dbe4ecebe969f3249a3ddedc1d00b404f5e92afc223a751abe48",
+    "sampleapps/spreadsheet/numbers.zp64": "83c9901e1fb5e5ed2e2fa4081f319c49b4cf6f93baa5393d28488b495b969658",
+    "scripts/build_spreadsheet.py": "1b749754ad3631e0d8c4185832b69754f89a233e3e0383e5048b480ec6e0ae27"
+  },
+  "peddle": [
+    {
+      "image": "standalone.prg",
+      "sha256": [
+        "80e9d9923480dfa104b19c56d5cde50784ca24d8db9b00139c379e1ee427764f",
+        "49c2731460b1ff17a9bb5dcbdb7e42eed46c7718a8dc057f57e4b23325607663"
+      ],
+      "prg_bytes": [
+        35058,
+        35058
+      ],
+      "bounds": [
+        3480,
+        3733
+      ],
+      "external_labels": 2141,
+      "instruction_bytes": [
+        253,
+        140
+      ],
+      "timings": {
+        "binary": {
+          "cases": 5687,
+          "cycles": [
+            24333525,
+            8718198
+          ]
+        },
+        "decimal": {
+          "cases": 5687,
+          "cycles": [
+            15151202,
+            5597495
+          ]
+        },
+        "decimal_rendering": {
+          "cases": 65536,
+          "divide_calls": 266810,
+          "cycles": [
+            1299488662,
+            592064458
+          ]
+        }
+      },
+      "indirect_y_by_owner": {
+        "function:main": 5,
+        "function:math_mean": 2,
+        "function:bytes_low": 1,
+        "function:app_file": 5,
+        "function:app_edit": 1,
+        "function:app_run": 3,
+        "function:app_saveView": 1,
+        "function:app_loadView": 1,
+        "function:calc_literal": 7,
+        "function:calc_push": 6,
+        "function:calc_dependency": 11,
+        "function:calc_evaluate": 2,
+        "function:calc_walk": 7,
+        "function:dma_clear": 1,
+        "function:edit_ui_beginEdit": 4,
+        "function:edit_ui_copy": 4,
+        "function:edit_ui_erase": 1,
+        "function:expression_failure": 1,
+        "function:expression_aggregate": 2,
+        "function:expression_floatRange": 1,
+        "function:expression_callRange": 2,
+        "function:expression_scalarAggregate": 1,
+        "function:expression_lookup": 1,
+        "function:expression_pushValue": 7,
+        "function:expression_pushFloat": 5,
+        "function:expression_pushTextRef": 3,
+        "function:expression_appendText": 4,
+        "function:expression_join": 1,
+        "function:expression_unpack": 3,
+        "function:expression_numeric": 5,
+        "function:expression_pushOperator": 4,
+        "function:expression_top": 3,
+        "function:expression_reduce": 34,
+        "function:expression_reduceFloat": 8,
+        "function:expression_calculate": 23,
+        "function:grid_toggle": 2,
+        "function:grid_cell": 5,
+        "function:grid_manualInk": 1,
+        "function:grid_textCell": 2,
+        "function:grid_numericText": 4,
+        "function:grid_bar": 5,
+        "function:grid_draw": 10,
+        "function:grid_move": 36,
+        "function:lex_position": 1,
+        "function:fp_call": 1,
+        "function:fp_compare": 1,
+        "function:fp_format": 1,
+        "function:overlays_prepare": 2,
+        "function:overlays_readCode": 1,
+        "function:overlays_call": 3,
+        "function:results_copyFloat": 2,
+        "function:results_state": 1,
+        "function:results_value": 2,
+        "function:tui_rect": 6,
+        "function:tui_ink": 1,
+        "function:paint_put": 2,
+        "function:paint_span": 5
+      },
+      "inline_assembly_blocks": 70,
+      "asm_sha256": "17879e2371a07eb175a36fce76eb49818e4a5cbea74f6d4e0533ec5f7d98d19f",
+      "native_checker_source_sha256": "7052794a43ece68e5bbc180dd1d046738c1cdba0c2090c145c128518bfad3098",
+      "adverse": [
+        {
+          "name": "carry",
+          "pc": 3519,
+          "old": 14,
+          "new": 46,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory+NUM,trial.memory+NUM,65536-NUM)), function main, file check.cpp, line 100.",
+          "sha256": "3f687906d04c342188d6f829d19caf5bb84353e454a067c538c6552cb62d8d00"
+        },
+        {
+          "name": "shift",
+          "pc": 3522,
+          "old": 46,
+          "new": 14,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory+NUM,trial.memory+NUM,65536-NUM)), function main, file check.cpp, line 100.",
+          "sha256": "38bba677a889115dfbaf08a802d91e46bec544bd99806ce06a767dcf51ed31d6"
+        },
+        {
+          "name": "stack",
+          "pc": 3542,
+          "old": 72,
+          "new": 8,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory,trial.memory,ENTRY)), function main, file check.cpp, line 99.",
+          "sha256": "56a62d4c0d9d8fe50a1303102a87ba39f660751f8fd2dd0c89063f05a8c593c2"
+        },
+        {
+          "name": "count",
+          "pc": 3572,
+          "old": 206,
+          "new": 238,
+          "diagnostic": "Assertion failed: (x>y && old.reg.a==trial.reg.a && old.reg.x==trial.reg.x && old.getP()==trial.getP()), function main, file check.cpp, line 98.",
+          "sha256": "182adc2c4531adeaa8161a75d4b1dab6ecea12d0de7b68e435ebf057548c4a03"
+        },
+        {
+          "name": "restore",
+          "pc": 3609,
+          "old": 56,
+          "new": 24,
+          "diagnostic": "Assertion failed: (x>y && old.reg.a==trial.reg.a && old.reg.x==trial.reg.x && old.getP()==trial.getP()), function main, file check.cpp, line 98.",
+          "sha256": "01ccb8e6722389df106551458a319f27f68635d283deb6007bee3d836abba56d"
+        }
+      ]
+    },
+    {
+      "image": "zsheet.prg",
+      "sha256": [
+        "02f663192bb7cfd21fd8c9fae639b717ae5ef328a007586b86e16572d3eb7257",
+        "0404d23cadf1610f58d008879f6adea1cce81c0a646a6ab5108624b32bf963a4"
+      ],
+      "prg_bytes": [
+        36679,
+        36679
+      ],
+      "bounds": [
+        5926,
+        6179
+      ],
+      "external_labels": 2213,
+      "instruction_bytes": [
+        253,
+        140
+      ],
+      "timings": {
+        "binary": {
+          "cases": 5687,
+          "cycles": [
+            24333525,
+            8718198
+          ]
+        },
+        "decimal": {
+          "cases": 5687,
+          "cycles": [
+            15151202,
+            5597495
+          ]
+        },
+        "decimal_rendering": {
+          "cases": 65536,
+          "divide_calls": 266810,
+          "cycles": [
+            1299488662,
+            592064458
+          ]
+        }
+      },
+      "indirect_y_by_owner": {
+        "function:main": 4,
+        "function:math_mean": 2,
+        "function:bytes_low": 1,
+        "function:app_file": 5,
+        "function:app_edit": 1,
+        "function:app_run": 3,
+        "function:app_saveView": 1,
+        "function:app_loadView": 1,
+        "function:calc_literal": 7,
+        "function:calc_push": 6,
+        "function:calc_dependency": 11,
+        "function:calc_evaluate": 2,
+        "function:calc_walk": 7,
+        "function:dma_clear": 1,
+        "function:edit_ui_beginEdit": 4,
+        "function:edit_ui_copy": 4,
+        "function:edit_ui_erase": 1,
+        "function:expression_failure": 1,
+        "function:expression_aggregate": 2,
+        "function:expression_floatRange": 1,
+        "function:expression_callRange": 2,
+        "function:expression_scalarAggregate": 1,
+        "function:expression_lookup": 1,
+        "function:expression_pushValue": 7,
+        "function:expression_pushFloat": 5,
+        "function:expression_pushTextRef": 3,
+        "function:expression_appendText": 4,
+        "function:expression_join": 1,
+        "function:expression_unpack": 3,
+        "function:expression_numeric": 5,
+        "function:expression_pushOperator": 4,
+        "function:expression_top": 3,
+        "function:expression_reduce": 34,
+        "function:expression_reduceFloat": 8,
+        "function:expression_calculate": 23,
+        "function:grid_toggle": 2,
+        "function:grid_cell": 5,
+        "function:grid_manualInk": 1,
+        "function:grid_textCell": 2,
+        "function:grid_numericText": 4,
+        "function:grid_bar": 5,
+        "function:grid_draw": 10,
+        "function:grid_move": 36,
+        "function:lex_position": 1,
+        "function:fp_call": 1,
+        "function:fp_compare": 1,
+        "function:fp_format": 1,
+        "function:overlays_prepare": 2,
+        "function:overlays_readCode": 1,
+        "function:overlays_call": 3,
+        "function:results_copyFloat": 2,
+        "function:results_state": 1,
+        "function:results_value": 2,
+        "function:tui_rect": 6,
+        "function:tui_ink": 1,
+        "function:paint_put": 2,
+        "function:paint_span": 2,
+        "function:host_read": 2,
+        "function:host_write": 2,
+        "function:host_appId": 2,
+        "function:host_claim": 2
+      },
+      "inline_assembly_blocks": 79,
+      "asm_sha256": "6944c75fdc063d01db2eb0589f50ae9f567eef2d5a925bc0ebcd94dfbcfb7ff1",
+      "native_checker_source_sha256": "c91b64570417042eed1b6f20381f3d4d680f069fa9c7df86e46a9d25375de3f3",
+      "adverse": [
+        {
+          "name": "carry",
+          "pc": 5965,
+          "old": 14,
+          "new": 46,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory+NUM,trial.memory+NUM,65536-NUM)), function main, file check.cpp, line 100.",
+          "sha256": "b8add808608012e61fcd1db52fa147631d515ea59cf62454bd9081835c4023b6"
+        },
+        {
+          "name": "shift",
+          "pc": 5968,
+          "old": 46,
+          "new": 14,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory+NUM,trial.memory+NUM,65536-NUM)), function main, file check.cpp, line 100.",
+          "sha256": "8cc04e0150040852532154ad982dd0a077fea3d87400be2f6a7f13c38da67f1f"
+        },
+        {
+          "name": "stack",
+          "pc": 5988,
+          "old": 72,
+          "new": 8,
+          "diagnostic": "Assertion failed: (!std::memcmp(old.memory,trial.memory,ENTRY)), function main, file check.cpp, line 99.",
+          "sha256": "3de0884a6cfe0517b30bc6c08178a7127783f9eb1406d2d60773f446878b4f83"
+        },
+        {
+          "name": "count",
+          "pc": 6018,
+          "old": 206,
+          "new": 238,
+          "diagnostic": "Assertion failed: (x>y && old.reg.a==trial.reg.a && old.reg.x==trial.reg.x && old.getP()==trial.getP()), function main, file check.cpp, line 98.",
+          "sha256": "6f9798083272a3ae9743ecf23e7077513c5a603c222af300d38495c1df05d98b"
+        },
+        {
+          "name": "restore",
+          "pc": 6055,
+          "old": 56,
+          "new": 24,
+          "diagnostic": "Assertion failed: (x>y && old.reg.a==trial.reg.a && old.reg.x==trial.reg.x && old.getP()==trial.getP()), function main, file check.cpp, line 98.",
+          "sha256": "a50315c09b4208c504f0626e01d37d59f8e835c92779a5ce39460d40b3f58fe2"
+        }
+      ]
+    }
+  ],
+  "vice": [
+    {
+      "target": "standalone",
+      "steps": 15,
+      "manifest": "78f0a9691fe36698b4df0943d9fafa389622ad34a64194152d43e0e86c1ac6ac",
+      "prg": "49c2731460b1ff17a9bb5dcbdb7e42eed46c7718a8dc057f57e4b23325607663",
+      "plan": "04d41892554f6b60401d89515cddca091d8c4acdea9a65c55b906fe251f728ef",
+      "disk": "844e59f9c1d5182217a13c30d8a18aa7f21453cfc89effe35ab0691e2c659de7",
+      "changed_sectors": [
+        342,
+        352
+      ]
+    },
+    {
+      "target": "readyos",
+      "steps": 15,
+      "manifest": "eaea1c782f32ae5cf6d9e272712a5034a990b1d70f86e9ae40efa4a006e01d64",
+      "prg": "0404d23cadf1610f58d008879f6adea1cce81c0a646a6ab5108624b32bf963a4",
+      "plan": "289d4613ae241f0d99e36704cc2e42b802da41166dbb1ec574724dda8aef1ad9",
+      "disk": "c7a93dd6a0d0300b62d75014185035e797f0516aec35ee55e83077f60ec44340",
+      "changed_sectors": [
+        1241,
+        1242
+      ]
+    }
+  ]
+}

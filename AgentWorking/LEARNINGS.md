@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Measure an enclosing application routine before expanding eligibility
+
+[R319](SHEET_TRIAL_R319.md) times the real decimal display entry in
+both Spreadsheet images. Keep adjacent code and data byte-exact.
+Compare ordered display writes and residual hardware stack bytes
+as well as the computed result. Separate decimal-mode arithmetic
+from decimal formatting. Preserving every outside byte at return
+still leaves indirect and asynchronous observers to prove.
+A shorter routine in a fixed footprint saves no loaded RAM.
+
 ## Keep argument stores on the owning side of a call
 
 [R318](ARGUMENT_COPY_R318.md) preserves the second word in registers
