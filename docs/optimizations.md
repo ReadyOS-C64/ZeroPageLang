@@ -1,5 +1,10 @@
 # Optimizations
 
+[R312](../AgentWorking/FALLTHROUGH_R312.md) removes dead jumps and
+padding after proven constant stack checks and word shifts. Four
+paired benchmark images shrink by 8 to 31 bytes and use 1.36% to
+2.50% fewer cycles. Working memory and stack peaks are unchanged.
+
 [R311](../AgentWorking/SHARED_LINKS_R311.md) recognizes two distinct
 frame bases for a shared helper. Removing the unused saved frame
 pointer stores and loads saves 10 bytes per stack word image and

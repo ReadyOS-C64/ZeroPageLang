@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Carry a proven selector result to final placement
+
+[R312](FALLTHROUGH_R312.md) delays byte removal until the final
+assembly is known. Keep the actual selected text and reject any
+intervening changes. Check both layouts for code and stack observers.
+Test page crossings from the PC after the branch operand. Distinguish
+the selector's original extent from the final resident bytes.
+
 ## Keep disjoint frame addresses separate
 
 [R311](SHARED_LINKS_R311.md) retains two exact addresses alongside

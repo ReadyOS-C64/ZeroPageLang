@@ -13,7 +13,7 @@ test "word funnel selects original source and final normalized native packet wit
     const after = try pass.rewrite(a, p.program, before) orelse return error.ExpectedWordFunnel;
     try std.testing.expect(std.mem.indexOf(u8, after, "; word funnel owner=mix lhs=a rhs=b extent=49 variant=7") != null);
     try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
-    try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
+    try std.testing.expectEqualStrings(after, try pipeline.emitBeforeRecurrenceInlineForTest(a, p.program));
     try std.testing.expect((try pass.rewrite(a, p.program, after)) == null);
     const f = p.program.findFunction("mix").?;
     try std.testing.expect(f.params[0].ty == .u16 and f.params[1].ty == .u16 and f.return_type == .u16);

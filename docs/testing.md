@@ -1,5 +1,18 @@
 # Testing
 
+## Replaying R312 fallthrough checks
+
+Set BEFORE to the R311 compiler at `f0bf7fb`, AFTER to the R312
+compiler and LIBRARY to the Peddle calibration library. Run from the
+repository root with Python assertions enabled. The final command
+measures the next shift experiment separately.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_compact_fallthrough.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B AgentWorking/optimization/round312-shift-probe.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/shift"
+```
+
 ## Replaying R311 shared frame links
 
 Set BEFORE to R310 at `853885e` and AFTER to R311.

@@ -16,7 +16,7 @@ test "literal stack guard selects real full-width callers while preserving call 
         const after = try pass.rewrite(a, p.program, before) orelse return error.ExpectedLiteralGuard;
         try std.testing.expect(std.mem.indexOf(u8, after, "; constant stack guard owner=workload_step") != null);
         try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeRecurrenceInlineForTest(a, p.program));
         try std.testing.expect((try pass.rewrite(a, p.program, after)) == null);
         const f = p.program.findFunction("workload_step").?;
         try std.testing.expect(f.params[0].ty == (if (std.mem.eql(u8, name, "xor_stack")) @import("ast.zig").Type.u16 else .u8));
@@ -98,4 +98,62 @@ test "literal stack guard retains changed arithmetic labels entries notes and un
     try std.testing.expect((try pass.rewrite(a, program, before)) == null);
     const public = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "fn workload_step", "export fn workload_step"));
     try std.testing.expect((try pass.rewrite(a, public.program, before)) == null);
+}
+
+test "stack guard compact removes only certified fallthrough and preserves all calls" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const compact = @import("codegen/tass64/compact_fallthrough.zig");
+    for ([_][]const u8{ "calls/xor_stack", "calls/byte_nested_stack", "arithmetic/divide_stack", "arithmetic/divide_static" }, 0..) |name, i| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/{s}.zp64", .{name});
+        const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+        // parseSource alone has no CLI import loader. Inline the real
+        // arithmetic dependency and give the wrapper a separate name.
+        const input = if (i < 2) text else blk: {
+            const engine = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/spreadsheet/numbers.zp64", a, .limited(65536));
+            const body = try std.mem.replaceOwned(u8, a, engine[std.mem.indexOfScalar(u8, engine, '\n').?..], "math.", "");
+            const wrapper = try std.mem.replaceOwned(u8, a, text[std.mem.indexOf(u8, text, "memory {").?..], "divide(", "bridge(");
+            const calls = try std.mem.replaceOwned(u8, a, wrapper, "math.bridge(", "divide(");
+            const start = std.mem.indexOf(u8, calls, "fn bridge(").?;
+            break :blk try std.mem.concat(a, u8, &.{ calls[0..start], body, calls[start..] });
+        };
+        const p = (try parser.parseSource(a, input)).program;
+        const selected = try pipeline.emitBeforeRecurrenceInlineForTest(a, p);
+        const final = try pipeline.emitProgram(a, p);
+        const after = try compact.rewrite(a, p, selected, selected) orelse return error.NoCompaction;
+        try std.testing.expectEqualStrings(after, final);
+        try std.testing.expectEqual(std.mem.count(u8, selected, "    jsr "), std.mem.count(u8, final, "    jsr "));
+        try std.testing.expect(std.mem.indexOf(u8, final, "    .fill ") == null);
+        if (i < 3) {
+            try std.testing.expect(std.mem.indexOf(u8, final, "zeropage_stack_overflow_trap:\n    brk") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    jmp zeropage_stack_guard_0_ok") == null);
+            try std.testing.expect(std.mem.indexOf(u8, final, if (i == 2) "    cpx #249\nzeropage_stack_guard_0_ok:" else "    cmp #201\nzeropage_stack_guard_0_ok:") != null);
+            const live = try std.mem.replaceOwned(u8, a, selected, "    jsr benchmark", "    bne zeropage_stack_guard_0_overflow\n    jsr benchmark");
+            try std.testing.expect(!std.mem.eql(u8, live, selected));
+            try std.testing.expect(try compact.rewrite(a, p, live, live) == null);
+        }
+        if (i == 1) {
+            // Move the original BCS and its destination to $090c/$0918
+            // (post-fetch PCs). Shortening would straddle $0900.
+            const shifted = try std.mem.replaceOwned(u8, a, selected, "workload_step:\n", "workload_step:\n" ++ "    nop\n" ** 153);
+            try std.testing.expect(try compact.rewrite(a, p, shifted, shifted) == null);
+            for ([_][2][]const u8{
+                .{ ".fill 10,0", ".fill 10,1" },
+                .{ "    clv", "    lda #<workload_step" },
+                .{ "    clv", "    lda $080d" },
+            }) |mutation| {
+                const unsafe = try std.mem.replaceOwned(u8, a, selected, mutation[0], mutation[1]);
+                try std.testing.expect(!std.mem.eql(u8, selected, unsafe));
+                try std.testing.expect(try compact.rewrite(a, p, unsafe, unsafe) == null);
+            }
+            var placed = p;
+            placed.zeropage_options.zero_page.declared = true;
+            try std.testing.expect(try compact.rewrite(a, placed, selected, selected) == null);
+        }
+        if (i >= 2) try std.testing.expect(std.mem.indexOf(u8, final, "    jmp zeropage_word_funnel_") == null);
+        const changed = try std.mem.replaceOwned(u8, a, selected, "    clv", "    clc");
+        if (!std.mem.eql(u8, changed, selected)) try std.testing.expect(try compact.rewrite(a, p, selected, changed) == null);
+        try std.testing.expect(try compact.rewrite(a, p, after, after) == null);
+    }
 }

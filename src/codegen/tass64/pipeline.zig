@@ -1393,6 +1393,16 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    // Only these two selectors emit the fixed-extent jumps. Retain the
+    // actual checked output until the final branch layout is known.
+    const compact = @import("compact_fallthrough.zig");
+    const certified = if (literal_guards != null or funnel != null)
+        loop_call_arena.allocator().dupe(u8, optimized) catch |err| {
+            allocator.free(optimized);
+            return err;
+        }
+    else
+        null;
     if (@import("builtin").is_test and stop == .before_recurrence_inline) return optimized;
     const recurrence_inline = @import("word_recurrence_inline.zig").rewrite(allocator, program, optimized) catch |err| {
         allocator.free(optimized);
@@ -1521,6 +1531,16 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
     if (display) |text| {
         allocator.free(optimized);
         optimized = text;
+    }
+    if (certified) |selected| {
+        const shortened = compact.rewrite(allocator, program, selected, optimized) catch |err| {
+            allocator.free(optimized);
+            return err;
+        };
+        if (shortened) |text| {
+            allocator.free(optimized);
+            optimized = text;
+        }
     }
     return optimized;
 }

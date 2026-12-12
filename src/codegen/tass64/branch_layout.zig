@@ -266,17 +266,17 @@ pub const Analysis = struct {
 };
 
 pub fn parse(a: std.mem.Allocator, text: []const u8) !Analysis {
-    return parseInternal(a, text, true, false);
+    return parseInternal(a, text, true, false, false);
 }
 
 pub fn parseWithStackOverflowTrap(a: std.mem.Allocator, text: []const u8) !Analysis {
-    return parseInternal(a, text, true, true);
+    return parseInternal(a, text, true, true, false);
 }
 
 /// Parse the same encoded layout when a consumer needs a byte bound only.
 /// This does not certify control flow or the absence of address observers.
 pub fn parseForSize(a: std.mem.Allocator, text: []const u8) !Analysis {
-    return parseInternal(a, text, false, false);
+    return parseInternal(a, text, false, false, false);
 }
 
 /// Check the control graph and code-address references on a size-only parse.
@@ -291,7 +291,13 @@ pub fn controlsUnobservedWithStackOverflowTrap(a: std.mem.Allocator, analysis: A
         !codeObserved(analysis.nodes.items, true);
 }
 
-fn parseInternal(a: std.mem.Allocator, text: []const u8, check_control: bool, allow_stack_trap: bool) !Analysis {
+/// Keep literal fills in the physical layout. The caller must prove every
+/// code fill is jumped over before using this graph for a rewrite.
+pub fn parsePaddedLayout(a: std.mem.Allocator, text: []const u8) !Analysis {
+    return parseInternal(a, text, false, false, true);
+}
+
+fn parseInternal(a: std.mem.Allocator, text: []const u8, check_control: bool, allow_stack_trap: bool, padded: bool) !Analysis {
     var result: Analysis = .{};
     errdefer result.deinit(a);
     if (std.mem.indexOf(u8, text, "; inline asm") != null) return result;
@@ -321,7 +327,7 @@ fn parseInternal(a: std.mem.Allocator, text: []const u8, check_control: bool, al
         }
         if (s.len == 0 or s[0] == ';') continue;
         const zone: Zone = if (active) |current| (if (std.mem.eql(u8, current.kind, "code")) .code else .data) else .unsectioned;
-        if (zone == .code and label(s) == null) {
+        if (zone == .code and label(s) == null and !(padded and std.mem.startsWith(u8, s, ".fill "))) {
             if (std.mem.indexOfScalar(u8, s, ':') != null) return result;
             const inst = machine.Instruction.parse(s) orelse return result;
             if (maxEncodedWidth(inst, s) == null) return result;

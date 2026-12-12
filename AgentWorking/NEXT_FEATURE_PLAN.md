@@ -1,23 +1,25 @@
-# Next optimizer work on constant stack checks and padding
+# Next optimizer work on adjacent private word shifts
 
-Start from [R311](SHARED_LINKS_R311.md). Replay the [guard trial](optimization/round311-guard-probe.py)
-using [the test commands](../docs/testing.md). The measured targets
-are 25, 20 and 18 bytes in XOR, nested byte calls and division.
+Start with [R312](FALLTHROUGH_R312.md) and the measured
+[shift trial](optimization/round312-shift-probe.py). It saves 14
+bytes per image and 576 cycles per two-division benchmark.
 
-1. Carry the proof of a successful literal stack check through the
-   final layout. Validate the actual emitted arithmetic, comparison
-   and all references. Keep observable flags and registers. Preserve
-   overflow traps, dynamic checks and externally reachable labels.
-2. Remove the jump and unused stub only when fallthrough is safe.
-   Recheck each shifted branch against its previous post-operand PC.
-   Remove independent padding only where the measured page cost
-   allows. Recheck actual calls, masks, stack bounds and return bytes.
-3. Compare against the R311 controls, R137 and the experimental PRGs.
-   Verify the native domains, both calling conventions, adverse
-   readers, host controls and installed results before settled VICE.
-   Then reassess larger application loop and recurrence opportunities.
+1. Prove ownership and disjointness for ordinary RAM words and
+   compiler scratch, including on a mixed stack and static program.
+   Check exact input and output state, carry, final N/Z, Y, scratch,
+   interior entries and the 6502's extra read-modify-write bus cycles.
+2. Recheck placement, branch cost and external observers. Verify
+   both ABIs against R312 and the measured candidate with Peddle.
+   Retain host, application, module and settled VICE controls.
+3. Follow with the corresponding preservation of hardware stack
+   bytes for PHA/PLA forms in full applications. Keep opaque effects
+   and address observers as barriers.
 
 ## Earlier milestones
+
+[R312](FALLTHROUGH_R312.md) removes proven redundant jumps and
+padding in static and stack code. Nine host inputs and four benchmark
+images improved.
 
 [R311](SHARED_LINKS_R311.md) removes unread links across two helper
 contexts, saving 10 bytes and 12 cycles per iteration in each stack
