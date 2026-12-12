@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying R297 runtime placement
+
+Use R296 at `f410fad` as BEFORE and R297 as AFTER.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_display_slots.py --output "$out" --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round297-entry-probe.py "$out/probe" --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The first command checks 1,807,910 Peddle pairs, all relocated
+storage, return words at GETIN and 16 adverse images. The last
+command measures a separate stack assembly experiment using the
+Peddle library from the real-call calibration. Its results are
+excluded from compiler gains.
+
 ## Replaying R296 display calls
 
 Use R295 at `7ab46b0` as BEFORE and R296 as AFTER.

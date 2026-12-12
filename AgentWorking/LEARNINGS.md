@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## Runtime code can occupy unreachable call padding
+
+[R297](DISPLAY_SLOTS_R297.md) uses one gap for data and another for
+returning routines. Split the surrounding code markers at both edges
+so the new data keeps its owner and its exact byte count. Recheck
+the entire indexed read window, including changed address operands.
+Color and screen stores can come from X after display compaction.
+Limit that recognition to the final address check. When moving a
+GETIN call, check both concrete return words at each input including
+the last suspended call. A replay that stops before checking the
+last input misses a live return address.
+
 ## A call can preserve staged arguments
 
 [R296](DISPLAY_CALLS_R296.md) checks scratch, source and formal

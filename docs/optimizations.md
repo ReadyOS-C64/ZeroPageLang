@@ -1,5 +1,10 @@
 # Optimizations
 
+[R297](../AgentWorking/DISPLAY_SLOTS_R297.md) carries a captured
+index in Y and places runtime data and routines in unused call padding.
+Both games save 50 PRG bytes and 36 cycles per board with unchanged
+working storage and hardware stack peaks.
+
 [R296](../AgentWorking/DISPLAY_CALLS_R296.md) reuses staged arguments
 across a read-only leaf and initializes invariant arguments before a
 private display loop. Both games save 354 cycles per board. File sizes,

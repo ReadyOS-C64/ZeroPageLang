@@ -54,13 +54,51 @@ test "constant placement recovers both groups in complete applications" {
         const publication = @import("codegen/tass64/rotate_publication.zig");
         const published = try publication.rewrite(a, p, packed_text, 1248, rotation) orelse return error.NoPublication;
         const calls = @import("codegen/tass64/display_calls.zig");
-        try std.testing.expectEqualStrings(final, try calls.rewrite(a, p, published, 1248, rotation.owner) orelse return error.NoForwarding);
+        const scheduled = try calls.rewrite(a, p, published, 1248, rotation.owner) orelse return error.NoForwarding;
+        try std.testing.expect(std.mem.indexOf(u8, scheduled, "    sta drawBoard_i\n    tay\n    lda #0\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, scheduled, "    lda drawBoard_i\n    tay\n") == null);
+        const slots = @import("codegen/tass64/display_slots.zig");
+        try std.testing.expectEqualStrings(final, try slots.rewrite(a, p, scheduled, 1248, rotation.owner) orelse return error.NoSlots);
+        try std.testing.expect(try slots.rewrite(a, p, final, 1248, rotation.owner) == null);
+        const prior = try placement.Image.scan(a, p, scheduled, 1248) orelse return error.NoImage;
+        const now = try placement.Image.scan(a, p, final, 1248) orelse return error.NoImage;
+        try std.testing.expectEqual(prior.pc[prior.lines.len] - 50, now.pc[now.lines.len]);
+        try std.testing.expectEqual(prior.labels.get("zeropage_forward_staged").? - 9, now.labels.get("zeropage_math_tmp").?);
+        try std.testing.expectEqual(prior.labels.get("zeropage_scheduled_call_drawBoard_9").? - 29, now.labels.get("keyboardWaitPetscii").?);
+        for ([_][2][]const u8{
+            .{ "    stx $047f", "    stx $01ff" },
+            .{ "    stx $d87a", "    stx $dc00" },
+            .{ "    jmp zeropage_forward_staged", "    jsr zeropage_forward_staged" },
+            .{ "zeropage_ptr_value:\n    .word 0", "zeropage_ptr_value:\n    .word 1" },
+            .{ "    sta $d020", "    sta $01ff" },
+            .{ "    lda #<main_game+0", "    lda #<zeropage_math_tmp" },
+            .{ "    jsr $ffe4", "    jsr $ffcf" },
+            .{ "    lda zeropage_arr_win_a,y", "    lda zeropage_call_arg_0,y" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, scheduled, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, scheduled));
+            try std.testing.expect(try slots.rewrite(a, p, bad, 1248, rotation.owner) == null);
+        }
+        for ([_][2][]const u8{
+            .{ "    pla\n    plp", "    pla\n    pla" },
+            .{ "    bne keyboardWaitPetsciiUp", "    beq keyboardWaitPetsciiUp" },
+            .{ "    nop\nzeropage_scheduled_call_drawBoard_9:", "    rts\nzeropage_scheduled_call_drawBoard_9:" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, scheduled, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, scheduled));
+            const partial = try slots.rewrite(a, p, bad, 1248, rotation.owner) orelse return error.MissingSlotsFallback;
+            const fallback_image = try placement.Image.scan(a, p, partial, 1248) orelse return error.NoImage;
+            try std.testing.expectEqual(prior.pc[prior.lines.len] - 9, fallback_image.pc[fallback_image.lines.len]);
+            try std.testing.expectEqual(prior.labels.get("keyboardWaitPetscii"), fallback_image.labels.get("keyboardWaitPetscii"));
+        }
         try std.testing.expect(try calls.rewrite(a, p, final, 1248, rotation.owner) == null);
         for ([_][2][]const u8{
             .{ "    lda glyphColor_selected", "    sta zeropage_call_arg_1" },
             .{ "    sta glyphFilled_selected", "    sta drawCell_cell" },
             .{ "    sta drawCell_chosen_color", "    sta zeropage_call_arg_0" },
             .{ "    sta glyphColor_cell", "    sta glyphColor_selected" },
+            .{ "    lda drawBoard_i\n    tay", "    lda drawBoard_i\n    tax" },
+            .{ "    sta drawBoard_i+1", "    sty drawBoard_i+1" },
             .{ "    sta pixelOffset_offset\n", "    sta drawCell_cursor\n" },
             .{ "    sta drawCell_offset\n", "    sta drawCell_screen\n" },
             .{ "    sta drawCell_selected", "    sta (zeropage_ptr_tmp),y" },

@@ -236,9 +236,11 @@ fn hoist(a: Allocator, im: Image, fs: []const Fn, caller: ast.Function, callee: 
     }
     try w.print("    lda #0\n    sta {s}\n    sta {s}+1\n; zeropage_loop_begin id={d} count={d}\n", .{ index, index, loop.id, count });
     try w.print("{s}:\n    lda {s}\n    cmp #{d}\n    bcs for_{d}_done\n{s}:\n", .{ top, index, count, loop.id, body });
+    const capture_store = f.first + std.mem.count(u8, buffer.written(), "\n") + 1;
     try w.print("; zeropage_loop_capture source={s}\n    sta {s}\n    lda #0\n    sta {s}+1\n", .{ capture, capture, capture });
     try w.print("; loop call scheduling owner={s} callee={s} bytes=7\n", .{ caller.name, owner.name });
     for ([_]u16{ 4, 216 }, 0..) |hi, j| try w.print("    ldx #{d}\n    sta zeropage_call_arg_{d}\n    stx zeropage_call_arg_{d}+1\n", .{ hi, j, j });
+    const reload = f.first + std.mem.count(u8, buffer.written(), "\n");
     try w.print("    lda {s}\n    tay\n", .{capture});
     if (caller.params[0].ty == .pointer) {
         const ptr = try fmt(a, "{s}_{s}", .{ caller.name, caller.params[0].name });
@@ -278,7 +280,14 @@ fn hoist(a: Allocator, im: Image, fs: []const Fn, caller: ast.Function, callee: 
     e.set(f.first + 9, try fmt(a, "{s}\n{s}\n{s}", .{ lines[publish + 6], lines[publish + 8], lines[f.first + 9] }));
     for (publish..publish + 6) |i| e.set(i, "");
     e.set(publish + 8, "");
-    e.set(publish + 9, try fmt(a, "{s}\n    nop", .{lines[publish + 9]}));
+    // Forward the captured index in Y. The exact single-entry packet
+    // above uses only LDA/LDX and stores before the old reload. Both
+    // read recipes start with LDA, replacing A/N/Z before their next use.
+    _ = object(im, caller.name, capture, 2) orelse return null;
+    e.set(capture_store, try fmt(a, "{s}\n    tay", .{lines[capture_store]}));
+    e.set(reload, "");
+    e.set(reload + 1, "");
+    e.set(publish + 9, try fmt(a, "{s}" ++ "\n    nop" ** 4, .{lines[publish + 9]}));
     return .{ .top = top, .body = body };
 }
 

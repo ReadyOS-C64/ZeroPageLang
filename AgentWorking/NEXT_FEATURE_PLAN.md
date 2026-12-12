@@ -1,19 +1,21 @@
-# Next optimizer work on placement and private frames
+# Next optimizer work on private stack parameters
 
-Use [R296](DISPLAY_CALLS_R296.md) as the baseline in the canonical
-GitHub checkout. Retain all eight static and stack pairs, the nested
-decimal grid, application domains and module sidecars.
+Use [R297](DISPLAY_SLOTS_R297.md) at the head of the canonical GitHub
+checkout as the baseline. Retain all eight static and stack pairs,
+the nested decimal grid, application domains and module sidecars.
 
-1. **Reuse the two call gaps and carry the index in Y.** The
-   [layout probe](optimization/round296-layout-probe.py) saved
-   50 bytes and 27,324 keyboard cycles per game. First prove that
-   moving TAY before scratch publication preserves Y and that the
-   following board read replaces A/N/Z. Then move the nine-byte
-   tail only into a private, initialized, unreachable gap. Preserve
-   section ownership in the map and check every absolute and indexed
-   observer. Relocate the keyboard and clear routines only with
-   proof for the GETIN return addresses, branch pages, hardware stack
-   and IRQ behavior. Keep a smaller fallback when that proof fails.
+1. **Forward actual incoming stack argument registers.** The
+   [entry probe](optimization/round297-entry-probe.py) saved 48,400
+   cycles and three bytes in the branch workload, 1,542 cycles and five
+   bytes in the nested workload. Keep all writes to parameter RAM.
+   Combine the existing private stack proof with the actual caller
+   packet. Require every incoming edge to be a known JSR with the same
+   byte in A, and X zero where the callee loads zero. Prove that N/Z
+   are identical or dead. Recheck branch reach, page costs, exact
+   FP/SP, all entries and returns. Branch has no surviving guard
+   labels, so a guard-only entry filter misses the largest win.
+   Test unknown entries, decimal callers, alternate register values,
+   exported and address-taken callees, stack aliases and observers.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual
@@ -29,6 +31,9 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R297](DISPLAY_SLOTS_R297.md) carries the board index in Y and places
+the runtime in existing gaps, saving 50 bytes and 36 cycles per board.
 
 [R296](DISPLAY_CALLS_R296.md) saves 354 cycles per board by reusing
 staged values and moving invariant arguments before the loop.

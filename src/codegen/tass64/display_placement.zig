@@ -177,6 +177,16 @@ fn stableWindow(before: Image, after: Image, base: u32) bool {
 // observe low memory. The literal audit and the occupancy proof constrain
 // all indirect data accesses. No record address may change.
 pub fn addresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
+    return checkAddresses(before, after, root, checked, false);
+}
+
+// After display compaction, screen and color literals can also be stored from X.
+// Preserve the original producer-side restriction before that pass.
+pub fn finalAddresses(before: Image, after: Image, root: Text, checked: []const usize) bool {
+    return checkAddresses(before, after, root, checked, true);
+}
+
+fn checkAddresses(before: Image, after: Image, root: Text, checked: []const usize, compacted: bool) bool {
     const base = before.labels.get(root) orelse return false;
     if (after.labels.get(root) != base) return false;
     for (before.lines, 0..) |line, i| {
@@ -199,7 +209,10 @@ pub fn addresses(before: Image, after: Image, root: Text, checked: []const usize
                 const ref = machine.parseOperand(v[1..]);
                 if (ref != .direct or ref.direct.offset != 0 or before.labels.get(ref.direct.name) != base or after.labels.get(ref.direct.name) != base) return false;
             },
-            .address => |addr| if (op.op != .sta or (!display(addr, 1) and addr != 0xd020)) return false,
+            .address => |addr| {
+                if (compacted and op.op == .stx and display(addr, 1)) continue;
+                if (op.op != .sta or (!display(addr, 1) and addr != 0xd020)) return false;
+            },
             .unknown => {
                 const idx = @import("absolute_index_bounds.zig").parse(t) orelse return false;
                 if (op.op != .sta or !display(idx.address, 256)) return false;
