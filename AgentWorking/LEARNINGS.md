@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## Treat memory shifts as two writes on the 6510
+
+[R313](PRIVATE_SHIFTS_R313.md) requires ordinary, disjoint private
+words. Check both the old-value bus write and the result, and use
+the second shift to prove which first-shift outputs are dead.
+Keep the scratch high-byte stores. PHA and PLA variants have
+separate hardware-stack obligations even when the SP delta is zero.
+
 ## Carry a proven selector result to final placement
 
 [R312](FALLTHROUGH_R312.md) delays byte removal until the final

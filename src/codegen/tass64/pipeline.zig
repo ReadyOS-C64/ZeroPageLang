@@ -1542,6 +1542,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
             optimized = text;
         }
     }
+    const shifts = @import("private_word_shifts.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (shifts) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     return optimized;
 }
 

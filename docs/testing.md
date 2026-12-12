@@ -1,5 +1,18 @@
 # Testing
 
+## Replaying R313 private word shifts
+
+Set BEFORE to the compiler at `14b0526` and AFTER to R313.
+The first command checks native code and timing for both ABIs.
+The second tests a separate experimental change in the complete
+standalone Spreadsheet image at the division entry.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_private_shifts.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B AgentWorking/optimization/round313-sheet-probe.py --compiler "$AFTER" --output "$out/sheet"
+```
+
 ## Replaying R312 fallthrough checks
 
 Set BEFORE to the R311 compiler at `f0bf7fb`, AFTER to the R312

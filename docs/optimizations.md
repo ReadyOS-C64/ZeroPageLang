@@ -1,5 +1,10 @@
 # Optimizations
 
+[R313](../AgentWorking/PRIVATE_SHIFTS_R313.md) recognizes pairs of
+private word shifts. In the two division profiles this saves 14 PRG
+bytes each and 8.11% to 8.28% of benchmark cycles. The arithmetic
+engine is static in both cases.
+
 [R312](../AgentWorking/FALLTHROUGH_R312.md) removes dead jumps and
 padding after proven constant stack checks and word shifts. Four
 paired benchmark images shrink by 8 to 31 bytes and use 1.36% to

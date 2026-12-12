@@ -122,7 +122,25 @@ test "stack guard compact removes only certified fallthrough and preserves all c
         const selected = try pipeline.emitBeforeRecurrenceInlineForTest(a, p);
         const final = try pipeline.emitProgram(a, p);
         const after = try compact.rewrite(a, p, selected, selected) orelse return error.NoCompaction;
-        try std.testing.expectEqualStrings(after, final);
+        if (i >= 2) {
+            const shifts = @import("codegen/tass64/private_word_shifts.zig");
+            const shortened = try shifts.rewrite(a, p, after) orelse return error.MissingWordShifts;
+            try std.testing.expectEqualStrings(shortened, final);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    asl divide_bits\n    rol divide_bits+1") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    lda divide_quotient\n    tay") != null);
+            try std.testing.expect(try shifts.rewrite(a, p, final) == null);
+            for ([_][2][]const u8{
+                .{ "    sta divide_bits\n    stx divide_bits+1", "    sta divide_bits\n    stx divide_count" },
+                .{ "    asl\n    tay", "    asl\nentry_inside:\n    tay" },
+                .{ "    ldx divide_quotient+1\n    lda divide_quotient\n    asl", "    ldx divide_count+1\n    lda divide_count\n    asl" },
+                .{ "    ldx divide_bits+1\n    lda divide_bits", "    ldx $d001\n    lda $d000" },
+                .{ "    lda #16", "    lda $0100" },
+            }) |change| {
+                const changed = try std.mem.replaceOwned(u8, a, after, change[0], change[1]);
+                try std.testing.expect(!std.mem.eql(u8, after, changed));
+                try std.testing.expect(try shifts.rewrite(a, p, changed) == null);
+            }
+        } else try std.testing.expectEqualStrings(after, final);
         try std.testing.expectEqual(std.mem.count(u8, selected, "    jsr "), std.mem.count(u8, final, "    jsr "));
         try std.testing.expect(std.mem.indexOf(u8, final, "    .fill ") == null);
         if (i < 3) {

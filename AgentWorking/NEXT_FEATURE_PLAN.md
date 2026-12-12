@@ -1,21 +1,25 @@
-# Next optimizer work on adjacent private word shifts
+# Next optimizer work on arithmetic inside larger applications
 
-Start with [R312](FALLTHROUGH_R312.md) and the measured
-[shift trial](optimization/round312-shift-probe.py). It saves 14
-bytes per image and 576 cycles per two-division benchmark.
+Start from [R313](PRIVATE_SHIFTS_R313.md). The
+[Spreadsheet probe](optimization/round313-sheet-probe.py) saves 208
+cycles per division while keeping all labels fixed.
 
-1. Prove ownership and disjointness for ordinary RAM words and
-   compiler scratch, including on a mixed stack and static program.
-   Check exact input and output state, carry, final N/Z, Y, scratch,
-   interior entries and the 6502's extra read-modify-write bus cycles.
-2. Recheck placement, branch cost and external observers. Verify
-   both ABIs against R312 and the measured candidate with Peddle.
-   Retain host, application, module and settled VICE controls.
-3. Follow with the corresponding preservation of hardware stack
-   bytes for PHA/PLA forms in full applications. Keep opaque effects
-   and address observers as barriers.
+1. Trace the private PHA/PLA shift form to the original function,
+   frame, scratch, return bytes and entry points. Identify which
+   pointer, assembly or banking effects can observe that specific
+   code or data. Retain conservative handling for unresolved effects.
+2. Check actual NMOS bus writes and hardware stack bytes, including
+   wraparound. Measure fixed-extent and compact layouts independently.
+   Recheck both parameter conventions, application artifacts and VICE
+   before claiming any gain for the complete application.
+3. Look for broader loop wins where register carry and known
+   iteration counts remove the largest measured dynamic costs.
 
 ## Earlier milestones
+
+[R313](PRIVATE_SHIFTS_R313.md) shifts pairs of private words in place,
+saving 14 bytes and 576 cycles per division benchmark input for both
+parameter conventions.
 
 [R312](FALLTHROUGH_R312.md) removes proven redundant jumps and
 padding in static and stack code. Nine host inputs and four benchmark

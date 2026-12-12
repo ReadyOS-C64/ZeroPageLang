@@ -64,7 +64,7 @@ fn declarations(body: []const ast.Stmt, name: []const u8) usize {
 fn word(ty: ast.Type) bool {
     return ty == .u16 or ty == .usize;
 }
-fn wordName(p: ast.Program, f: ast.Function, name: []const u8, limit: usize) bool {
+pub fn wordName(p: ast.Program, f: ast.Function, name: []const u8, limit: usize) bool {
     if (limit == 0) return false;
     var count: usize = declarations(f.body, name);
     var found: ?ast.Type = null;
@@ -253,7 +253,7 @@ pub fn selectedExtentFor(a: std.mem.Allocator, text: []const u8, padding: usize,
     return if (graph.complete and bytes == instructions) bytes + padding else null;
 }
 
-fn owned(ctx: regions.Context, owner: []const u8, name: []const u8) !?storage.Location {
+pub fn owned(ctx: regions.Context, owner: []const u8, name: []const u8) !?storage.Location {
     const loc = ctx.model.resolveObject(.{ .name = name }, 2) orelse return null;
     const frame = ctx.model.frames.items[loc.frame];
     const span = ctx.bounds.frames[loc.frame] orelse return null;
