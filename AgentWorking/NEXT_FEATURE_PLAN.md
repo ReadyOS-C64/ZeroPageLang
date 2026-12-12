@@ -1,23 +1,28 @@
-# Next optimizer work on shared stack callees
+# Next optimizer work on constant stack checks and padding
 
-Use [R310](RECURRENCE_SEED_R310.md) in ZeroPageLang. The
-[link experiment](optimization/round310-link-probe.py) measures a
-10-byte and 12-cycle-per-iteration saving on both stack word profiles.
+Start from [R311](SHARED_LINKS_R311.md). Replay the [guard trial](optimization/round311-guard-probe.py)
+using [the test commands](../docs/testing.md). The measured targets
+are 25, 20 and 18 bytes in XOR, nested byte calls and division.
 
-1. Distinguish incoming call sites for the shared leaf. Preserve the
-   exact caller frame, saved FP, reservation, typed parameters, SP/FP
-   at that particular call and the runtime trap. Keep the ABI intact.
-2. Check every physical read across all visits. A combined interval
-   for two disjoint frame contexts may spuriously cover both link
-   bytes. Preserve any possible reader, including aliases, alternate
-   contexts, read-modify-write, numeric and unvisited accesses.
-3. Measure the two stack and static pairs, other profiles and full
-   applications. Exercise multiple arena bases, decimal mode, unknown
-   pointers, overflow and public entry boundaries. Check native call
-   frames, flags, registers and hardware payloads. Run host and
-   installed checks, then VICE on a settled candidate.
+1. Carry the proof of a successful literal stack check through the
+   final layout. Validate the actual emitted arithmetic, comparison
+   and all references. Keep observable flags and registers. Preserve
+   overflow traps, dynamic checks and externally reachable labels.
+2. Remove the jump and unused stub only when fallthrough is safe.
+   Recheck each shifted branch against its previous post-operand PC.
+   Remove independent padding only where the measured page cost
+   allows. Recheck actual calls, masks, stack bounds and return bytes.
+3. Compare against the R311 controls, R137 and the experimental PRGs.
+   Verify the native domains, both calling conventions, adverse
+   readers, host controls and installed results before settled VICE.
+   Then reassess larger application loop and recurrence opportunities.
 
 ## Earlier milestones
+
+[R311](SHARED_LINKS_R311.md) removes unread links across two helper
+contexts, saving 10 bytes and 12 cycles per iteration in each stack
+word benchmark.
+
 
 [R310](RECURRENCE_SEED_R310.md) saves 53 bytes and 459 cycles per
 rendered board in each game.

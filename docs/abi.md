@@ -933,6 +933,13 @@ R221 extends the private source-proved closed recurrence to wrapping word s'=s+i
 
 R222 may omit a complete two-byte saved-FP write only for a genuine source stack call whose full original caller/callee frames, exact source offsets and actual native FP/SP agree, and whose link has no possible reader/alias/source observer in the closed program. A live or unresolved byte retains both stores. Capacity, frame/parameter objects, overflow traps and real JSR/RTS remain; the existing source-aware dead-value proof may then remove the unused immediate loads. Complete actual call/return AXYP/SP and original typed parameter bytes stay exact. Public/module/DLL/placement/code/arena/ZP/hardware observers retain fallback. This does not promise arbitrary unwinding through an unobservable optimized private link. See [R222 evidence](../AgentWorking/SAVED_FRAME_LINKS_DESIGN_R222.md).
 
+[R311](../AgentWorking/SHARED_LINKS_R311.md) also permits this
+elision for a private callee with two known frame bases. The native
+outgoing call must prove the exact child FP and full reserved SP.
+Both frame contexts participate in the read exclusion. An unknown
+offset or any possible reader keeps both bytes. The two-byte
+reservation, complete parameter area and actual calls remain.
+
 
 R228 can reuse existing RAM-register availability and exact word-load packets in
 closed private leaf regions of an otherwise opaque application. Original full

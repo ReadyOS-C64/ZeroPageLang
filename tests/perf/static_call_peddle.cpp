@@ -36,7 +36,8 @@ class Machine : public ZeroPagePeddleMachine {
     bool nested = false, forwarded = false;
     bool entryMode = false, branch = false, baseline = false;
     bool wordLoop = false, expression = false, privateWrites = false;
-    bool privateY = false;
+    bool privateY = false, sharedLinks = false;
+    unsigned linkWrites = 0;
     std::array<unsigned, 3> ySites{};
     unsigned physicalY = 0, sharedY = 0, spillEnd = 0;
     unsigned yEvents = 0;
@@ -90,6 +91,15 @@ class Machine : public ZeroPagePeddleMachine {
         auto &buf = trace.stack_frames;
         const auto start = buf.size();
         buf.insert(buf.end(), memory + 0xc800, memory + 0xc800 + size);
+        if (sharedLinks && mix_size) {
+            // The old machine must still contain its actual last link.
+            // The new machine must preserve both original sentinel bytes.
+            for (unsigned i = 0; i < 2; ++i) {
+                unsigned seed = initial[0xc808 + i];
+                check(memory[0xc808 + i] == (linkWrites ? (i ? 0xc8u : 0u) : seed), "link contents");
+                buf[start + 8 + i] = seed;
+            }
+        }
         if (privateWrites) {
             for (unsigned i = 0; i < liveLocals.size(); ++i) {
                 if (!baseline) check(memory[0xc804 + i] == liveLocals[i], "retained scratch");
@@ -166,7 +176,7 @@ class Machine : public ZeroPagePeddleMachine {
             check(top == fp + (id == mix ? mix_size : 8), "stack pointer");
             if ((wordReturns || indexedFrames) && id == adjust) ++entries;
             if (indexedFrames && id == mix) ++mixCalls;
-            if (nested) check(word(fp - 2) == base, "saved link");
+            if (nested && (!sharedLinks || baseline)) check(word(fp - 2) == base, "saved link");
             for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
             params += 4;
         } else if (entering && id != 0) {
@@ -197,6 +207,7 @@ public:
         indexedFrames = profile == "--indexed-frames";
         wordLoop = profile == "--word-loop-stack" || profile == "--word-loop-static";
         expression = profile == "--expression-static" || profile == "--expression-stack";
+        sharedLinks = profile == "--shared-links-stack" || profile == "--shared-links-static";
         privateY = profile == "--private-y-stack" || profile == "--private-y-static";
         privateWrites = profile == "--writes-static" || profile == "--writes-stack";
         std::ifstream file(path, std::ios::binary);
@@ -293,7 +304,7 @@ public:
         eliminated = checkpoints = scratchWrites = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
-        omitted = dummyReads = 0;
+        linkWrites = omitted = dummyReads = 0;
         std::copy(memory + 0xc804, memory + 0xc808, liveLocals.begin());
         resetCpu();
         clock = 0;
@@ -329,11 +340,11 @@ public:
                 while (id < functions.size() && functions[id].entry != word(pc + 1)) ++id;
                 check(id < functions.size(), "unbound JSR");
                 const auto &fn = functions[id];
-                if ((expression || privateWrites || privateY) && id == 3) ++mixCalls;
+                if ((expression || privateWrites || privateY || sharedLinks) && id == 3) ++mixCalls;
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
-                if (entryMode || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) trace.states.push_back(cpu());
+                if (entryMode || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks) trace.states.push_back(cpu());
                 if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
@@ -388,9 +399,13 @@ public:
             check(!spillEnd && reg.y == sharedY && mixCalls == 3 * inputs[2], "final Y or mix count");
             check(yEvents == inputs[2] * (mix_size ? (baseline ? 5 : 0) : ySites[0] ? 4 : 1), "Y events");
         }
+        if (sharedLinks) {
+            check(mixCalls == 3 * inputs[2], "shared leaf count");
+            check(linkWrites == (baseline && mix_size ? 2 * inputs[2] : 0), "saved link writes");
+        }
         check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
         check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
-        if (!(nested || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        if (!(nested || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
@@ -421,6 +436,8 @@ public:
 
 protected:
     peddle::u8 read(peddle::u16 addr) override {
+        if (running && sharedLinks && (addr == 0xc808 || addr == 0xc809))
+            check(false, "saved link read");
         const auto value = ZeroPagePeddleMachine::read(addr);
         if (running && privateWrites && mix_size && addr >= 0xc804 && addr < 0xc808) {
             const auto live = liveLocals[addr - 0xc804];
@@ -449,7 +466,7 @@ protected:
         }
         // RTS fetches the following byte even if it is part of a frame
         // after relocation. Check the fetch independently of data traffic.
-        if (running && (wordLoop || expression || privateWrites || privateY) && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
+        if (running && (wordLoop || expression || privateWrites || privateY || sharedLinks) && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
             check(!active.empty() && pc >= functions[active.back().id].entry && addr <= limit, "RTS sequential fetch");
             return value;
         }
@@ -461,7 +478,7 @@ protected:
             ++reloads;
             return value;
         }
-        if (running && (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY)) {
+        if (running && (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks)) {
             // Verify each eliminated load at its original PC against the
             // actual mix return, before excluding it from the read journal.
             if (wordReturns && baseline && pc == childPc && addr == 0xc804) {
@@ -510,6 +527,16 @@ protected:
         else check(reg.y == (fp & 255) && word(pc + 1) == 0xc800 + slot, "page index");
     }
     void write(peddle::u16 addr, peddle::u8 value) override {
+        if (running && sharedLinks && (addr == 0xc808 || addr == 0xc809)) {
+            const unsigned high = linkWrites & 1;
+            check(baseline && mix_size && !active.empty() && active.back().id == 4 &&
+                  word(0xf9) == 0xc800 && word(0xf7) == 0xc808 &&
+                  pc == functions[4].entry + 2 + 5 * high && op == 0x8d &&
+                  addr == 0xc808 + high && value == (high ? 0xc8 : 0), "saved link producer");
+            ++linkWrites;
+            ZeroPagePeddleMachine::write(addr, value);
+            return;
+        }
         if (running && privateWrites && baseline && addr >= 512) {
             for (unsigned i = 0; i < (mix_size ? 3u : 1u); ++i) {
                 if (pc != writeSites[i] && pc != writeSites[i] + 3) continue;
@@ -562,17 +589,17 @@ protected:
                       addr == 0xc806 + (localWrites & 1), "local store");
                 ++localWrites;
             } else trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
-        } else if (running && (nested || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) && addr >= 0xf7 && addr <= 0xfa) {
+        } else if (running && (nested || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks) && addr >= 0xf7 && addr <= 0xfa) {
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
             check(addr < 0xc810, "word arena high water");
             if (indexedFrames && !active.empty() && active.back().id == 3) verifySlot(addr);
-            if (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+            if (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && addr >= 0xc100) {
             check(addr >= 0xc110 && addr < 0xc116, "external write");
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running) {
-            if ((loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) && addr >= 0x801 && addr < limit) {
+            if ((loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY || sharedLinks) && addr >= 0x801 && addr < limit) {
                 // Caller and helper may move by different distances.
                 auto it = std::find(frame_cells.begin(), frame_cells.end(), addr);
                 check(it != frame_cells.end(), "unbound static write");
@@ -591,11 +618,11 @@ int main(int argc, char **argv) {
         const bool writes = profile == "--writes-static" || profile == "--writes-stack";
         const bool expression = profile == "--expression-stack" || profile == "--expression-static";
         const bool word_loop = profile == "--word-loop-static" || profile == "--word-loop-stack";
-        const bool word_stack = profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
+        const bool word_stack = profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
-        check(argc == 5 || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+        check(argc == 5 || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
+              "expected old.prg new.prg bindings cases [--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -616,6 +643,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (profile == "--shared-links-stack" || profile == "--shared-links-static") {
+                check(a - b == (word_stack ? 12 * input[2] : 0), "link cycle delta");
+                check(old.peak == next.peak, "link peak");
+            }
             if (profile == "--private-y-stack" || profile == "--private-y-static") {
                 check(next.peak <= old.peak, "Y stack peak");
                 check(a - b == (word_stack ? 10 * input[2] : 3 * old.trace.saved.size()), "Y cycle delta");

@@ -1498,6 +1498,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         optimized = text;
     }
     if (@import("builtin").is_test and stop == .before_constant_placement) return optimized;
+    const shared_links = saved_frame_links.shared(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (shared_links) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     const placed = @import("constant_placement.zig").rewriteWithRotation(allocator, program, optimized, rotated) catch |err| {
         allocator.free(optimized);
         return err;

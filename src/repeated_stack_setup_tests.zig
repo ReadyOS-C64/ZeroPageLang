@@ -795,7 +795,7 @@ test "private Y optimizes all four word profiles and retains the frame ABI" {
                 }
             }
             try std.testing.expectEqualStrings(expected, after);
-            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expectEqualStrings(after, try pipeline.emitBeforeConstantPlacementForTest(a, parsed.program));
             try std.testing.expect(try private_y.rewrite(a, parsed.program, after) == null);
         }
     }
@@ -834,5 +834,51 @@ test "private Y retains stack restores when flags or Y survive on one edge" {
         const changed = try std.mem.replaceOwned(u8, a, before, restore, try std.mem.concat(a, u8, &.{ restore, observer }));
         const result = try private_y.rewrite(a, parsed.program, changed) orelse changed;
         try std.testing.expect(std.mem.indexOf(u8, result, restore) != null);
+    }
+}
+
+test "shared stack links preserve child frames but skip an unread saved pair" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const links = @import("codegen/tass64/saved_frame_links.zig");
+    const packet = "    lda #$00\n    sta $c808\n    lda #$c8\n    sta $c809\n";
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_stack.zp64", .{name});
+        const source = try read(a, path);
+        const p = (try parser.parseSource(a, source)).program;
+        const before = try pipeline.emitBeforeConstantPlacementForTest(a, p);
+        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, before, packet));
+        const after = try links.shared(a, p, before) orelse return error.ExpectedSharedLink;
+        try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, packet, ""), after);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p));
+        try std.testing.expect(try links.shared(a, p, after) == null);
+        for ([_][2][]const u8{
+            .{ "    ldy zeropage_stack_fp\n", "    ldy zeropage_stack_fp\n    lda $c808,y\n" },
+            .{ "    ldy zeropage_stack_fp\n", "    ldy zeropage_stack_fp\n    lda $c7ff,y\n" },
+            .{ "workload_mix:\n", "workload_mix:\n    inc $c809\n" },
+            .{ "workload_mix:\n", "workload_mix:\n    lda $c808\n" },
+            .{ "workload_mix:\n", "workload_mix:\n    lda ($fa),y\n" },
+            .{ "    sta $c808\n", "    sta $c807\n" },
+            .{ "    sta $c809\n", "    sta $c809\n    tax\n" },
+            .{ "    sta $c809\n", "    sta $c809\n    ; zeropage_future_observer register=a\n" },
+            .{ "    lda #$0a\n", "    lda #$0b\n" },
+            .{ "    lda #$c8\n    sta $c809", "    lda #$c9\n    sta $c809" },
+            .{ "    jsr workload_mix\n", "    lda #1\n    sta zeropage_stack_sp\n    jsr workload_mix\n" },
+        }) |edit| {
+            const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, before, changed));
+            try std.testing.expect(try links.shared(a, p, changed) == null);
+        }
+        for ([_][2][]const u8{
+            .{ "fn workload_mix(", "export fn workload_mix(" },
+            .{ "at 0xc800 size 256", "at 0xc800 size 14" },
+            .{ "void { benchmark();", "void { const p:*volatile u8=@ptrFromInt(0xc808);_=p.*; benchmark();" },
+        }) |edit| {
+            const variant = try std.mem.replaceOwned(u8, a, source, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, source, variant));
+            const q = (try parser.parseSource(a, variant)).program;
+            try std.testing.expect(try links.shared(a, q, before) == null);
+        }
     }
 }

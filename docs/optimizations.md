@@ -1,5 +1,11 @@
 # Optimizations
 
+[R311](../AgentWorking/SHARED_LINKS_R311.md) recognizes two distinct
+frame bases for a shared helper. Removing the unused saved frame
+pointer stores and loads saves 10 bytes per stack word image and
+12 cycles per iteration. The sum and expression profiles use 3.34%
+and 2.30% fewer cycles. Their static controls are unchanged.
+
 [R310](../AgentWorking/RECURRENCE_SEED_R310.md) sends a known
 zero-index binary first iteration directly into a rotated display
 loop and forwards arguments across a private leaf. Both games save

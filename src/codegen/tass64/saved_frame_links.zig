@@ -75,7 +75,7 @@ pub fn guard(text: []const u8) bool {
 
 // A global physical read exclusion also protects links aliased by another
 // frame lifetime or context. Unknown/unvisited indirect reads cannot be waived.
-fn unread(graph: layout.Analysis, model: storage.Model, proof: pointers.Certificate, address: u16) bool {
+fn unread(graph: layout.Analysis, model: storage.Model, proof: pointers.Certificate, address: u16, precise: bool) bool {
     for (graph.nodes.items) |node| {
         const inst = machine.Instruction.parse(node.text) orelse continue;
         const effect = inst.effects();
@@ -92,6 +92,7 @@ fn unread(graph: layout.Analysis, model: storage.Model, proof: pointers.Certific
             pointers.PointerBounds{ .known = .{ .minimum = inst.operand.address, .maximum = inst.operand.address } }
         else
             proof.access_bounds[node.index];
+        if (precise and bound.excludes(address, address + 1)) continue;
         if (bound != .known or (bound.known.minimum <= @as(u32, address) + 1 and bound.known.maximum >= address)) return false;
     }
     return true;
@@ -223,7 +224,7 @@ fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const
         if (!same_scope) continue;
         if (singleton(proof.frame_pointer_bounds[first_store.index]) != fp or singleton(proof.frame_pointer_bounds[last_store.index]) != fp or
             singleton(proof.stack_pointer_bounds[first_store.index]) != address or singleton(proof.stack_pointer_bounds[last_store.index]) != address) continue;
-        if (!unread(graph, model, proof, address)) continue;
+        if (!unread(graph, model, proof, address, false)) continue;
         removed[first_store.index] = true;
         removed[last_store.index] = true;
         changed = true;
@@ -345,4 +346,86 @@ test "saved frame links preserve public typed source observers and declared aren
         defer if (result) |s| ta.free(s);
         try std.testing.expect(result == null);
     }
+}
+
+// After repeated setup and frame indexing, a shared leaf can have two
+// distinct incoming frames. Bind the exact outgoing call, then exclude
+// readers in *both* contexts before deleting any link traffic.
+pub fn shared(allocator: std.mem.Allocator, p: ast.Program, text: []const u8) !?[]u8 {
+    const placement = @import("word_loop_layout.zig");
+    const Context = @import("loop_register_carry.zig").Context;
+    if (p.zeropage_options.stack == null or !placement.privateProgram(p) or
+        std.mem.indexOf(u8, text, "zeropage_stack_guard_") == null) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const ctx = try Context.buildForMode(a, p, text, true) orelse return null;
+    if (!placement.movable(ctx)) return null;
+    const stack = ctx.stack orelse return null;
+    const proof = stack.proof;
+    const ns = ctx.graph.nodes.items;
+    const lines = ctx.graph.raw.items;
+    const offsets = try states.knownFrameOffsets(a, p);
+    const remove = try a.alloc(bool, lines.len);
+    @memset(remove, false);
+    var changed = false;
+    for (ns, 0..) |node, i| {
+        if (node.zone != .code or node.runtime or !guard(node.text)) continue;
+        const pair = link(ctx.graph, i, proof, false) orelse continue;
+        const owner = for (stack.code) |f| {
+            if (node.index >= f.first and node.index < f.end) break f;
+        } else continue;
+        const index = functionIndex(p, owner.name) orelse continue;
+        const caller = p.functions[index];
+        const fp = stack.domain.start + (offsets[index] orelse continue);
+        const frame = try frames.planFunction(a, p, caller, .stack);
+        const addr = pair.address;
+        if (fp != @as(u32, pair.low) + 256 * @as(u32, pair.high) or
+            fp + frame.byte_size != addr or @as(u32, addr) + 2 > stack.domain.end) continue;
+        const child = addr + 2;
+        // The next instruction must overwrite A and N/Z without reading
+        // them. No intervening label, register observer or entry is allowed.
+        if (i + 5 >= ns.len) continue;
+        const kill = machine.Instruction.parse(ns[i + 5].text) orelse continue;
+        if (kill.op != .lda or (kill.operand != .address and kill.operand != .immediate and kill.operand != .direct)) continue;
+        for (ns[i + 1 .. i + 6], 1..) |n, k| {
+            if (n.index != node.index + k or n.scope != node.scope or n.zone != .code or n.runtime or
+                (@as(u32, singleton(proof.frame_pointer_bounds[n.index]) orelse break)) != fp or singleton(proof.stack_pointer_bounds[n.index]) != addr) break;
+        } else {
+            const call = for (ns[i + 5 ..]) |n| {
+                if (n.scope != node.scope or n.index >= owner.end or n.zone != .code or n.runtime) break null;
+                const inst = machine.Instruction.parse(n.text) orelse break null;
+                if (inst.op == .jsr and inst.operand == .direct and inst.operand.direct.offset == 0) break n;
+                if (inst.effects().barrier) break null;
+            } else null;
+            const site = call orelse continue;
+            const name = machine.Instruction.parse(site.text).?.operand.direct.name;
+            const callee = p.findFunction(name) orelse continue;
+            if (callee.exported or frames.effectivePolicy(p, name) != .stack or !calls(p, caller.body, name)) continue;
+            const entry = ns[ctx.graph.target(name) orelse continue].index;
+            const incoming = proof.frame_pointer_bounds[entry];
+            if (incoming != .known or !incoming.known.endpoints_only or incoming.known.minimum == incoming.known.maximum or
+                (incoming.known.minimum != child and incoming.known.maximum != child)) continue;
+            const params = try frames.planFunction(a, p, callee, .stack);
+            const sp = @as(u32, child) + params.byte_size;
+            if (sp > stack.domain.end or singleton(proof.frame_pointer_bounds[site.index]) != child or
+                (@as(u32, singleton(proof.stack_pointer_bounds[site.index]) orelse continue)) != sp) continue;
+            if (!unread(ctx.graph, ctx.model, proof, addr, true)) continue;
+            @memset(remove[node.index + 1 .. node.index + 5], true);
+            changed = true;
+        }
+    }
+    if (!changed) return null;
+    const original = try a.alloc(usize, lines.len);
+    var count: usize = 0;
+    var out: std.Io.Writer.Allocating = .init(a);
+    for (lines, 0..) |line, raw| {
+        if (remove[raw]) continue;
+        if (count != 0) try out.writer.writeByte('\n');
+        try out.writer.writeAll(line);
+        original[count] = raw;
+        count += 1;
+    }
+    const result = try placement.verifyShortening(a, p, ctx, out.written(), original[0..count]) orelse return null;
+    return try allocator.dupe(u8, result.text);
 }

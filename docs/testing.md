@@ -1,5 +1,33 @@
 # Testing
 
+## Replaying R311 shared frame links
+
+Set BEFORE to R310 at `853885e` and AFTER to R311.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_shared_links.py --output "$out/words" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+```
+
+The separate [R311 experiment](../AgentWorking/SHARED_LINKS_R311.md)
+requires LIBRARY to point to the Peddle calibration library.
+
+```sh
+python3 -B scripts/run_parameter_alias_calibration.py --compiler "$AFTER" \
+  --output "$out/xor" --library "$LIBRARY"
+python3 -B scripts/run_byte_call_calibration.py --compiler "$AFTER" \
+  --output "$out/byte" --library "$LIBRARY"
+python3 -B AgentWorking/optimization/round311-guard-probe.py \
+  --compiler "$AFTER" --library "$LIBRARY" --output "$out/guard" \
+  --xor "$out/xor/xor-measurements.json" --byte "$out/byte/byte-measurements.json"
+```
+
 ## Replaying R310 first-iteration specialization
 
 Set BEFORE to R309 at `e18958d` and AFTER to R310. Set LIBRARY to

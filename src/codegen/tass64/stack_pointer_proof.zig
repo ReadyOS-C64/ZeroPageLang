@@ -8,12 +8,23 @@ const private = @import("private_stack_memory.zig");
 pub const PointerBounds = union(enum) {
     unvisited,
     unknown,
-    known: struct { minimum: u16, maximum: u16 },
+    // Keep a pair of distinct concrete addresses exact until a third
+    // appears. Existing interval consumers can still use the envelope.
+    known: struct { minimum: u16, maximum: u16, endpoints_only: bool = false },
+
+    pub fn excludes(self: PointerBounds, first: u16, last: u16) bool {
+        if (self != .known or first > last) return false;
+        const b = self.known;
+        return b.maximum < first or b.minimum > last or
+            (b.endpoints_only and b.minimum < first and b.maximum > last);
+    }
 
     fn include(self: *PointerBounds, address: u16) void {
         switch (self.*) {
-            .unvisited => self.* = .{ .known = .{ .minimum = address, .maximum = address } },
+            .unvisited => self.* = .{ .known = .{ .minimum = address, .maximum = address, .endpoints_only = true } },
             .known => |*bounds| {
+                if (bounds.minimum != bounds.maximum and address != bounds.minimum and address != bounds.maximum)
+                    bounds.endpoints_only = false;
                 bounds.minimum = @min(bounds.minimum, address);
                 bounds.maximum = @max(bounds.maximum, address);
             },
@@ -588,4 +599,19 @@ fn analyze(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.M
     const owned_stores = try a.dupe(StoredByte, stored_values);
     errdefer a.free(owned_stores);
     return .{ .stored_values = owned_stores, .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .frame_pointer_bounds = owned_fp_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds), .loaded_values = owned_values };
+}
+
+test "shared stack links stop excluding interior addresses after a third context" {
+    for ([_][3]u16{ .{ 10, 0, 8 }, .{ 8, 10, 0 }, .{ 8, 0, 10 } }) |values| {
+        var b: PointerBounds = .unvisited;
+        try std.testing.expect(!b.excludes(8, 9));
+        b.include(values[0]);
+        b.include(values[1]);
+        b.include(values[0]);
+        try std.testing.expectEqual(values[2] == 8, b.excludes(8, 9));
+        b.include(values[2]);
+        try std.testing.expect(!b.excludes(8, 9));
+        try std.testing.expect(!b.excludes(4, 7));
+        try std.testing.expect(b.excludes(11, 12));
+    }
 }

@@ -1,5 +1,14 @@
 # ZeroPage Design Learnings
 
+## Keep disjoint frame addresses separate
+
+[R311](SHARED_LINKS_R311.md) retains two exact addresses alongside
+the conservative interval. Widen on any third distinct address,
+including a value between the two endpoints. Check a call's incoming
+frame at its own JSR. A shared callee's merged entry alone cannot
+identify which caller supplied it. Validate the original saved bytes
+and the new untouched bytes independently before comparing frames.
+
 ## Separate the first iteration from the rotated backedge
 
 [R310](RECURRENCE_SEED_R310.md) checks the emitted counter and mask
