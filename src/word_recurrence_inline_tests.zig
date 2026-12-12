@@ -119,3 +119,27 @@ test "inline binary stride keeps the low result in A and publishes every high by
         try std.testing.expect(try pass.rewrite(a, parsed.program, try std.mem.concat(a, u8, &.{ before, "\n", collision, ":\n" })) == null);
     }
 }
+
+test "recurrence forwards only the adjacent private capture and preserves its stores" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const parsed = try parser.parseSource(a, text);
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
+    const start = std.mem.indexOf(u8, after, "; zeropage_loop_capture source=drawCell_pixel\n    sta drawCell_pixel\n").?;
+    const end = std.mem.indexOfPos(u8, after, start, "    sta pixelOffset_pixel\n").?;
+    try std.testing.expect(std.mem.indexOf(u8, after[start..end], "    lda drawCell_pixel\n") == null);
+    try std.testing.expect(std.mem.indexOf(u8, after[end..], "    lda drawCell_pixel\n    sta zeropage_call_arg_2\n") != null);
+    try std.testing.expectEqual(std.mem.count(u8, before, "    sta drawCell_pixel\n"), std.mem.count(u8, after, "    sta drawCell_pixel\n"));
+    try std.testing.expectEqual(std.mem.count(u8, before, "    sta pixelOffset_pixel\n"), std.mem.count(u8, after, "    sta pixelOffset_pixel\n"));
+    for ([_][]const u8{ "    lda #0", "    tax", "    sta drawCell_chosen_color", "entry_before_reload:", "; zeropage_future_observer", "    beq for_8_done" }) |edit| {
+        const changed = try std.mem.replaceOwned(u8, a, before, "    sta drawCell_pixel\n", try std.fmt.allocPrint(a, "    sta drawCell_pixel\n{s}\n", .{edit}));
+        try std.testing.expect(!std.mem.eql(u8, changed, before));
+        if (try pass.rewrite(a, parsed.program, changed)) |result| {
+            const stop = std.mem.indexOf(u8, result, "    sta pixelOffset_pixel\n").?;
+            try std.testing.expect(std.mem.indexOf(u8, result[0..stop], "    lda drawCell_pixel\n") != null);
+        }
+    }
+}

@@ -128,6 +128,11 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
     // N/Z, so check every flag at the actual caller continuation.
     var demand = try @import("cfg_dead_values.zig").OutputQuery.initWithSourceConsumers(a, try std.mem.join(a, "\n", lines.items[caller.first .. caller.end + 1]));
     const keep_low = try demand.deadAfterLine(cert.call_raw - caller.first, machine.nz | machine.c | machine.v);
+    // STA leaves A intact. The selector store needs only A, and the
+    // first immediate load overwrites N/Z before any flag consumer.
+    // Restore the removed three bytes after the first unconditional JMP.
+    const reload = if (cert.code_first + 2 < cert.code_end and same(trim(lines.items[cert.code_first + 2]), "lda #9")) cert.capture_reload else null;
+    const forwarded_bytes: usize = if (reload != null) 3 else 0;
     var publish: ?usize = null;
     var cloned: std.Io.Writer.Allocating = .init(a);
     var returns: usize = 0;
@@ -159,7 +164,10 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
             try cloned.writer.print("    jmp {s}\n", .{done});
             // Keep all subsequent branch targets and the decimal JSR at
             // their old PCs. These three bytes have no incoming edge.
-            if (publish == raw) try cloned.writer.writeAll("    nop\n    nop\n    nop\n");
+            if (publish == raw or (returns == 0 and reload != null)) {
+                const padding = (if (publish == raw) @as(usize, 3) else 0) + forwarded_bytes;
+                for (0..padding) |_| try cloned.writer.writeAll("    nop\n");
+            }
             returns += 1;
         } else if (raw == cert.cold_jump_raw) {
             try cloned.writer.print("    jsr {s}\n", .{cert.helper});
@@ -180,8 +188,8 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
     var clone_graph = try layout.parseForSize(a, cloned.written());
     if (!clone_graph.complete or !finite.branchesFit(clone_graph)) return null;
     const clone_bytes = clone_graph.maxBytes(0, clone_graph.nodes.items.len) orelse return null;
-    if (clone_bytes != 57) return null;
-    const growth: u32 = @intCast(clone_bytes - 3);
+    if (clone_bytes != 57 + forwarded_bytes) return null;
+    const growth: u32 = @intCast(clone_bytes - 3 - forwarded_bytes);
     const consumed = try a.alloc(usize, lines.items.len);
     @memset(consumed, 0);
     var remaining: usize = growth;
@@ -221,7 +229,9 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
     if (!old_graph.complete or !finite.branchesFit(old_graph)) return null;
     var body_out: std.Io.Writer.Allocating = .init(a);
     for (lines.items[caller.first .. caller.end + 1], caller.first..) |line, raw| {
-        if (raw == cert.call_raw) {
+        if (reload == raw) {
+            try body_out.writer.print("; forwarded loop capture owner={s} callee={s}\n", .{ cert.caller, cert.helper });
+        } else if (raw == cert.call_raw) {
             try body_out.writer.writeAll(cloned.written());
         } else try body_out.writer.print("{s}\n", .{line});
     }

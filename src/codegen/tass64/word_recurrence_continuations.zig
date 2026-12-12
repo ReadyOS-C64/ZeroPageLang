@@ -43,6 +43,7 @@ pub const Certificate = struct {
     table: []const u8,
     count: u8,
     call_raw: usize,
+    capture_reload: ?usize,
     cold_jump_raw: usize,
     code_first: usize,
     code_end: usize,
@@ -55,6 +56,34 @@ pub const Certificate = struct {
         a.free(self.table);
     }
 };
+
+// The producer replay binds the capture to a protected, absolute RAM word
+// and the selector to the helper's byte formal. Require straight-line
+// adjacency at the actual call as well. No labels or source events may
+// intervene, even when a note would be harmless to the original call.
+fn captureReload(a: std.mem.Allocator, lines: []const []const u8, call_note: usize, owner: []const u8, item: []const u8, helper: []const u8, selector_name: []const u8) !?usize {
+    const capture = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, item });
+    const pattern = [_][]const u8{
+        try std.fmt.allocPrint(a, "sta {s}_{s}", .{ helper, selector_name }),
+        try std.fmt.allocPrint(a, "lda {s}", .{capture}),
+        try std.fmt.allocPrint(a, "sta {s}", .{capture}),
+        try std.fmt.allocPrint(a, "; zeropage_loop_capture source={s}", .{capture}),
+    };
+    var i = call_note;
+    var reload: ?usize = null;
+    for (pattern, 0..) |expected, k| {
+        while (i > 0) {
+            i -= 1;
+            const text = trim(lines[i]);
+            if (text.len == 0 or std.mem.startsWith(u8, text, "; dead ordinary argument load ") or
+                std.mem.startsWith(u8, text, "; dead compiler argument scratch ")) continue;
+            if (!same(text, expected)) return null;
+            if (k == 1) reload = i;
+            break;
+        } else return null;
+    }
+    return reload;
+}
 
 /// Reprove the unchanged producer against the actual current complete source
 /// and original native helper/caller. The temporary input restores retired
@@ -179,13 +208,14 @@ pub fn certify(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
         const slow = try std.fmt.allocPrint(a, "{s}slow", .{prefix});
         const jump = unique(lines.items, try std.fmt.allocPrint(a, "jmp {s}", .{helper.name})) orelse continue;
         if (jump <= code_first or jump >= code_end or !same(lines.items[jump - 1], try std.fmt.allocPrint(a, "{s}:", .{slow}))) continue;
+        const reload = try captureReload(a, lines.items, call_note, caller.name, loop.item_name orelse continue, helper.name, projection.selector);
         const owned_entry = try allocator.dupe(u8, entry);
         errdefer allocator.free(owned_entry);
         const owned_slow = try allocator.dupe(u8, slow);
         errdefer allocator.free(owned_slow);
         const owned_table = try allocator.dupe(u8, table);
         errdefer allocator.free(owned_table);
-        return .{ .caller = caller.name, .helper = helper.name, .entry = owned_entry, .slow = owned_slow, .table = owned_table, .count = count, .call_raw = actual_call, .cold_jump_raw = jump, .code_first = code_first, .code_end = code_end, .table_first = table_first, .table_end = table_end };
+        return .{ .caller = caller.name, .helper = helper.name, .entry = owned_entry, .slow = owned_slow, .table = owned_table, .count = count, .call_raw = actual_call, .capture_reload = reload, .cold_jump_raw = jump, .code_first = code_first, .code_end = code_end, .table_first = table_first, .table_end = table_end };
     };
     return null;
 }

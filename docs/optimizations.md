@@ -1,5 +1,11 @@
 # Optimizations
 
+In a private counted loop the compiler can store the captured index
+directly to the argument of an inlined word recurrence. It preserves
+both stores and proves the intervening reload's flags are unused.
+[R282](../AgentWorking/CAPTURE_FORWARDING_R282.md) saves four cycles
+per pixel in both games.
+
 For an inlined loop that updates a private word by a byte stride, the
 compiler can keep the low byte in A and increment X only on carry.
 This requires a proven binary path and no later use of the changed flags.

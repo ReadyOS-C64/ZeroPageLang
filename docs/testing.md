@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying the R282 loop capture differential
+
+Set `BEFORE` to the R281 compiler from `5080a51` and `AFTER` to the R282
+compiler. Use the pinned assembler and unchanged game sources.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_capture_forwarding.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+The runner checks both PRGs against the R281 experiment, then compares
+all 16,384 combinations of captured byte and status per application.
+Expect 16 rejected corruptions and 1,656,358 application pairs. Inspect
+`source-binding-proof.json`, `adverse/proof.json` and `native-proof.json`
+under the output directory.
+
 ## Replaying the R281 binary word update
 
 Set `BEFORE` to the R280 compiler from `c5eedcc` and `AFTER` to the R281

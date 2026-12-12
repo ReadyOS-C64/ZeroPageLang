@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Forwarding loop captures at an inlined call
+
+A store and reload of the same private byte may leave the same A but
+different N/Z. In the [R282 recurrence](CAPTURE_FORWARDING_R282.md),
+the inlined guard's immediate load kills both flags before their first
+use. Require that real definition and check for intervening observer
+notes, labels and instructions. The call before inlining has a different
+entry contract. Retain both stores and the later load used by a separate
+predicate. Compare exact registers and status after the common load.
+
 ## Preserving low results across word updates
 
 LDX preserves carry and INX wraps. A binary byte stride can therefore

@@ -1,29 +1,37 @@
 # Next optimizer work on loop speed and application size
 
-Use [R281](BINARY_STRIDE_R281.md) as the baseline. Work exclusively
+Use [R282](CAPTURE_FORWARDING_R282.md) as the baseline. Work exclusively
 in the canonical GitHub checkout on the main thread. Keep the eight paired
 static and stack workloads and the complete application differential.
 
-1. **Forward the loop capture into the private argument.** The
-   [R281 assembly experiment](optimization/round281-capture-probe.json)
-   removed one reload immediately after its own store. Startup saved
-   another 324 cycles in each game across 32 binary entry states. Keep
-   both writes and verify source notes, retained PCs, decimal behavior
-   and no other entries before counting a compiler gain.
-2. **Broaden recurrence and loop transforms.** Revisit the inner renderer.
+1. **Compact private initialization by a full page.** The
+   [R282 startup experiments](optimization/round282-initialization-probes.json)
+   saved 256 bytes in each game, with 318 fewer startup cycles using
+   register and field forwarding. Preserve all application stores in
+   order. Track constants, scratch and source aliasing. Prove the complete
+   relocation, including raw observers, pointer provenance, stack return
+   bytes, branch timing and fixed addresses. Keep public roots out.
+2. **Shorten the guarded binary update.** The
+   [R282 experiment](optimization/round282-guard-probe.json)
+   saved 306 cycles to first input per game. Use the carry from $99 + 1
+   to select decimal mode and enter the binary step with carry clear.
+   Verify the incoming carry, status differences until the first real
+   overwrite, all branch timings, decimal JSR state and every original
+   direct-entry domain. Keep the previous guard if any proof fails.
+3. **Broaden recurrence and loop transforms.** Revisit the inner renderer.
    It repeats a decimal-mode check on every pixel and rebuilds the high
    screen and color addresses after computing the low byte twice. Check
    whether an invariant guard and a binary path can preserve the exact
    fallback, register state, reachable labels and order of observable writes.
    Keep direct decimal-mode cases in the Peddle comparison.
-3. **Compact repeated initialization.** The
-   [R278 experiment](optimization/round278-application-probes.json)
-   found 136 and 131 recoverable bytes in startup. Account for alignment,
-   public entry, indexed crossings and relocated addresses. Check R137 and
-   prior-round results separately. Keep R274 provisional. Run Peddle before
-   settled VICE.
+
+Compare R137 and prior-round results separately. Keep R274 provisional.
+Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R281](BINARY_STRIDE_R281.md) kept the low byte in A during the binary
+stride and saved 357 cycles per redraw.
 
 [R280](CONSTANT_PLACEMENT_R280.md) recovered 67 bytes in each complete
 game by placing private tables into existing gaps.
