@@ -129,7 +129,7 @@ test "stack guard compact removes only certified fallthrough and preserves all c
             const fused = try step.rewrite(a, p, shortened) orelse return error.NoRestoringStep;
             try std.testing.expectEqualStrings(fused, final);
             try std.testing.expect(try step.rewrite(a, p, final) == null);
-            try std.testing.expect(std.mem.indexOf(u8, final, "    stx divide_remainder+1\n    lda #16\n    sec\n    sbc #1\n    tay\n    iny\nwhile_0_top:\nwhile_0_body:\n    clv") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    clc\nwhile_0_top:\nwhile_0_body:\n    clv\n    rol divide_quotient\n    rol divide_quotient+1") != null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    stx divide_remainder+1\n    sty divide_count\n    lda divide_quotient\n    and #$fe\n    tay\n    cmp divide_quotient") != null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    sta divide_count\n") == null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    ldx divide_quotient+1\n    stx zeropage_shift_value+1\n    lda divide_quotient\n    rts") != null);
@@ -150,7 +150,7 @@ test "stack guard compact removes only certified fallthrough and preserves all c
                 try std.testing.expect(std.mem.indexOf(u8, body, dead) == null);
             try std.testing.expect(std.mem.indexOf(u8, body, "    inc divide_quotient\n") == null);
             try std.testing.expect(std.mem.indexOf(u8, body, "    asl divide_quotient\n") == null);
-            try std.testing.expect(std.mem.indexOf(u8, body, "    sbc divide_denominator+1\n    tax\nif_1_else:\nif_1_done:\n    rol divide_quotient\n    rol divide_quotient+1\n    dey") != null);
+            try std.testing.expect(std.mem.indexOf(u8, body, "    sbc divide_denominator+1\n    tax\nif_1_else:\nif_1_done:\n    dey\n    bne while_0_body\n    rol divide_quotient\n    rol divide_quotient+1") != null);
             for ([_][2][]const u8{
                 .{ "    lda #16", "    lda #15" },
                 .{ "    jsr benchmark", "    jsr benchmark\n    lda $0100" },
@@ -172,7 +172,12 @@ test "stack guard compact removes only certified fallthrough and preserves all c
                     return error.UnsafeRestoringStep;
                 }
             }
-            try std.testing.expect(std.mem.indexOf(u8, final, "    asl divide_bits\n    rol divide_bits+1") != null);
+            try std.testing.expect(std.mem.indexOf(u8, body, "divide_bits") == null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    and #$c0\nzeropage_restore_while_0_done_binary:") != null);
+            // A different initial quotient cannot share the dividend word.
+            const changed_init = try std.mem.replaceOwned(u8, a, shortened, "    txa\n    sta divide_quotient", "    lda #1\n    sta divide_quotient");
+            const unpacked = try step.rewrite(a, p, changed_init) orelse return error.NoFallback;
+            try std.testing.expect(std.mem.indexOf(u8, unpacked, "    asl divide_bits\n    rol divide_bits+1") != null);
             try std.testing.expect(std.mem.indexOf(u8, shortened, "    lda divide_quotient\n    tay") != null);
             try std.testing.expect(try shifts.rewrite(a, p, final) == null);
             for ([_][2][]const u8{

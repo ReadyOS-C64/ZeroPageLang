@@ -19,7 +19,17 @@ def plan(images, path):
     deferred = countdown or b[0][starts[1]-1] == 'ldy #16'
     in_x = b[0][starts[1]-2:starts[1]] == ['ldx math_divide_remainder+1','ldy #16']
     rotate = countdown and a[0][starts[0]-5:starts[0]] == b[0][starts[1]-5:starts[1]]
-    if rotate:
+    binary = 'zeropage_restore_while_0_done_binary'
+    packed = binary in b[2]
+    if packed:
+        deferred = in_x = countdown = rotate = True
+        starts[0] -= 15
+        starts[1] -= 22
+        assert a[0][starts[0]] == 'ldx math_divide_numerator+1'
+        assert b[0][starts[1]] == 'ldx #0'
+        assert a[0].count('rol math_divide_quotient') == 1
+        assert b[0].count('rol math_divide_quotient') == 2
+    elif rotate:
         in_x = True
         starts = [i-5 for i in starts]
         assert 'inc math_divide_quotient' in a[0][starts[0]:ends[0]]
@@ -51,12 +61,14 @@ def plan(images, path):
         added = []
         if deferred and not in_x and x['owner']=='function:math_divide' and x['kind']=='code':
             added = ['zeropage_restore_while_0_done_'+k for k in ('even','publish')]
+        if packed and x['owner']=='function:math_divide' and x['kind']=='code':
+            added = [binary]
         assert (x['kind'], x['owner'], sorted(x['labels']+added)) == (y['kind'], y['owner'], sorted(y['labels']))
         if x['kind'] != 'code' and x['size']:
             assert x['size'] == y['size']
             objects.append((x['start'], y['start'], x['size']))
     with path.open('w') as f:
-        print(a[2]['benchmark'], int(deferred), int(in_x), int(countdown), int(rotate), file=f)
+        print(a[2]['benchmark'], int(deferred), int(in_x), int(countdown), int(rotate), int(packed), file=f)
         for index, (_, pcs, syms, _) in enumerate((a,b)):
             print(pcs[starts[index]] if deferred else 0, syms['while_0_top'],
                   pcs[ends[index]] if deferred else syms['while_0_done'],
@@ -75,6 +87,10 @@ def plan(images, path):
             faults[2] = ('rol math_divide_quotient',0,0x0e)
             faults += [('rol math_divide_quotient+1',0,0x0e),
                        ('sbc math_divide_denominator+1',0,0x6d)]
+        if packed:
+            faults[1] = ('clc',0,0x38)
+            faults += [('cpy #16',1,0), ('and #$c0',1,0), ('sta math_divide_bits+1',1,0),
+                       ('stx math_divide_bits',1,0), ('sta math_divide_quotient+1',1,0)]
         if in_x:
             faults += [('rol math_divide_remainder',0,0x0e), ('stx math_divide_remainder+1',1,0),
                        ('txa',0,0x98), ('rol',0,0x0a)]
@@ -83,8 +99,13 @@ def plan(images, path):
     else:
         faults = [('rol math_divide_bits+1',0,0x0e), ('and #$fe',1,0),
                   ('inc math_divide_quotient',0,0xce), ('cmp #0',0,0x49)]
-    return [(b[1][b[0].index(op,starts[1],ends[1])], offset, value)
-            for op, offset, value in faults]
+    result = [(b[1][b[0].index(op,starts[1],ends[1])], offset, value)
+              for op, offset, value in faults]
+    if packed:
+        latch = b[0].index('bne while_0_body',starts[1],ends[1])
+        for op in ('rol math_divide_quotient', 'rol math_divide_quotient+1'):
+            result.append((b[1][b[0].index(op,latch,ends[1])], 0, 0x0e))
+    return result
 
 
 def main():
@@ -107,7 +128,7 @@ def main():
         binding = folder/'sites'
         faults = plan(images, binding)
         inputs = list(domains('divide'))
-        if int(binding.read_text().splitlines()[0].split()[-1]):
+        if int(binding.read_text().splitlines()[0].split()[4]):
             inputs.append(('decimal', [(arg, b'', 0x2c, 247) for arg, *_ in inputs[0][1]]))
         for domain, samples in inputs:
             if domain == 'flags':
@@ -137,6 +158,8 @@ def main():
             raw[pos] = op if not offset else raw[pos]^1
             bad.write_bytes(raw)
             q = subprocess.run([engine, images[0], bad, binding, folder/'original'], capture_output=True)
+            if q.returncode == 0 and (folder/'decimal').exists():
+                q = subprocess.run([engine, images[0], bad, binding, folder/'decimal'], capture_output=True)
             assert q.returncode == 5, (abi, at, offset, op, q.returncode)
             adverse[abi].append(dict(pc=at, offset=offset, changed_byte=raw[pos], rejected=True))
     proof = dict(status='green', rows=rows, adverse=adverse, before_sha256=sha(args.before),

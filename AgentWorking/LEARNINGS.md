@@ -1,5 +1,12 @@
 # ZeroPage Design Learnings
 
+## Pack only the bits that the loop will consume
+
+[R324](PACKED_DIVISION_R324.md) prepositions the six unused decimal
+dividend bits before sharing a word with the quotient. At each back
+edge compare the delayed quotient bit in C as well as the packed RAM.
+A final word rotate publishes that bit. Require full state at return.
+
 ## Use flags at a join when all incoming paths agree on their meaning
 
 [R323](QUOTIENT_CARRY_R323.md) carries a quotient decision in C

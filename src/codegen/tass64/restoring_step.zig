@@ -27,6 +27,7 @@ const Pattern = struct {
     cells: [5]Text, // dividend bits, partial remainder, quotient, divisor, counter
     labels: [8]Text,
     reuse_x: bool = false,
+    numerator: ?Text = null,
 
     fn owned(self: Pattern, ctx: regions.Context) !bool {
         var loc: [7]storage.Location = undefined;
@@ -44,7 +45,39 @@ const Pattern = struct {
         for (loc, 0..) |x, i| for (loc[0..i], 0..) |y, j| {
             if (!ctx.model.disjoint(x, if (i == 4) 1 else 2, y, if (j == 4) 1 else 2)) return false;
         };
+        if (self.numerator) |n| {
+            const source = try word.owned(ctx, self.owner, n) orelse return false;
+            for (loc, 0..) |other, i| {
+                if (!ctx.model.disjoint(source, 2, other, if (i == 4) 1 else 2)) return false;
+            }
+        }
         return true;
+    }
+
+    const init_len = 10;
+
+    fn pack(self: *Pattern, a: Allocator, ctx: regions.Context, f: ast.Function, start: usize) !void {
+        if (!self.reuse_x or start <= init_len) return;
+        const first = start - init_len;
+        if (!same(layout.label(ctx.lines[first - 1]) orelse return, self.owner)) return;
+        const n = name(ctx.lines[first + 1]) orelse return;
+        const prefix = try std.mem.concat(a, u8, &.{ self.owner, "_" });
+        if (!std.mem.startsWith(u8, n, prefix) or !word.wordName(ctx.program, f, n[prefix.len..], 256)) return;
+        const expected = try std.fmt.allocPrint(a,
+            \\    ldx {0s}+1
+            \\    lda {0s}
+            \\    sta {1s}
+            \\    stx {1s}+1
+            \\    ldx #0
+            \\    txa
+            \\    sta {2s}
+            \\    stx {2s}+1
+            \\    sta {3s}
+            \\    stx {3s}+1
+        , .{ n, self.cells[0], self.cells[2], self.cells[1] });
+        if (!same(expected, try std.mem.join(a, "\n", ctx.lines[first..start]))) return;
+        self.numerator = n;
+        if (!try self.owned(ctx)) self.numerator = null;
     }
 
     fn match(a: Allocator, ctx: regions.Context, f: ast.Function, start: usize, end: usize) !?Pattern {
@@ -191,7 +224,38 @@ const Pattern = struct {
         // INY converts that to 16 or 10 binary trips. Subsequent decrements
         // from 15..1 or 9..1 cannot overflow. CLV supplies that flag on
         // the no-subtract path. ASL overwrites carry before its next use.
-        const setup = if (self.reuse_x) try std.fmt.allocPrint(a,
+        // Pack unconsumed dividend bits and the partial quotient into
+        // one word. Decimal mode consumes only ten bits, so publish the
+        // remaining six at entry and exclude them from the packed word.
+        // C holds the newest quotient bit across DEY/BNE/CLV. Prime it
+        // with zero and flush it with one final word rotate at exit.
+        const setup = if (self.numerator) |n| try std.fmt.allocPrint(a,
+            \\    ldx #0
+            \\    stx {0s}
+            \\    stx {0s}+1
+            \\    stx {1s}
+            \\    lda #16
+            \\    sec
+            \\    sbc #1
+            \\    tay
+            \\    iny
+            \\    lda {2s}
+            \\    cpy #16
+            \\    bcs zeropage_restore_{5s}_binary
+            \\    asl
+            \\    asl
+            \\    sta {0s}+1
+            \\    lda {2s}
+            \\    and #$c0
+            \\zeropage_restore_{5s}_binary:
+            \\    sta {3s}
+            \\    lda {2s}+1
+            \\    sta {3s}+1
+            \\    clc
+            \\{4s}:
+            \\{6s}:
+            \\    clv
+        , .{ c[0], c[1], n, c[2], l[0], l[7], l[1] }) else if (self.reuse_x) try std.fmt.allocPrint(a,
             \\    lda #16
             \\    sec
             \\    sbc #1
@@ -210,10 +274,13 @@ const Pattern = struct {
             \\    sbc #1
             \\    tay
         , .{ c[1], l[0], l[1] });
+        const rotate = try std.fmt.allocPrint(a, "    rol {0s}\n    rol {0s}+1", .{c[2]});
+        const is_packed = self.numerator != null;
+        const incoming = if (is_packed) rotate else try std.fmt.allocPrint(a, "    asl {0s}\n    rol {0s}+1", .{c[0]});
+        const latch = try std.fmt.allocPrint(a, "    {s}\n    bne {s}", .{ if (self.reuse_x) "dey" else "tya", l[1] });
         return std.fmt.allocPrint(a,
             \\{5s}
-            \\    asl {0s}
-            \\    rol {0s}+1
+            \\{0s}
             \\    rol {1s}
             \\    txa
             \\    rol
@@ -233,10 +300,8 @@ const Pattern = struct {
             \\    tax
             \\{10s}:
             \\{11s}:
-            \\    rol {2s}
-            \\    rol {2s}+1
-            \\    {13s}
-            \\    bne {6s}
+            \\{6s}
+            \\{13s}
             \\    stx {1s}+1
             \\    sty {4s}
             \\    lda {2s}
@@ -260,7 +325,7 @@ const Pattern = struct {
             \\    stx zeropage_shift_value+1
             \\    lda {2s}
             \\    rts
-        , .{ c[0], c[1], c[2], c[3], c[4], setup, l[1], l[2], l[3], l[4], l[5], l[6], l[7], if (self.reuse_x) "dey" else "tya" });
+        , .{ incoming, c[1], c[2], c[3], c[4], setup, if (is_packed) latch else rotate, l[2], l[3], l[4], l[5], l[6], l[7], if (is_packed) rotate else latch });
     }
 };
 
@@ -271,6 +336,14 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     const a = arena.allocator();
     const before = try shifts.admissible(a, p, text) orelse return null;
     const ctx = try regions.prepareStaticRegions(a, p, text) orelse return null;
+    var packed_attempted = false;
+    if (try select(allocator, a, p, ctx, before, true, &packed_attempted)) |result| return result;
+    // A new page crossing or ownership change may only affect packing.
+    if (!packed_attempted) return null;
+    return select(allocator, a, p, ctx, before, false, &packed_attempted);
+}
+
+fn select(allocator: Allocator, a: Allocator, p: ast.Program, ctx: regions.Context, before: anytype, allow_pack: bool, packed_attempted: *bool) !?[]u8 {
     const lines = ctx.lines;
     var out: std.Io.Writer.Allocating = .init(a);
     var copied: usize = 0;
@@ -287,8 +360,11 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
         if (!ctx.admits(owner, start, end, graph) or !finite.branchesFit(graph)) continue;
         for (lines[start + 1 .. end], start + 1..) |candidate, i| {
             if (!same(candidate, "    lda #16")) continue;
-            const pattern = try Pattern.match(a, ctx, f, i, end) orelse continue;
-            for (lines[copied..i]) |raw| try out.writer.print("{s}\n", .{raw});
+            var pattern = try Pattern.match(a, ctx, f, i, end) orelse continue;
+            if (allow_pack) try pattern.pack(a, ctx, f, i);
+            const first = if (pattern.numerator != null) i - Pattern.init_len else i;
+            if (first != i) packed_attempted.* = true;
+            for (lines[copied..first]) |raw| try out.writer.print("{s}\n", .{raw});
             try out.writer.print("{s}\n", .{try pattern.render(a, true)});
             try edits.append(a, pattern);
             copied = i + 84;
@@ -302,7 +378,7 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     var saved: usize = 0;
     for (edits.items) |pattern| {
         if (!try pattern.owned(checked)) return null;
-        saved += if (pattern.reuse_x) @as(usize, 75) else 73;
+        saved += if (pattern.numerator != null) @as(usize, 64) else if (pattern.reuse_x) @as(usize, 75) else 73;
     }
     const after = try shifts.admissible(a, p, result) orelse return null;
     if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + saved) return null;

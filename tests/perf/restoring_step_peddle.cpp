@@ -4,9 +4,10 @@
 // R316 also carries the high remainder in X and drops both temporary pushes.
 // R317 normalizes the trip count once before the first shift.
 // R323 rotates the quotient with carry from the comparison or subtraction.
+// R324 packs the dividend and quotient, delaying one bit in C.
 struct Loop {
     unsigned entry, top, done, bits, rem, q, d, counter, tmp, shift;
-    bool run(Machine &m, bool compact, bool deferred, bool inX) const {
+    bool run(Machine &m, bool compact, bool deferred, bool inX, bool packed=false) const {
         unsigned sp = m.reg.sp, v = m.word(bits), r = m.word(rem), quotient = m.word(q);
         if (inX) r = m.memory[rem] | (unsigned(m.reg.x)<<8);
         unsigned count = deferred ? m.reg.y : m.memory[counter], denominator = m.word(d);
@@ -42,10 +43,10 @@ struct Loop {
         bool exiting = m.reg.pc==done;
         unsigned left = deferred && !exiting ? m.reg.y : m.memory[counter];
         unsigned current = inX && !exiting ? m.memory[rem] | (unsigned(m.reg.x)<<8) : m.word(rem);
-        if (hardware!=(inX ? 0 : 2) || m.reg.sp!=sp || m.word(bits)!=((v<<1)&65535) ||
+        if (hardware!=(inX ? 0 : 2) || m.reg.sp!=sp || m.word(bits)!=(packed ? v : ((v<<1)&65535)) ||
             exiting!=(left==0)) return false;
         // Outside decimal mode also check the unsigned recurrence directly.
-        if (!(oldP&8)) {
+        if (!packed && !(oldP&8)) {
             bool take = joined>=denominator;
             if (left!=count-1 || m.word(q)!=(((quotient<<1)|take)&65535) ||
                 current!=(take ? joined-denominator : joined)) return false;
@@ -62,9 +63,9 @@ int main(int argc, char **argv) {
     for (auto &map : p.data) map.fill(-1);
     std::ifstream plan(argv[3]), cases(argv[4]);
     unsigned bench, n;
-    bool deferred, inX, countdown, rotate;
+    bool deferred, inX, countdown, rotate, packed;
     Loop s[2];
-    if (!(plan >> bench >> deferred >> inX >> countdown >> rotate)) return 4;
+    if (!(plan >> bench >> deferred >> inX >> countdown >> rotate >> packed)) return 4;
     for (auto &v : s) if (!(plan >> v.entry >> v.top >> v.done >> v.bits >> v.rem >> v.q >> v.d >> v.counter >> v.tmp >> v.shift)) return 4;
     if (!(plan >> n)) return 4;
     for (unsigned i = 0; i < n; ++i) {
@@ -101,7 +102,25 @@ int main(int argc, char **argv) {
         while (a.reg.pc != 0xce00) {
             if (a.clock > 1000000) return 5;
             if (a.reg.pc == bench) start = a.clock;
-            if (deferred && a.reg.pc == s[0].entry) {
+            if (packed && a.reg.pc == s[0].entry) {
+                if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu()) return 5;
+                for (auto *m : {&a,&b}) {
+                    const Loop &l=s[m->phase];
+                    for (unsigned i=0;m->reg.pc!=l.top;++i) {
+                        if (i>=24 || !m->step() || !m->io.empty()) return 5;
+                        for (auto &w : m->writes) {
+                            unsigned at=w.at;
+                            if (at!=s[0].bits && at!=s[0].bits+1 && at!=s[0].q && at!=s[0].q+1 &&
+                                at!=s[0].rem && at!=s[0].rem+1) return 5;
+                        }
+                    }
+                }
+                const unsigned mask=(flags&8) ? 63 : 0;
+                if (a.reg.x || b.reg.x || a.reg.y!=b.reg.y || b.reg.y!=(mask ? 10 : 16) ||
+                    a.reg.sp!=b.reg.sp || b.getP()&1 || a.word(s[0].q) || a.word(s[0].rem) ||
+                    b.memory[s[1].rem] || b.word(s[1].q)!=(a.word(s[0].bits)&~mask) ||
+                    b.word(s[1].bits)!=((a.word(s[0].bits)&mask)<<10)) return 5;
+            } else if (deferred && a.reg.pc == s[0].entry) {
                 if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu() || !a.step() || !b.step()) return 5;
                 if (rotate) {
                     for (unsigned i=0; i<4; ++i)
@@ -127,8 +146,17 @@ int main(int argc, char **argv) {
                 // with V already clear and would hide its removal.
                 if (countdown && b.memory[s[1].top]!=0xb8) return 5;
                 if (b.reg.pc != s[1].top || !s[0].run(a,deferred,inX,countdown) ||
-                    !s[1].run(b,true,deferred,inX)) return 5;
+                    !s[1].run(b,true,deferred,inX,packed)) return 5;
                 bool exit = a.reg.pc==s[0].done;
+                if (packed && !exit) {
+                    // Y more dividend bits remain. In decimal mode the low
+                    // six source bits are already in their final location.
+                    if (b.reg.y>16) return 5;
+                    unsigned mask = (flags&8) ? (65535u<<(16-b.reg.y)) : 65535u;
+                    unsigned q = a.word(s[0].q);
+                    if (b.word(s[1].q)!=((a.word(s[0].bits)&mask)|(q>>1)) ||
+                        (b.getP()&1)!=(q&1)) return 5;
+                }
                 if (rotate) subtractions += a.memory[s[0].q]&1;
                 if (a.reg.sp!=b.reg.sp || ((a.getP()^b.getP())&0x4c) ||
                     exit!=(b.reg.pc==s[1].done)) return 5;
@@ -141,6 +169,8 @@ int main(int argc, char **argv) {
                 // from the baseline. Rejoin with all bytes equal at RTS.
                 for (auto &d : p.objects) for (unsigned j=0; j<d.size; ++j) {
                     unsigned at=d.at[0]+j;
+                    if (packed && !exit && (at==s[0].bits || at==s[0].bits+1 ||
+                        at==s[0].q || at==s[0].q+1 || at==s[0].rem+1)) continue;
                     if (inX && !countdown && !exit && at==s[0].rem+1) continue;
                     if (deferred && !inX && !exit && (at==s[0].counter || at==s[0].tmp ||
                         at==s[0].tmp+1 || at==s[0].shift+1)) continue;
@@ -167,7 +197,7 @@ int main(int argc, char **argv) {
             }
         }
         if (b.reg.pc != 0xce00 || !a.returns.empty() || !b.returns.empty() ||
-            !start || !visits || (rotate ? ca != cb + 6*subtractions : ca <= cb) || a.peak != b.peak+(inX && !countdown ? 2 : 0) || a.realCalls != b.realCalls) return 5;
+            !start || !visits || (packed ? ca != cb + ((flags&8) ? 188 : 358) : rotate ? ca != cb + 6*subtractions : ca <= cb) || a.peak != b.peak+(inX && !countdown ? 2 : 0) || a.realCalls != b.realCalls) return 5;
         for (unsigned i=0; i<width; ++i)
             if (a.memory[0xc110+i] != ((output >> (8*i)) & 255)) return 5;
         for (auto &d : p.objects)
