@@ -117,3 +117,17 @@ cycles earlier than the main comparison's GETIN boundary. This experiment
 does not establish that a compiler transformation is safe. In particular,
 check biased indexed reads, page crossings, address exposure and every
 possible entry before placing any table.
+
+### Placement follow-up
+
+The [three-way Peddle experiment](optimization/round279-tail-probes.json)
+caught a regression invisible at startup. Packing all 67 bytes together put
+the idiomatic low-byte table at $17f9. Indices seven and eight took an
+extra cycle. Eight of 272 keyboard cases slowed by up to five cycles each,
+24 cycles in total. The renderer alone missed this too.
+
+Separating the 33 module bytes from the 34 switch bytes kept every array
+and biased lookup on one page. The two reassembled PRGs were 7,451 and
+7,610 bytes. All 1,656,358 pairs matched in cycles and behavior. These
+placements were selected by hand from each assembled image. A general
+compiler pass still needs the safety checks above.

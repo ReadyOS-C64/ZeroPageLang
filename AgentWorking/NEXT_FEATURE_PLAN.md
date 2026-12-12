@@ -11,9 +11,10 @@ static and stack workloads and the complete application differential.
    Require a physically unused region with no reachable fallthrough or
    interior entry. Prove every source and native access, including aliases
    and biased Y loads. Preserve section ownership and reject address
-   exposure. Check page crossings per index. The idiomatic 67-byte probe
-   straddles a page. Test the full renderer, keyboard paths and adverse
-   binaries before claiming a reduction. Treat source arrays separately.
+   exposure. Check page crossings per index. Packing 67 bytes together
+   slowed eight idiomatic keyboard cases. Splitting the two groups tied
+   all 1,656,358 pairs. Keep the adverse cases and a fresh installed build
+   in the qualification. Treat source arrays separately.
 2. **Broaden recurrence and loop transforms.** Profile repeated pointer
    setup and redundant address calculation in the inner renderer. Preserve
    direct decimal-mode paths, all physical observations and visible writes.

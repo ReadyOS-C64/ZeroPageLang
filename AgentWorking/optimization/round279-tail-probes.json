@@ -170,5 +170,389 @@
       ],
       "matched_visible_state_and_registers": 32
     }
-  ]
+  ],
+  "followup": {
+    "method": "R279 after image versus reassembled table placements. Rebind relocated data by object, compare actual CPU and all instruction PCs in lockstep, ordered reads and writes and renderer oracles. Startup through GETIN, keyboard replay and renderer for all three layouts. Direct helper and cell domains additionally for split placement. No compiler change or VICE claim.",
+    "placements": {
+      "34": "Switch data in the 67-byte gap",
+      "67": "Module arrays followed by switch data in one 67-byte gap",
+      "split": "Module arrays in moveCursor fill at $1550 or $1600 and compiler switch data in glyphFilled fill at $173d or $17d8"
+    },
+    "rows": [
+      {
+        "name": "idiomatic",
+        "placement": "34",
+        "mode": "keys",
+        "prg_bytes": [
+          7677,
+          7643
+        ],
+        "sha256": "662ae74eef8f6baf8f1d596844c0d6f9730a57da3458ad21324bc2d6e215c223",
+        "pairs": 272,
+        "cycles": [
+          19809145,
+          19809145
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "34",
+        "mode": "renderer",
+        "prg_bytes": [
+          7677,
+          7643
+        ],
+        "sha256": "662ae74eef8f6baf8f1d596844c0d6f9730a57da3458ad21324bc2d6e215c223",
+        "pairs": 4608,
+        "cycles": [
+          78506900,
+          78506900
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "34",
+        "mode": "startup",
+        "prg_bytes": [
+          7677,
+          7643
+        ],
+        "sha256": "662ae74eef8f6baf8f1d596844c0d6f9730a57da3458ad21324bc2d6e215c223",
+        "pairs": 32,
+        "cycles": [
+          802976,
+          802976
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "67",
+        "mode": "keys",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "cacd099e5d0d83f032cb2b8595409837de12d13901e0b12f0dee822b46e77146",
+        "pairs": 272,
+        "cycles": [
+          19809145,
+          19809169
+        ],
+        "regressions": 8,
+        "worst_delta": 5
+      },
+      {
+        "name": "idiomatic",
+        "placement": "67",
+        "mode": "renderer",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "cacd099e5d0d83f032cb2b8595409837de12d13901e0b12f0dee822b46e77146",
+        "pairs": 4608,
+        "cycles": [
+          78506900,
+          78506900
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "67",
+        "mode": "startup",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "cacd099e5d0d83f032cb2b8595409837de12d13901e0b12f0dee822b46e77146",
+        "pairs": 32,
+        "cycles": [
+          802976,
+          802976
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "split",
+        "mode": "cell",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "e1ada005ad2df61b99a3524368d61bc9359f541dba5964457e067d7069b2a3fb",
+        "pairs": 81920,
+        "cycles": [
+          167571728,
+          167571728
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "split",
+        "mode": "kernels",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "e1ada005ad2df61b99a3524368d61bc9359f541dba5964457e067d7069b2a3fb",
+        "pairs": 741347,
+        "cycles": [
+          56435554,
+          56435554
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "split",
+        "mode": "keys",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "e1ada005ad2df61b99a3524368d61bc9359f541dba5964457e067d7069b2a3fb",
+        "pairs": 272,
+        "cycles": [
+          19809145,
+          19809145
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "split",
+        "mode": "renderer",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "e1ada005ad2df61b99a3524368d61bc9359f541dba5964457e067d7069b2a3fb",
+        "pairs": 4608,
+        "cycles": [
+          78506900,
+          78506900
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "idiomatic",
+        "placement": "split",
+        "mode": "startup",
+        "prg_bytes": [
+          7677,
+          7610
+        ],
+        "sha256": "e1ada005ad2df61b99a3524368d61bc9359f541dba5964457e067d7069b2a3fb",
+        "pairs": 32,
+        "cycles": [
+          802976,
+          802976
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "34",
+        "mode": "keys",
+        "prg_bytes": [
+          7518,
+          7484
+        ],
+        "sha256": "0ef3c30ba3ec2c31cb1a06a1eb006792866ab92aad823453cc12a92b7fbb3671",
+        "pairs": 272,
+        "cycles": [
+          19882350,
+          19882350
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "34",
+        "mode": "renderer",
+        "prg_bytes": [
+          7518,
+          7484
+        ],
+        "sha256": "0ef3c30ba3ec2c31cb1a06a1eb006792866ab92aad823453cc12a92b7fbb3671",
+        "pairs": 4608,
+        "cycles": [
+          77884820,
+          77884820
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "34",
+        "mode": "startup",
+        "prg_bytes": [
+          7518,
+          7484
+        ],
+        "sha256": "0ef3c30ba3ec2c31cb1a06a1eb006792866ab92aad823453cc12a92b7fbb3671",
+        "pairs": 32,
+        "cycles": [
+          806016,
+          806016
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "67",
+        "mode": "keys",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "ee439c16c2069d6df1ac2b39021f74fc8ec8b69a39d9cb0147b2ee3ac39e63b0",
+        "pairs": 272,
+        "cycles": [
+          19882350,
+          19882350
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "67",
+        "mode": "renderer",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "ee439c16c2069d6df1ac2b39021f74fc8ec8b69a39d9cb0147b2ee3ac39e63b0",
+        "pairs": 4608,
+        "cycles": [
+          77884820,
+          77884820
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "67",
+        "mode": "startup",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "ee439c16c2069d6df1ac2b39021f74fc8ec8b69a39d9cb0147b2ee3ac39e63b0",
+        "pairs": 32,
+        "cycles": [
+          806016,
+          806016
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "split",
+        "mode": "cell",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "2033423181da953cc72cd9685876790ed690fc8de2304d113120cdc88bc9f696",
+        "pairs": 81920,
+        "cycles": [
+          167244048,
+          167244048
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "split",
+        "mode": "kernels",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "2033423181da953cc72cd9685876790ed690fc8de2304d113120cdc88bc9f696",
+        "pairs": 741347,
+        "cycles": [
+          56341651,
+          56341651
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "split",
+        "mode": "keys",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "2033423181da953cc72cd9685876790ed690fc8de2304d113120cdc88bc9f696",
+        "pairs": 272,
+        "cycles": [
+          19882350,
+          19882350
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "split",
+        "mode": "renderer",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "2033423181da953cc72cd9685876790ed690fc8de2304d113120cdc88bc9f696",
+        "pairs": 4608,
+        "cycles": [
+          77884820,
+          77884820
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      },
+      {
+        "name": "original",
+        "placement": "split",
+        "mode": "startup",
+        "prg_bytes": [
+          7518,
+          7451
+        ],
+        "sha256": "2033423181da953cc72cd9685876790ed690fc8de2304d113120cdc88bc9f696",
+        "pairs": 32,
+        "cycles": [
+          806016,
+          806016
+        ],
+        "regressions": 0,
+        "worst_delta": 0
+      }
+    ]
+  }
 }
