@@ -1,5 +1,11 @@
 # Optimizations
 
+[R314](../AgentWorking/RESTORING_STEP_R314.md) combines a private
+16-step unsigned division loop into a carry chain and a conditional
+increment. The two division examples save 54 PRG bytes each and use
+31.53% to 32.26% fewer cycles. The report includes matched Oscar64
+and Prog8 runs and distinguishes the full application from its engine.
+
 [R313](../AgentWorking/PRIVATE_SHIFTS_R313.md) recognizes pairs of
 private word shifts. In the two division profiles this saves 14 PRG
 bytes each and 8.11% to 8.28% of benchmark cycles. The arithmetic

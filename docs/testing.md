@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying R314 division and the compiler comparison
+
+Set BEFORE to R313 at `e9708e9`, AFTER to the R314 executable and
+LIBRARY to the calibration Peddle library. The cross-compiler run
+uses the pinned Oscar64 and Prog8 tools from the sibling
+`sidetris-compiler-comparison` directory. Pass `--tools` to override
+its location. Set ZEROPAGE_JAVA to a Java 21 executable if necessary.
+Run with Python assertions enabled. The final command measures the
+separate loop-exit experiment.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_restoring_step.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B scripts/compare_division.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/compare"
+python3 -B AgentWorking/optimization/round314-exit-probe.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/trial"
+```
+
 ## Replaying R313 private word shifts
 
 Set BEFORE to the compiler at `14b0526` and AFTER to R313.

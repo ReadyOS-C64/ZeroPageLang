@@ -1,21 +1,27 @@
-# Next optimizer work on arithmetic inside larger applications
+# Next optimizer work on loop state and application coverage
 
-Start from [R313](PRIVATE_SHIFTS_R313.md). The
-[Spreadsheet probe](optimization/round313-sheet-probe.py) saves 208
-cycles per division while keeping all labels fixed.
+Start from [R314](RESTORING_STEP_R314.md). Its
+[loop-exit trial](optimization/round314-exit-probe.py) saves three
+bytes and 767 to 982 cycles on every input in both parameter modes.
 
-1. Trace the private PHA/PLA shift form to the original function,
-   frame, scratch, return bytes and entry points. Identify which
-   pointer, assembly or banking effects can observe that specific
-   code or data. Retain conservative handling for unresolved effects.
-2. Check actual NMOS bus writes and hardware stack bytes, including
-   wraparound. Measure fixed-extent and compact layouts independently.
-   Recheck both parameter conventions, application artifacts and VICE
-   before claiming any gain for the complete application.
-3. Look for broader loop wins where register carry and known
-   iteration counts remove the largest measured dynamic costs.
+1. Carry the counter in Y. Only defer scratch and counter writes
+   when the exact private loop has no intervening readers, aliases,
+   calls, observers or alternate entries. Prove the last quotient
+   bit restores both scratch values and the original Y. Check status,
+   decimal countdown, pushes and own returns with the real Peddle loop.
+2. Repeat both parameter modes and the matched Oscar64 and Prog8
+   comparison. Measure the remaining costs of frame traffic and
+   stack spills before changing zero-page use.
+3. Continue the [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md)
+   with precise address bounds for indirect accesses and inline
+   assembly. Keep the fixed-extent PHA/PLA candidate separate until
+   observer and hardware-stack proof covers the full application.
 
 ## Earlier milestones
+
+[R314](RESTORING_STEP_R314.md) reconstructs the carry chain in the
+unsigned division loop, saving 54 bytes and over 31% of benchmark
+cycles in each parameter mode.
 
 [R313](PRIVATE_SHIFTS_R313.md) shifts pairs of private words in place,
 saving 14 bytes and 576 cycles per division benchmark input for both

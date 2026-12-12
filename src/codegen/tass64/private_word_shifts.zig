@@ -60,7 +60,7 @@ fn emit(out: *std.Io.Writer, name: Text) !void {
     , .{name});
 }
 
-fn admissible(a: Allocator, p: ast.Program, text: Text) !?struct { graph: layout.Analysis, pcs: []const u32 } {
+pub fn admissible(a: Allocator, p: ast.Program, text: Text) !?struct { graph: layout.Analysis, pcs: []const u32 } {
     const g = try layout.parseForSize(a, text);
     if (!g.complete or !try code.permitsPrivateStackRewriteWithOverflowTrap(a, g, p)) return null;
     for (g.nodes.items) |n| {

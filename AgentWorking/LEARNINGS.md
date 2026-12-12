@@ -1,5 +1,14 @@
 # ZeroPage Design Learnings
 
+## Recover carry chains across adjacent word operations
+
+[R314](RESTORING_STEP_R314.md) uses the dividend's final outgoing
+carry as the first remainder rotate input. AND and PHA preserve
+carry. Preserve the old pushed bytes even when only a single bit
+changes. INC implements OR with one only on a proved even byte.
+A bottom-tested countdown needs the original exit carry and overflow
+semantics, including callers with decimal mode set.
+
 ## Treat memory shifts as two writes on the 6510
 
 [R313](PRIVATE_SHIFTS_R313.md) requires ordinary, disjoint private

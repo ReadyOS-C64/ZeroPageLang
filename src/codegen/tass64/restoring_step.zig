@@ -1,0 +1,281 @@
+// A restoring division step in a private unsigned word loop. Match the
+// already selected funnel and both in-place shifts, including every entry,
+// scratch write and flag producer. No source or assembler name is reserved.
+const std = @import("std");
+const ast = @import("../../ast.zig");
+const layout = @import("branch_layout.zig");
+const storage = @import("storage_model.zig");
+const regions = @import("regional_control.zig");
+const finite = @import("finite_loop_control.zig");
+const shifts = @import("private_word_shifts.zig");
+const word = @import("word_funnel.zig");
+const Inst = @import("instruction.zig").Instruction;
+const Allocator = std.mem.Allocator;
+const Text = []const u8;
+
+fn same(a: Text, b: Text) bool {
+    return std.mem.eql(u8, a, b);
+}
+
+fn name(line: Text) ?Text {
+    const inst = Inst.parse(line) orelse return null;
+    return if (inst.operand == .direct) inst.operand.direct.name else null;
+}
+
+const Pattern = struct {
+    owner: Text,
+    cells: [5]Text, // dividend bits, partial remainder, quotient, divisor, counter
+    labels: [8]Text,
+
+    fn owned(self: Pattern, ctx: regions.Context) !bool {
+        var loc: [7]storage.Location = undefined;
+        for (self.cells, 0..) |cell, i| {
+            if (i < 4) {
+                loc[i] = try word.owned(ctx, self.owner, cell) orelse return false;
+            } else {
+                loc[i] = ctx.model.resolveObject(.{ .name = cell }, 1) orelse return false;
+                const span = ctx.bounds.frames[loc[i].frame] orelse return false;
+                if (!same(ctx.model.frames.items[loc[i].frame].owner, self.owner) or span.first < 0x200 or span.end >= 0x8000) return false;
+            }
+        }
+        loc[5] = try word.owned(ctx, "compiler:scratch", "zeropage_math_tmp") orelse return false;
+        loc[6] = try word.owned(ctx, "compiler:scratch", "zeropage_shift_value") orelse return false;
+        for (loc, 0..) |x, i| for (loc[0..i], 0..) |y, j| {
+            if (!ctx.model.disjoint(x, if (i == 4) 1 else 2, y, if (j == 4) 1 else 2)) return false;
+        };
+        return true;
+    }
+
+    fn match(a: Allocator, ctx: regions.Context, f: ast.Function, start: usize, end: usize) !?Pattern {
+        const lines = ctx.lines[start..end];
+        if (lines.len < 84) return null;
+        const owner = f.name;
+        const prefix = try std.mem.concat(a, u8, &.{ owner, "_" });
+        var self = Pattern{ .owner = owner, .cells = undefined, .labels = undefined };
+        for ([_]usize{ 43, 17, 47, 55, 1 }, 0..) |at, i| {
+            const value = name(lines[at]) orelse return null;
+            if (!std.mem.startsWith(u8, value, prefix)) return null;
+            if (i < 4 and !word.wordName(ctx.program, f, value[prefix.len..], 256)) return null;
+            self.cells[i] = value;
+        }
+        for ([_]usize{ 2, 7, 40, 58, 60, 77, 78, 80 }, 0..) |at, i| {
+            const sym = layout.label(lines[at]) orelse return null;
+            for (ctx.lines, 0..) |line, k| {
+                if (k >= start and k < start + 84) continue;
+                if (layout.tokenPresent(line, sym)) return null;
+            }
+            self.labels[i] = sym;
+        }
+        if (!try self.owned(ctx)) return null;
+        const expected = try self.render(a, false);
+        if (!same(expected, try std.mem.join(a, "\n", lines[0..84]))) return null;
+        return self;
+    }
+
+    // ASL/ROL passes bit 15 straight into the remainder. AND leaves C
+    // intact, and the two pushes preserve the original hardware bytes.
+    // The quotient is even, so INC cannot carry into the high byte.
+    // Keep the byte countdown as SEC/SBC for decimal mode and V. CMP
+    // on loop exit restores C and the original carry into the caller.
+    fn render(self: Pattern, a: Allocator, comptime selected: bool) !Text {
+        const c = self.cells;
+        const l = self.labels;
+        const prefix = self.owner.len + 1;
+        if (!selected) return std.fmt.allocPrint(a,
+            \\    lda #16
+            \\    sta {4s}
+            \\{5s}:
+            \\    lda {4s}
+            \\    cmp #0
+            \\    bne {6s}
+            \\    jmp {12s}
+            \\{6s}:
+            \\    lda #1
+            \\    sta zeropage_math_tmp
+            \\    lda {4s}
+            \\    sec
+            \\    sbc zeropage_math_tmp
+            \\    sta {4s}
+            \\; word funnel owner={13s} lhs={14s} rhs={15s} original_extent=50 variant=18
+            \\    lda {0s}+1
+            \\    asl
+            \\    lda {1s}
+            \\    rol
+            \\    tay
+            \\    lda {1s}+1
+            \\    rol
+            \\    tax
+            \\    stx zeropage_shift_value+1
+            \\    tya
+            \\    and #1
+            \\    sta zeropage_math_tmp
+            \\    lda #0
+            \\    sta zeropage_math_tmp+1
+            \\    tya
+            \\    and #$fe
+            \\    pha
+            \\    txa
+            \\    pha
+            \\    pla
+            \\    pla
+            \\    lda {0s}+1
+            \\    asl
+            \\    asl
+            \\    tya
+            \\{7s}:
+            \\    sta {1s}
+            \\    stx {1s}+1
+            \\    asl {0s}
+            \\    rol {0s}+1
+            \\    ldx {0s}+1
+            \\    stx zeropage_shift_value+1
+            \\    asl {2s}
+            \\    rol {2s}+1
+            \\    ldx {2s}+1
+            \\    stx zeropage_shift_value+1
+            \\    lda {2s}
+            \\    tay
+            \\    ldx {1s}+1
+            \\    lda {1s}
+            \\    cpx {3s}+1
+            \\    bne {8s}
+            \\    cmp {3s}
+            \\{8s}:
+            \\    bcc {10s}
+            \\{9s}:
+            \\    ldx {3s}+1
+            \\    lda {3s}
+            \\    sta zeropage_math_tmp
+            \\    stx zeropage_math_tmp+1
+            \\    lda {1s}
+            \\    sec
+            \\    sbc zeropage_math_tmp
+            \\    sta {1s}
+            \\    lda {1s}+1
+            \\    sbc zeropage_math_tmp+1
+            \\    sta {1s}+1
+            \\    lda #1
+            \\    ora {2s}
+            \\    sta {2s}
+            \\    lda {2s}+1
+            \\    sta {2s}+1
+            \\{10s}:
+            \\{11s}:
+            \\    jmp {5s}
+            \\{12s}:
+            \\    ldx {2s}+1
+            \\    lda {2s}
+            \\    rts
+        , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], self.owner, c[1][prefix..], c[0][prefix..] });
+        return std.fmt.allocPrint(a,
+            \\    lda #16
+            \\    sta {4s}
+            \\{5s}:
+            \\{6s}:
+            \\    sec
+            \\    sbc #1
+            \\    sta {4s}
+            \\    asl {0s}
+            \\    rol {0s}+1
+            \\    lda {1s}
+            \\    rol
+            \\    sta {1s}
+            \\    and #$fe
+            \\    pha
+            \\    lda {1s}+1
+            \\    rol
+            \\    sta {1s}+1
+            \\    tax
+            \\    pha
+            \\    pla
+            \\    pla
+            \\{7s}:
+            \\    asl {2s}
+            \\    rol {2s}+1
+            \\    lda {2s}+1
+            \\    sta zeropage_shift_value+1
+            \\    ldy {2s}
+            \\    lda {1s}
+            \\    cpx {3s}+1
+            \\    bne {8s}
+            \\    cmp {3s}
+            \\{8s}:
+            \\    bcc {10s}
+            \\{9s}:
+            \\    ldx {3s}+1
+            \\    stx zeropage_math_tmp+1
+            \\    ldx {3s}
+            \\    stx zeropage_math_tmp
+            \\    sbc {3s}
+            \\    sta {1s}
+            \\    lda {1s}+1
+            \\    sbc {3s}+1
+            \\    sta {1s}+1
+            \\    inc {2s}
+            \\    jmp {11s}
+            \\{10s}:
+            \\    and #1
+            \\    sta zeropage_math_tmp
+            \\    lda #0
+            \\    sta zeropage_math_tmp+1
+            \\{11s}:
+            \\    lda {4s}
+            \\    bne {6s}
+            \\    cmp #0
+            \\{12s}:
+            \\    ldx {2s}+1
+            \\    lda {2s}
+            \\    rts
+        , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7] });
+    }
+};
+
+pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
+    if (std.mem.indexOf(u8, text, " original_extent=50 variant=18\n") == null or !@import("word_loop_layout.zig").privateProgram(p)) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const before = try shifts.admissible(a, p, text) orelse return null;
+    const ctx = try regions.prepareStaticRegions(a, p, text) orelse return null;
+    const lines = ctx.lines;
+    var out: std.Io.Writer.Allocating = .init(a);
+    var copied: usize = 0;
+    var edits: std.ArrayList(Pattern) = .empty;
+    for (lines, 0..) |line, start| {
+        const owner = storage.sectionOwner(line, "code") orelse continue;
+        const f = p.findFunction(owner) orelse continue;
+        if (@import("frame_layout.zig").effectivePolicy(p, owner) != .static) continue;
+        var end = start + 1;
+        while (end < lines.len and !std.mem.startsWith(u8, lines[end], "; zeropage_section_end ")) : (end += 1) {}
+        if (end == lines.len) return null;
+        if (end < start + 85) continue;
+        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", lines[start .. end + 1]));
+        if (!ctx.admits(owner, start, end, graph) or !finite.branchesFit(graph)) continue;
+        for (lines[start + 1 .. end], start + 1..) |candidate, i| {
+            if (!same(candidate, "    lda #16")) continue;
+            const pattern = try Pattern.match(a, ctx, f, i, end) orelse continue;
+            for (lines[copied..i]) |raw| try out.writer.print("{s}\n", .{raw});
+            try out.writer.print("{s}\n", .{try pattern.render(a, true)});
+            try edits.append(a, pattern);
+            copied = i + 84;
+            break;
+        }
+    }
+    if (edits.items.len == 0) return null;
+    try out.writer.writeAll(try std.mem.join(a, "\n", lines[copied..]));
+    const result = out.written();
+    const checked = try regions.prepareStaticRegions(a, p, result) orelse return null;
+    for (edits.items) |pattern| if (!try pattern.owned(checked)) return null;
+    const after = try shifts.admissible(a, p, result) orelse return null;
+    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 54 * edits.items.len) return null;
+    // All conditional targets survive. The header test moves to the
+    // latch. Bound both new displacements and post-operand page costs.
+    for (after.graph.nodes.items, 0..) |node, j| {
+        const inst = Inst.parse(node.text) orelse continue;
+        if (!layout.conditional(inst.op)) continue;
+        const dest = after.pcs[after.graph.target(inst.operand.direct.name) orelse return null];
+        const next = after.pcs[j] + 2;
+        if (dest + 128 < next or dest > next + 127 or next >> 8 != dest >> 8) return null;
+    }
+    return try allocator.dupe(u8, result);
+}

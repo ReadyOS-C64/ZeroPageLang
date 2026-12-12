@@ -1,0 +1,102 @@
+"""Bind both division images and audit restoring division loops on Peddle."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+from verify_compact_fallthrough import bind, domains
+from verify_private_placement import checker, checker_source
+from verify_static_calls import ROOT, sha, source
+
+DRIVER = ROOT / 'tests/perf/restoring_step_peddle.cpp'
+
+
+def plan(images, path):
+    a, b = map(bind, images)
+    starts = [t[0].index('while_0_top:') for t in (a,b)]
+    ends = [t[0].index('while_0_done:') for t in (a,b)]
+    assert a[0][:starts[0]] == b[0][:starts[1]] and a[0][ends[0]:] == b[0][ends[1]:]
+    offset = ends[0]-ends[1]
+    sites = [(pc, b[1][i if i < starts[0] else i-offset])
+             for i, pc in a[1].items() if i < starts[0] or i >= ends[0]]
+    sites.extend((pc, 0) for i, pc in a[1].items() if starts[0] <= i < ends[0])
+    sites.extend((0, pc) for i, pc in b[1].items() if starts[1] <= i < ends[1])
+    objects = []
+    for x, y in zip(a[3], b[3], strict=True):
+        assert (x['kind'], x['owner'], sorted(x['labels'])) == (y['kind'], y['owner'], sorted(y['labels']))
+        if x['kind'] != 'code' and x['size']:
+            assert x['size'] == y['size']
+            objects.append((x['start'], y['start'], x['size']))
+    with path.open('w') as f:
+        print(a[2]['benchmark'], file=f)
+        for _, pcs, syms, _ in (a,b):
+            print(syms['while_0_top'], syms['while_0_done'],
+                  *(syms['math_divide_'+key] for key in ('bits','remainder','quotient','denominator','count')),
+                  syms['zeropage_math_tmp'], syms['zeropage_shift_value'], file=f)
+        for group in (sites, objects):
+            print(len(group), file=f)
+            for row in group:
+                print(*row, file=f)
+    return [b[1][b[0].index(op,starts[1],ends[1])] for op in
+            ('rol math_divide_bits+1', 'and #$fe', 'inc math_divide_quotient', 'cmp #0')]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    for key in ('before','after','output'):
+        ap.add_argument('--'+key, type=Path, required=True)
+    args = ap.parse_args()
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    src = checker_source()
+    engine = checker(out, src[:src.index('int main(')] + DRIVER.read_text())
+    rows, adverse = [], {}
+    for abi in ('stack', 'static'):
+        folder = out/abi
+        folder.mkdir(exist_ok=True)
+        images = [folder/'before.prg', folder/'after.prg']
+        zp = source('divide',abi)
+        for compiler, image in zip((args.before,args.after), images):
+            subprocess.run([compiler.resolve(), 'compile', zp, '-o', image], check=True, capture_output=True)
+        binding = folder/'sites'
+        faults = plan(images, binding)
+        for domain, samples in domains('divide'):
+            if domain == 'flags':
+                # Exercise each flag/stack combination on different operand pairs.
+                grid = list(domains('divide'))[0][1]
+                samples = [(grid[(i*997+13)%len(grid)][0], b'' if flags & 8 else grid[(i*997+13)%len(grid)][1],
+                            flags, sp) for i, (_, _, flags, sp) in enumerate(samples)]
+            data = folder/domain
+            with data.open('w') as f:
+                for arg, expected, flags, sp in samples:
+                    print(int.from_bytes(arg,'little'), int.from_bytes(expected,'little'),
+                          len(expected), flags, sp, file=f)
+            stats = subprocess.check_output([engine, *images, binding, data], text=True)
+            pairs, steps, cuts, old, new, calls, payload = map(int, stats.split())
+            assert pairs == len(samples) and old>new and payload == 2*calls
+            if domain == 'original':
+                assert cuts == 32*pairs
+            print(abi, domain, pairs, cuts, old, new, flush=True)
+            rows.append(dict(profile='divide', abi=abi, domain=domain, pairs=pairs, cycles=[old,new],
+                             paired_steps=steps, iterations=cuts, jsr=calls, return_bytes=payload,
+                             image_sha256=list(map(sha,images)), source_sha256=sha(zp),
+                             sites_sha256=sha(binding), inputs_sha256=sha(data)))
+        adverse[abi] = []
+        for at, offset, op in zip(faults, (0,1,0,0), (0x0e,0,0xce,0x49)):
+            bad = folder/'fault.prg'
+            raw = bytearray(images[1].read_bytes())
+            pos = at-0x801+2+offset
+            raw[pos] = op if not offset else raw[pos]^1
+            bad.write_bytes(raw)
+            q = subprocess.run([engine, images[0], bad, binding, folder/'original'], capture_output=True)
+            assert q.returncode == 5
+            adverse[abi].append(dict(pc=at, offset=offset, changed_byte=raw[pos], rejected=True))
+    proof = dict(status='green', rows=rows, adverse=adverse, before_sha256=sha(args.before),
+                 after_sha256=sha(args.after), oracle_sha256=sha(out/'check.cpp'),
+                 sources={str(p.relative_to(ROOT)):sha(p) for p in
+                          (Path(__file__).resolve(), DRIVER, ROOT/'scripts/verify_compact_fallthrough.py')})
+    (out/'proof.json').write_text(json.dumps(proof,indent=2)+'\n')
+
+
+if __name__ == '__main__':
+    main()

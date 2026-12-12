@@ -125,9 +125,26 @@ test "stack guard compact removes only certified fallthrough and preserves all c
         if (i >= 2) {
             const shifts = @import("codegen/tass64/private_word_shifts.zig");
             const shortened = try shifts.rewrite(a, p, after) orelse return error.MissingWordShifts;
-            try std.testing.expectEqualStrings(shortened, final);
+            const step = @import("codegen/tass64/restoring_step.zig");
+            const fused = try step.rewrite(a, p, shortened) orelse return error.NoRestoringStep;
+            try std.testing.expectEqualStrings(fused, final);
+            try std.testing.expect(try step.rewrite(a, p, final) == null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    inc divide_quotient\n") != null);
+            for ([_][2][]const u8{
+                .{ "    lda #16", "    lda #15" },
+                .{ "    and #$fe", "    and #$fc" },
+                .{ "    cpx divide_denominator+1", "    cpx divide_bits+1" },
+                .{ "    sta divide_count", "    sta $d020" },
+                .{ "    ora divide_quotient", "    eor divide_quotient" },
+                .{ "    jsr benchmark", "    bcc while_0_top\n    jsr benchmark" },
+                .{ "    txa\n    pha\n    pla", "    txa\nintrude:\n    pha\n    pla" },
+            }) |change| {
+                const unsafe = try std.mem.replaceOwned(u8, a, shortened, change[0], change[1]);
+                try std.testing.expect(!std.mem.eql(u8, unsafe, shortened));
+                try std.testing.expect(try step.rewrite(a, p, unsafe) == null);
+            }
             try std.testing.expect(std.mem.indexOf(u8, final, "    asl divide_bits\n    rol divide_bits+1") != null);
-            try std.testing.expect(std.mem.indexOf(u8, final, "    lda divide_quotient\n    tay") != null);
+            try std.testing.expect(std.mem.indexOf(u8, shortened, "    lda divide_quotient\n    tay") != null);
             try std.testing.expect(try shifts.rewrite(a, p, final) == null);
             for ([_][2][]const u8{
                 .{ "    sta divide_bits\n    stx divide_bits+1", "    sta divide_bits\n    stx divide_count" },
