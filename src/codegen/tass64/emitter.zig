@@ -2374,14 +2374,24 @@ const Emitter = struct {
         try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
         const low_in_y = try self.canRewritePrivateStackBridge() and
             (operand == .literal or try self.knownSoftwareStackOperandAddress(layout, operand, 2) != null);
+        const low_on_hardware_stack = !low_in_y and try self.canSpillNestedStackReturn();
         if (low_in_y) {
             try w.writeAll("    tay\n");
+        } else if (low_on_hardware_stack) {
+            // Relative operands need Y for their high byte. The existing
+            // private arena/image/hardware observer proof permits one balanced
+            // temporary instead of an indirect scratch write and reload.
+            // Keep the established frame reservation and final Y offset.
+            try w.writeAll("    pha\n");
         } else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
         try w.writeAll("    txa\n");
         try self.emitSoftwareStackOperandByte(layout, operand, 1, mnemonic);
         try w.writeAll("    tax\n");
         if (low_in_y) {
             try w.writeAll("    tya\n");
+        } else if (low_on_hardware_stack) {
+            const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+            try w.print("    ldy #${x:0>2}\n    pla\n", .{@as(u8, @intCast(scratch.offset))});
         } else try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
     }
 
@@ -2411,9 +2421,11 @@ const Emitter = struct {
         }
         try w.print("    ldy #${x:0>2}\n    {s}\n", .{ offset, carry });
         if (!zero_low) try w.print("    {s} (zeropage_stack_fp),y\n", .{mnemonic});
-        // RHS publication and the low-result scratch store remain identical.
-        // Only a proved zero low read/arithmetic is omitted in binary mode.
-        try w.writeAll("    sta (zeropage_stack_fp),y\n    txa\n");
+        const low_on_hardware_stack = try self.canSpillNestedStackReturn();
+        // The full staged RHS remains intact. A balanced temporary can keep
+        // the low result without overwriting/reloading its retired scratch
+        // byte, under the same observer proof as relative literal arithmetic.
+        try w.writeAll(if (low_on_hardware_stack) "    pha\n    txa\n" else "    sta (zeropage_stack_fp),y\n    txa\n");
         const compact = self.optimizeSoftwareStack();
         if (compact) {
             try w.writeAll("    iny\n");
@@ -2426,7 +2438,7 @@ const Emitter = struct {
         } else {
             try w.print("    ldy #${x:0>2}\n", .{offset});
         }
-        try w.writeAll("    lda (zeropage_stack_fp),y\n");
+        try w.writeAll(if (low_on_hardware_stack) "    pla\n" else "    lda (zeropage_stack_fp),y\n");
     }
 
     fn stackTyIsWide(self: *Emitter, ty: ast.Type) bool {

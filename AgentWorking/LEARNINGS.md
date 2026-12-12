@@ -4237,3 +4237,30 @@ Use `/Users/karlprosserpp/dev/c64projects/ZeroPageLang` and verify origin is `ht
 ## R275 shared native byte facts
 
 A compact four-byte interval/known-bit domain composes masks, shifts, modular counters and real compare edges without deriving bounds from source types or array lengths. Detached origins, stale flags and real/unknown call writes still kill knowledge. 1,726 root tests pass; the Peddle oracle executes 207,308,800 full-status cases in about five seconds and rejects three independently false value/edge certificates. `zig build native-values-test` imports production facts and is independently runnable. All 41 original profiles, 361 corpus images / 355 timings, 853 retained sidecars and fresh demo/spreadsheet PRGs remain exact: this is a foundation refactor, zero target saving. Keep R274's inherited allocation work provisional. The aggregate parallel build log had two missing metric records despite its successful footer; the strict snapshot validator rejected it. Recapture the frozen host runner directly for complete before/after numerical baselines; never reduce the expected count to fit a partial log. Next broaden actual call/effect/formal domains and loop consumers, with explicit public roots and legitimate physical observers retained.
+
+## R276 transport, actual calls and historical source identity
+
+Relative word arithmetic can replace an indirect compiler-result save/reload
+with a balanced PHA/PLA under the existing arena/image/hardware observer proof.
+Keep frame allocations and parameter slots unchanged when qualifying this
+transport; hardware high-water can grow by one and must be reported. Full
+native CPU cuts belong after real surviving definitions: existing liveness
+cleanup may omit an intermediate Y definition, so compare after the actual
+following LDY kill rather than masking/repairing Y. Reconstruct each phase's
+compiler scratch and all hardware cells from its own writes. STA dummy reads
+can see different retired temporary values; check exact addresses and own RAM
+values without treating a dummy read as a source consumer. Peddle's PLA dummy
+callback gap remains a limitation. Eleven million native pairs and six VICE
+plans qualify the change; new stack pairs improve 3.72%/4.61%, original apps
+remain exact. See [R276](RELATIVE_WORD_TRANSPORT_R276.md).
+
+An explicit calling convention preserves an ABI entry, not every pure dynamic
+source call. A pre-existing recurrence summary invalidated the old auditor's
+one-call-per-iteration assumption even on the unchanged before image. Preserve
+strict audit as the default; explicitly distinguish ordered retained calls and
+eliminated pure source events for the old arithmetic profiles. Full typed
+parameter/return checks still apply to every actual call. New multi-context
+profiles require complete source-call coverage. Two old memory/DLL sources
+changed during the first-class artifact migration: current unchanged-source
+history is 319 of the original 321 inputs. Keep both fingerprints and cohort
+counts, rather than relaxing hash checks or relabeling changed sources.

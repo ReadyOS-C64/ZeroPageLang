@@ -6,10 +6,23 @@ import tempfile
 import unittest
 
 from run_real_call_calibration import (PARAMS, ROOT, compare_rows, expected_calls,
-                                       freeze_inputs, validate_pair)
+                                       freeze_inputs, source_event, validate_pair)
 
 
 class RealCallCalibrationTests(unittest.TestCase):
+    def test_retained_calls_match_ordered_full_source_parameters_with_explicit_elision_policy(self):
+        events = expected_calls('leaf', 32767, 0, 17)
+        final = events[-1]
+        self.assertEqual(16, source_event(events, 0, final[0], final[1], False))
+        with self.assertRaises(AssertionError):
+            source_event(events, 0, final[0], final[1], True)
+        with self.assertRaises(AssertionError):
+            source_event(events, 17, final[0], final[1], False)
+        with self.assertRaises(AssertionError):
+            source_event(events, 0, final[0], (final[1][0] & 255, final[1][1]), False)
+        with self.assertRaises(AssertionError):
+            source_event(events, 1, events[0][0], events[0][1], False)
+
     def test_history_rejects_changed_input_without_overwriting(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)

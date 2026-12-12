@@ -118,6 +118,16 @@ control-flow joins, IO/unknown reads, opaque assembly, and uncertain layout revo
 them. Volatile reads remain in place. This extends the explicit NMOS register
 and memory model rather than relying on register-name text matches.
 
+Relative software-frame word arithmetic can retain its low result with one
+balanced hardware-stack temporary while Y addresses the high operand. The
+existing private arena, image and hardware-observer proof must all pass.
+Frames, full-width parameters and scratch reservations remain unchanged;
+physical/public/module/foreign observers keep the prior software scratch path.
+The emitter preserves raw AX/Y/status/SP, and subsequent ordinary liveness
+cleanup may remove an actually dead Y definition. This saves four to six base
+cycles per selected operation, at the cost of a possible extra hardware-stack
+byte. See [R276 measurements](../AgentWorking/RELATIVE_WORD_TRANSPORT_R276.md).
+
 Constant record strides can share fixed-factor multiplication helpers after
 counting their actual generated call sites. The complete helper/call cost and
 one global generic-helper credit determine selection. Supported factors are

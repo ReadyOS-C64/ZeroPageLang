@@ -1,0 +1,36 @@
+{
+  "status": "green",
+  "original_baseline_inputs": 321,
+  "current_original_exact_inputs": 319,
+  "changed_source_profiles": [
+    {
+      "source": "examples/small/96_memory_regions_dll.zp64",
+      "before_source_sha256": "8d0752d800af1b29cb302923a23404ff76de12759bd08f7b8fceb6f1b007bf62",
+      "current_source_sha256": "47b5811d7faf547d4111d492e4864dc5aed504818f1f4d799787826dd9bb2a19",
+      "reason": "first-class memory/DLL source migration, retained separately"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64",
+      "before_source_sha256": "bd08e4ac438b5f48b1e5adb12e68bd8230d20a54d55f56905b2cbf45d58d034f",
+      "current_source_sha256": "67e31e4bb748c48cd867b854c3edde18eeea7bd2342e0715dc89946115169160",
+      "reason": "first-class memory/DLL source migration, retained separately"
+    }
+  ],
+  "round_original_exact": {
+    "prg_bytes": 0,
+    "host_cycles": 0
+  },
+  "round_additive_current": {
+    "prg_bytes": -30,
+    "host_cycles": -2540
+  },
+  "development_history_exact319": {
+    "prg_bytes": -6933,
+    "host_cycles": -130532
+  },
+  "historical_accepted_r273_original321": {
+    "prg_bytes": -6933,
+    "host_cycles": -130532
+  },
+  "caveat": "Current development compiler includes inherited provisional R274 frame-allocation code. R276 retains all frame reservations and claims only its fresh paired incremental results. The 319-source development cohort and historical 321-source accepted cohort differ; do not conflate them or promote the R274 allocation delta."
+}

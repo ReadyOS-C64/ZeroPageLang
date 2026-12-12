@@ -651,3 +651,10 @@ The optimizer may substitute a proved immutable private pointer-formal byte with
 ### Reusing compiler pointer state
 
 Consecutive proved source pointer stores may share an already-equal low carrier byte and preserved index registers. The optimizer must establish complete nonwrapping pointer origins, exclusive carrier ownership and no intervening alias or register/mode observer. The original address arithmetic and source pointee writes remain; only redundant compiler-carrier publication and register loads disappear. The current fixed-layout consumer replaces14instruction bytes with14loaded fill bytes, without reserving new RAM, zero-page bytes or a software arena. This does not change source pointer widths or public calling conventions.
+
+Private relative word arithmetic may use one balanced hardware-stack temporary
+while preserving software-frame slots and reservations. It adds no C64 RAM or
+ZP reservation and releases no software arena capacity; an actual hardware peak
+can grow by one byte. Physical software/hardware stack observers retain the
+ordinary scratch path. Report loaded-code reduction, software allocation and
+hardware high-water separately. See `AgentWorking/RELATIVE_WORD_TRANSPORT_R276.md`.

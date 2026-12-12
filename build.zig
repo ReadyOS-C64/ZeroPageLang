@@ -41,6 +41,10 @@ pub fn build(b: *std.Build) void {
     const real_call_test_step = b.step("real-call-calibration-test", "Test explicit static/stack benchmark contracts and history");
     real_call_test_step.dependOn(&real_call_tests.step);
     optimization_report_test_step.dependOn(&real_call_tests.step);
+    const word_context_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_word_context_calibration.py" });
+    const word_context_step = b.step("word-context-calibration-test", "Test paired multi-context word benchmarks and independent oracles");
+    word_context_step.dependOn(&word_context_tests.step);
+    optimization_report_test_step.dependOn(&word_context_tests.step);
 
     // Keep the exhaustive NMOS value-domain check independently runnable. The
     // producer imports the same domain as codegen; Peddle executes the records.

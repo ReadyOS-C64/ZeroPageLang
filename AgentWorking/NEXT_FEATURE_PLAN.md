@@ -1,5 +1,18 @@
 # Next optimizer work: broader loops and safe application coverage
 
+R276 relative word-result transport is installed and qualified against the
+reconciled R275 development compiler. New full-width static/stack pairs show
+stack reductions of 3.72%/4.61% and 4B/8B, with one profile's hardware peak
+8→9 bytes. Software frames/allocations remain unchanged. Existing additive
+fixtures save 30B/2,540 host cycles; all 41 prior profiles and complete apps
+remain exact. See [R276 evidence](RELATIVE_WORD_TRANSPORT_R276.md). Next pursue
+shared source/native call effects and formal domains that unlock broader loop
+and application transformations; do not extend this shipped transport packet
+or add a mask pass with negligible measured scope. Original pure-call reports
+now distinguish source events from actual retained calls, with strict audit
+still the default and mandatory for the new profiles. Goal active, main thread
+only; R274 allocation qualification remains separate.
+
 R275 shared native byte-value refactor is qualified, with zero target output/timing/allocation change. See [architecture and next consumers](OSCAR64_OPTIMIZER_ARCHITECTURE_2026-12-11.md) and `optimization/round275-native-byte-values.json`. 1,726 root tests, 207,308,800 Peddle cases, full 361-image/355-timing corpus, 41 original profiles and fresh demo/spreadsheet builds pass; previous VICE qualification transfers by exact program identity. Next build shared source/native call/effect/formal-domain facts and broader loop consumers. Audit public ABI roots separately from private-helper measurement hooks, while retaining all original benchmark domains and genuine source/physical observers. R274 scratch allocation remains provisional.
 
 Development now belongs exclusively in `/Users/karlprosserpp/dev/c64projects/ZeroPageLang`, origin `ReadyOS-C64/ZeroPageLang`. Reconciliation, full canonical verification and push are complete (`c29cd16`); the obsolete checkout is retired and its ignored proof/build material is preserved. The old path is only a compatibility symlink to this repository. Next study the full Oscar64 optimizer architecture and code, alongside Prog8 and LLVM-MOS, and rank larger speed/size transformations by measured benefit per effort. Retain paired static/stack benchmarks and original domains. R273 is accepted; R274 is preserved development work with native/adverse/settled-qualification checks still pending. Do not promote its predicted savings into accepted history. See [the reconciliation record](RECONCILIATION_2026-12-11.md).

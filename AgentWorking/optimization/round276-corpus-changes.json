@@ -1,0 +1,74 @@
+{
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round276/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_stack_zp64.prg",
+      "source_sha256": "2f8ccaf1bd20c392fe3fbb63c99d225d9b6f0ca3eaba8e7044552a01e9553348",
+      "prg_sha256": "9ab435efcaadecb172381a0a6190eb8dfb393952718a1c46dbe89dcea16d2498",
+      "input_sha256": "06d966277c0c470952b575c0641c47e88d141dcc31c3072a7c25a6a00832002f",
+      "prg_bytes": 1400,
+      "cycles": 132107,
+      "instructions": 41416,
+      "intercepted_calls": 10
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round276/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_stack_zp64.prg",
+      "source_sha256": "2f8ccaf1bd20c392fe3fbb63c99d225d9b6f0ca3eaba8e7044552a01e9553348",
+      "prg_sha256": "8c880e5e51eea7bb2b761a9647308e1ec3584d678c9a524ec98d4388fa484af6",
+      "input_sha256": "06d966277c0c470952b575c0641c47e88d141dcc31c3072a7c25a6a00832002f",
+      "prg_bytes": 1380,
+      "cycles": 130581,
+      "instructions": 41416,
+      "intercepted_calls": 10
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round276/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_stack_zp64.prg",
+      "source_sha256": "9854986006cf7531d91ced5bef55e5e2773785068860ea30ff98350209e5a6e9",
+      "prg_sha256": "48efad93b4a8db39511569938e1f835c78d70c59af70a2eaada56cfa39130e81",
+      "input_sha256": "a2f4039fdda1dff8febf83bc764d535d153b5f1713a371eedf1abebd8681579f",
+      "prg_bytes": 1987,
+      "cycles": 167406,
+      "instructions": 52338,
+      "intercepted_calls": 17
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round276/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_stack_zp64.prg",
+      "source_sha256": "9854986006cf7531d91ced5bef55e5e2773785068860ea30ff98350209e5a6e9",
+      "prg_sha256": "3cf0cc344f1bcf7cbd30539facb9058b3723926124a173f1627aa4720f3741eb",
+      "input_sha256": "a2f4039fdda1dff8febf83bc764d535d153b5f1713a371eedf1abebd8681579f",
+      "prg_bytes": 1983,
+      "cycles": 166400,
+      "instructions": 52338,
+      "intercepted_calls": 17
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64",
+      "artifact": "build/opt-after/round276/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_allocation_zp64.prg",
+      "source_sha256": "9fa46b16375e242492e91deb35d1ab0839f360176e265914dad3500e0699f8db",
+      "prg_sha256": "21687672291afff0ee4156600be152126a6cfa3dea3d0814205b55ceaf06854f",
+      "input_sha256": "5881ae57cb6074b5aa0994c6a4ed9595a6bac156df5286e5c7d18e76488cba22",
+      "prg_bytes": 900,
+      "cycles": 2107,
+      "instructions": 702,
+      "intercepted_calls": 9
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64",
+      "artifact": "build/opt-after/round276/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_allocation_zp64.prg",
+      "source_sha256": "9fa46b16375e242492e91deb35d1ab0839f360176e265914dad3500e0699f8db",
+      "prg_sha256": "7c0b8c077d9e097f0215681dfcdedbcb0003c477699a419da7778dac6138ef57",
+      "input_sha256": "5881ae57cb6074b5aa0994c6a4ed9595a6bac156df5286e5c7d18e76488cba22",
+      "prg_bytes": 894,
+      "cycles": 2099,
+      "instructions": 700,
+      "intercepted_calls": 9
+    }
+  }
+}

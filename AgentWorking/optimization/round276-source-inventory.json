@@ -1,0 +1,1123 @@
+{
+  "program": {
+    "zeropage_options": {
+      "declared": true,
+      "zero_page": {
+        "declared": false,
+        "profile": "compatibility",
+        "allocation": "off",
+        "ranges": [],
+        "ranges_declared": false,
+        "reserve": [],
+        "restore_basic": true,
+        "interrupts": "system"
+      },
+      "image": {
+        "format": "prg",
+        "load_addr": 2049,
+        "entry_addr": 2061,
+        "basic_stub": true,
+        "address_limit": 49152
+      },
+      "memory": {
+        "regions": [
+          {
+            "name": "frames",
+            "addr": 51452,
+            "size": 256,
+            "space": "c64",
+            "bank": "visible"
+          }
+        ],
+        "placements": []
+      },
+      "stack": {
+        "base": 51452,
+        "size": 256,
+        "region_name": "frames",
+        "zp": {
+          "sp": 247,
+          "fp": 249
+        }
+      },
+      "abi": {
+        "default_frame": "static",
+        "functions": [
+          {
+            "name": "add",
+            "frame": "stack"
+          },
+          {
+            "name": "sub",
+            "frame": "stack"
+          },
+          {
+            "name": "general",
+            "frame": "stack"
+          },
+          {
+            "name": "fold",
+            "frame": "stack"
+          }
+        ]
+      },
+      "heaps": [],
+      "reu": {
+        "heaps": []
+      },
+      "modules": null
+    },
+    "zeropage_module": null,
+    "module_bindings": [],
+    "type_decls": [],
+    "string_constants": [],
+    "array_constants": [],
+    "functions": [
+      {
+        "name": "add",
+        "name_owned": false,
+        "exported": false,
+        "params": [
+          {
+            "name": "a",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "b",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "depth",
+            "ty": {
+              "u8": {}
+            }
+          }
+        ],
+        "return_type": {
+          "u16": {}
+        },
+        "body": [
+          {
+            "if_stmt": {
+              "condition": {
+                "gt": {
+                  "lhs": {
+                    "value": {
+                      "ident": "depth"
+                    }
+                  },
+                  "rhs": {
+                    "value": {
+                      "int": 0
+                    }
+                  }
+                }
+              },
+              "payload_name": null,
+              "then_body": [
+                {
+                  "discard": {
+                    "call": {
+                      "target": "add",
+                      "args": [
+                        {
+                          "value": {
+                            "ident": "a"
+                          }
+                        },
+                        {
+                          "value": {
+                            "ident": "b"
+                          }
+                        },
+                        {
+                          "sub": {
+                            "lhs": {
+                              "value": {
+                                "ident": "depth"
+                              }
+                            },
+                            "rhs": {
+                              "value": {
+                                "int": 1
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "else_body": []
+            }
+          },
+          {
+            "return_expr": {
+              "add": {
+                "lhs": {
+                  "value": {
+                    "ident": "a"
+                  }
+                },
+                "rhs": {
+                  "value": {
+                    "ident": "b"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "sub",
+        "name_owned": false,
+        "exported": false,
+        "params": [
+          {
+            "name": "a",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "b",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "depth",
+            "ty": {
+              "u8": {}
+            }
+          }
+        ],
+        "return_type": {
+          "u16": {}
+        },
+        "body": [
+          {
+            "if_stmt": {
+              "condition": {
+                "gt": {
+                  "lhs": {
+                    "value": {
+                      "ident": "depth"
+                    }
+                  },
+                  "rhs": {
+                    "value": {
+                      "int": 0
+                    }
+                  }
+                }
+              },
+              "payload_name": null,
+              "then_body": [
+                {
+                  "discard": {
+                    "call": {
+                      "target": "sub",
+                      "args": [
+                        {
+                          "value": {
+                            "ident": "a"
+                          }
+                        },
+                        {
+                          "value": {
+                            "ident": "b"
+                          }
+                        },
+                        {
+                          "sub": {
+                            "lhs": {
+                              "value": {
+                                "ident": "depth"
+                              }
+                            },
+                            "rhs": {
+                              "value": {
+                                "int": 1
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "else_body": []
+            }
+          },
+          {
+            "return_expr": {
+              "sub": {
+                "lhs": {
+                  "value": {
+                    "ident": "a"
+                  }
+                },
+                "rhs": {
+                  "value": {
+                    "ident": "b"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "general",
+        "name_owned": false,
+        "exported": false,
+        "params": [
+          {
+            "name": "a",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "b",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "depth",
+            "ty": {
+              "u8": {}
+            }
+          }
+        ],
+        "return_type": {
+          "u16": {}
+        },
+        "body": [
+          {
+            "if_stmt": {
+              "condition": {
+                "gt": {
+                  "lhs": {
+                    "value": {
+                      "ident": "depth"
+                    }
+                  },
+                  "rhs": {
+                    "value": {
+                      "int": 0
+                    }
+                  }
+                }
+              },
+              "payload_name": null,
+              "then_body": [
+                {
+                  "discard": {
+                    "call": {
+                      "target": "general",
+                      "args": [
+                        {
+                          "value": {
+                            "ident": "a"
+                          }
+                        },
+                        {
+                          "value": {
+                            "ident": "b"
+                          }
+                        },
+                        {
+                          "sub": {
+                            "lhs": {
+                              "value": {
+                                "ident": "depth"
+                              }
+                            },
+                            "rhs": {
+                              "value": {
+                                "int": 1
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "else_body": []
+            }
+          },
+          {
+            "return_expr": {
+              "add": {
+                "lhs": {
+                  "add": {
+                    "lhs": {
+                      "value": {
+                        "ident": "a"
+                      }
+                    },
+                    "rhs": {
+                      "value": {
+                        "ident": "b"
+                      }
+                    }
+                  }
+                },
+                "rhs": {
+                  "sub": {
+                    "lhs": {
+                      "value": {
+                        "ident": "a"
+                      }
+                    },
+                    "rhs": {
+                      "value": {
+                        "ident": "b"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "fold",
+        "name_owned": false,
+        "exported": false,
+        "params": [
+          {
+            "name": "value",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "step",
+            "ty": {
+              "u16": {}
+            }
+          },
+          {
+            "name": "depth",
+            "ty": {
+              "u8": {}
+            }
+          }
+        ],
+        "return_type": {
+          "u16": {}
+        },
+        "body": [
+          {
+            "if_stmt": {
+              "condition": {
+                "eq": {
+                  "lhs": {
+                    "value": {
+                      "ident": "depth"
+                    }
+                  },
+                  "rhs": {
+                    "value": {
+                      "int": 0
+                    }
+                  }
+                }
+              },
+              "payload_name": null,
+              "then_body": [
+                {
+                  "return_expr": {
+                    "value": {
+                      "ident": "value"
+                    }
+                  }
+                }
+              ],
+              "else_body": []
+            }
+          },
+          {
+            "var_decl": {
+              "name": "previous",
+              "ty": {
+                "u16": {}
+              },
+              "init": {
+                "call": {
+                  "target": "fold",
+                  "args": [
+                    {
+                      "value": {
+                        "ident": "value"
+                      }
+                    },
+                    {
+                      "value": {
+                        "ident": "step"
+                      }
+                    },
+                    {
+                      "sub": {
+                        "lhs": {
+                          "value": {
+                            "ident": "depth"
+                          }
+                        },
+                        "rhs": {
+                          "value": {
+                            "int": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "mutable": false
+            }
+          },
+          {
+            "return_expr": {
+              "add": {
+                "lhs": {
+                  "value": {
+                    "ident": "previous"
+                  }
+                },
+                "rhs": {
+                  "value": {
+                    "ident": "step"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "main",
+        "name_owned": false,
+        "exported": true,
+        "params": [],
+        "return_type": {
+          "void": {}
+        },
+        "body": [
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 1,
+                "expected": 0,
+                "actual": {
+                  "call": {
+                    "target": "add",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 65535
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 2
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 2,
+                "expected": 32768,
+                "actual": {
+                  "call": {
+                    "target": "add",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 32767
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 3,
+                "expected": 256,
+                "actual": {
+                  "call": {
+                    "target": "add",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 255
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 0
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 4,
+                "expected": 65535,
+                "actual": {
+                  "call": {
+                    "target": "sub",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 0
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 3
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 5,
+                "expected": 255,
+                "actual": {
+                  "call": {
+                    "target": "sub",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 256
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 6,
+                "expected": 65534,
+                "actual": {
+                  "call": {
+                    "target": "general",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 65535
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 32769
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 2
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 7,
+                "expected": 0,
+                "actual": {
+                  "call": {
+                    "target": "general",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 32768
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 65535
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 8,
+                "expected": 770,
+                "actual": {
+                  "call": {
+                    "target": "fold",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 65535
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 257
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 3
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "test6502": {
+              "expect_equal_u16": {
+                "id": 9,
+                "expected": 32768,
+                "actual": {
+                  "call": {
+                    "target": "fold",
+                    "args": [
+                      {
+                        "value": {
+                          "int": 32765
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 1
+                        }
+                      },
+                      {
+                        "value": {
+                          "int": 3
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "function_name": "add",
+      "policy": "stack",
+      "slots": [
+        {
+          "name": "a",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 0,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "b",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 2,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "depth",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "param",
+          "offset": 4,
+          "size": 1,
+          "name_owned": false
+        },
+        {
+          "name": "zeropage_call_arg_0",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 5,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_1",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 7,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_2",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 9,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_math_tmp",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 11,
+          "size": 1,
+          "name_owned": false
+        }
+      ],
+      "byte_size": 12,
+      "had_reservation": true,
+      "math_result_offset": 11
+    },
+    {
+      "function_name": "sub",
+      "policy": "stack",
+      "slots": [
+        {
+          "name": "a",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 0,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "b",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 2,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "depth",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "param",
+          "offset": 4,
+          "size": 1,
+          "name_owned": false
+        },
+        {
+          "name": "zeropage_call_arg_0",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 5,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_1",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 7,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_2",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 9,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_math_tmp",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 11,
+          "size": 1,
+          "name_owned": false
+        }
+      ],
+      "byte_size": 12,
+      "had_reservation": true,
+      "math_result_offset": 11
+    },
+    {
+      "function_name": "general",
+      "policy": "stack",
+      "slots": [
+        {
+          "name": "a",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 0,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "b",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 2,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "depth",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "param",
+          "offset": 4,
+          "size": 1,
+          "name_owned": false
+        },
+        {
+          "name": "zeropage_call_arg_0",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 5,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_1",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 7,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_2",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 9,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_math_tmp",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 11,
+          "size": 2,
+          "name_owned": false
+        }
+      ],
+      "byte_size": 13,
+      "had_reservation": true,
+      "math_result_offset": 11
+    },
+    {
+      "function_name": "fold",
+      "policy": "stack",
+      "slots": [
+        {
+          "name": "value",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 0,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "step",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "param",
+          "offset": 2,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "depth",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "param",
+          "offset": 4,
+          "size": 1,
+          "name_owned": false
+        },
+        {
+          "name": "previous",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "local",
+          "offset": 5,
+          "size": 2,
+          "name_owned": false
+        },
+        {
+          "name": "zeropage_call_arg_0",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 7,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_1",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 9,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_call_arg_2",
+          "ty": {
+            "u16": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 11,
+          "size": 2,
+          "name_owned": true
+        },
+        {
+          "name": "zeropage_math_tmp",
+          "ty": {
+            "u8": {}
+          },
+          "kind": "compiler_scratch",
+          "offset": 13,
+          "size": 1,
+          "name_owned": false
+        }
+      ],
+      "byte_size": 14,
+      "had_reservation": true,
+      "math_result_offset": 13
+    }
+  ]
+}

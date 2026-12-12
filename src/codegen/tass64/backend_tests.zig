@@ -1118,7 +1118,7 @@ test "compacts stack word traffic and drops only the impossible zero-limit branc
         const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
         defer a.free(assembly);
         try std.testing.expectEqual(variant.compact, std.mem.indexOf(u8, assembly, "    txa\n    iny\n    sta (zeropage_stack_fp),y") != null);
-        try std.testing.expectEqual(variant.compact, std.mem.indexOf(u8, assembly, "    dey\n    lda (zeropage_stack_fp),y") != null);
+        try std.testing.expectEqual(variant.compact, std.mem.indexOf(u8, assembly, "    dey\n    pla") != null);
         try std.testing.expectEqual(!variant.compact, std.mem.indexOf(u8, assembly, "    pha\n    txa\n    tax\n    pla") != null);
         try std.testing.expectEqual(variant.compact, std.mem.indexOf(u8, assembly, "    beq zeropage_stack_guard_0_ok\nzeropage_stack_guard_0_overflow:") != null);
     }
@@ -1390,7 +1390,7 @@ test "literal frame scratch remains part of public and observable layouts" {
     }
 }
 
-test "relative word high operands keep the low memory save" {
+test "relative word high operands use a balanced low temporary and retain Y" {
     const a = std.testing.allocator;
     const parsed = try parser.parseSource(a,
         \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
@@ -1404,7 +1404,7 @@ test "relative word high operands keep the low memory save" {
     const start = std.mem.indexOf(u8, assembly, "plus:\n").?;
     const end = std.mem.indexOfPos(u8, assembly, start, "relay:\n").?;
     const body = assembly[start..end];
-    try expectContainsInOrder(body, &.{ "adc (zeropage_stack_fp),y", "ldy #$04\n    sta (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "ldy #$04\n    lda (zeropage_stack_fp),y" });
+    try expectContainsInOrder(body, &.{ "adc (zeropage_stack_fp),y", "pha\n    txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "tax\n    ldy #$04\n    pla" });
     try std.testing.expect(std.mem.indexOf(u8, body, "    tay\n") == null);
 }
 

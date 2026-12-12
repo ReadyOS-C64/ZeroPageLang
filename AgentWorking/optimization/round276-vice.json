@@ -1,0 +1,75 @@
+{
+  "status": "green",
+  "compiler_sha256": "a8d28a0189a6e66fcefbd141a48cb02c12ae44d451d167f69fec669e804b7ad0",
+  "rows": [
+    {
+      "name": "word_sum",
+      "original": "examples/benchmarks/calls/word_sum_stack.zp64",
+      "original_sha256": "5bdfc046deb1a1e2c288419abc3758ea7ca172f7606baf8368c6c1bcae312885",
+      "generated": "build/opt-after/round276/vice/word_sum.zp64",
+      "generated_sha256": "4e909530b2c3996bbe373b54666a05c12ea1d1491749957d90cea0bf1225c3ba",
+      "image_sha256": "313d2c97e2611ff9da841fe276bdecafcf6d2bf3a9c642d2ca6f0d51d568bd28",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231003/manifest.json",
+      "steps": 2,
+      "word_assertions": 1
+    },
+    {
+      "name": "word_expression",
+      "original": "examples/benchmarks/calls/word_expression_stack.zp64",
+      "original_sha256": "c3ccb4007e7b7510a191f8b68b96112385a7a60d9d02d949bcab052aa45c10f6",
+      "generated": "build/opt-after/round276/vice/word_expression.zp64",
+      "generated_sha256": "89b41601be819ba96b4d3dd1f75510a1605b1d4247fb4c5a726a5900a1ea73ac",
+      "image_sha256": "483d6a4c2c6cc6e0590034f5aa439f944ca5cd79d2a1e6a09f3b79ceec7cbf21",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231004/manifest.json",
+      "steps": 2,
+      "word_assertions": 1
+    },
+    {
+      "name": "transport",
+      "original": "tests/fixtures/emu/lang/pass/parity/abi/stack_relative_word_transport.zp64",
+      "original_sha256": "514706dec7635f1dfd26cc8c9ab917d2c821d8bd6bc5fb6ae284eda727df452f",
+      "generated": "build/opt-after/round276/vice/transport.zp64",
+      "generated_sha256": "a03eee07243bed067c4901ed97b153a2d9527275d9e33bb117f3c73b47b92adf",
+      "image_sha256": "215bb7f2937d0d099605d1f67c9fb07652711090a439d1fd082fe002fc032e76",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231005/manifest.json",
+      "steps": 2,
+      "word_assertions": 9
+    },
+    {
+      "name": "affine",
+      "original": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64",
+      "original_sha256": "2f8ccaf1bd20c392fe3fbb63c99d225d9b6f0ca3eaba8e7044552a01e9553348",
+      "generated": "build/opt-after/round276/vice/affine.zp64",
+      "generated_sha256": "7a8789f0dff366f397a7516a8637f48ee3c98bf503a75aa01f0b6937a1f5477c",
+      "image_sha256": "b2fe60d1f50f526cf3d498a83cc6d4977c218e8c417faa43e0311e4b0b2995f5",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231006/manifest.json",
+      "steps": 2,
+      "word_assertions": 9
+    },
+    {
+      "name": "linear",
+      "original": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64",
+      "original_sha256": "9854986006cf7531d91ced5bef55e5e2773785068860ea30ff98350209e5a6e9",
+      "generated": "build/opt-after/round276/vice/linear.zp64",
+      "generated_sha256": "81a555b8877bb306582229fa530d24cfbb9bdf83b23065c46cb7ccba02621c80",
+      "image_sha256": "7f5ed211de56fef0049596200c0101a650536185ca3991f99d8210075223b7d4",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231008/manifest.json",
+      "steps": 2,
+      "word_assertions": 16
+    },
+    {
+      "name": "literal",
+      "original": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64",
+      "original_sha256": "9fa46b16375e242492e91deb35d1ab0839f360176e265914dad3500e0699f8db",
+      "generated": "build/opt-after/round276/vice/literal.zp64",
+      "generated_sha256": "3c77bfc04b32e790b97da1367033df3ecaa030a63daf48e07bf8139a68b2d092",
+      "image_sha256": "ec077f4efc1951c1e95749bad56c34c1e6962dd21601367ed51a10f1c660676d",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang/logs/vice_auto_20261211_231008/manifest.json",
+      "steps": 2,
+      "word_assertions": 6
+    }
+  ],
+  "steps": 12,
+  "word_assertions": 42,
+  "scope": "Normal CLI generated source wrappers retain original complete helper bodies/types. Benchmark wrappers seed runtime RAM ports; language wrappers replace word assertions with real source comparisons and a completion byte. Host-only hit-count hooks retain independent full Peddle qualification; they are not asserted by VICE wrappers."
+}

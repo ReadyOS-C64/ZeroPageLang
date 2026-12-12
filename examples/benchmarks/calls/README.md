@@ -1,5 +1,21 @@
 # Runtime-input calling benchmarks
 
+`word_sum_{static,stack}.zp64` and `word_expression_{static,stack}.zp64`
+are additive full-width profiles. Each iteration makes three `workload_mix`
+calls, directly and through `workload_adjust`. Their explicit static/stack
+conventions keep actual parameter entries; the stack leaf receives two real
+frame bases. `scripts/run_word_context_calibration.py --compiler PATH --library
+PEDDLE_LIBRARY --output DIRECTORY` runs 224 inputs per image, independent closed
+recurrence oracles, and strict complete call/parameter/return traces. Use
+`--reference PRIOR/measurements.json` for unchanged-input comparisons.
+
+R276 reduces these stack PRGs 440→436 and 487→479 bytes, and measured cycles
+5,159,680→4,967,872 (3.72%) and 8,324,288→7,940,672 (4.61%). Static controls stay
+exact. Resident working RAM, 256-byte arenas and allocated software peaks stay
+unchanged. The sum profile's hardware peak grows 8→9 bytes; expression stays
+10. These are separate workloads, not cumulative percentages or application
+speed claims. See [R276 evidence](../../../AgentWorking/RELATIVE_WORD_TRANSPORT_R276.md).
+
 The additional [explicit real-call pairs](real_calls/README.md) retain native
 static/stack parameter calls in branch, leaf and nested workloads. Measure them
 separately with `scripts/run_real_call_calibration.py`; keep the original

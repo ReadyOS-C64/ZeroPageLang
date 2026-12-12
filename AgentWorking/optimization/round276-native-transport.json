@@ -1,0 +1,194 @@
+{
+  "status": "green",
+  "native_pairs": 11206656,
+  "native_instructions": 612630528,
+  "cycles": [
+    1044905984,
+    911933440
+  ],
+  "tail_hardware_peak": [
+    2,
+    3
+  ],
+  "all_statuses": 256,
+  "all_stack_pointers": 256,
+  "frame_bases": 8,
+  "source_sha256": "514706dec7635f1dfd26cc8c9ab917d2c821d8bd6bc5fb6ae284eda727df452f",
+  "images": [
+    {
+      "phase": "before",
+      "compiler_sha256": "09cb6a4aa8c3e6b87895e9e012d665a0b539511889c365bffe8a9cd412293480",
+      "prg_sha256": "657fc0e1bb51b819d6743097be5383df952e2bc633a7d0228b6647b5526ee4c8",
+      "assembly_sha256": "8119f9674dadb7e7427d91577d862425f24b828a859fcc81247d95555e1e6f68"
+    },
+    {
+      "phase": "after",
+      "compiler_sha256": "a8d28a0189a6e66fcefbd141a48cb02c12ae44d451d167f69fec669e804b7ad0",
+      "prg_sha256": "3f49ba58af4e148308182396c8776f0bff8a52fa0917305d139ae407aa0771dd",
+      "assembly_sha256": "79e91fe1130a4fa36e99058e5cef95263b298dad836f6e5e720e04958b399167"
+    }
+  ],
+  "functions": [
+    {
+      "name": "add",
+      "frame_bytes": 12,
+      "scratch": {
+        "name": "zeropage_math_tmp",
+        "ty": {
+          "u8": {}
+        },
+        "kind": "compiler_scratch",
+        "offset": 11,
+        "size": 1,
+        "name_owned": false
+      },
+      "before": [
+        2687,
+        2715
+      ],
+      "after": [
+        2687,
+        2711
+      ],
+      "retired_stores": [
+        2703
+      ],
+      "retired_loads": [
+        2713
+      ],
+      "cuts": [
+        [
+          2713
+        ],
+        [
+          2710
+        ]
+      ]
+    },
+    {
+      "name": "sub",
+      "frame_bytes": 12,
+      "scratch": {
+        "name": "zeropage_math_tmp",
+        "ty": {
+          "u8": {}
+        },
+        "kind": "compiler_scratch",
+        "offset": 11,
+        "size": 1,
+        "name_owned": false
+      },
+      "before": [
+        2919,
+        2947
+      ],
+      "after": [
+        2915,
+        2939
+      ],
+      "retired_stores": [
+        2935
+      ],
+      "retired_loads": [
+        2945
+      ],
+      "cuts": [
+        [
+          2945
+        ],
+        [
+          2938
+        ]
+      ]
+    },
+    {
+      "name": "general",
+      "frame_bytes": 13,
+      "scratch": {
+        "name": "zeropage_math_tmp",
+        "ty": {
+          "u16": {}
+        },
+        "kind": "compiler_scratch",
+        "offset": 11,
+        "size": 2,
+        "name_owned": false
+      },
+      "before": [
+        3151,
+        3236
+      ],
+      "after": [
+        3143,
+        3214
+      ],
+      "retired_stores": [
+        3167,
+        3198,
+        3226
+      ],
+      "retired_loads": [
+        3177,
+        3208,
+        3234
+      ],
+      "cuts": [
+        [
+          3182,
+          3210,
+          3234
+        ],
+        [
+          3168,
+          3190,
+          3213
+        ]
+      ]
+    }
+  ],
+  "adverse": [
+    {
+      "name": "missing_push",
+      "pc": 2701,
+      "replacement": 234,
+      "sha256": "32dea07896990f41b3b3096b410c5bb1ef226401b101d2d01d6937230d1a61ed",
+      "rejected": true
+    },
+    {
+      "name": "missing_pop",
+      "pc": 2710,
+      "replacement": 170,
+      "sha256": "9b1ffe3bdb8d900754b9dd9d5d94d7b46c095b01dc30a086c1686b00786a1232",
+      "rejected": true
+    },
+    {
+      "name": "wrong_high_alu",
+      "pc": 2705,
+      "replacement": 241,
+      "sha256": "4817affd9270b1b26f7989f327df7f4784bbc9183728e979d4197655abd41796",
+      "rejected": true
+    },
+    {
+      "name": "wrong_return_y",
+      "pc": 2709,
+      "replacement": 12,
+      "sha256": "122844556256aa73a6c41eb3c3eb789713aa4d2d29c6b8e2fa789931e5a406d5",
+      "rejected": true
+    },
+    {
+      "name": "wrong_full_word_operand",
+      "pc": 2704,
+      "replacement": 2,
+      "sha256": "b2998c4181a478e5784e92ee5a3851c4d3d7c681856d1609928a0c519202daaf",
+      "rejected": true
+    },
+    {
+      "name": "forged-source-slot",
+      "sha256": "44bbc7c88ee4b6e9202ffdd4327eaa4ba8f9bde38a720f4ef4e542666a7163c6",
+      "rejected": true
+    }
+  ],
+  "plan_sha256": "341b3e75341275bf2a54b16a5f902f7d678cccdef77edc318c04cb46cfff09ad",
+  "inventory_sha256": "6560753ba45cee645b3c5619fb51c4722265f333bc068043aeb8010c660c664d",
+  "oracle_sha256": "a4466485a346421ad9237fcd85e8111a2aa63a7f8f83581907821d429c95b632"
+}

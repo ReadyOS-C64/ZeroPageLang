@@ -971,3 +971,30 @@ static; original private-helper profiles remain separate for inlining analysis.
 oracles, immutable history inputs and regression-preserving comparison logic;
 it is also included by `optimization-report-test`. Use a new output directory
 per compiler/source/runner and `--reference` for exact-source comparisons.
+
+The explicit arithmetic helpers are pure: a current optimizer may summarize a
+loop prefix while keeping a real final parameter call. The report preserves
+every original input and records source-event indices, retained native entries
+and eliminated pure calls. Every executed JSR/RTS still checks full typed RAM,
+AX and physical return state. `verify_native_calls` defaults to strict complete
+source-call coverage; the original pure-profile report explicitly selects its
+ordered retained-call audit. Original saved runner fingerprints remain frozen.
+
+The additive `scripts/run_word_context_calibration.py` profiles exercise three
+real full-word leaf calls per iteration at direct and nested frame depths.
+Both static/stack pairs use identical 224-input matrices and independent closed
+recurrence oracles, with strict complete source-call coverage and actual
+software-frame base checks. `zig build word-context-calibration-test` tests the
+source pair and oracles; `optimization-report-test` includes it.
+
+`scripts/verify_relative_word_transport.py` executes real tails extracted from
+two complete normal-CLI images. Pass `--before`, `--after`, `--inventory` (the
+compiled `tests/perf/stack_frame_inventory.zig` tool), `--oracle` (compiled
+`tests/perf/relative_word_peddle.cpp` with the vendored CPU), and `--output`.
+R276 checks 11,206,656 native pairs, all status bytes/SPs, page-crossing frames,
+full CPU equality at actual surviving definitions, full parameter cells and
+each phase's own hardware/RAM journals. Five real opcode/operand faults and a
+forged source-slot claim must fail. Compiler scratch dummy-read values can
+differ; their addresses and each phase's reconstructed bytes remain checked.
+Peddle's documented PLA dummy-read callback gap still applies; this is not an
+exact VIC/IRQ/bus simulator. Settled VICE qualification remains separate.

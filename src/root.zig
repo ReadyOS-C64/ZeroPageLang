@@ -103,6 +103,7 @@ test {
     _ = @import("codegen/tass64/register_values.zig");
     _ = @import("word_low_zero_tests.zig");
     _ = @import("stack_literal_expression_tests.zig");
+    _ = @import("stack_relative_word_tests.zig");
     _ = @import("stack_literal_allocation_tests.zig");
     _ = @import("stack_reverse_literal_tests.zig");
     _ = @import("mixed_induction_tests.zig");

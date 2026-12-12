@@ -983,6 +983,14 @@ A positive fixed range can publish the high zero of a complete private usize cap
 
 Private word-return cleanup may retain the complete returned value in A/X while a source-aware liveness proof borrows dead Y for fixed private frame/pointer stores. Both return-cell publications, their allocations, original calls, frames/reservations and actual FP/SP publications remain. A live old LDX-high N/Z result is restored with INX/DEX; otherwise the source-aware proof must establish its death. Unknown/public/observed cases retain the ordinary bridge. This is an internal native rewrite, with no change to argument/return widths, decimal-mode contract or public/module ABI. See `AgentWorking/WORD_RETURN_REGISTERS_R268.md`.
 
+Private relative word arithmetic may use one balanced PHA/PLA temporary instead
+of an indirect compiler-scratch result save/reload. The same existing private
+software-frame, movable-image and hardware-observer checks as literal
+arithmetic apply. Full source/formal slots and allocations remain; raw return
+AX/Y/status/SP are preserved. The temporary can increase hardware high-water by
+one byte, which measurements report separately. This adds no public calling
+convention or source arithmetic exception. See `AgentWorking/RELATIVE_WORD_TRANSPORT_R276.md`.
+
 A private counted loop may publish an invariant high component of an original full-u16 argument scratch word once before its proven positive first iteration. Both original formal bytes, low publications, real calls, frame layout and final scratch value remain. The optimizer must prove actual source/target ownership, no early observation or alias, stable value/writes, source-aware X/NZ death through the real callee entry and unchanged physical call/data layout. Public/module or unknown contexts retain the ordinary captures. This changes no public argument/return width or D-clear arithmetic/address ABI; existing supplemental D-set tests remain. See `AgentWorking/LOOP_WORD_HIGH_ARGUMENTS_R270.md`.
 
 

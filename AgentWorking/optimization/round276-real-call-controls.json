@@ -1,0 +1,2499 @@
+{
+  "status": "green",
+  "profiles": 6,
+  "timed_cases": 1414,
+  "native_trace_cases": 24,
+  "rows": [
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "branch",
+      "prg_bytes": [
+        307,
+        307
+      ],
+      "cycles": [
+        1729845,
+        1729845
+      ],
+      "working_ram": [
+        19,
+        19
+      ],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2354,
+          "prg_bytes": 307,
+          "loaded_ram_bytes": 305,
+          "timed_loaded_bytes_touched": 288,
+          "timed_loaded_bytes_written": 17,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 19,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2354,
+          "prg_bytes": 307,
+          "loaded_ram_bytes": 305,
+          "timed_loaded_bytes_touched": 288,
+          "timed_loaded_bytes_written": 17,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 19,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        7,
+        7
+      ],
+      "case_cycle_deltas": {
+        "seed_0_sample_0_count_0": 0,
+        "seed_0_sample_1_count_1": 0,
+        "seed_0_sample_2_count_2": 0,
+        "seed_0_sample_17_count_3": 0,
+        "seed_0_sample_63_count_7": 0,
+        "seed_0_sample_64_count_15": 0,
+        "seed_0_sample_65_count_16": 0,
+        "seed_0_sample_127_count_17": 0,
+        "seed_0_sample_128_count_31": 0,
+        "seed_0_sample_129_count_48": 0,
+        "seed_0_sample_159_count_64": 0,
+        "seed_0_sample_160_count_80": 0,
+        "seed_0_sample_161_count_127": 0,
+        "seed_0_sample_192_count_255": 0,
+        "seed_0_sample_254_count_0": 0,
+        "seed_0_sample_255_count_1": 0,
+        "seed_1_sample_0_count_15": 0,
+        "seed_1_sample_1_count_16": 0,
+        "seed_1_sample_2_count_17": 0,
+        "seed_1_sample_17_count_31": 0,
+        "seed_1_sample_63_count_48": 0,
+        "seed_1_sample_64_count_64": 0,
+        "seed_1_sample_65_count_80": 0,
+        "seed_1_sample_127_count_127": 0,
+        "seed_1_sample_128_count_255": 0,
+        "seed_1_sample_129_count_0": 0,
+        "seed_1_sample_159_count_1": 0,
+        "seed_1_sample_160_count_2": 0,
+        "seed_1_sample_161_count_3": 0,
+        "seed_1_sample_192_count_7": 0,
+        "seed_1_sample_254_count_15": 0,
+        "seed_1_sample_255_count_16": 0,
+        "seed_2_sample_0_count_64": 0,
+        "seed_2_sample_1_count_80": 0,
+        "seed_2_sample_2_count_127": 0,
+        "seed_2_sample_17_count_255": 0,
+        "seed_2_sample_63_count_0": 0,
+        "seed_2_sample_64_count_1": 0,
+        "seed_2_sample_65_count_2": 0,
+        "seed_2_sample_127_count_3": 0,
+        "seed_2_sample_128_count_7": 0,
+        "seed_2_sample_129_count_15": 0,
+        "seed_2_sample_159_count_16": 0,
+        "seed_2_sample_160_count_17": 0,
+        "seed_2_sample_161_count_31": 0,
+        "seed_2_sample_192_count_48": 0,
+        "seed_2_sample_254_count_64": 0,
+        "seed_2_sample_255_count_80": 0,
+        "seed_127_sample_0_count_1": 0,
+        "seed_127_sample_1_count_2": 0,
+        "seed_127_sample_2_count_3": 0,
+        "seed_127_sample_17_count_7": 0,
+        "seed_127_sample_63_count_15": 0,
+        "seed_127_sample_64_count_16": 0,
+        "seed_127_sample_65_count_17": 0,
+        "seed_127_sample_127_count_31": 0,
+        "seed_127_sample_128_count_48": 0,
+        "seed_127_sample_129_count_64": 0,
+        "seed_127_sample_159_count_80": 0,
+        "seed_127_sample_160_count_127": 0,
+        "seed_127_sample_161_count_255": 0,
+        "seed_127_sample_192_count_0": 0,
+        "seed_127_sample_254_count_1": 0,
+        "seed_127_sample_255_count_2": 0,
+        "seed_128_sample_0_count_16": 0,
+        "seed_128_sample_1_count_17": 0,
+        "seed_128_sample_2_count_31": 0,
+        "seed_128_sample_17_count_48": 0,
+        "seed_128_sample_63_count_64": 0,
+        "seed_128_sample_64_count_80": 0,
+        "seed_128_sample_65_count_127": 0,
+        "seed_128_sample_127_count_255": 0,
+        "seed_128_sample_128_count_0": 0,
+        "seed_128_sample_129_count_1": 0,
+        "seed_128_sample_159_count_2": 0,
+        "seed_128_sample_160_count_3": 0,
+        "seed_128_sample_161_count_7": 0,
+        "seed_128_sample_192_count_15": 0,
+        "seed_128_sample_254_count_16": 0,
+        "seed_128_sample_255_count_17": 0,
+        "seed_254_sample_0_count_80": 0,
+        "seed_254_sample_1_count_127": 0,
+        "seed_254_sample_2_count_255": 0,
+        "seed_254_sample_17_count_0": 0,
+        "seed_254_sample_63_count_1": 0,
+        "seed_254_sample_64_count_2": 0,
+        "seed_254_sample_65_count_3": 0,
+        "seed_254_sample_127_count_7": 0,
+        "seed_254_sample_128_count_15": 0,
+        "seed_254_sample_129_count_16": 0,
+        "seed_254_sample_159_count_17": 0,
+        "seed_254_sample_160_count_31": 0,
+        "seed_254_sample_161_count_48": 0,
+        "seed_254_sample_192_count_64": 0,
+        "seed_254_sample_254_count_80": 0,
+        "seed_254_sample_255_count_127": 0,
+        "seed_255_sample_0_count_2": 0,
+        "seed_255_sample_1_count_3": 0,
+        "seed_255_sample_2_count_7": 0,
+        "seed_255_sample_17_count_15": 0,
+        "seed_255_sample_63_count_16": 0,
+        "seed_255_sample_64_count_17": 0,
+        "seed_255_sample_65_count_31": 0,
+        "seed_255_sample_127_count_48": 0,
+        "seed_255_sample_128_count_64": 0,
+        "seed_255_sample_129_count_80": 0,
+        "seed_255_sample_159_count_127": 0,
+        "seed_255_sample_160_count_255": 0,
+        "seed_255_sample_161_count_0": 0,
+        "seed_255_sample_192_count_1": 0,
+        "seed_255_sample_254_count_2": 0,
+        "seed_255_sample_255_count_3": 0,
+        "seed_256_sample_0_count_17": 0,
+        "seed_256_sample_1_count_31": 0,
+        "seed_256_sample_2_count_48": 0,
+        "seed_256_sample_17_count_64": 0,
+        "seed_256_sample_63_count_80": 0,
+        "seed_256_sample_64_count_127": 0,
+        "seed_256_sample_65_count_255": 0,
+        "seed_256_sample_127_count_0": 0,
+        "seed_256_sample_128_count_1": 0,
+        "seed_256_sample_129_count_2": 0,
+        "seed_256_sample_159_count_3": 0,
+        "seed_256_sample_160_count_7": 0,
+        "seed_256_sample_161_count_15": 0,
+        "seed_256_sample_192_count_16": 0,
+        "seed_256_sample_254_count_17": 0,
+        "seed_256_sample_255_count_31": 0,
+        "seed_257_sample_0_count_127": 0,
+        "seed_257_sample_1_count_255": 0,
+        "seed_257_sample_2_count_0": 0,
+        "seed_257_sample_17_count_1": 0,
+        "seed_257_sample_63_count_2": 0,
+        "seed_257_sample_64_count_3": 0,
+        "seed_257_sample_65_count_7": 0,
+        "seed_257_sample_127_count_15": 0,
+        "seed_257_sample_128_count_16": 0,
+        "seed_257_sample_129_count_17": 0,
+        "seed_257_sample_159_count_31": 0,
+        "seed_257_sample_160_count_48": 0,
+        "seed_257_sample_161_count_64": 0,
+        "seed_257_sample_192_count_80": 0,
+        "seed_257_sample_254_count_127": 0,
+        "seed_257_sample_255_count_255": 0,
+        "seed_511_sample_0_count_3": 0,
+        "seed_511_sample_1_count_7": 0,
+        "seed_511_sample_2_count_15": 0,
+        "seed_511_sample_17_count_16": 0,
+        "seed_511_sample_63_count_17": 0,
+        "seed_511_sample_64_count_31": 0,
+        "seed_511_sample_65_count_48": 0,
+        "seed_511_sample_127_count_64": 0,
+        "seed_511_sample_128_count_80": 0,
+        "seed_511_sample_129_count_127": 0,
+        "seed_511_sample_159_count_255": 0,
+        "seed_511_sample_160_count_0": 0,
+        "seed_511_sample_161_count_1": 0,
+        "seed_511_sample_192_count_2": 0,
+        "seed_511_sample_254_count_3": 0,
+        "seed_511_sample_255_count_7": 0,
+        "seed_32767_sample_0_count_31": 0,
+        "seed_32767_sample_1_count_48": 0,
+        "seed_32767_sample_2_count_64": 0,
+        "seed_32767_sample_17_count_80": 0,
+        "seed_32767_sample_63_count_127": 0,
+        "seed_32767_sample_64_count_255": 0,
+        "seed_32767_sample_65_count_0": 0,
+        "seed_32767_sample_127_count_1": 0,
+        "seed_32767_sample_128_count_2": 0,
+        "seed_32767_sample_129_count_3": 0,
+        "seed_32767_sample_159_count_7": 0,
+        "seed_32767_sample_160_count_15": 0,
+        "seed_32767_sample_161_count_16": 0,
+        "seed_32767_sample_192_count_17": 0,
+        "seed_32767_sample_254_count_31": 0,
+        "seed_32767_sample_255_count_48": 0,
+        "seed_32768_sample_0_count_255": 0,
+        "seed_32768_sample_1_count_0": 0,
+        "seed_32768_sample_2_count_1": 0,
+        "seed_32768_sample_17_count_2": 0,
+        "seed_32768_sample_63_count_3": 0,
+        "seed_32768_sample_64_count_7": 0,
+        "seed_32768_sample_65_count_15": 0,
+        "seed_32768_sample_127_count_16": 0,
+        "seed_32768_sample_128_count_17": 0,
+        "seed_32768_sample_129_count_31": 0,
+        "seed_32768_sample_159_count_48": 0,
+        "seed_32768_sample_160_count_64": 0,
+        "seed_32768_sample_161_count_80": 0,
+        "seed_32768_sample_192_count_127": 0,
+        "seed_32768_sample_254_count_255": 0,
+        "seed_32768_sample_255_count_0": 0,
+        "seed_33023_sample_0_count_7": 0,
+        "seed_33023_sample_1_count_15": 0,
+        "seed_33023_sample_2_count_16": 0,
+        "seed_33023_sample_17_count_17": 0,
+        "seed_33023_sample_63_count_31": 0,
+        "seed_33023_sample_64_count_48": 0,
+        "seed_33023_sample_65_count_64": 0,
+        "seed_33023_sample_127_count_80": 0,
+        "seed_33023_sample_128_count_127": 0,
+        "seed_33023_sample_129_count_255": 0,
+        "seed_33023_sample_159_count_0": 0,
+        "seed_33023_sample_160_count_1": 0,
+        "seed_33023_sample_161_count_2": 0,
+        "seed_33023_sample_192_count_3": 0,
+        "seed_33023_sample_254_count_7": 0,
+        "seed_33023_sample_255_count_15": 0,
+        "seed_65280_sample_0_count_48": 0,
+        "seed_65280_sample_1_count_64": 0,
+        "seed_65280_sample_2_count_80": 0,
+        "seed_65280_sample_17_count_127": 0,
+        "seed_65280_sample_63_count_255": 0,
+        "seed_65280_sample_64_count_0": 0,
+        "seed_65280_sample_65_count_1": 0,
+        "seed_65280_sample_127_count_2": 0,
+        "seed_65280_sample_128_count_3": 0,
+        "seed_65280_sample_129_count_7": 0,
+        "seed_65280_sample_159_count_15": 0,
+        "seed_65280_sample_160_count_16": 0,
+        "seed_65280_sample_161_count_17": 0,
+        "seed_65280_sample_192_count_31": 0,
+        "seed_65280_sample_254_count_48": 0,
+        "seed_65280_sample_255_count_64": 0,
+        "seed_65534_sample_0_count_0": 0,
+        "seed_65534_sample_1_count_1": 0,
+        "seed_65534_sample_2_count_2": 0,
+        "seed_65534_sample_17_count_3": 0,
+        "seed_65534_sample_63_count_7": 0,
+        "seed_65534_sample_64_count_15": 0,
+        "seed_65534_sample_65_count_16": 0,
+        "seed_65534_sample_127_count_17": 0,
+        "seed_65534_sample_128_count_31": 0,
+        "seed_65534_sample_129_count_48": 0,
+        "seed_65534_sample_159_count_64": 0,
+        "seed_65534_sample_160_count_80": 0,
+        "seed_65534_sample_161_count_127": 0,
+        "seed_65534_sample_192_count_255": 0,
+        "seed_65534_sample_254_count_0": 0,
+        "seed_65534_sample_255_count_1": 0,
+        "seed_65535_sample_0_count_15": 0,
+        "seed_65535_sample_1_count_16": 0,
+        "seed_65535_sample_2_count_17": 0,
+        "seed_65535_sample_17_count_31": 0,
+        "seed_65535_sample_63_count_48": 0,
+        "seed_65535_sample_64_count_64": 0,
+        "seed_65535_sample_65_count_80": 0,
+        "seed_65535_sample_127_count_127": 0,
+        "seed_65535_sample_128_count_255": 0,
+        "seed_65535_sample_129_count_0": 0,
+        "seed_65535_sample_159_count_1": 0,
+        "seed_65535_sample_160_count_2": 0,
+        "seed_65535_sample_161_count_3": 0,
+        "seed_65535_sample_192_count_7": 0,
+        "seed_65535_sample_254_count_15": 0,
+        "seed_65535_sample_255_count_16": 0,
+        "canonical_seed_0_sample_17_count_80": 0
+      },
+      "regressions": {}
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "branch",
+      "prg_bytes": [
+        310,
+        310
+      ],
+      "cycles": [
+        1424970,
+        1424970
+      ],
+      "working_ram": [
+        16,
+        16
+      ],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "software_stack_written_high_water": 3,
+          "load_address": 2049,
+          "load_end_exclusive": 2357,
+          "prg_bytes": 310,
+          "loaded_ram_bytes": 308,
+          "timed_loaded_bytes_touched": 279,
+          "timed_loaded_bytes_written": 14,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51203
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 16,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "software_stack_written_high_water": 3,
+          "load_address": 2049,
+          "load_end_exclusive": 2357,
+          "prg_bytes": 310,
+          "loaded_ram_bytes": 308,
+          "timed_loaded_bytes_touched": 279,
+          "timed_loaded_bytes_written": 14,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51203
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51203
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 16,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "case_cycle_deltas": {
+        "seed_0_sample_0_count_0": 0,
+        "seed_0_sample_1_count_1": 0,
+        "seed_0_sample_2_count_2": 0,
+        "seed_0_sample_17_count_3": 0,
+        "seed_0_sample_63_count_7": 0,
+        "seed_0_sample_64_count_15": 0,
+        "seed_0_sample_65_count_16": 0,
+        "seed_0_sample_127_count_17": 0,
+        "seed_0_sample_128_count_31": 0,
+        "seed_0_sample_129_count_48": 0,
+        "seed_0_sample_159_count_64": 0,
+        "seed_0_sample_160_count_80": 0,
+        "seed_0_sample_161_count_127": 0,
+        "seed_0_sample_192_count_255": 0,
+        "seed_0_sample_254_count_0": 0,
+        "seed_0_sample_255_count_1": 0,
+        "seed_1_sample_0_count_15": 0,
+        "seed_1_sample_1_count_16": 0,
+        "seed_1_sample_2_count_17": 0,
+        "seed_1_sample_17_count_31": 0,
+        "seed_1_sample_63_count_48": 0,
+        "seed_1_sample_64_count_64": 0,
+        "seed_1_sample_65_count_80": 0,
+        "seed_1_sample_127_count_127": 0,
+        "seed_1_sample_128_count_255": 0,
+        "seed_1_sample_129_count_0": 0,
+        "seed_1_sample_159_count_1": 0,
+        "seed_1_sample_160_count_2": 0,
+        "seed_1_sample_161_count_3": 0,
+        "seed_1_sample_192_count_7": 0,
+        "seed_1_sample_254_count_15": 0,
+        "seed_1_sample_255_count_16": 0,
+        "seed_2_sample_0_count_64": 0,
+        "seed_2_sample_1_count_80": 0,
+        "seed_2_sample_2_count_127": 0,
+        "seed_2_sample_17_count_255": 0,
+        "seed_2_sample_63_count_0": 0,
+        "seed_2_sample_64_count_1": 0,
+        "seed_2_sample_65_count_2": 0,
+        "seed_2_sample_127_count_3": 0,
+        "seed_2_sample_128_count_7": 0,
+        "seed_2_sample_129_count_15": 0,
+        "seed_2_sample_159_count_16": 0,
+        "seed_2_sample_160_count_17": 0,
+        "seed_2_sample_161_count_31": 0,
+        "seed_2_sample_192_count_48": 0,
+        "seed_2_sample_254_count_64": 0,
+        "seed_2_sample_255_count_80": 0,
+        "seed_127_sample_0_count_1": 0,
+        "seed_127_sample_1_count_2": 0,
+        "seed_127_sample_2_count_3": 0,
+        "seed_127_sample_17_count_7": 0,
+        "seed_127_sample_63_count_15": 0,
+        "seed_127_sample_64_count_16": 0,
+        "seed_127_sample_65_count_17": 0,
+        "seed_127_sample_127_count_31": 0,
+        "seed_127_sample_128_count_48": 0,
+        "seed_127_sample_129_count_64": 0,
+        "seed_127_sample_159_count_80": 0,
+        "seed_127_sample_160_count_127": 0,
+        "seed_127_sample_161_count_255": 0,
+        "seed_127_sample_192_count_0": 0,
+        "seed_127_sample_254_count_1": 0,
+        "seed_127_sample_255_count_2": 0,
+        "seed_128_sample_0_count_16": 0,
+        "seed_128_sample_1_count_17": 0,
+        "seed_128_sample_2_count_31": 0,
+        "seed_128_sample_17_count_48": 0,
+        "seed_128_sample_63_count_64": 0,
+        "seed_128_sample_64_count_80": 0,
+        "seed_128_sample_65_count_127": 0,
+        "seed_128_sample_127_count_255": 0,
+        "seed_128_sample_128_count_0": 0,
+        "seed_128_sample_129_count_1": 0,
+        "seed_128_sample_159_count_2": 0,
+        "seed_128_sample_160_count_3": 0,
+        "seed_128_sample_161_count_7": 0,
+        "seed_128_sample_192_count_15": 0,
+        "seed_128_sample_254_count_16": 0,
+        "seed_128_sample_255_count_17": 0,
+        "seed_254_sample_0_count_80": 0,
+        "seed_254_sample_1_count_127": 0,
+        "seed_254_sample_2_count_255": 0,
+        "seed_254_sample_17_count_0": 0,
+        "seed_254_sample_63_count_1": 0,
+        "seed_254_sample_64_count_2": 0,
+        "seed_254_sample_65_count_3": 0,
+        "seed_254_sample_127_count_7": 0,
+        "seed_254_sample_128_count_15": 0,
+        "seed_254_sample_129_count_16": 0,
+        "seed_254_sample_159_count_17": 0,
+        "seed_254_sample_160_count_31": 0,
+        "seed_254_sample_161_count_48": 0,
+        "seed_254_sample_192_count_64": 0,
+        "seed_254_sample_254_count_80": 0,
+        "seed_254_sample_255_count_127": 0,
+        "seed_255_sample_0_count_2": 0,
+        "seed_255_sample_1_count_3": 0,
+        "seed_255_sample_2_count_7": 0,
+        "seed_255_sample_17_count_15": 0,
+        "seed_255_sample_63_count_16": 0,
+        "seed_255_sample_64_count_17": 0,
+        "seed_255_sample_65_count_31": 0,
+        "seed_255_sample_127_count_48": 0,
+        "seed_255_sample_128_count_64": 0,
+        "seed_255_sample_129_count_80": 0,
+        "seed_255_sample_159_count_127": 0,
+        "seed_255_sample_160_count_255": 0,
+        "seed_255_sample_161_count_0": 0,
+        "seed_255_sample_192_count_1": 0,
+        "seed_255_sample_254_count_2": 0,
+        "seed_255_sample_255_count_3": 0,
+        "seed_256_sample_0_count_17": 0,
+        "seed_256_sample_1_count_31": 0,
+        "seed_256_sample_2_count_48": 0,
+        "seed_256_sample_17_count_64": 0,
+        "seed_256_sample_63_count_80": 0,
+        "seed_256_sample_64_count_127": 0,
+        "seed_256_sample_65_count_255": 0,
+        "seed_256_sample_127_count_0": 0,
+        "seed_256_sample_128_count_1": 0,
+        "seed_256_sample_129_count_2": 0,
+        "seed_256_sample_159_count_3": 0,
+        "seed_256_sample_160_count_7": 0,
+        "seed_256_sample_161_count_15": 0,
+        "seed_256_sample_192_count_16": 0,
+        "seed_256_sample_254_count_17": 0,
+        "seed_256_sample_255_count_31": 0,
+        "seed_257_sample_0_count_127": 0,
+        "seed_257_sample_1_count_255": 0,
+        "seed_257_sample_2_count_0": 0,
+        "seed_257_sample_17_count_1": 0,
+        "seed_257_sample_63_count_2": 0,
+        "seed_257_sample_64_count_3": 0,
+        "seed_257_sample_65_count_7": 0,
+        "seed_257_sample_127_count_15": 0,
+        "seed_257_sample_128_count_16": 0,
+        "seed_257_sample_129_count_17": 0,
+        "seed_257_sample_159_count_31": 0,
+        "seed_257_sample_160_count_48": 0,
+        "seed_257_sample_161_count_64": 0,
+        "seed_257_sample_192_count_80": 0,
+        "seed_257_sample_254_count_127": 0,
+        "seed_257_sample_255_count_255": 0,
+        "seed_511_sample_0_count_3": 0,
+        "seed_511_sample_1_count_7": 0,
+        "seed_511_sample_2_count_15": 0,
+        "seed_511_sample_17_count_16": 0,
+        "seed_511_sample_63_count_17": 0,
+        "seed_511_sample_64_count_31": 0,
+        "seed_511_sample_65_count_48": 0,
+        "seed_511_sample_127_count_64": 0,
+        "seed_511_sample_128_count_80": 0,
+        "seed_511_sample_129_count_127": 0,
+        "seed_511_sample_159_count_255": 0,
+        "seed_511_sample_160_count_0": 0,
+        "seed_511_sample_161_count_1": 0,
+        "seed_511_sample_192_count_2": 0,
+        "seed_511_sample_254_count_3": 0,
+        "seed_511_sample_255_count_7": 0,
+        "seed_32767_sample_0_count_31": 0,
+        "seed_32767_sample_1_count_48": 0,
+        "seed_32767_sample_2_count_64": 0,
+        "seed_32767_sample_17_count_80": 0,
+        "seed_32767_sample_63_count_127": 0,
+        "seed_32767_sample_64_count_255": 0,
+        "seed_32767_sample_65_count_0": 0,
+        "seed_32767_sample_127_count_1": 0,
+        "seed_32767_sample_128_count_2": 0,
+        "seed_32767_sample_129_count_3": 0,
+        "seed_32767_sample_159_count_7": 0,
+        "seed_32767_sample_160_count_15": 0,
+        "seed_32767_sample_161_count_16": 0,
+        "seed_32767_sample_192_count_17": 0,
+        "seed_32767_sample_254_count_31": 0,
+        "seed_32767_sample_255_count_48": 0,
+        "seed_32768_sample_0_count_255": 0,
+        "seed_32768_sample_1_count_0": 0,
+        "seed_32768_sample_2_count_1": 0,
+        "seed_32768_sample_17_count_2": 0,
+        "seed_32768_sample_63_count_3": 0,
+        "seed_32768_sample_64_count_7": 0,
+        "seed_32768_sample_65_count_15": 0,
+        "seed_32768_sample_127_count_16": 0,
+        "seed_32768_sample_128_count_17": 0,
+        "seed_32768_sample_129_count_31": 0,
+        "seed_32768_sample_159_count_48": 0,
+        "seed_32768_sample_160_count_64": 0,
+        "seed_32768_sample_161_count_80": 0,
+        "seed_32768_sample_192_count_127": 0,
+        "seed_32768_sample_254_count_255": 0,
+        "seed_32768_sample_255_count_0": 0,
+        "seed_33023_sample_0_count_7": 0,
+        "seed_33023_sample_1_count_15": 0,
+        "seed_33023_sample_2_count_16": 0,
+        "seed_33023_sample_17_count_17": 0,
+        "seed_33023_sample_63_count_31": 0,
+        "seed_33023_sample_64_count_48": 0,
+        "seed_33023_sample_65_count_64": 0,
+        "seed_33023_sample_127_count_80": 0,
+        "seed_33023_sample_128_count_127": 0,
+        "seed_33023_sample_129_count_255": 0,
+        "seed_33023_sample_159_count_0": 0,
+        "seed_33023_sample_160_count_1": 0,
+        "seed_33023_sample_161_count_2": 0,
+        "seed_33023_sample_192_count_3": 0,
+        "seed_33023_sample_254_count_7": 0,
+        "seed_33023_sample_255_count_15": 0,
+        "seed_65280_sample_0_count_48": 0,
+        "seed_65280_sample_1_count_64": 0,
+        "seed_65280_sample_2_count_80": 0,
+        "seed_65280_sample_17_count_127": 0,
+        "seed_65280_sample_63_count_255": 0,
+        "seed_65280_sample_64_count_0": 0,
+        "seed_65280_sample_65_count_1": 0,
+        "seed_65280_sample_127_count_2": 0,
+        "seed_65280_sample_128_count_3": 0,
+        "seed_65280_sample_129_count_7": 0,
+        "seed_65280_sample_159_count_15": 0,
+        "seed_65280_sample_160_count_16": 0,
+        "seed_65280_sample_161_count_17": 0,
+        "seed_65280_sample_192_count_31": 0,
+        "seed_65280_sample_254_count_48": 0,
+        "seed_65280_sample_255_count_64": 0,
+        "seed_65534_sample_0_count_0": 0,
+        "seed_65534_sample_1_count_1": 0,
+        "seed_65534_sample_2_count_2": 0,
+        "seed_65534_sample_17_count_3": 0,
+        "seed_65534_sample_63_count_7": 0,
+        "seed_65534_sample_64_count_15": 0,
+        "seed_65534_sample_65_count_16": 0,
+        "seed_65534_sample_127_count_17": 0,
+        "seed_65534_sample_128_count_31": 0,
+        "seed_65534_sample_129_count_48": 0,
+        "seed_65534_sample_159_count_64": 0,
+        "seed_65534_sample_160_count_80": 0,
+        "seed_65534_sample_161_count_127": 0,
+        "seed_65534_sample_192_count_255": 0,
+        "seed_65534_sample_254_count_0": 0,
+        "seed_65534_sample_255_count_1": 0,
+        "seed_65535_sample_0_count_15": 0,
+        "seed_65535_sample_1_count_16": 0,
+        "seed_65535_sample_2_count_17": 0,
+        "seed_65535_sample_17_count_31": 0,
+        "seed_65535_sample_63_count_48": 0,
+        "seed_65535_sample_64_count_64": 0,
+        "seed_65535_sample_65_count_80": 0,
+        "seed_65535_sample_127_count_127": 0,
+        "seed_65535_sample_128_count_255": 0,
+        "seed_65535_sample_129_count_0": 0,
+        "seed_65535_sample_159_count_1": 0,
+        "seed_65535_sample_160_count_2": 0,
+        "seed_65535_sample_161_count_3": 0,
+        "seed_65535_sample_192_count_7": 0,
+        "seed_65535_sample_254_count_15": 0,
+        "seed_65535_sample_255_count_16": 0,
+        "canonical_seed_0_sample_17_count_80": 0
+      },
+      "regressions": {}
+    },
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "leaf",
+      "prg_bytes": [
+        376,
+        376
+      ],
+      "cycles": [
+        129635,
+        129635
+      ],
+      "working_ram": [
+        17,
+        17
+      ],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2423,
+          "prg_bytes": 376,
+          "loaded_ram_bytes": 374,
+          "timed_loaded_bytes_touched": 358,
+          "timed_loaded_bytes_written": 16,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 17,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2423,
+          "prg_bytes": 376,
+          "loaded_ram_bytes": 374,
+          "timed_loaded_bytes_touched": 358,
+          "timed_loaded_bytes_written": 16,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 17,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "case_cycle_deltas": {
+        "seed_0_count_0": 0,
+        "seed_0_count_1": 0,
+        "seed_0_count_2": 0,
+        "seed_0_count_3": 0,
+        "seed_0_count_7": 0,
+        "seed_0_count_15": 0,
+        "seed_0_count_16": 0,
+        "seed_0_count_17": 0,
+        "seed_0_count_31": 0,
+        "seed_0_count_48": 0,
+        "seed_0_count_64": 0,
+        "seed_0_count_80": 0,
+        "seed_0_count_127": 0,
+        "seed_0_count_255": 0,
+        "seed_1_count_0": 0,
+        "seed_1_count_1": 0,
+        "seed_1_count_2": 0,
+        "seed_1_count_3": 0,
+        "seed_1_count_7": 0,
+        "seed_1_count_15": 0,
+        "seed_1_count_16": 0,
+        "seed_1_count_17": 0,
+        "seed_1_count_31": 0,
+        "seed_1_count_48": 0,
+        "seed_1_count_64": 0,
+        "seed_1_count_80": 0,
+        "seed_1_count_127": 0,
+        "seed_1_count_255": 0,
+        "seed_2_count_0": 0,
+        "seed_2_count_1": 0,
+        "seed_2_count_2": 0,
+        "seed_2_count_3": 0,
+        "seed_2_count_7": 0,
+        "seed_2_count_15": 0,
+        "seed_2_count_16": 0,
+        "seed_2_count_17": 0,
+        "seed_2_count_31": 0,
+        "seed_2_count_48": 0,
+        "seed_2_count_64": 0,
+        "seed_2_count_80": 0,
+        "seed_2_count_127": 0,
+        "seed_2_count_255": 0,
+        "seed_127_count_0": 0,
+        "seed_127_count_1": 0,
+        "seed_127_count_2": 0,
+        "seed_127_count_3": 0,
+        "seed_127_count_7": 0,
+        "seed_127_count_15": 0,
+        "seed_127_count_16": 0,
+        "seed_127_count_17": 0,
+        "seed_127_count_31": 0,
+        "seed_127_count_48": 0,
+        "seed_127_count_64": 0,
+        "seed_127_count_80": 0,
+        "seed_127_count_127": 0,
+        "seed_127_count_255": 0,
+        "seed_128_count_0": 0,
+        "seed_128_count_1": 0,
+        "seed_128_count_2": 0,
+        "seed_128_count_3": 0,
+        "seed_128_count_7": 0,
+        "seed_128_count_15": 0,
+        "seed_128_count_16": 0,
+        "seed_128_count_17": 0,
+        "seed_128_count_31": 0,
+        "seed_128_count_48": 0,
+        "seed_128_count_64": 0,
+        "seed_128_count_80": 0,
+        "seed_128_count_127": 0,
+        "seed_128_count_255": 0,
+        "seed_254_count_0": 0,
+        "seed_254_count_1": 0,
+        "seed_254_count_2": 0,
+        "seed_254_count_3": 0,
+        "seed_254_count_7": 0,
+        "seed_254_count_15": 0,
+        "seed_254_count_16": 0,
+        "seed_254_count_17": 0,
+        "seed_254_count_31": 0,
+        "seed_254_count_48": 0,
+        "seed_254_count_64": 0,
+        "seed_254_count_80": 0,
+        "seed_254_count_127": 0,
+        "seed_254_count_255": 0,
+        "seed_255_count_0": 0,
+        "seed_255_count_1": 0,
+        "seed_255_count_2": 0,
+        "seed_255_count_3": 0,
+        "seed_255_count_7": 0,
+        "seed_255_count_15": 0,
+        "seed_255_count_16": 0,
+        "seed_255_count_17": 0,
+        "seed_255_count_31": 0,
+        "seed_255_count_48": 0,
+        "seed_255_count_64": 0,
+        "seed_255_count_80": 0,
+        "seed_255_count_127": 0,
+        "seed_255_count_255": 0,
+        "seed_256_count_0": 0,
+        "seed_256_count_1": 0,
+        "seed_256_count_2": 0,
+        "seed_256_count_3": 0,
+        "seed_256_count_7": 0,
+        "seed_256_count_15": 0,
+        "seed_256_count_16": 0,
+        "seed_256_count_17": 0,
+        "seed_256_count_31": 0,
+        "seed_256_count_48": 0,
+        "seed_256_count_64": 0,
+        "seed_256_count_80": 0,
+        "seed_256_count_127": 0,
+        "seed_256_count_255": 0,
+        "seed_257_count_0": 0,
+        "seed_257_count_1": 0,
+        "seed_257_count_2": 0,
+        "seed_257_count_3": 0,
+        "seed_257_count_7": 0,
+        "seed_257_count_15": 0,
+        "seed_257_count_16": 0,
+        "seed_257_count_17": 0,
+        "seed_257_count_31": 0,
+        "seed_257_count_48": 0,
+        "seed_257_count_64": 0,
+        "seed_257_count_80": 0,
+        "seed_257_count_127": 0,
+        "seed_257_count_255": 0,
+        "seed_511_count_0": 0,
+        "seed_511_count_1": 0,
+        "seed_511_count_2": 0,
+        "seed_511_count_3": 0,
+        "seed_511_count_7": 0,
+        "seed_511_count_15": 0,
+        "seed_511_count_16": 0,
+        "seed_511_count_17": 0,
+        "seed_511_count_31": 0,
+        "seed_511_count_48": 0,
+        "seed_511_count_64": 0,
+        "seed_511_count_80": 0,
+        "seed_511_count_127": 0,
+        "seed_511_count_255": 0,
+        "seed_32767_count_0": 0,
+        "seed_32767_count_1": 0,
+        "seed_32767_count_2": 0,
+        "seed_32767_count_3": 0,
+        "seed_32767_count_7": 0,
+        "seed_32767_count_15": 0,
+        "seed_32767_count_16": 0,
+        "seed_32767_count_17": 0,
+        "seed_32767_count_31": 0,
+        "seed_32767_count_48": 0,
+        "seed_32767_count_64": 0,
+        "seed_32767_count_80": 0,
+        "seed_32767_count_127": 0,
+        "seed_32767_count_255": 0,
+        "seed_32768_count_0": 0,
+        "seed_32768_count_1": 0,
+        "seed_32768_count_2": 0,
+        "seed_32768_count_3": 0,
+        "seed_32768_count_7": 0,
+        "seed_32768_count_15": 0,
+        "seed_32768_count_16": 0,
+        "seed_32768_count_17": 0,
+        "seed_32768_count_31": 0,
+        "seed_32768_count_48": 0,
+        "seed_32768_count_64": 0,
+        "seed_32768_count_80": 0,
+        "seed_32768_count_127": 0,
+        "seed_32768_count_255": 0,
+        "seed_33023_count_0": 0,
+        "seed_33023_count_1": 0,
+        "seed_33023_count_2": 0,
+        "seed_33023_count_3": 0,
+        "seed_33023_count_7": 0,
+        "seed_33023_count_15": 0,
+        "seed_33023_count_16": 0,
+        "seed_33023_count_17": 0,
+        "seed_33023_count_31": 0,
+        "seed_33023_count_48": 0,
+        "seed_33023_count_64": 0,
+        "seed_33023_count_80": 0,
+        "seed_33023_count_127": 0,
+        "seed_33023_count_255": 0,
+        "seed_65280_count_0": 0,
+        "seed_65280_count_1": 0,
+        "seed_65280_count_2": 0,
+        "seed_65280_count_3": 0,
+        "seed_65280_count_7": 0,
+        "seed_65280_count_15": 0,
+        "seed_65280_count_16": 0,
+        "seed_65280_count_17": 0,
+        "seed_65280_count_31": 0,
+        "seed_65280_count_48": 0,
+        "seed_65280_count_64": 0,
+        "seed_65280_count_80": 0,
+        "seed_65280_count_127": 0,
+        "seed_65280_count_255": 0,
+        "seed_65534_count_0": 0,
+        "seed_65534_count_1": 0,
+        "seed_65534_count_2": 0,
+        "seed_65534_count_3": 0,
+        "seed_65534_count_7": 0,
+        "seed_65534_count_15": 0,
+        "seed_65534_count_16": 0,
+        "seed_65534_count_17": 0,
+        "seed_65534_count_31": 0,
+        "seed_65534_count_48": 0,
+        "seed_65534_count_64": 0,
+        "seed_65534_count_80": 0,
+        "seed_65534_count_127": 0,
+        "seed_65534_count_255": 0,
+        "seed_65535_count_0": 0,
+        "seed_65535_count_1": 0,
+        "seed_65535_count_2": 0,
+        "seed_65535_count_3": 0,
+        "seed_65535_count_7": 0,
+        "seed_65535_count_15": 0,
+        "seed_65535_count_16": 0,
+        "seed_65535_count_17": 0,
+        "seed_65535_count_31": 0,
+        "seed_65535_count_48": 0,
+        "seed_65535_count_64": 0,
+        "seed_65535_count_80": 0,
+        "seed_65535_count_127": 0,
+        "seed_65535_count_255": 0,
+        "canonical_seed_33025_count_64": 0
+      },
+      "regressions": {}
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "leaf",
+      "prg_bytes": [
+        382,
+        382
+      ],
+      "cycles": [
+        130861,
+        130861
+      ],
+      "working_ram": [
+        13,
+        13
+      ],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2429,
+          "prg_bytes": 382,
+          "loaded_ram_bytes": 380,
+          "timed_loaded_bytes_touched": 352,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2429,
+          "prg_bytes": 382,
+          "loaded_ram_bytes": 380,
+          "timed_loaded_bytes_touched": 352,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51204
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              497,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "case_cycle_deltas": {
+        "seed_0_count_0": 0,
+        "seed_0_count_1": 0,
+        "seed_0_count_2": 0,
+        "seed_0_count_3": 0,
+        "seed_0_count_7": 0,
+        "seed_0_count_15": 0,
+        "seed_0_count_16": 0,
+        "seed_0_count_17": 0,
+        "seed_0_count_31": 0,
+        "seed_0_count_48": 0,
+        "seed_0_count_64": 0,
+        "seed_0_count_80": 0,
+        "seed_0_count_127": 0,
+        "seed_0_count_255": 0,
+        "seed_1_count_0": 0,
+        "seed_1_count_1": 0,
+        "seed_1_count_2": 0,
+        "seed_1_count_3": 0,
+        "seed_1_count_7": 0,
+        "seed_1_count_15": 0,
+        "seed_1_count_16": 0,
+        "seed_1_count_17": 0,
+        "seed_1_count_31": 0,
+        "seed_1_count_48": 0,
+        "seed_1_count_64": 0,
+        "seed_1_count_80": 0,
+        "seed_1_count_127": 0,
+        "seed_1_count_255": 0,
+        "seed_2_count_0": 0,
+        "seed_2_count_1": 0,
+        "seed_2_count_2": 0,
+        "seed_2_count_3": 0,
+        "seed_2_count_7": 0,
+        "seed_2_count_15": 0,
+        "seed_2_count_16": 0,
+        "seed_2_count_17": 0,
+        "seed_2_count_31": 0,
+        "seed_2_count_48": 0,
+        "seed_2_count_64": 0,
+        "seed_2_count_80": 0,
+        "seed_2_count_127": 0,
+        "seed_2_count_255": 0,
+        "seed_127_count_0": 0,
+        "seed_127_count_1": 0,
+        "seed_127_count_2": 0,
+        "seed_127_count_3": 0,
+        "seed_127_count_7": 0,
+        "seed_127_count_15": 0,
+        "seed_127_count_16": 0,
+        "seed_127_count_17": 0,
+        "seed_127_count_31": 0,
+        "seed_127_count_48": 0,
+        "seed_127_count_64": 0,
+        "seed_127_count_80": 0,
+        "seed_127_count_127": 0,
+        "seed_127_count_255": 0,
+        "seed_128_count_0": 0,
+        "seed_128_count_1": 0,
+        "seed_128_count_2": 0,
+        "seed_128_count_3": 0,
+        "seed_128_count_7": 0,
+        "seed_128_count_15": 0,
+        "seed_128_count_16": 0,
+        "seed_128_count_17": 0,
+        "seed_128_count_31": 0,
+        "seed_128_count_48": 0,
+        "seed_128_count_64": 0,
+        "seed_128_count_80": 0,
+        "seed_128_count_127": 0,
+        "seed_128_count_255": 0,
+        "seed_254_count_0": 0,
+        "seed_254_count_1": 0,
+        "seed_254_count_2": 0,
+        "seed_254_count_3": 0,
+        "seed_254_count_7": 0,
+        "seed_254_count_15": 0,
+        "seed_254_count_16": 0,
+        "seed_254_count_17": 0,
+        "seed_254_count_31": 0,
+        "seed_254_count_48": 0,
+        "seed_254_count_64": 0,
+        "seed_254_count_80": 0,
+        "seed_254_count_127": 0,
+        "seed_254_count_255": 0,
+        "seed_255_count_0": 0,
+        "seed_255_count_1": 0,
+        "seed_255_count_2": 0,
+        "seed_255_count_3": 0,
+        "seed_255_count_7": 0,
+        "seed_255_count_15": 0,
+        "seed_255_count_16": 0,
+        "seed_255_count_17": 0,
+        "seed_255_count_31": 0,
+        "seed_255_count_48": 0,
+        "seed_255_count_64": 0,
+        "seed_255_count_80": 0,
+        "seed_255_count_127": 0,
+        "seed_255_count_255": 0,
+        "seed_256_count_0": 0,
+        "seed_256_count_1": 0,
+        "seed_256_count_2": 0,
+        "seed_256_count_3": 0,
+        "seed_256_count_7": 0,
+        "seed_256_count_15": 0,
+        "seed_256_count_16": 0,
+        "seed_256_count_17": 0,
+        "seed_256_count_31": 0,
+        "seed_256_count_48": 0,
+        "seed_256_count_64": 0,
+        "seed_256_count_80": 0,
+        "seed_256_count_127": 0,
+        "seed_256_count_255": 0,
+        "seed_257_count_0": 0,
+        "seed_257_count_1": 0,
+        "seed_257_count_2": 0,
+        "seed_257_count_3": 0,
+        "seed_257_count_7": 0,
+        "seed_257_count_15": 0,
+        "seed_257_count_16": 0,
+        "seed_257_count_17": 0,
+        "seed_257_count_31": 0,
+        "seed_257_count_48": 0,
+        "seed_257_count_64": 0,
+        "seed_257_count_80": 0,
+        "seed_257_count_127": 0,
+        "seed_257_count_255": 0,
+        "seed_511_count_0": 0,
+        "seed_511_count_1": 0,
+        "seed_511_count_2": 0,
+        "seed_511_count_3": 0,
+        "seed_511_count_7": 0,
+        "seed_511_count_15": 0,
+        "seed_511_count_16": 0,
+        "seed_511_count_17": 0,
+        "seed_511_count_31": 0,
+        "seed_511_count_48": 0,
+        "seed_511_count_64": 0,
+        "seed_511_count_80": 0,
+        "seed_511_count_127": 0,
+        "seed_511_count_255": 0,
+        "seed_32767_count_0": 0,
+        "seed_32767_count_1": 0,
+        "seed_32767_count_2": 0,
+        "seed_32767_count_3": 0,
+        "seed_32767_count_7": 0,
+        "seed_32767_count_15": 0,
+        "seed_32767_count_16": 0,
+        "seed_32767_count_17": 0,
+        "seed_32767_count_31": 0,
+        "seed_32767_count_48": 0,
+        "seed_32767_count_64": 0,
+        "seed_32767_count_80": 0,
+        "seed_32767_count_127": 0,
+        "seed_32767_count_255": 0,
+        "seed_32768_count_0": 0,
+        "seed_32768_count_1": 0,
+        "seed_32768_count_2": 0,
+        "seed_32768_count_3": 0,
+        "seed_32768_count_7": 0,
+        "seed_32768_count_15": 0,
+        "seed_32768_count_16": 0,
+        "seed_32768_count_17": 0,
+        "seed_32768_count_31": 0,
+        "seed_32768_count_48": 0,
+        "seed_32768_count_64": 0,
+        "seed_32768_count_80": 0,
+        "seed_32768_count_127": 0,
+        "seed_32768_count_255": 0,
+        "seed_33023_count_0": 0,
+        "seed_33023_count_1": 0,
+        "seed_33023_count_2": 0,
+        "seed_33023_count_3": 0,
+        "seed_33023_count_7": 0,
+        "seed_33023_count_15": 0,
+        "seed_33023_count_16": 0,
+        "seed_33023_count_17": 0,
+        "seed_33023_count_31": 0,
+        "seed_33023_count_48": 0,
+        "seed_33023_count_64": 0,
+        "seed_33023_count_80": 0,
+        "seed_33023_count_127": 0,
+        "seed_33023_count_255": 0,
+        "seed_65280_count_0": 0,
+        "seed_65280_count_1": 0,
+        "seed_65280_count_2": 0,
+        "seed_65280_count_3": 0,
+        "seed_65280_count_7": 0,
+        "seed_65280_count_15": 0,
+        "seed_65280_count_16": 0,
+        "seed_65280_count_17": 0,
+        "seed_65280_count_31": 0,
+        "seed_65280_count_48": 0,
+        "seed_65280_count_64": 0,
+        "seed_65280_count_80": 0,
+        "seed_65280_count_127": 0,
+        "seed_65280_count_255": 0,
+        "seed_65534_count_0": 0,
+        "seed_65534_count_1": 0,
+        "seed_65534_count_2": 0,
+        "seed_65534_count_3": 0,
+        "seed_65534_count_7": 0,
+        "seed_65534_count_15": 0,
+        "seed_65534_count_16": 0,
+        "seed_65534_count_17": 0,
+        "seed_65534_count_31": 0,
+        "seed_65534_count_48": 0,
+        "seed_65534_count_64": 0,
+        "seed_65534_count_80": 0,
+        "seed_65534_count_127": 0,
+        "seed_65534_count_255": 0,
+        "seed_65535_count_0": 0,
+        "seed_65535_count_1": 0,
+        "seed_65535_count_2": 0,
+        "seed_65535_count_3": 0,
+        "seed_65535_count_7": 0,
+        "seed_65535_count_15": 0,
+        "seed_65535_count_16": 0,
+        "seed_65535_count_17": 0,
+        "seed_65535_count_31": 0,
+        "seed_65535_count_48": 0,
+        "seed_65535_count_64": 0,
+        "seed_65535_count_80": 0,
+        "seed_65535_count_127": 0,
+        "seed_65535_count_255": 0,
+        "canonical_seed_33025_count_64": 0
+      },
+      "regressions": {}
+    },
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "nested",
+      "prg_bytes": [
+        484,
+        484
+      ],
+      "cycles": [
+        151029,
+        151029
+      ],
+      "working_ram": [
+        23,
+        23
+      ],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2531,
+          "prg_bytes": 484,
+          "loaded_ram_bytes": 482,
+          "timed_loaded_bytes_touched": 466,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              495,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2531,
+          "prg_bytes": 484,
+          "loaded_ram_bytes": 482,
+          "timed_loaded_bytes_touched": 466,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [
+              495,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        9,
+        9
+      ],
+      "case_cycle_deltas": {
+        "seed_0_count_0": 0,
+        "seed_0_count_1": 0,
+        "seed_0_count_2": 0,
+        "seed_0_count_3": 0,
+        "seed_0_count_7": 0,
+        "seed_0_count_15": 0,
+        "seed_0_count_16": 0,
+        "seed_0_count_17": 0,
+        "seed_0_count_31": 0,
+        "seed_0_count_48": 0,
+        "seed_0_count_64": 0,
+        "seed_0_count_80": 0,
+        "seed_0_count_127": 0,
+        "seed_0_count_255": 0,
+        "seed_1_count_0": 0,
+        "seed_1_count_1": 0,
+        "seed_1_count_2": 0,
+        "seed_1_count_3": 0,
+        "seed_1_count_7": 0,
+        "seed_1_count_15": 0,
+        "seed_1_count_16": 0,
+        "seed_1_count_17": 0,
+        "seed_1_count_31": 0,
+        "seed_1_count_48": 0,
+        "seed_1_count_64": 0,
+        "seed_1_count_80": 0,
+        "seed_1_count_127": 0,
+        "seed_1_count_255": 0,
+        "seed_2_count_0": 0,
+        "seed_2_count_1": 0,
+        "seed_2_count_2": 0,
+        "seed_2_count_3": 0,
+        "seed_2_count_7": 0,
+        "seed_2_count_15": 0,
+        "seed_2_count_16": 0,
+        "seed_2_count_17": 0,
+        "seed_2_count_31": 0,
+        "seed_2_count_48": 0,
+        "seed_2_count_64": 0,
+        "seed_2_count_80": 0,
+        "seed_2_count_127": 0,
+        "seed_2_count_255": 0,
+        "seed_127_count_0": 0,
+        "seed_127_count_1": 0,
+        "seed_127_count_2": 0,
+        "seed_127_count_3": 0,
+        "seed_127_count_7": 0,
+        "seed_127_count_15": 0,
+        "seed_127_count_16": 0,
+        "seed_127_count_17": 0,
+        "seed_127_count_31": 0,
+        "seed_127_count_48": 0,
+        "seed_127_count_64": 0,
+        "seed_127_count_80": 0,
+        "seed_127_count_127": 0,
+        "seed_127_count_255": 0,
+        "seed_128_count_0": 0,
+        "seed_128_count_1": 0,
+        "seed_128_count_2": 0,
+        "seed_128_count_3": 0,
+        "seed_128_count_7": 0,
+        "seed_128_count_15": 0,
+        "seed_128_count_16": 0,
+        "seed_128_count_17": 0,
+        "seed_128_count_31": 0,
+        "seed_128_count_48": 0,
+        "seed_128_count_64": 0,
+        "seed_128_count_80": 0,
+        "seed_128_count_127": 0,
+        "seed_128_count_255": 0,
+        "seed_254_count_0": 0,
+        "seed_254_count_1": 0,
+        "seed_254_count_2": 0,
+        "seed_254_count_3": 0,
+        "seed_254_count_7": 0,
+        "seed_254_count_15": 0,
+        "seed_254_count_16": 0,
+        "seed_254_count_17": 0,
+        "seed_254_count_31": 0,
+        "seed_254_count_48": 0,
+        "seed_254_count_64": 0,
+        "seed_254_count_80": 0,
+        "seed_254_count_127": 0,
+        "seed_254_count_255": 0,
+        "seed_255_count_0": 0,
+        "seed_255_count_1": 0,
+        "seed_255_count_2": 0,
+        "seed_255_count_3": 0,
+        "seed_255_count_7": 0,
+        "seed_255_count_15": 0,
+        "seed_255_count_16": 0,
+        "seed_255_count_17": 0,
+        "seed_255_count_31": 0,
+        "seed_255_count_48": 0,
+        "seed_255_count_64": 0,
+        "seed_255_count_80": 0,
+        "seed_255_count_127": 0,
+        "seed_255_count_255": 0,
+        "seed_256_count_0": 0,
+        "seed_256_count_1": 0,
+        "seed_256_count_2": 0,
+        "seed_256_count_3": 0,
+        "seed_256_count_7": 0,
+        "seed_256_count_15": 0,
+        "seed_256_count_16": 0,
+        "seed_256_count_17": 0,
+        "seed_256_count_31": 0,
+        "seed_256_count_48": 0,
+        "seed_256_count_64": 0,
+        "seed_256_count_80": 0,
+        "seed_256_count_127": 0,
+        "seed_256_count_255": 0,
+        "seed_257_count_0": 0,
+        "seed_257_count_1": 0,
+        "seed_257_count_2": 0,
+        "seed_257_count_3": 0,
+        "seed_257_count_7": 0,
+        "seed_257_count_15": 0,
+        "seed_257_count_16": 0,
+        "seed_257_count_17": 0,
+        "seed_257_count_31": 0,
+        "seed_257_count_48": 0,
+        "seed_257_count_64": 0,
+        "seed_257_count_80": 0,
+        "seed_257_count_127": 0,
+        "seed_257_count_255": 0,
+        "seed_511_count_0": 0,
+        "seed_511_count_1": 0,
+        "seed_511_count_2": 0,
+        "seed_511_count_3": 0,
+        "seed_511_count_7": 0,
+        "seed_511_count_15": 0,
+        "seed_511_count_16": 0,
+        "seed_511_count_17": 0,
+        "seed_511_count_31": 0,
+        "seed_511_count_48": 0,
+        "seed_511_count_64": 0,
+        "seed_511_count_80": 0,
+        "seed_511_count_127": 0,
+        "seed_511_count_255": 0,
+        "seed_32767_count_0": 0,
+        "seed_32767_count_1": 0,
+        "seed_32767_count_2": 0,
+        "seed_32767_count_3": 0,
+        "seed_32767_count_7": 0,
+        "seed_32767_count_15": 0,
+        "seed_32767_count_16": 0,
+        "seed_32767_count_17": 0,
+        "seed_32767_count_31": 0,
+        "seed_32767_count_48": 0,
+        "seed_32767_count_64": 0,
+        "seed_32767_count_80": 0,
+        "seed_32767_count_127": 0,
+        "seed_32767_count_255": 0,
+        "seed_32768_count_0": 0,
+        "seed_32768_count_1": 0,
+        "seed_32768_count_2": 0,
+        "seed_32768_count_3": 0,
+        "seed_32768_count_7": 0,
+        "seed_32768_count_15": 0,
+        "seed_32768_count_16": 0,
+        "seed_32768_count_17": 0,
+        "seed_32768_count_31": 0,
+        "seed_32768_count_48": 0,
+        "seed_32768_count_64": 0,
+        "seed_32768_count_80": 0,
+        "seed_32768_count_127": 0,
+        "seed_32768_count_255": 0,
+        "seed_33023_count_0": 0,
+        "seed_33023_count_1": 0,
+        "seed_33023_count_2": 0,
+        "seed_33023_count_3": 0,
+        "seed_33023_count_7": 0,
+        "seed_33023_count_15": 0,
+        "seed_33023_count_16": 0,
+        "seed_33023_count_17": 0,
+        "seed_33023_count_31": 0,
+        "seed_33023_count_48": 0,
+        "seed_33023_count_64": 0,
+        "seed_33023_count_80": 0,
+        "seed_33023_count_127": 0,
+        "seed_33023_count_255": 0,
+        "seed_65280_count_0": 0,
+        "seed_65280_count_1": 0,
+        "seed_65280_count_2": 0,
+        "seed_65280_count_3": 0,
+        "seed_65280_count_7": 0,
+        "seed_65280_count_15": 0,
+        "seed_65280_count_16": 0,
+        "seed_65280_count_17": 0,
+        "seed_65280_count_31": 0,
+        "seed_65280_count_48": 0,
+        "seed_65280_count_64": 0,
+        "seed_65280_count_80": 0,
+        "seed_65280_count_127": 0,
+        "seed_65280_count_255": 0,
+        "seed_65534_count_0": 0,
+        "seed_65534_count_1": 0,
+        "seed_65534_count_2": 0,
+        "seed_65534_count_3": 0,
+        "seed_65534_count_7": 0,
+        "seed_65534_count_15": 0,
+        "seed_65534_count_16": 0,
+        "seed_65534_count_17": 0,
+        "seed_65534_count_31": 0,
+        "seed_65534_count_48": 0,
+        "seed_65534_count_64": 0,
+        "seed_65534_count_80": 0,
+        "seed_65534_count_127": 0,
+        "seed_65534_count_255": 0,
+        "seed_65535_count_0": 0,
+        "seed_65535_count_1": 0,
+        "seed_65535_count_2": 0,
+        "seed_65535_count_3": 0,
+        "seed_65535_count_7": 0,
+        "seed_65535_count_15": 0,
+        "seed_65535_count_16": 0,
+        "seed_65535_count_17": 0,
+        "seed_65535_count_31": 0,
+        "seed_65535_count_48": 0,
+        "seed_65535_count_64": 0,
+        "seed_65535_count_80": 0,
+        "seed_65535_count_127": 0,
+        "seed_65535_count_255": 0,
+        "canonical_seed_12345_count_48": 0
+      },
+      "regressions": {}
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "nested",
+      "prg_bytes": [
+        494,
+        494
+      ],
+      "cycles": [
+        147372,
+        147372
+      ],
+      "working_ram": [
+        13,
+        13
+      ],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2541,
+          "prg_bytes": 494,
+          "loaded_ram_bytes": 492,
+          "timed_loaded_bytes_touched": 454,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              249,
+              250
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              495,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2541,
+          "prg_bytes": 494,
+          "loaded_ram_bytes": 492,
+          "timed_loaded_bytes_touched": 454,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [
+              247,
+              248
+            ],
+            [
+              249,
+              250
+            ],
+            [
+              251,
+              253
+            ]
+          ],
+          "startup_zp_bytes": [
+            [
+              247,
+              251
+            ]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ],
+            [
+              52735,
+              52736
+            ],
+            [
+              65532,
+              65534
+            ]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [
+              51200,
+              51204
+            ],
+            [
+              51206,
+              51208
+            ],
+            [
+              51212,
+              51216
+            ]
+          ],
+          "hardware_stack_addresses_touched": [
+            [
+              495,
+              506
+            ]
+          ],
+          "harness_ports": [
+            49408,
+            49424
+          ],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [
+        8,
+        8
+      ],
+      "case_cycle_deltas": {
+        "seed_0_count_0": 0,
+        "seed_0_count_1": 0,
+        "seed_0_count_2": 0,
+        "seed_0_count_3": 0,
+        "seed_0_count_7": 0,
+        "seed_0_count_15": 0,
+        "seed_0_count_16": 0,
+        "seed_0_count_17": 0,
+        "seed_0_count_31": 0,
+        "seed_0_count_48": 0,
+        "seed_0_count_64": 0,
+        "seed_0_count_80": 0,
+        "seed_0_count_127": 0,
+        "seed_0_count_255": 0,
+        "seed_1_count_0": 0,
+        "seed_1_count_1": 0,
+        "seed_1_count_2": 0,
+        "seed_1_count_3": 0,
+        "seed_1_count_7": 0,
+        "seed_1_count_15": 0,
+        "seed_1_count_16": 0,
+        "seed_1_count_17": 0,
+        "seed_1_count_31": 0,
+        "seed_1_count_48": 0,
+        "seed_1_count_64": 0,
+        "seed_1_count_80": 0,
+        "seed_1_count_127": 0,
+        "seed_1_count_255": 0,
+        "seed_2_count_0": 0,
+        "seed_2_count_1": 0,
+        "seed_2_count_2": 0,
+        "seed_2_count_3": 0,
+        "seed_2_count_7": 0,
+        "seed_2_count_15": 0,
+        "seed_2_count_16": 0,
+        "seed_2_count_17": 0,
+        "seed_2_count_31": 0,
+        "seed_2_count_48": 0,
+        "seed_2_count_64": 0,
+        "seed_2_count_80": 0,
+        "seed_2_count_127": 0,
+        "seed_2_count_255": 0,
+        "seed_127_count_0": 0,
+        "seed_127_count_1": 0,
+        "seed_127_count_2": 0,
+        "seed_127_count_3": 0,
+        "seed_127_count_7": 0,
+        "seed_127_count_15": 0,
+        "seed_127_count_16": 0,
+        "seed_127_count_17": 0,
+        "seed_127_count_31": 0,
+        "seed_127_count_48": 0,
+        "seed_127_count_64": 0,
+        "seed_127_count_80": 0,
+        "seed_127_count_127": 0,
+        "seed_127_count_255": 0,
+        "seed_128_count_0": 0,
+        "seed_128_count_1": 0,
+        "seed_128_count_2": 0,
+        "seed_128_count_3": 0,
+        "seed_128_count_7": 0,
+        "seed_128_count_15": 0,
+        "seed_128_count_16": 0,
+        "seed_128_count_17": 0,
+        "seed_128_count_31": 0,
+        "seed_128_count_48": 0,
+        "seed_128_count_64": 0,
+        "seed_128_count_80": 0,
+        "seed_128_count_127": 0,
+        "seed_128_count_255": 0,
+        "seed_254_count_0": 0,
+        "seed_254_count_1": 0,
+        "seed_254_count_2": 0,
+        "seed_254_count_3": 0,
+        "seed_254_count_7": 0,
+        "seed_254_count_15": 0,
+        "seed_254_count_16": 0,
+        "seed_254_count_17": 0,
+        "seed_254_count_31": 0,
+        "seed_254_count_48": 0,
+        "seed_254_count_64": 0,
+        "seed_254_count_80": 0,
+        "seed_254_count_127": 0,
+        "seed_254_count_255": 0,
+        "seed_255_count_0": 0,
+        "seed_255_count_1": 0,
+        "seed_255_count_2": 0,
+        "seed_255_count_3": 0,
+        "seed_255_count_7": 0,
+        "seed_255_count_15": 0,
+        "seed_255_count_16": 0,
+        "seed_255_count_17": 0,
+        "seed_255_count_31": 0,
+        "seed_255_count_48": 0,
+        "seed_255_count_64": 0,
+        "seed_255_count_80": 0,
+        "seed_255_count_127": 0,
+        "seed_255_count_255": 0,
+        "seed_256_count_0": 0,
+        "seed_256_count_1": 0,
+        "seed_256_count_2": 0,
+        "seed_256_count_3": 0,
+        "seed_256_count_7": 0,
+        "seed_256_count_15": 0,
+        "seed_256_count_16": 0,
+        "seed_256_count_17": 0,
+        "seed_256_count_31": 0,
+        "seed_256_count_48": 0,
+        "seed_256_count_64": 0,
+        "seed_256_count_80": 0,
+        "seed_256_count_127": 0,
+        "seed_256_count_255": 0,
+        "seed_257_count_0": 0,
+        "seed_257_count_1": 0,
+        "seed_257_count_2": 0,
+        "seed_257_count_3": 0,
+        "seed_257_count_7": 0,
+        "seed_257_count_15": 0,
+        "seed_257_count_16": 0,
+        "seed_257_count_17": 0,
+        "seed_257_count_31": 0,
+        "seed_257_count_48": 0,
+        "seed_257_count_64": 0,
+        "seed_257_count_80": 0,
+        "seed_257_count_127": 0,
+        "seed_257_count_255": 0,
+        "seed_511_count_0": 0,
+        "seed_511_count_1": 0,
+        "seed_511_count_2": 0,
+        "seed_511_count_3": 0,
+        "seed_511_count_7": 0,
+        "seed_511_count_15": 0,
+        "seed_511_count_16": 0,
+        "seed_511_count_17": 0,
+        "seed_511_count_31": 0,
+        "seed_511_count_48": 0,
+        "seed_511_count_64": 0,
+        "seed_511_count_80": 0,
+        "seed_511_count_127": 0,
+        "seed_511_count_255": 0,
+        "seed_32767_count_0": 0,
+        "seed_32767_count_1": 0,
+        "seed_32767_count_2": 0,
+        "seed_32767_count_3": 0,
+        "seed_32767_count_7": 0,
+        "seed_32767_count_15": 0,
+        "seed_32767_count_16": 0,
+        "seed_32767_count_17": 0,
+        "seed_32767_count_31": 0,
+        "seed_32767_count_48": 0,
+        "seed_32767_count_64": 0,
+        "seed_32767_count_80": 0,
+        "seed_32767_count_127": 0,
+        "seed_32767_count_255": 0,
+        "seed_32768_count_0": 0,
+        "seed_32768_count_1": 0,
+        "seed_32768_count_2": 0,
+        "seed_32768_count_3": 0,
+        "seed_32768_count_7": 0,
+        "seed_32768_count_15": 0,
+        "seed_32768_count_16": 0,
+        "seed_32768_count_17": 0,
+        "seed_32768_count_31": 0,
+        "seed_32768_count_48": 0,
+        "seed_32768_count_64": 0,
+        "seed_32768_count_80": 0,
+        "seed_32768_count_127": 0,
+        "seed_32768_count_255": 0,
+        "seed_33023_count_0": 0,
+        "seed_33023_count_1": 0,
+        "seed_33023_count_2": 0,
+        "seed_33023_count_3": 0,
+        "seed_33023_count_7": 0,
+        "seed_33023_count_15": 0,
+        "seed_33023_count_16": 0,
+        "seed_33023_count_17": 0,
+        "seed_33023_count_31": 0,
+        "seed_33023_count_48": 0,
+        "seed_33023_count_64": 0,
+        "seed_33023_count_80": 0,
+        "seed_33023_count_127": 0,
+        "seed_33023_count_255": 0,
+        "seed_65280_count_0": 0,
+        "seed_65280_count_1": 0,
+        "seed_65280_count_2": 0,
+        "seed_65280_count_3": 0,
+        "seed_65280_count_7": 0,
+        "seed_65280_count_15": 0,
+        "seed_65280_count_16": 0,
+        "seed_65280_count_17": 0,
+        "seed_65280_count_31": 0,
+        "seed_65280_count_48": 0,
+        "seed_65280_count_64": 0,
+        "seed_65280_count_80": 0,
+        "seed_65280_count_127": 0,
+        "seed_65280_count_255": 0,
+        "seed_65534_count_0": 0,
+        "seed_65534_count_1": 0,
+        "seed_65534_count_2": 0,
+        "seed_65534_count_3": 0,
+        "seed_65534_count_7": 0,
+        "seed_65534_count_15": 0,
+        "seed_65534_count_16": 0,
+        "seed_65534_count_17": 0,
+        "seed_65534_count_31": 0,
+        "seed_65534_count_48": 0,
+        "seed_65534_count_64": 0,
+        "seed_65534_count_80": 0,
+        "seed_65534_count_127": 0,
+        "seed_65534_count_255": 0,
+        "seed_65535_count_0": 0,
+        "seed_65535_count_1": 0,
+        "seed_65535_count_2": 0,
+        "seed_65535_count_3": 0,
+        "seed_65535_count_7": 0,
+        "seed_65535_count_15": 0,
+        "seed_65535_count_16": 0,
+        "seed_65535_count_17": 0,
+        "seed_65535_count_31": 0,
+        "seed_65535_count_48": 0,
+        "seed_65535_count_64": 0,
+        "seed_65535_count_80": 0,
+        "seed_65535_count_127": 0,
+        "seed_65535_count_255": 0,
+        "canonical_seed_12345_count_48": 0
+      },
+      "regressions": {}
+    }
+  ],
+  "call_census": [
+    {
+      "profile": "zeropage-real-call-static",
+      "workload": "branch",
+      "source_calls": 20,
+      "retained_native_calls": 20,
+      "elided_pure_source_calls": 0
+    },
+    {
+      "profile": "zeropage-real-call-stack",
+      "workload": "branch",
+      "source_calls": 20,
+      "retained_native_calls": 20,
+      "elided_pure_source_calls": 0
+    },
+    {
+      "profile": "zeropage-real-call-static",
+      "workload": "leaf",
+      "source_calls": 20,
+      "retained_native_calls": 4,
+      "elided_pure_source_calls": 16
+    },
+    {
+      "profile": "zeropage-real-call-stack",
+      "workload": "leaf",
+      "source_calls": 20,
+      "retained_native_calls": 4,
+      "elided_pure_source_calls": 16
+    },
+    {
+      "profile": "zeropage-real-call-static",
+      "workload": "nested",
+      "source_calls": 40,
+      "retained_native_calls": 8,
+      "elided_pure_source_calls": 32
+    },
+    {
+      "profile": "zeropage-real-call-stack",
+      "workload": "nested",
+      "source_calls": 40,
+      "retained_native_calls": 8,
+      "elided_pure_source_calls": 32
+    }
+  ],
+  "unchanged_baseline_strict_auditor_failure": "Static leaf count17 prefix already summarized in the byte-identical R275 image. Strict audit still rejects it. The pure-profile report now records the exact retained source-event indices instead of claiming all source calls execute."
+}

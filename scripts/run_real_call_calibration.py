@@ -110,11 +110,25 @@ def compare_rows(reference, candidate):
     return rows
 
 
-def verify_native_calls(library, row, convention):
+def source_event(expected, start, name, params, require_all):
+    """Match every retained native call to its original ordered source event.
+
+    Pure recurrence summaries may skip source calls. They do not permit an
+    extra, reordered or differently parameterized actual helper call.
+    """
+    for i in range(start, min(start + 1, len(expected)) if require_all else len(expected)):
+        if (name, params) == expected[i][:2]:
+            return i
+    raise AssertionError(('actual typed parameter RAM', name, params, start, expected))
+
+
+def verify_native_calls(library, row, convention, *, helper_params=None,
+                        oracle_fn=oracle, expected_calls_fn=expected_calls,
+                        require_all_source_calls=True):
     """Observe actual executed JSR/RTS and full physical parameter RAM."""
     image = Image(library, Path(row['artifact']))
     m = image.machine
-    helpers = PARAMS[row['workload']]
+    helpers = PARAMS[row['workload']] if helper_params is None else helper_params
     by_address = {image.labels[name]: name for name in helpers}
     asm = Path(row['artifact'] + '.asm').read_text()
     pointers = {}
@@ -136,7 +150,7 @@ def verify_native_calls(library, row, convention):
                                     (33023, 159, 2), (32767, 255, 17)):
             inputs = word(seed) + bytes((sample, count) if row['workload'] == 'branch' else (count,))
             case = Case(f'native_{seed}_{sample}_{count}', inputs,
-                        word(oracle(row['workload'], seed, count, sample)), count=count)
+                        word(oracle_fn(row['workload'], seed, count, sample)), count=count)
             memory = seed_memory(prg, origin, end, case)
             raw = (c.c_uint8 * 65536).from_buffer(memory)
             load(m, 0, raw, len(memory))
@@ -147,8 +161,9 @@ def verify_native_calls(library, row, convention):
             image.set_x(m, 0xa6)
             image.set_y(m, 0x37)
             image.set_p(m, 0x24)  # source language uses binary arithmetic
-            expected = expected_calls(row['workload'], seed, sample, count)
+            expected = expected_calls_fn(row['workload'], seed, sample, count)
             entries, returns, calls = [], [], []
+            next_source_event = 0
             for _ in range(100000):
                 regs = image.regs(m)
                 if regs.pc == SENTINEL:
@@ -176,10 +191,11 @@ def verify_native_calls(library, row, convention):
                                 offset += width
                             params, frame = tuple(values), dict(fp=fp, sp=sp, parameter_bytes=offset)
                         event = len(entries)
-                        assert event < len(expected) and (name, params) == expected[event][:2], (
-                            row['compiler'], case.name, 'actual typed parameter RAM', name, params, expected)
+                        source_index = source_event(expected, next_source_event, name, params, require_all_source_calls)
+                        next_source_event = source_index + 1
                         entries.append(dict(helper=name, params=params, frame=frame, jsr_pc=regs.pc,
-                                            entry_sp=(regs.sp - 2) & 255, return_ax=expected[event][2]))
+                                            entry_sp=(regs.sp - 2) & 255, return_ax=expected[source_index][2],
+                                            source_event=source_index))
                     calls.append((regs.pc + 3, regs.sp, event))
                     image.step(m)
                     after = image.regs(m)
@@ -190,7 +206,7 @@ def verify_native_calls(library, row, convention):
                     address, sp, event = calls.pop()
                     assert regs.sp == (sp - 2) & 255
                     if event is not None:
-                        assert regs.a | regs.x << 8 == expected[event][2], (
+                        assert regs.a | regs.x << 8 == entries[event]['return_ax'], (
                             row['compiler'], case.name, 'full AX return', entries[event])
                         returns.append(event)
                     image.step(m)
@@ -200,12 +216,22 @@ def verify_native_calls(library, row, convention):
                 image.step(m)
             else:
                 raise AssertionError((row['compiler'], case.name, 'native trace budget'))
-            assert len(entries) == len(expected) and sorted(returns) == list(range(len(entries)))
+            if require_all_source_calls:
+                assert len(entries) == len(expected)
+            else:
+                # These calling benchmarks must still execute a real helper
+                # when their source loop runs. Report eliminated pure calls;
+                # do not invent equivalent JSRs or parameter publications.
+                assert bool(entries) == bool(expected)
+            assert sorted(returns) == list(range(len(entries)))
             assert bytes(image.read(m, 0xc110 + i) for i in range(2)) == case.outputs
             assert bytes(image.read(m, 0x1f8 + i) for i in range(8)) == bytes(memory[0x1f8:0x200])
             if convention == 'stack':
                 assert all(read_word(p) == 0xc800 for p in pointers.values())
-            records.append(dict(case=case.name, entries=entries, return_order=returns))
+            records.append(dict(case=case.name, entries=entries, return_order=returns,
+                                source_calls=len(expected), retained_native_calls=len(entries),
+                                elided_pure_source_calls=len(expected) - len(entries),
+                                require_all_source_calls=require_all_source_calls))
     finally:
         image.close()
     return records
@@ -258,7 +284,10 @@ def main():
                            source_sha256=sha(source), artifact=str(artifact), command=list(map(str, command)),
                            software_stack=dict(base=0xc800, capacity=256) if variant == 'stack' else None,
                            files={'workload.prg': sha(artifact)})
-                row['native_calls'] = verify_native_calls(lib, row, variant)
+                # Helpers in these frozen arithmetic source profiles are pure.
+                # Preserve their original source cases and audit each actual
+                # JSR/RTS; current optimizers can summarize a pure loop prefix.
+                row['native_calls'] = verify_native_calls(lib, row, variant, require_all_source_calls=False)
                 row['measurement'] = run_workload(lib, machine, row)
                 row['files'].update({suffix: sha(Path(str(artifact) + suffix)) for suffix in ('.asm', '.labels', '.zpmap.json')})
                 rows.append(row)
