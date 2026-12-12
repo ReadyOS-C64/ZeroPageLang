@@ -1,5 +1,12 @@
 # Optimizations
 
+[R289](../AgentWorking/DISPLAY_COMPACTION_R289.md) shares identical
+initial display writes between two branches and reuses known X
+values. In closed direct images, the compiler can spend part of
+the recovered space to execute two or four screen clear iterations
+per branch. All seven affected demos are smaller and faster than
+R288, with 156 bytes and 3,054 cycles saved in total.
+
 For repeated literal screen and color stores, the compiler can keep a
 constant in X and share matching instruction suffixes ending in a
 return. [R288](../AgentWorking/DISPLAY_RUNS_R288.md) reduces seven

@@ -1,5 +1,17 @@
 # ZeroPage Design Learnings
 
+## Spending fewer bytes on a faster clear loop
+
+[R289](DISPLAY_COMPACTION_R289.md) prices the whole image against
+the already compacted previous layout. Sharing a prefix can free
+enough space to duplicate a hot loop. Try smaller factors when a
+larger one introduces a branch page penalty. Keep the original
+iteration order, including the overlapping writes at the bottom
+of the screen. An X restore can move past a store only when the
+following instruction kills the affected flags and accumulator.
+Check both arms separately and compare the caller's register state
+at every real call and return.
+
 ## Sharing the ends of display runs
 
 [R288](DISPLAY_RUNS_R288.md) compares actual emitted instructions.

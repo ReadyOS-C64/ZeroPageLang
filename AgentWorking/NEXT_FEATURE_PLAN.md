@@ -1,6 +1,6 @@
 # Next optimizer work on application size and loop speed
 
-Use [R288](DISPLAY_RUNS_R288.md) as the baseline. Work exclusively in the
+Use [R289](DISPLAY_COMPACTION_R289.md) as the baseline. Work exclusively in the
 canonical GitHub checkout on the main thread. Keep all eight static and
 stack pairs and the complete application differential.
 
@@ -37,6 +37,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R289](DISPLAY_COMPACTION_R289.md) shares display prefixes, recovers
+known X values and unrolls the exact screen clear loop. Across seven
+demos it saves 156 bytes and 3,054 cycles compared with R288.
 
 [R288](DISPLAY_RUNS_R288.md) saves 332 bytes across seven direct
 programs. Each uses one byte of private scratch.

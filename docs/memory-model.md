@@ -678,7 +678,11 @@ The whole section counts toward the loaded image.
 
 [R288](../AgentWorking/DISPLAY_RUNS_R288.md) may append one byte named
 `zeropage_literal_save` to a closed static image for display stores.
-Every transformed run saves X before reading this byte. No call occurs
+Every run using this byte saves X before reading it. No call occurs
 until X has been restored. The map includes the byte as compiler scratch.
 The pass requires a net reduction in loaded size and preserves stack
 usage and zero-page reservations.
+
+[R289](../AgentWorking/DISPLAY_COMPACTION_R289.md) omits the byte
+when every run can restore X from a known value. This removes one
+byte of static RAM from the assignment math demo.

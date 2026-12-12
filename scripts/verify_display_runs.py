@@ -1,4 +1,4 @@
-"""Build R287 and current display demos, audit mapped data and compare runs."""
+"""Build paired display demos, audit mapped data and compare runs."""
 import argparse
 import json
 import os
@@ -50,32 +50,55 @@ def compare(out, name, pair):
     views = [inspect(p) for p in pair]
     assert views[0][1] == views[1][1]
     left, right = (v[0] for v in views)
+    save = 'zeropage_literal_save'
     extra = right.keys() - left.keys()
     joins = {s for s in extra if s.startswith('zeropage_display_tail_')}
-    assert extra - joins == {'zeropage_literal_save'} and left.keys() <= right.keys()
-    assert len(joins) == int(name == 'display_shared_tails')
+    assert extra - joins <= {save} and left.keys() - right.keys() <= {save}
+    assert sum(key.startswith('zeropage_display_tail_') for key in right) == int(name == 'display_shared_tails')
+    # R287 and R289 both omit the slot on the last demo.
+    assert (save in left or save in right) or name == '08_assignment_math'
+    common = sorted((left.keys() & right.keys()) - {save})
     lines = []
     for symbols, _, data in views:
         lines.extend([symbols['main'], symbols['zeropage_test_exit'],
                       symbols.get('zeropage_literal_save', 0), len(data), *data,
-                      len(left), *(symbols[key] for key in sorted(left))])
+                      len(common), *(symbols[key] for key in common)])
     plan = out / (name + '.plan')
     plan.write_text(' '.join(map(str, lines)) + '\n')
     result = subprocess.check_output([out/'display-check', *pair, plan], text=True)
     fields = ('cases', 'ordered_writes', 'calls', 'peak', 'saves', 'min_cycles_saved', 'max_cycles_saved')
     row = dict(zip(fields, map(int, result.split()), strict=True))
+    if save not in right:
+        assert name == '08_assignment_math' and row['saves'] == 0 and row['min_cycles_saved'] > 0
     row.update(name=name, prg_bytes=[p.stat().st_size for p in pair],
-               prg_sha256=[sha(p) for p in pair], data_bytes=[len(views[0][2]), len(views[1][2])+1])
+               prg_sha256=[sha(p) for p in pair], data_bytes=[len(data)+int(save in symbols) for symbols, _, data in views])
     print(name, result.strip(), flush=True)
     return row
 
 
-def adverse(out):
+def prefix_faults(data, symbols):
+    # Both suffixes execute, with the same incoming text. Each replicated
+    # clear body must still touch each original address in the same order.
+    draw = symbols['draw'] - 0x801 + 2
+    loop = symbols['clearScreenLoop'] - 0x801 + 2
+    first = symbols['if_0_then'] - 0x801 + 2
+    second = symbols['if_0_else'] - 0x801 + 2
+    assert data[loop:loop+13] == data[loop+13:loop+26]
+    assert data[draw] == 0x8e and data[first] == data[second] == 0xa9
+    assert data[loop+25] == 0xe8 and data[first-7] == 0xc9
+    return {'first clear': loop+1, 'second clear': loop+14, 'second increment': loop+25,
+            'shared prefix': draw+6, 'comparison': first-6,
+            'true suffix': first+1, 'false suffix': second+1}
+
+
+def adverse(out, prefix=False):
     """Corrupt the two rendered branches independently, then the shared body."""
-    name = 'display_shared_tails'
+    name = 'display_shared_prefix' if prefix else 'display_shared_tails'
     image = out / (name+'-after.prg')
     data = image.read_bytes()
     labels_by_name = labels(Path(str(image)+'.labels'))
+    if prefix:
+        return corrupt(out, name, data, prefix_faults(data, labels_by_name))
     join = next(v for k,v in labels_by_name.items() if k.startswith('zeropage_display_tail_'))
     save = labels_by_name['zeropage_literal_save'].to_bytes(2, 'little')
     entry = labels_by_name['draw'] - 0x801 + 2
@@ -89,17 +112,21 @@ def adverse(out):
               'color destination': pos+6,
               'save': data.index(bytes([0x8e])+save, entry)+1,
               'restore': data.index(bytes([0xae])+save, entry)+1}
+    return corrupt(out, name, data, faults)
+
+
+def corrupt(out, name, data, faults):
     assert len(set(faults.values())) == len(faults)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     for kind, index in faults.items():
         raw = bytearray(data)
-        raw[index] ^= 1
+        raw[index] ^= 2 if kind == "second increment" else 1
         damaged = out / 'damaged.prg'
         damaged.write_bytes(raw)
         test = subprocess.run([out/'display-check', out/(name+'-before.prg'), damaged,
                                out/(name+'.plan')], capture_output=True, text=True)
         assert test.returncode != 0 and 'Assertion' in test.stderr, (kind, test.stderr)
-    (out/'adverse.json').write_text(json.dumps(faults, indent=2)+'\n')
+    return faults
 
 
 def main():
@@ -109,13 +136,17 @@ def main():
     parser.add_argument('--before', type=Path, required=True)
     parser.add_argument('--after', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--prefix', action='store_true', help='Include the R289 common-prefix and unroll checks')
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     build(out)
     env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
     rows = []
-    for name in [*NAMES, 'display_shared_tails']:
+    fixtures = ['display_shared_tails']
+    if args.prefix:
+        fixtures.append('display_shared_prefix')
+    for name in [*NAMES, *fixtures]:
         folder = 'examples/small' if name in NAMES else 'tests/fixtures/optimization'
         source = ROOT/folder/(name+'.zp64')
         images = []
@@ -125,7 +156,10 @@ def main():
                            check=True, capture_output=True, env=env)
             images.append(image)
         rows.append(compare(out, name, images))
-    adverse(out)
+    faults = adverse(out)
+    if args.prefix:
+        faults.update(adverse(out, True))
+    (out/'adverse.json').write_text(json.dumps(faults, indent=2)+'\n')
     (out/'display.json').write_text(json.dumps(rows, indent=2)+'\n')
 
 

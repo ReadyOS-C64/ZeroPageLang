@@ -196,3 +196,30 @@ test "direct display compaction preserves stores and rejects public, configured 
     const public = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn draw", "export fn draw"))).program;
     try std.testing.expect(try display.rewrite(a, public, before) == null);
 }
+
+test "closed display paths share their prefix and pay for a repeated clear body" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const src =
+        \\const c64 = @import("c64");
+        \\fn draw(ok: bool) void {
+        \\    if (ok) {
+        \\        c64.screen.putsAt(2, 2, "SHARED PREFIX OK");
+        \\    } else {
+        \\        c64.screen.putsAt(2, 2, "SHARED PREFIX NO");
+        \\    }
+        \\}
+        \\export fn main() void {
+        \\    c64.screen.clear();
+        \\    draw(true);
+        \\    draw(false);
+        \\}
+    ;
+    const p = (try parser.parseSource(a, src)).program;
+    const after = try pipeline.emitProgram(a, p);
+    try std.testing.expectEqual(1, std.mem.count(u8, after, "    sta $0452\n"));
+    try std.testing.expectEqual(2, std.mem.count(u8, after, "    sta $0400,x\n"));
+    try std.testing.expectEqual(2, std.mem.count(u8, after, "    jsr draw\n"));
+    try std.testing.expectEqual(2, std.mem.count(u8, after, "    ldx zeropage_literal_save\n"));
+}

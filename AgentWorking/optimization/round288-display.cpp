@@ -118,7 +118,7 @@ int main(int argc, char **argv) {
             U seed = (bits * 37 + sp) & 255;
             U before = a.run(flags, sp, seed), after = b.run(flags, sp, seed);
             assert(a.trace == b.trace && a.peak == b.peak && before >= after);
-            assert(a.saves == 0 && b.saves > 0);
+            assert((!a.save || a.saves > 0) && (!b.save || b.saves > 0));
             minGain = std::min(minGain, before - after);
             maxGain = std::max(maxGain, before - after);
             cases++;

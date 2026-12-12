@@ -84,7 +84,7 @@ pub fn pages(before: Image, after: Image) bool {
     return true;
 }
 
-const scratch = "; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near\n" ++ save ++ ":\n    .byte 0\n; zeropage_section_end owner=compiler kind=scratch\n";
+pub const scratch = "; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near\n" ++ save ++ ":\n    .byte 0\n; zeropage_section_end owner=compiler kind=scratch\n";
 pub fn rewrite(allocator: Allocator, p: ast.Program, assembly: Text) !?[]u8 {
     if (std.mem.count(u8, assembly, "    sta $d") < 4) return null;
     const options = p.zeropage_options;
@@ -120,5 +120,6 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, assembly: Text) !?[]u8 {
         after.labels.count() != before.labels.count() + joins + 1 or !pages(before, after)) return null;
     var keys = before.labels.keyIterator();
     while (keys.next()) |key| if (!after.labels.contains(key.*)) return null;
-    return try allocator.dupe(u8, buf.written());
+    const best = try @import("display_compaction.zig").compact(a, p, after, buf.written(), pages);
+    return try allocator.dupe(u8, best);
 }

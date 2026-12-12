@@ -1212,3 +1212,21 @@ registers at calls and returns, real return bytes and stack depth. It
 also corrupts both arms, destinations, color loads, a shared character
 and the private save and restore. The machine record separates the
 shared-tail fixture from the seven existing programs.
+
+### Replaying R289 display compaction
+
+Build the R288 baseline from commit `4a23f79` and the R289 candidate
+with ReleaseSafe. The following command uses the saved baseline path.
+
+```sh
+python3 -B scripts/verify_display_runs.py --prefix \
+  --before build/opt-after/round289/zp64c-before \
+  --after zig-out/bin/zp64c --output build/opt-after/round289/recheck
+```
+
+The [R289 replay](../AgentWorking/DISPLAY_COMPACTION_R289.md) adds a
+shared prefix with two different endings. It corrupts each copy of
+the clear loop, the second increment, the shared text, the comparison
+and each branch in separate runs. It permits removal of the private
+save when X can be recovered without memory. Every other mapped data
+byte must match, as must all ordered display writes.
