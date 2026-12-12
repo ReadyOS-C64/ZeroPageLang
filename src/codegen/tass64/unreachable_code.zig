@@ -514,6 +514,70 @@ fn uniqueDefinitions(defs: []Definition) bool {
     return true;
 }
 
+/// Exact instruction PCs for late branch costing in a validated RAM image.
+/// The layout upper bound deliberately overcharges ZP and indirect operands.
+/// Here we require a unique encoding and reject movable indexed operands,
+/// ambiguous width, location-dependent padding and expanded long branches.
+pub fn instructionPCs(a: std.mem.Allocator, graph: layout.Analysis) !?[]u32 {
+    if (!graph.complete) return null;
+    const defs = (try collectDefinitions(a, graph)) orelse return null;
+    defer a.free(defs.items);
+    if (defs.items.len == 0 or !uniqueDefinitions(defs.items)) return null;
+    const pcs = try a.alloc(u32, graph.nodes.items.len);
+    var success = false;
+    defer if (!success) a.free(pcs);
+    var pc: u32 = 0;
+    for (graph.nodes.items, 0..) |node, i| {
+        pcs[i] = pc;
+        const text = node.text;
+        if (layout.label(text) != null) continue;
+        if (std.mem.startsWith(u8, text, "* = ")) {
+            pc = machine.integer(trim(text[4..])) orelse return null;
+            continue;
+        }
+        if (std.mem.indexOfScalar(u8, text, '=') != null) continue;
+        if (std.mem.startsWith(u8, text, ".")) {
+            if (std.mem.indexOfScalar(u8, text, '*') != null) return null;
+            pc += dataWidth(text, defs.items) orelse return null;
+            continue;
+        }
+        if (layout.isStackOverflowTrap(graph.nodes.items, i)) {
+            pc += 1;
+            continue;
+        }
+        const inst = machine.Instruction.parse(text) orelse return null;
+        const proof = instructionProof(node, graph, defs.items) orelse return null;
+        if (inst.op == .jmp or inst.op == .jsr or layout.conditional(inst.op)) {
+            pc += @intCast(proof.width);
+            continue;
+        }
+        switch (inst.operand) {
+            .direct, .address => {
+                const operand = trim(text[std.mem.indexOfAny(u8, text, " \t") orelse return null ..]);
+                const address = valueOf(defs.items, operand, 0) orelse return null;
+                if (address.lower < 256 and address.upper >= 256) return null;
+                pc += if (address.upper < 256) @as(u32, 2) else 3;
+            },
+            .indexed => return null,
+            .unknown => {
+                const fixed = layout.literalIndex(text) orelse return null;
+                if (fixed.address < 256) return null;
+                pc += 3;
+            },
+            .none, .immediate, .indirect => pc += @intCast(proof.width),
+        }
+    }
+    for (graph.nodes.items, 0..) |node, i| {
+        const inst = machine.Instruction.parse(node.text) orelse continue;
+        if (!layout.conditional(inst.op)) continue;
+        const to = graph.target(inst.operand.direct.name) orelse return null;
+        const displacement = @as(i64, pcs[to]) - (pcs[i] + 2);
+        if (displacement < -128 or displacement > 127) return null;
+    }
+    success = true;
+    return pcs;
+}
+
 /// Check whether a local shortening may move code and data addresses.
 /// The caller proves each edited window's entries, exits and branch spans.
 pub fn permitsLocalShrink(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program) !bool {

@@ -1,5 +1,13 @@
 # Optimizations
 
+For consecutive private software-stack calls, the compiler can reuse a
+saved frame link and the existing frame and stack pointers. It proves the
+values at the particular call, even when other callers use a different
+frame address. It checks which registers and flags the callee reads, keeps
+all parameter stores and verifies the final branch layout. The
+[stack measurements](../AgentWorking/REPEATED_STACK_SETUP_R278.md) cover
+two real nested calls across a range of input sizes.
+
 A private `callconv(.static)` helper can receive scalar arguments directly in
 its existing parameter cells. This saves the copy through compiler scratch
 while retaining the real call and frame. Each argument must be safe to write

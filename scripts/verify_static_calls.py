@@ -1,4 +1,4 @@
-"""Check static call scheduling in full before/after CLI images with Peddle."""
+"""Check static or stack call scheduling in full before/after CLI images with Peddle."""
 import argparse
 import json
 import os
@@ -24,10 +24,10 @@ PROFILES = {
 }
 
 
-def source(name):
+def source(name, abi='static'):
     folder = ('calls/real_calls' if name in PARAMS else 'calls' if name.startswith('word_')
               else 'arithmetic' if name == 'divide' else 'loops')
-    return ROOT / 'examples/benchmarks' / folder / (name + '_static.zp64')
+    return ROOT / 'examples/benchmarks' / folder / (name + '_' + abi + '.zp64')
 
 
 def mask(a, b):
@@ -84,16 +84,23 @@ def supplement(name):
             yield last.inputs, last.outputs, 0x20 | (bits & 7) | ((bits & 24) << 3), sp
 
 
-def bind(image, params):
+def bind(image, params, stack_profile=None):
     syms = labels(Path(str(image) + '.labels'))
     meta = json.loads(Path(str(image) + '.zpmap.json').read_text())
     entries = dict(main=(), benchmark=(), **params)
+    if stack_profile:
+        # Keep in sync with the wordFrame IDs in static_call_peddle.cpp.
+        entries = dict(main=(), benchmark=(), workload_run=RUN, workload_mix=(), workload_adjust=())
     sections = {(s['owner'], s['kind']): s for s in meta['sections'] if s['owner'].startswith('function:')}
     assert set(entries) == {owner[9:] for owner, kind in sections if kind == 'code'}
     lines = [str(len(entries))]
     for name, fields in entries.items():
         owner = 'function:' + name
         assert syms[name] == sections[owner, 'code']['start']
+        if stack_profile and name in WORD_PARAMS:
+            assert (owner, 'static_frame') not in sections
+            lines.append(f'{syms[name]} 0')
+            continue
         frame = sections[owner, 'static_frame']
         addresses = []
         for field, width in fields:
@@ -102,10 +109,13 @@ def bind(image, params):
             assert syms[label] + width <= frame['end']
             addresses.extend(range(syms[label], syms[label] + width))
         lines.append(' '.join(map(str, [syms[name], len(addresses), *addresses])))
-    frames = [sections['function:' + name, 'static_frame'] for name in entries]
+    frames = [sections['function:' + name, 'static_frame'] for name in entries
+              if not (stack_profile and name in WORD_PARAMS)]
     cells = [a for frame in frames if frame['size'] for a in range(frame['start'], frame['end'])]
     assert len(cells) == len(set(cells))
     lines.append(' '.join(map(str, [len(cells), *cells])))
+    if stack_profile:
+        lines.append({'word_sum': '5', 'word_expression': '6'}[stack_profile])
     return '\n'.join(lines) + '\n'
 
 
@@ -121,7 +131,7 @@ def write_cases(path, rows):
     return len(rows)
 
 
-def adverse(oracle_path, folder):
+def adverse(oracle_path, folder, word_stack=False):
     # Mutate copies only. Target the emitted store, not an arbitrary matching
     # byte in data or another function. Return validation must catch a status
     # change even if the output word still agrees.
@@ -129,15 +139,26 @@ def adverse(oracle_path, folder):
     syms = labels(Path(str(after) + '.labels'))
     original = after.read_bytes()
     start = syms['workload_adjust'] - 0x801 + 2
-    end = syms['workload_adjust_state'] - 0x801 + 2
-    high = syms['workload_mix_state'] + 1
-    pc = original.index(b'\x8e' + word(high), start, end)
-    call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
-    leaf = syms['workload_mix'] - 0x801 + 2
-    final = original.index(b'\x68\x60', leaf, start)
-    faults = [('high_from_wrong_register', pc, b'\x8d'), ('high_aliases_low', pc + 1, word(high - 1)),
-              ('wrong_callee', call + 1, word(syms['workload_mix'] + 1)),
-              ('lost_low_return', final, b'\x8a')]
+    if word_stack:
+        end = syms['workload_run'] - 0x801 + 2
+        pc = original.rindex(b'\x8e' + word(0xc80d), start, end)
+        call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
+        link = original.index(b'\x8d' + word(0xc808), start, pc)
+        fp = original.index(b'\x85\xf9', link, pc)
+        faults = [('high_from_wrong_register', pc, b'\x8d'),
+                  ('wrong_saved_link', link + 1, word(0xc809)),
+                  ('wrong_frame_pointer', fp + 1, b'\xf7'),
+                  ('wrong_callee', call + 1, word(syms['workload_mix'] + 1))]
+    else:
+        end = syms['workload_adjust_state'] - 0x801 + 2
+        high = syms['workload_mix_state'] + 1
+        pc = original.index(b'\x8e' + word(high), start, end)
+        call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
+        leaf = syms['workload_mix'] - 0x801 + 2
+        final = original.index(b'\x68\x60', leaf, start)
+        faults = [('high_from_wrong_register', pc, b'\x8d'), ('high_aliases_low', pc + 1, word(high - 1)),
+                  ('wrong_callee', call + 1, word(syms['workload_mix'] + 1)),
+                  ('lost_low_return', final, b'\x8a')]
     # On the count-one run this is the final latch. SED replaces CLV
     # after arithmetic and before the last compare and return.
     done = syms['while_0_done'] - 0x801 + 2
@@ -151,7 +172,7 @@ def adverse(oracle_path, folder):
         path = folder / (name + '.prg')
         path.write_bytes(data)
         result = subprocess.run([oracle_path, before, path, folder / 'bindings.txt',
-                                 folder / 'original.txt'], capture_output=True, text=True)
+                                 folder / 'original.txt', *(['--word-stack'] if word_stack else [])], capture_output=True, text=True)
         assert result.returncode == 1 and 'failed:' in result.stderr, (name, result)
         if name == 'decimal_flag_at_return':
             assert 'return registers or flags' in result.stderr
@@ -166,34 +187,39 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
+    ap.add_argument('--word-stack', action='store_true', help='exercise both word workloads with stack helpers')
     args = ap.parse_args()
+    abi = 'stack' if args.word_stack else 'static'
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
     rows = []
     for name, params in PROFILES.items():
+        if args.word_stack and not name.startswith('word_'):
+            continue
         folder = root / name
         folder.mkdir(exist_ok=True)
         images = [folder / (phase + '.prg') for phase in ('before', 'after')]
         for compiler, image in zip((args.before, args.after), images, strict=True):
-            subprocess.run([compiler.resolve(), 'compile', source(name), '-o', image], env=env,
+            subprocess.run([compiler.resolve(), 'compile', source(name, abi), '-o', image], env=env,
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
-        plan.write_text(''.join(bind(image, params) for image in images))
+        plan.write_text(''.join(bind(image, params, name if args.word_stack else None) for image in images))
         for domain, cases_fn in (('original', records), ('supplement', supplement)):
             path = folder / (domain + '.txt')
             count = write_cases(path, cases_fn(name))
-            proc = subprocess.run([args.oracle.resolve(), *images, plan, path], text=True,
+            proc = subprocess.run([args.oracle.resolve(), *images, plan, path,
+                                   *(['--word-stack'] if args.word_stack else [])], text=True,
                                   stdout=subprocess.PIPE, check=True)
             result = json.loads(proc.stdout)
             assert result['pairs'] == count and result['parameter_bytes_per_side'] > 0
             print(name, domain, count, result['cycles'], flush=True)
-            rows.append(dict(profile=name, domain=domain, source_sha256=sha(source(name)),
+            rows.append(dict(profile=name, domain=domain, source_sha256=sha(source(name, abi)),
                              image_sha256=list(map(sha, images)), bindings_sha256=sha(plan),
                              cases_sha256=sha(path), **result))
-    result = dict(status='green', before_sha256=sha(args.before), after_sha256=sha(args.after),
+    result = dict(status='green', abi=abi, before_sha256=sha(args.before), after_sha256=sha(args.after),
                   oracle_sha256=sha(args.oracle), runner_sha256=sha(__file__), rows=rows,
-                  adverse=adverse(args.oracle.resolve(), root / 'word_sum'))
+                  adverse=adverse(args.oracle.resolve(), root / 'word_sum', args.word_stack))
     (root / 'proof.json').write_text(json.dumps(result, indent=2) + '\n')
 
 

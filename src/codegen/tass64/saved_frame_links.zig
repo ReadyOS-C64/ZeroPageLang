@@ -11,16 +11,16 @@ const pointers = @import("stack_pointer_proof.zig");
 const image = @import("unreachable_code.zig");
 const reachability = @import("reachability.zig");
 
-fn singleton(bound: pointers.PointerBounds) ?u16 {
+pub fn singleton(bound: pointers.PointerBounds) ?u16 {
     return if (bound == .known and bound.known.minimum == bound.known.maximum) bound.known.minimum else null;
 }
 
-fn functionIndex(program: ast.Program, name: []const u8) ?usize {
+pub fn functionIndex(program: ast.Program, name: []const u8) ?usize {
     for (program.functions, 0..) |f, i| if (std.mem.eql(u8, f.name, name)) return i;
     return null;
 }
 
-fn calls(program: ast.Program, value: anytype, target: []const u8) bool {
+pub fn calls(program: ast.Program, value: anytype, target: []const u8) bool {
     const T = @TypeOf(value);
     if (T == ast.Type or T == ast.Value) return false;
     if (T == ast.CallExpr) {
@@ -53,7 +53,7 @@ fn calls(program: ast.Program, value: anytype, target: []const u8) bool {
     return false;
 }
 
-fn immediate(line: layout.Line) ?u8 {
+pub fn immediate(line: layout.Line) ?u8 {
     const inst = machine.Instruction.parse(line.text) orelse return null;
     if (inst.op != .lda or inst.operand != .immediate) return null;
     const n = machine.integer(inst.operand.immediate) orelse return null;
@@ -65,7 +65,7 @@ fn destination(line: layout.Line) ?u16 {
     return if (inst.op == .sta and inst.operand == .address) inst.operand.address else null;
 }
 
-fn guard(text: []const u8) bool {
+pub fn guard(text: []const u8) bool {
     const name = layout.label(text) orelse return false;
     const prefix = "zeropage_stack_guard_";
     if (!std.mem.startsWith(u8, name, prefix) or !std.mem.endsWith(u8, name, "_ok") or name.len <= prefix.len + 3) return false;
@@ -101,7 +101,7 @@ const Link = struct { low: u8, high: u8, address: u16, first_store: usize, last_
 // A later bridge can still use (SP),Y because its live Y result made early
 // absolute selection unprofitable. Bind BOTH actual byte addresses through
 // the original native pointer certificate, not through a frame-size guess.
-fn link(graph: layout.Analysis, at: usize, proof: pointers.Certificate, indirect: bool) ?Link {
+pub fn link(graph: layout.Analysis, at: usize, proof: pointers.Certificate, indirect: bool) ?Link {
     const ns = graph.nodes.items;
     if (at + 4 < ns.len) {
         const p = ns[at + 1 ..][0..4];

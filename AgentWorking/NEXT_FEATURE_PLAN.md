@@ -1,34 +1,31 @@
-# Next optimizer work on stack setup and branch pages
+# Next optimizer work on application calls and loop cost
 
-R277 ships [direct static arguments](STATIC_CALL_SCHEDULING_R277.md).
-Every explicit static benchmark improved, with 0.73–24.49% fewer cycles
-and 13–75 fewer PRG bytes. The eight stack counterparts provide the next
-baseline. Complete applications stayed exact. Continue in the canonical
-GitHub checkout, main thread only. The broader goal remains active.
+R278 [reuses private software-stack setup](REPEATED_STACK_SETUP_R278.md).
+The two nested word programs save 4.72% and 2.95% in cycles, 32 and 6
+PRG bytes, and no working RAM. [R277](STATIC_CALL_SCHEDULING_R277.md)
+improved all eight explicit static programs. Use the R278 compiler and
+paired grids for subsequent comparisons. Work in the canonical GitHub
+checkout, main thread only.
 
-1. **Reduce repeated software-stack setup.** On both multi-context word
-   benchmarks a late call to `stack_available_loads.rewriteStores` after
-   transient cleanup already proves two FP/SP stores redundant. Reuse the
-   all-path equality analysis and remove immediate producers only with real
-   A/N/Z liveness. For the saved link require both physical cells, native
-   call-site FP/SP, source frame identity, unaffected intermediate effects
-   and equal values on every edge. The current global singleton check in
-   `saved_frame_links.zig` correctly declines a leaf used in two contexts.
-   Preserve real calls, formal writes, software reservations, overflow and
-   restored FP/SP. Test aliasing, changed leaf writes, alternate paths,
-   unknown origins and public observers before enabling it.
-2. **Charge actual branch costs.** The [reassembled probes](optimization/round277-stack-probes.json)
-   save 234,432 cycles per 224 inputs in each word program with suitable
-   layout. Word sum can save 32 bytes. Compacting word expression by 32
-   bytes makes its loop exit cross a page and adds one cycle to all 16
-   zero-count cases. Keeping 26 bytes of fill moves the next PC of BCS to
-   $0900, saves six bytes overall and avoids all regressions. Generalize
-   from encoded offsets and final branch targets. Never hard-code this
-   padding or use these probes as accepted gains.
-3. Continue broader recurrence and application work below. Recheck the
-   original R137 cohort, the latest additive fixtures, all 41 surveyed
-   profiles and the four new word controls. Keep the R274 allocation
-   qualification separate. Run Peddle first and VICE on settled batches.
+1. **Schedule arguments inside application loops.** The [measured assembly
+   experiments](optimization/round278-application-probes.json) save 225
+   cycles per board redraw in both game variants while retaining scratch
+   stores and every code and data label. Extend the physical argument proof
+   to private static regions. Establish disjointness across later reads,
+   especially indexed and indirect board accesses. Preserve argument order,
+   status, all formal bytes and the actual JSR. Test hostile overlaps,
+   unknown pointer origins, alternate entries and late argument calls.
+2. **Broaden recurrence and loop transforms.** Measure the inner draw loop,
+   then prioritize repeated tests, invariant pointer setup and redundant
+   loads by executed frequency. Preserve direct decimal-mode helper paths,
+   numeric pointer consumers and visible write order. Use the R273 full
+   renderer and gameplay comparison alongside the paired ABI grids.
+3. **Compact initialization with layout checks.** The startup experiment
+   found 136 and 131 recoverable bytes in the two games. Account for the
+   clear-screen alignment directive, indexed data crossings, public main
+   entry and relocatable observations before shrinking anything. All three
+   experiments are exploratory. Keep R274 allocations separate and compare
+   the R137 cohort and preceding compiler. Run Peddle before settled VICE.
 
 ## Earlier milestones
 

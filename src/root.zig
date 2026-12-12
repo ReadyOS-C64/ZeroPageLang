@@ -13,6 +13,7 @@ pub const memory = @import("cpu6502/memory.zig");
 pub const vice_plan = @import("vice/plan.zig");
 
 test {
+    _ = @import("repeated_stack_setup_tests.zig");
     _ = @import("stack_word_scratch_tests.zig");
     _ = @import("flag_flow_tests.zig");
     _ = @import("call_input_dead_value_tests.zig");

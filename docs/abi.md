@@ -1014,3 +1014,15 @@ The compiler may omit pure incoming register/flag setup at a private source call
 ### Exact native flag reuse
 
 The compiler may remove a canonical CLC, SEC or CLV only when forward control-flow facts prove that the raw flag already has that instruction’s exact result on every incoming path. Entries begin with unknown flags; real call/status boundaries discard knowledge, and joins include all reachable predecessors and backedges. This is exact CPU-state reuse, not a new register-clobber or D-mode promise. The current complete-application consumer retains all original source parameter widths, source/memory effects, real calls and normal/private entries under its existing source/native/physical observation proofs. Decimal/direct-helper behavior remains checked. See [R273 evidence](../AgentWorking/FLAG_FLOW_R273.md).
+
+### Repeated private stack calls
+
+A call may reuse the two saved caller frame bytes and the low bytes of FP
+and SP when all four stores would write the values already present on
+every incoming path. Both full pointers must match the required child
+frame and its end at the guard and JSR. Each removed immediate load must
+have unobserved A/N/Z outputs through the caller and callee entry. The
+callee can also be used at another frame address. The compiler preserves
+all formal writes, frame sizes, reservations, overflow handling and return
+behavior. Exported, module and DLL interfaces keep their existing contract.
+See [the proof and measurements](../AgentWorking/REPEATED_STACK_SETUP_R278.md).

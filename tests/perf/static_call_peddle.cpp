@@ -16,6 +16,7 @@ struct Function {
 struct Trace {
     Bytes calls, returns, ports, pushes, final_frames;
     std::vector<uint64_t> states;
+    std::vector<uint8_t> stack_frames;
     bool operator==(const Trace &) const = default;
 };
 static void check(bool ok, const char *reason) {
@@ -30,6 +31,7 @@ class Machine : public ZeroPagePeddleMachine {
     Bytes frame_cells;
     std::vector<Call> active;
     unsigned limit, op, pc, sp, pushed;
+    unsigned mix_size = 0;
     bool running = false;
     unsigned stack(unsigned s) const {
         return memory[256 + ((s + 1) & 255)] | unsigned(memory[256 + ((s + 2) & 255)]) << 8;
@@ -40,12 +42,36 @@ class Machine : public ZeroPagePeddleMachine {
     }
     unsigned word(unsigned a) const { return memory[a] | unsigned(memory[a + 1]) << 8; }
 
+    // The two word benchmarks call mix from both run and adjust. Compare
+    // the actual arena, including the saved link, at every call and return.
+    void wordFrame(unsigned id, bool entering) {
+        constexpr unsigned base = 0xc800, mix = 3, adjust = 4;
+        unsigned fp = word(0xf9), top = word(0xf7);
+        if (entering && (id == mix || id == adjust)) {
+            check(!active.empty(), "missing caller");
+            const bool nested = active.back().id == adjust;
+            check(active.back().id == 2 || (nested && id == mix), "wrong stack caller");
+            check(fp == base + (nested ? 10 : 0), "frame pointer");
+            check(top == fp + (id == mix ? mix_size : 8), "stack pointer");
+            if (nested) check(word(fp - 2) == base, "saved link");
+            for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
+            params += 4;
+        } else if (entering && id != 0) {
+            check(fp == base && top == base, "static entry");
+        } else if (!entering && id <= 2) {
+            check(fp == base && top == base, "stack restoration");
+        }
+        auto &buf = trace.stack_frames;
+        buf.insert(buf.end(), memory + 0xf7, memory + 0xfb);
+        buf.insert(buf.end(), memory + base, memory + base + 16);
+    }
+
 public:
     Trace trace;
     uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
     unsigned peak = 0;
 
-    void load(const char *path, std::istream &plan) {
+    void load(const char *path, std::istream &plan, bool word_stack) {
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
         check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
@@ -66,6 +92,10 @@ public:
         check(bool(plan >> n) && n && n < 512, "frame size");
         frame_cells.resize(n);
         for (auto &a : frame_cells) check(bool(plan >> a) && a >= 0x801 && a < limit, "frame address");
+        if (word_stack) {
+            check(functions.size() == 5 && bool(plan >> mix_size) &&
+                  (mix_size == 5 || mix_size == 6), "word frame sizes");
+        }
         initial[0x3000] = 0x20;
         initial[0x3001] = functions[0].entry;
         initial[0x3002] = functions[0].entry >> 8;
@@ -82,7 +112,7 @@ public:
         memory[256 + ((base + 2) & 255)] = 0xcd;
         std::copy(memory + 256, memory + 512, hw.begin());
         trace.calls.clear(); trace.returns.clear(); trace.ports.clear();
-        trace.pushes.clear(); trace.states.clear(); active.clear();
+        trace.pushes.clear(); trace.states.clear(); trace.stack_frames.clear(); active.clear();
         reg.a = status ^ 0x56; reg.x = 0x9b; reg.y = status ^ 0xa7;
         reg.sp = base; setP(status); setPc(0x3000);
         unsigned start = 0, elapsed = 0;
@@ -99,11 +129,13 @@ public:
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
+                if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
             }
             if (op == 0x60) {
                 check(!active.empty() || pc == 0x3003, "RTS depth");
                 check(stack(sp) == (active.empty() ? 0xcdff : active.back().address), "RTS payload");
+                if (mix_size) wordFrame(active.empty() ? 0 : active.back().id, false);
                 trace.states.push_back(cpu());
             }
             running = true;
@@ -132,6 +164,7 @@ public:
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
+        if (mix_size) trace.stack_frames.insert(trace.stack_frames.end(), memory + 0xc800, memory + 0xc900);
         cycles += elapsed;
         return elapsed;
     }
@@ -153,11 +186,13 @@ protected:
             }
             ++pushed;
             hw[addr - 256] = value;
+        } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
+            check(addr < 0xc810, "word arena high water");
         } else if (running && addr >= 0xc100) {
             check(addr >= 0xc110 && addr < 0xc116, "external write");
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running) {
-            check((addr >= 0x801 && addr < limit) || (addr >= 0xfb && addr <= 0xfe), "unexpected RAM");
+            check((addr >= 0x801 && addr < limit) || (addr >= (mix_size ? 0xf7 : 0xfb) && addr <= 0xfe), "unexpected RAM");
         }
         ZeroPagePeddleMachine::write(addr, value);
     }
@@ -166,10 +201,11 @@ protected:
 int main(int argc, char **argv) {
     unsigned index = 0;
     try {
-        check(argc == 5, "expected old.prg new.prg bindings cases");
+        bool word_stack = argc == 6 && std::string(argv[5]) == "--word-stack";
+        check(argc == 5 || word_stack, "expected old.prg new.prg bindings cases [--word-stack]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
-        old.load(argv[1], plan); next.load(argv[2], plan);
+        old.load(argv[1], plan, word_stack); next.load(argv[2], plan, word_stack);
         unsigned count, width;
         check(bool(cases >> count >> width) && count && width <= 6 && width, "cases");
         Bytes input(4), output(width);
@@ -184,6 +220,7 @@ int main(int argc, char **argv) {
             check(old.trace.calls == next.trace.calls, "typed arguments");
             check(old.trace.states == next.trace.states, "return registers or flags");
             check(old.trace.final_frames == next.trace.final_frames, "final static frames");
+            check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
             faster += b < a;

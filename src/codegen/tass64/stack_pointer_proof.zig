@@ -146,22 +146,6 @@ const Engine = struct {
         result.include(address);
     }
 
-    fn recordStore(self: *Engine, raw: usize, state: State, inst: machine.Instruction) void {
-        const values = self.stored_values orelse return;
-        if (inst.operand != .direct or inst.operand.direct.offset < 0 or inst.operand.direct.offset > 1) return;
-        const name = inst.operand.direct.name;
-        if (!std.mem.eql(u8, name, "zeropage_stack_sp") and !std.mem.eql(u8, name, "zeropage_stack_fp")) return;
-        const reg: usize = switch (inst.op) {
-            .sta => 0,
-            .stx => 1,
-            .sty => 2,
-            else => return,
-        };
-        const base = (if (std.mem.eql(u8, name, "zeropage_stack_fp")) self.fp_address else self.sp_address) orelse return;
-        const address = @as(usize, base) + @as(usize, @intCast(inst.operand.direct.offset));
-        values[raw].include(state.cells[address], state.registers[reg]);
-    }
-
     fn copy(self: *Engine, state: State) !State {
         if (state.cells.len > self.budget) return error.Unproven;
         self.budget -= state.cells.len;
@@ -264,9 +248,13 @@ const Engine = struct {
                 state.nz(value);
             },
             .sta, .stx, .sty => {
-                if (self.stored_values != null) self.recordStore(raw, state.*, inst);
                 const index: usize = if (inst.op == .sta) 0 else if (inst.op == .stx) 1 else 2;
-                if (try self.cell(state.*, inst.operand, raw)) |cell_| state.cells[cell_] = state.registers[index];
+                if (try self.cell(state.*, inst.operand, raw)) |cell_| {
+                    // Use the same resolved physical cell for the proof and
+                    // the update, including writes through a different alias.
+                    if (self.stored_values) |values| values[raw].include(state.cells[cell_], state.registers[index]);
+                    state.cells[cell_] = state.registers[index];
+                }
             },
             .tax, .tay, .txa, .tya => {
                 const from: usize = if (inst.op == .txa) 1 else if (inst.op == .tya) 2 else 0;
@@ -430,7 +418,8 @@ pub fn proveStatic(a: std.mem.Allocator, graph: layout.Analysis, model: *const s
     return proveInternal(a, graph, model, null, functions, false, false);
 }
 
-/// Compare the actual previous/source bytes before private SP/FP stores.
+/// Compare previous and incoming bytes for tracked cells. Each consumer
+/// must separately prove the destination is private and safe to elide.
 /// Equality must hold in every context even when the equal bytes vary between calls.
 pub fn proveWithStoredValues(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
     return proveInternal(a, graph, model, domain, functions, false, true);

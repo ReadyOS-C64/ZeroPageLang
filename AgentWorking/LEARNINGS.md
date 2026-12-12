@@ -4290,3 +4290,17 @@ seeds and combining access bytes than executing 6502 code. Preserve a fresh
 mutable copy per case and union all activity bits including high addresses.
 Changing any runner file changes the frozen input manifest. Use a new output
 directory and compare all per-case records. See the R277 timing follow-up.
+
+## R278 • Repeated stack setup and branch cost
+
+When a leaf has multiple callers, a global frame address can be unknown
+even though a single outgoing call has exact pointers. Check equality
+before updating the physical cell, including writes through aliases. Use
+the caller's planned frame for link identity. The current FP may already
+point at the child after transient restoration disappears. Check the real
+callee's A/N/Z inputs with the entire deletion set hidden from liveness.
+
+Charge 6502 branch crossings from PC + 2. In the expression benchmark a
+branch at $08fe reaches $0961 without a penalty. A compact layout would
+add a cycle to every zero-trip run. Verify final instruction locations
+after any padding decision. See [R278](REPEATED_STACK_SETUP_R278.md).

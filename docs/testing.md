@@ -1021,3 +1021,23 @@ Inspect `results/proof.json` for input and image hashes, hardware peaks
 including the outer caller, executed calls and differential timings. The
 benchmark cycle interval omits the outer caller. Keep the separate stack
 controls and resource measurements in the [round history](../AgentWorking/STATIC_CALL_SCHEDULING_R277.md).
+
+### Repeated stack setup
+
+Use the same comparison executable and compiler paths as above. Keep the
+static results and use a separate output directory for the stack profiles.
+
+```sh
+python3 -B scripts/verify_static_calls.py --word-stack --before "$BEFORE" \
+  --after "$AFTER" --oracle "$out/compare" --output "$out/stack"
+```
+
+This mode targets the two word benchmarks with an arena at `$c800` and
+FP/SP at `$f9/$f7`. It binds actual CLI entries to the map, checks the frame
+required by each caller, compares all four parameter bytes and records the
+first 16 arena bytes and both pointers at every call and return. It checks
+the full 256-byte arena on exit and rejects writes above the tested span.
+It exercises every 16-bit seed at count one, every byte count on 16 seeds,
+additional status and hardware SP values, and five deliberately damaged
+programs. The two modes check their own ABI against the saved compiler.
+See [R278 measurements](../AgentWorking/REPEATED_STACK_SETUP_R278.md).
